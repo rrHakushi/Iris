@@ -1,5 +1,5 @@
 @source "../../../packages/borealis/src/**/*.{ts,tsx}";
-@source "../../../packages/carina/src/**/*.{ts,tsx}";
+@source "../../../packages/eleuthia/src/**/*.{ts,tsx}";
 
 :root {
   color-scheme: dark;
@@ -63,7 +63,17 @@ body::-webkit-scrollbar {
   contain-intrinsic-size: auto 280px;
 }
 
-/* Adjust full-viewport containers when custom Tauri titlebar (h-9 / 2.25rem) is active */
+/* Adjust full-viewport containers & fixed overlays for Tauri desktop titlebar and mobile notch/safe-area */
+html.tauri-shell {
+  --tauri-top-inset: 2.25rem;
+  --tauri-bottom-inset: 0px;
+}
+
+html.tauri-mobile {
+  --tauri-top-inset: max(env(safe-area-inset-top, 0px), 1.75rem);
+  --tauri-bottom-inset: env(safe-area-inset-bottom, 0px);
+}
+
 html.tauri-shell .h-svh {
   height: calc(100svh - 2.25rem) !important;
 }
@@ -72,13 +82,32 @@ html.tauri-shell .min-h-svh {
   min-height: calc(100svh - 2.25rem) !important;
 }
 
-html.tauri-shell [data-slot="sidebar-container"] {
-  top: 2.25rem !important;
-  height: calc(100svh - 2.25rem) !important;
+html.tauri-mobile body {
+  padding-top: var(--tauri-top-inset);
+  padding-bottom: var(--tauri-bottom-inset);
 }
 
-/* Add top safe-area padding on mobile Tauri so content does not overlap status bar / notch */
-html.tauri-mobile body {
-  padding-top: max(env(safe-area-inset-top, 0px), 1.75rem);
+html:is(.tauri-shell, .tauri-mobile) [data-slot="sidebar-container"] {
+  top: var(--tauri-top-inset) !important;
+  height: calc(100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset)) !important;
+}
+
+html:is(.tauri-shell, .tauri-mobile) [data-slot="sheet-content"]:is([data-side="left"], [data-side="right"], [data-side="top"]) {
+  top: var(--tauri-top-inset) !important;
+  height: calc(100% - var(--tauri-top-inset) - var(--tauri-bottom-inset)) !important;
+}
+
+html:is(.tauri-shell, .tauri-mobile) [data-slot="sheet-content"][data-side="bottom"] {
+  bottom: var(--tauri-bottom-inset) !important;
+  max-height: calc(100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset)) !important;
+}
+
+html:is(.tauri-shell, .tauri-mobile) :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  max-height: calc(100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset) - 2rem) !important;
+}
+
+html:is(.tauri-shell, .tauri-mobile) :is([data-slot="drawer-content"], [data-slot="drawer-popup"]) {
+  max-height: calc(100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset)) !important;
+  padding-bottom: var(--tauri-bottom-inset);
 }
 

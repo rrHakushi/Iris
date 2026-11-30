@@ -252,7 +252,7 @@ public class BorealisWebController : ControllerBase
     }
 
     /// <summary>
-    /// Proxies favorite status request to Carina API (/carina/favorites/{category}/{id}).
+    /// Proxies favorite status request to Eleuthia API (/eleuthia/favorites/{category}/{id}).
     /// </summary>
     [HttpGet("Api/FavoriteStatus")]
     [AllowAnonymous]
@@ -271,7 +271,7 @@ public class BorealisWebController : ControllerBase
     }
 
     /// <summary>
-    /// Proxies toggle/add favorite request to Carina API.
+    /// Proxies toggle/add favorite request to Eleuthia API.
     /// </summary>
     [HttpPost("Api/Favorite")]
     [AllowAnonymous]
@@ -292,7 +292,7 @@ public class BorealisWebController : ControllerBase
     }
 
     /// <summary>
-    /// Proxies delete favorite request to Carina API.
+    /// Proxies delete favorite request to Eleuthia API.
     /// </summary>
     [HttpDelete("Api/Favorite")]
     [AllowAnonymous]

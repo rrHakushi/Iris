@@ -25,6 +25,32 @@ export const tesseractController = new Elysia({ prefix: '/tesseract' })
     }
   )
 
+  // --- 1b. GET /tesseract/rtc-config ---
+  .get(
+    '/rtc-config',
+    {
+      detail: {
+        summary: 'Get WebRTC ICE/STUN/TURN configuration for Tesseract',
+      },
+    },
+    () => {
+      const iceServers: Array<{ urls: string | string[]; username?: string; credential?: string }> = [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+      ]
+      const turnUrls = Bun.env.TESSERACT_TURN_URLS?.split(',').map((u) => u.trim()).filter(Boolean)
+      if (turnUrls && turnUrls.length > 0) {
+        iceServers.push({
+          urls: turnUrls,
+          username: Bun.env.TESSERACT_TURN_USERNAME || undefined,
+          credential: Bun.env.TESSERACT_TURN_CREDENTIAL || undefined,
+        })
+      }
+      return { iceServers, iceCandidatePoolSize: 4 }
+    }
+  )
+
   // --- 2. GET /tesseract/events (SSE fallback when WS upgrade is unavailable) ---
   .get(
     '/events',

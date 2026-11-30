@@ -161,7 +161,7 @@ export function IrisFriendsModal({
     if (!isAuthenticated) return
     setIsLoading(true)
     try {
-      const res = await elysia.carina.friends.get({ query: { limit: 50 } })
+      const res = await elysia.eleuthia.friends.get({ query: { limit: 50 } })
       if (!res.error && res.data?.success) {
         setFriends((res.data.friends as any[]) || [])
         setIncomingRequests((res.data.incomingRequests as any[]) || [])
@@ -202,7 +202,7 @@ export function IrisFriendsModal({
       prev.map((f) => (f.id === friend.id ? { ...f, isPrivate: nextPrivate } : f))
     )
     try {
-      const res = await elysia.carina.friends({ friendId: friend.id }).patch({
+      const res = await elysia.eleuthia.friends({ friendId: friend.id }).patch({
         isPrivate: nextPrivate,
       })
       if (res.error) {
@@ -238,7 +238,7 @@ export function IrisFriendsModal({
     setNicknameModal((prev) => ({ ...prev, isSaving: true }))
 
     try {
-      const res = await elysia.carina.friends({ friendId: target.id }).patch({
+      const res = await elysia.eleuthia.friends({ friendId: target.id }).patch({
         nickname: newNick,
       })
       if (!res.error) {
@@ -260,7 +260,7 @@ export function IrisFriendsModal({
   // Handle remove friend
   const handleRemoveFriend = async (friend: FriendItem) => {
     try {
-      const res = await elysia.carina.friends({ friendId: friend.id }).delete()
+      const res = await elysia.eleuthia.friends({ friendId: friend.id }).delete()
       if (!res.error) {
         setFriends((prev) => prev.filter((f) => f.id !== friend.id))
         toast.success(`Removed @${friend.user.username} from friends.`)
@@ -279,7 +279,7 @@ export function IrisFriendsModal({
   ) => {
     setActionLoadingIds((prev) => ({ ...prev, [requestId]: true }))
     try {
-      const res = await elysia.carina.friends
+      const res = await elysia.eleuthia.friends
         .requests({ requestId })
         .respond.post({ action })
 
@@ -301,7 +301,7 @@ export function IrisFriendsModal({
   const handleCancelOutgoing = async (requestId: string) => {
     setActionLoadingIds((prev) => ({ ...prev, [requestId]: true }))
     try {
-      const res = await elysia.carina.friends.requests({ requestId }).delete()
+      const res = await elysia.eleuthia.friends.requests({ requestId }).delete()
       if (!res.error) {
         setOutgoingRequests((prev) => prev.filter((r) => r.id !== requestId))
         toast.success("Friend request cancelled.")
@@ -318,7 +318,7 @@ export function IrisFriendsModal({
   // Handle block user
   const handleBlockUser = async (username: string) => {
     try {
-      const res = await elysia.carina.friends.block.post({ targetUsername: username })
+      const res = await elysia.eleuthia.friends.block.post({ targetUsername: username })
       if (!res.error) {
         toast.success(`Blocked @${username}.`)
         fetchFriendsData()
@@ -334,7 +334,7 @@ export function IrisFriendsModal({
   const handleUnblockUser = async (blockId: string, username: string) => {
     setActionLoadingIds((prev) => ({ ...prev, [blockId]: true }))
     try {
-      const res = await elysia.carina.friends.block({ blockId }).delete()
+      const res = await elysia.eleuthia.friends.block({ blockId }).delete()
       if (!res.error) {
         setBlockedUsers((prev) => prev.filter((b) => b.id !== blockId))
         toast.success(`Unblocked @${username}.`)
@@ -359,7 +359,7 @@ export function IrisFriendsModal({
     setIsSearchingUser(true)
     setSearchUserError(null)
     try {
-      const res = await elysia.carina.users.get({
+      const res = await elysia.eleuthia.users.get({
         query: { q: trimmed, limit: 1 },
       })
       const found = res.data?.users?.find(
@@ -391,7 +391,7 @@ export function IrisFriendsModal({
 
     setIsSendingRequest(true)
     try {
-      const res = await elysia.carina.friends.requests.post({
+      const res = await elysia.eleuthia.friends.requests.post({
         targetUsername: target,
         message: addMessage.trim() || undefined,
       })
@@ -676,7 +676,7 @@ export function IrisFriendsModal({
                                   </Button>
                                   <DropdownMenu placement="bottom end" className="w-48 rounded-xl p-1">
                                     <DropdownMenuItem
-                                      href={`/carina/users/${f.user.id}`}
+                                      href={`/eleuthia/users/${f.user.id}`}
                                       onClick={() => onOpenChange(false)}
                                     >
                                       <IconArrowRight className="size-3.5" />
@@ -778,7 +778,7 @@ export function IrisFriendsModal({
                                 </div>
 
                                 <Link
-                                  href={`/carina/users/${f.user.id}`}
+                                  href={`/eleuthia/users/${f.user.id}`}
                                   onClick={() => onOpenChange(false)}
                                   className="mb-1 text-xs font-semibold text-primary hover:underline flex items-center gap-1"
                                 >

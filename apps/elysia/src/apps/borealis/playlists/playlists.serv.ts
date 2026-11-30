@@ -3,8 +3,8 @@ import { prisma, countOf, toDate, or, type MediaType } from '@NamelessLiberty/db
 import { NotFound, BadRequest, Forbidden } from '../../../core/errors/http-errors'
 import { getProfileCustomization } from '@NamelessLiberty/shared'
 import { IRISBitField, IRISFlags } from '@NamelessLiberty/permissions'
-import { ActivityServ } from '../../carina/activity/activity.serv'
-import { CarinaUsersServ } from '../../carina/users/users.serv'
+import { ActivityServ } from '../../eleuthia/activity/activity.serv'
+import { EleuthiaUsersServ } from '../../eleuthia/users/users.serv'
 
 export interface ListPlaylistsQuery {
   page?: number
@@ -275,7 +275,7 @@ export class BorealisPlaylistsServ extends BaseService {
       },
     }).catch(() => {})
 
-    CarinaUsersServ.evaluateBadgesNonBlocking(userId)
+    EleuthiaUsersServ.evaluateBadgesNonBlocking(userId)
 
     return {
       success: true,

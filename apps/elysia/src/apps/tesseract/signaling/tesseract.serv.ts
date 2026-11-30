@@ -862,6 +862,37 @@ export class TesseractServ {
         return
       }
 
+      case 'relay:ctrl':
+      case 'relay:xfer': {
+        if (!msg.toPeerId || typeof msg.toPeerId !== 'string') return
+        const target = await store.getPeer(roomId, msg.toPeerId)
+        if (!target) return
+
+        const event: TesseractServerEvent =
+          msg.type === 'relay:ctrl'
+            ? {
+                event: 'relay:ctrl',
+                data: { fromPeerId: peerId, payload: String(msg.payload ?? '') },
+                timestamp: Date.now(),
+              }
+            : {
+                event: 'relay:xfer',
+                data: {
+                  fromPeerId: peerId,
+                  transferId: String(msg.transferId ?? ''),
+                  frameType: msg.frameType === 'chunk' ? 'chunk' : 'header',
+                  data: String(msg.data ?? ''),
+                },
+                timestamp: Date.now(),
+              }
+
+        await store.publishBus({
+          targetPeerId: msg.toPeerId,
+          event,
+        })
+        return
+      }
+
       case 'direct:offer': {
         // Server-side enforcement: Direct Send is strictly for logged-in IRIS users
         if (!peer.isAuthenticated || !peer.user) {

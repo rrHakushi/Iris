@@ -243,6 +243,6 @@ Handles incoming message frames from clients.
 - `jose` — `jwtVerify`
 
 ### Called By / Imported By
-- [apps/carina/notifications/notifications.serv.ts](../../apps/carina/notifications/notifications.serv.md) ([[apps/carina/notifications/notifications.serv]]) — `wsHub`
+- [apps/eleuthia/notifications/notifications.serv.ts](../../apps/eleuthia/notifications/notifications.serv.md) ([[apps/eleuthia/notifications/notifications.serv]]) — `wsHub`
 - [apps/servarr/realtime/servarr-realtime.serv.ts](../../apps/servarr/realtime/servarr-realtime.serv.md) ([[apps/servarr/realtime/servarr-realtime.serv]]) — `wsHub`
 - [server.ts](../../server.md) ([[server]]) — `wsHub`

@@ -10,7 +10,7 @@ const REPO_ROOT = path.resolve(NEXT_ROOT, "..", "..")
 const ALL_APPS = [
   "akaromi",
   "borealis",
-  "carina",
+  "eleuthia",
   "kiroshi",
   "reliquary",
   "runa",
@@ -23,7 +23,7 @@ type AppId = (typeof ALL_APPS)[number]
 const APP_PACKAGE_MAP: Record<AppId, string> = {
   akaromi: "@NamelessLiberty/akaromi",
   borealis: "@NamelessLiberty/borealis",
-  carina: "@NamelessLiberty/carina",
+  eleuthia: "@NamelessLiberty/eleuthia",
   kiroshi: "@NamelessLiberty/kiroshi",
   reliquary: "@NamelessLiberty/reliquary",
   runa: "@NamelessLiberty/iris",

@@ -6,7 +6,7 @@ export default async function RootPage() {
   const session = await auth()
 
   if (!session) {
-    redirect("/carina/auth/login")
+    redirect("/eleuthia/auth/login")
   }
 
   return <LastAppRedirect />

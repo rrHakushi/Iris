@@ -59,7 +59,7 @@ export function OAuthAppsSettingsTab({
     setError(null)
 
     try {
-      const res = await elysia.carina.oauth.apps.get({
+      const res = await elysia.eleuthia.oauth.apps.get({
         fetch: { credentials: "include" },
       })
 
@@ -97,7 +97,7 @@ export function OAuthAppsSettingsTab({
   ): Promise<boolean> => {
     setIsCreating(true)
     try {
-      const res = await elysia.carina.oauth.apps.post(payload, {
+      const res = await elysia.eleuthia.oauth.apps.post(payload, {
         fetch: { credentials: "include" },
       })
 
@@ -143,7 +143,7 @@ export function OAuthAppsSettingsTab({
         logoUrl: payload.logoUrl ?? undefined,
         websiteUrl: payload.websiteUrl ?? undefined,
       }
-      const res = await elysia.carina.oauth.apps({ id }).put(cleanPayload, {
+      const res = await elysia.eleuthia.oauth.apps({ id }).put(cleanPayload, {
         fetch: { credentials: "include" },
       })
 
@@ -183,7 +183,7 @@ export function OAuthAppsSettingsTab({
 
     setRegeneratingId(app.id)
     try {
-      const res = await elysia.carina.oauth
+      const res = await elysia.eleuthia.oauth
         .apps({ id: app.id })
         ["regenerate-secret"].post({}, { fetch: { credentials: "include" } })
 
@@ -219,7 +219,7 @@ export function OAuthAppsSettingsTab({
 
     setDeletingId(app.id)
     try {
-      const res = await elysia.carina.oauth
+      const res = await elysia.eleuthia.oauth
         .apps({ id: app.id })
         .delete()
 

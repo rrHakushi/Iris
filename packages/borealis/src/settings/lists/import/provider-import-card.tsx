@@ -61,7 +61,7 @@ export function ProviderImportCard({
           ? window.location.href
           : "/settings?tab=lists"
 
-      const { data, error } = await elysia.carina
+      const { data, error } = await elysia.eleuthia
         .connections({ connectionId: config.id })
         .auth.get({
           query: { returnTo },
@@ -85,7 +85,7 @@ export function ProviderImportCard({
   const handleStartImport = async (selectedTypes: string[]) => {
     setIsStartingImport(true)
     try {
-      const { data, error } = await elysia.carina
+      const { data, error } = await elysia.eleuthia
         .connections({ connectionId: config.id })
         .sync.post(undefined, {
           fetch: { credentials: "include" },

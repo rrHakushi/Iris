@@ -41,13 +41,13 @@ export function renderIrisAppIcon(
 export function getIrisApps(t: (key: string) => string): IrisApp[] {
   const apps: IrisApp[] = [
     {
-      id: "carina",
-      name: t ? t("irisAccount.name") : "Carina",
-      href: "/carina",
+      id: "eleuthia",
+      name: t ? t("irisAccount.name") : "Eleuthia",
+      href: "/eleuthia",
       color: "#f59e0b",
       gradient:
         "linear-gradient(135deg, #fbbf24 0%, #f97316 25%, #fb7185 50%, #e11d48 75%, #881337 100%)",
-      icon: "/icons/carina.png",
+      icon: "/icons/eleuthia.png",
       description: t
         ? t("irisAccount.description")
         : "Unified identity, user profile, security, and sessions.",

@@ -200,7 +200,7 @@ export function BadgeShowcaseCard({
     if (disabled || isSyncing || !user?.id) return
     setIsSyncing(true)
     try {
-      const { data, error } = await elysia.carina
+      const { data, error } = await elysia.eleuthia
         .users({ userId: user.id })
         .badges.evaluate.post()
       if (error) {

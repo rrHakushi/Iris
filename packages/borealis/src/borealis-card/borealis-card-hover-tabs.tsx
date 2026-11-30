@@ -1661,7 +1661,7 @@ export function BorealisCardHoverConnectionsTab({
         if ((config as any).onSearchConnections) {
           raw = await (config as any).onSearchConnections(provider.key, q, searchCategoryType)
         } else {
-          const res = await elysia.carina.connections.search.get({
+          const res = await elysia.eleuthia.connections.search.get({
             query: {
               provider: provider.key.toUpperCase(),
               q,

@@ -18,7 +18,7 @@ The **Jellyfin Server Plugin for Borealis (JellyBorealis)** integrates your Jell
 3. **Per-Library Scrobble Thresholds**:
    - Configure independent scrobble completion percentages (e.g. 85% for Anime, 90% for TV, 95% for Movies) per Jellyfin library, with a global user fallback.
 4. **Elysia API Integration**:
-   - Strictly communicates with modern Borealis & Carina backend endpoints (`/carina/users/me`, `/borealis/search?q=...&category=...`, `/borealis/media/{category}/{id}`, `/borealis/lists/{category}/{id}`, `/borealis/lists/{category}/{id}/increment`, `/carina/favorites/{category}/{id}`).
+   - Strictly communicates with modern Borealis & Eleuthia backend endpoints (`/eleuthia/users/me`, `/borealis/search?q=...&category=...`, `/borealis/media/{category}/{id}`, `/borealis/lists/{category}/{id}`, `/borealis/lists/{category}/{id}/increment`, `/eleuthia/favorites/{category}/{id}`).
    - Authenticated via `x-api-key`.
 5. **Embedded Assets & Zero External Icon Dependencies**:
    - Official Borealis icon bundled directly into the plugin assembly DLL (`thumb.png`).

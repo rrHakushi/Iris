@@ -147,7 +147,7 @@ export function FavoritesTab({
           }
           if (!targetId) return null
 
-          return await (elysia.carina.users as any)({
+          return await (elysia.eleuthia.users as any)({
             userId: targetId,
           }).favorites.all.get({
             query: { limit: 50 },

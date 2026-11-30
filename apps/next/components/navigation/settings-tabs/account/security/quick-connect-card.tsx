@@ -56,7 +56,7 @@ export function QuickConnectCard(): React.JSX.Element {
     setSuccess(null)
 
     try {
-      const res = await elysia.carina.auth.qc.approve.post({
+      const res = await elysia.eleuthia.auth.qc.approve.post({
         code: cleanCode,
       })
 

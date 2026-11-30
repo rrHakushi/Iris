@@ -79,7 +79,7 @@ async function syncPendingEntryHours(
 const KNOWN_APPS = new Set([
   "akaromi",
   "borealis",
-  "carina",
+  "eleuthia",
   "kiroshi",
   "reliquary",
   "runa",
@@ -251,7 +251,7 @@ export function TauriTitlebar(): React.JSX.Element | null {
   }, [trackerOpen])
 
   useEffect(() => {
-    if (!isTauri) return
+    if (!isDesktopTauri) return
     const tauri = getTauri()
     const invoke = tauri?.core?.invoke
     const listen = tauri?.event?.listen
@@ -316,6 +316,37 @@ export function TauriTitlebar(): React.JSX.Element | null {
       unlistenState?.()
       unlistenGlobalPause?.()
     }
+  }, [isDesktopTauri])
+
+  // Open external target="_blank" links (e.g. Kiroshi search results) in the system browser when running in Tauri
+  useEffect(() => {
+    if (!isTauri) return
+    const invoke = getTauri()?.core?.invoke
+    if (!invoke) return
+
+    const handleDocumentClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return
+      }
+      const target = e.target as Element | null
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null
+      if (!anchor) return
+
+      const rawHref = anchor.getAttribute("href") || ""
+      if (!/^https?:\/\//i.test(rawHref)) return
+
+      const isBlank = anchor.target === "_blank"
+      const isExternalOrigin = anchor.origin !== window.location.origin
+      if (!isBlank && !isExternalOrigin) return
+
+      e.preventDefault()
+      invoke("plugin:opener|open_url", { url: anchor.href }).catch(() => {
+        window.open(anchor.href, "_blank", "noopener,noreferrer")
+      })
+    }
+
+    document.addEventListener("click", handleDocumentClick)
+    return () => document.removeEventListener("click", handleDocumentClick)
   }, [isTauri])
 
   if (!isTauri || !isDesktopTauri) return null

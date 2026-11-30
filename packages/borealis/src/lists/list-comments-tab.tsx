@@ -297,7 +297,7 @@ export function ListCommentsTab({
         const targetId = await getTargetUserId()
         if (!targetId) return
 
-        const res = await elysia.carina
+        const res = await elysia.eleuthia
           .comments.lists({ userId: targetId })({ mediaType })
           .get({
             query: {
@@ -429,7 +429,7 @@ export function ListCommentsTab({
       const targetId = await getTargetUserId()
       if (!targetId) return
 
-      const res = await elysia.carina
+      const res = await elysia.eleuthia
         .comments.lists({ userId: targetId })({ mediaType })
         .post({
           content: commentText.trim(),
@@ -481,7 +481,7 @@ export function ListCommentsTab({
 
     setIsSubmittingReply(true)
     try {
-      const res = await elysia.carina
+      const res = await elysia.eleuthia
         .comments({ commentId })
         .reply.post({
           content: replyText.trim(),
@@ -521,7 +521,7 @@ export function ListCommentsTab({
 
     setIsSavingEditReply(true)
     try {
-      const res = await elysia.carina
+      const res = await elysia.eleuthia
         .comments({ commentId })
         .reply({ replyId: editingReplyId! })
         .patch({
@@ -562,7 +562,7 @@ export function ListCommentsTab({
 
     setIsDeletingReply(true)
     try {
-      const res = await elysia.carina
+      const res = await elysia.eleuthia
         .comments({ commentId: deleteReplyTarget.commentId })
         .reply({ replyId: deleteReplyTarget.id })
         .delete()
@@ -599,7 +599,7 @@ export function ListCommentsTab({
 
     setIsDeletingComment(true)
     try {
-      const res = await elysia.carina
+      const res = await elysia.eleuthia
         .comments({ commentId: deleteCommentTarget.id })
         .delete()
 

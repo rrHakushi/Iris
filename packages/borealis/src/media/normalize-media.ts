@@ -42,9 +42,19 @@ export function toNormalizedMediaOverview(
                   : key.charAt(0).toUpperCase() + key.slice(1)
         entries.push({ url: val, site: label })
       } else if (val && typeof val === "object" && "url" in val && typeof (val as any).url === "string") {
+        let fallbackSite = key.charAt(0).toUpperCase() + key.slice(1)
+        if (key.startsWith("website_")) {
+          try {
+            const host = new URL((val as any).url).hostname.replace(/^www\./, "")
+            const base = host.split(".")[0] || host
+            fallbackSite = base.charAt(0).toUpperCase() + base.slice(1)
+          } catch {
+            fallbackSite = "Website"
+          }
+        }
         entries.push({
           url: (val as any).url,
-          site: (val as any).site || (val as any).name || key.charAt(0).toUpperCase() + key.slice(1),
+          site: (val as any).site || (val as any).name || fallbackSite,
           type: (val as any).type,
         })
       }

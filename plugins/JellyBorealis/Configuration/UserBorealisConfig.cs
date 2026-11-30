@@ -21,7 +21,7 @@ public class UserBorealisConfig
     public string BorealisServerUrl { get; set; } = "http://localhost:4000";
 
     /// <summary>
-    /// Gets or sets the cached username resolved via /carina/users/me with the API key.
+    /// Gets or sets the cached username resolved via /eleuthia/users/me with the API key.
     /// </summary>
     public string? CachedUsername { get; set; }
 

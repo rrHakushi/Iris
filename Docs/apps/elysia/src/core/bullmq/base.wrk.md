@@ -2,7 +2,7 @@
 
 - **Source**: [`core/bullmq/base.wrk.ts`](../../../../../../apps/elysia/src/core/bullmq/base.wrk.ts)
 - **Layer / Role**: BullMQ Background Worker
-- **Extended By**: [`MediaSyncWorker`](../../apps/borealis/sync/media.wrk.md) ([[apps/borealis/sync/media.wrk]]), [`ConnectionProviderWorker`](../../apps/carina/connections/connection-sync.wrk.md) ([[apps/carina/connections/connection-sync.wrk]]), [`EmailWorker`](../email/email.wrk.md) ([[core/email/email.wrk]])
+- **Extended By**: [`MediaSyncWorker`](../../apps/borealis/sync/media.wrk.md) ([[apps/borealis/sync/media.wrk]]), [`ConnectionProviderWorker`](../../apps/eleuthia/connections/connection-sync.wrk.md) ([[apps/eleuthia/connections/connection-sync.wrk]]), [`EmailWorker`](../email/email.wrk.md) ([[core/email/email.wrk]])
 
 ## Exported Types, Methods & Algorithms
 
@@ -81,6 +81,6 @@ Gracefully pauses intake and drains in-flight jobs before closing the Redis conn
 
 ### Called By / Imported By
 - [apps/borealis/sync/media.wrk.ts](../../apps/borealis/sync/media.wrk.md) ([[apps/borealis/sync/media.wrk]]) — `BaseBullMQWorker`
-- [apps/carina/connections/connection-sync.wrk.ts](../../apps/carina/connections/connection-sync.wrk.md) ([[apps/carina/connections/connection-sync.wrk]]) — `BaseBullMQWorker`
+- [apps/eleuthia/connections/connection-sync.wrk.ts](../../apps/eleuthia/connections/connection-sync.wrk.md) ([[apps/eleuthia/connections/connection-sync.wrk]]) — `BaseBullMQWorker`
 - [core/bullmq/registry.ts](./registry.md) ([[core/bullmq/registry]]) — `BaseBullMQWorker`
 - [core/email/email.wrk.ts](../email/email.wrk.md) ([[core/email/email.wrk]]) — `BaseBullMQWorker`

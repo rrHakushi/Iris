@@ -256,7 +256,7 @@ export function IrisUserMenu({
 
       inFlightBookmarksPromise = (async () => {
         try {
-          const { data, error } = await elysia.carina.bookmarks.get({
+          const { data, error } = await elysia.eleuthia.bookmarks.get({
             query: { limit: 50 },
           })
           if (error || !data) return null
@@ -526,7 +526,7 @@ export function IrisUserMenu({
 
     if (isAuthenticated) {
       try {
-        await elysia.carina.bookmarks.put({
+        await elysia.eleuthia.bookmarks.put({
           bookmarks: bookmarks.map((b, idx) => ({
             id: b.id,
             title: safeEncryptText(b.title, vaultKey),
@@ -572,7 +572,7 @@ export function IrisUserMenu({
     }
     if (!isAuthenticated) return
 
-    const { error } = await elysia.carina
+    const { error } = await elysia.eleuthia
       .bookmarks({ bookmarkId: id })
       .delete()
 
@@ -602,7 +602,7 @@ export function IrisUserMenu({
     cachedBookmarks = updated
 
     try {
-      await elysia.carina.bookmarks({ bookmarkId: bm.id }).patch({
+      await elysia.eleuthia.bookmarks({ bookmarkId: bm.id }).patch({
         pinned: newPinned,
       })
     } catch {
@@ -624,7 +624,7 @@ export function IrisUserMenu({
   }) => {
     if (data.id) {
       if (isAuthenticated) {
-        const { data: resData, error } = await elysia.carina
+        const { data: resData, error } = await elysia.eleuthia
           .bookmarks({ bookmarkId: data.id })
           .patch({
             title: safeEncryptText(data.title, vaultKey),
@@ -659,7 +659,7 @@ export function IrisUserMenu({
       }
     } else {
       if (isAuthenticated) {
-        const { data: resData, error } = await elysia.carina.bookmarks.post({
+        const { data: resData, error } = await elysia.eleuthia.bookmarks.post({
           title: safeEncryptText(data.title, vaultKey),
           url: safeEncryptText(data.url, vaultKey),
           icon: data.icon,
@@ -818,7 +818,7 @@ export function IrisUserMenu({
   // User Card section
   const renderUserCard = (isCompact = false) => (
     <Link
-      href={userId ? `/carina/users/${userId}` : `/carina`}
+      href={userId ? `/eleuthia/users/${userId}` : `/eleuthia`}
       onClick={() => setMenuOpen(false)}
       className={cn(
         "group transition-all",

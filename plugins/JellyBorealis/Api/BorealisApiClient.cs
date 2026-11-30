@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.Borealis.Api;
 
 /// <summary>
-/// REST API client communicating exclusively with modern Borealis and Carina (Elysia) backend via x-api-key.
+/// REST API client communicating exclusively with modern Borealis and Eleuthia (Elysia) backend via x-api-key.
 /// </summary>
 public class BorealisApiClient
 {
@@ -47,7 +47,7 @@ public class BorealisApiClient
     }
 
     /// <summary>
-    /// Maps normalized media type to Carina favorite category string ("anime" | "tv" | "movie").
+    /// Maps normalized media type to Eleuthia favorite category string ("anime" | "tv" | "movie").
     /// </summary>
     public static string ToFavoriteCategory(string? mediaType)
     {
@@ -79,7 +79,7 @@ public class BorealisApiClient
     }
 
     /// <summary>
-    /// Resolves and caches the authenticated username via GET /carina/users/me using the provided API key.
+    /// Resolves and caches the authenticated username via GET /eleuthia/users/me using the provided API key.
     /// </summary>
     public virtual async Task<string?> GetUsernameAsync(string apiKey, string baseUrl)
     {
@@ -93,14 +93,14 @@ public class BorealisApiClient
         try
         {
             var cleanBase = CleanBaseUrl(baseUrl);
-            var url = $"{cleanBase}/carina/users/me";
+            var url = $"{cleanBase}/eleuthia/users/me";
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.Add("x-api-key", apiKey);
 
             var response = await SendWithTimeoutAsync(request).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("[Borealis ApiClient] /carina/users/me returned status {StatusCode} from '{Url}'", response.StatusCode, url);
+                _logger.LogWarning("[Borealis ApiClient] /eleuthia/users/me returned status {StatusCode} from '{Url}'", response.StatusCode, url);
                 return null;
             }
 
@@ -122,7 +122,7 @@ public class BorealisApiClient
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[Borealis ApiClient] Failed to resolve username from /carina/users/me");
+            _logger.LogError(ex, "[Borealis ApiClient] Failed to resolve username from /eleuthia/users/me");
         }
 
         return null;
@@ -435,7 +435,7 @@ public class BorealisApiClient
     }
 
     /// <summary>
-    /// Fetches favorite status via GET /carina/favorites/{category}/{targetId}.
+    /// Fetches favorite status via GET /eleuthia/favorites/{category}/{targetId}.
     /// </summary>
     public virtual async Task<JsonElement?> GetFavoriteStatusAsync(string mediaType, int targetId, string apiKey, string baseUrl, string? explicitUsername = null)
     {
@@ -444,7 +444,7 @@ public class BorealisApiClient
         {
             var category = ToFavoriteCategory(mediaType);
             var cleanBase = CleanBaseUrl(baseUrl);
-            var url = $"{cleanBase}/carina/favorites/{category}/{targetId}";
+            var url = $"{cleanBase}/eleuthia/favorites/{category}/{targetId}";
 
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             if (!string.IsNullOrWhiteSpace(apiKey))
@@ -467,7 +467,7 @@ public class BorealisApiClient
     }
 
     /// <summary>
-    /// Adds a favorite via POST /carina/favorites.
+    /// Adds a favorite via POST /eleuthia/favorites.
     /// </summary>
     public virtual async Task<bool> AddFavoriteAsync(string mediaType, int targetId, string title, string apiKey, string baseUrl, string? explicitUsername = null)
     {
@@ -476,7 +476,7 @@ public class BorealisApiClient
         {
             var category = ToFavoriteCategory(mediaType);
             var cleanBase = CleanBaseUrl(baseUrl);
-            var url = $"{cleanBase}/carina/favorites";
+            var url = $"{cleanBase}/eleuthia/favorites";
 
             using var request = new HttpRequestMessage(HttpMethod.Post, url);
             if (!string.IsNullOrWhiteSpace(apiKey))
@@ -498,7 +498,7 @@ public class BorealisApiClient
     }
 
     /// <summary>
-    /// Deletes a favorite via DELETE /carina/favorites/{category}/{targetId}.
+    /// Deletes a favorite via DELETE /eleuthia/favorites/{category}/{targetId}.
     /// </summary>
     public virtual async Task<bool> DeleteFavoriteAsync(string mediaType, int targetId, string apiKey, string baseUrl, string? explicitUsername = null)
     {
@@ -507,7 +507,7 @@ public class BorealisApiClient
         {
             var category = ToFavoriteCategory(mediaType);
             var cleanBase = CleanBaseUrl(baseUrl);
-            var url = $"{cleanBase}/carina/favorites/{category}/{targetId}";
+            var url = $"{cleanBase}/eleuthia/favorites/{category}/{targetId}";
 
             using var request = new HttpRequestMessage(HttpMethod.Delete, url);
             if (!string.IsNullOrWhiteSpace(apiKey))

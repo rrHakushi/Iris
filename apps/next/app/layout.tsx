@@ -8,9 +8,15 @@ import { getLocale, getMessages } from "next-intl/server"
 import { Providers } from "@/components/providers"
 import { TauriTitlebar } from "@/components/tauri-titlebar"
 import { getRuntimeEnabledApps } from "@/config/enabled-apps-server"
-import { Metadata } from "next"
+import { Metadata, Viewport } from "next"
 
 export const dynamic = "force-dynamic"
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+}
 
 
 const oxaniumHeading = Oxanium({

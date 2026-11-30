@@ -19,14 +19,14 @@ import {
   getKiroshiSidebarConfig,
 } from "@NamelessLiberty/kiroshi"
 // @app:kiroshi:end
-// @app:carina:start
+// @app:eleuthia:start
 import {
-  useCarinaSidebarConfig,
-  getCarinaSidebarConfig,
-  useCarinaUserSidebarConfig,
-  getCarinaUserSidebarConfig,
-} from "@NamelessLiberty/carina"
-// @app:carina:end
+  useEleuthiaSidebarConfig,
+  getEleuthiaSidebarConfig,
+  useEleuthiaUserSidebarConfig,
+  getEleuthiaUserSidebarConfig,
+} from "@NamelessLiberty/eleuthia"
+// @app:eleuthia:end
 // @app:tesseract:start
 import {
   useTesseractSidebarConfig,
@@ -62,9 +62,9 @@ export function useAllAppSidebarConfigs(
   // @app:kiroshi:start
   const kiroshiConfig = useKiroshiSidebarConfig(session)
   // @app:kiroshi:end
-  // @app:carina:start
-  const carinaConfig = useCarinaSidebarConfig(session)
-  // @app:carina:end
+  // @app:eleuthia:start
+  const eleuthiaConfig = useEleuthiaSidebarConfig(session)
+  // @app:eleuthia:end
   // @app:tesseract:start
   const tesseractConfig = useTesseractSidebarConfig(session)
   // @app:tesseract:end
@@ -95,13 +95,13 @@ export function useAllAppSidebarConfigs(
         config: kiroshiConfig,
       },
       // @app:kiroshi:end
-      // @app:carina:start
+      // @app:eleuthia:start
       {
-        appId: "carina",
-        appName: "Carina",
-        config: carinaConfig,
+        appId: "eleuthia",
+        appName: "Eleuthia",
+        config: eleuthiaConfig,
       },
-      // @app:carina:end
+      // @app:eleuthia:end
       // @app:tesseract:start
       {
         appId: "tesseract",
@@ -127,9 +127,9 @@ export function useAllAppSidebarConfigs(
       // @app:kiroshi:start
       kiroshiConfig,
       // @app:kiroshi:end
-      // @app:carina:start
-      carinaConfig,
-      // @app:carina:end
+      // @app:eleuthia:start
+      eleuthiaConfig,
+      // @app:eleuthia:end
       // @app:tesseract:start
       tesseractConfig,
       // @app:tesseract:end
@@ -174,13 +174,13 @@ export function getAllAppSidebarConfigs(
       config: getKiroshiSidebarConfig(session),
     },
     // @app:kiroshi:end
-    // @app:carina:start
+    // @app:eleuthia:start
     {
-      appId: "carina",
-      appName: "Carina",
-      config: getCarinaSidebarConfig(session),
+      appId: "eleuthia",
+      appName: "Eleuthia",
+      config: getEleuthiaSidebarConfig(session),
     },
-    // @app:carina:end
+    // @app:eleuthia:end
     // @app:tesseract:start
     {
       appId: "tesseract",
@@ -207,14 +207,14 @@ export * from "@NamelessLiberty/akaromi/config/akaromi-sidebar-config"
 // @app:kiroshi:start
 export * from "@NamelessLiberty/kiroshi/config/kiroshi-sidebar-config"
 // @app:kiroshi:end
-// @app:carina:start
+// @app:eleuthia:start
 export {
-  useCarinaSidebarConfig,
-  getCarinaSidebarConfig,
-  useCarinaUserSidebarConfig,
-  getCarinaUserSidebarConfig,
+  useEleuthiaSidebarConfig,
+  getEleuthiaSidebarConfig,
+  useEleuthiaUserSidebarConfig,
+  getEleuthiaUserSidebarConfig,
 }
-// @app:carina:end
+// @app:eleuthia:end
 // @app:tesseract:start
 export * from "@NamelessLiberty/tesseract/config/tesseract-sidebar-config"
 // @app:tesseract:end

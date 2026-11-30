@@ -36,7 +36,7 @@ export interface IgdbGamePayload {
   aggregated_rating?: number
   aggregated_rating_count?: number
   status?: number
-  websites?: Array<{ id: number; category: number; url: string }>
+  websites?: Array<{ id: number; category?: number; type?: number | { id: number; type?: string }; url: string }>
   alternative_names?: Array<{ id: number; name: string; comment?: string }>
 }
 
@@ -171,7 +171,7 @@ export class IGDBProvider extends BaseMediaProvider {
         involved_companies.developer, involved_companies.publisher, involved_companies.company.name,
         rating, rating_count, aggregated_rating, aggregated_rating_count,
         status,
-        websites.url, websites.category,
+        websites.url, websites.category, websites.type,
         alternative_names.name;
       where id = ${igdbId};
     `

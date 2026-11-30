@@ -228,7 +228,7 @@
     // Step 2: Authentication & Session Verification
   // Step 2.1: Login Submission & Session Token Persistence
   IrisApi.login = async function (identifier, password) {
-    const data = await request("/carina/auth/login", {
+    const data = await request("/eleuthia/auth/login", {
       method: "POST",
       body: JSON.stringify({ identifier, password }),
     })
@@ -253,11 +253,11 @@
    * Complete MFA verification challenge (email OTP or totp)
    */
   IrisApi.verifyMfa = async function (mfaTicket, code, mfaType = "email") {
-    let endpoint = "/carina/auth/twofactor/email/verify"
+    let endpoint = "/eleuthia/auth/twofactor/email/verify"
     if (mfaType === "totp") {
-      endpoint = "/carina/auth/twofactor/totp/verify"
+      endpoint = "/eleuthia/auth/twofactor/totp/verify"
     } else if (mfaType === "backup_code" || mfaType === "backupcodes") {
-      endpoint = "/carina/auth/twofactor/backupcodes/verify"
+      endpoint = "/eleuthia/auth/twofactor/backupcodes/verify"
     }
     const data = await request(endpoint, {
       method: "POST",
@@ -286,7 +286,7 @@
    * Dispatch / resend MFA verification email
    */
   IrisApi.sendMfaEmail = async function (mfaTicket) {
-    return request("/carina/auth/twofactor/email/send", {
+    return request("/eleuthia/auth/twofactor/email/send", {
       method: "POST",
       body: JSON.stringify({ mfaTicket }),
     })
@@ -300,7 +300,7 @@
     if (!cleanKey) throw new Error("API Key cannot be empty")
 
     const serverUrl = await IrisApi.getValidatedServerUrl()
-    const res = await fetch(`${serverUrl}/carina/users/me`, {
+    const res = await fetch(`${serverUrl}/eleuthia/users/me`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -349,7 +349,7 @@
    */
   IrisApi.checkAuth = async function () {
     try {
-      const data = await request("/carina/users/me")
+      const data = await request("/eleuthia/users/me")
       return { authenticated: true, user: data?.user || data }
     } catch (err) {
       return { authenticated: false, error: err.message }

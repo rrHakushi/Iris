@@ -128,7 +128,7 @@ export function ActivityPostComposer({
     if (!trimmed || submitting) return
     setSubmitting(true)
     try {
-      const { data, error } = await elysia.carina.activity.post({
+      const { data, error } = await elysia.eleuthia.activity.post({
         content: trimmed,
         isSpoiler,
         isPrivate,

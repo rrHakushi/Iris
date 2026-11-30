@@ -7,7 +7,7 @@
 @source "../../../components/**/*.{ts,tsx}";
 @source "../../../../packages/borealis/src/**/*.{ts,tsx}";
 @source "../../../borealis/src/**/*.{ts,tsx}";
-@source "../../../carina/src/**/*.{ts,tsx}";
+@source "../../../eleuthia/src/**/*.{ts,tsx}";
 @source "../../../akaromi/src/**/*.{ts,tsx}";
 @source "../../../kiroshi/src/**/*.{ts,tsx}";
 @source "../../../reliquary/src/**/*.{ts,tsx}";

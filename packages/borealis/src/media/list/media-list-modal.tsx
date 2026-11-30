@@ -1057,10 +1057,10 @@ export function MediaListModal({
           : backendMediaType.toLowerCase()
 
       const { data, error } = isFavorited
-        ? await elysia.carina
+        ? await elysia.eleuthia
           .favorites({ category: favCategory })({ targetId: numericTargetId })
           .delete()
-        : await elysia.carina.favorites.post({
+        : await elysia.eleuthia.favorites.post({
           category: favCategory,
           targetId: numericTargetId,
         })

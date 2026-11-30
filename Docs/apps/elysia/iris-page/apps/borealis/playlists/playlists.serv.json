@@ -1260,7 +1260,7 @@
                   {
                     "id": "m_BorealisPlaylistsServ_createPlaylist_4_5",
                     "kind": "step",
-                    "title": "Calls `CarinaUsersServ.evaluateBadgesNonBlocking`"
+                    "title": "Calls `EleuthiaUsersServ.evaluateBadgesNonBlocking`"
                   },
                   {
                     "id": "m_BorealisPlaylistsServ_createPlaylist_5_6",

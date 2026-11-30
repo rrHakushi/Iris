@@ -40,5 +40,5 @@ export function getRuntimeEnabledApps(): IrisAppId[] {
 
 export function isAccountCreationAllowed(): boolean {
   const config = readLiveIrisConfig()
-  return config?.carina?.auth?.register?.allowAccountCreation !== false
+  return config?.eleuthia?.auth?.register?.allowAccountCreation !== false
 }

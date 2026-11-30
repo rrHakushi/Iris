@@ -10139,7 +10139,7 @@
                                   {
                                     "id": "svc_5_BorealisOtherServ_updateItem_7_8_then_1_8_2_loop_0_8_2_1_try_0_8_2_1_1",
                                     "kind": "step",
-                                    "title": "Calls `CarinaNotificationsServ.createNotification`"
+                                    "title": "Calls `EleuthiaNotificationsServ.createNotification`"
                                   }
                                 ],
                                 "catchBlock": [

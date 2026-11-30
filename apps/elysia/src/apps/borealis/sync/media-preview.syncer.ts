@@ -482,11 +482,20 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       }
     }
 
+    const nowUnix = Math.floor(Date.now() / 1000)
+    const status =
+      typeof item.first_release_date === 'number' && item.first_release_date > 0
+        ? item.first_release_date <= nowUnix
+          ? 'RELEASED'
+          : 'UPCOMING'
+        : 'UNKNOWN'
+
     const created = await prisma.orm.public.Game.create({
       igdbId: item.id,
       titlePrimary,
       coverImage,
       releaseDateYear,
+      status,
       developers: [],
       gameModes: [],
       languages: [],

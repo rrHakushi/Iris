@@ -83,7 +83,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
     if (authStatus === "unauthenticated") {
       const fullUrl = window.location.href
       router.push(
-        `/carina/auth/login?callbackUrl=${encodeURIComponent(fullUrl)}`
+        `/eleuthia/auth/login?callbackUrl=${encodeURIComponent(fullUrl)}`
       )
     }
   }, [authStatus, router])
@@ -97,7 +97,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
     }
 
     try {
-      const res = await elysia.carina.oauth.authorize.get({
+      const res = await elysia.eleuthia.oauth.authorize.get({
         query: {
           client_id: clientId,
           redirect_uri: redirectUri,
@@ -149,7 +149,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
   const handleAuthorize = async () => {
     setIsSubmitting(true)
     try {
-      const res = await elysia.carina.oauth.authorize.post(
+      const res = await elysia.eleuthia.oauth.authorize.post(
         {
           client_id: clientId,
           redirect_uri: redirectUri,

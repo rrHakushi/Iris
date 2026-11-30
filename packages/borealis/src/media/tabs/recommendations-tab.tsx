@@ -74,7 +74,7 @@ export function RecommendationsMediaTab({
     if (!isAuthenticated) return
     setIsLoadingFriends(true)
     try {
-      const res = await elysia.carina.friends.get()
+      const res = await elysia.eleuthia.friends.get()
       if (!res.error && res.data?.success) {
         setFriends((res.data.friends as unknown as FriendItem[]) || [])
       }
@@ -128,7 +128,7 @@ export function RecommendationsMediaTab({
 
     setIsSending(true)
     try {
-      const res = await elysia.carina.friends.recommend.post({
+      const res = await elysia.eleuthia.friends.recommend.post({
         friendIds: selectedFriendIds,
         mediaType: media.category,
         mediaId: media.id,

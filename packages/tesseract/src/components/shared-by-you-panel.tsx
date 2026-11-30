@@ -214,7 +214,7 @@ export function SharedByYouPanel() {
             </Button>
           ) : (
             <Link
-              href="/carina/auth/login"
+              href="/eleuthia/auth/login"
               className="inline-flex h-7 items-center gap-1.5 rounded-2xl border border-dashed border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-lime-500/50 hover:text-foreground"
             >
               <IconLock className="size-3.5" />

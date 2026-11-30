@@ -142,10 +142,10 @@
                         "type": "a",
                         "key": "caller-0",
                         "props": {
-                          "href": "/docs/apps/carina/oauth/oauth.serv",
+                          "href": "/docs/apps/eleuthia/oauth/oauth.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/oauth/oauth.serv.ts (SUPPORTED_SCOPES, parseScopes, generateClientId, generateClientSecret, hashClientSecret, verifyClientSecret, verifyPkceChallenge, generateSecureToken, getIssuerUrl)"
+                        "text": "apps/eleuthia/oauth/oauth.serv.ts (SUPPORTED_SCOPES, parseScopes, generateClientId, generateClientSecret, hashClientSecret, verifyClientSecret, verifyPkceChallenge, generateSecureToken, getIssuerUrl)"
                       }
                     ]
                   }

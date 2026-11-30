@@ -63,5 +63,5 @@ Static compatibility facade preserving existing callers (`EmailService.send*`).
 - _None_
 
 ### Called By / Imported By
-- [apps/carina/auth/auth.serv.ts](../../apps/carina/auth/auth.serv.md) ([[apps/carina/auth/auth.serv]]) — `EmailService`
-- [apps/carina/email-2fa/email-2fa.serv.ts](../../apps/carina/email-2fa/email-2fa.serv.md) ([[apps/carina/email-2fa/email-2fa.serv]]) — `EmailService`
+- [apps/eleuthia/auth/auth.serv.ts](../../apps/eleuthia/auth/auth.serv.md) ([[apps/eleuthia/auth/auth.serv]]) — `EmailService`
+- [apps/eleuthia/email-2fa/email-2fa.serv.ts](../../apps/eleuthia/email-2fa/email-2fa.serv.md) ([[apps/eleuthia/email-2fa/email-2fa.serv]]) — `EmailService`

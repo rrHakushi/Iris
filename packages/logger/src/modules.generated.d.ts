@@ -33,13 +33,13 @@ export interface KnownModules {
   "BullMQ:Worker:connection-sync-trakt": true
   "BullMQ:Worker:email-queue": true
   "BullMQ:Worker:media-updates": true
-  "CarinaAuth": true
-  "CarinaBackupCodesServ": true
-  "CarinaEmail2faServ": true
-  "CarinaNotifications": true
-  "CarinaPasskeysServ": true
-  "CarinaTotpServ": true
-  "CarinaUsersServ": true
+  "EleuthiaAuth": true
+  "EleuthiaBackupCodesServ": true
+  "EleuthiaEmail2faServ": true
+  "EleuthiaNotifications": true
+  "EleuthiaPasskeysServ": true
+  "EleuthiaTotpServ": true
+  "EleuthiaUsersServ": true
   "Controller": true
   "Database": true
   "DevModule": true

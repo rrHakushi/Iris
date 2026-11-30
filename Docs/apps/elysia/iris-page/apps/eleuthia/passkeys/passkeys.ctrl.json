@@ -1,0 +1,2877 @@
+{
+  "id": "apps/eleuthia/passkeys/passkeys.ctrl",
+  "title": "Get all passkeys (10 per page)",
+  "description": "",
+  "icon": "IconRoute",
+  "metadata": {
+    "pathname": "/eleuthia/auth/twofactor/passkeys",
+    "relPath": "apps/eleuthia/passkeys/passkeys.ctrl.ts",
+    "role": "Controller",
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "routePaths": [
+      "/eleuthia/auth/twofactor/passkeys",
+      "/eleuthia/auth/twofactor/passkeys",
+      "/eleuthia/auth/twofactor/passkeys/login",
+      "/eleuthia/auth/twofactor/passkeys/login/verify",
+      "/eleuthia/auth/twofactor/passkeys/verify",
+      "/eleuthia/auth/twofactor/passkeys/:passkeyId"
+    ],
+    "errorCount": 13
+  },
+  "root": {
+    "type": "div",
+    "props": {
+      "className": "space-y-6"
+    },
+    "children": [
+      {
+        "type": "Card",
+        "props": {
+          "className": "rounded-2xl"
+        },
+        "children": [
+          {
+            "type": "CardHeader",
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-center justify-between gap-2"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "IconRoute",
+                        "props": {
+                          "className": "size-5 text-primary shrink-0"
+                        }
+                      },
+                      {
+                        "type": "CardTitle",
+                        "props": {
+                          "className": "text-xl text-start"
+                        },
+                        "text": "Get all passkeys (10 per page)"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Badge",
+                    "props": {
+                      "variant": "outline",
+                      "className": "font-mono text-xs"
+                    },
+                    "text": "Controller"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "CardContent",
+            "props": {
+              "className": "space-y-4"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "space-y-2 text-start"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                    },
+                    "text": "Pathname"
+                  },
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex flex-col gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "div",
+                        "key": "path-badge-0",
+                        "props": {
+                          "className": "flex flex-wrap items-center gap-2"
+                        },
+                        "children": [
+                          {
+                            "type": "Badge",
+                            "props": {
+                              "variant": "outline",
+                              "className": "font-mono text-xs bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                            },
+                            "text": "GET"
+                          },
+                          {
+                            "type": "code",
+                            "props": {
+                              "className": "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground"
+                            },
+                            "text": "/eleuthia/auth/twofactor/passkeys"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "div",
+                        "key": "path-badge-1",
+                        "props": {
+                          "className": "flex flex-wrap items-center gap-2"
+                        },
+                        "children": [
+                          {
+                            "type": "Badge",
+                            "props": {
+                              "variant": "outline",
+                              "className": "font-mono text-xs bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30"
+                            },
+                            "text": "POST"
+                          },
+                          {
+                            "type": "code",
+                            "props": {
+                              "className": "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground"
+                            },
+                            "text": "/eleuthia/auth/twofactor/passkeys"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "div",
+                        "key": "path-badge-2",
+                        "props": {
+                          "className": "flex flex-wrap items-center gap-2"
+                        },
+                        "children": [
+                          {
+                            "type": "Badge",
+                            "props": {
+                              "variant": "outline",
+                              "className": "font-mono text-xs bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30"
+                            },
+                            "text": "POST"
+                          },
+                          {
+                            "type": "code",
+                            "props": {
+                              "className": "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground"
+                            },
+                            "text": "/eleuthia/auth/twofactor/passkeys/login"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "div",
+                        "key": "path-badge-3",
+                        "props": {
+                          "className": "flex flex-wrap items-center gap-2"
+                        },
+                        "children": [
+                          {
+                            "type": "Badge",
+                            "props": {
+                              "variant": "outline",
+                              "className": "font-mono text-xs bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30"
+                            },
+                            "text": "POST"
+                          },
+                          {
+                            "type": "code",
+                            "props": {
+                              "className": "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground"
+                            },
+                            "text": "/eleuthia/auth/twofactor/passkeys/login/verify"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "div",
+                        "key": "path-badge-4",
+                        "props": {
+                          "className": "flex flex-wrap items-center gap-2"
+                        },
+                        "children": [
+                          {
+                            "type": "Badge",
+                            "props": {
+                              "variant": "outline",
+                              "className": "font-mono text-xs bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30"
+                            },
+                            "text": "POST"
+                          },
+                          {
+                            "type": "code",
+                            "props": {
+                              "className": "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground"
+                            },
+                            "text": "/eleuthia/auth/twofactor/passkeys/verify"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "div",
+                        "key": "path-badge-5",
+                        "props": {
+                          "className": "flex flex-wrap items-center gap-2"
+                        },
+                        "children": [
+                          {
+                            "type": "Badge",
+                            "props": {
+                              "variant": "outline",
+                              "className": "font-mono text-xs bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+                            },
+                            "text": "DELETE"
+                          },
+                          {
+                            "type": "code",
+                            "props": {
+                              "className": "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground"
+                            },
+                            "text": "/eleuthia/auth/twofactor/passkeys/:passkeyId"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Separator"
+              },
+              {
+                "type": "div",
+                "props": {
+                  "className": "rounded-xl border border-border/60 bg-muted/20 p-3 text-start space-y-2"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center justify-between gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "text-[11px] text-muted-foreground"
+                        },
+                        "text": "Dependents / Callers"
+                      },
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "font-mono text-[11px] text-muted-foreground"
+                        },
+                        "text": "1 caller(s)"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex flex-wrap gap-1.5"
+                    },
+                    "children": [
+                      {
+                        "type": "a",
+                        "key": "caller-0",
+                        "props": {
+                          "href": "/docs/apps/controllers.generated",
+                          "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                        },
+                        "text": "apps/controllers.generated.ts (_ctrl_29)"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Card",
+        "props": {
+          "className": "rounded-2xl"
+        },
+        "children": [
+          {
+            "type": "CardContent",
+            "props": {
+              "className": "pt-6"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-center justify-between gap-2 mb-3 text-start"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "IconArrowsLeftRight",
+                        "props": {
+                          "className": "size-5 text-primary shrink-0"
+                        }
+                      },
+                      {
+                        "type": "h2",
+                        "props": {
+                          "className": "text-lg font-semibold tracking-tight"
+                        },
+                        "text": "Inputs & Outputs"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "span",
+                    "props": {
+                      "className": "text-xs text-muted-foreground font-mono"
+                    },
+                    "text": "25 entries"
+                  }
+                ]
+              },
+              {
+                "type": "Table",
+                "children": [
+                  {
+                    "type": "TableHeader",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "children": [
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Location / Scope"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Field / Params"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Type / Output"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TableBody",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "key": "io-0",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "GET /eleuthia/auth/twofactor/passkeys · Query"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.listQuery"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-1",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "GET /eleuthia/auth/twofactor/passkeys · Response 200"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.listResponse"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-2",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "GET /eleuthia/auth/twofactor/passkeys · Response 401"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.unauthorizedError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-3",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "GET /eleuthia/auth/twofactor/passkeys · Response 422"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.validationError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-4",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys · Response 200"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.createChallengeResponse"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-5",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys · Response 401"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.unauthorizedError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-6",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys · Response 404"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.notFoundError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-7",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/login · Body"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.loginBody"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-8",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/login · Response 200"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.loginResponse"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-9",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/login/verify · Body"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.verifyLoginBody"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-10",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/login/verify · Response 200"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.verifyLoginResponse"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-11",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/login/verify · Response 400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.badRequestError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-12",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/login/verify · Response 404"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.notFoundError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-13",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/login/verify · Response 422"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.validationError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-14",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/verify · Body"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.verifyBody"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-15",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/verify · Response 200"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.verifyResponse"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-16",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/verify · Response 400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.badRequestError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-17",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/verify · Response 401"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.unauthorizedError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-18",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/verify · Response 404"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.notFoundError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-19",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "POST /eleuthia/auth/twofactor/passkeys/verify · Response 422"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.validationError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-20",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "DELETE /eleuthia/auth/twofactor/passkeys/:passkeyId · Params"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.passkeyParams"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-21",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "DELETE /eleuthia/auth/twofactor/passkeys/:passkeyId · Response 200"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.deleteResponse"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-22",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "DELETE /eleuthia/auth/twofactor/passkeys/:passkeyId · Response 401"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.unauthorizedError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-23",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "DELETE /eleuthia/auth/twofactor/passkeys/:passkeyId · Response 404"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.notFoundError"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-24",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "DELETE /eleuthia/auth/twofactor/passkeys/:passkeyId · Response 422"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(schema)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "EleuthiaPasskeysModel.validationError"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "div",
+        "props": {
+          "className": "space-y-4"
+        },
+        "children": [
+          {
+            "type": "AlgoBuilder",
+            "key": "route-algo-0",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/passkeys/passkeys.ctrl.ts-route-0",
+                "title": "GET /eleuthia/auth/twofactor/passkeys",
+                "description": "Get all passkeys (10 per page)",
+                "steps": [
+                  {
+                    "id": "route_0_0_1",
+                    "kind": "step",
+                    "title": "Validates request input (TypeBox)",
+                    "description": "query: `EleuthiaPasskeysModel.listQuery`"
+                  },
+                  {
+                    "id": "route_0_1_2",
+                    "kind": "step",
+                    "title": "Calls `userSession.requireUser` and stores result as `user`"
+                  },
+                  {
+                    "id": "route_0_2_3",
+                    "kind": "return",
+                    "title": "",
+                    "returnValue": "`await EleuthiaPasskeysServ.listPasskeys(user.id, query)`"
+                  },
+                  {
+                    "id": "call_0_EleuthiaPasskeysServ_listPasskeys",
+                    "kind": "alg_call",
+                    "title": "Invoke EleuthiaPasskeysServ.listPasskeys",
+                    "isAsync": true,
+                    "targetAlg": "EleuthiaPasskeysServ.listPasskeys"
+                  },
+                  {
+                    "id": "svc_0_EleuthiaPasskeysServ_listPasskeys",
+                    "kind": "sequence",
+                    "title": "EleuthiaPasskeysServ.listPasskeys Flow",
+                    "children": [
+                      {
+                        "id": "svc_0_EleuthiaPasskeysServ_listPasskeys_0_1",
+                        "kind": "step",
+                        "title": "Calls `Math.max` and stores result as `page`"
+                      },
+                      {
+                        "id": "svc_0_EleuthiaPasskeysServ_listPasskeys_1_2",
+                        "kind": "step",
+                        "title": "Calls `Math.max` and stores result as `limit`"
+                      },
+                      {
+                        "id": "svc_0_EleuthiaPasskeysServ_listPasskeys_2_3",
+                        "kind": "var_def",
+                        "title": "Define `skip`",
+                        "payload": "const skip = page - 1 * limit",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_0_EleuthiaPasskeysServ_listPasskeys_3_4",
+                        "kind": "step",
+                        "title": "Database `all` on `Passkey` and stores it as `[total, passkeys]`"
+                      },
+                      {
+                        "id": "svc_0_EleuthiaPasskeysServ_listPasskeys_4_5",
+                        "kind": "return",
+                        "title": "",
+                        "payload": "{\n  \"success\": true,\n  \"total\": \"<total>\",\n  \"page\": \"<page>\",\n  \"limit\": \"<limit>\",\n  \"passkeys\": \"<passkeys.map((pk) => ({ id: pk.id, name: pk.name, createdAt: toDate(pk.createdAt).toISOString(), transports: [...pk.transports], }))>\"\n}",
+                        "payloadLanguage": "json"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "route-algo-1",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/passkeys/passkeys.ctrl.ts-route-1",
+                "title": "POST /eleuthia/auth/twofactor/passkeys",
+                "description": "Create new passkey registration challenge",
+                "steps": [
+                  {
+                    "id": "route_1_0_1",
+                    "kind": "step",
+                    "title": "Calls `userSession.requireUser` and stores result as `user`"
+                  },
+                  {
+                    "id": "route_1_1_2",
+                    "kind": "return",
+                    "title": "",
+                    "returnValue": "`await EleuthiaPasskeysServ.createRegistrationChallenge(user.id, request)`"
+                  },
+                  {
+                    "id": "call_1_EleuthiaPasskeysServ_createRegistrationChallenge",
+                    "kind": "alg_call",
+                    "title": "Invoke EleuthiaPasskeysServ.createRegistrationChallenge",
+                    "isAsync": true,
+                    "targetAlg": "EleuthiaPasskeysServ.createRegistrationChallenge"
+                  },
+                  {
+                    "id": "svc_1_EleuthiaPasskeysServ_createRegistrationChallenge",
+                    "kind": "sequence",
+                    "title": "EleuthiaPasskeysServ.createRegistrationChallenge Flow",
+                    "children": [
+                      {
+                        "id": "svc_1_EleuthiaPasskeysServ_createRegistrationChallenge_0_1",
+                        "kind": "step",
+                        "title": "Database `first` on `User` and stores it as `user`"
+                      },
+                      {
+                        "id": "svc_1_EleuthiaPasskeysServ_createRegistrationChallenge_1_2",
+                        "kind": "selection",
+                        "title": "`!user`",
+                        "selectionMode": "if_else",
+                        "condition": "`!user`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_1_EleuthiaPasskeysServ_createRegistrationChallenge_1_2_then_0_2_1",
+                            "kind": "error",
+                            "code": "NotFound",
+                            "httpStatus": 404,
+                            "message": "User with ID '${userId}' was not found."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_1_EleuthiaPasskeysServ_createRegistrationChallenge_2_3",
+                        "kind": "step",
+                        "title": "Calls `getOriginAndRpId` and stores result as `{ rpID }`"
+                      },
+                      {
+                        "id": "svc_1_EleuthiaPasskeysServ_createRegistrationChallenge_3_4",
+                        "kind": "step",
+                        "title": "Calls `generateRegistrationOptions` and stores result as `options`"
+                      },
+                      {
+                        "id": "svc_1_EleuthiaPasskeysServ_createRegistrationChallenge_4_5",
+                        "kind": "step",
+                        "title": "Cache `set`"
+                      },
+                      {
+                        "id": "svc_1_EleuthiaPasskeysServ_createRegistrationChallenge_5_6",
+                        "kind": "return",
+                        "title": "",
+                        "returnValue": "`options`"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "route-algo-2",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/passkeys/passkeys.ctrl.ts-route-2",
+                "title": "POST /eleuthia/auth/twofactor/passkeys/login",
+                "description": "Generate passkey authentication/login challenge",
+                "steps": [
+                  {
+                    "id": "route_2_0_1",
+                    "kind": "step",
+                    "title": "Validates request input (TypeBox)",
+                    "description": "body: `EleuthiaPasskeysModel.loginBody`"
+                  },
+                  {
+                    "id": "route_2_1_2",
+                    "kind": "return",
+                    "title": "",
+                    "returnValue": "`await EleuthiaPasskeysServ.createLoginChallenge(body ?? undefined, request)`"
+                  },
+                  {
+                    "id": "call_2_EleuthiaPasskeysServ_createLoginChallenge",
+                    "kind": "alg_call",
+                    "title": "Invoke EleuthiaPasskeysServ.createLoginChallenge",
+                    "isAsync": true,
+                    "targetAlg": "EleuthiaPasskeysServ.createLoginChallenge"
+                  },
+                  {
+                    "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge",
+                    "kind": "sequence",
+                    "title": "EleuthiaPasskeysServ.createLoginChallenge Flow",
+                    "children": [
+                      {
+                        "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge_0_1",
+                        "kind": "step",
+                        "title": "Calls `getOriginAndRpId` and stores result as `{ rpID }`"
+                      },
+                      {
+                        "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge_1_2",
+                        "kind": "var_def",
+                        "title": "Define `allowCredentials`",
+                        "payload": "let allowCredentials: any[] | undefined = undefined",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge_2_3",
+                        "kind": "selection",
+                        "title": "`body?.identifier`",
+                        "selectionMode": "if_else",
+                        "condition": "`body?.identifier`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge_2_3_then_0_3_1",
+                            "kind": "var_def",
+                            "title": "Define `rawIdentifier`, `lowerIdentifier`",
+                            "payload": "const rawIdentifier = body.identifier.trim()\nconst lowerIdentifier = rawIdentifier.toLowerCase()",
+                            "payloadLanguage": "typescript"
+                          },
+                          {
+                            "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge_2_3_then_1_3_2",
+                            "kind": "step",
+                            "title": "Database `first` on `User` and stores it as `user`"
+                          },
+                          {
+                            "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge_2_3_then_2_3_3",
+                            "kind": "selection",
+                            "title": "`user && user.passkeys.length > 0`",
+                            "selectionMode": "if_else",
+                            "condition": "`user && user.passkeys.length > 0`",
+                            "thenBranch": [
+                              {
+                                "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge_2_3_then_2_3_3_then_0_3_3_1",
+                                "kind": "step",
+                                "title": "Assign `allowCredentials`",
+                                "payload": "allowCredentials = user.passkeys.map((pk) => ({ id: pk.id, type: 'public-key' as const, transports: pk.transports as any, }))",
+                                "payloadLanguage": "typescript"
+                              }
+                            ],
+                            "elseBranch": []
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge_3_4",
+                        "kind": "step",
+                        "title": "Calls `generateAuthenticationOptions` and stores result as `options`"
+                      },
+                      {
+                        "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge_4_5",
+                        "kind": "step",
+                        "title": "Cache `set`"
+                      },
+                      {
+                        "id": "svc_2_EleuthiaPasskeysServ_createLoginChallenge_5_6",
+                        "kind": "return",
+                        "title": "",
+                        "payload": "{\n  \"challenge\": \"<options.challenge>\",\n  \"rpId\": \"<options.rpId ?? rpID>\",\n  \"allowCredentials\": \"<options.allowCredentials?.map((cred) => ({ id: cred.id, type: 'public-key' as const, transports: cred.transports, }))>\",\n  \"timeout\": \"<options.timeout ?? 60000>\",\n  \"userVerification\": \"<options.userVerification>\"\n}",
+                        "payloadLanguage": "json"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "route-algo-3",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/passkeys/passkeys.ctrl.ts-route-3",
+                "title": "POST /eleuthia/auth/twofactor/passkeys/login/verify",
+                "description": "Verify passkey authentication assertion for passwordless login",
+                "steps": [
+                  {
+                    "id": "route_3_0_1",
+                    "kind": "step",
+                    "title": "Validates request input (TypeBox)",
+                    "description": "body: `EleuthiaPasskeysModel.verifyLoginBody`"
+                  },
+                  {
+                    "id": "route_3_1_2",
+                    "kind": "step",
+                    "title": "Calls `EleuthiaPasskeysServ.verifyLogin` and stores result as `res`"
+                  },
+                  {
+                    "id": "route_3_2_3",
+                    "kind": "selection",
+                    "title": "`res.token && sessionCookie`",
+                    "selectionMode": "if_else",
+                    "condition": "`res.token && sessionCookie`",
+                    "thenBranch": [
+                      {
+                        "id": "route_3_2_3_then_0_3_1",
+                        "kind": "step",
+                        "title": "Calls `getDomainConfig` and stores result as `{ isSecure, cookieDomain }`"
+                      },
+                      {
+                        "id": "route_3_2_3_then_1_3_2",
+                        "kind": "step",
+                        "title": "Calls `sessionCookie.set`"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "route_3_3_4",
+                    "kind": "return",
+                    "title": "",
+                    "returnValue": "`res`"
+                  },
+                  {
+                    "id": "call_3_EleuthiaPasskeysServ_verifyLogin",
+                    "kind": "alg_call",
+                    "title": "Invoke EleuthiaPasskeysServ.verifyLogin",
+                    "isAsync": true,
+                    "targetAlg": "EleuthiaPasskeysServ.verifyLogin"
+                  },
+                  {
+                    "id": "svc_3_EleuthiaPasskeysServ_verifyLogin",
+                    "kind": "sequence",
+                    "title": "EleuthiaPasskeysServ.verifyLogin Flow",
+                    "children": [
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_0_1",
+                        "kind": "selection",
+                        "title": "`!body?.passkeyResponse`",
+                        "selectionMode": "if_else",
+                        "condition": "`!body?.passkeyResponse`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_0_1_then_0_1_1",
+                            "kind": "error",
+                            "code": "BadRequest",
+                            "httpStatus": 400,
+                            "message": "Missing passkey response payload."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_1_2",
+                        "kind": "var_def",
+                        "title": "Define `resp`, `credentialId`",
+                        "payload": "const resp = body.passkeyResponse\nconst credentialId = resp.id || resp.rawId",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_2_3",
+                        "kind": "selection",
+                        "title": "`!credentialId`",
+                        "selectionMode": "if_else",
+                        "condition": "`!credentialId`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_2_3_then_0_3_1",
+                            "kind": "error",
+                            "code": "BadRequest",
+                            "httpStatus": 400,
+                            "message": "Missing passkey credential ID."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_3_4",
+                        "kind": "step",
+                        "title": "Database `first` on `Passkey` and stores it as `passkey`"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_4_5",
+                        "kind": "selection",
+                        "title": "`!passkey || !passkey.user`",
+                        "selectionMode": "if_else",
+                        "condition": "`!passkey || !passkey.user`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_4_5_then_0_5_1",
+                            "kind": "error",
+                            "code": "NotFound",
+                            "httpStatus": 404,
+                            "message": "Passkey credential not recognized on this server."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_5_6",
+                        "kind": "var_def",
+                        "title": "Define `clientDataJSONB64`",
+                        "payload": "const clientDataJSONB64 = resp.response?.clientDataJSON",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_6_7",
+                        "kind": "selection",
+                        "title": "`!clientDataJSONB64`",
+                        "selectionMode": "if_else",
+                        "condition": "`!clientDataJSONB64`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_6_7_then_0_7_1",
+                            "kind": "error",
+                            "code": "BadRequest",
+                            "httpStatus": 400,
+                            "message": "Missing clientDataJSON in passkey assertion."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_7_8",
+                        "kind": "var_def",
+                        "title": "Define `clientDataJSONString`",
+                        "payload": "let clientDataJSONString = ''",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_8_9",
+                        "kind": "try_catch_finally",
+                        "title": "Try block",
+                        "catchVar": "err",
+                        "tryBlock": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_8_9_try_0_9_1",
+                            "kind": "step",
+                            "title": "Assign `clientDataJSONString`",
+                            "payload": "clientDataJSONString = Buffer.from(clientDataJSONB64, 'base64url').toString('utf8')",
+                            "payloadLanguage": "typescript"
+                          }
+                        ],
+                        "catchBlock": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_8_9_catch_0_10_1",
+                            "kind": "step",
+                            "title": "Assign `clientDataJSONString`",
+                            "payload": "clientDataJSONString = Buffer.from(clientDataJSONB64, 'base64').toString('utf8')",
+                            "payloadLanguage": "typescript"
+                          }
+                        ],
+                        "finallyBlock": []
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_10_11",
+                        "kind": "var_def",
+                        "title": "Define `clientDataObj`",
+                        "payload": "let clientDataObj: any",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_11_12",
+                        "kind": "try_catch_finally",
+                        "title": "Try block",
+                        "catchVar": "err",
+                        "tryBlock": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_11_12_try_0_12_1",
+                            "kind": "step",
+                            "title": "Assign `clientDataObj`",
+                            "payload": "clientDataObj = JSON.parse(clientDataJSONString)",
+                            "payloadLanguage": "typescript"
+                          }
+                        ],
+                        "catchBlock": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_11_12_catch_0_13_1",
+                            "kind": "error",
+                            "code": "BadRequest",
+                            "httpStatus": 400,
+                            "message": "Invalid clientDataJSON format."
+                          }
+                        ],
+                        "finallyBlock": []
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_13_14",
+                        "kind": "var_def",
+                        "title": "Define `challenge`",
+                        "payload": "const challenge = clientDataObj.challenge",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_14_15",
+                        "kind": "selection",
+                        "title": "`!challenge`",
+                        "selectionMode": "if_else",
+                        "condition": "`!challenge`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_14_15_then_0_15_1",
+                            "kind": "error",
+                            "code": "BadRequest",
+                            "httpStatus": 400,
+                            "message": "Missing challenge in clientDataJSON."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_15_16",
+                        "kind": "step",
+                        "title": "Cache `get` -> `expectedChallenge`"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_16_17",
+                        "kind": "selection",
+                        "title": "`!expectedChallenge`",
+                        "selectionMode": "if_else",
+                        "condition": "`!expectedChallenge`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_16_17_then_0_17_1",
+                            "kind": "error",
+                            "code": "BadRequest",
+                            "httpStatus": 400,
+                            "message": "Passkey authentication challenge expired or not found. Please try again."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_17_18",
+                        "kind": "step",
+                        "title": "Calls `getOriginAndRpId` and stores result as `{ expectedOrigin, rpID }`"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_18_19",
+                        "kind": "var_def",
+                        "title": "Define `verification`",
+                        "payload": "let verification: any",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_19_20",
+                        "kind": "try_catch_finally",
+                        "title": "Try block",
+                        "catchVar": "err",
+                        "tryBlock": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_19_20_try_0_20_1",
+                            "kind": "step",
+                            "title": "Assign `verification`",
+                            "payload": "verification = await verifyAuthenticationResponse({ response: resp, expectedChallenge, expectedOrigin, expectedRPID: rpID, credential: { id: passkey.id, ...",
+                            "payloadLanguage": "typescript"
+                          }
+                        ],
+                        "catchBlock": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_19_20_catch_0_21_1",
+                            "kind": "selection",
+                            "title": "`err instanceof Error && err.message.includes('was lower than expected')`",
+                            "selectionMode": "if_else",
+                            "condition": "`err instanceof Error && err.message.includes('was lower than expected')`",
+                            "thenBranch": [
+                              {
+                                "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_19_20_catch_0_21_1_then_0_21_1_1",
+                                "kind": "try_catch_finally",
+                                "title": "Try block",
+                                "catchVar": "retryErr",
+                                "tryBlock": [
+                                  {
+                                    "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_19_20_catch_0_21_1_then_0_21_1_1_try_0_21_1_1_1",
+                                    "kind": "step",
+                                    "title": "Assign `verification`",
+                                    "payload": "verification = await verifyAuthenticationResponse({ response: resp, expectedChallenge, expectedOrigin, expectedRPID: rpID, credential: { id: passkey.id, ...",
+                                    "payloadLanguage": "typescript"
+                                  }
+                                ],
+                                "catchBlock": [
+                                  {
+                                    "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_19_20_catch_0_21_1_then_0_21_1_1_catch_0_21_1_2_1",
+                                    "kind": "var_def",
+                                    "title": "Define `msg`",
+                                    "payload": "const msg = retryErr instanceof Error ? retryErr.message : 'Passkey assertion verification failed'",
+                                    "payloadLanguage": "typescript"
+                                  },
+                                  {
+                                    "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_19_20_catch_0_21_1_then_0_21_1_1_catch_1_21_1_2_2",
+                                    "kind": "error",
+                                    "code": "BadRequest",
+                                    "httpStatus": 400,
+                                    "message": "msg"
+                                  }
+                                ],
+                                "finallyBlock": []
+                              }
+                            ],
+                            "elseBranch": [
+                              {
+                                "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_19_20_catch_0_21_1_else_0_21_2_1",
+                                "kind": "var_def",
+                                "title": "Define `msg`",
+                                "payload": "const msg = err instanceof Error ? err.message : 'Passkey assertion verification failed'",
+                                "payloadLanguage": "typescript"
+                              },
+                              {
+                                "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_19_20_catch_0_21_1_else_1_21_2_2",
+                                "kind": "error",
+                                "code": "BadRequest",
+                                "httpStatus": 400,
+                                "message": "msg"
+                              }
+                            ]
+                          }
+                        ],
+                        "finallyBlock": []
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_21_22",
+                        "kind": "selection",
+                        "title": "`!verification.verified`",
+                        "selectionMode": "if_else",
+                        "condition": "`!verification.verified`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_21_22_then_0_22_1",
+                            "kind": "error",
+                            "code": "BadRequest",
+                            "httpStatus": 400,
+                            "message": "Passkey authentication verification failed."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_22_23",
+                        "kind": "var_def",
+                        "title": "Define `newCounter`",
+                        "payload": "const newCounter = verification.authenticationInfo?.newCounter ?? passkey.counter",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_23_24",
+                        "kind": "step",
+                        "title": "Database `update` on `Passkey`"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_24_25",
+                        "kind": "step",
+                        "title": "Cache `del`"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_25_26",
+                        "kind": "step",
+                        "title": "Calls `toDate` and stores result as `pwdChangedAt`"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_26_27",
+                        "kind": "step",
+                        "title": "Calls `EleuthiaPasskeysServ.instance.issueMfaSessionToken` and stores result as `token`"
+                      },
+                      {
+                        "id": "svc_3_EleuthiaPasskeysServ_verifyLogin_27_28",
+                        "kind": "return",
+                        "title": "",
+                        "payload": "{\n  \"success\": true,\n  \"token\": \"<token>\",\n  \"user\": {\n    \"id\": \"<passkey.user.id>\",\n    \"username\": \"<passkey.user.username>\",\n    \"email\": \"<passkey.user.email>\",\n    \"passwordChangedAt\": \"<pwdChangedAt ? Math.floor(pwdChangedAt.getTime() / 1000) : null>\"\n  }\n}",
+                        "payloadLanguage": "json"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "route-algo-4",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/passkeys/passkeys.ctrl.ts-route-4",
+                "title": "POST /eleuthia/auth/twofactor/passkeys/verify",
+                "description": "Verify passkey registration",
+                "steps": [
+                  {
+                    "id": "route_4_0_1",
+                    "kind": "step",
+                    "title": "Validates request input (TypeBox)",
+                    "description": "body: `EleuthiaPasskeysModel.verifyBody`"
+                  },
+                  {
+                    "id": "route_4_1_2",
+                    "kind": "step",
+                    "title": "Calls `userSession.requireUser` and stores result as `user`"
+                  },
+                  {
+                    "id": "route_4_2_3",
+                    "kind": "return",
+                    "title": "",
+                    "returnValue": "`await EleuthiaPasskeysServ.verifyRegistration(user.id, body, request)`"
+                  },
+                  {
+                    "id": "call_4_EleuthiaPasskeysServ_verifyRegistration",
+                    "kind": "alg_call",
+                    "title": "Invoke EleuthiaPasskeysServ.verifyRegistration",
+                    "isAsync": true,
+                    "targetAlg": "EleuthiaPasskeysServ.verifyRegistration"
+                  },
+                  {
+                    "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration",
+                    "kind": "sequence",
+                    "title": "EleuthiaPasskeysServ.verifyRegistration Flow",
+                    "children": [
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_0_1",
+                        "kind": "step",
+                        "title": "Database `first` on `User` and stores it as `user`"
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_1_2",
+                        "kind": "selection",
+                        "title": "`!user`",
+                        "selectionMode": "if_else",
+                        "condition": "`!user`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_1_2_then_0_2_1",
+                            "kind": "error",
+                            "code": "NotFound",
+                            "httpStatus": 404,
+                            "message": "User with ID '${userId}' was not found."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_2_3",
+                        "kind": "step",
+                        "title": "Cache `get` -> `expectedChallenge`"
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_3_4",
+                        "kind": "selection",
+                        "title": "`!expectedChallenge`",
+                        "selectionMode": "if_else",
+                        "condition": "`!expectedChallenge`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_3_4_then_0_4_1",
+                            "kind": "error",
+                            "code": "BadRequest",
+                            "httpStatus": 400,
+                            "message": "Passkey registration challenge expired or not initiated."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_4_5",
+                        "kind": "step",
+                        "title": "Calls `getOriginAndRpId` and stores result as `{ expectedOrigin, rpID }`"
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_5_6",
+                        "kind": "var_def",
+                        "title": "Define `verification`",
+                        "payload": "let verification",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_6_7",
+                        "kind": "try_catch_finally",
+                        "title": "Try block",
+                        "catchVar": "err",
+                        "tryBlock": [
+                          {
+                            "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_6_7_try_0_7_1",
+                            "kind": "step",
+                            "title": "Assign `verification`",
+                            "payload": "verification = await verifyRegistrationResponse({ response: body.passkeyResponse as any, expectedChallenge, expectedOrigin, expectedRPID: rpID, })",
+                            "payloadLanguage": "typescript"
+                          }
+                        ],
+                        "catchBlock": [
+                          {
+                            "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_6_7_catch_0_8_1",
+                            "kind": "var_def",
+                            "title": "Define `msg`",
+                            "payload": "const msg = err instanceof Error ? err.message : 'Passkey registration verification error'",
+                            "payloadLanguage": "typescript"
+                          },
+                          {
+                            "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_6_7_catch_1_8_2",
+                            "kind": "error",
+                            "code": "BadRequest",
+                            "httpStatus": 400,
+                            "message": "msg"
+                          }
+                        ],
+                        "finallyBlock": []
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_8_9",
+                        "kind": "selection",
+                        "title": "`!verification.verified || !verification.registrationInfo`",
+                        "selectionMode": "if_else",
+                        "condition": "`!verification.verified || !verification.registrationInfo`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_8_9_then_0_9_1",
+                            "kind": "error",
+                            "code": "BadRequest",
+                            "httpStatus": 400,
+                            "message": "Passkey registration verification failed."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_9_10",
+                        "kind": "var_def",
+                        "title": "Define `{ id: credentialID, publicKey: credentialPublicKey, counter, transports, }`, `backupCodes`, `isOtherMfaActive`",
+                        "payload": "const { id: credentialID, publicKey: credentialPublicKey, counter, transports, } = verification.registrationInfo.credential\nlet backupCodes: string[] | undefined = undefined\nconst isOtherMfaActive = user.TOTPEnabled || user.emailMfaEnabled",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_10_11",
+                        "kind": "selection",
+                        "title": "`!isOtherMfaActive && user.backupCodes.length === 0`",
+                        "selectionMode": "if_else",
+                        "condition": "`!isOtherMfaActive && user.backupCodes.length === 0`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_10_11_then_0_11_1",
+                            "kind": "step",
+                            "title": "Calls `generateBackupCodes` and stores result as `generated`"
+                          },
+                          {
+                            "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_10_11_then_1_11_2",
+                            "kind": "step",
+                            "title": "Database `update` on `User`"
+                          },
+                          {
+                            "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_10_11_then_2_11_3",
+                            "kind": "step",
+                            "title": "Assign `backupCodes`",
+                            "payload": "backupCodes = generated.plain",
+                            "payloadLanguage": "typescript"
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_11_12",
+                        "kind": "step",
+                        "title": "Database `create` on `Passkey`"
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_12_13",
+                        "kind": "step",
+                        "title": "Cache `del`"
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_13_14",
+                        "kind": "step",
+                        "title": "Cache `del`"
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_14_15",
+                        "kind": "step",
+                        "title": "Cache `del`"
+                      },
+                      {
+                        "id": "svc_4_EleuthiaPasskeysServ_verifyRegistration_15_16",
+                        "kind": "return",
+                        "title": "",
+                        "payload": "{\n  \"success\": true,\n  \"message\": \"Passkey registered successfully\",\n  \"backupCodes\": \"<backupCodes>\"\n}",
+                        "payloadLanguage": "json"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "route-algo-5",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/passkeys/passkeys.ctrl.ts-route-5",
+                "title": "DELETE /eleuthia/auth/twofactor/passkeys/:passkeyId",
+                "description": "Delete passkey",
+                "steps": [
+                  {
+                    "id": "route_5_0_1",
+                    "kind": "step",
+                    "title": "Validates request input (TypeBox)",
+                    "description": "params: `EleuthiaPasskeysModel.passkeyParams`"
+                  },
+                  {
+                    "id": "route_5_1_2",
+                    "kind": "step",
+                    "title": "Calls `userSession.requireUser` and stores result as `user`"
+                  },
+                  {
+                    "id": "route_5_2_3",
+                    "kind": "return",
+                    "title": "",
+                    "returnValue": "`await EleuthiaPasskeysServ.deletePasskey(user.id, passkeyId)`"
+                  },
+                  {
+                    "id": "call_5_EleuthiaPasskeysServ_deletePasskey",
+                    "kind": "alg_call",
+                    "title": "Invoke EleuthiaPasskeysServ.deletePasskey",
+                    "isAsync": true,
+                    "targetAlg": "EleuthiaPasskeysServ.deletePasskey"
+                  },
+                  {
+                    "id": "svc_5_EleuthiaPasskeysServ_deletePasskey",
+                    "kind": "sequence",
+                    "title": "EleuthiaPasskeysServ.deletePasskey Flow",
+                    "children": [
+                      {
+                        "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_0_1",
+                        "kind": "step",
+                        "title": "Database `first` on `Passkey` and stores it as `passkey`"
+                      },
+                      {
+                        "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_1_2",
+                        "kind": "selection",
+                        "title": "`!passkey`",
+                        "selectionMode": "if_else",
+                        "condition": "`!passkey`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_1_2_then_0_2_1",
+                            "kind": "error",
+                            "code": "NotFound",
+                            "httpStatus": 404,
+                            "message": "Passkey with ID '${passkeyId}' was not found."
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_2_3",
+                        "kind": "step",
+                        "title": "Database `delete` on `Passkey`"
+                      },
+                      {
+                        "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_3_4",
+                        "kind": "step",
+                        "title": "Database `first` on `User` and stores it as `remainingUser`"
+                      },
+                      {
+                        "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_4_5",
+                        "kind": "selection",
+                        "title": "`remainingUser`",
+                        "selectionMode": "if_else",
+                        "condition": "`remainingUser`",
+                        "thenBranch": [
+                          {
+                            "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_4_5_then_0_5_1",
+                            "kind": "var_def",
+                            "title": "Define `remainingMfa`",
+                            "payload": "const remainingMfa = remainingUser.TOTPEnabled || remainingUser.emailMfaEnabled || remainingUser.passkeys.length > 0",
+                            "payloadLanguage": "typescript"
+                          },
+                          {
+                            "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_4_5_then_1_5_2",
+                            "kind": "selection",
+                            "title": "`!remainingMfa && remainingUser.backupCodes.length > 0`",
+                            "selectionMode": "if_else",
+                            "condition": "`!remainingMfa && remainingUser.backupCodes.length > 0`",
+                            "thenBranch": [
+                              {
+                                "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_4_5_then_1_5_2_then_0_5_2_1",
+                                "kind": "step",
+                                "title": "Database `update` on `User`"
+                              }
+                            ],
+                            "elseBranch": []
+                          }
+                        ],
+                        "elseBranch": []
+                      },
+                      {
+                        "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_5_6",
+                        "kind": "step",
+                        "title": "Cache `del`"
+                      },
+                      {
+                        "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_6_7",
+                        "kind": "step",
+                        "title": "Cache `del`"
+                      },
+                      {
+                        "id": "svc_5_EleuthiaPasskeysServ_deletePasskey_7_8",
+                        "kind": "return",
+                        "title": "",
+                        "payload": "{\n  \"success\": true,\n  \"message\": \"<`Passkey '${passkeyId}' deleted successfully.`>\"\n}",
+                        "payloadLanguage": "json"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "Card",
+        "props": {
+          "className": "rounded-2xl"
+        },
+        "children": [
+          {
+            "type": "CardContent",
+            "props": {
+              "className": "pt-6 space-y-3"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-center justify-between gap-2 mb-3 text-start"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "IconAlertTriangle",
+                        "props": {
+                          "className": "size-5 text-primary shrink-0"
+                        }
+                      },
+                      {
+                        "type": "h2",
+                        "props": {
+                          "className": "text-lg font-semibold tracking-tight"
+                        },
+                        "text": "Error List & Messages"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "span",
+                    "props": {
+                      "className": "text-xs text-muted-foreground font-mono"
+                    },
+                    "text": "13 documented"
+                  }
+                ]
+              },
+              {
+                "type": "Table",
+                "children": [
+                  {
+                    "type": "TableHeader",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "children": [
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Status"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Error"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Message"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TableBody",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "key": "err-0",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "404"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "NotFound"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "User with ID '${userId}' was not found."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-1",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Missing passkey response payload."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-2",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Missing passkey credential ID."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-3",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "404"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "NotFound"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Passkey credential not recognized on this server."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-4",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Missing clientDataJSON in passkey assertion."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-5",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Invalid clientDataJSON format."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-6",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Missing challenge in clientDataJSON."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-7",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Passkey authentication challenge expired or not found. Please try again."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-8",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "msg"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-9",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Passkey authentication verification failed."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-10",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Passkey registration challenge expired or not initiated."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-11",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Passkey registration verification failed."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-12",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "404"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "NotFound"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Passkey with ID '${passkeyId}' was not found."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -467,26 +467,26 @@ Type guard to test whether an unknown error is an ElysiaError / HttpError
 - [apps/borealis/playlists/playlists.serv.ts](../../apps/borealis/playlists/playlists.serv.md) ([[apps/borealis/playlists/playlists.serv]]) — `NotFound`, `BadRequest`, `Forbidden`
 - [apps/borealis/search/search.serv.ts](../../apps/borealis/search/search.serv.md) ([[apps/borealis/search/search.serv]]) — `BadRequest`
 - [apps/borealis/tv/tv.serv.ts](../../apps/borealis/tv/tv.serv.md) ([[apps/borealis/tv/tv.serv]]) — `NotFound`
-- [apps/carina/_shared/base-mfa.serv.ts](../../apps/carina/_shared/base-mfa.serv.md) ([[apps/carina/_shared/base-mfa.serv]]) — `BadRequest`, `Unauthorized`
-- [apps/carina/activity/activity.serv.ts](../../apps/carina/activity/activity.serv.md) ([[apps/carina/activity/activity.serv]]) — `BadRequest`, `Forbidden`, `NotFound`
-- [apps/carina/apikeys/apikeys.serv.ts](../../apps/carina/apikeys/apikeys.serv.md) ([[apps/carina/apikeys/apikeys.serv]]) — `BadRequest`, `NotFound`
-- [apps/carina/auth/auth.serv.ts](../../apps/carina/auth/auth.serv.md) ([[apps/carina/auth/auth.serv]]) — `BadRequest`, `Conflict`, `NotFound`, `Unauthorized`
-- [apps/carina/backupcodes/backupcodes.serv.ts](../../apps/carina/backupcodes/backupcodes.serv.md) ([[apps/carina/backupcodes/backupcodes.serv]]) — `BadRequest`, `NotFound`, `Unauthorized`
-- [apps/carina/bookmarks/bookmarks.serv.ts](../../apps/carina/bookmarks/bookmarks.serv.md) ([[apps/carina/bookmarks/bookmarks.serv]]) — `NotFound`, `BadRequest`, `Forbidden`
-- [apps/carina/comments/comments.serv.ts](../../apps/carina/comments/comments.serv.md) ([[apps/carina/comments/comments.serv]]) — `NotFound`, `BadRequest`, `Forbidden`
-- [apps/carina/connections/connections.ctrl.ts](../../apps/carina/connections/connections.ctrl.md) ([[apps/carina/connections/connections.ctrl]]) — `Unauthorized`, `BadRequest`
-- [apps/carina/connections/connections.serv.ts](../../apps/carina/connections/connections.serv.md) ([[apps/carina/connections/connections.serv]]) — `NotFound`, `BadRequest`
-- [apps/carina/email-2fa/email-2fa.serv.ts](../../apps/carina/email-2fa/email-2fa.serv.md) ([[apps/carina/email-2fa/email-2fa.serv]]) — `BadRequest`, `NotFound`, `Unauthorized`, `TooManyRequests`
-- [apps/carina/favorites/favorites.serv.ts](../../apps/carina/favorites/favorites.serv.md) ([[apps/carina/favorites/favorites.serv]]) — `NotFound`, `BadRequest`
-- [apps/carina/friends/friends.serv.ts](../../apps/carina/friends/friends.serv.md) ([[apps/carina/friends/friends.serv]]) — `BadRequest`, `NotFound`
-- [apps/carina/notifications/notifications.serv.ts](../../apps/carina/notifications/notifications.serv.md) ([[apps/carina/notifications/notifications.serv]]) — `NotFound`
-- [apps/carina/oauth/oauth.serv.ts](../../apps/carina/oauth/oauth.serv.md) ([[apps/carina/oauth/oauth.serv]]) — `BadRequest`, `Forbidden`, `NotFound`, `Unauthorized`
-- [apps/carina/passkeys/passkeys.serv.ts](../../apps/carina/passkeys/passkeys.serv.md) ([[apps/carina/passkeys/passkeys.serv]]) — `BadRequest`, `NotFound`
-- [apps/carina/public/public.serv.ts](../../apps/carina/public/public.serv.md) ([[apps/carina/public/public.serv]]) — `NotFound`, `BadRequest`
-- [apps/carina/qc/qc.serv.ts](../../apps/carina/qc/qc.serv.md) ([[apps/carina/qc/qc.serv]]) — `BadRequest`
-- [apps/carina/recommendations/recommendations.serv.ts](../../apps/carina/recommendations/recommendations.serv.md) ([[apps/carina/recommendations/recommendations.serv]]) — `NotFound`, `BadRequest`, `Forbidden`
-- [apps/carina/totp/totp.serv.ts](../../apps/carina/totp/totp.serv.md) ([[apps/carina/totp/totp.serv]]) — `BadRequest`, `NotFound`, `Unauthorized`
-- [apps/carina/users/users.serv.ts](../../apps/carina/users/users.serv.md) ([[apps/carina/users/users.serv]]) — `BadRequest`, `Forbidden`, `NotFound`
+- [apps/eleuthia/_shared/base-mfa.serv.ts](../../apps/eleuthia/_shared/base-mfa.serv.md) ([[apps/eleuthia/_shared/base-mfa.serv]]) — `BadRequest`, `Unauthorized`
+- [apps/eleuthia/activity/activity.serv.ts](../../apps/eleuthia/activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `BadRequest`, `Forbidden`, `NotFound`
+- [apps/eleuthia/apikeys/apikeys.serv.ts](../../apps/eleuthia/apikeys/apikeys.serv.md) ([[apps/eleuthia/apikeys/apikeys.serv]]) — `BadRequest`, `NotFound`
+- [apps/eleuthia/auth/auth.serv.ts](../../apps/eleuthia/auth/auth.serv.md) ([[apps/eleuthia/auth/auth.serv]]) — `BadRequest`, `Conflict`, `NotFound`, `Unauthorized`
+- [apps/eleuthia/backupcodes/backupcodes.serv.ts](../../apps/eleuthia/backupcodes/backupcodes.serv.md) ([[apps/eleuthia/backupcodes/backupcodes.serv]]) — `BadRequest`, `NotFound`, `Unauthorized`
+- [apps/eleuthia/bookmarks/bookmarks.serv.ts](../../apps/eleuthia/bookmarks/bookmarks.serv.md) ([[apps/eleuthia/bookmarks/bookmarks.serv]]) — `NotFound`, `BadRequest`, `Forbidden`
+- [apps/eleuthia/comments/comments.serv.ts](../../apps/eleuthia/comments/comments.serv.md) ([[apps/eleuthia/comments/comments.serv]]) — `NotFound`, `BadRequest`, `Forbidden`
+- [apps/eleuthia/connections/connections.ctrl.ts](../../apps/eleuthia/connections/connections.ctrl.md) ([[apps/eleuthia/connections/connections.ctrl]]) — `Unauthorized`, `BadRequest`
+- [apps/eleuthia/connections/connections.serv.ts](../../apps/eleuthia/connections/connections.serv.md) ([[apps/eleuthia/connections/connections.serv]]) — `NotFound`, `BadRequest`
+- [apps/eleuthia/email-2fa/email-2fa.serv.ts](../../apps/eleuthia/email-2fa/email-2fa.serv.md) ([[apps/eleuthia/email-2fa/email-2fa.serv]]) — `BadRequest`, `NotFound`, `Unauthorized`, `TooManyRequests`
+- [apps/eleuthia/favorites/favorites.serv.ts](../../apps/eleuthia/favorites/favorites.serv.md) ([[apps/eleuthia/favorites/favorites.serv]]) — `NotFound`, `BadRequest`
+- [apps/eleuthia/friends/friends.serv.ts](../../apps/eleuthia/friends/friends.serv.md) ([[apps/eleuthia/friends/friends.serv]]) — `BadRequest`, `NotFound`
+- [apps/eleuthia/notifications/notifications.serv.ts](../../apps/eleuthia/notifications/notifications.serv.md) ([[apps/eleuthia/notifications/notifications.serv]]) — `NotFound`
+- [apps/eleuthia/oauth/oauth.serv.ts](../../apps/eleuthia/oauth/oauth.serv.md) ([[apps/eleuthia/oauth/oauth.serv]]) — `BadRequest`, `Forbidden`, `NotFound`, `Unauthorized`
+- [apps/eleuthia/passkeys/passkeys.serv.ts](../../apps/eleuthia/passkeys/passkeys.serv.md) ([[apps/eleuthia/passkeys/passkeys.serv]]) — `BadRequest`, `NotFound`
+- [apps/eleuthia/public/public.serv.ts](../../apps/eleuthia/public/public.serv.md) ([[apps/eleuthia/public/public.serv]]) — `NotFound`, `BadRequest`
+- [apps/eleuthia/qc/qc.serv.ts](../../apps/eleuthia/qc/qc.serv.md) ([[apps/eleuthia/qc/qc.serv]]) — `BadRequest`
+- [apps/eleuthia/recommendations/recommendations.serv.ts](../../apps/eleuthia/recommendations/recommendations.serv.md) ([[apps/eleuthia/recommendations/recommendations.serv]]) — `NotFound`, `BadRequest`, `Forbidden`
+- [apps/eleuthia/totp/totp.serv.ts](../../apps/eleuthia/totp/totp.serv.md) ([[apps/eleuthia/totp/totp.serv]]) — `BadRequest`, `NotFound`, `Unauthorized`
+- [apps/eleuthia/users/users.serv.ts](../../apps/eleuthia/users/users.serv.md) ([[apps/eleuthia/users/users.serv]]) — `BadRequest`, `Forbidden`, `NotFound`
 - [apps/kiroshi/history/history.serv.ts](../../apps/kiroshi/history/history.serv.md) ([[apps/kiroshi/history/history.serv]]) — `NotFound`
 - [apps/kiroshi/search/search.ctrl.ts](../../apps/kiroshi/search/search.ctrl.md) ([[apps/kiroshi/search/search.ctrl]]) — `Unauthorized`
 - [apps/kiroshi/search/search.serv.ts](../../apps/kiroshi/search/search.serv.md) ([[apps/kiroshi/search/search.serv]]) — `BadRequest`, `BadGateway`, `TooManyRequests`

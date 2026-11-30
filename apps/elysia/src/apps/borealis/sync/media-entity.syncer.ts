@@ -51,6 +51,74 @@ function normalizeAniListHeight(height?: AniListHeight | null): AniListHeight | 
  * Normalizes `http://` -> `https://` and rejects known placeholder image URLs
  * (TheTVDB `/images/missing/...` and AniList `anilistcdn/.../default.jpg`).
  */
+const IGDB_WEBSITE_LABELS: Record<number, { key: string; site: string }> = {
+  1: { key: 'official', site: 'Official Site' },
+  2: { key: 'wikia', site: 'Fandom / Wikia' },
+  3: { key: 'wikipedia', site: 'Wikipedia' },
+  4: { key: 'facebook', site: 'Facebook' },
+  5: { key: 'twitter', site: 'X / Twitter' },
+  6: { key: 'twitch', site: 'Twitch' },
+  8: { key: 'instagram', site: 'Instagram' },
+  9: { key: 'youtube', site: 'YouTube' },
+  10: { key: 'iphone', site: 'App Store (iPhone)' },
+  11: { key: 'ipad', site: 'App Store (iPad)' },
+  12: { key: 'android', site: 'Google Play' },
+  13: { key: 'steam', site: 'Steam' },
+  14: { key: 'reddit', site: 'Reddit' },
+  15: { key: 'itch', site: 'itch.io' },
+  16: { key: 'epicgames', site: 'Epic Games' },
+  17: { key: 'gog', site: 'GOG' },
+  18: { key: 'discord', site: 'Discord' },
+  19: { key: 'bluesky', site: 'Bluesky' },
+}
+
+function resolveIgdbWebsiteInfo(ws: {
+  url: string
+  category?: number
+  type?: number | { id: number; type?: string }
+}): { key: string; site: string } {
+  const typeId = typeof ws.type === 'number' ? ws.type : ws.type?.id ?? ws.category
+  if (typeof typeId === 'number' && IGDB_WEBSITE_LABELS[typeId]) {
+    return IGDB_WEBSITE_LABELS[typeId]!
+  }
+  try {
+    const host = new URL(ws.url).hostname.replace(/^www\./, '')
+    const namePart = host.split('.')[0] || host
+    return {
+      key: host.replace(/[^a-z0-9]/gi, '_').toLowerCase(),
+      site: namePart.charAt(0).toUpperCase() + namePart.slice(1),
+    }
+  } catch {
+    return { key: 'website', site: 'Website' }
+  }
+}
+
+function mapIgdbGameStatus(
+  igdbStatus?: number | null,
+  firstReleaseDate?: number | null,
+  nowUnix: number = Math.floor(Date.now() / 1000)
+): 'RELEASED' | 'RELEASING' | 'UPCOMING' | 'CANCELLED' | 'UNKNOWN' {
+  switch (igdbStatus) {
+    case 0: // Released
+    case 5: // Offline
+    case 8: // Delisted
+      return 'RELEASED'
+    case 2: // Alpha
+    case 3: // Beta
+    case 4: // Early Access
+      return 'RELEASING'
+    case 6: // Cancelled
+      return 'CANCELLED'
+    case 7: // Rumored
+      return 'UPCOMING'
+    default:
+      if (typeof firstReleaseDate === 'number' && firstReleaseDate > 0) {
+        return firstReleaseDate <= nowUnix ? 'RELEASED' : 'UPCOMING'
+      }
+      return 'UNKNOWN'
+  }
+}
+
 function sanitizeImageUrl(url?: string | null): string | null {
   if (!url || typeof url !== 'string') return null
   const trimmed = url.trim()
@@ -2058,7 +2126,15 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       }
       if (game.websites && Array.isArray(game.websites)) {
         for (const ws of game.websites) {
-          if (ws.url) sources[`website_${ws.category}`] = { url: ws.url }
+          if (!ws.url) continue
+          const info = resolveIgdbWebsiteInfo(ws)
+          let sourceKey = info.key
+          if (sources[sourceKey]) {
+            let idx = 2
+            while (sources[`${sourceKey}_${idx}`]) idx++
+            sourceKey = `${sourceKey}_${idx}`
+          }
+          sources[sourceKey] = { url: ws.url, site: info.site }
         }
       }
 
@@ -2070,10 +2146,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         igdb: gameImages,
       })
 
+      const gameStatus = mapIgdbGameStatus(game.status, game.first_release_date, nowUnix)
+
       logger.info(`${c.blue('💾 [2/2]')} Upserting Game #${gameId} record to database...`)
       await prisma.orm.public.Game.where({ id: gameId }).update({
         titlePrimary: game.name || undefined,
         description: game.summary || game.storyline || undefined,
+        status: gameStatus,
         coverImage: gameCover,
         bannerImage,
         images: gameAllImages as any,

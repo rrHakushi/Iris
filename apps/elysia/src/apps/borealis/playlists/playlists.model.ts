@@ -1,5 +1,5 @@
 import { t, type UnwrapSchema } from 'elysia'
-import { ActivityLogItemSchema } from '../../carina/activity/activity.model'
+import { ActivityLogItemSchema } from '../../eleuthia/activity/activity.model'
 
 /**
  * Reusable pagination metadata schema

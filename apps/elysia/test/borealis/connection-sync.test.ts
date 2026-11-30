@@ -4,14 +4,14 @@ import {
   ConnectionSyncQueueManager,
   isProviderSupportedForMediaType,
   type ConnectionSyncJobData,
-} from '../../src/apps/carina/connections/connection-sync.queue'
+} from '../../src/apps/eleuthia/connections/connection-sync.queue'
 import {
   createConnectionProviderWorker,
   processConnectionSyncJob,
   handleJobFailure,
   PROVIDER_WORKER_CONFIGS,
-} from '../../src/apps/carina/connections/connection-sync.wrk'
-import { CarinaNotificationsServ } from '../../src/apps/carina/notifications/notifications.serv'
+} from '../../src/apps/eleuthia/connections/connection-sync.wrk'
+import { EleuthiaNotificationsServ } from '../../src/apps/eleuthia/notifications/notifications.serv'
 import { ConnectionRateLimitError, AniListAdapter } from '@NamelessLiberty/connections'
 import { BorealisListsServ } from '../../src/apps/borealis/lists/lists.serv'
 
@@ -201,7 +201,7 @@ describe('Borealis Media Connection Sync Queue & Worker Test Suite', () => {
         first: async () => null,
       })) as any
 
-      ;(CarinaNotificationsServ.createNotification as any) = async (data: any) => {
+      ;(EleuthiaNotificationsServ.createNotification as any) = async (data: any) => {
         createdNotif = data
         return { id: 'notif-1' }
       }
@@ -371,7 +371,7 @@ describe('Borealis Media Connection Sync Queue & Worker Test Suite', () => {
       let notifiedPayload: any = null
       let updatedErrorMsg = ''
 
-      ;(CarinaNotificationsServ.createNotification as any) = async (data: any) => {
+      ;(EleuthiaNotificationsServ.createNotification as any) = async (data: any) => {
         notifiedPayload = data
         return { id: 'notif-fail' }
       }
@@ -418,7 +418,7 @@ describe('Borealis Media Connection Sync Queue & Worker Test Suite', () => {
       let discarded = false
       let notified = false
 
-      ;(CarinaNotificationsServ.createNotification as any) = async () => {
+      ;(EleuthiaNotificationsServ.createNotification as any) = async () => {
         notified = true
         return { id: 'notif-404' }
       }
@@ -451,7 +451,7 @@ describe('Borealis Media Connection Sync Queue & Worker Test Suite', () => {
     it('does NOT dispatch notification on 429 rate limit attempts prior to exhaustion', async () => {
       let notifiedPayload: any = null
 
-      ;(CarinaNotificationsServ.createNotification as any) = async (data: any) => {
+      ;(EleuthiaNotificationsServ.createNotification as any) = async (data: any) => {
         notifiedPayload = data
         return { id: 'notif-fail' }
       }
@@ -488,7 +488,7 @@ describe('Borealis Media Connection Sync Queue & Worker Test Suite', () => {
       let notifiedPayload: any = null
       let updatedErrorMsg = ''
 
-      ;(CarinaNotificationsServ.createNotification as any) = async (data: any) => {
+      ;(EleuthiaNotificationsServ.createNotification as any) = async (data: any) => {
         notifiedPayload = data
         return { id: 'notif-fail' }
       }

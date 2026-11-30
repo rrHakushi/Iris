@@ -57,8 +57,8 @@ function isPublicRoute(pathname: string): boolean {
   return (
     pathname === '/public' ||
     pathname.startsWith('/public/') ||
-    pathname === '/carina/public' ||
-    pathname.startsWith('/carina/public/')
+    pathname === '/eleuthia/public' ||
+    pathname.startsWith('/eleuthia/public/')
   )
 }
 
@@ -78,7 +78,7 @@ if (isDev) {
 const ELYSIA_APP_PREFIXES = new Set([
   'akaromi',
   'borealis',
-  'carina',
+  'eleuthia',
   'kiroshi',
   'reliquary',
   'servarr',

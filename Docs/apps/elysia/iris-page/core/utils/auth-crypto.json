@@ -151,73 +151,73 @@
                         "type": "a",
                         "key": "caller-1",
                         "props": {
-                          "href": "/docs/apps/carina/_shared/base-mfa.serv",
+                          "href": "/docs/apps/eleuthia/_shared/base-mfa.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/_shared/base-mfa.serv.ts (signUserJwt)"
+                        "text": "apps/eleuthia/_shared/base-mfa.serv.ts (signUserJwt)"
                       },
                       {
                         "type": "a",
                         "key": "caller-2",
                         "props": {
-                          "href": "/docs/apps/carina/apikeys/apikeys.serv",
+                          "href": "/docs/apps/eleuthia/apikeys/apikeys.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/apikeys/apikeys.serv.ts (hashApiKey)"
+                        "text": "apps/eleuthia/apikeys/apikeys.serv.ts (hashApiKey)"
                       },
                       {
                         "type": "a",
                         "key": "caller-3",
                         "props": {
-                          "href": "/docs/apps/carina/auth/auth.serv",
+                          "href": "/docs/apps/eleuthia/auth/auth.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/auth/auth.serv.ts (hashPassword, verifyPassword, signUserJwt, generateUserKeypair, encryptPrivateKey, decryptPrivateKey)"
+                        "text": "apps/eleuthia/auth/auth.serv.ts (hashPassword, verifyPassword, signUserJwt, generateUserKeypair, encryptPrivateKey, decryptPrivateKey)"
                       },
                       {
                         "type": "a",
                         "key": "caller-4",
                         "props": {
-                          "href": "/docs/apps/carina/backupcodes/backupcodes.serv",
+                          "href": "/docs/apps/eleuthia/backupcodes/backupcodes.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/backupcodes/backupcodes.serv.ts (generateBackupCodes, verifyBackupCode)"
+                        "text": "apps/eleuthia/backupcodes/backupcodes.serv.ts (generateBackupCodes, verifyBackupCode)"
                       },
                       {
                         "type": "a",
                         "key": "caller-5",
                         "props": {
-                          "href": "/docs/apps/carina/email-2fa/email-2fa.serv",
+                          "href": "/docs/apps/eleuthia/email-2fa/email-2fa.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/email-2fa/email-2fa.serv.ts (verifyPassword, generateBackupCodes, decryptSecret, verifyBackupCode)"
+                        "text": "apps/eleuthia/email-2fa/email-2fa.serv.ts (verifyPassword, generateBackupCodes, decryptSecret, verifyBackupCode)"
                       },
                       {
                         "type": "a",
                         "key": "caller-6",
                         "props": {
-                          "href": "/docs/apps/carina/passkeys/passkeys.serv",
+                          "href": "/docs/apps/eleuthia/passkeys/passkeys.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/passkeys/passkeys.serv.ts (generateBackupCodes)"
+                        "text": "apps/eleuthia/passkeys/passkeys.serv.ts (generateBackupCodes)"
                       },
                       {
                         "type": "a",
                         "key": "caller-7",
                         "props": {
-                          "href": "/docs/apps/carina/qc/qc.serv",
+                          "href": "/docs/apps/eleuthia/qc/qc.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/qc/qc.serv.ts (signUserJwt)"
+                        "text": "apps/eleuthia/qc/qc.serv.ts (signUserJwt)"
                       },
                       {
                         "type": "a",
                         "key": "caller-8",
                         "props": {
-                          "href": "/docs/apps/carina/totp/totp.serv",
+                          "href": "/docs/apps/eleuthia/totp/totp.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/totp/totp.serv.ts (encryptSecret, decryptSecret, verifyPassword, generateBackupCodes)"
+                        "text": "apps/eleuthia/totp/totp.serv.ts (encryptSecret, decryptSecret, verifyPassword, generateBackupCodes)"
                       },
                       {
                         "type": "a",

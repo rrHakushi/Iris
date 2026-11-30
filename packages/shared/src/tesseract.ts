@@ -67,6 +67,14 @@ export type TesseractClientSignal =
   | { type: "rtc:offer"; toPeerId: string; sdp: unknown }
   | { type: "rtc:answer"; toPeerId: string; sdp: unknown }
   | { type: "rtc:ice"; toPeerId: string; candidate: unknown }
+  | { type: "relay:ctrl"; toPeerId: string; payload: string }
+  | {
+      type: "relay:xfer";
+      toPeerId: string;
+      transferId: string;
+      frameType: "header" | "chunk";
+      data: string;
+    }
   | {
       type: "direct:offer";
       toPeerId: string;
@@ -110,6 +118,21 @@ export type TesseractServerEvent =
   | {
       event: "rtc:ice";
       data: { fromPeerId: string; candidate: unknown };
+      timestamp: number;
+    }
+  | {
+      event: "relay:ctrl";
+      data: { fromPeerId: string; payload: string };
+      timestamp: number;
+    }
+  | {
+      event: "relay:xfer";
+      data: {
+        fromPeerId: string;
+        transferId: string;
+        frameType: "header" | "chunk";
+        data: string;
+      };
       timestamp: number;
     }
   | {

@@ -99,7 +99,11 @@ export async function createSingleFileSink(options: {
   ) {
     try {
       const root = await navigator.storage.getDirectory()
-      const tempName = `tesseract-${crypto.randomUUID()}`
+      const idPart =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`
+      const tempName = `tesseract-${idPart}`
       const tempHandle = await root.getFileHandle(tempName, { create: true })
       const writable = await tempHandle.createWritable()
       return {

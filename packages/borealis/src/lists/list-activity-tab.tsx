@@ -43,7 +43,7 @@ export function ListActivityTab({
         }
       }
 
-      const { data, error } = await elysia.carina
+      const { data, error } = await elysia.eleuthia
         .users({ userId: targetId })
         .activity({ category: mediaType })
         .get({

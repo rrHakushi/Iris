@@ -15,7 +15,7 @@ import {
   Conflict,
 } from '../../../core/errors/http-errors'
 import { uploadPublicAsset } from '../../../core/utils/s3'
-import { CarinaNotificationsServ } from '../../carina/notifications/notifications.serv'
+import { EleuthiaNotificationsServ } from '../../eleuthia/notifications/notifications.serv'
 import { getProfileCustomization } from '@NamelessLiberty/shared'
 import {
   buildOtherScalarData,
@@ -514,7 +514,7 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
       if (notifyTargets.length > 0) {
         await Promise.allSettled(
           notifyTargets.map((targetUid) =>
-            CarinaNotificationsServ.createNotification({
+            EleuthiaNotificationsServ.createNotification({
               userId: targetUid,
               app: 'borealis',
               category: 'other_item_updated',
