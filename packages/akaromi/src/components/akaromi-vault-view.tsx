@@ -151,7 +151,7 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
         <div className="flex flex-col items-center gap-3">
           <div className="flex size-10 animate-pulse items-center justify-center rounded-2xl bg-muted">
             <Image
-              src="/iris-pass512left-ring.png"
+              src="/icons/akaromi.png"
               alt="Akaromi"
               width={24}
               height={24}

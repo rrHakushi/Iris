@@ -54,7 +54,7 @@
     - 
 
 # Tauri
-    - 
+    - automatic updates
 
 
 ### Plugins
