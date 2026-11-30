@@ -277,181 +277,181 @@
                         "type": "a",
                         "key": "caller-15",
                         "props": {
-                          "href": "/docs/apps/carina/_shared/base-mfa.serv",
+                          "href": "/docs/apps/eleuthia/_shared/base-mfa.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/_shared/base-mfa.serv.ts (BadRequest, Unauthorized)"
+                        "text": "apps/eleuthia/_shared/base-mfa.serv.ts (BadRequest, Unauthorized)"
                       },
                       {
                         "type": "a",
                         "key": "caller-16",
                         "props": {
-                          "href": "/docs/apps/carina/activity/activity.serv",
+                          "href": "/docs/apps/eleuthia/activity/activity.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/activity/activity.serv.ts (BadRequest, Forbidden, NotFound)"
+                        "text": "apps/eleuthia/activity/activity.serv.ts (BadRequest, Forbidden, NotFound)"
                       },
                       {
                         "type": "a",
                         "key": "caller-17",
                         "props": {
-                          "href": "/docs/apps/carina/apikeys/apikeys.serv",
+                          "href": "/docs/apps/eleuthia/apikeys/apikeys.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/apikeys/apikeys.serv.ts (BadRequest, NotFound)"
+                        "text": "apps/eleuthia/apikeys/apikeys.serv.ts (BadRequest, NotFound)"
                       },
                       {
                         "type": "a",
                         "key": "caller-18",
                         "props": {
-                          "href": "/docs/apps/carina/auth/auth.serv",
+                          "href": "/docs/apps/eleuthia/auth/auth.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/auth/auth.serv.ts (BadRequest, Conflict, NotFound, Unauthorized)"
+                        "text": "apps/eleuthia/auth/auth.serv.ts (BadRequest, Conflict, NotFound, Unauthorized)"
                       },
                       {
                         "type": "a",
                         "key": "caller-19",
                         "props": {
-                          "href": "/docs/apps/carina/backupcodes/backupcodes.serv",
+                          "href": "/docs/apps/eleuthia/backupcodes/backupcodes.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/backupcodes/backupcodes.serv.ts (BadRequest, NotFound, Unauthorized)"
+                        "text": "apps/eleuthia/backupcodes/backupcodes.serv.ts (BadRequest, NotFound, Unauthorized)"
                       },
                       {
                         "type": "a",
                         "key": "caller-20",
                         "props": {
-                          "href": "/docs/apps/carina/bookmarks/bookmarks.serv",
+                          "href": "/docs/apps/eleuthia/bookmarks/bookmarks.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/bookmarks/bookmarks.serv.ts (NotFound, BadRequest, Forbidden)"
+                        "text": "apps/eleuthia/bookmarks/bookmarks.serv.ts (NotFound, BadRequest, Forbidden)"
                       },
                       {
                         "type": "a",
                         "key": "caller-21",
                         "props": {
-                          "href": "/docs/apps/carina/comments/comments.serv",
+                          "href": "/docs/apps/eleuthia/comments/comments.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/comments/comments.serv.ts (NotFound, BadRequest, Forbidden)"
+                        "text": "apps/eleuthia/comments/comments.serv.ts (NotFound, BadRequest, Forbidden)"
                       },
                       {
                         "type": "a",
                         "key": "caller-22",
                         "props": {
-                          "href": "/docs/apps/carina/connections/connections.ctrl",
+                          "href": "/docs/apps/eleuthia/connections/connections.ctrl",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/connections/connections.ctrl.ts (Unauthorized, BadRequest)"
+                        "text": "apps/eleuthia/connections/connections.ctrl.ts (Unauthorized, BadRequest)"
                       },
                       {
                         "type": "a",
                         "key": "caller-23",
                         "props": {
-                          "href": "/docs/apps/carina/connections/connections.serv",
+                          "href": "/docs/apps/eleuthia/connections/connections.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/connections/connections.serv.ts (NotFound, BadRequest)"
+                        "text": "apps/eleuthia/connections/connections.serv.ts (NotFound, BadRequest)"
                       },
                       {
                         "type": "a",
                         "key": "caller-24",
                         "props": {
-                          "href": "/docs/apps/carina/email-2fa/email-2fa.serv",
+                          "href": "/docs/apps/eleuthia/email-2fa/email-2fa.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/email-2fa/email-2fa.serv.ts (BadRequest, NotFound, Unauthorized, TooManyRequests)"
+                        "text": "apps/eleuthia/email-2fa/email-2fa.serv.ts (BadRequest, NotFound, Unauthorized, TooManyRequests)"
                       },
                       {
                         "type": "a",
                         "key": "caller-25",
                         "props": {
-                          "href": "/docs/apps/carina/favorites/favorites.serv",
+                          "href": "/docs/apps/eleuthia/favorites/favorites.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/favorites/favorites.serv.ts (NotFound, BadRequest)"
+                        "text": "apps/eleuthia/favorites/favorites.serv.ts (NotFound, BadRequest)"
                       },
                       {
                         "type": "a",
                         "key": "caller-26",
                         "props": {
-                          "href": "/docs/apps/carina/friends/friends.serv",
+                          "href": "/docs/apps/eleuthia/friends/friends.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/friends/friends.serv.ts (BadRequest, NotFound)"
+                        "text": "apps/eleuthia/friends/friends.serv.ts (BadRequest, NotFound)"
                       },
                       {
                         "type": "a",
                         "key": "caller-27",
                         "props": {
-                          "href": "/docs/apps/carina/notifications/notifications.serv",
+                          "href": "/docs/apps/eleuthia/notifications/notifications.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/notifications/notifications.serv.ts (NotFound)"
+                        "text": "apps/eleuthia/notifications/notifications.serv.ts (NotFound)"
                       },
                       {
                         "type": "a",
                         "key": "caller-28",
                         "props": {
-                          "href": "/docs/apps/carina/oauth/oauth.serv",
+                          "href": "/docs/apps/eleuthia/oauth/oauth.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/oauth/oauth.serv.ts (BadRequest, Forbidden, NotFound, Unauthorized)"
+                        "text": "apps/eleuthia/oauth/oauth.serv.ts (BadRequest, Forbidden, NotFound, Unauthorized)"
                       },
                       {
                         "type": "a",
                         "key": "caller-29",
                         "props": {
-                          "href": "/docs/apps/carina/passkeys/passkeys.serv",
+                          "href": "/docs/apps/eleuthia/passkeys/passkeys.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/passkeys/passkeys.serv.ts (BadRequest, NotFound)"
+                        "text": "apps/eleuthia/passkeys/passkeys.serv.ts (BadRequest, NotFound)"
                       },
                       {
                         "type": "a",
                         "key": "caller-30",
                         "props": {
-                          "href": "/docs/apps/carina/public/public.serv",
+                          "href": "/docs/apps/eleuthia/public/public.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/public/public.serv.ts (NotFound, BadRequest)"
+                        "text": "apps/eleuthia/public/public.serv.ts (NotFound, BadRequest)"
                       },
                       {
                         "type": "a",
                         "key": "caller-31",
                         "props": {
-                          "href": "/docs/apps/carina/qc/qc.serv",
+                          "href": "/docs/apps/eleuthia/qc/qc.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/qc/qc.serv.ts (BadRequest)"
+                        "text": "apps/eleuthia/qc/qc.serv.ts (BadRequest)"
                       },
                       {
                         "type": "a",
                         "key": "caller-32",
                         "props": {
-                          "href": "/docs/apps/carina/recommendations/recommendations.serv",
+                          "href": "/docs/apps/eleuthia/recommendations/recommendations.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/recommendations/recommendations.serv.ts (NotFound, BadRequest, Forbidden)"
+                        "text": "apps/eleuthia/recommendations/recommendations.serv.ts (NotFound, BadRequest, Forbidden)"
                       },
                       {
                         "type": "a",
                         "key": "caller-33",
                         "props": {
-                          "href": "/docs/apps/carina/totp/totp.serv",
+                          "href": "/docs/apps/eleuthia/totp/totp.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/totp/totp.serv.ts (BadRequest, NotFound, Unauthorized)"
+                        "text": "apps/eleuthia/totp/totp.serv.ts (BadRequest, NotFound, Unauthorized)"
                       },
                       {
                         "type": "a",
                         "key": "caller-34",
                         "props": {
-                          "href": "/docs/apps/carina/users/users.serv",
+                          "href": "/docs/apps/eleuthia/users/users.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/users/users.serv.ts (BadRequest, Forbidden, NotFound)"
+                        "text": "apps/eleuthia/users/users.serv.ts (BadRequest, Forbidden, NotFound)"
                       },
                       {
                         "type": "a",

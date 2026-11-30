@@ -100,7 +100,7 @@ export function ConnectionSettingsDialog({
     setIsResyncing(true)
 
     try {
-      const { data, error } = await elysia.carina
+      const { data, error } = await elysia.eleuthia
         .connections({ connectionId: connection.id })
         .sync.post()
 
@@ -132,7 +132,7 @@ export function ConnectionSettingsDialog({
   const handleSaveSettings = async () => {
     setIsSaving(true)
     try {
-      const { error } = await elysia.carina
+      const { error } = await elysia.eleuthia
         .connections({ connectionId: connection.id })
         .patch({
           settings: {
@@ -171,7 +171,7 @@ export function ConnectionSettingsDialog({
 
     setIsDeleting(true)
     try {
-      const { error } = await elysia.carina
+      const { error } = await elysia.eleuthia
         .connections({ connectionId: connection.id })
         .delete()
 

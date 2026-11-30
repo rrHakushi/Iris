@@ -96,4 +96,4 @@ Resolves the server base URL for discovery metadata and issuer identification.
 - `node:crypto` — `createHash`, `randomBytes`, `timingSafeEqual`
 
 ### Called By / Imported By
-- [apps/carina/oauth/oauth.serv.ts](../../apps/carina/oauth/oauth.serv.md) ([[apps/carina/oauth/oauth.serv]]) — `SUPPORTED_SCOPES`, `parseScopes`, `generateClientId`, `generateClientSecret`, `hashClientSecret`, `verifyClientSecret`, `verifyPkceChallenge`, `generateSecureToken`, `getIssuerUrl`
+- [apps/eleuthia/oauth/oauth.serv.ts](../../apps/eleuthia/oauth/oauth.serv.md) ([[apps/eleuthia/oauth/oauth.serv]]) — `SUPPORTED_SCOPES`, `parseScopes`, `generateClientId`, `generateClientSecret`, `hashClientSecret`, `verifyClientSecret`, `verifyPkceChallenge`, `generateSecureToken`, `getIssuerUrl`

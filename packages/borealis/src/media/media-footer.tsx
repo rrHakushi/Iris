@@ -199,7 +199,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
           items.push({
             key: "creator",
             name: `Creator (${creatorLabel})`,
-            href: `/carina/users/${creatorSlug}`,
+            href: `/eleuthia/users/${creatorSlug}`,
             external: false,
           })
         }

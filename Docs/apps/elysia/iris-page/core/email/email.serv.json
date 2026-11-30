@@ -142,19 +142,19 @@
                         "type": "a",
                         "key": "caller-0",
                         "props": {
-                          "href": "/docs/apps/carina/auth/auth.serv",
+                          "href": "/docs/apps/eleuthia/auth/auth.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/auth/auth.serv.ts (EmailService)"
+                        "text": "apps/eleuthia/auth/auth.serv.ts (EmailService)"
                       },
                       {
                         "type": "a",
                         "key": "caller-1",
                         "props": {
-                          "href": "/docs/apps/carina/email-2fa/email-2fa.serv",
+                          "href": "/docs/apps/eleuthia/email-2fa/email-2fa.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/email-2fa/email-2fa.serv.ts (EmailService)"
+                        "text": "apps/eleuthia/email-2fa/email-2fa.serv.ts (EmailService)"
                       }
                     ]
                   }

@@ -221,7 +221,7 @@ Update an existing custom item. If the item is published and tracked by other us
     ```
   - **8.2.** `[Loop]` Iterate `const tracker` over `trackers`
     - **8.2.1.** `[Try]` Try block
-      - **8.2.1.1.** `[Sequence]` Calls `CarinaNotificationsServ.createNotification`
+      - **8.2.1.1.** `[Sequence]` Calls `EleuthiaNotificationsServ.createNotification`
     - **8.2.2.** `[Catch]` Catch (`err`)
       - **8.2.2.1.** `[Warning]` Logs warning — `[OtherServ] Failed to send update notification to user ${tracker.userId}:`, err
 - **9.** `[Sequence]` Database `update` on `Other`
@@ -443,7 +443,7 @@ Get recommendations for this custom item.
 - [apps/borealis/_shared/base-media.serv.ts](../_shared/base-media.serv.md) ([[apps/borealis/_shared/base-media.serv]]) — `BaseBorealisMediaService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `Forbidden`, `NotFound`, `Conflict`
 - [core/utils/s3.ts](../../../core/utils/s3.md) ([[core/utils/s3]]) — `uploadPublicAsset`
-- [apps/carina/notifications/notifications.serv.ts](../../carina/notifications/notifications.serv.md) ([[apps/carina/notifications/notifications.serv]]) — `CarinaNotificationsServ`
+- [apps/eleuthia/notifications/notifications.serv.ts](../../eleuthia/notifications/notifications.serv.md) ([[apps/eleuthia/notifications/notifications.serv]]) — `EleuthiaNotificationsServ`
 - `apps/borealis/other/other.model.ts` — `CreateOtherBody`, `UpdateOtherBody`, `OtherCatalogQuery`
 
 ### External / Workspace Packages

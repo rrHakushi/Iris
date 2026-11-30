@@ -151,19 +151,19 @@
                         "type": "a",
                         "key": "caller-1",
                         "props": {
-                          "href": "/docs/apps/carina/public/public.serv",
+                          "href": "/docs/apps/eleuthia/public/public.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/public/public.serv.ts (getPublicAsset)"
+                        "text": "apps/eleuthia/public/public.serv.ts (getPublicAsset)"
                       },
                       {
                         "type": "a",
                         "key": "caller-2",
                         "props": {
-                          "href": "/docs/apps/carina/users/users.serv",
+                          "href": "/docs/apps/eleuthia/users/users.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/users/users.serv.ts (uploadPublicAsset, deletePublicAsset, extractS3Key)"
+                        "text": "apps/eleuthia/users/users.serv.ts (uploadPublicAsset, deletePublicAsset, extractS3Key)"
                       }
                     ]
                   }

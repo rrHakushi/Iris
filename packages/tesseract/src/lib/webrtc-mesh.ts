@@ -12,7 +12,25 @@ import type { MultiFileReceiverSink, BinaryByteSink } from "./download-writer"
 const CHUNK_SIZE = 64 * 1024 // 64 KB SCTP-safe chunk size
 const HIGH_WATER_MARK = 1024 * 1024 // 1 MB backpressure high-water mark
 const LOW_WATER_THRESHOLD = 256 * 1024 // 256 KB resume threshold
-const UNREACHABLE_TIMEOUT_MS = 10_000
+const UNREACHABLE_TIMEOUT_MS = 12_000
+
+function uint8ArrayToBase64(bytes: Uint8Array): string {
+  let binary = ""
+  const step = 0x8000
+  for (let i = 0; i < bytes.length; i += step) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + step))
+  }
+  return btoa(binary)
+}
+
+function base64ToUint8Array(base64: string): Uint8Array {
+  const binary = atob(base64)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i)
+  }
+  return bytes
+}
 
 // Include public STUN servers (no TURN) so peers on Tailscale, VPNs, or
 // mDNS-restricted LANs can discover reflexive candidates while keeping transfers P2P.
@@ -66,21 +84,21 @@ type ControlMessage =
 
 type XferFrameHeader =
   | {
-      type: "xfer:start"
-      transferId: string
-      mode: "pull" | "direct"
-      fileCount: number
-      totalBytes: number
-    }
+    type: "xfer:start"
+    transferId: string
+    mode: "pull" | "direct"
+    fileCount: number
+    totalBytes: number
+  }
   | {
-      type: "file:start"
-      index: number
-      fileId: string
-      name: string
-      relativePath: string
-      size: number
-      mimeType: string
-    }
+    type: "file:start"
+    index: number
+    fileId: string
+    name: string
+    relativePath: string
+    size: number
+    mimeType: string
+  }
   | { type: "file:end"; index: number }
   | { type: "xfer:end" }
   | { type: "xfer:cancel"; reason?: string }
@@ -149,7 +167,7 @@ interface IncomingReceiveState {
   multiSink: MultiFileReceiverSink | null
   currentFileSize: number
   currentFileReceived: number
-  channel: RTCDataChannel
+  channel: RTCDataChannel | null
   chain: Promise<void>
 }
 
@@ -162,6 +180,7 @@ interface PeerSlot {
   lastRemoteSessionId: string | null
   makingOffer: boolean
   ignoreOffer: boolean
+  relayFallback: boolean
   unreachableTimer: ReturnType<typeof setTimeout> | null
   diagnostics: PeerConnectionDiagnostics
 }
@@ -183,6 +202,7 @@ function sanitizeDiagnosticCandidate(type?: string, protocol?: string): string {
 
 export class TesseractWebRtcMesh {
   private selfPeerId: string | null = null
+  private rtcConfig: RTCConfiguration = DEFAULT_RTC_CONFIG
   private peers = new Map<string, PeerSlot>()
   private outgoing = new Map<string, OutgoingSendControl>()
   private incoming = new Map<string, IncomingReceiveState>()
@@ -191,6 +211,10 @@ export class TesseractWebRtcMesh {
 
   constructor(callbacks: WebRtcMeshCallbacks) {
     this.callbacks = callbacks
+  }
+
+  public setRtcConfig(config: RTCConfiguration): void {
+    this.rtcConfig = config
   }
 
   public setSelfPeerId(peerId: string | null): void {
@@ -267,7 +291,10 @@ export class TesseractWebRtcMesh {
 
   public isPeerCtrlReady(peerId: string): boolean {
     const slot = this.peers.get(peerId)
-    return Boolean(slot?.ctrlChannel && slot.ctrlChannel.readyState === "open")
+    return Boolean(
+      (slot?.ctrlChannel && slot.ctrlChannel.readyState === "open") ||
+      slot?.relayFallback
+    )
   }
 
   public async waitForPeerConnected(
@@ -401,6 +428,10 @@ export class TesseractWebRtcMesh {
       throw new Error("Target peer is no longer connected")
     }
 
+    if (slot.relayFallback && (!slot.ctrlChannel || slot.ctrlChannel.readyState !== "open")) {
+      return this.sendFilesOverRelay(slot, transferId, mode, files)
+    }
+
     const totalBytes = files.reduce((acc, f) => acc + f.size, 0)
     const channel = slot.pc.createDataChannel(`tesseract-xfer:${transferId}`, {
       ordered: true,
@@ -496,7 +527,7 @@ export class TesseractWebRtcMesh {
               type: "xfer:cancel",
               reason: control.cancelReason || "Cancelled by sender",
             })
-          } catch {}
+          } catch { }
         }
         this.callbacks.onTransferFailed(
           transferId,
@@ -516,7 +547,7 @@ export class TesseractWebRtcMesh {
         if (channel.readyState === "open" || channel.readyState === "connecting") {
           channel.close()
         }
-      } catch {}
+      } catch { }
     }
   }
 
@@ -534,15 +565,15 @@ export class TesseractWebRtcMesh {
           })
           out.channel.close()
         }
-      } catch {}
+      } catch { }
     }
 
     const inc = this.incoming.get(transferId)
     if (inc) {
       inc.cancelled = true
       try {
-        inc.channel.close()
-      } catch {}
+        inc.channel?.close()
+      } catch { }
       void this.abortIncomingState(inc, reason || "Cancelled by receiver", true)
     }
 
@@ -556,7 +587,7 @@ export class TesseractWebRtcMesh {
   }
 
   private createPeerSlot(peerId: string): PeerSlot {
-    const pc = new RTCPeerConnection(DEFAULT_RTC_CONFIG)
+    const pc = new RTCPeerConnection(this.rtcConfig)
     const slot: PeerSlot = {
       peerId,
       pc,
@@ -566,6 +597,7 @@ export class TesseractWebRtcMesh {
       lastRemoteSessionId: null,
       makingOffer: false,
       ignoreOffer: false,
+      relayFallback: false,
       unreachableTimer: null,
       diagnostics: { state: "connecting" },
     }
@@ -588,21 +620,20 @@ export class TesseractWebRtcMesh {
       if (this.destroyed || this.peers.get(peerId) !== slot) return
       const state = pc.connectionState
       if (state === "connected") {
+        slot.relayFallback = false
         this.clearUnreachableTimer(slot)
         void this.inspectConnectedCandidate(slot)
       } else if (state === "failed") {
         this.clearUnreachableTimer(slot)
-        this.updateDiagnostics(slot, {
-          state: "unreachable",
-          errorReason:
-            "Local WebRTC handshake failed. Verify both devices are on the same LAN/Wi-Fi without client isolation.",
-        })
+        this.activateRelayFallback(slot)
       } else if (state === "disconnected") {
-        this.updateDiagnostics(slot, {
-          state: "connecting",
-          errorReason: "Connection interrupted, attempting recovery…",
-        })
-        this.armUnreachableTimer(slot)
+        if (!slot.relayFallback) {
+          this.updateDiagnostics(slot, {
+            state: "connecting",
+            errorReason: "Connection interrupted, attempting recovery…",
+          })
+          this.armUnreachableTimer(slot)
+        }
       }
     }
 
@@ -721,15 +752,15 @@ export class TesseractWebRtcMesh {
       out.ackResolve?.()
       try {
         out.channel?.close()
-      } catch {}
+      } catch { }
     }
 
     const inc = this.incoming.get(transferId)
     if (inc) {
       inc.cancelled = true
       try {
-        inc.channel.close()
-      } catch {}
+        inc.channel?.close()
+      } catch { }
       void this.abortIncomingState(
         inc,
         reason || "Cancelled by sender",
@@ -867,8 +898,8 @@ export class TesseractWebRtcMesh {
         )
         this.callbacks.onTransferCompleted(state.transferId)
         try {
-          state.channel.close()
-        } catch {}
+          state.channel?.close()
+        } catch { }
         return
       }
 
@@ -923,7 +954,7 @@ export class TesseractWebRtcMesh {
     try {
       if (state.singleSink) await state.singleSink.abort()
       if (state.multiSink) await state.multiSink.abort()
-    } catch {}
+    } catch { }
 
     this.callbacks.onTransferFailed(state.transferId, reason, cancelled)
   }
@@ -931,6 +962,14 @@ export class TesseractWebRtcMesh {
   private enqueueControlJson(slot: PeerSlot, json: string): boolean {
     if (slot.ctrlChannel && slot.ctrlChannel.readyState === "open") {
       slot.ctrlChannel.send(json)
+      return true
+    }
+    if (slot.relayFallback) {
+      this.callbacks.sendSignal({
+        type: "relay:ctrl",
+        toPeerId: slot.peerId,
+        payload: json,
+      })
       return true
     }
     slot.ctrlQueue.push(json)
@@ -1100,13 +1139,223 @@ export class TesseractWebRtcMesh {
     slot.unreachableTimer = setTimeout(() => {
       if (this.destroyed || this.peers.get(slot.peerId) !== slot) return
       if (slot.diagnostics.state !== "connected") {
-        this.updateDiagnostics(slot, {
-          state: "unreachable",
-          errorReason:
-            "P2P connection could not establish on local network. Check Wi-Fi client isolation, firewall rules, or mDNS settings.",
-        })
+        this.activateRelayFallback(slot)
       }
     }, UNREACHABLE_TIMEOUT_MS)
+  }
+
+  private activateRelayFallback(slot: PeerSlot): void {
+    if (this.destroyed || this.peers.get(slot.peerId) !== slot) return
+    if (!slot.relayFallback) {
+      slot.relayFallback = true
+      this.updateDiagnostics(slot, {
+        state: "connected",
+        candidateType: "relay · ws",
+      })
+
+      const manifest = this.callbacks.getLocalManifest()
+      this.callbacks.sendSignal({
+        type: "relay:ctrl",
+        toPeerId: slot.peerId,
+        payload: JSON.stringify({
+          type: "shelf:manifest",
+          items: manifest,
+        } satisfies ControlMessage),
+      })
+
+      while (slot.ctrlQueue.length > 0) {
+        const next = slot.ctrlQueue.shift()!
+        this.callbacks.sendSignal({
+          type: "relay:ctrl",
+          toPeerId: slot.peerId,
+          payload: next,
+        })
+      }
+    }
+  }
+
+  public handleRelayCtrlSignal(fromPeerId: string, payload: string): void {
+    if (this.destroyed || !this.selfPeerId) return
+    let slot = this.peers.get(fromPeerId)
+    if (!slot) {
+      slot = this.createPeerSlot(fromPeerId)
+      this.peers.set(fromPeerId, slot)
+    }
+    this.clearUnreachableTimer(slot)
+    if (!slot.relayFallback && slot.diagnostics.state !== "connected") {
+      this.activateRelayFallback(slot)
+    }
+    try {
+      const msg = JSON.parse(payload) as ControlMessage
+      this.handleControlMessage(fromPeerId, msg)
+    } catch {
+      // Ignore malformed relayed control payload
+    }
+  }
+
+  public handleRelayXferSignal(
+    fromPeerId: string,
+    transferId: string,
+    frameType: "header" | "chunk",
+    data: string
+  ): void {
+    if (this.destroyed || !transferId) return
+
+    let state = this.incoming.get(transferId)
+    if (!state && frameType === "header") {
+      state = {
+        transferId,
+        peerId: fromPeerId,
+        cancelled: false,
+        mode: "pull",
+        fileCount: 0,
+        totalBytes: 0,
+        transferredBytes: 0,
+        lastProgressEmitAt: 0,
+        sinkKind: null,
+        singleSink: null,
+        multiSink: null,
+        currentFileSize: 0,
+        currentFileReceived: 0,
+        channel: null,
+        chain: Promise.resolve(),
+      }
+      this.incoming.set(transferId, state)
+    }
+    if (!state || state.cancelled) return
+
+    const activeState = state
+    const payload: string | ArrayBuffer =
+      frameType === "chunk" ? (base64ToUint8Array(data).buffer as ArrayBuffer) : data
+
+    activeState.chain = activeState.chain.then(async () => {
+      if (activeState.cancelled) return
+      await this.processIncomingFrame(activeState, payload)
+    })
+    activeState.chain.catch(async (err) => {
+      const reason =
+        err instanceof Error ? err.message : "Failed writing relayed data"
+      await this.abortIncomingState(activeState, reason, false)
+    })
+  }
+
+  private async sendFilesOverRelay(
+    slot: PeerSlot,
+    transferId: string,
+    mode: "pull" | "direct",
+    files: OutgoingTransferFileSpec[]
+  ): Promise<void> {
+    const totalBytes = files.reduce((acc, f) => acc + f.size, 0)
+    const control: OutgoingSendControl = {
+      peerId: slot.peerId,
+      cancelled: false,
+      channel: null,
+    }
+    this.outgoing.set(transferId, control)
+
+    const sendHeader = (frame: XferFrameHeader) => {
+      this.callbacks.sendSignal({
+        type: "relay:xfer",
+        toPeerId: slot.peerId,
+        transferId,
+        frameType: "header",
+        data: JSON.stringify(frame),
+      })
+    }
+
+    try {
+      sendHeader({
+        type: "xfer:start",
+        transferId,
+        mode,
+        fileCount: files.length,
+        totalBytes,
+      })
+
+      let transferredBytes = 0
+      let lastEmit = 0
+      let chunkCounter = 0
+
+      for (let i = 0; i < files.length; i++) {
+        if (control.cancelled || this.destroyed) {
+          throw new Error(control.cancelReason || "Transfer cancelled")
+        }
+
+        const spec = files[i]!
+        sendHeader({
+          type: "file:start",
+          index: i,
+          fileId: spec.fileId,
+          name: spec.name,
+          relativePath: spec.relativePath,
+          size: spec.size,
+          mimeType: spec.mimeType,
+        })
+
+        let offset = 0
+        while (offset < spec.size) {
+          if (control.cancelled || this.destroyed) {
+            throw new Error(control.cancelReason || "Transfer cancelled")
+          }
+
+          const end = Math.min(offset + CHUNK_SIZE, spec.size)
+          const buffer = await spec.file.slice(offset, end).arrayBuffer()
+          this.callbacks.sendSignal({
+            type: "relay:xfer",
+            toPeerId: slot.peerId,
+            transferId,
+            frameType: "chunk",
+            data: uint8ArrayToBase64(new Uint8Array(buffer)),
+          })
+
+          offset = end
+          transferredBytes += buffer.byteLength
+          chunkCounter++
+
+          if (chunkCounter % 4 === 0) {
+            await new Promise((r) => setTimeout(r, 8))
+          }
+
+          const now = Date.now()
+          if (now - lastEmit >= 120 || transferredBytes === totalBytes) {
+            lastEmit = now
+            this.callbacks.onTransferProgress(
+              transferId,
+              transferredBytes,
+              totalBytes
+            )
+          }
+        }
+
+        sendHeader({ type: "file:end", index: i })
+      }
+
+      sendHeader({ type: "xfer:end" })
+
+      await new Promise<void>((resolve) => {
+        let finished = false
+        const done = () => {
+          if (finished) return
+          finished = true
+          if (control.ackTimeout) clearTimeout(control.ackTimeout)
+          resolve()
+        }
+        control.ackResolve = done
+        control.ackTimeout = setTimeout(done, 4_000)
+      })
+
+      if (control.cancelled) {
+        throw new Error(control.cancelReason || "Transfer cancelled")
+      }
+      this.callbacks.onTransferCompleted(transferId)
+    } catch (err) {
+      const reason =
+        err instanceof Error ? err.message : "Relayed transfer failed"
+      this.callbacks.onTransferFailed(transferId, reason, control.cancelled)
+      throw err
+    } finally {
+      this.outgoing.delete(transferId)
+    }
   }
 
   private clearUnreachableTimer(slot: PeerSlot): void {
@@ -1134,7 +1383,7 @@ export class TesseractWebRtcMesh {
         out.ackResolve?.()
         try {
           out.channel?.close()
-        } catch {}
+        } catch { }
       }
     }
 
@@ -1146,10 +1395,10 @@ export class TesseractWebRtcMesh {
 
     try {
       slot.ctrlChannel?.close()
-    } catch {}
+    } catch { }
     try {
       slot.pc.close()
-    } catch {}
+    } catch { }
   }
 }
 

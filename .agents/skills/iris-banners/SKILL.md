@@ -118,7 +118,7 @@ export const metadata: Metadata = {
 | `akaromi` | AKAROMI | `/banners/akaromi.png` |
 | `borealis` | BOREALIS | `/banners/borealis.png` |
 | `kiroshi` | KIROSHI | `/banners/kiroshi.png` |
-| `carina` | CARINA | `/banners/carina.png` |
+| `eleuthia` | ELEUTHIA | `/banners/eleuthia.png` |
 | `apertune` | APERTUNE | `/banners/apertune.png` |
 | `reliquary` | RELIQUARY | `/banners/reliquary.png` |
 | `spica` | SPICA | `/banners/spica.png` |

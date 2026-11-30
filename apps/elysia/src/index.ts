@@ -6,8 +6,8 @@ import { LogFactory } from '@NamelessLiberty/logger'
 import { BullMQRegistry } from './core/bullmq/registry'
 import { emailWorker } from './core/email/email.wrk'
 import { MediaQueueManager } from './apps/borealis/sync/media.queue'
-import { ConnectionSyncQueueManager } from './apps/carina/connections/connection-sync.queue'
-import { activityServ } from './apps/carina/activity/activity.serv'
+import { ConnectionSyncQueueManager } from './apps/eleuthia/connections/connection-sync.queue'
+import { activityServ } from './apps/eleuthia/activity/activity.serv'
 import { app, type App, startServer } from './server'
 import { isElysiaAppEnabled } from './core/plugins/controllers'
 
@@ -39,7 +39,7 @@ if (isClusteringEnabled && cluster.isPrimary) {
   }
 
   // Initialize background connection sync workers in the primary process only
-  if (isElysiaAppEnabled('carina')) {
+  if (isElysiaAppEnabled('eleuthia')) {
     try {
       ConnectionSyncQueueManager.initWorkers()
     } catch (err: any) {
@@ -55,7 +55,7 @@ if (isClusteringEnabled && cluster.isPrimary) {
   }
 
   // Initialize background activity retention cleanup scheduler in the primary process only
-  if (isElysiaAppEnabled('carina')) {
+  if (isElysiaAppEnabled('eleuthia')) {
     try {
       activityServ.initCron()
     } catch (err: any) {
@@ -92,7 +92,7 @@ if (isClusteringEnabled && cluster.isPrimary) {
         BullMQRegistry.shutdownAll(),
         activityServ.shutdown(),
       ])
-    } catch {}
+    } catch { }
 
     for (const id in cluster.workers) {
       const worker = cluster.workers[id]
@@ -115,7 +115,7 @@ if (isClusteringEnabled && cluster.isPrimary) {
         logger.warn(`MediaQueue initialization notice: ${err?.message || err}`)
       })
     }
-    if (isElysiaAppEnabled('carina')) {
+    if (isElysiaAppEnabled('eleuthia')) {
       try {
         ConnectionSyncQueueManager.initWorkers()
       } catch (err: any) {
@@ -127,7 +127,7 @@ if (isClusteringEnabled && cluster.isPrimary) {
     } catch (err: any) {
       logger.warn(`EmailWorker initialization notice: ${err?.message || err}`)
     }
-    if (isElysiaAppEnabled('carina')) {
+    if (isElysiaAppEnabled('eleuthia')) {
       try {
         activityServ.initCron()
       } catch (err: any) {

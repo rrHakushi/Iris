@@ -151,10 +151,10 @@
                         "type": "a",
                         "key": "caller-1",
                         "props": {
-                          "href": "/docs/apps/carina/favorites/favorites.serv",
+                          "href": "/docs/apps/eleuthia/favorites/favorites.serv",
                           "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                         },
-                        "text": "apps/carina/favorites/favorites.serv.ts (MediaStatsServ)"
+                        "text": "apps/eleuthia/favorites/favorites.serv.ts (MediaStatsServ)"
                       }
                     ]
                   }

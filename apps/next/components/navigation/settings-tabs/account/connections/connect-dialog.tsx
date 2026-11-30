@@ -83,7 +83,7 @@ export function ConnectDialog({
     }
 
     try {
-      const { error: submitErr } = await elysia.carina.connections.post({
+      const { error: submitErr } = await elysia.eleuthia.connections.post({
         provider: provider.provider as any,
         apiKey: apiKey.trim() || undefined,
         hostUrl: hostUrl.trim() || undefined,

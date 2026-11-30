@@ -39,7 +39,7 @@ export function PasskeysCard(): React.JSX.Element {
   const fetchPasskeys = useCallback(async () => {
     try {
       setError(null)
-      const res = await elysia.carina.auth.twofactor.passkeys.get({
+      const res = await elysia.eleuthia.auth.twofactor.passkeys.get({
         query: { limit: 50 },
       })
       if (res.data?.passkeys) {
@@ -68,7 +68,7 @@ export function PasskeysCard(): React.JSX.Element {
 
     try {
       // 1. Get registration options from server
-      const optionsRes = await elysia.carina.auth.twofactor.passkeys.post()
+      const optionsRes = await elysia.eleuthia.auth.twofactor.passkeys.post()
       if (optionsRes.error || !optionsRes.data) {
         const errorData = optionsRes.error?.value as
           { message?: string } | undefined
@@ -82,7 +82,7 @@ export function PasskeysCard(): React.JSX.Element {
       })
 
       // 3. Verify registration response on server
-      const verifyRes = await elysia.carina.auth.twofactor.passkeys.verify.post({
+      const verifyRes = await elysia.eleuthia.auth.twofactor.passkeys.verify.post({
         passkeyResponse: attResp as any,
         name: passkeyName.trim() || undefined,
       })
@@ -121,7 +121,7 @@ export function PasskeysCard(): React.JSX.Element {
     setError(null)
 
     try {
-      const res = await elysia.carina.auth.twofactor
+      const res = await elysia.eleuthia.auth.twofactor
         .passkeys({ passkeyId: id })
         .delete()
       if (res.error) {

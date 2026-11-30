@@ -1,0 +1,803 @@
+{
+  "id": "apps/eleuthia/qc/qc.serv",
+  "title": "qc.serv",
+  "description": "",
+  "icon": "IconCpu",
+  "metadata": {
+    "pathname": "apps/elysia/src/apps/eleuthia/qc/qc.serv.ts",
+    "relPath": "apps/eleuthia/qc/qc.serv.ts",
+    "role": "Service",
+    "methods": [],
+    "routePaths": [],
+    "errorCount": 2
+  },
+  "root": {
+    "type": "div",
+    "props": {
+      "className": "space-y-6"
+    },
+    "children": [
+      {
+        "type": "Card",
+        "props": {
+          "className": "rounded-2xl"
+        },
+        "children": [
+          {
+            "type": "CardHeader",
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-center justify-between gap-2"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "IconCpu",
+                        "props": {
+                          "className": "size-5 text-primary shrink-0"
+                        }
+                      },
+                      {
+                        "type": "CardTitle",
+                        "props": {
+                          "className": "text-xl text-start"
+                        },
+                        "text": "qc.serv"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Badge",
+                    "props": {
+                      "variant": "outline",
+                      "className": "font-mono text-xs"
+                    },
+                    "text": "Service"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "CardContent",
+            "props": {
+              "className": "space-y-4"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "space-y-2 text-start"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                    },
+                    "text": "Pathname"
+                  },
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex flex-col gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "code",
+                        "props": {
+                          "className": "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground"
+                        },
+                        "text": "apps/elysia/src/apps/eleuthia/qc/qc.serv.ts"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Separator"
+              },
+              {
+                "type": "div",
+                "props": {
+                  "className": "rounded-xl border border-border/60 bg-muted/20 p-3 text-start space-y-2"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center justify-between gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "text-[11px] text-muted-foreground"
+                        },
+                        "text": "Dependents / Callers"
+                      },
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "font-mono text-[11px] text-muted-foreground"
+                        },
+                        "text": "1 caller(s)"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex flex-wrap gap-1.5"
+                    },
+                    "children": [
+                      {
+                        "type": "a",
+                        "key": "caller-0",
+                        "props": {
+                          "href": "/docs/apps/eleuthia/qc/qc.ctrl",
+                          "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                        },
+                        "text": "apps/eleuthia/qc/qc.ctrl.ts (EleuthiaQcServ)"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Card",
+        "props": {
+          "className": "rounded-2xl"
+        },
+        "children": [
+          {
+            "type": "CardContent",
+            "props": {
+              "className": "pt-6"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-center justify-between gap-2 mb-3 text-start"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "IconArrowsLeftRight",
+                        "props": {
+                          "className": "size-5 text-primary shrink-0"
+                        }
+                      },
+                      {
+                        "type": "h2",
+                        "props": {
+                          "className": "text-lg font-semibold tracking-tight"
+                        },
+                        "text": "Inputs & Outputs"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "span",
+                    "props": {
+                      "className": "text-xs text-muted-foreground font-mono"
+                    },
+                    "text": "3 entries"
+                  }
+                ]
+              },
+              {
+                "type": "Table",
+                "children": [
+                  {
+                    "type": "TableHeader",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "children": [
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Location / Scope"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Field / Params"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Type / Output"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TableBody",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "key": "io-0",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "EleuthiaQcServ.generateSession"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(body)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "unknown"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-1",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "EleuthiaQcServ.approveSession"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(userId, body)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "unknown"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-2",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "EleuthiaQcServ.checkStatus"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(sessionToken)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "unknown"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "div",
+        "props": {
+          "className": "space-y-4"
+        },
+        "children": [
+          {
+            "type": "AlgoBuilder",
+            "key": "method-algo-EleuthiaQcServ-generateSession",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/qc/qc.serv.ts-EleuthiaQcServ-generateSession",
+                "title": "EleuthiaQcServ.generateSession(body)",
+                "description": "Generate an 8-character human-readable pairing code and 256-bit polling session token.",
+                "steps": [
+                  {
+                    "id": "m_EleuthiaQcServ_generateSession_0_1",
+                    "kind": "var_def",
+                    "title": "Define `CHARS`",
+                    "payload": "const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_generateSession_1_2",
+                    "kind": "step",
+                    "title": "Calls `randomBytes` and stores result as `bytes`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_generateSession_2_3",
+                    "kind": "var_def",
+                    "title": "Define `rawCode`",
+                    "payload": "let rawCode = ''",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_generateSession_3_4",
+                    "kind": "iteration",
+                    "title": "Loop `i < 8`",
+                    "loopType": "while",
+                    "condition": "Loop `i < 8`",
+                    "children": [
+                      {
+                        "id": "m_EleuthiaQcServ_generateSession_3_4_loop_0_4_1",
+                        "kind": "step",
+                        "title": "Assign `rawCode`",
+                        "payload": "rawCode += CHARS[bytes[i]! % CHARS.length]",
+                        "payloadLanguage": "typescript"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_generateSession_4_5",
+                    "kind": "var_def",
+                    "title": "Define `code`, `sessionToken`, `baseUrl`, `qrPayload`, `sessionData`",
+                    "payload": "const code = `${rawCode.slice(0, 4)}-${rawCode.slice(4, 8)}`\nconst sessionToken = randomBytes(32).toString('hex')\nconst baseUrl = getDomainConfig().url\nconst qrPayload = `${baseUrl.replace(/\\/$/, '')}/qc?code=${code}`\nconst sessionData: QuickConnectSessionData = { status: 'pending', code, deviceName: body?.deviceName ?? 'Device', userId: null, }",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_generateSession_5_6",
+                    "kind": "step",
+                    "title": "Cache `set`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_generateSession_6_7",
+                    "kind": "return",
+                    "title": "",
+                    "payload": "{\n  \"code\": \"<code>\",\n  \"sessionToken\": \"<sessionToken>\",\n  \"qrPayload\": \"<qrPayload>\",\n  \"expiresIn\": 300\n}",
+                    "payloadLanguage": "json"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "method-algo-EleuthiaQcServ-approveSession",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/qc/qc.serv.ts-EleuthiaQcServ-approveSession",
+                "title": "EleuthiaQcServ.approveSession(userId, body)",
+                "description": "Approve a device pairing session using an authenticated user session.",
+                "steps": [
+                  {
+                    "id": "m_EleuthiaQcServ_approveSession_0_1",
+                    "kind": "var_def",
+                    "title": "Define `raw`",
+                    "payload": "const raw = body.code || ''.trim().toUpperCase()",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_approveSession_1_2",
+                    "kind": "step",
+                    "title": "Calls `raw.replaceAll` and stores result as `cleanNoDash`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_approveSession_2_3",
+                    "kind": "var_def",
+                    "title": "Define `formattedCode`",
+                    "payload": "const formattedCode = cleanNoDash.length === 8 ? `${cleanNoDash.slice(0, 4)}-${cleanNoDash.slice(4, 8)}` : raw",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_approveSession_3_4",
+                    "kind": "step",
+                    "title": "Cache `get` -> `sessionToken`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_approveSession_4_5",
+                    "kind": "selection",
+                    "title": "`!sessionToken`",
+                    "selectionMode": "if_else",
+                    "condition": "`!sessionToken`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaQcServ_approveSession_4_5_then_0_5_1",
+                        "kind": "error",
+                        "code": "BadRequest",
+                        "httpStatus": 400,
+                        "message": "Invalid or expired device pairing code."
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_approveSession_5_6",
+                    "kind": "step",
+                    "title": "Cache `get` -> `sessionData`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_approveSession_6_7",
+                    "kind": "selection",
+                    "title": "`!sessionData`",
+                    "selectionMode": "if_else",
+                    "condition": "`!sessionData`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaQcServ_approveSession_6_7_then_0_7_1",
+                        "kind": "error",
+                        "code": "BadRequest",
+                        "httpStatus": 400,
+                        "message": "Device pairing session expired."
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_approveSession_7_8",
+                    "kind": "step",
+                    "title": "Cache `set`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_approveSession_8_9",
+                    "kind": "step",
+                    "title": "Cache `del`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_approveSession_9_10",
+                    "kind": "return",
+                    "title": "",
+                    "payload": "{\n  \"success\": true,\n  \"message\": \"Device approved successfully\"\n}",
+                    "payloadLanguage": "json"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "method-algo-EleuthiaQcServ-checkStatus",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/qc/qc.serv.ts-EleuthiaQcServ-checkStatus",
+                "title": "EleuthiaQcServ.checkStatus(sessionToken)",
+                "description": "Poll quick connect pairing session status and retrieve JWT once approved.",
+                "steps": [
+                  {
+                    "id": "m_EleuthiaQcServ_checkStatus_0_1",
+                    "kind": "step",
+                    "title": "Cache `get` -> `sessionData`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_checkStatus_1_2",
+                    "kind": "selection",
+                    "title": "`!sessionData`",
+                    "selectionMode": "if_else",
+                    "condition": "`!sessionData`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaQcServ_checkStatus_1_2_then_0_2_1",
+                        "kind": "return",
+                        "title": "",
+                        "payload": "{\n  \"status\": \"<'expired' as const>\",\n  \"user\": null,\n  \"token\": null\n}",
+                        "payloadLanguage": "json"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_checkStatus_2_3",
+                    "kind": "selection",
+                    "title": "`sessionData.status === 'pending' || !sessionData.userId`",
+                    "selectionMode": "if_else",
+                    "condition": "`sessionData.status === 'pending' || !sessionData.userId`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaQcServ_checkStatus_2_3_then_0_3_1",
+                        "kind": "return",
+                        "title": "",
+                        "payload": "{\n  \"status\": \"<'pending' as const>\",\n  \"user\": null,\n  \"token\": null\n}",
+                        "payloadLanguage": "json"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_checkStatus_3_4",
+                    "kind": "step",
+                    "title": "Database `first` on `User` and stores it as `user`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_checkStatus_4_5",
+                    "kind": "selection",
+                    "title": "`!user`",
+                    "selectionMode": "if_else",
+                    "condition": "`!user`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaQcServ_checkStatus_4_5_then_0_5_1",
+                        "kind": "step",
+                        "title": "Cache `del`"
+                      },
+                      {
+                        "id": "m_EleuthiaQcServ_checkStatus_4_5_then_1_5_2",
+                        "kind": "return",
+                        "title": "",
+                        "payload": "{\n  \"status\": \"<'expired' as const>\",\n  \"user\": null,\n  \"token\": null\n}",
+                        "payloadLanguage": "json"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_checkStatus_5_6",
+                    "kind": "step",
+                    "title": "Cache `set`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_checkStatus_6_7",
+                    "kind": "var_def",
+                    "title": "Define `passwordChangedDate`",
+                    "payload": "const passwordChangedDate = user.passwordChangedAt ? toDate(user.passwordChangedAt) : null",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_checkStatus_7_8",
+                    "kind": "step",
+                    "title": "Calls `signUserJwt` and stores result as `token`"
+                  },
+                  {
+                    "id": "m_EleuthiaQcServ_checkStatus_8_9",
+                    "kind": "return",
+                    "title": "",
+                    "payload": "{\n  \"status\": \"<'approved' as const>\",\n  \"user\": {\n    \"id\": \"<user.id>\",\n    \"username\": \"<user.username.trim()>\",\n    \"email\": \"<user.email>\",\n    \"passwordChangedAt\": \"<passwordChangedDate ? Math.floor(passwordChangedDate.getTime() / 1000) : null>\"\n  },\n  \"token\": \"<token>\"\n}",
+                    "payloadLanguage": "json"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "Card",
+        "props": {
+          "className": "rounded-2xl"
+        },
+        "children": [
+          {
+            "type": "CardContent",
+            "props": {
+              "className": "pt-6 space-y-3"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-center justify-between gap-2 mb-3 text-start"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "IconAlertTriangle",
+                        "props": {
+                          "className": "size-5 text-primary shrink-0"
+                        }
+                      },
+                      {
+                        "type": "h2",
+                        "props": {
+                          "className": "text-lg font-semibold tracking-tight"
+                        },
+                        "text": "Error List & Messages"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "span",
+                    "props": {
+                      "className": "text-xs text-muted-foreground font-mono"
+                    },
+                    "text": "2 documented"
+                  }
+                ]
+              },
+              {
+                "type": "Table",
+                "children": [
+                  {
+                    "type": "TableHeader",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "children": [
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Status"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Error"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Message"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TableBody",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "key": "err-0",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Invalid or expired device pairing code."
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-1",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Device pairing session expired."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

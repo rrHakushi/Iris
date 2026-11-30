@@ -535,7 +535,7 @@ export function UserProfilePopover({
           >
             {userId ? (
               <Link
-                href={`/carina/users/${encodeURIComponent(userId)}`}
+                href={`/eleuthia/users/${encodeURIComponent(userId)}`}
                 onClick={() => {
                   clearHoverTimers()
                   setIsHoverOpen(false)

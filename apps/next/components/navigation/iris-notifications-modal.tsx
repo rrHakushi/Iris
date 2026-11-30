@@ -124,7 +124,7 @@ export function IrisNotificationsModal({
   const getAppLabel = (appVal: string) => {
     const lower = appVal.toLowerCase()
     if (lower === "system") return t("appSystem")
-    if (lower === "iris account") return "Carina"
+    if (lower === "iris account") return "Eleuthia"
     if (lower === "iris list") return "Borealis"
     if (lower === "iris pass") return "Akaromi"
     if (lower === "iris search") return "Kiroshi"
@@ -327,7 +327,7 @@ export function IrisNotificationsModal({
                         <IconCheck className="size-3.5 text-primary" />
                       )}
                     </DropdownMenuItem>
-                    {["Carina", "Borealis", "Akaromi", "Kiroshi", "System"].map((appVal) => {
+                    {["Eleuthia", "Borealis", "Akaromi", "Kiroshi", "System"].map((appVal) => {
                       const isSelected = filters.apps.includes(appVal)
                       return (
                         <DropdownMenuItem

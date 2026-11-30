@@ -18,7 +18,7 @@
   "dependencies": {
     "@NamelessLiberty/akaromi": "workspace:*",
     "@NamelessLiberty/borealis": "workspace:*",
-    "@NamelessLiberty/carina": "workspace:*",
+    "@NamelessLiberty/eleuthia": "workspace:*",
     "@NamelessLiberty/db": "workspace:*",
     "@NamelessLiberty/elysia": "workspace:*",
     "@NamelessLiberty/iris": "workspace:*",

@@ -56,7 +56,7 @@ export function AuthorizedAppsSettingsTab({
     setError(null)
 
     try {
-      const res = await elysia.carina.oauth.authorizations.get({
+      const res = await elysia.eleuthia.oauth.authorizations.get({
         fetch: { credentials: "include" },
       })
 
@@ -102,7 +102,7 @@ export function AuthorizedAppsSettingsTab({
 
     setRevokingId(item.id)
     try {
-      const res = await elysia.carina.oauth
+      const res = await elysia.eleuthia.oauth
         .authorizations({ id: item.id })
         .delete()
 

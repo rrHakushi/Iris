@@ -57,7 +57,7 @@ describe('Controllers Autoload Plugin', () => {
     expect(files.some((f) => f.includes('admin.ctrl.ts'))).toBe(true)
   })
 
-  it('auto-registers existing project controllers (carina/auth.ctrl.ts)', async () => {
+  it('auto-registers existing project controllers (eleuthia/auth.ctrl.ts)', async () => {
     const app = new Elysia({ strictPath: true }).use(
       controllers({
         dir: path.resolve(import.meta.dirname, '../../src/apps'),
@@ -65,17 +65,17 @@ describe('Controllers Autoload Plugin', () => {
       })
     )
 
-    // Route /carina/auth/login should be mounted
+    // Route /eleuthia/auth/login should be mounted
     const paths = app.routes.map((r) => `${r.method} ${r.path}`)
-    expect(paths).toContain('POST /carina/auth/login')
-    expect(paths).toContain('POST /carina/auth/register')
-    expect(paths).toContain('POST /carina/auth/password/change')
-    expect(paths).toContain('POST /carina/auth/password/forgot')
-    expect(paths).toContain('POST /carina/auth/password/reset')
+    expect(paths).toContain('POST /eleuthia/auth/login')
+    expect(paths).toContain('POST /eleuthia/auth/register')
+    expect(paths).toContain('POST /eleuthia/auth/password/change')
+    expect(paths).toContain('POST /eleuthia/auth/password/forgot')
+    expect(paths).toContain('POST /eleuthia/auth/password/reset')
 
     // Calling the endpoint validates body
     const res = await app.handle(
-      new Request('http://localhost/carina/auth/login', {
+      new Request('http://localhost/eleuthia/auth/login', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: 'bad' }),

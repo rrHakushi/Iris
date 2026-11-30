@@ -15,7 +15,7 @@ const userProfileCache = new Map<string, { data: any; timestamp: number }>()
 const userProfileInFlight = new Map<string, Promise<any>>()
 const USER_PROFILE_CACHE_TTL = 30 * 1000 // 30 seconds
 
-export function invalidateCarinaUserCache(userIdOrUsername?: string) {
+export function invalidateEleuthiaUserCache(userIdOrUsername?: string) {
   if (userIdOrUsername) {
     userProfileCache.delete(userIdOrUsername.trim().toLowerCase())
   } else {
@@ -24,10 +24,10 @@ export function invalidateCarinaUserCache(userIdOrUsername?: string) {
 }
 
 /**
- * Fetches user profile customization via Elysia Eden Treaty API (/carina/users/:userId)
+ * Fetches user profile customization via Elysia Eden Treaty API (/eleuthia/users/:userId)
  * with in-flight deduplication and 30s cache.
  */
-export async function fetchCarinaUser(
+export async function fetchEleuthiaUser(
   userIdOrUsername: string
 ): Promise<any | null> {
   if (!userIdOrUsername) return null
@@ -51,19 +51,19 @@ export async function fetchCarinaUser(
         )
       let userData: any = null
       if (isUuid) {
-        const res = await elysia.carina.users({ userId: userIdOrUsername }).get()
+        const res = await elysia.eleuthia.users({ userId: userIdOrUsername }).get()
         if (!res.error && res.data?.user) {
           userData = res.data.user
         }
       } else {
-        const searchRes = await elysia.carina.users.get({
+        const searchRes = await elysia.eleuthia.users.get({
           query: { q: userIdOrUsername, limit: 1 },
         })
         const found = searchRes.data?.users?.find(
           (u) => u.username.toLowerCase() === userIdOrUsername.toLowerCase()
         )
         if (found) {
-          const profileRes = await elysia.carina.users({ userId: found.id }).get()
+          const profileRes = await elysia.eleuthia.users({ userId: found.id }).get()
           if (!profileRes.error && profileRes.data?.user) {
             userData = profileRes.data.user
           }
@@ -89,7 +89,7 @@ export async function fetchCarinaUser(
       return userData
     } catch (error) {
       console.error(
-        `[fetchCarinaUser] Failed to fetch profile for ${userIdOrUsername}:`,
+        `[fetchEleuthiaUser] Failed to fetch profile for ${userIdOrUsername}:`,
         error
       )
       return null
@@ -111,7 +111,7 @@ export async function getUserProfile(
   if (!username) return null
 
   try {
-    const userData = await fetchCarinaUser(username)
+    const userData = await fetchEleuthiaUser(username)
     if (!userData) {
       return null
     }

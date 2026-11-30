@@ -76,7 +76,7 @@ export function SecuritySettingsTab({
     setPasswordSuccess(null)
 
     try {
-      const res = await elysia.carina.auth.password.change.post({
+      const res = await elysia.eleuthia.auth.password.change.post({
         currentPassword,
         newPassword,
       })
@@ -126,7 +126,7 @@ export function SecuritySettingsTab({
           return
         }
 
-        const passRes = await elysia.carina.auth.password.change.post({
+        const passRes = await elysia.eleuthia.auth.password.change.post({
           currentPassword,
           newPassword,
         })
@@ -145,8 +145,8 @@ export function SecuritySettingsTab({
       // 2. Process Email 2FA toggle if modified
       if (isEmailMfaDirty) {
         const emailRes = draftEmailMfa
-          ? await elysia.carina.auth.twofactor.email.setup.post()
-          : await elysia.carina.auth.twofactor.email.delete({})
+          ? await elysia.eleuthia.auth.twofactor.email.setup.post()
+          : await elysia.eleuthia.auth.twofactor.email.delete({})
 
         if (emailRes.error) {
           const errorData = emailRes.error?.value as

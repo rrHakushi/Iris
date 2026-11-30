@@ -44,7 +44,7 @@ fn icon_bytes_for_app(app_id: &str) -> &'static [u8] {
     match app_id {
         "akaromi" => include_bytes!("../../../next/public/icons/akaromi.png"),
         "borealis" => include_bytes!("../../../next/public/icons/borealis.png"),
-        "carina" => include_bytes!("../../../next/public/icons/carina.png"),
+        "eleuthia" => include_bytes!("../../../next/public/icons/eleuthia.png"),
         "kiroshi" => include_bytes!("../../../next/public/icons/kiroshi.png"),
         "reliquary" => include_bytes!("../../../next/public/icons/reliquary.png"),
         "tesseract" => include_bytes!("../../../next/public/icons/tesseract.png"),
@@ -369,6 +369,7 @@ fn save_window_state(window: &tauri::Window) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .manage(InitialUrlState(Mutex::new(None)))
         .setup(|app| {
             let config = load_config(app.handle());

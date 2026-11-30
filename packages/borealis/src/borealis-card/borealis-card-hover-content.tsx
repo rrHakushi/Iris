@@ -77,13 +77,16 @@ export function BorealisCardHoverContent({
   const [activeTab, setActiveTab] = useState<
     "general" | "episodes" | "repeats" | "connections" | "watchlists" | "tracking"
   >("general")
-  const [isTauri, setIsTauri] = useState(false)
+  const [isDesktopTauri, setIsDesktopTauri] = useState(false)
 
   useEffect(() => {
-    setIsTauri(
+    const hasTauri =
       typeof window !== "undefined" &&
-        Boolean((window as unknown as { __TAURI__?: unknown }).__TAURI__)
-    )
+      Boolean((window as unknown as { __TAURI__?: unknown }).__TAURI__)
+    const isMobile =
+      typeof navigator !== "undefined" &&
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    setIsDesktopTauri(hasTauri && !isMobile)
   }, [])
 
   const rawEntry = data.raw?.entry ?? data.raw?.listEntry ?? data.raw
@@ -477,7 +480,7 @@ export function BorealisCardHoverContent({
   const showRepeatsTab = data.type !== "music"
   const showConnectionsTab = data.type !== "other"
   const showTrackingTab =
-    isTauri &&
+    isDesktopTauri &&
     (data.type === "game" || data.type === "games" || data.type === "other")
   const repeatLabel = getRepeatLabel(data.type)
 

@@ -2,14 +2,14 @@ import { prisma, countOf, toDate, and, or, normalizeListStatus, type MediaType, 
 import { BaseBorealisListService } from './_base/base-list.serv'
 import { NotFound, BadRequest } from '../../../core/errors/http-errors'
 import { hashPassword } from '../../../core/utils/auth-crypto'
-import { ConnectionSyncQueueManager } from '../../carina/connections/connection-sync.queue'
+import { ConnectionSyncQueueManager } from '../../eleuthia/connections/connection-sync.queue'
 import {
   ActivityServ,
   normalizeDisplayScore,
   type ActivityDiffChange,
   type MediaListAction,
-} from '../../carina/activity/activity.serv'
-import { CarinaUsersServ } from '../../carina/users/users.serv'
+} from '../../eleuthia/activity/activity.serv'
+import { EleuthiaUsersServ } from '../../eleuthia/users/users.serv'
 import { MediaStatsServ } from '../_shared/media-stats.serv'
 import { mediaStatsService } from './user-stats.serv'
 
@@ -211,7 +211,7 @@ function emitListActivity(params: {
       isPrivate,
       listModel,
     })
-    CarinaUsersServ.evaluateBadgesNonBlocking(userId)
+    EleuthiaUsersServ.evaluateBadgesNonBlocking(userId)
     return
   }
 
@@ -4896,7 +4896,7 @@ export class BorealisListsServ extends BaseBorealisListService {
             : null,
         isPrivate: false,
       })
-      CarinaUsersServ.evaluateBadgesNonBlocking(userId)
+      EleuthiaUsersServ.evaluateBadgesNonBlocking(userId)
     }
 
     return {

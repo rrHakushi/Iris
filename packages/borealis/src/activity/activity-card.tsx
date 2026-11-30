@@ -443,7 +443,7 @@ function ActivityHeadline({
         <span className="text-muted-foreground">became friends with </span>
         {meta?.friendId ? (
           <Link
-            href={`/carina/users/${encodeURIComponent(meta.friendId)}`}
+            href={`/eleuthia/users/${encodeURIComponent(meta.friendId)}`}
             className="font-semibold text-foreground hover:text-primary hover:underline underline-offset-2"
           >
             {friendLabel}
@@ -565,7 +565,7 @@ export function ActivityCard({
   const loadReplies = async (page: number, append: boolean) => {
     setRepliesLoading(true)
     try {
-      const { data, error } = await elysia.carina
+      const { data, error } = await elysia.eleuthia
         .activity({ id: item.id })
         .replies.get({ query: { page, limit: 20 } })
       if (error || !data) {
@@ -613,7 +613,7 @@ export function ActivityCard({
     setLiking(true)
 
     try {
-      const { data, error } = await elysia.carina
+      const { data, error } = await elysia.eleuthia
         .activity({ id: item.id })
         .like.post()
 
@@ -648,7 +648,7 @@ export function ActivityCard({
 
     setSubmittingReply(true)
     try {
-      const { data, error } = await elysia.carina
+      const { data, error } = await elysia.eleuthia
         .activity({ id: item.id })
         .replies.post({ content: trimmed })
 
@@ -679,7 +679,7 @@ export function ActivityCard({
     if (deletingReplyId) return
     setDeletingReplyId(replyId)
     try {
-      const { data, error } = await elysia.carina
+      const { data, error } = await elysia.eleuthia
         .activity({ id: item.id })
         .replies({ replyId })
         .delete()
@@ -706,7 +706,7 @@ export function ActivityCard({
     if (deleting) return
     setDeleting(true)
     try {
-      const { error } = await elysia.carina.users
+      const { error } = await elysia.eleuthia.users
         .activity({ id: item.id })
         .delete()
       if (error) {

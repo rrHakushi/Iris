@@ -3,7 +3,7 @@ import irisConfig from "../../../iris.json"
 export type IrisAppId =
   | "akaromi"
   | "borealis"
-  | "carina"
+  | "eleuthia"
   | "kiroshi"
   | "reliquary"
   | "runa"
@@ -14,7 +14,7 @@ type IrisAppsConfig = Record<string, { enabled?: boolean } | undefined>
 export const ALL_APPS: readonly IrisAppId[] = [
   "akaromi",
   "borealis",
-  "carina",
+  "eleuthia",
   "kiroshi",
   "reliquary",
   "runa",

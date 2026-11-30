@@ -63,7 +63,7 @@ export function SessionProvider({
 
   const fetchSession = useCallback(async (): Promise<Session | null> => {
     try {
-      const { data, error } = await elysia.carina.users.me.get({
+      const { data, error } = await elysia.eleuthia.users.me.get({
         fetch: { credentials: "include" },
       })
 
@@ -157,7 +157,7 @@ export function useSession() {
  */
 export async function getSession(): Promise<Session | null> {
   try {
-    const { data, error } = await elysia.carina.users.me.get({
+    const { data, error } = await elysia.eleuthia.users.me.get({
       fetch: { credentials: "include" },
     })
 
@@ -194,14 +194,14 @@ export async function signIn(provider?: string, options?: any) {
       options?.mfaType !== "passkey" &&
       !options?.isLoginCode
     ) {
-      window.location.href = "/carina/auth/login"
+      window.location.href = "/eleuthia/auth/login"
       return { ok: true, error: null }
     }
 
     // Credentials login
     if (options?.identifier) {
       try {
-        const { data, error } = await elysia.carina.auth.login.post(
+        const { data, error } = await elysia.eleuthia.auth.login.post(
           {
             identifier: options.identifier,
             password: options.password,
@@ -252,7 +252,7 @@ export async function signIn(provider?: string, options?: any) {
             : options.passkeyResponse
 
         const res =
-          await elysia.carina.auth.twofactor.passkeys.login.verify.post(
+          await elysia.eleuthia.auth.twofactor.passkeys.login.verify.post(
             {
               passkeyResponse: parsedResponse,
             },
@@ -285,17 +285,17 @@ export async function signIn(provider?: string, options?: any) {
         let res: any
 
         if (mfaType === "backup" || mfaType === "backupcodes") {
-          res = await elysia.carina.auth.twofactor.backupcodes.verify.post(
+          res = await elysia.eleuthia.auth.twofactor.backupcodes.verify.post(
             { code: options.mfaCode, mfaTicket: options.mfaTicket },
             { fetch: { credentials: "include" } }
           )
         } else if (mfaType === "email") {
-          res = await elysia.carina.auth.twofactor.email.verify.post(
+          res = await elysia.eleuthia.auth.twofactor.email.verify.post(
             { code: options.mfaCode, mfaTicket: options.mfaTicket },
             { fetch: { credentials: "include" } }
           )
         } else {
-          res = await elysia.carina.auth.twofactor.totp.verify.post(
+          res = await elysia.eleuthia.auth.twofactor.totp.verify.post(
             { code: options.mfaCode, mfaTicket: options.mfaTicket },
             { fetch: { credentials: "include" } }
           )
@@ -316,7 +316,7 @@ export async function signIn(provider?: string, options?: any) {
     }
   }
 
-  window.location.href = "/carina/auth/login"
+  window.location.href = "/eleuthia/auth/login"
   return { ok: true, error: null }
 }
 
@@ -328,7 +328,7 @@ export async function signOut(options?: {
   redirect?: boolean
 }) {
   try {
-    await elysia.carina.auth.logout.post(
+    await elysia.eleuthia.auth.logout.post(
       {},
       { fetch: { credentials: "include" } }
     )
@@ -337,7 +337,7 @@ export async function signOut(options?: {
   }
 
   window.dispatchEvent(new Event("iris-session-updated"))
-  const redirectUrl = options?.callbackUrl || "/carina/auth/login"
+  const redirectUrl = options?.callbackUrl || "/eleuthia/auth/login"
   if (options?.redirect !== false) {
     window.location.href = redirectUrl
   }

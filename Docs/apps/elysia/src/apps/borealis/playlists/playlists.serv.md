@@ -151,7 +151,7 @@ Create a new custom playlist for the user.
   - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Playlist name cannot be empty'
 - **3.** `[Sequence]` Database `create` on `CustomList` and stores it as `created`
 - **4.** `[Sequence]` Database `create` on `ActivityLog`
-- **5.** `[Sequence]` Calls `CarinaUsersServ.evaluateBadgesNonBlocking`
+- **5.** `[Sequence]` Calls `EleuthiaUsersServ.evaluateBadgesNonBlocking`
 - **6.** `[Return]` 
   ```json
   {
@@ -746,8 +746,8 @@ Get chronological activity log for a custom playlist.
 ### Internal Modules (Calls / Imports)
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `NotFound`, `BadRequest`, `Forbidden`
-- [apps/carina/activity/activity.serv.ts](../../carina/activity/activity.serv.md) ([[apps/carina/activity/activity.serv]]) — `ActivityServ`
-- [apps/carina/users/users.serv.ts](../../carina/users/users.serv.md) ([[apps/carina/users/users.serv]]) — `CarinaUsersServ`
+- [apps/eleuthia/activity/activity.serv.ts](../../eleuthia/activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `ActivityServ`
+- [apps/eleuthia/users/users.serv.ts](../../eleuthia/users/users.serv.md) ([[apps/eleuthia/users/users.serv]]) — `EleuthiaUsersServ`
 
 ### External / Workspace Packages
 - `@NamelessLiberty/db` — `prisma`, `countOf`, `toDate`, `or`, `MediaType`

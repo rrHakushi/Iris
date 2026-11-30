@@ -9,6 +9,7 @@ const apiUrl = rawApiUrl.replace(/\$\{ELYSIA_PORT\}|\$ELYSIA_PORT/g, "4000")
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  allowedDevOrigins: ["100.83.32.74"],
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -16,7 +17,7 @@ const nextConfig: NextConfig = {
     "@workspace/ui",
     "@NamelessLiberty/akaromi",
     "@NamelessLiberty/borealis",
-    "@NamelessLiberty/carina",
+    "@NamelessLiberty/eleuthia",
     "@NamelessLiberty/iris",
     "@NamelessLiberty/kiroshi",
     "@NamelessLiberty/reliquary",

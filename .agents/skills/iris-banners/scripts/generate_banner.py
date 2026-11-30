@@ -18,7 +18,7 @@ KNOWN_APPS = [
     {"id": "akaromi",   "title": "AKAROMI"},
     {"id": "borealis",  "title": "BOREALIS"},
     {"id": "kiroshi",   "title": "KIROSHI"},
-    {"id": "carina",    "title": "CARINA"},
+    {"id": "eleuthia",    "title": "ELEUTHIA"},
     {"id": "apertune",  "title": "APERTUNE"},
     {"id": "reliquary", "title": "RELIQUARY"},
     {"id": "spica",     "title": "SPICA"},

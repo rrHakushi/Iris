@@ -179,7 +179,7 @@ async function fetchRemoteMediaDetails(
                   ? "TRACK"
                   : "ANIME"
 
-      const res = await elysia.carina.connections.search.get({
+      const res = await elysia.eleuthia.connections.search.get({
         query: {
           provider: (providerKey === "bgm" ? "BANGUMI" : providerKey).toUpperCase(),
           id: strId,
@@ -240,7 +240,7 @@ async function fetchRemoteMediaDetails(
   // 1b. Last.fm: Query via server proxy
   if (providerKey === "lastfm") {
     try {
-      const res = await elysia.carina.connections.search.get({
+      const res = await elysia.eleuthia.connections.search.get({
         query: {
           provider: "LASTFM",
           id: strId,
@@ -351,7 +351,7 @@ async function fetchRemoteMediaDetails(
   if (providerKey === "mal") {
     try {
       const searchType = category === "manga" || category === "book" ? "MANGA" : "ANIME"
-      const res = await elysia.carina.connections.search.get({
+      const res = await elysia.eleuthia.connections.search.get({
         query: {
           provider: "MAL",
           id: strId,
@@ -866,7 +866,7 @@ export function MediaListConnectionsTab({
         const isExplicitOnly = Boolean(idPrefixMatch || urlIdMatch || isImdbId)
 
         try {
-          const res = await elysia.carina.connections.search.get({
+          const res = await elysia.eleuthia.connections.search.get({
             query: {
               provider: provider.key.toUpperCase(),
               q,

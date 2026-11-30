@@ -53,13 +53,13 @@ export interface BookmarkIconOption {
 
 export const BOOKMARK_ICON_OPTIONS: BookmarkIconOption[] = [
   {
-    id: "app:carina",
-    label: "Carina",
+    id: "app:eleuthia",
+    label: "Eleuthia",
     type: "app",
     customRender: (className = "size-4") => (
       <Image
-        src="/icons/carina.png"
-        alt="Carina"
+        src="/icons/eleuthia.png"
+        alt="Eleuthia"
         width={24}
         height={24}
         className={`${className} rounded-full object-contain`}

@@ -58,7 +58,7 @@ export function ApiKeysSettingsTab({
       setError(null)
 
       try {
-        const res = await elysia.carina.auth.apikeys.get({
+        const res = await elysia.eleuthia.auth.apikeys.get({
           query: { limit: 100 },
         })
 
@@ -99,7 +99,7 @@ export function ApiKeysSettingsTab({
     setError(null)
 
     try {
-      const res = await elysia.carina.auth.apikeys.post({
+      const res = await elysia.eleuthia.auth.apikeys.post({
         name,
         expirationDays: expirationDays ?? undefined,
       })
@@ -139,7 +139,7 @@ export function ApiKeysSettingsTab({
     setRenamingId(id)
 
     try {
-      const res = await elysia.carina.auth.apikeys({ keyId: id }).patch({
+      const res = await elysia.eleuthia.auth.apikeys({ keyId: id }).patch({
         name: newName,
       })
 
@@ -169,7 +169,7 @@ export function ApiKeysSettingsTab({
     setRegeneratingId(id)
 
     try {
-      const res = await elysia.carina.auth.apikeys({ keyId: id }).regenerate.post()
+      const res = await elysia.eleuthia.auth.apikeys({ keyId: id }).regenerate.post()
 
       if (res.error || !res.data) {
         const errorData = res.error?.value as { message?: string } | undefined
@@ -203,7 +203,7 @@ export function ApiKeysSettingsTab({
     setDeletingId(id)
 
     try {
-      const res = await elysia.carina.auth.apikeys({ keyId: id }).delete()
+      const res = await elysia.eleuthia.auth.apikeys({ keyId: id }).delete()
 
       if (res.error) {
         const errorData = res.error?.value as { message?: string } | undefined

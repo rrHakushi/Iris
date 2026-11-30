@@ -56,11 +56,25 @@ const STORAGE_KEY_AUTO_ACCEPT = "iris:tesseract:auto-accept-own"
 const STORAGE_KEY_DEVICE_ID = "iris:tesseract:device-id"
 const STORAGE_KEY_TAB_ID = "iris:tesseract:tab-id"
 
+function generateUuid(): string {
+  if (typeof crypto !== "undefined") {
+    if (typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID()
+    }
+    if (typeof crypto.getRandomValues === "function") {
+      const bytes = new Uint8Array(16)
+      crypto.getRandomValues(bytes)
+      bytes[6] = (bytes[6]! & 0x0f) | 0x40
+      bytes[8] = (bytes[8]! & 0x3f) | 0x80
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+    }
+  }
+  return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-${Math.random().toString(16).slice(2, 10)}`
+}
+
 function getOrCreateStorageId(storage: Storage | undefined, key: string): string {
-  const fallback =
-    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+  const fallback = generateUuid()
   if (!storage) return fallback
   try {
     const existing = storage.getItem(key)?.trim()
@@ -618,6 +632,16 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
     })
 
     meshRef.current = mesh
+
+    fetch("/elysia/tesseract/rtc-config", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((cfg: RTCConfiguration | null) => {
+        if (cfg && Array.isArray(cfg.iceServers) && meshRef.current === mesh) {
+          mesh.setRtcConfig(cfg)
+        }
+      })
+      .catch(() => {})
+
     return () => {
       mesh.destroy()
       meshRef.current = null
@@ -741,6 +765,22 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
           void mesh?.handleIceSignal(
             event.data.fromPeerId,
             event.data.candidate
+          )
+          break
+
+        case "relay:ctrl":
+          mesh?.handleRelayCtrlSignal(
+            event.data.fromPeerId,
+            event.data.payload
+          )
+          break
+
+        case "relay:xfer":
+          mesh?.handleRelayXferSignal(
+            event.data.fromPeerId,
+            event.data.transferId,
+            event.data.frameType,
+            event.data.data
           )
           break
 
@@ -972,7 +1012,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
   const addFilesToShelf = useCallback((files: File[]) => {
     if (files.length === 0) return
     const nextItems: SharedLocalItem[] = files.map((file) => {
-      const id = crypto.randomUUID()
+      const id = generateUuid()
       fileLookupRef.current.set(id, {
         fileId: id,
         name: file.name,
@@ -1005,7 +1045,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
     for (const folder of folders) {
       if (folder.files.length === 0) continue
       const entries: SharedLocalFileEntry[] = folder.files.map((f) => {
-        const entryId = crypto.randomUUID()
+        const entryId = generateUuid()
         fileLookupRef.current.set(entryId, {
           fileId: entryId,
           name: f.file.name,
@@ -1027,7 +1067,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
 
       const totalSize = entries.reduce((acc, e) => acc + e.size, 0)
       nextItems.push({
-        id: crypto.randomUUID(),
+        id: generateUuid(),
         kind: "folder",
         name: folder.name,
         totalSize,
@@ -1045,7 +1085,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
     const trimmed = content.trim()
     if (!trimmed) return
     const nextItem: SharedLocalItem = {
-      id: crypto.randomUUID(),
+      id: generateUuid(),
       kind: "text",
       title: title?.trim() || undefined,
       content: trimmed,
@@ -1164,8 +1204,8 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
       const mesh = meshRef.current
       if (!mesh) return
 
-      const transferId = crypto.randomUUID()
-      const requestId = crypto.randomUUID()
+      const transferId = generateUuid()
+      const requestId = generateUuid()
       const resolvedMode =
         options.saveMode ?? (options.fileCount > 1 ? "zip" : "auto")
 
@@ -1277,12 +1317,12 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
         return false
       }
 
-      const offerId = crypto.randomUUID()
+      const offerId = generateUuid()
       const fileSpecs: OutgoingTransferFileSpec[] = []
       const metaInputs: Parameters<typeof buildTransferItemMetaList>[0] = []
 
       for (const file of options.files) {
-        const fid = crypto.randomUUID()
+        const fid = generateUuid()
         fileSpecs.push({
           fileId: fid,
           name: file.name,
@@ -1305,7 +1345,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
         for (const entry of folder.files) {
           folderSize += entry.file.size
           fileSpecs.push({
-            fileId: crypto.randomUUID(),
+            fileId: generateUuid(),
             name: entry.file.name,
             relativePath: entry.relativePath,
             size: entry.file.size,
@@ -1314,7 +1354,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
           })
         }
         metaInputs.push({
-          id: crypto.randomUUID(),
+          id: generateUuid(),
           kind: "folder",
           name: folder.name,
           totalSize: folderSize,
@@ -1324,7 +1364,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
 
       const textItems: DirectTextDeliverPayload["items"] = options.texts
         .map((txt) => ({
-          id: crypto.randomUUID(),
+          id: generateUuid(),
           title: txt.title?.trim() || undefined,
           content: txt.content.trim(),
           isUrl: isLikelyUrl(txt.content.trim()),

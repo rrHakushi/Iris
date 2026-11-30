@@ -17,7 +17,7 @@
     },
     "apps/elysia": {
       "name": "@NamelessLiberty/elysia",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "dependencies": {
         "@NamelessLiberty/cache": "workspace:*",
         "@NamelessLiberty/connections": "workspace:*",
@@ -57,12 +57,12 @@
     },
     "apps/next": {
       "name": "@NamelessLiberty/next",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "dependencies": {
         "@NamelessLiberty/akaromi": "workspace:*",
         "@NamelessLiberty/borealis": "workspace:*",
-        "@NamelessLiberty/carina": "workspace:*",
         "@NamelessLiberty/db": "workspace:*",
+        "@NamelessLiberty/eleuthia": "workspace:*",
         "@NamelessLiberty/elysia": "workspace:*",
         "@NamelessLiberty/iris": "workspace:*",
         "@NamelessLiberty/kiroshi": "workspace:*",
@@ -119,7 +119,7 @@
     },
     "apps/tauri": {
       "name": "@NamelessLiberty/tauri",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "dependencies": {
         "@tauri-apps/api": "^2.12.5",
       },
@@ -202,8 +202,38 @@
         "typescript": "^7.0.2",
       },
     },
-    "packages/carina": {
-      "name": "@NamelessLiberty/carina",
+    "packages/connections": {
+      "name": "@NamelessLiberty/connections",
+      "version": "1.0.0",
+      "dependencies": {
+        "@NamelessLiberty/cache": "workspace:*",
+        "@NamelessLiberty/db": "workspace:*",
+        "@noble/ciphers": "^2.4.0",
+        "@noble/hashes": "^2.4.0",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.4.4",
+        "@types/node": "^26.6.6",
+        "@workspace/typescript-config": "workspace:*",
+        "typescript": "^7.0.2",
+      },
+    },
+    "packages/database": {
+      "name": "@NamelessLiberty/db",
+      "version": "0.0.2",
+      "dependencies": {
+        "@prisma/orm-postgres": "8.0.0-rc.24",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.4.4",
+        "@types/pg": "^8.23.1",
+        "pg": "^8.23.1",
+        "prisma": "8.0.0-rc.34",
+        "typescript": "^7.0.2",
+      },
+    },
+    "packages/eleuthia": {
+      "name": "@NamelessLiberty/eleuthia",
       "version": "0.0.1",
       "dependencies": {
         "@NamelessLiberty/borealis": "workspace:*",
@@ -227,36 +257,6 @@
         "next-intl": "^4.14.9",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
-      },
-    },
-    "packages/connections": {
-      "name": "@NamelessLiberty/connections",
-      "version": "1.0.0",
-      "dependencies": {
-        "@NamelessLiberty/cache": "workspace:*",
-        "@NamelessLiberty/db": "workspace:*",
-        "@noble/ciphers": "^2.4.0",
-        "@noble/hashes": "^2.4.0",
-      },
-      "devDependencies": {
-        "@types/bun": "^1.4.4",
-        "@types/node": "^26.6.6",
-        "@workspace/typescript-config": "workspace:*",
-        "typescript": "^7.0.2",
-      },
-    },
-    "packages/database": {
-      "name": "@NamelessLiberty/db",
-      "version": "0.0.1",
-      "dependencies": {
-        "@prisma/orm-postgres": "8.0.0-rc.24",
-      },
-      "devDependencies": {
-        "@types/bun": "^1.4.4",
-        "@types/pg": "^8.23.1",
-        "pg": "^8.23.1",
-        "prisma": "8.0.0-rc.34",
-        "typescript": "^7.0.2",
       },
     },
     "packages/eslint-config": {
@@ -480,11 +480,11 @@
 
     "@NamelessLiberty/cache": ["@NamelessLiberty/cache@workspace:packages/cache"],
 
-    "@NamelessLiberty/carina": ["@NamelessLiberty/carina@workspace:packages/carina"],
-
     "@NamelessLiberty/connections": ["@NamelessLiberty/connections@workspace:packages/connections"],
 
     "@NamelessLiberty/db": ["@NamelessLiberty/db@workspace:packages/database"],
+
+    "@NamelessLiberty/eleuthia": ["@NamelessLiberty/eleuthia@workspace:packages/eleuthia"],
 
     "@NamelessLiberty/elysia": ["@NamelessLiberty/elysia@workspace:apps/elysia"],
 

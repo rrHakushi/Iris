@@ -68,7 +68,7 @@ export async function fetchFavoriteStatusDeduplicated(
 
   const promise = (async () => {
     try {
-      const { data, error } = await elysia.carina
+      const { data, error } = await elysia.eleuthia
         .favorites({ category })({ targetId })
         .get()
 
@@ -198,7 +198,7 @@ export function FavoriteButton({
 
     try {
       if (nextState) {
-        const { data, error } = await elysia.carina.favorites.post({
+        const { data, error } = await elysia.eleuthia.favorites.post({
           category,
           targetId: numericTargetId,
         })
@@ -220,7 +220,7 @@ export function FavoriteButton({
         )
         toast.success(data.message || `Added ${title || `${type} #${numericTargetId}`} to favorites`)
       } else {
-        const { data, error } = await elysia.carina
+        const { data, error } = await elysia.eleuthia
           .favorites({ category })({ targetId: numericTargetId })
           .delete()
         if (error || !data) {

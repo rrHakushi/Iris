@@ -152,4 +152,4 @@ Recalculates the exact favorite count for a target entity from the Favorite tabl
 
 ### Called By / Imported By
 - [apps/borealis/lists/lists.serv.ts](../lists/lists.serv.md) ([[apps/borealis/lists/lists.serv]]) — `MediaStatsServ`
-- [apps/carina/favorites/favorites.serv.ts](../../carina/favorites/favorites.serv.md) ([[apps/carina/favorites/favorites.serv]]) — `MediaStatsServ`
+- [apps/eleuthia/favorites/favorites.serv.ts](../../eleuthia/favorites/favorites.serv.md) ([[apps/eleuthia/favorites/favorites.serv]]) — `MediaStatsServ`

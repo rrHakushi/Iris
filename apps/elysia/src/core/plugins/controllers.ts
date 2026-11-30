@@ -371,7 +371,7 @@ export function isElysiaAppEnabled(appId: string): boolean {
 
 export function isAccountCreationAllowed(): boolean {
   const config = loadIrisAppConfig()
-  return config?.carina?.auth?.register?.allowAccountCreation !== false
+  return config?.eleuthia?.auth?.register?.allowAccountCreation !== false
 }
 
 function isControllerFileDisabled(

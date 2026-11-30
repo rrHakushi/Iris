@@ -1,0 +1,1324 @@
+{
+  "id": "apps/eleuthia/recommendations/recommendations.serv",
+  "title": "recommendations.serv",
+  "description": "",
+  "icon": "IconCpu",
+  "metadata": {
+    "pathname": "apps/elysia/src/apps/eleuthia/recommendations/recommendations.serv.ts",
+    "relPath": "apps/eleuthia/recommendations/recommendations.serv.ts",
+    "role": "Service",
+    "methods": [],
+    "routePaths": [],
+    "errorCount": 5
+  },
+  "root": {
+    "type": "div",
+    "props": {
+      "className": "space-y-6"
+    },
+    "children": [
+      {
+        "type": "Card",
+        "props": {
+          "className": "rounded-2xl"
+        },
+        "children": [
+          {
+            "type": "CardHeader",
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-center justify-between gap-2"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "IconCpu",
+                        "props": {
+                          "className": "size-5 text-primary shrink-0"
+                        }
+                      },
+                      {
+                        "type": "CardTitle",
+                        "props": {
+                          "className": "text-xl text-start"
+                        },
+                        "text": "recommendations.serv"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Badge",
+                    "props": {
+                      "variant": "outline",
+                      "className": "font-mono text-xs"
+                    },
+                    "text": "Service"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "CardContent",
+            "props": {
+              "className": "space-y-4"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "space-y-2 text-start"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                    },
+                    "text": "Pathname"
+                  },
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex flex-col gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "code",
+                        "props": {
+                          "className": "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground"
+                        },
+                        "text": "apps/elysia/src/apps/eleuthia/recommendations/recommendations.serv.ts"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Separator"
+              },
+              {
+                "type": "div",
+                "props": {
+                  "className": "rounded-xl border border-border/60 bg-muted/20 p-3 text-start space-y-2"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center justify-between gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "text-[11px] text-muted-foreground"
+                        },
+                        "text": "Dependents / Callers"
+                      },
+                      {
+                        "type": "div",
+                        "props": {
+                          "className": "font-mono text-[11px] text-muted-foreground"
+                        },
+                        "text": "1 caller(s)"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex flex-wrap gap-1.5"
+                    },
+                    "children": [
+                      {
+                        "type": "a",
+                        "key": "caller-0",
+                        "props": {
+                          "href": "/docs/apps/eleuthia/recommendations/recommendations.ctrl",
+                          "className": "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                        },
+                        "text": "apps/eleuthia/recommendations/recommendations.ctrl.ts (EleuthiaRecommendationsServ)"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Card",
+        "props": {
+          "className": "rounded-2xl"
+        },
+        "children": [
+          {
+            "type": "CardContent",
+            "props": {
+              "className": "pt-6"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-center justify-between gap-2 mb-3 text-start"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "IconArrowsLeftRight",
+                        "props": {
+                          "className": "size-5 text-primary shrink-0"
+                        }
+                      },
+                      {
+                        "type": "h2",
+                        "props": {
+                          "className": "text-lg font-semibold tracking-tight"
+                        },
+                        "text": "Inputs & Outputs"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "span",
+                    "props": {
+                      "className": "text-xs text-muted-foreground font-mono"
+                    },
+                    "text": "7 entries"
+                  }
+                ]
+              },
+              {
+                "type": "Table",
+                "children": [
+                  {
+                    "type": "TableHeader",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "children": [
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Location / Scope"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Field / Params"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Type / Output"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TableBody",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "key": "io-0",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "EleuthiaRecommendationsServ.parseMediaType"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(rawType)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "MediaType"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-1",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "EleuthiaRecommendationsServ.formatAuthor"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(user)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "unknown"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-2",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "EleuthiaRecommendationsServ.formatRecommendation"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(item, userVote)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "unknown"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-3",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "EleuthiaRecommendationsServ.submitRecommendation"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(userId, body)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "unknown"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-4",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "EleuthiaRecommendationsServ.getMediaRecommendations"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(type, id, query, requestingUserId)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "unknown"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-5",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "EleuthiaRecommendationsServ.deleteRecommendation"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(user, id)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "unknown"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "io-6",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-medium text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "outline",
+                                  "className": "font-mono text-[11px]"
+                                },
+                                "text": "EleuthiaRecommendationsServ.voteRecommendation"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "(userId, id, voteType)"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-muted-foreground text-start break-all"
+                            },
+                            "text": "unknown"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "div",
+        "props": {
+          "className": "space-y-4"
+        },
+        "children": [
+          {
+            "type": "AlgoBuilder",
+            "key": "method-algo-EleuthiaRecommendationsServ-parseMediaType",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/recommendations/recommendations.serv.ts-EleuthiaRecommendationsServ-parseMediaType",
+                "title": "EleuthiaRecommendationsServ.parseMediaType(rawType)",
+                "description": "Helper to normalize and validate media type strings into Prisma MediaType enum.",
+                "steps": [
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_parseMediaType_0_1",
+                    "kind": "var_def",
+                    "title": "Define `normalized`",
+                    "payload": "const normalized = rawType.trim().toUpperCase()",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_parseMediaType_1_2",
+                    "kind": "selection",
+                    "title": "`!VALID_RECOMMENDATION_MEDIA_TYPES.includes(normalized as ValidRecommendationMediaType)`",
+                    "selectionMode": "if_else",
+                    "condition": "`!VALID_RECOMMENDATION_MEDIA_TYPES.includes(normalized as ValidRecommendationMediaType)`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_parseMediaType_1_2_then_0_2_1",
+                        "kind": "error",
+                        "code": "BadRequest",
+                        "httpStatus": 400,
+                        "message": "Invalid media type: '${rawType}'. Must be one of: ${VALID_RECOMMENDATION_MEDIA_TYPES.map((t) => t.toLowerCase()).join(', ')}"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_parseMediaType_2_3",
+                    "kind": "return",
+                    "title": "",
+                    "returnValue": "`normalized as MediaType`"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "method-algo-EleuthiaRecommendationsServ-formatAuthor",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/recommendations/recommendations.serv.ts-EleuthiaRecommendationsServ-formatAuthor",
+                "title": "EleuthiaRecommendationsServ.formatAuthor(user)",
+                "description": "Helper to format an author profile summary.",
+                "steps": [
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_formatAuthor_0_1",
+                    "kind": "step",
+                    "title": "Calls `getProfileCustomization` and stores result as `profile`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_formatAuthor_1_2",
+                    "kind": "var_def",
+                    "title": "Define `trimmedDisplayName`",
+                    "payload": "const trimmedDisplayName = typeof profile.displayName === 'string' ? profile.displayName.trim() : ''",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_formatAuthor_2_3",
+                    "kind": "return",
+                    "title": "",
+                    "payload": "{\n  \"id\": \"<user.id>\",\n  \"username\": \"<user.username>\",\n  \"displayName\": \"<trimmedDisplayName !== '' ? trimmedDisplayName : null>\",\n  \"avatarUrl\": \"<profile.avatarUrl ?? null>\",\n  \"avatarFrame\": \"<profile.avatarFrame ?? null>\",\n  \"bannerUrl\": \"<profile.bannerUrl ?? null>\"\n}",
+                    "payloadLanguage": "json"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "method-algo-EleuthiaRecommendationsServ-formatRecommendation",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/recommendations/recommendations.serv.ts-EleuthiaRecommendationsServ-formatRecommendation",
+                "title": "EleuthiaRecommendationsServ.formatRecommendation(item, userVote)",
+                "description": "Helper to format a recommendation item for API responses.",
+                "steps": [
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_formatRecommendation_0_1",
+                    "kind": "return",
+                    "title": "",
+                    "payload": "{\n  \"id\": \"<item.id>\",\n  \"userId\": \"<item.userId>\",\n  \"sourceType\": \"<item.sourceType>\",\n  \"sourceId\": \"<item.sourceId>\",\n  \"targetType\": \"<item.targetType>\",\n  \"targetId\": \"<item.targetId>\",\n  \"body\": \"<item.body ?? null>\",\n  \"upvotes\": \"<item.upvotes>\",\n  \"downvotes\": \"<item.downvotes>\",\n  \"score\": \"<item.score>\",\n  \"...userVote !== undefined ? { userVote: userVote ?? null } : {}\": \"...\",\n  \"author\": \"<this.formatAuthor(item.user)>\",\n  \"createdAt\": \"<toDate(item.createdAt).toISOString()>\",\n  \"updatedAt\": \"<toDate(item.updatedAt).toISOString()>\"\n}",
+                    "payloadLanguage": "json"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "method-algo-EleuthiaRecommendationsServ-submitRecommendation",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/recommendations/recommendations.serv.ts-EleuthiaRecommendationsServ-submitRecommendation",
+                "title": "EleuthiaRecommendationsServ.submitRecommendation(userId, body)",
+                "description": "Submit or update a media recommendation strictly by media IDs.",
+                "steps": [
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_0_1",
+                    "kind": "step",
+                    "title": "Calls `this.parseMediaType` and stores result as `normSourceType`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_1_2",
+                    "kind": "step",
+                    "title": "Calls `this.parseMediaType` and stores result as `normTargetType`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_2_3",
+                    "kind": "selection",
+                    "title": "`normSourceType === normTargetType && body.sourceId === body.targetId`",
+                    "selectionMode": "if_else",
+                    "condition": "`normSourceType === normTargetType && body.sourceId === body.targetId`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_submitRecommendation_2_3_then_0_3_1",
+                        "kind": "error",
+                        "code": "BadRequest",
+                        "httpStatus": 400,
+                        "message": "Cannot recommend a media item to itself"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_3_4",
+                    "kind": "var_def",
+                    "title": "Define `trimmedBody`",
+                    "payload": "const trimmedBody = body.body?.trim() || null",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_4_5",
+                    "kind": "step",
+                    "title": "Database `first` on `MediaRecommendation` and stores it as `rec`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_5_6",
+                    "kind": "var_def",
+                    "title": "Define `isNewRecommendation`",
+                    "payload": "const isNewRecommendation = !rec",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_6_7",
+                    "kind": "selection",
+                    "title": "`rec`",
+                    "selectionMode": "if_else",
+                    "condition": "`rec`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_submitRecommendation_6_7_then_0_7_1",
+                        "kind": "step",
+                        "title": "Assign `rec`",
+                        "payload": "rec = await prisma.orm.public.MediaRecommendation.where({ id: rec.id }) .update({ body: trimmedBody })",
+                        "payloadLanguage": "typescript"
+                      }
+                    ],
+                    "elseBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_submitRecommendation_6_7_else_0_8_1",
+                        "kind": "step",
+                        "title": "Assign `rec`",
+                        "payload": "rec = await prisma.orm.public.MediaRecommendation.create({ userId, sourceType: normSourceType, sourceId: body.sourceId, targetType: normTargetType, targetId: body.targetId, body: trimmedBody, ...",
+                        "payloadLanguage": "typescript"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_8_9",
+                    "kind": "selection",
+                    "title": "`!rec`",
+                    "selectionMode": "if_else",
+                    "condition": "`!rec`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_submitRecommendation_8_9_then_0_9_1",
+                        "kind": "error",
+                        "code": "BadRequest",
+                        "httpStatus": 400,
+                        "message": "Failed to save recommendation"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_9_10",
+                    "kind": "selection",
+                    "title": "`isNewRecommendation`",
+                    "selectionMode": "if_else",
+                    "condition": "`isNewRecommendation`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_submitRecommendation_9_10_then_0_10_1",
+                        "kind": "step",
+                        "title": "Calls `ActivityServ.recordRecommendationActivity`"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_10_11",
+                    "kind": "step",
+                    "title": "Database `first` on `MediaRecommendation` and stores it as `recWithUser`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_11_12",
+                    "kind": "selection",
+                    "title": "`!recWithUser`",
+                    "selectionMode": "if_else",
+                    "condition": "`!recWithUser`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_submitRecommendation_11_12_then_0_12_1",
+                        "kind": "error",
+                        "code": "NotFound",
+                        "httpStatus": 404,
+                        "message": "Recommendation not found"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_submitRecommendation_12_13",
+                    "kind": "return",
+                    "title": "",
+                    "payload": "{\n  \"success\": true,\n  \"recommendation\": \"<this.formatRecommendation(recWithUser)>\",\n  \"message\": \"Recommendation submitted successfully\"\n}",
+                    "payloadLanguage": "json"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "method-algo-EleuthiaRecommendationsServ-getMediaRecommendations",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/recommendations/recommendations.serv.ts-EleuthiaRecommendationsServ-getMediaRecommendations",
+                "title": "EleuthiaRecommendationsServ.getMediaRecommendations(type, id, query, requestingUserId)",
+                "description": "Get recommendations for media (10 per page default). Finds recommendations where media is either source or target.",
+                "steps": [
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_0_1",
+                    "kind": "step",
+                    "title": "Calls `this.parseMediaType` and stores result as `normType`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_1_2",
+                    "kind": "step",
+                    "title": "Calls `Math.max` and stores result as `page`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_2_3",
+                    "kind": "step",
+                    "title": "Calls `Math.max` and stores result as `limit`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_3_4",
+                    "kind": "var_def",
+                    "title": "Define `skip`",
+                    "payload": "const skip = page - 1 * limit",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_4_5",
+                    "kind": "step",
+                    "title": "Database `query` on `MediaRecommendation` and stores it as `recQuery`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_5_6",
+                    "kind": "step",
+                    "title": "Calls `Promise.all` and stores result as `[total, rawRecommendations]`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_6_7",
+                    "kind": "var_def",
+                    "title": "Define `voteMap`",
+                    "payload": "const voteMap = new Map<number, string>()",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_7_8",
+                    "kind": "selection",
+                    "title": "`requestingUserId && rawRecommendations.length > 0`",
+                    "selectionMode": "if_else",
+                    "condition": "`requestingUserId && rawRecommendations.length > 0`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_7_8_then_0_8_1",
+                        "kind": "var_def",
+                        "title": "Define `recIds`",
+                        "payload": "const recIds = rawRecommendations.map((r) => r.id)",
+                        "payloadLanguage": "typescript"
+                      },
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_7_8_then_1_8_2",
+                        "kind": "step",
+                        "title": "Database `all` on `MediaRecommendationVote` and stores it as `votes`"
+                      },
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_7_8_then_2_8_3",
+                        "kind": "iteration",
+                        "title": "Iterate `const v` over `votes`",
+                        "loopType": "while",
+                        "condition": "Iterate `const v` over `votes`",
+                        "children": [
+                          {
+                            "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_7_8_then_2_8_3_loop_0_8_3_1",
+                            "kind": "step",
+                            "title": "Calls `voteMap.set`"
+                          }
+                        ]
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_8_9",
+                    "kind": "step",
+                    "title": "Calls `Math.max` and stores result as `totalPages`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_9_10",
+                    "kind": "var_def",
+                    "title": "Define `hasMore`, `recommendations`",
+                    "payload": "const hasMore = page < totalPages\nconst recommendations = rawRecommendations.map((r) => this.formatRecommendation( r, requestingUserId ? (voteMap.get(r.id) ?? null) : null ))",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_getMediaRecommendations_10_11",
+                    "kind": "return",
+                    "title": "",
+                    "payload": "{\n  \"success\": true,\n  \"total\": \"<total>\",\n  \"recommendations\": \"<recommendations>\",\n  \"pagination\": {\n    \"page\": \"<page>\",\n    \"limit\": \"<limit>\",\n    \"total\": \"<total>\",\n    \"totalPages\": \"<totalPages>\",\n    \"hasMore\": \"<hasMore>\"\n  }\n}",
+                    "payloadLanguage": "json"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "method-algo-EleuthiaRecommendationsServ-deleteRecommendation",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/recommendations/recommendations.serv.ts-EleuthiaRecommendationsServ-deleteRecommendation",
+                "title": "EleuthiaRecommendationsServ.deleteRecommendation(user, id)",
+                "description": "Delete recommendation strictly by recommendation ID. Allowed for recommendation author or system administrator.",
+                "steps": [
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_deleteRecommendation_0_1",
+                    "kind": "step",
+                    "title": "Database `first` on `MediaRecommendation` and stores it as `recommendation`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_deleteRecommendation_1_2",
+                    "kind": "selection",
+                    "title": "`!recommendation`",
+                    "selectionMode": "if_else",
+                    "condition": "`!recommendation`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_deleteRecommendation_1_2_then_0_2_1",
+                        "kind": "error",
+                        "code": "NotFound",
+                        "httpStatus": 404,
+                        "message": "Recommendation not found"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_deleteRecommendation_2_3",
+                    "kind": "var_def",
+                    "title": "Define `isAuthor`",
+                    "payload": "const isAuthor = recommendation.userId === user.id",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_deleteRecommendation_3_4",
+                    "kind": "step",
+                    "title": "Calls `new IRISBitField(user.permissions).has` and stores result as `isAdmin`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_deleteRecommendation_4_5",
+                    "kind": "selection",
+                    "title": "`!isAuthor && !isAdmin`",
+                    "selectionMode": "if_else",
+                    "condition": "`!isAuthor && !isAdmin`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_deleteRecommendation_4_5_then_0_5_1",
+                        "kind": "error",
+                        "code": "Forbidden",
+                        "httpStatus": 403,
+                        "message": "You do not have permission to delete this recommendation"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_deleteRecommendation_5_6",
+                    "kind": "step",
+                    "title": "Database `delete` on `MediaRecommendation`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_deleteRecommendation_6_7",
+                    "kind": "return",
+                    "title": "",
+                    "payload": "{\n  \"success\": true,\n  \"id\": \"<id>\",\n  \"message\": \"Recommendation deleted successfully\"\n}",
+                    "payloadLanguage": "json"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "AlgoBuilder",
+            "key": "method-algo-EleuthiaRecommendationsServ-voteRecommendation",
+            "props": {
+              "mode": "render",
+              "allowModeToggle": true,
+              "defaultValue": {
+                "id": "apps/eleuthia/recommendations/recommendations.serv.ts-EleuthiaRecommendationsServ-voteRecommendation",
+                "title": "EleuthiaRecommendationsServ.voteRecommendation(userId, id, voteType)",
+                "description": "Vote on recommendation (UPVOTE, DOWNVOTE, or NONE). Recalculates and updates upvotes, downvotes, and net score.",
+                "steps": [
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_voteRecommendation_0_1",
+                    "kind": "step",
+                    "title": "Database `first` on `MediaRecommendation` and stores it as `recommendation`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_voteRecommendation_1_2",
+                    "kind": "selection",
+                    "title": "`!recommendation`",
+                    "selectionMode": "if_else",
+                    "condition": "`!recommendation`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_voteRecommendation_1_2_then_0_2_1",
+                        "kind": "error",
+                        "code": "NotFound",
+                        "httpStatus": 404,
+                        "message": "Recommendation not found"
+                      }
+                    ],
+                    "elseBranch": []
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_voteRecommendation_2_3",
+                    "kind": "selection",
+                    "title": "`voteType === 'NONE'`",
+                    "selectionMode": "if_else",
+                    "condition": "`voteType === 'NONE'`",
+                    "thenBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_voteRecommendation_2_3_then_0_3_1",
+                        "kind": "step",
+                        "title": "Database `deleteAll` on `MediaRecommendationVote`"
+                      }
+                    ],
+                    "elseBranch": [
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_voteRecommendation_2_3_else_0_4_1",
+                        "kind": "step",
+                        "title": "Database `first` on `MediaRecommendationVote` and stores it as `existingVote`"
+                      },
+                      {
+                        "id": "m_EleuthiaRecommendationsServ_voteRecommendation_2_3_else_1_4_2",
+                        "kind": "selection",
+                        "title": "`existingVote`",
+                        "selectionMode": "if_else",
+                        "condition": "`existingVote`",
+                        "thenBranch": [
+                          {
+                            "id": "m_EleuthiaRecommendationsServ_voteRecommendation_2_3_else_1_4_2_then_0_4_2_1",
+                            "kind": "step",
+                            "title": "Database `update` on `MediaRecommendationVote`"
+                          }
+                        ],
+                        "elseBranch": [
+                          {
+                            "id": "m_EleuthiaRecommendationsServ_voteRecommendation_2_3_else_1_4_2_else_0_4_3_1",
+                            "kind": "step",
+                            "title": "Database `create` on `MediaRecommendationVote`"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_voteRecommendation_4_5",
+                    "kind": "step",
+                    "title": "Database `all` on `MediaRecommendationVote` and stores it as `[upvotes, downvotes]`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_voteRecommendation_5_6",
+                    "kind": "var_def",
+                    "title": "Define `score`",
+                    "payload": "const score = upvotes - downvotes",
+                    "payloadLanguage": "typescript"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_voteRecommendation_6_7",
+                    "kind": "step",
+                    "title": "Database `update` on `MediaRecommendation`"
+                  },
+                  {
+                    "id": "m_EleuthiaRecommendationsServ_voteRecommendation_7_8",
+                    "kind": "return",
+                    "title": "",
+                    "payload": "{\n  \"success\": true,\n  \"id\": \"<id>\",\n  \"upvotes\": \"<upvotes>\",\n  \"downvotes\": \"<downvotes>\",\n  \"score\": \"<score>\",\n  \"userVote\": \"<voteType === 'NONE' ? null : voteType>\",\n  \"message\": \"<voteType === 'NONE' ? 'Vote removed successfully' : `Recommendation ${voteType.toLowerCase()}d successfully`>\"\n}",
+                    "payloadLanguage": "json"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "Card",
+        "props": {
+          "className": "rounded-2xl"
+        },
+        "children": [
+          {
+            "type": "CardContent",
+            "props": {
+              "className": "pt-6 space-y-3"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-center justify-between gap-2 mb-3 text-start"
+                },
+                "children": [
+                  {
+                    "type": "div",
+                    "props": {
+                      "className": "flex items-center gap-2"
+                    },
+                    "children": [
+                      {
+                        "type": "IconAlertTriangle",
+                        "props": {
+                          "className": "size-5 text-primary shrink-0"
+                        }
+                      },
+                      {
+                        "type": "h2",
+                        "props": {
+                          "className": "text-lg font-semibold tracking-tight"
+                        },
+                        "text": "Error List & Messages"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "span",
+                    "props": {
+                      "className": "text-xs text-muted-foreground font-mono"
+                    },
+                    "text": "5 documented"
+                  }
+                ]
+              },
+              {
+                "type": "Table",
+                "children": [
+                  {
+                    "type": "TableHeader",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "children": [
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Status"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Error"
+                          },
+                          {
+                            "type": "TableHead",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "text": "Message"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TableBody",
+                    "children": [
+                      {
+                        "type": "TableRow",
+                        "key": "err-0",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Invalid media type: '${rawType}'. Must be one of: ${VALID_RECOMMENDATION_MEDIA_TYPES.map((t) => t.toLowerCase()).join(', ')}"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-1",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Cannot recommend a media item to itself"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-2",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "400"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "BadRequest"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Failed to save recommendation"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-3",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "404"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "NotFound"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "Recommendation not found"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "TableRow",
+                        "key": "err-4",
+                        "children": [
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "text-start"
+                            },
+                            "children": [
+                              {
+                                "type": "Badge",
+                                "props": {
+                                  "variant": "destructive",
+                                  "className": "font-mono text-xs"
+                                },
+                                "text": "403"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs font-semibold text-start"
+                            },
+                            "text": "Forbidden"
+                          },
+                          {
+                            "type": "TableCell",
+                            "props": {
+                              "className": "font-mono text-xs text-foreground text-start"
+                            },
+                            "text": "You do not have permission to delete this recommendation"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -44,7 +44,7 @@ export const KiroshiResultsHeader = memo(function KiroshiResultsHeader({
             title="Kiroshi Home"
           >
             <Image
-              src="/iris-icons/iris-search-ring-left.png"
+              src="/icons/kiroshi.png"
               alt="Kiroshi"
               width={36}
               height={36}

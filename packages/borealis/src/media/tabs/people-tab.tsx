@@ -364,7 +364,7 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Link
-                          href={`/carina/users/${person.user.id}`}
+                          href={`/eleuthia/users/${person.user.id}`}
                           className={cn(
                             "max-w-[150px] truncate font-heading text-xs font-bold text-foreground hover:underline",
                             nameEffect

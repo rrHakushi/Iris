@@ -2572,7 +2572,7 @@
 - **8.** `[If]` `!body?.suppressSummaryActivity && imported + updated > 0`
   - **8.1.** `[Sequence]` Calls `Array.from` and stores result as `touchedTypes`
   - **8.2.** `[Sequence]` Calls `ActivityServ.recordImportOrSyncSummaryActivity`
-  - **8.3.** `[Sequence]` Calls `CarinaUsersServ.evaluateBadgesNonBlocking`
+  - **8.3.** `[Sequence]` Calls `EleuthiaUsersServ.evaluateBadgesNonBlocking`
 - **9.** `[Return]` 
   ```json
   {
@@ -3001,9 +3001,9 @@ Get all watching / in-progress media across all 7 lists at once (excludes music)
 - [apps/borealis/lists/_base/base-list.serv.ts](./_base/base-list.serv.md) ([[apps/borealis/lists/_base/base-list.serv]]) — `BaseBorealisListService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `NotFound`, `BadRequest`
 - [core/utils/auth-crypto.ts](../../../core/utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `hashPassword`
-- [apps/carina/connections/connection-sync.queue.ts](../../carina/connections/connection-sync.queue.md) ([[apps/carina/connections/connection-sync.queue]]) — `ConnectionSyncQueueManager`
-- [apps/carina/activity/activity.serv.ts](../../carina/activity/activity.serv.md) ([[apps/carina/activity/activity.serv]]) — `ActivityServ`, `normalizeDisplayScore`, `ActivityDiffChange`, `MediaListAction`
-- [apps/carina/users/users.serv.ts](../../carina/users/users.serv.md) ([[apps/carina/users/users.serv]]) — `CarinaUsersServ`
+- [apps/eleuthia/connections/connection-sync.queue.ts](../../eleuthia/connections/connection-sync.queue.md) ([[apps/eleuthia/connections/connection-sync.queue]]) — `ConnectionSyncQueueManager`
+- [apps/eleuthia/activity/activity.serv.ts](../../eleuthia/activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `ActivityServ`, `normalizeDisplayScore`, `ActivityDiffChange`, `MediaListAction`
+- [apps/eleuthia/users/users.serv.ts](../../eleuthia/users/users.serv.md) ([[apps/eleuthia/users/users.serv]]) — `EleuthiaUsersServ`
 - [apps/borealis/_shared/media-stats.serv.ts](../_shared/media-stats.serv.md) ([[apps/borealis/_shared/media-stats.serv]]) — `MediaStatsServ`
 - [apps/borealis/lists/user-stats.serv.ts](./user-stats.serv.md) ([[apps/borealis/lists/user-stats.serv]]) — `mediaStatsService`
 
@@ -3012,4 +3012,4 @@ Get all watching / in-progress media across all 7 lists at once (excludes music)
 
 ### Called By / Imported By
 - [apps/borealis/lists/lists.ctrl.ts](./lists.ctrl.md) ([[apps/borealis/lists/lists.ctrl]]) — `BorealisListsServ`
-- [apps/carina/connections/connections.serv.ts](../../carina/connections/connections.serv.md) ([[apps/carina/connections/connections.serv]]) — `BorealisListsServ`
+- [apps/eleuthia/connections/connections.serv.ts](../../eleuthia/connections/connections.serv.md) ([[apps/eleuthia/connections/connections.serv]]) — `BorealisListsServ`

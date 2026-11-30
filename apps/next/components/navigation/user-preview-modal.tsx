@@ -63,7 +63,7 @@ export function UserPreviewModal({
     }
   }, [userId, username])
 
-  const profileHref = `/carina/users/${resolvedId || userId || username}`
+  const profileHref = `/eleuthia/users/${resolvedId || userId || username}`
   const displayName = profile?.displayName || username
   const initial = (displayName || "?").charAt(0).toUpperCase()
   const nameStyle = getDisplayNameStyleCss(profile?.displayNameStyle)

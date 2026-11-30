@@ -436,8 +436,8 @@ export function IrisSidebar({
     props.appId ||
     (pathname.startsWith("/akaromi") || pathname.startsWith("/IRIS-pass")
       ? "akaromi"
-      : pathname.startsWith("/carina") || pathname.startsWith("/IRIS-account")
-      ? "carina"
+      : pathname.startsWith("/eleuthia") || pathname.startsWith("/IRIS-account")
+      ? "eleuthia"
       : pathname.startsWith("/kiroshi") || pathname.startsWith("/IRIS-search")
       ? "kiroshi"
       : pathname.startsWith("/tesseract")

@@ -220,6 +220,6 @@ Validates a `returnTo` redirect target against relative paths or allowlisted app
 
 ### Called By / Imported By
 - [apps/borealis/lists/_base/base-list.serv.ts](../../apps/borealis/lists/_base/base-list.serv.md) ([[apps/borealis/lists/_base/base-list.serv]]) — `assertSafeExternalUrl`
-- [apps/carina/connections/connections.ctrl.ts](../../apps/carina/connections/connections.ctrl.md) ([[apps/carina/connections/connections.ctrl]]) — `validateReturnToUrl`
+- [apps/eleuthia/connections/connections.ctrl.ts](../../apps/eleuthia/connections/connections.ctrl.md) ([[apps/eleuthia/connections/connections.ctrl]]) — `validateReturnToUrl`
 - [apps/tesseract/signaling/tesseract.serv.ts](../../apps/tesseract/signaling/tesseract.serv.md) ([[apps/tesseract/signaling/tesseract.serv]]) — `extractTrustedClientIp`, `isPrivateOrLoopbackIp`, `normalizeIpAddress`
 - [core/plugins/rate-limiter.ts](../plugins/rate-limiter.md) ([[core/plugins/rate-limiter]]) — `extractTrustedClientIp`

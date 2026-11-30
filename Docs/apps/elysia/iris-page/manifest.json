@@ -869,55 +869,55 @@
     "errorCount": 1
   },
   {
-    "slug": "apps/carina/_shared/base-mfa.serv",
+    "slug": "apps/eleuthia/_shared/base-mfa.serv",
     "title": "base-mfa.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/_shared/base-mfa.serv.ts",
-    "relPath": "apps/carina/_shared/base-mfa.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/_shared/base-mfa.serv.ts",
+    "relPath": "apps/eleuthia/_shared/base-mfa.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 2
   },
   {
-    "slug": "apps/carina/activity/activity.ctrl",
-    "title": "Create a status post on your Carina activity feed",
+    "slug": "apps/eleuthia/activity/activity.ctrl",
+    "title": "Create a status post on your Eleuthia activity feed",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/activity",
-    "relPath": "apps/carina/activity/activity.ctrl.ts",
+    "pathname": "/eleuthia/activity",
+    "relPath": "apps/eleuthia/activity/activity.ctrl.ts",
     "methods": [
       "POST",
       "GET",
       "DELETE"
     ],
     "routePaths": [
-      "/carina/activity",
-      "/carina/activity/:id/like",
-      "/carina/activity/:id/replies",
-      "/carina/activity/:id/replies",
-      "/carina/activity/:id/replies/:replyId"
+      "/eleuthia/activity",
+      "/eleuthia/activity/:id/like",
+      "/eleuthia/activity/:id/replies",
+      "/eleuthia/activity/:id/replies",
+      "/eleuthia/activity/:id/replies/:replyId"
     ],
     "errorCount": 10
   },
   {
-    "slug": "apps/carina/activity/activity.serv",
+    "slug": "apps/eleuthia/activity/activity.serv",
     "title": "activity.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/activity/activity.serv.ts",
-    "relPath": "apps/carina/activity/activity.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/activity/activity.serv.ts",
+    "relPath": "apps/eleuthia/activity/activity.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 13
   },
   {
-    "slug": "apps/carina/apikeys/apikeys.ctrl",
+    "slug": "apps/eleuthia/apikeys/apikeys.ctrl",
     "title": "Get all API keys (10 per page)",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/auth/apikeys",
-    "relPath": "apps/carina/apikeys/apikeys.ctrl.ts",
+    "pathname": "/eleuthia/auth/apikeys",
+    "relPath": "apps/eleuthia/apikeys/apikeys.ctrl.ts",
     "methods": [
       "GET",
       "POST",
@@ -925,91 +925,91 @@
       "DELETE"
     ],
     "routePaths": [
-      "/carina/auth/apikeys",
-      "/carina/auth/apikeys",
-      "/carina/auth/apikeys/:keyId",
-      "/carina/auth/apikeys/:keyId",
-      "/carina/auth/apikeys/:keyId/regenerate"
+      "/eleuthia/auth/apikeys",
+      "/eleuthia/auth/apikeys",
+      "/eleuthia/auth/apikeys/:keyId",
+      "/eleuthia/auth/apikeys/:keyId",
+      "/eleuthia/auth/apikeys/:keyId/regenerate"
     ],
     "errorCount": 2
   },
   {
-    "slug": "apps/carina/apikeys/apikeys.serv",
+    "slug": "apps/eleuthia/apikeys/apikeys.serv",
     "title": "apikeys.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/apikeys/apikeys.serv.ts",
-    "relPath": "apps/carina/apikeys/apikeys.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/apikeys/apikeys.serv.ts",
+    "relPath": "apps/eleuthia/apikeys/apikeys.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 2
   },
   {
-    "slug": "apps/carina/auth/auth.ctrl",
+    "slug": "apps/eleuthia/auth/auth.ctrl",
     "title": "User login (JWT / session)",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/auth/login",
-    "relPath": "apps/carina/auth/auth.ctrl.ts",
+    "pathname": "/eleuthia/auth/login",
+    "relPath": "apps/eleuthia/auth/auth.ctrl.ts",
     "methods": [
       "POST"
     ],
     "routePaths": [
-      "/carina/auth/login",
-      "/carina/auth/logout",
-      "/carina/auth/register",
-      "/carina/auth/password/change",
-      "/carina/auth/password/forgot",
-      "/carina/auth/password/reset"
+      "/eleuthia/auth/login",
+      "/eleuthia/auth/logout",
+      "/eleuthia/auth/register",
+      "/eleuthia/auth/password/change",
+      "/eleuthia/auth/password/forgot",
+      "/eleuthia/auth/password/reset"
     ],
     "errorCount": 10
   },
   {
-    "slug": "apps/carina/auth/auth.serv",
+    "slug": "apps/eleuthia/auth/auth.serv",
     "title": "auth.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/auth/auth.serv.ts",
-    "relPath": "apps/carina/auth/auth.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/auth/auth.serv.ts",
+    "relPath": "apps/eleuthia/auth/auth.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 10
   },
   {
-    "slug": "apps/carina/backupcodes/backupcodes.ctrl",
+    "slug": "apps/eleuthia/backupcodes/backupcodes.ctrl",
     "title": "Generate initial backup codes",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/auth/twofactor/backupcodes/generate",
-    "relPath": "apps/carina/backupcodes/backupcodes.ctrl.ts",
+    "pathname": "/eleuthia/auth/twofactor/backupcodes/generate",
+    "relPath": "apps/eleuthia/backupcodes/backupcodes.ctrl.ts",
     "methods": [
       "POST"
     ],
     "routePaths": [
-      "/carina/auth/twofactor/backupcodes/generate",
-      "/carina/auth/twofactor/backupcodes/regenerate",
-      "/carina/auth/twofactor/backupcodes/verify"
+      "/eleuthia/auth/twofactor/backupcodes/generate",
+      "/eleuthia/auth/twofactor/backupcodes/regenerate",
+      "/eleuthia/auth/twofactor/backupcodes/verify"
     ],
     "errorCount": 10
   },
   {
-    "slug": "apps/carina/backupcodes/backupcodes.serv",
+    "slug": "apps/eleuthia/backupcodes/backupcodes.serv",
     "title": "backupcodes.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/backupcodes/backupcodes.serv.ts",
-    "relPath": "apps/carina/backupcodes/backupcodes.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/backupcodes/backupcodes.serv.ts",
+    "relPath": "apps/eleuthia/backupcodes/backupcodes.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 10
   },
   {
-    "slug": "apps/carina/bookmarks/bookmarks.ctrl",
+    "slug": "apps/eleuthia/bookmarks/bookmarks.ctrl",
     "title": "Get user bookmarks with pagination (10 per page default)",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/bookmarks/",
-    "relPath": "apps/carina/bookmarks/bookmarks.ctrl.ts",
+    "pathname": "/eleuthia/bookmarks/",
+    "relPath": "apps/eleuthia/bookmarks/bookmarks.ctrl.ts",
     "methods": [
       "GET",
       "PUT",
@@ -1018,32 +1018,32 @@
       "DELETE"
     ],
     "routePaths": [
-      "/carina/bookmarks/",
-      "/carina/bookmarks/",
-      "/carina/bookmarks/",
-      "/carina/bookmarks/:bookmarkId",
-      "/carina/bookmarks/:bookmarkId"
+      "/eleuthia/bookmarks/",
+      "/eleuthia/bookmarks/",
+      "/eleuthia/bookmarks/",
+      "/eleuthia/bookmarks/:bookmarkId",
+      "/eleuthia/bookmarks/:bookmarkId"
     ],
     "errorCount": 5
   },
   {
-    "slug": "apps/carina/bookmarks/bookmarks.serv",
+    "slug": "apps/eleuthia/bookmarks/bookmarks.serv",
     "title": "bookmarks.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/bookmarks/bookmarks.serv.ts",
-    "relPath": "apps/carina/bookmarks/bookmarks.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/bookmarks/bookmarks.serv.ts",
+    "relPath": "apps/eleuthia/bookmarks/bookmarks.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 5
   },
   {
-    "slug": "apps/carina/comments/comments.ctrl",
+    "slug": "apps/eleuthia/comments/comments.ctrl",
     "title": "Get comments on user profile strictly by user ID (10 per page default)",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/comments/user/:userId",
-    "relPath": "apps/carina/comments/comments.ctrl.ts",
+    "pathname": "/eleuthia/comments/user/:userId",
+    "relPath": "apps/eleuthia/comments/comments.ctrl.ts",
     "methods": [
       "GET",
       "POST",
@@ -1051,57 +1051,57 @@
       "PATCH"
     ],
     "routePaths": [
-      "/carina/comments/user/:userId",
-      "/carina/comments/user/:userId",
-      "/carina/comments/lists/:userId/:mediaType",
-      "/carina/comments/lists/:userId/:mediaType",
-      "/carina/comments/:commentId/reply/:replyId",
-      "/carina/comments/:commentId/reply/:replyId",
-      "/carina/comments/:commentId/reply",
-      "/carina/comments/:commentId"
+      "/eleuthia/comments/user/:userId",
+      "/eleuthia/comments/user/:userId",
+      "/eleuthia/comments/lists/:userId/:mediaType",
+      "/eleuthia/comments/lists/:userId/:mediaType",
+      "/eleuthia/comments/:commentId/reply/:replyId",
+      "/eleuthia/comments/:commentId/reply/:replyId",
+      "/eleuthia/comments/:commentId/reply",
+      "/eleuthia/comments/:commentId"
     ],
     "errorCount": 17
   },
   {
-    "slug": "apps/carina/comments/comments.serv",
+    "slug": "apps/eleuthia/comments/comments.serv",
     "title": "comments.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/comments/comments.serv.ts",
-    "relPath": "apps/carina/comments/comments.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/comments/comments.serv.ts",
+    "relPath": "apps/eleuthia/comments/comments.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 17
   },
   {
-    "slug": "apps/carina/connections/connection-sync.queue",
+    "slug": "apps/eleuthia/connections/connection-sync.queue",
     "title": "connection-sync.queue",
     "description": "",
     "role": "BullMQ Queue Manager",
-    "pathname": "apps/elysia/src/apps/carina/connections/connection-sync.queue.ts",
-    "relPath": "apps/carina/connections/connection-sync.queue.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/connections/connection-sync.queue.ts",
+    "relPath": "apps/eleuthia/connections/connection-sync.queue.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 2
   },
   {
-    "slug": "apps/carina/connections/connection-sync.wrk",
+    "slug": "apps/eleuthia/connections/connection-sync.wrk",
     "title": "connection-sync.wrk",
     "description": "",
     "role": "BullMQ Background Worker",
-    "pathname": "apps/elysia/src/apps/carina/connections/connection-sync.wrk.ts",
-    "relPath": "apps/carina/connections/connection-sync.wrk.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/connections/connection-sync.wrk.ts",
+    "relPath": "apps/eleuthia/connections/connection-sync.wrk.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 18
   },
   {
-    "slug": "apps/carina/connections/connections.ctrl",
+    "slug": "apps/eleuthia/connections/connections.ctrl",
     "title": "Get paginated connected accounts for authenticated user (10 per page default)",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/connections/",
-    "relPath": "apps/carina/connections/connections.ctrl.ts",
+    "pathname": "/eleuthia/connections/",
+    "relPath": "apps/eleuthia/connections/connections.ctrl.ts",
     "methods": [
       "GET",
       "POST",
@@ -1109,100 +1109,100 @@
       "DELETE"
     ],
     "routePaths": [
-      "/carina/connections/",
-      "/carina/connections/",
-      "/carina/connections/providers",
-      "/carina/connections/search",
-      "/carina/connections/:connectionId/auth",
-      "/carina/connections/:connectionId/callback",
-      "/carina/connections/callback",
-      "/carina/connections/:connectionId/sync",
-      "/carina/connections/:connectionId/test",
-      "/carina/connections/:connectionId",
-      "/carina/connections/:connectionId",
-      "/carina/connections/:connectionId"
+      "/eleuthia/connections/",
+      "/eleuthia/connections/",
+      "/eleuthia/connections/providers",
+      "/eleuthia/connections/search",
+      "/eleuthia/connections/:connectionId/auth",
+      "/eleuthia/connections/:connectionId/callback",
+      "/eleuthia/connections/callback",
+      "/eleuthia/connections/:connectionId/sync",
+      "/eleuthia/connections/:connectionId/test",
+      "/eleuthia/connections/:connectionId",
+      "/eleuthia/connections/:connectionId",
+      "/eleuthia/connections/:connectionId"
     ],
     "errorCount": 15
   },
   {
-    "slug": "apps/carina/connections/connections.serv",
+    "slug": "apps/eleuthia/connections/connections.serv",
     "title": "connections.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/connections/connections.serv.ts",
-    "relPath": "apps/carina/connections/connections.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/connections/connections.serv.ts",
+    "relPath": "apps/eleuthia/connections/connections.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 14
   },
   {
-    "slug": "apps/carina/email-2fa/email-2fa.ctrl",
+    "slug": "apps/eleuthia/email-2fa/email-2fa.ctrl",
     "title": "Setup 2FA email",
     "description": "Initiates two-factor email verification by sending a 6-digit confirmation code to the user registered email address.",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/auth/twofactor/email/setup",
-    "relPath": "apps/carina/email-2fa/email-2fa.ctrl.ts",
+    "pathname": "/eleuthia/auth/twofactor/email/setup",
+    "relPath": "apps/eleuthia/email-2fa/email-2fa.ctrl.ts",
     "methods": [
       "POST",
       "DELETE"
     ],
     "routePaths": [
-      "/carina/auth/twofactor/email/setup",
-      "/carina/auth/twofactor/email/send",
-      "/carina/auth/twofactor/email/verify",
-      "/carina/auth/twofactor/email"
+      "/eleuthia/auth/twofactor/email/setup",
+      "/eleuthia/auth/twofactor/email/send",
+      "/eleuthia/auth/twofactor/email/verify",
+      "/eleuthia/auth/twofactor/email"
     ],
     "errorCount": 19
   },
   {
-    "slug": "apps/carina/email-2fa/email-2fa.serv",
+    "slug": "apps/eleuthia/email-2fa/email-2fa.serv",
     "title": "email-2fa.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/email-2fa/email-2fa.serv.ts",
-    "relPath": "apps/carina/email-2fa/email-2fa.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/email-2fa/email-2fa.serv.ts",
+    "relPath": "apps/eleuthia/email-2fa/email-2fa.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 19
   },
   {
-    "slug": "apps/carina/favorites/favorites.ctrl",
+    "slug": "apps/eleuthia/favorites/favorites.ctrl",
     "title": "Get all user favorites in all categories at once",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/favorites/all",
-    "relPath": "apps/carina/favorites/favorites.ctrl.ts",
+    "pathname": "/eleuthia/favorites/all",
+    "relPath": "apps/eleuthia/favorites/favorites.ctrl.ts",
     "methods": [
       "GET",
       "POST",
       "DELETE"
     ],
     "routePaths": [
-      "/carina/favorites/all",
-      "/carina/favorites/",
-      "/carina/favorites/:category/:targetId",
-      "/carina/favorites/:category/:targetId"
+      "/eleuthia/favorites/all",
+      "/eleuthia/favorites/",
+      "/eleuthia/favorites/:category/:targetId",
+      "/eleuthia/favorites/:category/:targetId"
     ],
     "errorCount": 2
   },
   {
-    "slug": "apps/carina/favorites/favorites.serv",
+    "slug": "apps/eleuthia/favorites/favorites.serv",
     "title": "favorites.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/favorites/favorites.serv.ts",
-    "relPath": "apps/carina/favorites/favorites.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/favorites/favorites.serv.ts",
+    "relPath": "apps/eleuthia/favorites/favorites.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 3
   },
   {
-    "slug": "apps/carina/friends/friends.ctrl",
+    "slug": "apps/eleuthia/friends/friends.ctrl",
     "title": "Get paginated friends list for authenticated user (10 per page default)",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/friends/",
-    "relPath": "apps/carina/friends/friends.ctrl.ts",
+    "pathname": "/eleuthia/friends/",
+    "relPath": "apps/eleuthia/friends/friends.ctrl.ts",
     "methods": [
       "GET",
       "POST",
@@ -1210,74 +1210,74 @@
       "PATCH"
     ],
     "routePaths": [
-      "/carina/friends/",
-      "/carina/friends/requests",
-      "/carina/friends/requests",
-      "/carina/friends/requests/:requestId/accept",
-      "/carina/friends/requests/:requestId/decline",
-      "/carina/friends/media/:mediaType/:id",
-      "/carina/friends/recommend",
-      "/carina/friends/:friendId",
-      "/carina/friends/:friendId",
-      "/carina/friends/requests/:requestId/respond",
-      "/carina/friends/requests/:requestId",
-      "/carina/friends/block",
-      "/carina/friends/block/:blockId"
+      "/eleuthia/friends/",
+      "/eleuthia/friends/requests",
+      "/eleuthia/friends/requests",
+      "/eleuthia/friends/requests/:requestId/accept",
+      "/eleuthia/friends/requests/:requestId/decline",
+      "/eleuthia/friends/media/:mediaType/:id",
+      "/eleuthia/friends/recommend",
+      "/eleuthia/friends/:friendId",
+      "/eleuthia/friends/:friendId",
+      "/eleuthia/friends/requests/:requestId/respond",
+      "/eleuthia/friends/requests/:requestId",
+      "/eleuthia/friends/block",
+      "/eleuthia/friends/block/:blockId"
     ],
     "errorCount": 17
   },
   {
-    "slug": "apps/carina/friends/friends.serv",
+    "slug": "apps/eleuthia/friends/friends.serv",
     "title": "friends.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/friends/friends.serv.ts",
-    "relPath": "apps/carina/friends/friends.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/friends/friends.serv.ts",
+    "relPath": "apps/eleuthia/friends/friends.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 17
   },
   {
-    "slug": "apps/carina/notifications/notifications.ctrl",
+    "slug": "apps/eleuthia/notifications/notifications.ctrl",
     "title": "Get paginated encrypted notifications for authenticated user (10 per page default)",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/notifications/",
-    "relPath": "apps/carina/notifications/notifications.ctrl.ts",
+    "pathname": "/eleuthia/notifications/",
+    "relPath": "apps/eleuthia/notifications/notifications.ctrl.ts",
     "methods": [
       "GET",
       "DELETE",
       "POST"
     ],
     "routePaths": [
-      "/carina/notifications/",
-      "/carina/notifications/",
-      "/carina/notifications/read",
-      "/carina/notifications/:notificationId/read",
-      "/carina/notifications/:notificationId/action",
-      "/carina/notifications/:notificationId",
-      "/carina/notifications/:notificationId"
+      "/eleuthia/notifications/",
+      "/eleuthia/notifications/",
+      "/eleuthia/notifications/read",
+      "/eleuthia/notifications/:notificationId/read",
+      "/eleuthia/notifications/:notificationId/action",
+      "/eleuthia/notifications/:notificationId",
+      "/eleuthia/notifications/:notificationId"
     ],
     "errorCount": 3
   },
   {
-    "slug": "apps/carina/notifications/notifications.serv",
+    "slug": "apps/eleuthia/notifications/notifications.serv",
     "title": "notifications.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/notifications/notifications.serv.ts",
-    "relPath": "apps/carina/notifications/notifications.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/notifications/notifications.serv.ts",
+    "relPath": "apps/eleuthia/notifications/notifications.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 8
   },
   {
-    "slug": "apps/carina/oauth/oauth-discovery.ctrl",
+    "slug": "apps/eleuthia/oauth/oauth-discovery.ctrl",
     "title": "OpenID Connect discovery document",
     "description": "RFC 8414 & OpenID Connect 1.0 machine-readable discovery metadata.",
     "role": "Controller (HTTP / WS Routes)",
     "pathname": "/.well-known/openid-configuration",
-    "relPath": "apps/carina/oauth/oauth-discovery.ctrl.ts",
+    "relPath": "apps/eleuthia/oauth/oauth-discovery.ctrl.ts",
     "methods": [
       "GET"
     ],
@@ -1288,12 +1288,12 @@
     "errorCount": 0
   },
   {
-    "slug": "apps/carina/oauth/oauth.ctrl",
+    "slug": "apps/eleuthia/oauth/oauth.ctrl",
     "title": "OAuth authorization endpoint (consent / prompt)",
     "description": "Validates client application credentials and returns details for the user consent screen.",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/oauth/authorize",
-    "relPath": "apps/carina/oauth/oauth.ctrl.ts",
+    "pathname": "/eleuthia/oauth/authorize",
+    "relPath": "apps/eleuthia/oauth/oauth.ctrl.ts",
     "methods": [
       "GET",
       "POST",
@@ -1302,192 +1302,192 @@
       "DELETE"
     ],
     "routePaths": [
-      "/carina/oauth/authorize",
-      "/carina/oauth/authorize",
-      "/carina/oauth/token",
-      "/carina/oauth/userinfo",
-      "/carina/oauth/revoke",
-      "/carina/oauth/introspect",
-      "/carina/oauth/register",
-      "/carina/oauth/apps",
-      "/carina/oauth/apps",
-      "/carina/oauth/apps/:id",
-      "/carina/oauth/apps/:id",
-      "/carina/oauth/apps/:id",
-      "/carina/oauth/apps/:id",
-      "/carina/oauth/apps/:id/regenerate-secret",
-      "/carina/oauth/authorizations",
-      "/carina/oauth/authorizations/:id"
+      "/eleuthia/oauth/authorize",
+      "/eleuthia/oauth/authorize",
+      "/eleuthia/oauth/token",
+      "/eleuthia/oauth/userinfo",
+      "/eleuthia/oauth/revoke",
+      "/eleuthia/oauth/introspect",
+      "/eleuthia/oauth/register",
+      "/eleuthia/oauth/apps",
+      "/eleuthia/oauth/apps",
+      "/eleuthia/oauth/apps/:id",
+      "/eleuthia/oauth/apps/:id",
+      "/eleuthia/oauth/apps/:id",
+      "/eleuthia/oauth/apps/:id",
+      "/eleuthia/oauth/apps/:id/regenerate-secret",
+      "/eleuthia/oauth/authorizations",
+      "/eleuthia/oauth/authorizations/:id"
     ],
     "errorCount": 19
   },
   {
-    "slug": "apps/carina/oauth/oauth.serv",
+    "slug": "apps/eleuthia/oauth/oauth.serv",
     "title": "oauth.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/oauth/oauth.serv.ts",
-    "relPath": "apps/carina/oauth/oauth.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/oauth/oauth.serv.ts",
+    "relPath": "apps/eleuthia/oauth/oauth.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 19
   },
   {
-    "slug": "apps/carina/passkeys/passkeys.ctrl",
+    "slug": "apps/eleuthia/passkeys/passkeys.ctrl",
     "title": "Get all passkeys (10 per page)",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/auth/twofactor/passkeys",
-    "relPath": "apps/carina/passkeys/passkeys.ctrl.ts",
+    "pathname": "/eleuthia/auth/twofactor/passkeys",
+    "relPath": "apps/eleuthia/passkeys/passkeys.ctrl.ts",
     "methods": [
       "GET",
       "POST",
       "DELETE"
     ],
     "routePaths": [
-      "/carina/auth/twofactor/passkeys",
-      "/carina/auth/twofactor/passkeys",
-      "/carina/auth/twofactor/passkeys/login",
-      "/carina/auth/twofactor/passkeys/login/verify",
-      "/carina/auth/twofactor/passkeys/verify",
-      "/carina/auth/twofactor/passkeys/:passkeyId"
+      "/eleuthia/auth/twofactor/passkeys",
+      "/eleuthia/auth/twofactor/passkeys",
+      "/eleuthia/auth/twofactor/passkeys/login",
+      "/eleuthia/auth/twofactor/passkeys/login/verify",
+      "/eleuthia/auth/twofactor/passkeys/verify",
+      "/eleuthia/auth/twofactor/passkeys/:passkeyId"
     ],
     "errorCount": 13
   },
   {
-    "slug": "apps/carina/passkeys/passkeys.serv",
+    "slug": "apps/eleuthia/passkeys/passkeys.serv",
     "title": "passkeys.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/passkeys/passkeys.serv.ts",
-    "relPath": "apps/carina/passkeys/passkeys.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/passkeys/passkeys.serv.ts",
+    "relPath": "apps/eleuthia/passkeys/passkeys.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 13
   },
   {
-    "slug": "apps/carina/public/public.ctrl",
+    "slug": "apps/eleuthia/public/public.ctrl",
     "title": "Serve static / public uploaded files",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
     "pathname": "/public/*",
-    "relPath": "apps/carina/public/public.ctrl.ts",
+    "relPath": "apps/eleuthia/public/public.ctrl.ts",
     "methods": [
       "GET"
     ],
     "routePaths": [
       "/public/*",
-      "/carina/public/*"
+      "/eleuthia/public/*"
     ],
     "errorCount": 1
   },
   {
-    "slug": "apps/carina/public/public.serv",
+    "slug": "apps/eleuthia/public/public.serv",
     "title": "public.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/public/public.serv.ts",
-    "relPath": "apps/carina/public/public.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/public/public.serv.ts",
+    "relPath": "apps/eleuthia/public/public.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 4
   },
   {
-    "slug": "apps/carina/qc/qc.ctrl",
+    "slug": "apps/eleuthia/qc/qc.ctrl",
     "title": "Generate quick connect session/code",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/auth/qc/generate",
-    "relPath": "apps/carina/qc/qc.ctrl.ts",
+    "pathname": "/eleuthia/auth/qc/generate",
+    "relPath": "apps/eleuthia/qc/qc.ctrl.ts",
     "methods": [
       "POST",
       "GET"
     ],
     "routePaths": [
-      "/carina/auth/qc/generate",
-      "/carina/auth/qc/approve",
-      "/carina/auth/qc/status"
+      "/eleuthia/auth/qc/generate",
+      "/eleuthia/auth/qc/approve",
+      "/eleuthia/auth/qc/status"
     ],
     "errorCount": 2
   },
   {
-    "slug": "apps/carina/qc/qc.serv",
+    "slug": "apps/eleuthia/qc/qc.serv",
     "title": "qc.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/qc/qc.serv.ts",
-    "relPath": "apps/carina/qc/qc.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/qc/qc.serv.ts",
+    "relPath": "apps/eleuthia/qc/qc.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 2
   },
   {
-    "slug": "apps/carina/recommendations/recommendations.ctrl",
+    "slug": "apps/eleuthia/recommendations/recommendations.ctrl",
     "title": "Submit media recommendation strictly by media IDs",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/recommendations/",
-    "relPath": "apps/carina/recommendations/recommendations.ctrl.ts",
+    "pathname": "/eleuthia/recommendations/",
+    "relPath": "apps/eleuthia/recommendations/recommendations.ctrl.ts",
     "methods": [
       "POST",
       "GET",
       "DELETE"
     ],
     "routePaths": [
-      "/carina/recommendations/",
-      "/carina/recommendations/:type/:id",
-      "/carina/recommendations/:id",
-      "/carina/recommendations/:id/vote"
+      "/eleuthia/recommendations/",
+      "/eleuthia/recommendations/:type/:id",
+      "/eleuthia/recommendations/:id",
+      "/eleuthia/recommendations/:id/vote"
     ],
     "errorCount": 4
   },
   {
-    "slug": "apps/carina/recommendations/recommendations.serv",
+    "slug": "apps/eleuthia/recommendations/recommendations.serv",
     "title": "recommendations.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/recommendations/recommendations.serv.ts",
-    "relPath": "apps/carina/recommendations/recommendations.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/recommendations/recommendations.serv.ts",
+    "relPath": "apps/eleuthia/recommendations/recommendations.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 5
   },
   {
-    "slug": "apps/carina/totp/totp.ctrl",
+    "slug": "apps/eleuthia/totp/totp.ctrl",
     "title": "Setup TOTP authenticator app",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/auth/twofactor/totp/setup",
-    "relPath": "apps/carina/totp/totp.ctrl.ts",
+    "pathname": "/eleuthia/auth/twofactor/totp/setup",
+    "relPath": "apps/eleuthia/totp/totp.ctrl.ts",
     "methods": [
       "POST",
       "DELETE"
     ],
     "routePaths": [
-      "/carina/auth/twofactor/totp/setup",
-      "/carina/auth/twofactor/totp/verify",
-      "/carina/auth/twofactor/totp"
+      "/eleuthia/auth/twofactor/totp/setup",
+      "/eleuthia/auth/twofactor/totp/verify",
+      "/eleuthia/auth/twofactor/totp"
     ],
     "errorCount": 12
   },
   {
-    "slug": "apps/carina/totp/totp.serv",
+    "slug": "apps/eleuthia/totp/totp.serv",
     "title": "totp.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/totp/totp.serv.ts",
-    "relPath": "apps/carina/totp/totp.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/totp/totp.serv.ts",
+    "relPath": "apps/eleuthia/totp/totp.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 12
   },
   {
-    "slug": "apps/carina/users/users.ctrl",
+    "slug": "apps/eleuthia/users/users.ctrl",
     "title": "Search and list public users (10 per page default)",
     "description": "",
     "role": "Controller (HTTP / WS Routes)",
-    "pathname": "/carina/users/",
-    "relPath": "apps/carina/users/users.ctrl.ts",
+    "pathname": "/eleuthia/users/",
+    "relPath": "apps/eleuthia/users/users.ctrl.ts",
     "methods": [
       "GET",
       "PATCH",
@@ -1495,35 +1495,35 @@
       "DELETE"
     ],
     "routePaths": [
-      "/carina/users/",
-      "/carina/users/me",
-      "/carina/users/me",
-      "/carina/users/me/assets",
-      "/carina/users/me/assets",
-      "/carina/users/activity/:id",
-      "/carina/users/:userId/block",
-      "/carina/users/:userId/unblock",
-      "/carina/users/:userId/friendship",
-      "/carina/users/:userId/assets",
-      "/carina/users/:userId/badges",
-      "/carina/users/:userId/badges/evaluate",
-      "/carina/users/:userId/activity/:category",
-      "/carina/users/:userId/activity",
-      "/carina/users/:userId/favorites/all",
-      "/carina/users/:userId/favorites/:category",
-      "/carina/users/:userId/favorites",
-      "/carina/users/:userId",
-      "/carina/users/:userId/friends"
+      "/eleuthia/users/",
+      "/eleuthia/users/me",
+      "/eleuthia/users/me",
+      "/eleuthia/users/me/assets",
+      "/eleuthia/users/me/assets",
+      "/eleuthia/users/activity/:id",
+      "/eleuthia/users/:userId/block",
+      "/eleuthia/users/:userId/unblock",
+      "/eleuthia/users/:userId/friendship",
+      "/eleuthia/users/:userId/assets",
+      "/eleuthia/users/:userId/badges",
+      "/eleuthia/users/:userId/badges/evaluate",
+      "/eleuthia/users/:userId/activity/:category",
+      "/eleuthia/users/:userId/activity",
+      "/eleuthia/users/:userId/favorites/all",
+      "/eleuthia/users/:userId/favorites/:category",
+      "/eleuthia/users/:userId/favorites",
+      "/eleuthia/users/:userId",
+      "/eleuthia/users/:userId/friends"
     ],
     "errorCount": 14
   },
   {
-    "slug": "apps/carina/users/users.serv",
+    "slug": "apps/eleuthia/users/users.serv",
     "title": "users.serv",
     "description": "",
     "role": "Service (Business Logic)",
-    "pathname": "apps/elysia/src/apps/carina/users/users.serv.ts",
-    "relPath": "apps/carina/users/users.serv.ts",
+    "pathname": "apps/elysia/src/apps/eleuthia/users/users.serv.ts",
+    "relPath": "apps/eleuthia/users/users.serv.ts",
     "methods": [],
     "routePaths": [],
     "errorCount": 15

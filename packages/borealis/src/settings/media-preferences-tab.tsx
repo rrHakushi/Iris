@@ -68,7 +68,7 @@ export function MediaPreferencesSettingsTab({
         },
       }
 
-      const { data, error } = await elysia.carina.users.me.patch(
+      const { data, error } = await elysia.eleuthia.users.me.patch(
         {
           customization: updatedCustomization,
         },

@@ -45,9 +45,9 @@ import type {
 import { filterSidebarConfig } from "@/lib/navigation"
 import {
   useAllAppSidebarConfigs,
-  // @app:carina:start
-  getCarinaUserSidebarConfig,
-  // @app:carina:end
+  // @app:eleuthia:start
+  getEleuthiaUserSidebarConfig,
+  // @app:eleuthia:end
 } from "@/config/sidebars"
 import { renderDockGroupIcon } from "@/config/dock-group-icons"
 import { SidebarNavigationContext } from "../../sidebar-provider"
@@ -132,8 +132,8 @@ export function DockSettingsTab({
       return "kiroshi"
     if (pathname.startsWith("/tesseract")) return "tesseract"
     if (pathname.startsWith("/reliquary")) return "reliquary"
-    if (pathname.startsWith("/carina") || pathname.startsWith("/iris-account"))
-      return "carina"
+    if (pathname.startsWith("/eleuthia") || pathname.startsWith("/iris-account"))
+      return "eleuthia"
     if (currentActiveConfig && currentActiveConfig.length > 0) {
       const match = baseAppConfigs.find((app) =>
         app.config.some((sec) =>
@@ -147,7 +147,7 @@ export function DockSettingsTab({
 
   const [activeAppId, setActiveAppId] = useState<string>(defaultActiveAppId)
 
-  // Augmented all app configs (provides user profile tabs for Carina if empty)
+  // Augmented all app configs (provides user profile tabs for Eleuthia if empty)
   const allAppConfigs = useMemo(() => {
     return baseAppConfigs.map((app) => {
       let resolvedConfig = app.config
@@ -158,14 +158,14 @@ export function DockSettingsTab({
       ) {
         resolvedConfig = currentActiveConfig
       }
-      // @app:carina:start
-      else if (app.appId === "carina" && resolvedConfig.length === 0) {
-        resolvedConfig = getCarinaUserSidebarConfig({
+      // @app:eleuthia:start
+      else if (app.appId === "eleuthia" && resolvedConfig.length === 0) {
+        resolvedConfig = getEleuthiaUserSidebarConfig({
           userId: session?.user?.id ?? undefined,
           username: session?.user?.username ?? undefined,
         })
       }
-      // @app:carina:end
+      // @app:eleuthia:end
       return {
         ...app,
         config: resolvedConfig,
@@ -737,7 +737,7 @@ export function DockSettingsTab({
     if (activeAppId === "akaromi") return "/akaromi"
     if (activeAppId === "kiroshi") return "/kiroshi"
     if (activeAppId === "tesseract") return "/tesseract"
-    return "/carina"
+    return "/eleuthia"
   }, [activeAppId])
 
   return (

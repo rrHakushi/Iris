@@ -52,8 +52,8 @@ export function ConnectionsSettingsTab({
 
     try {
       const [provRes, connRes] = await Promise.all([
-        elysia.carina.connections.providers.get(),
-        elysia.carina.connections.get({ query: { limit: 50 } }),
+        elysia.eleuthia.connections.providers.get(),
+        elysia.eleuthia.connections.get({ query: { limit: 50 } }),
       ])
 
       if (!provRes.error && provRes.data?.success) {
@@ -166,7 +166,7 @@ export function ConnectionsSettingsTab({
           ? window.location.href
           : "/settings?tab=connections"
 
-      elysia.carina
+      elysia.eleuthia
         .connections({ connectionId: provider.provider.toLowerCase() })
         .auth.get({
           query: { returnTo },

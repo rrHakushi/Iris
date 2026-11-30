@@ -105,8 +105,8 @@ export function SidebarSettingsTab({
     if (pathname.startsWith("/kiroshi") || pathname.startsWith("/iris-search"))
       return "kiroshi"
     if (pathname.startsWith("/tesseract")) return "tesseract"
-    if (pathname.startsWith("/carina") || pathname.startsWith("/iris-account"))
-      return "carina"
+    if (pathname.startsWith("/eleuthia") || pathname.startsWith("/iris-account"))
+      return "eleuthia"
     if (currentActiveConfig && currentActiveConfig.length > 0) {
       const match = baseAppConfigs.find((app) =>
         app.config.some((sec) =>

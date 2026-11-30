@@ -95,7 +95,7 @@ export default function ReliquaryHomePage() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <Button
-              onPress={() => router.push("/carina/auth/login")}
+              onPress={() => router.push("/eleuthia/auth/login")}
               className="gap-2"
             >
               <IconLogin className="size-4" />

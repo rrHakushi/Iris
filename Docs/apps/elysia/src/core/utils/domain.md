@@ -63,12 +63,12 @@ Canonical domain, origin, and cookie configuration derived strictly from `NEXT_P
 - _None_
 
 ### Called By / Imported By
-- [apps/carina/auth/auth.ctrl.ts](../../apps/carina/auth/auth.ctrl.md) ([[apps/carina/auth/auth.ctrl]]) — `getDomainConfig`
-- [apps/carina/auth/auth.serv.ts](../../apps/carina/auth/auth.serv.md) ([[apps/carina/auth/auth.serv]]) — `getDomainConfig`
-- [apps/carina/backupcodes/backupcodes.ctrl.ts](../../apps/carina/backupcodes/backupcodes.ctrl.md) ([[apps/carina/backupcodes/backupcodes.ctrl]]) — `getDomainConfig`
-- [apps/carina/email-2fa/email-2fa.ctrl.ts](../../apps/carina/email-2fa/email-2fa.ctrl.md) ([[apps/carina/email-2fa/email-2fa.ctrl]]) — `getDomainConfig`
-- [apps/carina/passkeys/passkeys.ctrl.ts](../../apps/carina/passkeys/passkeys.ctrl.md) ([[apps/carina/passkeys/passkeys.ctrl]]) — `getDomainConfig`
-- [apps/carina/passkeys/passkeys.serv.ts](../../apps/carina/passkeys/passkeys.serv.md) ([[apps/carina/passkeys/passkeys.serv]]) — `getDomainConfig`
-- [apps/carina/qc/qc.ctrl.ts](../../apps/carina/qc/qc.ctrl.md) ([[apps/carina/qc/qc.ctrl]]) — `getDomainConfig`
-- [apps/carina/qc/qc.serv.ts](../../apps/carina/qc/qc.serv.md) ([[apps/carina/qc/qc.serv]]) — `getDomainConfig`
-- [apps/carina/totp/totp.ctrl.ts](../../apps/carina/totp/totp.ctrl.md) ([[apps/carina/totp/totp.ctrl]]) — `getDomainConfig`
+- [apps/eleuthia/auth/auth.ctrl.ts](../../apps/eleuthia/auth/auth.ctrl.md) ([[apps/eleuthia/auth/auth.ctrl]]) — `getDomainConfig`
+- [apps/eleuthia/auth/auth.serv.ts](../../apps/eleuthia/auth/auth.serv.md) ([[apps/eleuthia/auth/auth.serv]]) — `getDomainConfig`
+- [apps/eleuthia/backupcodes/backupcodes.ctrl.ts](../../apps/eleuthia/backupcodes/backupcodes.ctrl.md) ([[apps/eleuthia/backupcodes/backupcodes.ctrl]]) — `getDomainConfig`
+- [apps/eleuthia/email-2fa/email-2fa.ctrl.ts](../../apps/eleuthia/email-2fa/email-2fa.ctrl.md) ([[apps/eleuthia/email-2fa/email-2fa.ctrl]]) — `getDomainConfig`
+- [apps/eleuthia/passkeys/passkeys.ctrl.ts](../../apps/eleuthia/passkeys/passkeys.ctrl.md) ([[apps/eleuthia/passkeys/passkeys.ctrl]]) — `getDomainConfig`
+- [apps/eleuthia/passkeys/passkeys.serv.ts](../../apps/eleuthia/passkeys/passkeys.serv.md) ([[apps/eleuthia/passkeys/passkeys.serv]]) — `getDomainConfig`
+- [apps/eleuthia/qc/qc.ctrl.ts](../../apps/eleuthia/qc/qc.ctrl.md) ([[apps/eleuthia/qc/qc.ctrl]]) — `getDomainConfig`
+- [apps/eleuthia/qc/qc.serv.ts](../../apps/eleuthia/qc/qc.serv.md) ([[apps/eleuthia/qc/qc.serv]]) — `getDomainConfig`
+- [apps/eleuthia/totp/totp.ctrl.ts](../../apps/eleuthia/totp/totp.ctrl.md) ([[apps/eleuthia/totp/totp.ctrl]]) — `getDomainConfig`

@@ -12,8 +12,9 @@
 # Kiroshi [Web search]
     - 
 
-# Carina [Account management]
+# Eleuthia [Account management]
     - Web extension for managing and using bookmarks
+    - 
 
 # Lynx [Discord bot]
     - Copy from Runa and update
@@ -52,10 +53,13 @@
 # Next
     - 
 
+# Tauri
+    - 
+
 
 ### Plugins
 
-# JellyCarina
+# JellyEleuthia
     - OIDC plugin for jellyfin
     - https://github.com/jellyfin/jellyfin-plugin-template
 

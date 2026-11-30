@@ -208,7 +208,7 @@ export function NotificationProvider({
     setError(null)
 
     try {
-      const { data, error: apiError } = await elysia.carina.notifications.get({
+      const { data, error: apiError } = await elysia.eleuthia.notifications.get({
         fetch: { credentials: "include" },
       })
 
@@ -276,7 +276,7 @@ export function NotificationProvider({
       payload?: Record<string, unknown>
     ): Promise<boolean> => {
       try {
-        const { data, error: apiError } = await elysia.carina
+        const { data, error: apiError } = await elysia.eleuthia
           .notifications({ notificationId: id })
           .action.post(
             { action, payload: payload as any },
@@ -472,7 +472,7 @@ export function NotificationProvider({
       )
       setUnreadCount((prev) => Math.max(0, prev - 1))
 
-      const { data, error: apiError } = await elysia.carina
+      const { data, error: apiError } = await elysia.eleuthia
         .notifications({ notificationId: id })
         .read.post({}, { fetch: { credentials: "include" } })
 
@@ -493,7 +493,7 @@ export function NotificationProvider({
       )
       setUnreadCount(0)
 
-      const { data, error: apiError } = await elysia.carina.notifications.read.post(
+      const { data, error: apiError } = await elysia.eleuthia.notifications.read.post(
         {},
         { fetch: { credentials: "include" } }
       )
@@ -512,7 +512,7 @@ export function NotificationProvider({
         setUnreadCount((prev) => Math.max(0, prev - 1))
       }
 
-      const { data, error: apiError } = await elysia.carina
+      const { data, error: apiError } = await elysia.eleuthia
         .notifications({ notificationId: id })
         .delete({}, { fetch: { credentials: "include" } })
 
@@ -531,7 +531,7 @@ export function NotificationProvider({
         setUnreadCount(0)
       }
 
-      const { data, error: apiError } = await elysia.carina.notifications.delete(
+      const { data, error: apiError } = await elysia.eleuthia.notifications.delete(
         { query: { onlyRead } },
         { fetch: { credentials: "include" } }
       )
@@ -581,7 +581,7 @@ export function NotificationProvider({
           const appFilter = a.toLowerCase()
           const itemApp = item.app.toLowerCase()
           if (appFilter === itemApp) return true
-          if (appFilter === "carina" && itemApp === "iris account") return true
+          if (appFilter === "eleuthia" && itemApp === "iris account") return true
           if (appFilter === "borealis" && itemApp === "iris list") return true
           if (appFilter === "akaromi" && itemApp === "iris pass") return true
           if (appFilter === "kiroshi" && itemApp === "iris search") return true

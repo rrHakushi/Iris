@@ -92,6 +92,6 @@ Gracefully closes the Queue and QueueEvents connections.
 
 ### Called By / Imported By
 - [apps/borealis/sync/media.queue.ts](../../apps/borealis/sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `BaseBullMQQueue`
-- [apps/carina/connections/connection-sync.queue.ts](../../apps/carina/connections/connection-sync.queue.md) ([[apps/carina/connections/connection-sync.queue]]) — `BaseBullMQQueue`
+- [apps/eleuthia/connections/connection-sync.queue.ts](../../apps/eleuthia/connections/connection-sync.queue.md) ([[apps/eleuthia/connections/connection-sync.queue]]) — `BaseBullMQQueue`
 - [core/bullmq/registry.ts](./registry.md) ([[core/bullmq/registry]]) — `BaseBullMQQueue`
 - [core/email/email.queue.ts](../email/email.queue.md) ([[core/email/email.queue]]) — `BaseBullMQQueue`

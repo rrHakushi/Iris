@@ -218,12 +218,12 @@ Generates a standard RSA-OAEP 2048-bit keypair and encrypts the private key with
 
 ### Called By / Imported By
 - [apps/borealis/lists/lists.serv.ts](../../apps/borealis/lists/lists.serv.md) ([[apps/borealis/lists/lists.serv]]) — `hashPassword`
-- [apps/carina/_shared/base-mfa.serv.ts](../../apps/carina/_shared/base-mfa.serv.md) ([[apps/carina/_shared/base-mfa.serv]]) — `signUserJwt`
-- [apps/carina/apikeys/apikeys.serv.ts](../../apps/carina/apikeys/apikeys.serv.md) ([[apps/carina/apikeys/apikeys.serv]]) — `hashApiKey`
-- [apps/carina/auth/auth.serv.ts](../../apps/carina/auth/auth.serv.md) ([[apps/carina/auth/auth.serv]]) — `hashPassword`, `verifyPassword`, `signUserJwt`, `generateUserKeypair`, `encryptPrivateKey`, `decryptPrivateKey`
-- [apps/carina/backupcodes/backupcodes.serv.ts](../../apps/carina/backupcodes/backupcodes.serv.md) ([[apps/carina/backupcodes/backupcodes.serv]]) — `generateBackupCodes`, `verifyBackupCode`
-- [apps/carina/email-2fa/email-2fa.serv.ts](../../apps/carina/email-2fa/email-2fa.serv.md) ([[apps/carina/email-2fa/email-2fa.serv]]) — `verifyPassword`, `generateBackupCodes`, `decryptSecret`, `verifyBackupCode`
-- [apps/carina/passkeys/passkeys.serv.ts](../../apps/carina/passkeys/passkeys.serv.md) ([[apps/carina/passkeys/passkeys.serv]]) — `generateBackupCodes`
-- [apps/carina/qc/qc.serv.ts](../../apps/carina/qc/qc.serv.md) ([[apps/carina/qc/qc.serv]]) — `signUserJwt`
-- [apps/carina/totp/totp.serv.ts](../../apps/carina/totp/totp.serv.md) ([[apps/carina/totp/totp.serv]]) — `encryptSecret`, `decryptSecret`, `verifyPassword`, `generateBackupCodes`
+- [apps/eleuthia/_shared/base-mfa.serv.ts](../../apps/eleuthia/_shared/base-mfa.serv.md) ([[apps/eleuthia/_shared/base-mfa.serv]]) — `signUserJwt`
+- [apps/eleuthia/apikeys/apikeys.serv.ts](../../apps/eleuthia/apikeys/apikeys.serv.md) ([[apps/eleuthia/apikeys/apikeys.serv]]) — `hashApiKey`
+- [apps/eleuthia/auth/auth.serv.ts](../../apps/eleuthia/auth/auth.serv.md) ([[apps/eleuthia/auth/auth.serv]]) — `hashPassword`, `verifyPassword`, `signUserJwt`, `generateUserKeypair`, `encryptPrivateKey`, `decryptPrivateKey`
+- [apps/eleuthia/backupcodes/backupcodes.serv.ts](../../apps/eleuthia/backupcodes/backupcodes.serv.md) ([[apps/eleuthia/backupcodes/backupcodes.serv]]) — `generateBackupCodes`, `verifyBackupCode`
+- [apps/eleuthia/email-2fa/email-2fa.serv.ts](../../apps/eleuthia/email-2fa/email-2fa.serv.md) ([[apps/eleuthia/email-2fa/email-2fa.serv]]) — `verifyPassword`, `generateBackupCodes`, `decryptSecret`, `verifyBackupCode`
+- [apps/eleuthia/passkeys/passkeys.serv.ts](../../apps/eleuthia/passkeys/passkeys.serv.md) ([[apps/eleuthia/passkeys/passkeys.serv]]) — `generateBackupCodes`
+- [apps/eleuthia/qc/qc.serv.ts](../../apps/eleuthia/qc/qc.serv.md) ([[apps/eleuthia/qc/qc.serv]]) — `signUserJwt`
+- [apps/eleuthia/totp/totp.serv.ts](../../apps/eleuthia/totp/totp.serv.md) ([[apps/eleuthia/totp/totp.serv]]) — `encryptSecret`, `decryptSecret`, `verifyPassword`, `generateBackupCodes`
 - [core/plugins/session.ts](../plugins/session.md) ([[core/plugins/session]]) — `hashApiKey`
