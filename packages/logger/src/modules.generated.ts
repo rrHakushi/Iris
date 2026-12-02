@@ -102,7 +102,19 @@ export interface KnownModules {
   "avatar": true
   "ban": true
   "clear": true
+  "eleuthia": true
+  "eleuthia-connect": true
+  "eleuthia-disconnect": true
+  "eleuthia.activity": true
+  "eleuthia.connect": true
+  "eleuthia.disconnect": true
+  "eleuthia.favorites": true
+  "eleuthia.profile": true
+  "eleuthia.stats": true
   "kick": true
+  "kiroshi": true
+  "kiroshi-search": true
+  "kiroshi.search": true
   "lock": true
   "ping": true
   "restore": true
@@ -115,4 +127,5 @@ export interface KnownModules {
   "sync-rewind-stats": true
   "unlock": true
   "video": true
+  "wrapped": true
 }

@@ -74,9 +74,13 @@ Ban a member from the server.
     const reason: string | null = interaction.options.getString("reason");
     const duration: number | null = interaction.options.getInteger("duration");
 
-    errorEmbed.setFooter({
-      text: client.user?.displayName ?? client.user?.username ?? "Lynx",
-      iconURL: client.user?.displayAvatarURL(),
+    errorEmbed.setTimestamp().setFooter({
+      text: `Requested by ${interaction.user.username}`,
+      iconURL: interaction.user.displayAvatarURL(),
+    });
+    successEmbed.setTimestamp().setFooter({
+      text: `Requested by ${interaction.user.username}`,
+      iconURL: interaction.user.displayAvatarURL(),
     });
 
     if (!user) {

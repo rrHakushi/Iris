@@ -16,6 +16,13 @@ export default class MessageReactionAddEvent extends Event {
   }
 
   public async eventExecute(reaction: MessageReaction | PartialMessageReaction, user: User | PartialUser) {
+    if (user.partial) {
+      try {
+        await user.fetch();
+      } catch {
+        return;
+      }
+    }
     if (user.bot) return;
 
     if (reaction.partial) {
@@ -26,10 +33,21 @@ export default class MessageReactionAddEvent extends Event {
       }
     }
 
+    if (reaction.message.partial) {
+      try {
+        await reaction.message.fetch();
+      } catch {
+        // Continue with available guildId even if message fetch fails
+      }
+    }
+
     const guildId = reaction.message.guildId;
     if (!guildId) return;
 
     const authorUserId = reaction.message.author?.id;
-    rewindBuffer.recordReaction(guildId, user.id, authorUserId);
+    const emojiStr = reaction.emoji.id
+      ? `<${reaction.emoji.animated ? "a" : ""}:${reaction.emoji.name}:${reaction.emoji.id}>`
+      : (reaction.emoji.name ?? undefined);
+    rewindBuffer.recordReaction(guildId, user.id, authorUserId, emojiStr);
   }
 }

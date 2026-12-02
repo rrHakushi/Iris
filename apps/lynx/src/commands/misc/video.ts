@@ -646,6 +646,12 @@ export default class VideoCommand extends Command {
           type: ApplicationCommandOptionType.String,
           required: true,
         },
+        {
+          name: "info",
+          description: "Show the info embed (default: true)",
+          type: ApplicationCommandOptionType.Boolean,
+          required: false,
+        },
       ],
       docs: `### Summary
 Download and send videos from TikTok, Instagram, and YouTube Shorts.
@@ -663,6 +669,7 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
 
   public async slashCommandExecute(interaction: ChatInputCommandInteraction): Promise<void> {
     const rawUrl = interaction.options.getString("url")!;
+    const showInfo = interaction.options.getBoolean("info") ?? true;
     await interaction.deferReply();
 
     const url = await normalizeUrl(rawUrl);
@@ -735,7 +742,7 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
           });
 
           await interaction.editReply({
-            embeds: [embed],
+            embeds: showInfo ? [embed] : [],
             files: attachments,
           });
         } catch (sendErr: unknown) {
@@ -840,7 +847,7 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
         });
 
         await interaction.editReply({
-          embeds: [embed],
+          embeds: showInfo ? [embed] : [],
           files: attachments,
         });
       } catch (sendErr: unknown) {
@@ -1117,7 +1124,7 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
       });
 
       await interaction.editReply({
-        embeds: [embed],
+        embeds: showInfo ? [embed] : [],
         files: attachments,
       });
     } catch (sendErr: unknown) {

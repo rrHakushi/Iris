@@ -97,6 +97,15 @@ Restore archived messages via Webhook.
     const keep = interaction.options.getBoolean("keep") || false;
     const channel = interaction.channel as TextChannel;
 
+    errorEmbed.setTimestamp().setFooter({
+      text: `Requested by ${interaction.user.username}`,
+      iconURL: interaction.user.displayAvatarURL(),
+    });
+    successEmbed.setTimestamp().setFooter({
+      text: `Requested by ${interaction.user.username}`,
+      iconURL: interaction.user.displayAvatarURL(),
+    });
+
     if (!channel) {
       errorEmbed.setDescription("Could not resolve channel.");
       return interaction.reply({

@@ -64,9 +64,13 @@ Kick a member from the server.
     const user: User = interaction.options.getUser("user")!;
     const reason: string | null = interaction.options.getString("reason");
 
-    errorEmbed.setFooter({
-      text: client.user?.displayName ?? client.user?.username ?? "Lynx",
-      iconURL: client.user?.displayAvatarURL(),
+    errorEmbed.setTimestamp().setFooter({
+      text: `Requested by ${interaction.user.username}`,
+      iconURL: interaction.user.displayAvatarURL(),
+    });
+    successEmbed.setTimestamp().setFooter({
+      text: `Requested by ${interaction.user.username}`,
+      iconURL: interaction.user.displayAvatarURL(),
     });
 
     if (!user) {

@@ -46,7 +46,11 @@ View detailed information about a role.
           inline: true,
         },
       )
-      .setTimestamp();
+      .setTimestamp()
+      .setFooter({
+        text: `Requested by ${interaction.user.username}`,
+        iconURL: interaction.user.displayAvatarURL(),
+      });
 
     // Key Permissions
     const keyPermissions = [

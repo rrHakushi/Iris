@@ -60,9 +60,13 @@ Lock a channel by denying @everyone permission to send messages.
     const channel = (interaction.options.getChannel("channel") ||
       interaction.channel) as TextChannel;
 
-    errorEmbed.setFooter({
-      text: client.user?.displayName ?? client.user?.username ?? "Lynx",
-      iconURL: client.user?.displayAvatarURL(),
+    errorEmbed.setTimestamp().setFooter({
+      text: `Requested by ${interaction.user.username}`,
+      iconURL: interaction.user.displayAvatarURL(),
+    });
+    successEmbed.setTimestamp().setFooter({
+      text: `Requested by ${interaction.user.username}`,
+      iconURL: interaction.user.displayAvatarURL(),
     });
 
     if (!channel) {

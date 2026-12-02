@@ -44,7 +44,12 @@ Triggered by interaction creation.
         const embed = new EmbedBuilder()
           .setTitle("This command does not exist!")
           .setDescription("(ノω<。)ノ))☆.。")
-          .setColor("Red");
+          .setColor("Red")
+          .setTimestamp()
+          .setFooter({
+            text: `Requested by ${interaction.user.username}`,
+            iconURL: interaction.user.displayAvatarURL(),
+          });
 
         await interaction.reply({
           embeds: [embed],
@@ -58,7 +63,12 @@ Triggered by interaction creation.
         const embed = new EmbedBuilder()
           .setTitle("This command cannot be used in DMs.")
           .setDescription("Please use this command in a server.")
-          .setColor("Red");
+          .setColor("Red")
+          .setTimestamp()
+          .setFooter({
+            text: `Requested by ${interaction.user.username}`,
+            iconURL: interaction.user.displayAvatarURL(),
+          });
 
         interaction.reply({
           embeds: [embed],
@@ -83,7 +93,12 @@ Triggered by interaction creation.
               ", ",
             )}`,
           )
-          .setColor("Red");
+          .setColor("Red")
+          .setTimestamp()
+          .setFooter({
+            text: `Requested by ${interaction.user.username}`,
+            iconURL: interaction.user.displayAvatarURL(),
+          });
 
         if (!hasPerms) {
           interaction.reply({
@@ -105,7 +120,12 @@ Triggered by interaction creation.
               ", ",
             )}`,
           )
-          .setColor("Red");
+          .setColor("Red")
+          .setTimestamp()
+          .setFooter({
+            text: `Requested by ${interaction.user.username}`,
+            iconURL: interaction.user.displayAvatarURL(),
+          });
 
         if (!lynx.permissions.has(command.clientPermissions)) {
           interaction.reply({
@@ -124,7 +144,12 @@ Triggered by interaction creation.
       ) {
         const embed = new EmbedBuilder()
           .setTitle("This command is only for specified people.")
-          .setColor("Red");
+          .setColor("Red")
+          .setTimestamp()
+          .setFooter({
+            text: `Requested by ${interaction.user.username}`,
+            iconURL: interaction.user.displayAvatarURL(),
+          });
 
         return interaction.reply({
           embeds: [embed],
@@ -138,7 +163,12 @@ Triggered by interaction creation.
       if (command.nsfw && !isNSFW) {
         const embed = new EmbedBuilder()
           .setTitle("This command can only be used in an NSFW channel.")
-          .setColor("Red");
+          .setColor("Red")
+          .setTimestamp()
+          .setFooter({
+            text: `Requested by ${interaction.user.username}`,
+            iconURL: interaction.user.displayAvatarURL(),
+          });
 
         return interaction.reply({
           embeds: [embed],
@@ -162,7 +192,12 @@ Triggered by interaction creation.
             .setDescription(
               `You are on cooldown for ${((expiresAt - now) / 1000).toFixed(1)} seconds`,
             )
-            .setColor("Red");
+            .setColor("Red")
+            .setTimestamp()
+            .setFooter({
+              text: `Requested by ${interaction.user.username}`,
+              iconURL: interaction.user.displayAvatarURL(),
+            });
 
           interaction.reply({
             embeds: [embed],
@@ -217,7 +252,20 @@ Triggered by interaction creation.
       }
 
       try {
-        await command.autoComplete(interaction);
+        const subCommandGroup = interaction.options.getSubcommandGroup(false);
+        const subCommandName = interaction.options.getSubcommand(false);
+        const subCommandKey = subCommandName
+          ? `${interaction.commandName}${subCommandGroup ? `.${subCommandGroup}` : ""}.${subCommandName}`
+          : null;
+        const subCommandExec = subCommandKey
+          ? this.client.subCommands.get(subCommandKey)
+          : undefined;
+
+        if (subCommandExec) {
+          await subCommandExec.autoComplete(interaction);
+        } else {
+          await command.autoComplete(interaction);
+        }
       } catch (error) {
         this.logger.error(
           `Error while executing autocomplete command ${interaction.commandName}: ${error}`,

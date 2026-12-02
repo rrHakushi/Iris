@@ -20,6 +20,11 @@ export interface UserStatDelta {
   mentionsReceived: number;
   attachmentsSent: number;
   mediaCount: number;
+  stickersSent: number;
+  gifsSent: number;
+  linksShared: number;
+  vcJoinsCount: number;
+  soloVcSeconds: number;
   streamingSeconds: number;
   cameraSeconds: number;
   mutedSeconds: number;
@@ -38,12 +43,15 @@ export interface UserStatDelta {
   boostingSeconds: number;
   isBooster: boolean;
   emojiCounts: Record<string, number>;
+  reactionEmojiCounts: Record<string, number>;
+  reactionEmojiReceivedCounts: Record<string, number>;
   commandCounts: Record<string, number>;
+  activeDates: Set<string>;
 }
 
 class RewindBufferService {
   private buffer = new Map<string, UserStatDelta>();
-  private activeVoiceSessions = new Map<string, { joinedAt: Date; channelId: string; guildId: string; userId: string; isStreaming: boolean; isCamera: boolean; isMuted: boolean; isDeafened: boolean }>();
+  private activeVoiceSessions = new Map<string, { joinedAt: Date; stateUpdatedAt: Date; channelId: string; guildId: string; userId: string; isStreaming: boolean; isCamera: boolean; isMuted: boolean; isDeafened: boolean; isSolo: boolean }>();
   private activePresenceSessions = new Map<string, { status: string; changedAt: Date }>();
   private activeGameSessions = new Map<string, { gameName: string; startedAt: Date }>();
   private activeSpotifySessions = new Map<string, { track: string; artist: string; startedAt: Date }>();
@@ -77,6 +85,11 @@ class RewindBufferService {
         mentionsReceived: 0,
         attachmentsSent: 0,
         mediaCount: 0,
+        stickersSent: 0,
+        gifsSent: 0,
+        linksShared: 0,
+        vcJoinsCount: 0,
+        soloVcSeconds: 0,
         streamingSeconds: 0,
         cameraSeconds: 0,
         mutedSeconds: 0,
@@ -95,11 +108,18 @@ class RewindBufferService {
         boostingSeconds: 0,
         isBooster: false,
         emojiCounts: {},
+        reactionEmojiCounts: {},
+        reactionEmojiReceivedCounts: {},
         commandCounts: {},
+        activeDates: new Set<string>(),
       };
       this.buffer.set(key, delta);
     }
     return delta;
+  }
+
+  private recordActiveDate(delta: UserStatDelta, date: Date = new Date()) {
+    delta.activeDates.add(date.toISOString().slice(0, 10));
   }
 
 
@@ -112,6 +132,9 @@ class RewindBufferService {
     mentionsCount: number;
     attachmentsCount?: number;
     mediaCount?: number;
+    stickersCount?: number;
+    gifsCount?: number;
+    linksCount?: number;
   }) {
     if (this.isTrackingDisabled()) return;
     const now = new Date();
@@ -120,11 +143,15 @@ class RewindBufferService {
     const day = now.getDay();
 
     const delta = this.getOrCreateDelta(params.guildId, params.userId, year);
+    this.recordActiveDate(delta, now);
     delta.messagesSent += 1;
     delta.totalCharCount += BigInt(params.content.length);
 
     if (params.attachmentsCount) delta.attachmentsSent += params.attachmentsCount;
     if (params.mediaCount) delta.mediaCount += params.mediaCount;
+    if (params.stickersCount) delta.stickersSent += params.stickersCount;
+    if (params.gifsCount) delta.gifsSent += params.gifsCount;
+    if (params.linksCount) delta.linksShared += params.linksCount;
 
     const words = params.content.trim().split(/\s+/).filter(Boolean).length;
     delta.totalWordCount += BigInt(words);
@@ -163,15 +190,23 @@ class RewindBufferService {
     delta.messagesDeleted += 1;
   }
 
-  public recordReaction(guildId: string, reactorUserId: string, authorUserId?: string) {
+  public recordReaction(guildId: string, reactorUserId: string, authorUserId?: string, emoji?: string) {
     if (this.isTrackingDisabled()) return;
-    const year = new Date().getFullYear();
+    const now = new Date();
+    const year = now.getFullYear();
     const reactorDelta = this.getOrCreateDelta(guildId, reactorUserId, year);
+    this.recordActiveDate(reactorDelta, now);
     reactorDelta.reactionsAdded += 1;
+    if (emoji) {
+      reactorDelta.reactionEmojiCounts[emoji] = (reactorDelta.reactionEmojiCounts[emoji] || 0) + 1;
+    }
 
     if (authorUserId && authorUserId !== reactorUserId) {
       const authorDelta = this.getOrCreateDelta(guildId, authorUserId, year);
       authorDelta.reactionsReceived += 1;
+      if (emoji) {
+        authorDelta.reactionEmojiReceivedCounts[emoji] = (authorDelta.reactionEmojiReceivedCounts[emoji] || 0) + 1;
+      }
     }
   }
 
@@ -183,16 +218,24 @@ class RewindBufferService {
 
   public recordCommandUsage(guildId: string, userId: string, commandName: string) {
     if (this.isTrackingDisabled()) return;
-    const delta = this.getOrCreateDelta(guildId, userId);
+    const now = new Date();
+    const delta = this.getOrCreateDelta(guildId, userId, now.getFullYear());
+    this.recordActiveDate(delta, now);
     delta.commandsUsed += 1;
     delta.commandCounts[commandName] = (delta.commandCounts[commandName] || 0) + 1;
   }
 
-  public handleVoiceJoin(guildId: string, userId: string, channelId: string, state?: { isStreaming?: boolean; isCamera?: boolean; isMuted?: boolean; isDeafened?: boolean }) {
+  public handleVoiceJoin(guildId: string, userId: string, channelId: string, state?: { isStreaming?: boolean; isCamera?: boolean; isMuted?: boolean; isDeafened?: boolean; isSolo?: boolean }) {
     if (this.isTrackingDisabled()) return;
     const key = `${guildId}:${userId}`;
+    const now = new Date();
+    const delta = this.getOrCreateDelta(guildId, userId, now.getFullYear());
+    this.recordActiveDate(delta, now);
+    delta.vcJoinsCount += 1;
+
     this.activeVoiceSessions.set(key, {
-      joinedAt: new Date(),
+      joinedAt: now,
+      stateUpdatedAt: now,
       channelId,
       guildId,
       userId,
@@ -200,7 +243,57 @@ class RewindBufferService {
       isCamera: !!state?.isCamera,
       isMuted: !!state?.isMuted,
       isDeafened: !!state?.isDeafened,
+      isSolo: !!state?.isSolo,
     });
+  }
+
+  public handleVoiceUpdate(guildId: string, userId: string, channelId: string, state: { isStreaming?: boolean; isCamera?: boolean; isMuted?: boolean; isDeafened?: boolean; isSolo?: boolean }) {
+    if (this.isTrackingDisabled()) return;
+    const key = `${guildId}:${userId}`;
+    const session = this.activeVoiceSessions.get(key);
+    if (!session) {
+      this.handleVoiceJoin(guildId, userId, channelId, state);
+      return;
+    }
+
+    const now = new Date();
+    const elapsedSeconds = Math.max(0, Math.floor((now.getTime() - session.stateUpdatedAt.getTime()) / 1000));
+    if (elapsedSeconds > 0) {
+      const delta = this.getOrCreateDelta(guildId, userId, session.stateUpdatedAt.getFullYear());
+      if (session.isStreaming) delta.streamingSeconds += elapsedSeconds;
+      if (session.isCamera) delta.cameraSeconds += elapsedSeconds;
+      if (session.isMuted) delta.mutedSeconds += elapsedSeconds;
+      if (session.isDeafened) delta.deafenedSeconds += elapsedSeconds;
+      if (session.isSolo) delta.soloVcSeconds += elapsedSeconds;
+    }
+
+    session.isStreaming = !!state.isStreaming;
+    session.isCamera = !!state.isCamera;
+    session.isMuted = !!state.isMuted;
+    session.isDeafened = !!state.isDeafened;
+    if (state.isSolo !== undefined) session.isSolo = state.isSolo;
+    session.stateUpdatedAt = now;
+  }
+
+  public updateSoloState(guildId: string, userId: string, isSolo: boolean) {
+    if (this.isTrackingDisabled()) return;
+    const key = `${guildId}:${userId}`;
+    const session = this.activeVoiceSessions.get(key);
+    if (!session || session.isSolo === isSolo) return;
+
+    const now = new Date();
+    const elapsedSeconds = Math.max(0, Math.floor((now.getTime() - session.stateUpdatedAt.getTime()) / 1000));
+    if (elapsedSeconds > 0) {
+      const delta = this.getOrCreateDelta(guildId, userId, session.stateUpdatedAt.getFullYear());
+      if (session.isStreaming) delta.streamingSeconds += elapsedSeconds;
+      if (session.isCamera) delta.cameraSeconds += elapsedSeconds;
+      if (session.isMuted) delta.mutedSeconds += elapsedSeconds;
+      if (session.isDeafened) delta.deafenedSeconds += elapsedSeconds;
+      if (session.isSolo) delta.soloVcSeconds += elapsedSeconds;
+    }
+
+    session.isSolo = isSolo;
+    session.stateUpdatedAt = now;
   }
 
   public handleVoiceLeave(guildId: string, userId: string, otherMembersInVc: string[] = []) {
@@ -213,27 +306,33 @@ class RewindBufferService {
 
     const now = new Date();
     const durationSeconds = Math.max(0, Math.floor((now.getTime() - session.joinedAt.getTime()) / 1000));
-    if (durationSeconds <= 0) return;
+    const stateElapsedSeconds = Math.max(0, Math.floor((now.getTime() - session.stateUpdatedAt.getTime()) / 1000));
+    if (durationSeconds <= 0 && stateElapsedSeconds <= 0) return;
 
     const year = session.joinedAt.getFullYear();
     const delta = this.getOrCreateDelta(guildId, userId, year);
 
-    delta.totalVoiceSeconds += durationSeconds;
-    if (durationSeconds > delta.longestVcSessionSeconds) {
-      delta.longestVcSessionSeconds = durationSeconds;
+    if (durationSeconds > 0) {
+      delta.totalVoiceSeconds += durationSeconds;
+      if (durationSeconds > delta.longestVcSessionSeconds) {
+        delta.longestVcSessionSeconds = durationSeconds;
+      }
+
+      delta.voiceChannelSeconds[session.channelId] = (delta.voiceChannelSeconds[session.channelId] || 0) + durationSeconds;
+
+      for (const companionId of otherMembersInVc) {
+        if (companionId !== userId) {
+          delta.companionSeconds[companionId] = (delta.companionSeconds[companionId] || 0) + durationSeconds;
+        }
+      }
     }
 
-    if (session.isStreaming) delta.streamingSeconds += durationSeconds;
-    if (session.isCamera) delta.cameraSeconds += durationSeconds;
-    if (session.isMuted) delta.mutedSeconds += durationSeconds;
-    if (session.isDeafened) delta.deafenedSeconds += durationSeconds;
-
-    delta.voiceChannelSeconds[session.channelId] = (delta.voiceChannelSeconds[session.channelId] || 0) + durationSeconds;
-
-    for (const companionId of otherMembersInVc) {
-      if (companionId !== userId) {
-        delta.companionSeconds[companionId] = (delta.companionSeconds[companionId] || 0) + durationSeconds;
-      }
+    if (stateElapsedSeconds > 0) {
+      if (session.isStreaming) delta.streamingSeconds += stateElapsedSeconds;
+      if (session.isCamera) delta.cameraSeconds += stateElapsedSeconds;
+      if (session.isMuted) delta.mutedSeconds += stateElapsedSeconds;
+      if (session.isDeafened) delta.deafenedSeconds += stateElapsedSeconds;
+      if (session.isSolo) delta.soloVcSeconds += stateElapsedSeconds;
     }
   }
 
@@ -335,6 +434,44 @@ class RewindBufferService {
           : {};
         for (const [emoji, count] of Object.entries(delta.emojiCounts)) {
           mergedEmojis[emoji] = (mergedEmojis[emoji] || 0) + count;
+        }
+
+        const mergedReactionEmojis: Record<string, number> = existing?.topReactionEmojis && typeof existing.topReactionEmojis === "object"
+          ? (existing.topReactionEmojis as Record<string, number>)
+          : {};
+        for (const [emoji, count] of Object.entries(delta.reactionEmojiCounts)) {
+          mergedReactionEmojis[emoji] = (mergedReactionEmojis[emoji] || 0) + count;
+        }
+
+        const mergedReactionEmojisReceived: Record<string, number> = existing?.topReactionEmojisReceived && typeof existing.topReactionEmojisReceived === "object"
+          ? (existing.topReactionEmojisReceived as Record<string, number>)
+          : {};
+        for (const [emoji, count] of Object.entries(delta.reactionEmojiReceivedCounts)) {
+          mergedReactionEmojisReceived[emoji] = (mergedReactionEmojisReceived[emoji] || 0) + count;
+        }
+
+        // Calculate active days & streaks
+        let activeDaysCount = existing?.activeDaysCount ?? 0;
+        let currentStreak = existing?.activeStreakDays ?? 0;
+        let longestStreak = existing?.longestStreakDays ?? 0;
+        let lastActiveDate: string | null = existing?.lastActiveDate ?? null;
+
+        const sortedDates = Array.from(delta.activeDates).sort();
+        for (const dateStr of sortedDates) {
+          if (lastActiveDate === dateStr) continue;
+          activeDaysCount += 1;
+          if (lastActiveDate) {
+            const prevMs = Date.parse(`${lastActiveDate}T00:00:00Z`);
+            const currMs = Date.parse(`${dateStr}T00:00:00Z`);
+            const diffDays = Math.round((currMs - prevMs) / 86400000);
+            currentStreak = diffDays === 1 ? currentStreak + 1 : 1;
+          } else {
+            currentStreak = 1;
+          }
+          if (currentStreak > longestStreak) {
+            longestStreak = currentStreak;
+          }
+          lastActiveDate = dateStr;
         }
 
         const mergedGames: Record<string, number> = existing?.gameActivity && typeof existing.gameActivity === "object"
@@ -467,6 +604,12 @@ class RewindBufferService {
           customStatusQuotes: mergedStatuses,
           isBooster: delta.isBooster,
           topEmojis: mergedEmojis,
+          topReactionEmojis: mergedReactionEmojis,
+          topReactionEmojisReceived: mergedReactionEmojisReceived,
+          activeDaysCount,
+          activeStreakDays: currentStreak,
+          longestStreakDays: longestStreak,
+          lastActiveDate,
           hourlyActivity: mergedHourly,
           dailyActivity: mergedDaily,
         };
@@ -489,6 +632,11 @@ class RewindBufferService {
               mentionsReceived: existing.mentionsReceived + delta.mentionsReceived,
               attachmentsSent: existing.attachmentsSent + delta.attachmentsSent,
               mediaCount: existing.mediaCount + delta.mediaCount,
+              stickersSent: existing.stickersSent + delta.stickersSent,
+              gifsSent: existing.gifsSent + delta.gifsSent,
+              linksShared: existing.linksShared + delta.linksShared,
+              vcJoinsCount: existing.vcJoinsCount + delta.vcJoinsCount,
+              soloVcSeconds: existing.soloVcSeconds + delta.soloVcSeconds,
               streamingSeconds: existing.streamingSeconds + delta.streamingSeconds,
               cameraSeconds: existing.cameraSeconds + delta.cameraSeconds,
               mutedSeconds: existing.mutedSeconds + delta.mutedSeconds,
@@ -521,6 +669,11 @@ class RewindBufferService {
             mentionsReceived: delta.mentionsReceived,
             attachmentsSent: delta.attachmentsSent,
             mediaCount: delta.mediaCount,
+            stickersSent: delta.stickersSent,
+            gifsSent: delta.gifsSent,
+            linksShared: delta.linksShared,
+            vcJoinsCount: delta.vcJoinsCount,
+            soloVcSeconds: delta.soloVcSeconds,
             streamingSeconds: delta.streamingSeconds,
             cameraSeconds: delta.cameraSeconds,
             mutedSeconds: delta.mutedSeconds,

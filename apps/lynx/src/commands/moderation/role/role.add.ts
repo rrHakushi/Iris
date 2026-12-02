@@ -39,6 +39,15 @@ Add a role to a member.
     const user = interaction.options.getMember("user") as GuildMember;
     const role = interaction.options.getRole("role") as Role;
 
+    errorEmbed.setTimestamp().setFooter({
+      text: `Requested by ${interaction.user.username}`,
+      iconURL: interaction.user.displayAvatarURL(),
+    });
+    successEmbed.setTimestamp().setFooter({
+      text: `Requested by ${interaction.user.username}`,
+      iconURL: interaction.user.displayAvatarURL(),
+    });
+
     if (!user) {
       errorEmbed.setDescription("Could not resolve user.");
       return interaction.reply({

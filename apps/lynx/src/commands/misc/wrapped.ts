@@ -15,11 +15,11 @@ import { and } from "@NamelessLiberty/db";
 import { client } from "../../index";
 import { rewindBuffer } from "../../services/rewindBufferService";
 
-export default class RewindCommand extends Command {
+export default class WrappedCommand extends Command {
   constructor() {
     super({
-      name: "rewind",
-      description: "View your personal or server's Yearly Rewind (Wrapped slides).",
+      name: "wrapped",
+      description: "View your personal or server's Yearly Wrapped slides.",
       category: "Misc",
       cooldown: 5,
       nsfw: false,
@@ -31,11 +31,11 @@ export default class RewindCommand extends Command {
       serverOnly: [],
       userOnly: [],
       allowDm: false,
-      docs: "Interactive Yearly Rewind showing personal and server activity stats.",
+      docs: "Interactive Yearly Wrapped showing personal and server activity stats.",
       options: [
         {
           name: "user",
-          description: "Target user for personal rewind",
+          description: "Target user for personal wrapped",
           type: 6, // USER
           required: false,
         },
@@ -47,7 +47,7 @@ export default class RewindCommand extends Command {
         },
         {
           name: "config_channel",
-          description: "Admin: Set the rewind announcement channel",
+          description: "Admin: Set the wrapped announcement channel",
           type: 7, // CHANNEL
           channelTypes: [0], // GUILD_TEXT
           required: false,
@@ -59,7 +59,7 @@ export default class RewindCommand extends Command {
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {
     if (!interaction.guildId) {
       await interaction.reply({
-        content: "The `/rewind` command can only be used inside a server.",
+        content: "The `/wrapped` command can only be used inside a server.",
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -69,7 +69,7 @@ export default class RewindCommand extends Command {
     if (configChannel) {
       if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
         await interaction.reply({
-          content: "❌ You need Administrator permissions to configure the rewind announcement channel.",
+          content: "❌ You need Administrator permissions to configure the wrapped announcement channel.",
           flags: MessageFlags.Ephemeral,
         });
         return;
@@ -90,7 +90,7 @@ export default class RewindCommand extends Command {
       }
 
       await interaction.reply({
-        content: `✅ Rewind announcement channel configured to <#${configChannel.id}>.`,
+        content: `✅ Wrapped announcement channel configured to <#${configChannel.id}>.`,
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -102,17 +102,17 @@ export default class RewindCommand extends Command {
     const year = interaction.options.getInteger("year") || new Date().getFullYear();
     const explicitUser = interaction.options.getUser("user");
 
-    // If NO user argument was provided, show full Server Rewind stats!
+    // If NO user argument was provided, show full Server Wrapped stats!
     if (!explicitUser) {
-      await this.showServerRewind(interaction, year);
+      await this.showServerWrapped(interaction, year);
       return;
     }
 
     // If user argument was provided, show personal Wrapped slides for that user
-    await this.showPersonalRewind(interaction, explicitUser, year);
+    await this.showPersonalWrapped(interaction, explicitUser, year);
   }
 
-  private async showServerRewind(interaction: ChatInputCommandInteraction, year: number) {
+  private async showServerWrapped(interaction: ChatInputCommandInteraction, year: number) {
     const guild = interaction.guild!;
     const guildId = interaction.guildId!;
     const totals = await this.client.prisma.orm.public.LynxUserYearlyStats
@@ -124,12 +124,17 @@ export default class RewindCommand extends Command {
         totalWordCount: a.sumBigInt("totalWordCount"),
         totalCharCount: a.sumBigInt("totalCharCount"),
         totalVoiceSeconds: a.sum("totalVoiceSeconds"),
+        vcJoinsCount: a.sum("vcJoinsCount"),
+        soloVcSeconds: a.sum("soloVcSeconds"),
         commandsUsed: a.sum("commandsUsed"),
         reactionsAdded: a.sum("reactionsAdded"),
         reactionsReceived: a.sum("reactionsReceived"),
         mentionsSent: a.sum("mentionsSent"),
         attachmentsSent: a.sum("attachmentsSent"),
         mediaCount: a.sum("mediaCount"),
+        stickersSent: a.sum("stickersSent"),
+        gifsSent: a.sum("gifsSent"),
+        linksShared: a.sum("linksShared"),
         streamingSeconds: a.sum("streamingSeconds"),
         cameraSeconds: a.sum("cameraSeconds"),
         mutedSeconds: a.sum("mutedSeconds"),
@@ -147,29 +152,45 @@ export default class RewindCommand extends Command {
     const msgEdited = totals.messagesEdited || 0;
     const msgDeleted = totals.messagesDeleted || 0;
     const totalWords = totals.totalWordCount || BigInt(0);
+    const totalChars = totals.totalCharCount || BigInt(0);
 
     const vcHours = Math.round((totals.totalVoiceSeconds || 0) / 3600);
     const streamHours = Math.round((totals.streamingSeconds || 0) / 3600);
     const cameraHours = Math.round((totals.cameraSeconds || 0) / 3600);
+    const soloVcHours = Math.round((totals.soloVcSeconds || 0) / 3600);
+    const mutedHours = Math.round((totals.mutedSeconds || 0) / 3600);
     const spotifyHours = Math.round((totals.spotifySeconds || 0) / 3600);
 
+    const vcJoins = totals.vcJoinsCount || 0;
     const cmdCount = totals.commandsUsed || 0;
     const reactionCount = totals.reactionsAdded || 0;
     const mediaTotal = (totals.attachmentsSent || 0) + (totals.mediaCount || 0);
+    const stickersTotal = totals.stickersSent || 0;
+    const gifsTotal = totals.gifsSent || 0;
+    const linksTotal = totals.linksShared || 0;
+    const modActions = totals.moderationActionsCount || 0;
+    const clearedMsgs = totals.messagesClearedCount || 0;
 
-    const topBy = (field: keyof typeof this.client.prisma.orm.public.LynxUserYearlyStats extends never ? never :
-      | "messagesSent"
-      | "totalVoiceSeconds"
-      | "onlineSeconds"
-      | "idleSeconds"
-      | "dndSeconds"
-      | "streamingSeconds"
-      | "cameraSeconds"
-      | "longestVcSessionSeconds"
-      | "topGameSeconds"
-      | "spotifySeconds"
-      | "invitesCount"
-      | "commandsUsed",
+    const topBy = (
+      field:
+        | "messagesSent"
+        | "totalVoiceSeconds"
+        | "onlineSeconds"
+        | "idleSeconds"
+        | "dndSeconds"
+        | "streamingSeconds"
+        | "cameraSeconds"
+        | "longestVcSessionSeconds"
+        | "topGameSeconds"
+        | "spotifySeconds"
+        | "invitesCount"
+        | "commandsUsed"
+        | "longestStreakDays"
+        | "activeDaysCount"
+        | "vcJoinsCount"
+        | "soloVcSeconds"
+        | "mutedSeconds"
+        | "reactionsAdded",
       requirePositive = true,
     ) =>
       this.client.prisma.orm.public.LynxUserYearlyStats
@@ -195,6 +216,11 @@ export default class RewindCommand extends Command {
       topSpotifyListeners,
       topInviters,
       topCmdUsers,
+      topStreaks,
+      topActiveDays,
+      topSoloVc,
+      topMuted,
+      topReactors,
     ] = await Promise.all([
       topBy("messagesSent", false),
       topBy("totalVoiceSeconds"),
@@ -208,6 +234,11 @@ export default class RewindCommand extends Command {
       topBy("spotifySeconds"),
       topBy("invitesCount"),
       topBy("commandsUsed"),
+      topBy("longestStreakDays"),
+      topBy("activeDaysCount"),
+      topBy("soloVcSeconds"),
+      topBy("mutedSeconds"),
+      topBy("reactionsAdded"),
     ]);
 
     const formatHrs = (sec: number) => (sec / 3600).toFixed(1);
@@ -218,8 +249,8 @@ export default class RewindCommand extends Command {
         : "None";
     };
 
-    const embed = new EmbedBuilder()
-      .setTitle(`🎉 ${guild.name}'s ${year} Server Rewind 🎉`)
+    const serverPage1 = new EmbedBuilder()
+      .setTitle(`🎉 ${guild.name}'s ${year} Server Wrapped 🎉`)
       .setThumbnail(guild.iconURL() || this.client.user?.displayAvatarURL() || "")
       .setColor(0x5865f2)
       .setDescription(`Here is a comprehensive look back at server activity for **${guild.name}** in **${year}**!`)
@@ -227,13 +258,12 @@ export default class RewindCommand extends Command {
         {
           name: "📊 Server Summary Totals",
           value:
-            `💬 **Messages Sent:** ${msgCount.toLocaleString()} (✏️ ${msgEdited.toLocaleString()} edited | 🗑️ ${msgDeleted.toLocaleString()} deleted)\n` +
-            `📝 **Words Written:** ${totalWords.toLocaleString()}\n` +
-            `🎙️ **Voice Hours:** ${vcHours.toLocaleString()} hrs (📺 Streams: ${streamHours} hrs | 🎥 Camera: ${cameraHours} hrs)\n` +
-            `🎵 **Spotify Hours:** ${spotifyHours.toLocaleString()} hrs\n` +
-            `📷 **Files Uploaded:** ${mediaTotal.toLocaleString()}\n` +
-            `⚡ **Commands Run:** ${cmdCount.toLocaleString()}\n` +
-            `🔥 **Reactions Added:** ${reactionCount.toLocaleString()}`,
+            `💬 **Messages:** ${msgCount.toLocaleString()} (✏️ ${msgEdited.toLocaleString()} edited | 🗑️ ${msgDeleted.toLocaleString()} deleted)\n` +
+            `📝 **Words / Chars:** ${totalWords.toLocaleString()} words • ${totalChars.toLocaleString()} chars\n` +
+            `🎙️ **Voice:** ${vcHours.toLocaleString()} hrs (${vcJoins.toLocaleString()} joins | 📺 ${streamHours}h stream | 🎥 ${cameraHours}h cam | 🧍 ${soloVcHours}h solo | 🔇 ${mutedHours}h muted)\n` +
+            `🎵 **Spotify:** ${spotifyHours.toLocaleString()} hrs • 🔥 **Reactions:** ${reactionCount.toLocaleString()} • ⚡ **Commands:** ${cmdCount.toLocaleString()}\n` +
+            `📷 **Media & Links:** ${mediaTotal.toLocaleString()} files • ${stickersTotal.toLocaleString()} stickers • ${gifsTotal.toLocaleString()} GIFs • ${linksTotal.toLocaleString()} links\n` +
+            `🛡️ **Moderation:** ${modActions.toLocaleString()} actions • ${clearedMsgs.toLocaleString()} messages cleared`,
           inline: false,
         },
         { name: "👑 Top 5 Chatters", value: formatTopList(topChatters, (m) => `<@${m.userId}> - ${m.messagesSent.toLocaleString()} msgs`), inline: true },
@@ -243,31 +273,61 @@ export default class RewindCommand extends Command {
         { name: "🎥 Top 5 Camera Users", value: formatTopList(topCameraUsers, (m) => `<@${m.userId}> - ${formatHrs(m.cameraSeconds)} hrs`), inline: true },
         { name: "\u200B", value: "\u200B", inline: false },
         { name: "⏱️ Top 5 Longest VC", value: formatTopList(longestSessions, (m) => `<@${m.userId}> - ${formatHrs(m.longestVcSessionSeconds)} hrs`), inline: true },
+        { name: "🔥 Top 5 Longest Streaks", value: formatTopList(topStreaks, (m) => `<@${m.userId}> - ${m.longestStreakDays} days`), inline: true },
+        { name: "\u200B", value: "\u200B", inline: false },
+        { name: "📅 Top 5 Most Active Days", value: formatTopList(topActiveDays, (m) => `<@${m.userId}> - ${m.activeDaysCount} days`), inline: true },
+        { name: "💖 Top 5 Reactors", value: formatTopList(topReactors, (m) => `<@${m.userId}> - ${m.reactionsAdded.toLocaleString()} reactions`), inline: true },
+      )
+      .setFooter({ text: `Lynx Wrapped • ${year} • Page 1 of 2 • Requested by ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+      .setTimestamp();
+
+    const serverPage2 = new EmbedBuilder()
+      .setTitle(`🎉 ${guild.name}'s ${year} Server Wrapped (Page 2) 🎉`)
+      .setThumbnail(guild.iconURL() || this.client.user?.displayAvatarURL() || "")
+      .setColor(0x57f287)
+      .setDescription(`Gaming, Spotify, Presence & Community Leaderboards for **${guild.name}** in **${year}**!`)
+      .addFields(
         { name: "🎮 Top 5 Gamers", value: formatTopList(topGamers, (m) => `<@${m.userId}> - ${m.topGameName} (${formatHrs(m.topGameSeconds)} hrs)`), inline: true },
+        { name: "🎵 Top 5 Spotify Listeners", value: formatTopList(topSpotifyListeners, (m) => `<@${m.userId}> - ${formatHrs(m.spotifySeconds)} hrs`), inline: true },
         { name: "\u200B", value: "\u200B", inline: false },
         { name: "🟢 Top 5 Most Online", value: formatTopList(mostOnlineList, (m) => `<@${m.userId}> - ${formatHrs(m.onlineSeconds)} hrs`), inline: true },
         { name: "🌙 Top 5 Most Idle", value: formatTopList(mostIdleList, (m) => `<@${m.userId}> - ${formatHrs(m.idleSeconds)} hrs`), inline: true },
         { name: "\u200B", value: "\u200B", inline: false },
         { name: "🔴 Top 5 Most DND", value: formatTopList(mostDndList, (m) => `<@${m.userId}> - ${formatHrs(m.dndSeconds)} hrs`), inline: true },
-        { name: "🎵 Top 5 Spotify Listeners", value: formatTopList(topSpotifyListeners, (m) => `<@${m.userId}> - ${formatHrs(m.spotifySeconds)} hrs`), inline: true },
-        { name: "\u200B", value: "\u200B", inline: false },
         { name: "⚡ Top 5 Command Users", value: formatTopList(topCmdUsers, (m) => `<@${m.userId}> - ${m.commandsUsed} cmds`), inline: true },
-        { name: "📩 Top 5 Inviters", value: formatTopList(topInviters, (m) => `<@${m.userId}> - ${m.invitesCount} invites`), inline: true }
+        { name: "\u200B", value: "\u200B", inline: false },
+        { name: "📩 Top 5 Inviters", value: formatTopList(topInviters, (m) => `<@${m.userId}> - ${m.invitesCount} invites`), inline: true },
+        { name: "🧍 Top 5 Solo VC", value: formatTopList(topSoloVc, (m) => `<@${m.userId}> - ${formatHrs(m.soloVcSeconds)} hrs`), inline: true },
+        { name: "\u200B", value: "\u200B", inline: false },
+        { name: "🔇 Top 5 Most Muted in VC", value: formatTopList(topMuted, (m) => `<@${m.userId}> - ${formatHrs(m.mutedSeconds)} hrs`), inline: true },
       )
-
-      .setFooter({ text: `Lynx Rewind • ${year} • Use /rewind user:@member for personal stats`, iconURL: this.client.user?.displayAvatarURL() })
+      .setFooter({ text: `Lynx Wrapped • ${year} • Page 2 of 2 • Requested by ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
       .setTimestamp();
 
-    const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder()
-        .setCustomId("view_personal_rewind_btn")
-        .setLabel("✨ View My Personal Rewind")
-        .setStyle(ButtonStyle.Primary)
-    );
+    const serverPages = [serverPage1, serverPage2];
+    let serverPageIdx = 0;
+
+    const getServerRow = (idx: number) =>
+      new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder()
+          .setCustomId("server_wrapped_prev")
+          .setLabel("⬅️ Prev")
+          .setStyle(ButtonStyle.Secondary)
+          .setDisabled(idx === 0),
+        new ButtonBuilder()
+          .setCustomId("server_wrapped_next")
+          .setLabel("Next ➡️")
+          .setStyle(ButtonStyle.Secondary)
+          .setDisabled(idx === serverPages.length - 1),
+        new ButtonBuilder()
+          .setCustomId("view_personal_wrapped_btn")
+          .setLabel("✨ View My Personal Wrapped")
+          .setStyle(ButtonStyle.Primary),
+      );
 
     await interaction.reply({
-      embeds: [embed],
-      components: [row],
+      embeds: [serverPages[serverPageIdx]!],
+      components: [getServerRow(serverPageIdx)],
     });
     const reply = await interaction.fetchReply();
 
@@ -277,7 +337,23 @@ export default class RewindCommand extends Command {
     });
 
     collector.on("collect", async (i) => {
-      if (i.customId === "view_personal_rewind_btn") {
+      if (i.customId === "server_wrapped_prev" && serverPageIdx > 0) {
+        serverPageIdx--;
+        await i.update({
+          embeds: [serverPages[serverPageIdx]!],
+          components: [getServerRow(serverPageIdx)],
+        });
+        return;
+      }
+      if (i.customId === "server_wrapped_next" && serverPageIdx < serverPages.length - 1) {
+        serverPageIdx++;
+        await i.update({
+          embeds: [serverPages[serverPageIdx]!],
+          components: [getServerRow(serverPageIdx)],
+        });
+        return;
+      }
+      if (i.customId === "view_personal_wrapped_btn") {
         const userStats = await this.client.prisma.orm.public.LynxUserYearlyStats
           .where({
             guildId: interaction.guildId!,
@@ -328,7 +404,7 @@ export default class RewindCommand extends Command {
     });
   }
 
-  private async showPersonalRewind(
+  private async showPersonalWrapped(
     interaction: ChatInputCommandInteraction,
     targetUser: any,
     year: number
@@ -355,17 +431,17 @@ export default class RewindCommand extends Command {
     const getRow = (index: number) => {
       return new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder()
-          .setCustomId("rewind_prev")
+          .setCustomId("wrapped_prev")
           .setLabel("⬅️ Previous")
           .setStyle(ButtonStyle.Secondary)
           .setDisabled(index === 0),
         new ButtonBuilder()
-          .setCustomId("rewind_page")
+          .setCustomId("wrapped_page")
           .setLabel(`Page ${index + 1}/${slides.length}`)
           .setStyle(ButtonStyle.Primary)
           .setDisabled(true),
         new ButtonBuilder()
-          .setCustomId("rewind_next")
+          .setCustomId("wrapped_next")
           .setLabel("Next ➡️")
           .setStyle(ButtonStyle.Secondary)
           .setDisabled(index === slides.length - 1)
@@ -387,15 +463,15 @@ export default class RewindCommand extends Command {
     collector.on("collect", async (i) => {
       if (i.user.id !== interaction.user.id) {
         await i.reply({
-          content: "Run `/rewind` yourself to see your own Wrapped slides!",
+          content: "Run `/wrapped` yourself to see your own Wrapped slides!",
           flags: MessageFlags.Ephemeral,
         });
         return;
       }
 
-      if (i.customId === "rewind_prev" && currentSlide > 0) {
+      if (i.customId === "wrapped_prev" && currentSlide > 0) {
         currentSlide--;
-      } else if (i.customId === "rewind_next" && currentSlide < slides.length - 1) {
+      } else if (i.customId === "wrapped_next" && currentSlide < slides.length - 1) {
         currentSlide++;
       }
 
@@ -407,9 +483,9 @@ export default class RewindCommand extends Command {
 
     collector.on("end", async () => {
       const disabledRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder().setCustomId("rewind_prev").setLabel("⬅️ Previous").setStyle(ButtonStyle.Secondary).setDisabled(true),
-        new ButtonBuilder().setCustomId("rewind_page").setLabel(`Page ${currentSlide + 1}/${slides.length}`).setStyle(ButtonStyle.Primary).setDisabled(true),
-        new ButtonBuilder().setCustomId("rewind_next").setLabel("Next ➡️").setStyle(ButtonStyle.Secondary).setDisabled(true)
+        new ButtonBuilder().setCustomId("wrapped_prev").setLabel("⬅️ Previous").setStyle(ButtonStyle.Secondary).setDisabled(true),
+        new ButtonBuilder().setCustomId("wrapped_page").setLabel(`Page ${currentSlide + 1}/${slides.length}`).setStyle(ButtonStyle.Primary).setDisabled(true),
+        new ButtonBuilder().setCustomId("wrapped_next").setLabel("Next ➡️").setStyle(ButtonStyle.Secondary).setDisabled(true)
       );
       await interaction.editReply({ components: [disabledRow] }).catch(() => null);
     });
@@ -460,16 +536,23 @@ export default class RewindCommand extends Command {
       topVcChannelMention = `<#${stats.topVoiceChannelId}>`;
     }
 
-    // Top Emojis
-    let topEmojisStr = "None";
-    if (stats.topEmojis && typeof stats.topEmojis === "object") {
-      const sorted = Object.entries(stats.topEmojis as Record<string, number>)
+    const formatTopMap = (
+      raw: unknown,
+      limit = 5,
+      valueFormatter: (val: number) => string = (v) => `${v}`,
+    ) => {
+      if (!raw || typeof raw !== "object") return "None";
+      const sorted = Object.entries(raw as Record<string, number>)
         .sort((a, b) => b[1] - a[1])
-        .slice(0, 5);
-      if (sorted.length > 0) {
-        topEmojisStr = sorted.map(([e, cnt]) => `${e} (${cnt})`).join(", ");
-      }
-    }
+        .slice(0, limit);
+      return sorted.length > 0
+        ? sorted.map(([k, v]) => `${k} (${valueFormatter(v)})`).join(", ")
+        : "None";
+    };
+
+    const topEmojisStr = formatTopMap(stats.topEmojis);
+    const topReactionEmojisStr = formatTopMap(stats.topReactionEmojis);
+    const topReactionEmojisReceivedStr = formatTopMap(stats.topReactionEmojisReceived);
 
     // Top Commands
     const topCmdsList = await this.client.prisma.orm.public.LynxCommandUsage
@@ -485,80 +568,116 @@ export default class RewindCommand extends Command {
       ? topCmdsList.map((c) => `\`/${c.commandName}\` (${c.count})`).join(", ")
       : "None";
 
-    // Slide 1: Overview
+    const totalPages = 6;
+    const avgWordsPerMsg = stats.messagesSent > 0
+      ? (Number(stats.totalWordCount) / stats.messagesSent).toFixed(1)
+      : "0";
+
+    // Slide 1: Overview & Streaks
     const slide1 = new EmbedBuilder()
-      .setTitle(`✨ ${targetUser.username}'s ${year} Rewind in ${guildName}`)
+      .setTitle(`✨ ${targetUser.username}'s ${year} Wrapped in ${guildName}`)
       .setThumbnail(userAvatar)
       .setColor(0x5865f2)
       .setDescription(`### Your ${year} Title: **${badge}**`)
       .addFields(
         { name: "💬 Messages Sent", value: stats.messagesSent.toLocaleString(), inline: true },
         { name: "🎙️ Time in VC", value: formatHours(stats.totalVoiceSeconds), inline: true },
+        { name: "📅 Active Days", value: `${(stats.activeDaysCount ?? 0).toLocaleString()} days`, inline: true },
+        { name: "🔥 Longest Streak", value: `${(stats.longestStreakDays ?? 0).toLocaleString()} days (Current: ${stats.activeStreakDays ?? 0})`, inline: true },
         { name: "📷 Files Uploaded", value: (stats.attachmentsSent + stats.mediaCount).toLocaleString(), inline: true },
         { name: "⚡ Commands Run", value: stats.commandsUsed.toLocaleString(), inline: true },
-        { name: "🔥 Reactions Given", value: stats.reactionsAdded.toLocaleString(), inline: true }
+        { name: "💖 Reactions Given", value: stats.reactionsAdded.toLocaleString(), inline: true }
       )
-      .setFooter({ text: "Page 1 of 5 • Rewind Overview", iconURL: this.client.user?.displayAvatarURL() });
+      .setFooter({ text: `Page 1 of ${totalPages} • Wrapped Overview • Requested by ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+      .setTimestamp();
 
-    // Slide 2: Voice & Companions
+    // Slide 2: Voice & Video
     const slide2 = new EmbedBuilder()
       .setTitle(`🎙️ Voice Channel & Video Stats - ${year}`)
       .setThumbnail(userAvatar)
       .setColor(0x57f287)
       .addFields(
         { name: "🔊 Total Voice Time", value: formatHours(stats.totalVoiceSeconds), inline: true },
+        { name: "🚪 VC Sessions Joined", value: (stats.vcJoinsCount ?? 0).toLocaleString(), inline: true },
         { name: "⏱️ Longest VC Session", value: formatHours(stats.longestVcSessionSeconds), inline: true },
+        { name: "🧍 Solo VC Time", value: formatHours(stats.soloVcSeconds ?? 0), inline: true },
         { name: "📺 Screen Share Time", value: formatHours(stats.streamingSeconds), inline: true },
         { name: "🎥 Camera Video Time", value: formatHours(stats.cameraSeconds), inline: true },
+        { name: "🔇 Muted Time", value: formatHours(stats.mutedSeconds), inline: true },
+        { name: "🔕 Deafened Time", value: formatHours(stats.deafenedSeconds), inline: true },
         { name: "📍 Favorite Voice Channel", value: topVcChannelMention, inline: true },
         { name: "👥 Top VC Companion", value: companionMention, inline: true }
       )
-      .setFooter({ text: "Page 2 of 5 • Voice & Video", iconURL: this.client.user?.displayAvatarURL() });
+      .setFooter({ text: `Page 2 of ${totalPages} • Voice & Video • Requested by ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+      .setTimestamp();
 
-    // Slide 3: Chat Habits & Status Trends
+    // Slide 3: Chat, Media & Habits
     const slide3 = new EmbedBuilder()
-      .setTitle(`💬 Chat & Status Trends - ${year}`)
+      .setTitle(`💬 Chat, Media & Habits - ${year}`)
       .setThumbnail(userAvatar)
       .setColor(0xfee75c)
       .addFields(
         {
           name: "💬 Message Activity",
           value:
-            `✉️ **Sent:** ${stats.messagesSent.toLocaleString()}\n` +
-            `✏️ **Edited:** ${stats.messagesEdited.toLocaleString()}\n` +
-            `🗑️ **Deleted:** ${stats.messagesDeleted.toLocaleString()}\n` +
-            `📝 **Words Written:** ${BigInt(stats.totalWordCount).toLocaleString()}`,
+            `✉️ **Sent:** ${stats.messagesSent.toLocaleString()} (Avg ${avgWordsPerMsg} words/msg)\n` +
+            `✏️ **Edited:** ${stats.messagesEdited.toLocaleString()} • 🗑️ **Deleted:** ${stats.messagesDeleted.toLocaleString()}\n` +
+            `📝 **Words:** ${BigInt(stats.totalWordCount).toLocaleString()} • 🔤 **Chars:** ${BigInt(stats.totalCharCount).toLocaleString()}`,
+          inline: false,
+        },
+        {
+          name: "🎨 Media & Sharing",
+          value:
+            `📎 **Attachments:** ${stats.attachmentsSent.toLocaleString()} • 🖼️ **Media:** ${stats.mediaCount.toLocaleString()}\n` +
+            `🏷️ **Stickers:** ${(stats.stickersSent ?? 0).toLocaleString()} • 🎞️ **GIFs:** ${(stats.gifsSent ?? 0).toLocaleString()} • 🔗 **Links:** ${(stats.linksShared ?? 0).toLocaleString()}`,
           inline: false,
         },
         { name: "📌 Top Channel", value: topChannelMention, inline: true },
         { name: "📅 Peak Day", value: peakDayStr, inline: true },
-        { name: "⏰ Peak Hour", value: peakHourStr, inline: true },
-        { name: "🟢 Online Time", value: formatHours(stats.onlineSeconds), inline: true },
-        { name: "🌙 Idle Time", value: formatHours(stats.idleSeconds), inline: true },
-        { name: "🔴 DND Time", value: formatHours(stats.dndSeconds), inline: true }
+        { name: "⏰ Peak Hour", value: peakHourStr, inline: true }
       )
-      .setFooter({ text: "Page 3 of 5 • Chat & Status Trends", iconURL: this.client.user?.displayAvatarURL() });
+      .setFooter({ text: `Page 3 of ${totalPages} • Chat, Media & Habits • Requested by ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+      .setTimestamp();
 
-    // Slide 4: Commands & Interactions
+    // Slide 4: Reactions, Mentions & Emojis
     const slide4 = new EmbedBuilder()
-      .setTitle(`⚡ Commands & Emoji Stats - ${year}`)
+      .setTitle(`🔥 Reactions, Mentions & Emojis - ${year}`)
       .setThumbnail(userAvatar)
       .setColor(0xeb459e)
       .addFields(
-        { name: "⚡ Commands Run", value: stats.commandsUsed.toLocaleString(), inline: true },
-        { name: "🏆 Top 5 Commands", value: topCmdsStr, inline: false },
         { name: "💖 Reactions Given", value: stats.reactionsAdded.toLocaleString(), inline: true },
         { name: "🌟 Reactions Received", value: stats.reactionsReceived.toLocaleString(), inline: true },
         { name: "📣 Mentions Sent", value: stats.mentionsSent.toLocaleString(), inline: true },
         { name: "📥 Mentions Received", value: stats.mentionsReceived.toLocaleString(), inline: true },
-        { name: "😍 Top 5 Emojis", value: topEmojisStr, inline: false }
+        { name: "🎭 Top Reaction Emojis (Given)", value: topReactionEmojisStr, inline: false },
+        { name: "🏆 Top Reaction Emojis (Received)", value: topReactionEmojisReceivedStr, inline: false },
+        { name: "😍 Top 5 Chat Emojis", value: topEmojisStr, inline: false }
       )
-      .setFooter({ text: "Page 4 of 5 • Commands & Emojis", iconURL: this.client.user?.displayAvatarURL() });
+      .setFooter({ text: `Page 4 of ${totalPages} • Reactions & Emojis • Requested by ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+      .setTimestamp();
 
-    // Slide 5: Gaming, Spotify & Status Quotes
-    const topGameStr = stats.topGameName ? `**${stats.topGameName}** (${formatHours(stats.topGameSeconds)})` : "None";
-    const topTrackStr = stats.topSpotifyTrack ? `**${stats.topSpotifyTrack}**` : "None";
-    const topArtistStr = stats.topSpotifyArtist ? `**${stats.topSpotifyArtist}**` : "None";
+    // Slide 5: Commands, Presence & Community
+    const slide5 = new EmbedBuilder()
+      .setTitle(`⚡ Commands, Status & Community - ${year}`)
+      .setThumbnail(userAvatar)
+      .setColor(0x3498db)
+      .addFields(
+        { name: "⚡ Commands Run", value: stats.commandsUsed.toLocaleString(), inline: true },
+        { name: "📩 Invites Sent", value: stats.invitesCount.toLocaleString(), inline: true },
+        { name: "🛡️ Mod Actions", value: `${stats.moderationActionsCount} actions (${stats.messagesClearedCount} clears)`, inline: true },
+        { name: "🏆 Top 5 Commands", value: topCmdsStr, inline: false },
+        { name: "🟢 Online Time", value: formatHours(stats.onlineSeconds), inline: true },
+        { name: "🌙 Idle Time", value: formatHours(stats.idleSeconds), inline: true },
+        { name: "🔴 DND Time", value: formatHours(stats.dndSeconds), inline: true },
+        { name: "🚀 Server Booster", value: stats.isBooster ? `✨ Active (${formatHours(stats.boostingSeconds)})` : "Not boosting", inline: true }
+      )
+      .setFooter({ text: `Page 5 of ${totalPages} • Commands & Community • Requested by ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+      .setTimestamp();
+
+    // Slide 6: Gaming, Spotify & Status Quotes
+    const topGamesListStr = formatTopMap(stats.gameActivity, 5, (sec) => formatHours(sec));
+    const topTracksListStr = formatTopMap(stats.spotifyTracks, 5, (cnt) => `${cnt}x`);
+    const topArtistsListStr = formatTopMap(stats.spotifyArtists, 5, (cnt) => `${cnt}x`);
 
     let customQuoteStr = "None";
     if (stats.customStatusQuotes && typeof stats.customStatusQuotes === "object") {
@@ -570,22 +689,21 @@ export default class RewindCommand extends Command {
       }
     }
 
-    const slide5 = new EmbedBuilder()
+    const slide6 = new EmbedBuilder()
       .setTitle(`🎮 Gaming, Spotify & Status Quotes - ${year}`)
       .setThumbnail(userAvatar)
       .setColor(0x9b59b6)
       .addFields(
-        { name: "🎮 Top Game Played", value: topGameStr, inline: false },
+        { name: "🎮 Top Games Played", value: topGamesListStr, inline: false },
         { name: "🎵 Spotify Time", value: formatHours(stats.spotifySeconds), inline: true },
-        { name: "🎧 Top Track", value: topTrackStr, inline: true },
-        { name: "🎙️ Top Artist", value: topArtistStr, inline: true },
-        { name: "💭 Top 5 Status Quotes", value: customQuoteStr, inline: false },
-        { name: "🚀 Server Booster Status", value: stats.isBooster ? "✨ Active Server Booster" : "Not boosting", inline: true }
+        { name: "🎧 Top Spotify Tracks", value: topTracksListStr, inline: false },
+        { name: "🎙️ Top Spotify Artists", value: topArtistsListStr, inline: false },
+        { name: "💭 Top 5 Status Quotes", value: customQuoteStr, inline: false }
       )
-      .setFooter({ text: "Page 5 of 5 • Gaming & Spotify", iconURL: this.client.user?.displayAvatarURL() });
+      .setFooter({ text: `Page 6 of ${totalPages} • Gaming & Spotify • Requested by ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+      .setTimestamp();
 
-
-    return [slide1, slide2, slide3, slide4, slide5];
+    return [slide1, slide2, slide3, slide4, slide5, slide6];
   }
 }
 

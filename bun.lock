@@ -66,6 +66,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@NamelessLiberty/cache": "workspace:*",
+        "@NamelessLiberty/connections": "workspace:*",
         "@NamelessLiberty/db": "workspace:*",
         "@NamelessLiberty/logger": "workspace:*",
         "discord.js": "^14.28.1",

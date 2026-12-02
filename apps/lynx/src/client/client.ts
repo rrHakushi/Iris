@@ -41,13 +41,20 @@ export class LynxClient extends Client {
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMembers,
         GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.GuildMessageReactions,
         GatewayIntentBits.GuildVoiceStates,
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.DirectMessages,
         GatewayIntentBits.DirectMessageTyping,
         GatewayIntentBits.GuildPresences,
       ],
-      partials: [Partials.Channel, Partials.Message, Partials.GuildMember],
+      partials: [
+        Partials.Channel,
+        Partials.Message,
+        Partials.GuildMember,
+        Partials.Reaction,
+        Partials.User,
+      ],
     });
 
     this.mode = process.argv.slice(2).includes("--dev")

@@ -1,4 +1,7 @@
-import { ChatInputCommandInteraction } from "discord.js";
+import {
+  AutocompleteInteraction,
+  ChatInputCommandInteraction,
+} from "discord.js";
 import { LynxClient } from "../client/client";
 import { createLogger, LynxLogger } from "../utils/logger";
 
@@ -25,5 +28,9 @@ export class SubCommand {
 
   public async slashCommandExecute(
     interaction: ChatInputCommandInteraction,
+  ): Promise<any> {}
+
+  public async autoComplete(
+    interaction: AutocompleteInteraction,
   ): Promise<any> {}
 }

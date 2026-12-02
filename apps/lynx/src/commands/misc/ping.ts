@@ -30,7 +30,12 @@ export default class PingCommand extends Command {
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {
     const embed = new EmbedBuilder()
       .setColor("Blurple")
-      .setDescription(`Pong! Latency: ${interaction.client.ws.ping}ms`);
+      .setDescription(`Pong! Latency: ${interaction.client.ws.ping}ms`)
+      .setTimestamp()
+      .setFooter({
+        text: `Requested by ${interaction.user.username}`,
+        iconURL: interaction.user.displayAvatarURL(),
+      });
     await interaction.reply({
       content: `Ping?`,
       flags: MessageFlags.Ephemeral,
