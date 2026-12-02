@@ -13,3 +13,4 @@ export * from "./anime/hikka.adapter.js";
 export * from "./manga/mangaupdates.adapter.js";
 export * from "./manga/mangabaka.adapter.js";
 export * from "./media/trakt.adapter.js";
+export * from "./social/discord.adapter.js";

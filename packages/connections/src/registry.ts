@@ -18,6 +18,7 @@ import {
   MangaUpdatesAdapter,
   MangaBakaAdapter,
   TraktAdapter,
+  DiscordAdapter,
 } from "./providers/index.js";
 
 export interface ProviderMetadata {
@@ -61,6 +62,7 @@ registerConnectionAdapter(new HikkaAdapter());
 registerConnectionAdapter(new MangaUpdatesAdapter());
 registerConnectionAdapter(new MangaBakaAdapter());
 registerConnectionAdapter(new TraktAdapter());
+registerConnectionAdapter(new DiscordAdapter());
 
 /**
  * Retrieves the adapter implementation for a given provider.
@@ -208,6 +210,14 @@ export function getSupportedProviders(): ProviderMetadata[] {
       description: "Track movies and TV shows, sync watch history, ratings, and episode progress.",
       websiteUrl: "https://trakt.tv",
       accentColor: "#ED1C24",
+    },
+    {
+      provider: "DISCORD",
+      name: "Discord",
+      category: "SOCIAL",
+      description: "Link your Discord account to connect your profile and Lynx bot features with Eleuthia.",
+      websiteUrl: "https://discord.com",
+      accentColor: "#5865F2",
     },
   ];
 

@@ -762,6 +762,10 @@
               {
                 "name": "TRAKT",
                 "value": "TRAKT"
+              },
+              {
+                "name": "DISCORD",
+                "value": "DISCORD"
               }
             ]
           },
@@ -8681,6 +8685,13 @@
           },
           "LynxUserYearlyStats": {
             "fields": {
+              "activeDaysCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "activeStreakDays": {
                 "nullable": false,
                 "type": {
@@ -8758,6 +8769,13 @@
                   "kind": "scalar"
                 }
               },
+              "gifsSent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "guildId": {
                 "nullable": false,
                 "type": {
@@ -8797,6 +8815,27 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastActiveDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "linksShared": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "longestStreakDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -8912,6 +8951,13 @@
                   "kind": "scalar"
                 }
               },
+              "soloVcSeconds": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "spotifyArtists": {
                 "nullable": true,
                 "type": {
@@ -8930,6 +8976,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "stickersSent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -8958,6 +9011,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "topReactionEmojis": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "topReactionEmojisReceived": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
                   "kind": "scalar"
                 }
               },
@@ -9024,6 +9091,13 @@
                   "kind": "scalar"
                 }
               },
+              "vcJoinsCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "year": {
                 "nullable": false,
                 "type": {
@@ -9035,6 +9109,9 @@
             "relations": {},
             "storage": {
               "fields": {
+                "activeDaysCount": {
+                  "column": "activeDaysCount"
+                },
                 "activeStreakDays": {
                   "column": "activeStreakDays"
                 },
@@ -9068,6 +9145,9 @@
                 "gameActivity": {
                   "column": "gameActivity"
                 },
+                "gifsSent": {
+                  "column": "gifsSent"
+                },
                 "guildId": {
                   "column": "guildId"
                 },
@@ -9085,6 +9165,15 @@
                 },
                 "isBooster": {
                   "column": "isBooster"
+                },
+                "lastActiveDate": {
+                  "column": "lastActiveDate"
+                },
+                "linksShared": {
+                  "column": "linksShared"
+                },
+                "longestStreakDays": {
+                  "column": "longestStreakDays"
                 },
                 "longestVcSessionSeconds": {
                   "column": "longestVcSessionSeconds"
@@ -9134,6 +9223,9 @@
                 "reactionsReceived": {
                   "column": "reactionsReceived"
                 },
+                "soloVcSeconds": {
+                  "column": "soloVcSeconds"
+                },
                 "spotifyArtists": {
                   "column": "spotifyArtists"
                 },
@@ -9142,6 +9234,9 @@
                 },
                 "spotifyTracks": {
                   "column": "spotifyTracks"
+                },
+                "stickersSent": {
+                  "column": "stickersSent"
                 },
                 "streamingSeconds": {
                   "column": "streamingSeconds"
@@ -9154,6 +9249,12 @@
                 },
                 "topGameSeconds": {
                   "column": "topGameSeconds"
+                },
+                "topReactionEmojis": {
+                  "column": "topReactionEmojis"
+                },
+                "topReactionEmojisReceived": {
+                  "column": "topReactionEmojisReceived"
                 },
                 "topSpotifyArtist": {
                   "column": "topSpotifyArtist"
@@ -9181,6 +9282,9 @@
                 },
                 "userId": {
                   "column": "userId"
+                },
+                "vcJoinsCount": {
+                  "column": "vcJoinsCount"
                 },
                 "year": {
                   "column": "year"
@@ -25785,8 +25889,8 @@
                   "prefix": "Connection_authType_check"
                 },
                 {
-                  "expression": "\"provider\" IN ('ANILIST', 'MAL', 'SIMKL', 'BANGUMI', 'STEAM', 'RIOT_GAMES', 'RADARR', 'SONARR', 'READARR', 'LIDARR', 'JELLYFIN', 'PLEX', 'DEEZER', 'LASTFM', 'CUSTOM', 'IRIS', 'HIKKA', 'MANGAUPDATES', 'MANGABAKA', 'TRAKT')",
-                  "name": "Connection_provider_check_537f4a65",
+                  "expression": "\"provider\" IN ('ANILIST', 'MAL', 'SIMKL', 'BANGUMI', 'STEAM', 'RIOT_GAMES', 'RADARR', 'SONARR', 'READARR', 'LIDARR', 'JELLYFIN', 'PLEX', 'DEEZER', 'LASTFM', 'CUSTOM', 'IRIS', 'HIKKA', 'MANGAUPDATES', 'MANGABAKA', 'TRAKT', 'DISCORD')",
+                  "name": "Connection_provider_check_cb9ae562",
                   "prefix": "Connection_provider_check"
                 },
                 {
@@ -28644,6 +28748,15 @@
             },
             "LynxUserYearlyStats": {
               "columns": {
+                "activeDaysCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "activeStreakDays": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -28731,6 +28844,15 @@
                   "dataType": "pg/json",
                   "nullable": true
                 },
+                "gifsSent": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "guildId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -28770,6 +28892,29 @@
                   "default": {
                     "kind": "literal",
                     "value": false
+                  },
+                  "nullable": false
+                },
+                "lastActiveDate": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "linksShared": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "longestStreakDays": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
                   },
                   "nullable": false
                 },
@@ -28905,6 +29050,15 @@
                   },
                   "nullable": false
                 },
+                "soloVcSeconds": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "spotifyArtists": {
                   "codecId": "pg/json@1",
                   "dataType": "pg/json",
@@ -28923,6 +29077,15 @@
                   "codecId": "pg/json@1",
                   "dataType": "pg/json",
                   "nullable": true
+                },
+                "stickersSent": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
                 },
                 "streamingSeconds": {
                   "codecId": "pg/int4@1",
@@ -28951,6 +29114,16 @@
                     "value": 0
                   },
                   "nullable": false
+                },
+                "topReactionEmojis": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
+                "topReactionEmojisReceived": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
                 },
                 "topSpotifyArtist": {
                   "codecId": "pg/text@1",
@@ -29007,6 +29180,15 @@
                 "userId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "vcJoinsCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
                   "nullable": false
                 },
                 "year": {
@@ -40909,7 +41091,8 @@
                 "HIKKA",
                 "MANGAUPDATES",
                 "MANGABAKA",
-                "TRAKT"
+                "TRAKT",
+                "DISCORD"
               ]
             },
             "ConnectionStatus": {
@@ -41156,7 +41339,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2e659f5831d9c14454fe831a0c94f226eb5f672d20f859d295f6a32cf3ae64bd"
+    "storageHash": "daf1ae6447e49cf27110e67e50d75fa5e75c51e508f9d95e65ede250a2a30d12"
   },
   "execution": {
     "executionHash": "814b494362bb047d8e08571accc79212f7e3f2b0317a532bb67690131d167cf1",

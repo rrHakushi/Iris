@@ -73,12 +73,22 @@ model LynxUserYearlyStats {
   peakHourOfDay           Int?
   peakDayOfWeek           Int?
   activeStreakDays        Int      @default(0)
+  longestStreakDays       Int      @default(0)
+  activeDaysCount         Int      @default(0)
+  lastActiveDate          String?
   reactionsAdded          Int      @default(0)
   reactionsReceived       Int      @default(0)
+  topReactionEmojis       Json?
+  topReactionEmojisReceived Json?
   mentionsSent            Int      @default(0)
   mentionsReceived        Int      @default(0)
   attachmentsSent         Int      @default(0)
   mediaCount              Int      @default(0)
+  stickersSent            Int      @default(0)
+  gifsSent                Int      @default(0)
+  linksShared             Int      @default(0)
+  vcJoinsCount            Int      @default(0)
+  soloVcSeconds           Int      @default(0)
   streamingSeconds        Int      @default(0)
   cameraSeconds           Int      @default(0)
   mutedSeconds            Int      @default(0)

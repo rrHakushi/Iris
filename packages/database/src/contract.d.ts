@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2e659f5831d9c14454fe831a0c94f226eb5f672d20f859d295f6a32cf3ae64bd'>;
+  StorageHashBase<'daf1ae6447e49cf27110e67e50d75fa5e75c51e508f9d95e65ede250a2a30d12'>;
 export type ExecutionHash =
   ExecutionHashBase<'814b494362bb047d8e08571accc79212f7e3f2b0317a532bb67690131d167cf1'>;
 export type ProfileHash =
@@ -460,7 +460,8 @@ type FieldTypeOverrides = {
             | 'HIKKA'
             | 'MANGAUPDATES'
             | 'MANGABAKA'
-            | 'TRAKT';
+            | 'TRAKT'
+            | 'DISCORD';
           readonly input:
             | 'ANILIST'
             | 'MAL'
@@ -481,7 +482,8 @@ type FieldTypeOverrides = {
             | 'HIKKA'
             | 'MANGAUPDATES'
             | 'MANGABAKA'
-            | 'TRAKT';
+            | 'TRAKT'
+            | 'DISCORD';
         };
         readonly status: {
           readonly output: 'CONNECTED' | 'EXPIRED' | 'REVOKED' | 'ERROR' | 'DISCONNECTED';
@@ -1379,7 +1381,8 @@ type ColumnTypeOverrides = {
           | 'HIKKA'
           | 'MANGAUPDATES'
           | 'MANGABAKA'
-          | 'TRAKT';
+          | 'TRAKT'
+          | 'DISCORD';
         readonly input:
           | 'ANILIST'
           | 'MAL'
@@ -1400,7 +1403,8 @@ type ColumnTypeOverrides = {
           | 'HIKKA'
           | 'MANGAUPDATES'
           | 'MANGABAKA'
-          | 'TRAKT';
+          | 'TRAKT'
+          | 'DISCORD';
       };
       readonly status: {
         readonly output: 'CONNECTED' | 'EXPIRED' | 'REVOKED' | 'ERROR' | 'DISCONNECTED';
@@ -2841,6 +2845,7 @@ export namespace Models {
     readonly [RelationKeys]?: never;
   };
   export type public_LynxUserYearlyStats = {
+    activeDaysCount: FieldOutputTypes['public']['LynxUserYearlyStats']['activeDaysCount'];
     activeStreakDays: FieldOutputTypes['public']['LynxUserYearlyStats']['activeStreakDays'];
     attachmentsSent: FieldOutputTypes['public']['LynxUserYearlyStats']['attachmentsSent'];
     boostingSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['boostingSeconds'];
@@ -2852,12 +2857,16 @@ export namespace Models {
     deafenedSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['deafenedSeconds'];
     dndSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['dndSeconds'];
     gameActivity: FieldOutputTypes['public']['LynxUserYearlyStats']['gameActivity'];
+    gifsSent: FieldOutputTypes['public']['LynxUserYearlyStats']['gifsSent'];
     guildId: FieldOutputTypes['public']['LynxUserYearlyStats']['guildId'];
     hourlyActivity: FieldOutputTypes['public']['LynxUserYearlyStats']['hourlyActivity'];
     id: FieldOutputTypes['public']['LynxUserYearlyStats']['id'];
     idleSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['idleSeconds'];
     invitesCount: FieldOutputTypes['public']['LynxUserYearlyStats']['invitesCount'];
     isBooster: FieldOutputTypes['public']['LynxUserYearlyStats']['isBooster'];
+    lastActiveDate: FieldOutputTypes['public']['LynxUserYearlyStats']['lastActiveDate'];
+    linksShared: FieldOutputTypes['public']['LynxUserYearlyStats']['linksShared'];
+    longestStreakDays: FieldOutputTypes['public']['LynxUserYearlyStats']['longestStreakDays'];
     longestVcSessionSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['longestVcSessionSeconds'];
     mediaCount: FieldOutputTypes['public']['LynxUserYearlyStats']['mediaCount'];
     mentionsReceived: FieldOutputTypes['public']['LynxUserYearlyStats']['mentionsReceived'];
@@ -2874,13 +2883,17 @@ export namespace Models {
     peakHourOfDay: FieldOutputTypes['public']['LynxUserYearlyStats']['peakHourOfDay'];
     reactionsAdded: FieldOutputTypes['public']['LynxUserYearlyStats']['reactionsAdded'];
     reactionsReceived: FieldOutputTypes['public']['LynxUserYearlyStats']['reactionsReceived'];
+    soloVcSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['soloVcSeconds'];
     spotifyArtists: FieldOutputTypes['public']['LynxUserYearlyStats']['spotifyArtists'];
     spotifySeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['spotifySeconds'];
     spotifyTracks: FieldOutputTypes['public']['LynxUserYearlyStats']['spotifyTracks'];
+    stickersSent: FieldOutputTypes['public']['LynxUserYearlyStats']['stickersSent'];
     streamingSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['streamingSeconds'];
     topEmojis: FieldOutputTypes['public']['LynxUserYearlyStats']['topEmojis'];
     topGameName: FieldOutputTypes['public']['LynxUserYearlyStats']['topGameName'];
     topGameSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['topGameSeconds'];
+    topReactionEmojis: FieldOutputTypes['public']['LynxUserYearlyStats']['topReactionEmojis'];
+    topReactionEmojisReceived: FieldOutputTypes['public']['LynxUserYearlyStats']['topReactionEmojisReceived'];
     topSpotifyArtist: FieldOutputTypes['public']['LynxUserYearlyStats']['topSpotifyArtist'];
     topSpotifyTrack: FieldOutputTypes['public']['LynxUserYearlyStats']['topSpotifyTrack'];
     topVcCompanionUserId: FieldOutputTypes['public']['LynxUserYearlyStats']['topVcCompanionUserId'];
@@ -2890,6 +2903,7 @@ export namespace Models {
     totalWordCount: FieldOutputTypes['public']['LynxUserYearlyStats']['totalWordCount'];
     updatedAt: FieldOutputTypes['public']['LynxUserYearlyStats']['updatedAt'];
     userId: FieldOutputTypes['public']['LynxUserYearlyStats']['userId'];
+    vcJoinsCount: FieldOutputTypes['public']['LynxUserYearlyStats']['vcJoinsCount'];
     year: FieldOutputTypes['public']['LynxUserYearlyStats']['year'];
     readonly [RelationKeys]?: never;
   };
@@ -10122,6 +10136,16 @@ type ContractBase = Omit<
             };
             readonly LynxUserYearlyStats: {
               columns: {
+                readonly activeDaysCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly activeStreakDays: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -10217,6 +10241,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly gifsSent: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly guildId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -10262,6 +10296,32 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly lastActiveDate: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly linksShared: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly longestStreakDays: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
                   };
                   readonly many: false;
                 };
@@ -10413,6 +10473,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly soloVcSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly spotifyArtists: {
                   readonly dataType: 'pg/json';
                   readonly codecId: 'pg/json@1';
@@ -10433,6 +10503,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/json';
                   readonly codecId: 'pg/json@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly stickersSent: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly streamingSeconds: {
@@ -10465,6 +10545,18 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
                   };
+                  readonly many: false;
+                };
+                readonly topReactionEmojis: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly topReactionEmojisReceived: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly topSpotifyArtist: {
@@ -10531,6 +10623,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly vcJoinsCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly year: {
@@ -19437,6 +19539,7 @@ type ContractBase = Omit<
                 'MANGAUPDATES',
                 'MANGABAKA',
                 'TRAKT',
+                'DISCORD',
               ];
             };
             readonly ConnectionStatus: {
@@ -24255,6 +24358,10 @@ type ContractBase = Omit<
           };
           readonly LynxUserYearlyStats: {
             readonly fields: {
+              readonly activeDaysCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly activeStreakDays: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -24302,6 +24409,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
               };
+              readonly gifsSent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly guildId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -24325,6 +24436,18 @@ type ContractBase = Omit<
               readonly isBooster: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly lastActiveDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly linksShared: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly longestStreakDays: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly longestVcSessionSeconds: {
                 readonly nullable: false;
@@ -24390,6 +24513,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly soloVcSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly spotifyArtists: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
@@ -24401,6 +24528,10 @@ type ContractBase = Omit<
               readonly spotifyTracks: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly stickersSent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly streamingSeconds: {
                 readonly nullable: false;
@@ -24417,6 +24548,14 @@ type ContractBase = Omit<
               readonly topGameSeconds: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly topReactionEmojis: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly topReactionEmojisReceived: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
               };
               readonly topSpotifyArtist: {
                 readonly nullable: true;
@@ -24457,6 +24596,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly vcJoinsCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly year: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -24467,6 +24610,7 @@ type ContractBase = Omit<
               readonly table: 'LynxUserYearlyStats';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly activeDaysCount: { readonly column: 'activeDaysCount' };
                 readonly activeStreakDays: { readonly column: 'activeStreakDays' };
                 readonly attachmentsSent: { readonly column: 'attachmentsSent' };
                 readonly boostingSeconds: { readonly column: 'boostingSeconds' };
@@ -24478,12 +24622,16 @@ type ContractBase = Omit<
                 readonly deafenedSeconds: { readonly column: 'deafenedSeconds' };
                 readonly dndSeconds: { readonly column: 'dndSeconds' };
                 readonly gameActivity: { readonly column: 'gameActivity' };
+                readonly gifsSent: { readonly column: 'gifsSent' };
                 readonly guildId: { readonly column: 'guildId' };
                 readonly hourlyActivity: { readonly column: 'hourlyActivity' };
                 readonly id: { readonly column: 'id' };
                 readonly idleSeconds: { readonly column: 'idleSeconds' };
                 readonly invitesCount: { readonly column: 'invitesCount' };
                 readonly isBooster: { readonly column: 'isBooster' };
+                readonly lastActiveDate: { readonly column: 'lastActiveDate' };
+                readonly linksShared: { readonly column: 'linksShared' };
+                readonly longestStreakDays: { readonly column: 'longestStreakDays' };
                 readonly longestVcSessionSeconds: { readonly column: 'longestVcSessionSeconds' };
                 readonly mediaCount: { readonly column: 'mediaCount' };
                 readonly mentionsReceived: { readonly column: 'mentionsReceived' };
@@ -24500,13 +24648,19 @@ type ContractBase = Omit<
                 readonly peakHourOfDay: { readonly column: 'peakHourOfDay' };
                 readonly reactionsAdded: { readonly column: 'reactionsAdded' };
                 readonly reactionsReceived: { readonly column: 'reactionsReceived' };
+                readonly soloVcSeconds: { readonly column: 'soloVcSeconds' };
                 readonly spotifyArtists: { readonly column: 'spotifyArtists' };
                 readonly spotifySeconds: { readonly column: 'spotifySeconds' };
                 readonly spotifyTracks: { readonly column: 'spotifyTracks' };
+                readonly stickersSent: { readonly column: 'stickersSent' };
                 readonly streamingSeconds: { readonly column: 'streamingSeconds' };
                 readonly topEmojis: { readonly column: 'topEmojis' };
                 readonly topGameName: { readonly column: 'topGameName' };
                 readonly topGameSeconds: { readonly column: 'topGameSeconds' };
+                readonly topReactionEmojis: { readonly column: 'topReactionEmojis' };
+                readonly topReactionEmojisReceived: {
+                  readonly column: 'topReactionEmojisReceived';
+                };
                 readonly topSpotifyArtist: { readonly column: 'topSpotifyArtist' };
                 readonly topSpotifyTrack: { readonly column: 'topSpotifyTrack' };
                 readonly topVcCompanionUserId: { readonly column: 'topVcCompanionUserId' };
@@ -24516,6 +24670,7 @@ type ContractBase = Omit<
                 readonly totalWordCount: { readonly column: 'totalWordCount' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
+                readonly vcJoinsCount: { readonly column: 'vcJoinsCount' };
                 readonly year: { readonly column: 'year' };
               };
             };
@@ -32799,6 +32954,7 @@ type ContractBase = Omit<
               { readonly name: 'MANGAUPDATES'; readonly value: 'MANGAUPDATES' },
               { readonly name: 'MANGABAKA'; readonly value: 'MANGABAKA' },
               { readonly name: 'TRAKT'; readonly value: 'TRAKT' },
+              { readonly name: 'DISCORD'; readonly value: 'DISCORD' },
             ];
           };
           readonly ConnectionStatus: {
@@ -33137,6 +33293,7 @@ type ContractBase = Omit<
             { readonly name: 'MANGAUPDATES'; readonly value: 'MANGAUPDATES' },
             { readonly name: 'MANGABAKA'; readonly value: 'MANGABAKA' },
             { readonly name: 'TRAKT'; readonly value: 'TRAKT' },
+            { readonly name: 'DISCORD'; readonly value: 'DISCORD' },
           ];
           readonly ConnectionStatus: readonly [
             { readonly name: 'CONNECTED'; readonly value: 'CONNECTED' },

@@ -21,6 +21,7 @@ enum ConnectionProvider {
     MANGAUPDATES
     MANGABAKA
     TRAKT
+    DISCORD
 }
 
 enum ConnectionAuthType {
