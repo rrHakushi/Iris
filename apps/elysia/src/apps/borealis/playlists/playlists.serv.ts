@@ -685,11 +685,13 @@ export class BorealisPlaylistsServ extends BaseService {
 
     // Handle batch reorder
     if (body.reorder && Array.isArray(body.reorder)) {
-      for (const item of body.reorder) {
-        await prisma.orm.public.CustomListEntry
-          .where({ id: item.id, listId: playlistId })
-          .update({ order: Number(item.order) })
-      }
+      await Promise.all(
+        body.reorder.map((item) =>
+          prisma.orm.public.CustomListEntry
+            .where({ id: item.id, listId: playlistId })
+            .update({ order: Number(item.order) })
+        )
+      )
       return {
         success: true,
         message: 'Playlist entries reordered successfully',
@@ -819,11 +821,13 @@ export class BorealisPlaylistsServ extends BaseService {
       throw new Forbidden('You do not have permission to reorder this playlist')
     }
 
-    for (let i = 0; i < entryIds.length; i++) {
-      await prisma.orm.public.CustomListEntry
-        .where({ id: entryIds[i], listId: playlistId })
-        .update({ order: i })
-    }
+    await Promise.all(
+      entryIds.map((entryId, i) =>
+        prisma.orm.public.CustomListEntry
+          .where({ id: entryId, listId: playlistId })
+          .update({ order: i })
+      )
+    )
 
     return {
       success: true,

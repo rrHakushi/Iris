@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import dynamic from "next/dynamic"
+import { useRouter } from "next/navigation"
 import { useUser } from "@/context/user-context"
 import { IRISFlags, hasPermission } from "@NamelessLiberty/permissions"
 import { Button } from "@workspace/ui/components/button"
@@ -68,6 +69,7 @@ export function IrisPage({
   editDisabledReason,
   footerExtra,
 }: IrisPageProps) {
+  const router = useRouter()
   // 1. Parse JSON Schema if passed as a string
   const schema: IrisPageSchema = React.useMemo(() => {
     if (typeof rawSchema === "string") {
@@ -277,7 +279,11 @@ export function IrisPage({
                       return
                     }
                     if (editHref) {
-                      window.location.href = editHref
+                      if (editHref.startsWith("/")) {
+                        router.push(editHref)
+                      } else {
+                        window.location.href = editHref
+                      }
                       return
                     }
                     if (beforeEdit) {

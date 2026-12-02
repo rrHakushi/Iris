@@ -6,6 +6,7 @@ import { MediaQueueManager } from '../sync/media.queue'
 import { fetchMediaRelations } from '../_shared/media-relations.helper'
 import { MediaEntitySyncer } from '../sync/media-entity.syncer'
 import { imageSource, fetchTopCharacters } from '../_shared/media-overview.helper'
+import { cache } from '../../../core/utils/cache'
 
 export interface AnimeCatalogQuery {
   cursor?: number
@@ -196,44 +197,43 @@ export class BorealisAnimeServ extends BaseBorealisMediaService {
   }
 
   public static async getFilters() {
-    const [allAnime, allGenres] = await Promise.all([
-      prisma.orm.public.Anime.select(
-        'status',
-        'format',
-        'seasonYear',
-        'seasonSeason'
-      ).all(),
-      prisma.orm.public.Genre.select('id', 'name')
-        .include('anime', (a) => a.count())
-        .orderBy((g) => g.name.asc())
-        .all(),
-    ])
+    return cache.getOrSet(
+      'borealis:filters:anime',
+      async () => {
+        const [statuses, formats, years, seasons, allGenres] = await Promise.all([
+          prisma.orm.public.Anime.groupBy('status').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Anime.groupBy('format').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Anime.groupBy('seasonYear').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Anime.groupBy('seasonSeason').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Genre.select('id', 'name')
+            .include('anime', (a) => a.count())
+            .orderBy((g) => g.name.asc())
+            .all(),
+        ])
 
-    const statusCounts: Record<string, number> = {}
-    const formatCounts: Record<string, number> = {}
-    const yearCounts: Record<number, number> = {}
-    const seasonCounts: Record<string, number> = {}
-
-    for (const a of allAnime) {
-      if (a.status) statusCounts[a.status] = (statusCounts[a.status] || 0) + 1
-      if (a.format) formatCounts[a.format] = (formatCounts[a.format] || 0) + 1
-      if (a.seasonYear) yearCounts[a.seasonYear] = (yearCounts[a.seasonYear] || 0) + 1
-      if (a.seasonSeason) seasonCounts[a.seasonSeason] = (seasonCounts[a.seasonSeason] || 0) + 1
-    }
-
-    return {
-      success: true,
-      statuses: Object.entries(statusCounts).map(([value, count]) => ({ value, count })),
-      formats: Object.entries(formatCounts).map(([value, count]) => ({ value, count })),
-      genres: allGenres
-        .map((g: any) => ({ value: g.name, count: g.anime ?? 0 }))
-        .filter((g) => g.count > 0),
-      tags: [],
-      years: Object.entries(yearCounts)
-        .map(([value, count]) => ({ value: Number(value), count }))
-        .sort((a, b) => b.value - a.value),
-      seasons: Object.entries(seasonCounts).map(([value, count]) => ({ value, count })),
-    }
+        return {
+          success: true,
+          statuses: statuses
+            .filter((r) => r.status !== null)
+            .map((r) => ({ value: r.status as string, count: r.count })),
+          formats: formats
+            .filter((r) => r.format !== null)
+            .map((r) => ({ value: r.format as string, count: r.count })),
+          genres: allGenres
+            .map((g: any) => ({ value: g.name, count: g.anime ?? 0 }))
+            .filter((g) => g.count > 0),
+          tags: [],
+          years: years
+            .filter((r) => r.seasonYear !== null)
+            .map((r) => ({ value: Number(r.seasonYear), count: r.count }))
+            .sort((a, b) => b.value - a.value),
+          seasons: seasons
+            .filter((r) => r.seasonSeason !== null)
+            .map((r) => ({ value: r.seasonSeason as string, count: r.count })),
+        }
+      },
+      600
+    )
   }
 
   public static async getById(id: number) {

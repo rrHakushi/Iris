@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import Link from "next/link"
 import {
   Card,
   CardHeader,
@@ -146,23 +147,25 @@ export function OverviewTab({
 
                   {spotlight.link && (
                     <div className="pt-1">
-                      <a
-                        href={spotlight.link}
-                        target={
-                          spotlight.link.startsWith("http")
-                            ? "_blank"
-                            : undefined
-                        }
-                        rel={
-                          spotlight.link.startsWith("http")
-                            ? "noopener noreferrer"
-                            : undefined
-                        }
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 px-3 py-1.5 text-xs font-semibold text-foreground transition-all hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
-                      >
-                        <IconExternalLink className="size-3.5" />
-                        Explore Entry
-                      </a>
+                      {spotlight.link.startsWith("http") ? (
+                        <a
+                          href={spotlight.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 px-3 py-1.5 text-xs font-semibold text-foreground transition-all hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                        >
+                          <IconExternalLink className="size-3.5" />
+                          Explore Entry
+                        </a>
+                      ) : (
+                        <Link
+                          href={spotlight.link}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 px-3 py-1.5 text-xs font-semibold text-foreground transition-all hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                        >
+                          <IconExternalLink className="size-3.5" />
+                          Explore Entry
+                        </Link>
+                      )}
                     </div>
                   )}
                 </div>

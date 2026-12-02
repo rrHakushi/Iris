@@ -49,7 +49,7 @@ export interface CalendarResponse {
   }
 }
 
-const CALENDAR_CACHE_TTL = 12 * 60 * 60 // 12 hours
+const CALENDAR_CACHE_TTL = 24 * 60 * 60 // 24 hours
 
 const TYPE_ALIAS_MAP: Record<string, CalendarMediaType> = {
   movies: 'movie',

@@ -114,6 +114,9 @@ const defaultFilters: NotificationFilterState = {
 
 const NotificationContext = createContext<NotificationContextValue | null>(null)
 
+let inFlightNotificationsUserId: string | null = null
+let inFlightNotificationsPromise: Promise<any> | null = null
+
 export function NotificationProvider({
   children,
 }: {
@@ -200,6 +203,9 @@ export function NotificationProvider({
     decryptAllWithKey(isActive ? secretKey : null)
   }, [isActive, secretKey, decryptAllWithKey])
 
+  const isModalOpenRef = useRef<boolean>(isModalOpen)
+  isModalOpenRef.current = isModalOpen
+
   // Fetch notifications from server
   const fetchNotifications = useCallback(async () => {
     if (status !== "authenticated" || !userId) return
@@ -208,9 +214,22 @@ export function NotificationProvider({
     setError(null)
 
     try {
-      const { data, error: apiError } = await elysia.eleuthia.notifications.get({
-        fetch: { credentials: "include" },
-      })
+      if (
+        !inFlightNotificationsPromise ||
+        inFlightNotificationsUserId !== userId
+      ) {
+        inFlightNotificationsUserId = userId
+        inFlightNotificationsPromise = elysia.eleuthia.notifications
+          .get({
+            fetch: { credentials: "include" },
+          })
+          .finally(() => {
+            inFlightNotificationsPromise = null
+            inFlightNotificationsUserId = null
+          })
+      }
+
+      const { data, error: apiError } = await inFlightNotificationsPromise
 
       if (!apiError && data?.success) {
         const currentKey = secretKeyRef.current
@@ -238,11 +257,14 @@ export function NotificationProvider({
           })
         )
 
-        const mapped = await Promise.all(
-          baseItems.map((item) => tryDecryptNotification(item, currentKey))
-        )
-
-        setRawNotifications(mapped)
+        if (isModalOpenRef.current && currentKey) {
+          const mapped = await Promise.all(
+            baseItems.map((item) => tryDecryptNotification(item, currentKey))
+          )
+          setRawNotifications(mapped)
+        } else {
+          setRawNotifications(baseItems)
+        }
         setUnreadCount(data.unreadCount ?? 0)
       }
     } catch (err: any) {
@@ -263,10 +285,11 @@ export function NotificationProvider({
     }
   }, [status, userId, fetchNotifications])
 
-  // When encryption vault becomes active (or locked) or key changes, re-attempt decryption
+  // Decrypt notifications on demand when the modal is open and vault key is available
   useEffect(() => {
+    if (!isModalOpen) return
     decryptAllWithKey(isActive ? secretKey : null)
-  }, [isActive, secretKey, decryptAllWithKey])
+  }, [isModalOpen, isActive, secretKey, decryptAllWithKey])
 
   // Submit interactive notification action
   const submitAction = useCallback(
@@ -457,9 +480,9 @@ export function NotificationProvider({
   }, [status, userId, subscribe, tryDecryptNotification, fetchNotifications])
 
   // Actions
-  const markAsRead = async (id: string): Promise<boolean> => {
+  const markAsRead = useCallback(async (id: string): Promise<boolean> => {
     try {
-      const target = rawNotifications.find((n) => n.id === id)
+      const target = notificationsRef.current.find((n) => n.id === id)
       if (target?.isRead) return true
 
       // Optimistic update
@@ -480,9 +503,9 @@ export function NotificationProvider({
     } catch {
       return false
     }
-  }
+  }, [])
 
-  const markAllAsRead = async (): Promise<boolean> => {
+  const markAllAsRead = useCallback(async (): Promise<boolean> => {
     try {
       setRawNotifications((prev) =>
         prev.map((n) => ({
@@ -502,11 +525,11 @@ export function NotificationProvider({
     } catch {
       return false
     }
-  }
+  }, [])
 
-  const deleteNotification = async (id: string): Promise<boolean> => {
+  const deleteNotification = useCallback(async (id: string): Promise<boolean> => {
     try {
-      const target = rawNotifications.find((n) => n.id === id)
+      const target = notificationsRef.current.find((n) => n.id === id)
       setRawNotifications((prev) => prev.filter((n) => n.id !== id))
       if (target && !target.isRead) {
         setUnreadCount((prev) => Math.max(0, prev - 1))
@@ -520,9 +543,9 @@ export function NotificationProvider({
     } catch {
       return false
     }
-  }
+  }, [])
 
-  const deleteAllNotifications = async (onlyRead = false): Promise<boolean> => {
+  const deleteAllNotifications = useCallback(async (onlyRead = false): Promise<boolean> => {
     try {
       if (onlyRead) {
         setRawNotifications((prev) => prev.filter((n) => !n.isRead))
@@ -540,7 +563,7 @@ export function NotificationProvider({
     } catch {
       return false
     }
-  }
+  }, [])
 
   const updateFilter = useCallback(
     <K extends keyof NotificationFilterState>(
@@ -664,30 +687,51 @@ export function NotificationProvider({
     })
   }, [rawNotifications, filters])
 
+  const contextValue = useMemo(
+    () => ({
+      notifications: rawNotifications,
+      filteredNotifications,
+      unreadCount,
+      isLoading,
+      error,
+      isModalOpen,
+      setIsModalOpen,
+      filters,
+      setFilters,
+      updateFilter,
+      toggleFilterItem,
+      resetFilters,
+      markAsRead,
+      markAllAsRead,
+      deleteNotification,
+      deleteAllNotifications,
+      submitAction,
+      refresh: fetchNotifications,
+      decryptAllPending,
+    }),
+    [
+      rawNotifications,
+      filteredNotifications,
+      unreadCount,
+      isLoading,
+      error,
+      isModalOpen,
+      filters,
+      updateFilter,
+      toggleFilterItem,
+      resetFilters,
+      markAsRead,
+      markAllAsRead,
+      deleteNotification,
+      deleteAllNotifications,
+      submitAction,
+      fetchNotifications,
+      decryptAllPending,
+    ]
+  )
+
   return (
-    <NotificationContext.Provider
-      value={{
-        notifications: rawNotifications,
-        filteredNotifications,
-        unreadCount,
-        isLoading,
-        error,
-        isModalOpen,
-        setIsModalOpen,
-        filters,
-        setFilters,
-        updateFilter,
-        toggleFilterItem,
-        resetFilters,
-        markAsRead,
-        markAllAsRead,
-        deleteNotification,
-        deleteAllNotifications,
-        submitAction,
-        refresh: fetchNotifications,
-        decryptAllPending,
-      }}
-    >
+    <NotificationContext.Provider value={contextValue}>
       {children}
     </NotificationContext.Provider>
   )

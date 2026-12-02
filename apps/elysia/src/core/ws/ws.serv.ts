@@ -1,5 +1,5 @@
 import { LogFactory } from '@NamelessLiberty/logger'
-import { jwtVerify } from 'jose'
+import { verifyJwtToken } from '../utils/auth-crypto'
 
 const logger = new LogFactory('Elysia:WebSocket')
 
@@ -187,8 +187,19 @@ export class WsServ {
     const sockets = this.userConnections.get(userId)
     if (!sockets || sockets.size === 0) return
 
+    const raw = JSON.stringify({
+      event,
+      data,
+      channel: `user:${userId}`,
+      timestamp: Date.now(),
+    })
+
     for (const ws of sockets) {
-      this.send(ws, event, data, `user:${userId}`)
+      try {
+        ws.send(raw)
+      } catch (err) {
+        logger.warn(`Error sending message over WebSocket: ${err}`)
+      }
     }
   }
 
@@ -204,9 +215,20 @@ export class WsServ {
     const subscribers = this.channelSubscriptions.get(channel)
     if (!subscribers || subscribers.size === 0) return
 
+    const raw = JSON.stringify({
+      event,
+      data,
+      channel,
+      timestamp: Date.now(),
+    })
+
     for (const ws of subscribers) {
       if (excludeWs && ws === excludeWs) continue
-      this.send(ws, event, data, channel)
+      try {
+        ws.send(raw)
+      } catch (err) {
+        logger.warn(`Error sending message over WebSocket: ${err}`)
+      }
     }
   }
 
@@ -214,8 +236,18 @@ export class WsServ {
    * Broadcasts an event to all active WebSocket connections across all channels.
    */
   public broadcast(event: string, data: unknown): void {
+    const raw = JSON.stringify({
+      event,
+      data,
+      timestamp: Date.now(),
+    })
+
     for (const ws of this.connectionUsers.keys()) {
-      this.send(ws, event, data)
+      try {
+        ws.send(raw)
+      } catch (err) {
+        logger.warn(`Error sending message over WebSocket: ${err}`)
+      }
     }
     this.broadcastChannel('media', event, data)
   }
@@ -252,11 +284,9 @@ export class WsServ {
         typeof msg.token === 'string' &&
         msg.token.trim().length > 0
       ) {
-        const secret = Bun.env.JWT_SECRET
-        if (secret) {
+        if (Bun.env.JWT_SECRET) {
           try {
-            const secretKey = new TextEncoder().encode(secret)
-            const { payload } = await jwtVerify(msg.token.trim(), secretKey, { algorithms: ['HS256'] })
+            const payload = await verifyJwtToken(msg.token.trim())
             if (payload && payload.id && typeof payload.id === 'string') {
               const uid = payload.id.trim()
               const conn = (ws as any).raw ?? ws
@@ -272,6 +302,8 @@ export class WsServ {
             this.send(ws, 'auth:error', { message: 'Invalid or expired authentication token' })
             return
           }
+          this.send(ws, 'auth:error', { message: 'Invalid or expired authentication token' })
+          return
         }
       }
 

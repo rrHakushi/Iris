@@ -735,7 +735,9 @@ export class EleuthiaFriendsServ extends BaseService {
     // 1. Fetch caller's friends
     const friends = await prisma.orm.public.Friend.where((f) =>
       f.userId.eq(currentUserId)
-    ).include('friend').all()
+    )
+      .include('friend', (u) => u.select('id', 'username', 'customization'))
+      .all()
 
     if (friends.length === 0) {
       return {
@@ -776,7 +778,7 @@ export class EleuthiaFriendsServ extends BaseService {
       updatedAt: any
     ) => {
       const f = friendMap.get(userId)
-      if (!f) return
+      if (!f || !f.friend) return
       const profile = getProfileCustomization(f.friend.customization)
       trackingList.push({
         id: f.id,

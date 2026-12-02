@@ -1,4 +1,4 @@
-import { Geist_Mono, Instrument_Sans, Oxanium, JetBrains_Mono } from "next/font/google"
+import { Instrument_Sans, Oxanium, JetBrains_Mono } from "next/font/google"
 import "@workspace/ui/globals.css"
 import "./globals.css"
 import { cn } from "@workspace/ui/lib/utils"
@@ -63,8 +63,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const locale = await getLocale()
-  const messages = await getMessages()
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()])
   const enabledApps = getRuntimeEnabledApps()
 
   return (

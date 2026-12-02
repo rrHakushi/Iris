@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -29,21 +30,28 @@ export function BorealisCardTitle({
 
   return (
     <div className={cn("flex flex-col gap-0.5 px-1 py-1.5 min-w-0", className)}>
-      <a
-        href={data.href && data.href !== "#" ? data.href : undefined}
-        onClick={(e) => {
-          if (!data.href || data.href === "#") {
-            e.preventDefault()
-          }
-        }}
-        title={data.title}
-        className={cn(
-          "block truncate font-mono text-xs sm:text-sm font-bold text-foreground hover:text-primary transition-colors hover:underline",
-          titleClassName
-        )}
-      >
-        {data.title}
-      </a>
+      {data.href && data.href !== "#" ? (
+        <Link
+          href={data.href}
+          title={data.title}
+          className={cn(
+            "block truncate font-mono text-xs sm:text-sm font-bold text-foreground hover:text-primary transition-colors hover:underline",
+            titleClassName
+          )}
+        >
+          {data.title}
+        </Link>
+      ) : (
+        <span
+          title={data.title}
+          className={cn(
+            "block truncate font-mono text-xs sm:text-sm font-bold text-foreground",
+            titleClassName
+          )}
+        >
+          {data.title}
+        </span>
+      )}
 
       {shouldShowSubtitle && (data.titleNative || data.titleSecondary) && (
         <span

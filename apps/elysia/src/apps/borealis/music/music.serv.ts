@@ -5,6 +5,7 @@ import { getProfileCustomization } from '@NamelessLiberty/shared'
 import { MediaQueueManager } from '../sync/media.queue'
 import { fetchMediaRelations } from '../_shared/media-relations.helper'
 import { pick, flattenGenres, flattenTags, imageSource } from '../_shared/media-overview.helper'
+import { cache } from '../../../core/utils/cache'
 
 export interface MusicCatalogQuery {
   cursor?: number
@@ -173,36 +174,39 @@ export class BorealisMusicServ extends BaseBorealisMediaService {
   }
 
   public static async getFilters() {
-    const [allMusic, allGenres] = await Promise.all([
-      prisma.orm.public.Music.select('status', 'type', 'releaseDateYear').all(),
-      prisma.orm.public.Genre.select('id', 'name')
-        .include('music', (m) => m.count())
-        .orderBy((g) => g.name.asc())
-        .all(),
-    ])
+    return cache.getOrSet(
+      'borealis:filters:music',
+      async () => {
+        const [statuses, formats, years, allGenres] = await Promise.all([
+          prisma.orm.public.Music.groupBy('status').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Music.groupBy('type').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Music.groupBy('releaseDateYear').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Genre.select('id', 'name')
+            .include('music', (m) => m.count())
+            .orderBy((g) => g.name.asc())
+            .all(),
+        ])
 
-    const statusCounts: Record<string, number> = {}
-    const formatCounts: Record<string, number> = {}
-    const yearCounts: Record<number, number> = {}
-
-    for (const m of allMusic) {
-      if (m.status) statusCounts[m.status] = (statusCounts[m.status] || 0) + 1
-      if (m.type) formatCounts[m.type] = (formatCounts[m.type] || 0) + 1
-      if (m.releaseDateYear) yearCounts[m.releaseDateYear] = (yearCounts[m.releaseDateYear] || 0) + 1
-    }
-
-    return {
-      success: true,
-      statuses: Object.entries(statusCounts).map(([value, count]) => ({ value, count })),
-      formats: Object.entries(formatCounts).map(([value, count]) => ({ value, count })),
-      genres: allGenres
-        .map((g: any) => ({ value: g.name, count: g.music ?? 0 }))
-        .filter((g) => g.count > 0),
-      tags: [],
-      years: Object.entries(yearCounts)
-        .map(([value, count]) => ({ value: Number(value), count }))
-        .sort((a, b) => b.value - a.value),
-    }
+        return {
+          success: true,
+          statuses: statuses
+            .filter((r) => r.status !== null)
+            .map((r) => ({ value: r.status as string, count: r.count })),
+          formats: formats
+            .filter((r) => r.type !== null)
+            .map((r) => ({ value: r.type as string, count: r.count })),
+          genres: allGenres
+            .map((g: any) => ({ value: g.name, count: g.music ?? 0 }))
+            .filter((g) => g.count > 0),
+          tags: [],
+          years: years
+            .filter((r) => r.releaseDateYear !== null)
+            .map((r) => ({ value: Number(r.releaseDateYear), count: r.count }))
+            .sort((a, b) => b.value - a.value),
+        }
+      },
+      600
+    )
   }
 
   public static async getById(id: number) {

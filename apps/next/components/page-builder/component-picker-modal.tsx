@@ -11,6 +11,7 @@ import {
   DynamicIcon,
   resolveComponent,
   resolveTablerIcon,
+  useTablerIconCatalogLoaded,
   type IrisNode,
 } from "@/components/iris-page"
 import { COMPONENT_PRESETS } from "./catalog"
@@ -95,14 +96,18 @@ export function ComponentPickerModal({
     })
   }, [selectedCategory, trimmedQuery])
 
+  const iconsLoaded = useTablerIconCatalogLoaded(
+    isOpen && selectedCategory === "icons"
+  )
+
   const matchingIcons = React.useMemo(() => {
     if (selectedCategory !== "icons") return []
-    if (!trimmedQuery) return ALL_TABLER_ICON_NAMES
+    if (!trimmedQuery) return [...ALL_TABLER_ICON_NAMES]
     const q = trimmedQuery.toLowerCase().replace(/^icon/, "")
     return ALL_TABLER_ICON_NAMES.filter((name) =>
       name.toLowerCase().includes(q)
     )
-  }, [selectedCategory, trimmedQuery])
+  }, [selectedCategory, trimmedQuery, iconsLoaded])
 
   const customResolvedType = React.useMemo(() => {
     if (!trimmedQuery || selectedCategory === "icons") return null

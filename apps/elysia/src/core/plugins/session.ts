@@ -1,11 +1,9 @@
-import '../../load-env'
 import { Elysia } from 'elysia'
 import { bearer } from '@elysia/bearer'
-import { jwt } from '@elysia/jwt'
-import { jwtVerify } from 'jose'
 import { prisma as defaultPrisma, type PrismaClient, toDate } from '@NamelessLiberty/db'
 import { Unauthorized } from '../errors/http-errors'
-import { hashApiKey } from '../utils/auth-crypto'
+import { hashApiKey, verifyJwtToken } from '../utils/auth-crypto'
+import { cache } from '../utils/cache'
 
 export type DatabaseClient = PrismaClient
 
@@ -14,6 +12,34 @@ export interface SessionUser {
   username: string
   email: string | null
   permissions: number[]
+}
+
+interface CachedSessionUser {
+  id: string
+  username: string
+  email: string | null
+  permissions: number[]
+  passwordChangedAt: string | number | Date | null
+}
+
+interface CachedApiKeyRecord {
+  hash: string
+  expiresAt: number | null
+}
+
+const USER_SESSION_CACHE_TTL_SECONDS = 30
+const API_KEY_CACHE_TTL_SECONDS = 300
+
+function isTestMode(): boolean {
+  return Bun.env.BUN_ENV === 'test' || Bun.env.NODE_ENV === 'test'
+}
+
+export async function invalidateUserSessionCache(userId: string): Promise<void> {
+  await cache.del(`session:user:${userId}`)
+}
+
+export async function invalidateApiKeyCache(keyId: string): Promise<void> {
+  await cache.del(`apikey:valid:${keyId}`)
 }
 
 export class Session {
@@ -39,14 +65,86 @@ export class Session {
   }
 }
 
+function extractSessionCookie(cookieHeader: string | null): string | null {
+  if (!cookieHeader) return null
+  const parts = cookieHeader.split(';')
+  for (const part of parts) {
+    const trimmed = part.trim()
+    if (trimmed.startsWith('session=')) {
+      try {
+        return decodeURIComponent(trimmed.slice(8))
+      } catch {
+        return trimmed.slice(8)
+      }
+    }
+  }
+  return null
+}
+
+async function getCachedSessionUser(
+  userId: string,
+  prisma: DatabaseClient
+): Promise<CachedSessionUser | null> {
+  const fetcher = async (): Promise<CachedSessionUser | null> => {
+    const dbUser = await prisma.orm.public.User
+      .select('id', 'username', 'email', 'permissions', 'passwordChangedAt')
+      .first({ id: userId })
+    if (!dbUser) return null
+    return {
+      id: dbUser.id,
+      username: dbUser.username,
+      email: dbUser.email,
+      permissions: [...dbUser.permissions],
+      passwordChangedAt: dbUser.passwordChangedAt ?? null,
+    }
+  }
+
+  if (isTestMode()) {
+    return await fetcher()
+  }
+
+  return await cache.getOrSet(
+    `session:user:${userId}`,
+    fetcher,
+    USER_SESSION_CACHE_TTL_SECONDS
+  )
+}
+
+async function getCachedApiKeyRecord(
+  keyId: string,
+  prisma: DatabaseClient
+): Promise<CachedApiKeyRecord | null> {
+  const fetcher = async (): Promise<CachedApiKeyRecord | null> => {
+    const rec = await prisma.orm.public.ApiKey
+      .where({ id: keyId })
+      .select('id', 'hash', 'expiresAt')
+      .first()
+    if (!rec) return null
+    return {
+      hash: rec.hash,
+      expiresAt: rec.expiresAt ? toDate(rec.expiresAt).getTime() : null,
+    }
+  }
+
+  if (isTestMode()) {
+    return await fetcher()
+  }
+
+  return await cache.getOrSet(
+    `apikey:valid:${keyId}`,
+    fetcher,
+    API_KEY_CACHE_TTL_SECONDS
+  )
+}
+
 /**
  * Resolves an authenticated user session from a Request.
  *
  * Supports:
  * 1. Bearer Token (`Authorization: Bearer <jwt>`)
  * 2. Session Cookie (`Cookie: session=<jwt>`)
- * 3. OAuth 2.0 Access Token (`Authorization: Bearer <oauth_token>`)
- * 4. API Key (`x-api-key`, `apikey`, `x-api`, `Authorization: ApiKey <key>`)
+ * 3. Signed JWT API Key (`x-api-key`, `apikey`, `x-api`, `Authorization: ApiKey <jwt>`, or Bearer)
+ * 4. OAuth 2.0 Access Token (`Authorization: Bearer <oauth_token>`)
  */
 export async function resolveSessionFromRequest(
   request: Request,
@@ -54,146 +152,134 @@ export async function resolveSessionFromRequest(
   injectedBearer?: string,
   injectedSessionCookie?: string
 ): Promise<{ user: SessionUser | null; token: string | null }> {
-  const secret = Bun.env.JWT_SECRET
-  if (!secret) {
-    throw new Error('JWT_SECRET environment variable is required')
-  }
-
   const authHeader = request.headers.get('authorization')
   let rawToken: string | null = null
+  let fromBearerOrCookie = false
 
-  // 1. Try Authorization header Bearer token
+  // 1. Try Authorization header Bearer token (extracted via @elysia/bearer or raw header)
   if (injectedBearer && injectedBearer.trim().length > 0) {
     rawToken = injectedBearer.trim()
+    fromBearerOrCookie = true
   } else if (authHeader?.startsWith('Bearer ')) {
     rawToken = authHeader.slice(7).trim()
+    fromBearerOrCookie = true
   }
 
   // 2. Try session cookie if no Bearer header
   if (!rawToken) {
     if (injectedSessionCookie && injectedSessionCookie.trim().length > 0) {
       rawToken = injectedSessionCookie.trim()
+      fromBearerOrCookie = true
     } else {
-      const cookieHeader = request.headers.get('cookie')
-      if (cookieHeader) {
-        const cookies = Object.fromEntries(
-          cookieHeader.split(';').map((c) => {
-            const [key, ...v] = c.trim().split('=')
-            return [key, decodeURIComponent(v.join('='))]
-          })
-        )
-        if (cookies.session) {
-          rawToken = cookies.session
-        }
+      const cookieToken = extractSessionCookie(request.headers.get('cookie'))
+      if (cookieToken) {
+        rawToken = cookieToken
+        fromBearerOrCookie = true
       }
     }
   }
 
-  // If a token was provided, evaluate as JWT first, then OAuth token
-  if (rawToken) {
-    try {
-      const secretKey = new TextEncoder().encode(secret)
-      const { payload } = await jwtVerify(rawToken, secretKey, { algorithms: ['HS256'] })
-
-      if (payload && payload.id) {
-        const dbUser = await prisma.orm.public.User
-          .select('id', 'username', 'email', 'permissions', 'passwordChangedAt')
-          .first({ id: payload.id as string })
-
-        if (dbUser) {
-          let isRevoked = false
-          if (dbUser.passwordChangedAt && payload.iat) {
-            const pwdChangedSeconds = Math.floor(
-              toDate(dbUser.passwordChangedAt).getTime() / 1000
-            )
-            if ((payload.iat as number) < pwdChangedSeconds) {
-              isRevoked = true
-            }
-          }
-
-          if (!isRevoked) {
-            return {
-              user: {
-                id: dbUser.id,
-                username: dbUser.username,
-                email: dbUser.email,
-                permissions: [...dbUser.permissions],
-              },
-              token: rawToken,
-            }
-          }
-        }
-      }
-    } catch {
-      // JWT decoding failed, proceed to OAuth token resolution
-    }
-
-    // Try OAuth 2.0 Bearer Token in DB
-    try {
-      const oauthToken = await prisma.orm.public.OAuthAccessToken
-        .where({ token: rawToken })
-        .include('user', (u) =>
-          u.select('id', 'username', 'email', 'permissions')
-        )
-        .first()
-
-      if (
-        oauthToken &&
-        oauthToken.user &&
-        !oauthToken.revokedAt &&
-        toDate(oauthToken.expiresAt).getTime() > Date.now()
-      ) {
-        return {
-          user: {
-            id: oauthToken.user.id,
-            username: oauthToken.user.username.trim(),
-            email: oauthToken.user.email,
-            permissions: [...oauthToken.user.permissions],
-          },
-          token: rawToken,
-        }
-      }
-    } catch {}
-  }
-
-  // 3. Try API Key from headers (x-api-key, apikey, x-api, Authorization: ApiKey)
-  const xApiKey =
+  // 3. Fallback to API Key headers if no Bearer/Cookie token
+  const apiKeyHeader =
     request.headers.get('x-api-key') ||
     request.headers.get('apikey') ||
     request.headers.get('x-api') ||
     (authHeader?.startsWith('ApiKey ') ? authHeader.slice(7).trim() : null)
 
-  if (xApiKey && xApiKey.trim().length > 0) {
+  const candidateJwt = rawToken || (apiKeyHeader?.trim() || null)
+
+  if (candidateJwt) {
     try {
-      const keyHash = hashApiKey(xApiKey.trim())
-      const keyRecord = await prisma.orm.public.ApiKey
-        .where({ hash: keyHash })
-        .include('user', (u) =>
-          u.select('id', 'username', 'email', 'permissions')
-        )
-        .first()
+      const payload = await verifyJwtToken(candidateJwt)
 
-      if (
-        keyRecord &&
-        keyRecord.user &&
-        (!keyRecord.expiresAt || toDate(keyRecord.expiresAt).getTime() > Date.now())
-      ) {
-        prisma.orm.public.ApiKey
-          .where({ id: keyRecord.id })
-          .update({ lastUsedAt: new Date() })
-          .catch(() => {})
+      if (payload) {
+        // Signed API Key JWT
+        if (payload.type === 'apikey' && typeof payload.keyId === 'string') {
+          const cachedKey = await getCachedApiKeyRecord(payload.keyId, prisma)
+          if (
+            cachedKey &&
+            cachedKey.hash === hashApiKey(candidateJwt) &&
+            (!cachedKey.expiresAt || cachedKey.expiresAt > Date.now())
+          ) {
+            return {
+              user: {
+                id: String(payload.id),
+                username: String(payload.username ?? '').trim(),
+                email:
+                  typeof payload.email === 'string' && payload.email.length > 0
+                    ? payload.email
+                    : null,
+                permissions: Array.isArray(payload.permissions)
+                  ? [...payload.permissions]
+                  : [],
+              },
+              token: null,
+            }
+          }
+          return { user: null, token: null }
+        }
 
-        return {
-          user: {
-            id: keyRecord.user.id,
-            username: keyRecord.user.username.trim(),
-            email: keyRecord.user.email,
-            permissions: [...keyRecord.user.permissions],
-          },
-          token: null,
+        // Standard User Session JWT
+        if (typeof payload.id === 'string' && payload.id.length > 0) {
+          const dbUser = await getCachedSessionUser(payload.id, prisma)
+          if (dbUser) {
+            let isRevoked = false
+            if (dbUser.passwordChangedAt && typeof payload.iat === 'number') {
+              const pwdChangedSeconds = Math.floor(
+                toDate(dbUser.passwordChangedAt).getTime() / 1000
+              )
+              if (payload.iat < pwdChangedSeconds) {
+                isRevoked = true
+              }
+            }
+
+            if (!isRevoked) {
+              return {
+                user: {
+                  id: dbUser.id,
+                  username: dbUser.username,
+                  email: dbUser.email,
+                  permissions: [...dbUser.permissions],
+                },
+                token: candidateJwt,
+              }
+            }
+          }
+          return { user: null, token: null }
         }
       }
-    } catch {}
+    } catch {
+      // JWT decoding failed; proceed to opaque OAuth token fallback if applicable
+    }
+
+    // 4. OAuth 2.0 opaque Bearer Token fallback (skip if token came from cookie)
+    if (fromBearerOrCookie && rawToken) {
+      try {
+        const oauthToken = await prisma.orm.public.OAuthAccessToken
+          .where({ token: rawToken })
+          .include('user', (u) =>
+            u.select('id', 'username', 'email', 'permissions')
+          )
+          .first()
+
+        if (
+          oauthToken &&
+          oauthToken.user &&
+          !oauthToken.revokedAt &&
+          toDate(oauthToken.expiresAt).getTime() > Date.now()
+        ) {
+          return {
+            user: {
+              id: oauthToken.user.id,
+              username: oauthToken.user.username.trim(),
+              email: oauthToken.user.email,
+              permissions: [...oauthToken.user.permissions],
+            },
+            token: rawToken,
+          }
+        }
+      } catch {}
+    }
   }
 
   return { user: null, token: null }
@@ -203,22 +289,13 @@ export interface SessionPluginOptions {
   prisma?: DatabaseClient
 }
 
-/**
- * Elysia session plugin providing request-scoped session resolution.
- */
-export const session = (options?: SessionPluginOptions) => {
-  const secret = Bun.env.JWT_SECRET
-  if (!secret) {
-    throw new Error('JWT_SECRET environment variable is required')
-  }
-
+function createSessionPlugin(prismaClient: DatabaseClient = defaultPrisma) {
   return new Elysia({ name: 'iris-session' })
     .use(bearer())
-    .use(jwt({ name: 'jwt', secret, exp: '365d' }))
     .derive('global', async ({ request, bearer: bearerToken, cookie }) => {
       const { user, token } = await resolveSessionFromRequest(
         request,
-        options?.prisma ?? defaultPrisma,
+        prismaClient,
         bearerToken,
         cookie?.session?.value as string | undefined
       )
@@ -226,6 +303,19 @@ export const session = (options?: SessionPluginOptions) => {
         session: new Session(user, token),
       }
     })
+}
+
+const sharedSessionPlugin = createSessionPlugin(defaultPrisma)
+
+/**
+ * Elysia session plugin providing request-scoped session resolution.
+ * Reuses a singleton plugin instance when called without custom options.
+ */
+export const session = (options?: SessionPluginOptions) => {
+  if (options?.prisma && options.prisma !== defaultPrisma) {
+    return createSessionPlugin(options.prisma)
+  }
+  return sharedSessionPlugin
 }
 
 export default session

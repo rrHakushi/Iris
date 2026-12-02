@@ -2,6 +2,7 @@ import { BaseService } from '../../../core/base/base.serv'
 import { prisma, and, or, countOf } from '@NamelessLiberty/db'
 import { NotFound } from '../../../core/errors/http-errors'
 import { resolveSingleCharacterDescription } from '../_shared/character-description.helper'
+import { cache } from '../../../core/utils/cache'
 
 export interface CharacterCatalogQuery {
   page?: number
@@ -120,25 +121,25 @@ export class BorealisEntitiesServ extends BaseService {
   }
 
   public static async getCharacterFilters() {
-    const [allCharacters, total] = await Promise.all([
-      prisma.orm.public.Character.select('gender').all(),
-      countOf(prisma.orm.public.Character),
-    ])
+    return cache.getOrSet(
+      'borealis:filters:characters',
+      async () => {
+        const [genders, total] = await Promise.all([
+          prisma.orm.public.Character.groupBy('gender').aggregate((a) => ({ count: a.count() })),
+          countOf(prisma.orm.public.Character),
+        ])
 
-    const genderCounts: Record<string, number> = {}
-    for (const c of allCharacters) {
-      if (c.gender) {
-        genderCounts[c.gender] = (genderCounts[c.gender] || 0) + 1
-      }
-    }
-
-    return {
-      success: true,
-      genders: Object.entries(genderCounts)
-        .map(([value, count]) => ({ value, count }))
-        .sort((a, b) => b.count - a.count),
-      total,
-    }
+        return {
+          success: true,
+          genders: genders
+            .filter((r) => Boolean(r.gender))
+            .map((r) => ({ value: r.gender as string, count: r.count }))
+            .sort((a, b) => b.count - a.count),
+          total,
+        }
+      },
+      600
+    )
   }
 
   public static async getCharacterById(id: number) {
@@ -384,46 +385,43 @@ export class BorealisEntitiesServ extends BaseService {
   }
 
   public static async getPeopleFilters() {
-    const [allPeople, total] = await Promise.all([
-      prisma.orm.public.Person.select(
-        'primaryOccupations',
-        'language',
-        'gender'
-      ).all(),
-      countOf(prisma.orm.public.Person),
-    ])
+    return cache.getOrSet(
+      'borealis:filters:people',
+      async () => {
+        const [languages, genders, occupationRows, total] = await Promise.all([
+          prisma.orm.public.Person.groupBy('language').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Person.groupBy('gender').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Person.select('primaryOccupations').all(),
+          countOf(prisma.orm.public.Person),
+        ])
 
-    const occupationCounts: Record<string, number> = {}
-    const languageCounts: Record<string, number> = {}
-    const genderCounts: Record<string, number> = {}
-
-    for (const p of allPeople) {
-      if (Array.isArray(p.primaryOccupations)) {
-        for (const occ of p.primaryOccupations) {
-          if (occ) occupationCounts[occ] = (occupationCounts[occ] || 0) + 1
+        const occupationCounts: Record<string, number> = {}
+        for (const p of occupationRows) {
+          if (Array.isArray(p.primaryOccupations)) {
+            for (const occ of p.primaryOccupations) {
+              if (occ) occupationCounts[occ] = (occupationCounts[occ] || 0) + 1
+            }
+          }
         }
-      }
-      if (p.language) {
-        languageCounts[p.language] = (languageCounts[p.language] || 0) + 1
-      }
-      if (p.gender) {
-        genderCounts[p.gender] = (genderCounts[p.gender] || 0) + 1
-      }
-    }
 
-    return {
-      success: true,
-      occupations: Object.entries(occupationCounts)
-        .map(([value, count]) => ({ value, count }))
-        .sort((a, b) => b.count - a.count),
-      languages: Object.entries(languageCounts)
-        .map(([value, count]) => ({ value, count }))
-        .sort((a, b) => b.count - a.count),
-      genders: Object.entries(genderCounts)
-        .map(([value, count]) => ({ value, count }))
-        .sort((a, b) => b.count - a.count),
-      total,
-    }
+        return {
+          success: true,
+          occupations: Object.entries(occupationCounts)
+            .map(([value, count]) => ({ value, count }))
+            .sort((a, b) => b.count - a.count),
+          languages: languages
+            .filter((r) => Boolean(r.language))
+            .map((r) => ({ value: r.language as string, count: r.count }))
+            .sort((a, b) => b.count - a.count),
+          genders: genders
+            .filter((r) => Boolean(r.gender))
+            .map((r) => ({ value: r.gender as string, count: r.count }))
+            .sort((a, b) => b.count - a.count),
+          total,
+        }
+      },
+      600
+    )
   }
 
   public static async getPersonById(id: number) {

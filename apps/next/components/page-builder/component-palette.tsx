@@ -28,6 +28,7 @@ import { Badge } from "@workspace/ui/components/badge"
 import {
   DynamicIcon,
   ALL_TABLER_ICON_NAMES,
+  useTablerIconCatalogLoaded,
   type IrisNode,
 } from "@/components/iris-page"
 import type { PaletteCategory, PaletteItem } from "./types"
@@ -948,14 +949,16 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
     })
   }, [search, activeCategory])
 
+  const iconsLoaded = useTablerIconCatalogLoaded(activeCategory === "icons")
+
   const matchingIcons = React.useMemo(() => {
     if (activeCategory !== "icons") return []
-    if (!search.trim()) return ALL_TABLER_ICON_NAMES
+    if (!search.trim()) return [...ALL_TABLER_ICON_NAMES]
     const q = search.toLowerCase().replace(/^icon/, "")
     return ALL_TABLER_ICON_NAMES.filter((name) =>
       name.toLowerCase().includes(q)
     )
-  }, [search, activeCategory])
+  }, [search, activeCategory, iconsLoaded])
 
   const categories: Array<{ id: string; label: string }> = [
     { id: "all", label: "All" },

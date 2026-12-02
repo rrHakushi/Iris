@@ -6,6 +6,7 @@ import { MediaQueueManager } from '../sync/media.queue'
 import { fetchMediaRelations } from '../_shared/media-relations.helper'
 import { MediaEntitySyncer } from '../sync/media-entity.syncer'
 import { fetchTopCharacters, flattenGenres, flattenTags, imageSource } from '../_shared/media-overview.helper'
+import { cache } from '../../../core/utils/cache'
 
 export interface BookCatalogQuery {
   cursor?: number
@@ -165,36 +166,39 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
   }
 
   public static async getFilters() {
-    const [allBooks, allGenres] = await Promise.all([
-      prisma.orm.public.Book.select('status', 'format', 'releaseDateYear').all(),
-      prisma.orm.public.Genre.select('id', 'name')
-        .include('books', (b) => b.count())
-        .orderBy((g) => g.name.asc())
-        .all(),
-    ])
+    return cache.getOrSet(
+      'borealis:filters:books',
+      async () => {
+        const [statuses, formats, years, allGenres] = await Promise.all([
+          prisma.orm.public.Book.groupBy('status').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Book.groupBy('format').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Book.groupBy('releaseDateYear').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Genre.select('id', 'name')
+            .include('books', (b) => b.count())
+            .orderBy((g) => g.name.asc())
+            .all(),
+        ])
 
-    const statusCounts: Record<string, number> = {}
-    const formatCounts: Record<string, number> = {}
-    const yearCounts: Record<number, number> = {}
-
-    for (const b of allBooks) {
-      if (b.status) statusCounts[b.status] = (statusCounts[b.status] || 0) + 1
-      if (b.format) formatCounts[b.format] = (formatCounts[b.format] || 0) + 1
-      if (b.releaseDateYear) yearCounts[b.releaseDateYear] = (yearCounts[b.releaseDateYear] || 0) + 1
-    }
-
-    return {
-      success: true,
-      statuses: Object.entries(statusCounts).map(([value, count]) => ({ value, count })),
-      formats: Object.entries(formatCounts).map(([value, count]) => ({ value, count })),
-      genres: allGenres
-        .map((g: any) => ({ value: g.name, count: g.books ?? 0 }))
-        .filter((g) => g.count > 0),
-      tags: [],
-      years: Object.entries(yearCounts)
-        .map(([value, count]) => ({ value: Number(value), count }))
-        .sort((a, b) => b.value - a.value),
-    }
+        return {
+          success: true,
+          statuses: statuses
+            .filter((r) => r.status !== null)
+            .map((r) => ({ value: r.status as string, count: r.count })),
+          formats: formats
+            .filter((r) => r.format !== null)
+            .map((r) => ({ value: r.format as string, count: r.count })),
+          genres: allGenres
+            .map((g: any) => ({ value: g.name, count: g.books ?? 0 }))
+            .filter((g) => g.count > 0),
+          tags: [],
+          years: years
+            .filter((r) => r.releaseDateYear !== null)
+            .map((r) => ({ value: Number(r.releaseDateYear), count: r.count }))
+            .sort((a, b) => b.value - a.value),
+        }
+      },
+      600
+    )
   }
 
   public static async getById(id: number) {

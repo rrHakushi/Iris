@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 
 import {
   IconCheck,
@@ -52,22 +53,16 @@ export function BorealisCardImage({
     data.type === "episodes"
   const effectiveOnScoreChange = onScoreChange ?? config.onScoreChange
 
-  return (
-    <a
-      href={data.href && data.href !== "#" ? data.href : undefined}
-      onClick={(e) => {
-        if (!data.href || data.href === "#") {
-          e.preventDefault()
-        }
-      }}
-      className={cn(
-        "relative block w-full overflow-hidden rounded-xl bg-muted outline-none focus-visible:ring-2 focus-visible:ring-primary select-none",
-        effectiveRatio === "square" && "aspect-square",
-        (effectiveRatio === "poster" || !effectiveRatio) && "aspect-[2/3] aspect-2/3",
-        effectiveRatio === "video" && "aspect-video",
-        className
-      )}
-    >
+  const containerClassName = cn(
+    "relative block w-full overflow-hidden rounded-xl bg-muted outline-none focus-visible:ring-2 focus-visible:ring-primary select-none",
+    effectiveRatio === "square" && "aspect-square",
+    (effectiveRatio === "poster" || !effectiveRatio) && "aspect-[2/3] aspect-2/3",
+    effectiveRatio === "video" && "aspect-video",
+    className
+  )
+
+  const content = (
+    <>
       {data.image && !imageError ? (
         <img
           src={data.image}
@@ -230,7 +225,17 @@ export function BorealisCardImage({
       )}
 
       {children}
-    </a>
+    </>
   )
+
+  if (data.href && data.href !== "#") {
+    return (
+      <Link href={data.href} className={containerClassName}>
+        {content}
+      </Link>
+    )
+  }
+
+  return <div className={containerClassName}>{content}</div>
 }
 

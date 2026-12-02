@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useRef, useState } from "react"
+import Link from "next/link"
 import { createPortal } from "react-dom"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { cn } from "@workspace/ui/lib/utils"
@@ -168,12 +169,12 @@ function ServarrCardHoverPopover({
         <div className="flex flex-col gap-0.5">
           <h4 className="line-clamp-2 font-mono text-sm sm:text-base font-extrabold text-foreground">
             {data.href && data.href !== "#" ? (
-              <a
+              <Link
                 href={data.href}
                 className="text-foreground transition-colors hover:text-primary hover:underline"
               >
                 {data.title}
-              </a>
+              </Link>
             ) : (
               data.title
             )}
@@ -292,24 +293,42 @@ export function ServarrMediaCard({
         className="bcard group/bcard relative flex w-full flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-2 text-start text-primary transition-all duration-200 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 sm:gap-4"
       >
         <div className="relative aspect-2/3 w-20 shrink-0 overflow-hidden rounded-xl bg-muted select-none sm:w-24">
-          <a
-            href={data.href && data.href !== "#" ? data.href : undefined}
-            className="block size-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            {data.image && !imageError ? (
-              <img
-                src={data.image}
-                alt={data.title}
-                loading="lazy"
-                onError={() => setImageError(true)}
-                className="size-full rounded-xl object-cover"
-              />
-            ) : (
-              <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground/60">
-                <FallbackIcon className="size-6" />
-              </div>
-            )}
-          </a>
+          {data.href && data.href !== "#" ? (
+            <Link
+              href={data.href}
+              className="block size-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {data.image && !imageError ? (
+                <img
+                  src={data.image}
+                  alt={data.title}
+                  loading="lazy"
+                  onError={() => setImageError(true)}
+                  className="size-full rounded-xl object-cover"
+                />
+              ) : (
+                <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground/60">
+                  <FallbackIcon className="size-6" />
+                </div>
+              )}
+            </Link>
+          ) : (
+            <div className="block size-full">
+              {data.image && !imageError ? (
+                <img
+                  src={data.image}
+                  alt={data.title}
+                  loading="lazy"
+                  onError={() => setImageError(true)}
+                  className="size-full rounded-xl object-cover"
+                />
+              ) : (
+                <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground/60">
+                  <FallbackIcon className="size-6" />
+                </div>
+              )}
+            </div>
+          )}
           {selectable && Number.isFinite(numericId) && onToggleSelect && (
             <div
               onClick={stopNav}
@@ -326,13 +345,22 @@ export function ServarrMediaCard({
 
         <div className="flex min-w-0 flex-1 flex-col gap-1.5 pe-1">
           <div className="min-w-0">
-            <a
-              href={data.href && data.href !== "#" ? data.href : undefined}
-              title={data.title}
-              className="line-clamp-1 font-mono text-sm font-bold tracking-tight text-foreground transition-colors hover:text-primary hover:underline sm:text-base"
-            >
-              {data.title}
-            </a>
+            {data.href && data.href !== "#" ? (
+              <Link
+                href={data.href}
+                title={data.title}
+                className="line-clamp-1 font-mono text-sm font-bold tracking-tight text-foreground transition-colors hover:text-primary hover:underline sm:text-base"
+              >
+                {data.title}
+              </Link>
+            ) : (
+              <span
+                title={data.title}
+                className="line-clamp-1 font-mono text-sm font-bold tracking-tight text-foreground sm:text-base"
+              >
+                {data.title}
+              </span>
+            )}
             {data.subtext && (
               <span className="block truncate font-mono text-[11px] text-muted-foreground">
                 {data.subtext}
@@ -375,32 +403,48 @@ export function ServarrMediaCard({
           variant === "banner" ? "aspect-video" : "aspect-2/3"
         )}
       >
-        <a
-          href={data.href && data.href !== "#" ? data.href : undefined}
-          onClick={(e) => {
-            if (!data.href || data.href === "#") {
-              e.preventDefault()
-            }
-          }}
-          className="block size-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          {data.image && !imageError ? (
-            <img
-              src={data.image}
-              alt={data.title}
-              loading="lazy"
-              onError={() => setImageError(true)}
-              className="size-full rounded-xl object-cover"
-            />
-          ) : (
-            <div className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-muted-foreground/60">
-              <FallbackIcon className="size-8" />
-              <span className="text-center text-[10px] font-medium capitalize">
-                {data.type}
-              </span>
-            </div>
-          )}
-        </a>
+        {data.href && data.href !== "#" ? (
+          <Link
+            href={data.href}
+            className="block size-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {data.image && !imageError ? (
+              <img
+                src={data.image}
+                alt={data.title}
+                loading="lazy"
+                onError={() => setImageError(true)}
+                className="size-full rounded-xl object-cover"
+              />
+            ) : (
+              <div className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-muted-foreground/60">
+                <FallbackIcon className="size-8" />
+                <span className="text-center text-[10px] font-medium capitalize">
+                  {data.type}
+                </span>
+              </div>
+            )}
+          </Link>
+        ) : (
+          <div className="block size-full">
+            {data.image && !imageError ? (
+              <img
+                src={data.image}
+                alt={data.title}
+                loading="lazy"
+                onError={() => setImageError(true)}
+                className="size-full rounded-xl object-cover"
+              />
+            ) : (
+              <div className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-muted-foreground/60">
+                <FallbackIcon className="size-8" />
+                <span className="text-center text-[10px] font-medium capitalize">
+                  {data.type}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Top-Start Checkbox + Progress Pill */}
         <div className="pointer-events-none absolute start-1.5 top-1.5 z-10 flex items-center gap-1">
@@ -422,18 +466,22 @@ export function ServarrMediaCard({
 
       {/* Title & Compact Subtitle */}
       <div className="flex min-w-0 flex-col gap-0.5 px-1 py-1.5">
-        <a
-          href={data.href && data.href !== "#" ? data.href : undefined}
-          onClick={(e) => {
-            if (!data.href || data.href === "#") {
-              e.preventDefault()
-            }
-          }}
-          title={data.title}
-          className="block truncate font-mono text-xs font-bold text-foreground transition-colors hover:text-primary hover:underline sm:text-sm"
-        >
-          {data.title}
-        </a>
+        {data.href && data.href !== "#" ? (
+          <Link
+            href={data.href}
+            title={data.title}
+            className="block truncate font-mono text-xs font-bold text-foreground transition-colors hover:text-primary hover:underline sm:text-sm"
+          >
+            {data.title}
+          </Link>
+        ) : (
+          <span
+            title={data.title}
+            className="block truncate font-mono text-xs font-bold text-foreground sm:text-sm"
+          >
+            {data.title}
+          </span>
+        )}
         {data.subtext && (
           <span
             title={data.subtext}

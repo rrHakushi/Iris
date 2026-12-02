@@ -1,11 +1,10 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
+import { describe, expect, it, beforeEach, afterEach } from 'bun:test'
 import { Elysia } from 'elysia'
 import { eleuthiaQc } from '../../src/apps/eleuthia/qc/qc.ctrl'
 import { isHttpError } from '../../src/core/errors/http-errors'
-import { signUserJwt } from '../../src/core/utils/auth-crypto'
+import { signUserJwt, verifyJwtToken } from '../../src/core/utils/auth-crypto'
 import { cache } from '../../src/core/utils/cache'
 import { prisma } from '@NamelessLiberty/db'
-import { jwtVerify } from 'jose'
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for Users
@@ -20,8 +19,12 @@ interface MockUser {
 }
 
 let mockUsers: MockUser[] = []
+let originalOrm: any = null
 
 function setupPrismaMock() {
+  if (!originalOrm) {
+    originalOrm = (prisma as any).orm
+  }
   mockUsers = [
     {
       id: 'user-alice-123',
@@ -39,8 +42,18 @@ function setupPrismaMock() {
     },
   ]
 
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
-    return mockUsers.find((u) => u.id === where.id) ?? null
+  ;(prisma as any).orm = {
+    public: {
+      User: {
+        select: () => ({
+          first: async (where: any) =>
+            mockUsers.find((u) => u.id === where?.id) ?? null,
+        }),
+        where: (where: any) => ({
+          first: async () => mockUsers.find((u) => u.id === where?.id) ?? null,
+        }),
+      },
+    },
   }
 }
 
@@ -67,6 +80,12 @@ describe('Comprehensive Eleuthia Quick Connect (QC) Test Suite', () => {
       username: 'alice',
       email: 'alice@example.com',
     })
+  })
+
+  afterEach(() => {
+    if (originalOrm) {
+      ;(prisma as any).orm = originalOrm
+    }
   })
 
   // ===========================================================================
@@ -256,14 +275,12 @@ describe('Comprehensive Eleuthia Quick Connect (QC) Test Suite', () => {
       expect(approvedData.token).toBeDefined()
 
       // 5. Verify issued JWT token
-      const secret = Bun.env.JWT_SECRET || 'iris-default-secret-key-32-chars!!'
-      const { payload: decoded } = await jwtVerify(
-        approvedData.token,
-        new TextEncoder().encode(secret)
-      )
-      expect(decoded).toBeDefined()
-      expect(decoded?.id).toBe('user-alice-123')
-      expect(decoded?.username).toBe('alice')
+      const decoded = await verifyJwtToken(approvedData.token)
+      expect(decoded).not.toBe(false)
+      if (decoded) {
+        expect(decoded.id).toBe('user-alice-123')
+        expect(decoded.username).toBe('alice')
+      }
 
       // 6. Attempting to approve the code a second time fails (single-use code)
       const approveAgain = await app.handle(

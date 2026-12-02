@@ -85,20 +85,26 @@ export class AkaromiVaultService extends BaseService {
    * Imports ciphers into the user's vault.
    */
   public async importVault(userId: string, body: ImportVaultBody) {
-    // Step 1: Validate and persist each non-empty encrypted cipher payload
-    let importedCiphersCount = 0
-    for (const cipherItem of body.ciphers) {
-      if (cipherItem.encryptedTitle?.trim() && cipherItem.encryptedData?.trim()) {
-        await prisma.orm.public.PassCipher.create({
-          userId,
-          type: cipherItem.type,
-          encryptedTitle: cipherItem.encryptedTitle,
-          encryptedData: cipherItem.encryptedData,
-          favorite: cipherItem.favorite ?? false,
-        })
-        importedCiphersCount++
-      }
+    // Step 1: Validate and batch-persist non-empty encrypted cipher payloads
+    const validCiphers = body.ciphers.filter(
+      (c) => c.encryptedTitle?.trim() && c.encryptedData?.trim()
+    )
+
+    if (validCiphers.length > 0) {
+      await Promise.all(
+        validCiphers.map((cipherItem) =>
+          prisma.orm.public.PassCipher.create({
+            userId,
+            type: cipherItem.type,
+            encryptedTitle: cipherItem.encryptedTitle,
+            encryptedData: cipherItem.encryptedData,
+            favorite: cipherItem.favorite ?? false,
+          })
+        )
+      )
     }
+
+    const importedCiphersCount = validCiphers.length
 
     // Step 2: Return summary count of imported ciphers
     return {

@@ -9,9 +9,24 @@ const apiUrl = rawApiUrl.replace(/\$\{ELYSIA_PORT\}|\$ELYSIA_PORT/g, "4000")
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
   allowedDevOrigins: ["100.83.32.74"],
   typescript: {
     ignoreBuildErrors: true,
+  },
+  experimental: {
+    optimizePackageImports: [
+      "@tabler/icons-react",
+      "recharts",
+      "@workspace/ui",
+      "@NamelessLiberty/shared",
+      "@NamelessLiberty/borealis",
+      "@NamelessLiberty/akaromi",
+      "@NamelessLiberty/kiroshi",
+      "@NamelessLiberty/eleuthia",
+      "@NamelessLiberty/reliquary",
+      "@NamelessLiberty/tesseract",
+    ],
   },
   transpilePackages: [
     "@workspace/ui",

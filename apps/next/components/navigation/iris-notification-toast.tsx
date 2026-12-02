@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
@@ -404,14 +405,27 @@ export function IrisNotificationToast({
           {item.type === "INFO" && (
             <div className="flex items-center gap-2">
               {item.content.link ? (
-                <a
-                  href={item.content.link}
-                  onClick={onDismiss}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                >
-                  <span>{t("openReference")}</span>
-                  <IconArrowRight className="size-3.5" />
-                </a>
+                item.content.link.startsWith("/") ? (
+                  <Link
+                    href={item.content.link}
+                    onClick={onDismiss}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                  >
+                    <span>{t("openReference")}</span>
+                    <IconArrowRight className="size-3.5" />
+                  </Link>
+                ) : (
+                  <a
+                    href={item.content.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={onDismiss}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                  >
+                    <span>{t("openReference")}</span>
+                    <IconArrowRight className="size-3.5" />
+                  </a>
+                )
               ) : null}
               <Button
                 variant="outline"

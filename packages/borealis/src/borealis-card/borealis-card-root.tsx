@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -42,6 +43,7 @@ export function BorealisCardRoot({
   className,
   children,
 }: BorealisCardRootProps) {
+  const router = useRouter()
   const [isHovered, setIsHovered] = useState(false)
   const [isHoverCardEditing, setIsHoverCardEditing] = useState(false)
   const [popoverPlacement, setPopoverPlacement] = useState<"left" | "right">("right")
@@ -150,8 +152,8 @@ export function BorealisCardRoot({
       const anchor = containerRef.current?.querySelector<HTMLAnchorElement>("a[href]")
       if (anchor) {
         anchor.click()
-      } else if (typeof window !== "undefined") {
-        window.location.assign(data.href)
+      } else {
+        router.push(data.href)
       }
     }
   }

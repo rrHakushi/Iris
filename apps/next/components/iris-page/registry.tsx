@@ -1,9 +1,30 @@
 "use client"
 
 import * as React from "react"
-import * as TablerIcons from "@tabler/icons-react"
+import dynamic from "next/dynamic"
+import {
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconBulb,
+  IconCheck,
+  IconCode,
+  IconCopy,
+  IconInfoCircle,
+  IconNote,
+} from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
-import { AlgoBuilder } from "@/components/algo-builder"
+import {
+  TABLER_ICON_MAP,
+  ALL_TABLER_ICON_NAMES,
+  loadTablerIconCatalog,
+  useTablerIconCatalogLoaded,
+  resolveTablerIcon,
+} from "./tabler-icons-catalog"
+
+const AlgoBuilder = dynamic(
+  () => import("@/components/algo-builder").then((m) => m.AlgoBuilder),
+  { ssr: false }
+)
 
 // Import all UI primitives and components from @workspace/ui
 import {
@@ -65,7 +86,10 @@ import {
   ButtonGroup,
   ButtonGroupText,
 } from "@workspace/ui/components/button-group"
-import { Calendar } from "@workspace/ui/components/calendar"
+const Calendar = dynamic(
+  () => import("@workspace/ui/components/calendar").then((m) => m.Calendar),
+  { ssr: false }
+)
 import {
   Card,
   CardHeader,
@@ -75,21 +99,50 @@ import {
   CardContent,
   CardFooter,
 } from "@workspace/ui/components/card"
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselPrevious,
-  CarouselNext,
-} from "@workspace/ui/components/carousel"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
-  ChartStyle,
-} from "@workspace/ui/components/chart"
+const Carousel = dynamic(
+  () => import("@workspace/ui/components/carousel").then((m) => m.Carousel),
+  { ssr: false }
+)
+const CarouselContent = dynamic(
+  () => import("@workspace/ui/components/carousel").then((m) => m.CarouselContent),
+  { ssr: false }
+)
+const CarouselItem = dynamic(
+  () => import("@workspace/ui/components/carousel").then((m) => m.CarouselItem),
+  { ssr: false }
+)
+const CarouselPrevious = dynamic(
+  () => import("@workspace/ui/components/carousel").then((m) => m.CarouselPrevious),
+  { ssr: false }
+)
+const CarouselNext = dynamic(
+  () => import("@workspace/ui/components/carousel").then((m) => m.CarouselNext),
+  { ssr: false }
+)
+const ChartContainer = dynamic(
+  () => import("@workspace/ui/components/chart").then((m) => m.ChartContainer),
+  { ssr: false }
+)
+const ChartTooltip = dynamic(
+  () => import("@workspace/ui/components/chart").then((m) => m.ChartTooltip),
+  { ssr: false }
+)
+const ChartTooltipContent = dynamic(
+  () => import("@workspace/ui/components/chart").then((m) => m.ChartTooltipContent),
+  { ssr: false }
+)
+const ChartLegend = dynamic(
+  () => import("@workspace/ui/components/chart").then((m) => m.ChartLegend),
+  { ssr: false }
+)
+const ChartLegendContent = dynamic(
+  () => import("@workspace/ui/components/chart").then((m) => m.ChartLegendContent),
+  { ssr: false }
+)
+const ChartStyle = dynamic(
+  () => import("@workspace/ui/components/chart").then((m) => m.ChartStyle),
+  { ssr: false }
+)
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
   Collapsible,
@@ -114,17 +167,42 @@ import {
   ComboboxTrigger,
   ComboboxValue,
 } from "@workspace/ui/components/combobox"
-import {
-  Command,
-  CommandDialog,
-  CommandInput,
-  CommandList,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
-  CommandShortcut,
-  CommandSeparator,
-} from "@workspace/ui/components/command"
+const Command = dynamic(
+  () => import("@workspace/ui/components/command").then((m) => m.Command),
+  { ssr: false }
+)
+const CommandDialog = dynamic(
+  () => import("@workspace/ui/components/command").then((m) => m.CommandDialog),
+  { ssr: false }
+)
+const CommandInput = dynamic(
+  () => import("@workspace/ui/components/command").then((m) => m.CommandInput),
+  { ssr: false }
+)
+const CommandList = dynamic(
+  () => import("@workspace/ui/components/command").then((m) => m.CommandList),
+  { ssr: false }
+)
+const CommandEmpty = dynamic(
+  () => import("@workspace/ui/components/command").then((m) => m.CommandEmpty),
+  { ssr: false }
+)
+const CommandGroup = dynamic(
+  () => import("@workspace/ui/components/command").then((m) => m.CommandGroup),
+  { ssr: false }
+)
+const CommandItem = dynamic(
+  () => import("@workspace/ui/components/command").then((m) => m.CommandItem),
+  { ssr: false }
+)
+const CommandShortcut = dynamic(
+  () => import("@workspace/ui/components/command").then((m) => m.CommandShortcut),
+  { ssr: false }
+)
+const CommandSeparator = dynamic(
+  () => import("@workspace/ui/components/command").then((m) => m.CommandSeparator),
+  { ssr: false }
+)
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -286,11 +364,18 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@workspace/ui/components/radio-group"
-import {
-  ResizablePanelGroup,
-  ResizablePanel,
-  ResizableHandle,
-} from "@workspace/ui/components/resizable"
+const ResizablePanelGroup = dynamic(
+  () => import("@workspace/ui/components/resizable").then((m) => m.ResizablePanelGroup),
+  { ssr: false }
+)
+const ResizablePanel = dynamic(
+  () => import("@workspace/ui/components/resizable").then((m) => m.ResizablePanel),
+  { ssr: false }
+)
+const ResizableHandle = dynamic(
+  () => import("@workspace/ui/components/resizable").then((m) => m.ResizableHandle),
+  { ssr: false }
+)
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Select,
@@ -336,66 +421,33 @@ import {
 import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
 
 // ============================================================================
-// Tabler Icons Universal Registry (O(1) Indexed Coverage of ALL 3,500+ Icons)
+// Tabler Icons Universal Registry (Curated Fast Path + On-Demand Async Catalog)
 // ============================================================================
 
-export const TABLER_ICON_MAP = new Map<string, React.ComponentType<any>>()
-export const ALL_TABLER_ICON_NAMES: string[] = []
-
-function isValidIconComponent(
-  value: unknown
-): value is React.ComponentType<any> {
-  return (
-    typeof value === "function" ||
-    (typeof value === "object" && value !== null && "$$typeof" in value)
-  )
+export {
+  TABLER_ICON_MAP,
+  ALL_TABLER_ICON_NAMES,
+  loadTablerIconCatalog,
+  useTablerIconCatalogLoaded,
+  resolveTablerIcon,
 }
 
-for (const [exportName, Component] of Object.entries(TablerIcons)) {
-  if (!exportName.startsWith("Icon") || !isValidIconComponent(Component)) {
-    continue
+const lazyIconComponentCache = new Map<string, React.ComponentType<any>>()
+
+function getLazyTablerIcon(name: string): React.ComponentType<any> {
+  let cached = lazyIconComponentCache.get(name)
+  if (!cached) {
+    cached = function LazyTablerIcon(props: Record<string, any>) {
+      return <DynamicIcon name={name} {...props} />
+    }
+    lazyIconComponentCache.set(name, cached)
   }
-  ALL_TABLER_ICON_NAMES.push(exportName)
-  const lowerName = exportName.toLowerCase()
-  TABLER_ICON_MAP.set(lowerName, Component)
-  // Map without "Icon" prefix (e.g. "sparkles" -> IconSparkles)
-  const stripped = exportName.slice(4).toLowerCase()
-  TABLER_ICON_MAP.set(stripped, Component)
+  return cached
 }
 
 /**
- * Resolves any Tabler icon by any variation:
- * "IconSparkles", "Sparkles", "sparkles", "icon-chevron-right", "chevron_right", etc.
- */
-export function resolveTablerIcon(
-  name: string
-): React.ComponentType<any> | undefined {
-  if (!name) return undefined
-
-  const raw = TablerIcons as Record<string, unknown>
-
-  // 1. Direct export lookup (restricted to actual Icon* exports)
-  if (name.startsWith("Icon") && isValidIconComponent(raw[name])) {
-    return raw[name]
-  }
-
-  // 2. PascalCase with "Icon" prefix
-  const pascalWithIcon = name.startsWith("Icon")
-    ? name
-    : `Icon${name.charAt(0).toUpperCase()}${name.slice(1)}`
-  if (isValidIconComponent(raw[pascalWithIcon])) {
-    return raw[pascalWithIcon]
-  }
-
-  // 3. Fast normalized lookup (handles kebab-case, snake_case, lowercase)
-  const normalized = name.replace(/[-_\s]/g, "").toLowerCase()
-  return (
-    TABLER_ICON_MAP.get(normalized) || TABLER_ICON_MAP.get(`icon${normalized}`)
-  )
-}
-
-/**
- * Universal Dynamic Tabler Icon component that resolves every single icon in @tabler/icons-react.
+ * Universal Dynamic Tabler Icon component that resolves curated icons synchronously
+ * and lazy-loads the full @tabler/icons-react catalog on demand for any other icon.
  */
 export function DynamicIcon({
   name,
@@ -410,15 +462,17 @@ export function DynamicIcon({
   stroke?: number | string
   [key: string]: any
 }) {
-  const IconComponent = resolveTablerIcon(name)
+  const initialIcon = resolveTablerIcon(name)
+  const catalogLoaded = useTablerIconCatalogLoaded(!initialIcon && Boolean(name))
+  const IconComponent = initialIcon || (catalogLoaded ? resolveTablerIcon(name) : undefined)
 
   if (!IconComponent) {
     return (
       <span
         className={`inline-flex size-4 items-center justify-center rounded bg-muted text-[10px] text-muted-foreground ${className || ""}`}
-        title={`Icon "${name}" not found`}
+        title={catalogLoaded ? `Icon "${name}" not found` : undefined}
       >
-        ?
+        {catalogLoaded ? "?" : ""}
       </span>
     )
   }
@@ -597,18 +651,18 @@ export const Callout: React.FC<CalloutProps> = ({
   }
 
   const defaultIcons: Record<string, React.ComponentType<any>> = {
-    info: TablerIcons.IconInfoCircle,
-    tip: TablerIcons.IconBulb,
-    warning: TablerIcons.IconAlertTriangle,
-    danger: TablerIcons.IconAlertCircle,
-    destructive: TablerIcons.IconAlertCircle,
-    note: TablerIcons.IconNote,
+    info: IconInfoCircle,
+    tip: IconBulb,
+    warning: IconAlertTriangle,
+    danger: IconAlertCircle,
+    destructive: IconAlertCircle,
+    note: IconNote,
   }
 
   const IconComp: React.ComponentType<any> =
-    (icon ? resolveTablerIcon(icon) : undefined) ||
+    (icon ? resolveTablerIcon(icon) || getLazyTablerIcon(icon) : undefined) ||
     defaultIcons[variant] ||
-    TablerIcons.IconInfoCircle
+    IconInfoCircle
 
   return (
     <div
@@ -683,7 +737,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
       {(filename || language) && (
         <div className="flex items-center justify-between border-b border-border/60 bg-muted/60 px-4 py-2 font-mono text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
-            <TablerIcons.IconCode className="size-3.5" />
+            <IconCode className="size-3.5" />
             <span className="font-semibold text-foreground">
               {filename || language}
             </span>
@@ -696,12 +750,12 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
             >
               {copied ? (
                 <>
-                  <TablerIcons.IconCheck className="size-3.5 text-emerald-500" />
+                  <IconCheck className="size-3.5 text-emerald-500" />
                   <span className="font-medium text-emerald-500">Copied</span>
                 </>
               ) : (
                 <>
-                  <TablerIcons.IconCopy className="size-3.5" />
+                  <IconCopy className="size-3.5" />
                   <span>Copy</span>
                 </>
               )}
@@ -1270,6 +1324,11 @@ export function resolveComponent(
   // 5. Check hyphenated custom web component tags (e.g. "my-widget")
   if (/^[a-z][a-z0-9]*-[a-z0-9-]+$/.test(type) && !type.startsWith("icon-")) {
     return type
+  }
+
+  // 6. Lazy Tabler Icon fallback for un-curated icon names (e.g. "IconBrandGithub", "icon-rocket")
+  if (/^Icon[A-Z]/.test(type) || type.startsWith("icon-")) {
+    return getLazyTablerIcon(type)
   }
 
   return undefined

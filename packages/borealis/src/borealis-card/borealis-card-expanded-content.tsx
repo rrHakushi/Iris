@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 
 import { IconCalendar, IconClock } from "@tabler/icons-react"
 
@@ -46,52 +47,72 @@ export function BorealisCardExpandedContent({
           className
         )}
       >
-        <a
-          href={data.href && data.href !== "#" ? data.href : undefined}
-          onClick={(e) => {
-            if (!data.href || data.href === "#") {
-              e.preventDefault()
-            }
-          }}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="block size-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          {data.image && !imageError ? (
-            <img
-              src={data.image}
-              alt={data.title}
-              loading={priority ? "eager" : "lazy"}
-              onError={() => setImageError(true)}
-              className="size-full rounded-xl object-cover"
-            />
-          ) : (
-            <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground/60">
-              {getEntityFallbackIcon(data.type)}
-              <span className="text-center text-[10px] font-medium capitalize">
-                {data.type}
-              </span>
-            </div>
-          )}
-        </a>
+        {data.href && data.href !== "#" ? (
+          <Link
+            href={data.href}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="block size-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {data.image && !imageError ? (
+              <img
+                src={data.image}
+                alt={data.title}
+                loading={priority ? "eager" : "lazy"}
+                onError={() => setImageError(true)}
+                className="size-full rounded-xl object-cover"
+              />
+            ) : (
+              <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground/60">
+                {getEntityFallbackIcon(data.type)}
+                <span className="text-center text-[10px] font-medium capitalize">
+                  {data.type}
+                </span>
+              </div>
+            )}
+          </Link>
+        ) : (
+          <div className="block size-full">
+            {data.image && !imageError ? (
+              <img
+                src={data.image}
+                alt={data.title}
+                loading={priority ? "eager" : "lazy"}
+                onError={() => setImageError(true)}
+                className="size-full rounded-xl object-cover"
+              />
+            ) : (
+              <div className="flex size-full flex-col items-center justify-center gap-1 p-2 text-muted-foreground/60">
+                {getEntityFallbackIcon(data.type)}
+                <span className="text-center text-[10px] font-medium capitalize">
+                  {data.type}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* 2. Header Content next to Image (matching hoverCard header) */}
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 pe-1">
         {/* Title */}
         <div className="flex flex-col gap-0.5 min-w-0">
-          <a
-            href={data.href && data.href !== "#" ? data.href : undefined}
-            onClick={(e) => {
-              if (!data.href || data.href === "#") {
-                e.preventDefault()
-              }
-            }}
-            title={data.title}
-            className="line-clamp-2 font-mono text-sm sm:text-base font-bold tracking-tight text-primary transition-colors group-hover/bcard:underline"
-          >
-            {data.title}
-          </a>
+          {data.href && data.href !== "#" ? (
+            <Link
+              href={data.href}
+              title={data.title}
+              className="line-clamp-2 font-mono text-sm sm:text-base font-bold tracking-tight text-primary transition-colors group-hover/bcard:underline"
+            >
+              {data.title}
+            </Link>
+          ) : (
+            <span
+              title={data.title}
+              className="line-clamp-2 font-mono text-sm sm:text-base font-bold tracking-tight text-primary"
+            >
+              {data.title}
+            </span>
+          )}
 
           {shouldShowSubtitle && (data.titleNative || data.titleSecondary) && (
             <span

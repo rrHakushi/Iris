@@ -109,8 +109,6 @@ export const IrisSidebarUserCard = React.forwardRef<
                 fill
                 sizes="48px"
                 unoptimized
-                loading="eager"
-                priority
                 className="object-contain"
               />
             </div>
@@ -167,8 +165,6 @@ export const IrisSidebarUserCard = React.forwardRef<
                 fill
                 sizes="48px"
                 unoptimized
-                loading="eager"
-                priority
                 className="object-contain"
               />
             </div>

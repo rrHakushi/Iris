@@ -1,7 +1,7 @@
 Bun.env.JWT_SECRET = 'iris-default-secret-key-32-chars!!'
 Bun.env.NEXT_PUBLIC_URL = 'http://localhost:3000'
 
-import { describe, expect, it, beforeEach } from 'bun:test'
+import { describe, expect, it, beforeEach, afterEach } from 'bun:test'
 import { Elysia } from 'elysia'
 import { session, resolveSessionFromRequest } from '../../src/core/plugins/session'
 import { signUserJwt } from '../../src/core/utils/auth-crypto'
@@ -17,8 +17,12 @@ interface MockUser {
 }
 
 let mockUsers: MockUser[] = []
+let originalOrm: any = null
 
 function setupPrismaMock() {
+  if (!originalOrm) {
+    originalOrm = (prisma as any).orm
+  }
   mockUsers = [
     {
       id: '00000000-0000-0000-0000-000000000001',
@@ -36,23 +40,21 @@ function setupPrismaMock() {
     },
   ]
 
-  if (!(prisma as any).orm) {
-    ;(prisma as any).orm = { public: {} }
-  }
-  if (!(prisma as any).orm.public) {
-    ;(prisma as any).orm.public = {}
-  }
-  ;(prisma as any).orm.public.User = {
-    select: (..._fields: string[]) => ({
-      first: async (where: any) => {
-        return mockUsers.find((u) => u.id === where?.id) ?? null
+  ;(prisma as any).orm = {
+    public: {
+      User: {
+        select: (..._fields: string[]) => ({
+          first: async (where: any) => {
+            return mockUsers.find((u) => u.id === where?.id) ?? null
+          },
+        }),
+        where: (where: any) => ({
+          first: async () => {
+            return mockUsers.find((u) => u.id === where?.id) ?? null
+          },
+        }),
       },
-    }),
-    where: (where: any) => ({
-      first: async () => {
-        return mockUsers.find((u) => u.id === where?.id) ?? null
-      },
-    }),
+    },
   }
 }
 
@@ -86,6 +88,12 @@ describe('Session Plugin Test Suite', () => {
   beforeEach(() => {
     Bun.env.JWT_SECRET = SECRET
     setupPrismaMock()
+  })
+
+  afterEach(() => {
+    if (originalOrm) {
+      ;(prisma as any).orm = originalOrm
+    }
   })
 
   it('handles unauthenticated requests gracefully', async () => {

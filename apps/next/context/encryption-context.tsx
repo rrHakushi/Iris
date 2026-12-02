@@ -6,6 +6,7 @@ import React, {
   useEffect,
   useState,
   useCallback,
+  useMemo,
   useRef,
 } from "react"
 import { useSession } from "@/context/session-context"
@@ -100,31 +101,47 @@ export function EncryptionProvider({
       setError(null)
 
       try {
-        // 1. Check if we have an active session key in encrypted session storage
-        const sessionSecret = await loadSessionSecretKey(userId || undefined)
+        const [sessionSecret, cached] = await Promise.all([
+          loadSessionSecretKey(userId || undefined),
+          !forceServer && userId ? getVaultRecord(userId) : Promise.resolve(null),
+        ])
+
         if (sessionSecret) {
           inMemorySecretKey = sessionSecret
           setSecretKey(sessionSecret)
           setIsActive(true)
         }
 
-        // 2. Check local IndexedDB cache first if user is available and not forcing server
-        if (!forceServer && userId) {
-          const cached = await getVaultRecord(userId)
-          if (cached) {
-            setPublicKey(cached.publicKey)
-            setEncryptedPrivateKey(cached.encryptedPrivateKey)
-            setFingerprint(calculateKeyFingerprint(cached.publicKey))
-            if (inMemorySecretKey) {
-              setIsActive(true)
+        if (cached) {
+          setPublicKey(cached.publicKey)
+          setEncryptedPrivateKey(cached.encryptedPrivateKey)
+          setFingerprint(calculateKeyFingerprint(cached.publicKey))
+          if (sessionSecret || inMemorySecretKey) {
+            setIsActive(true)
+          }
+          if (!forceServer && cached.publicKey) {
+            return {
+              userId: cached.userId || userId || null,
+              publicKey: cached.publicKey,
+              encryptedPrivateKey: cached.encryptedPrivateKey || null,
             }
           }
         }
 
-        // 3. Fetch latest from server
-        const { data, error: apiError } = await elysia.akaromi.encryption.keys.get({
+        // On non-Akaromi routes without an explicit server refresh, avoid fetching /keys eagerly
+        if (
+          !forceServer &&
+          typeof window !== "undefined" &&
+          !window.location.pathname.startsWith("/akaromi")
+        ) {
+          return null
+        }
+
+        const keysResponse = await elysia.akaromi.encryption.keys.get({
           fetch: { credentials: "include" },
         })
+
+        const { data, error: apiError } = keysResponse
 
         if (!apiError && data?.success && data.publicKey) {
           const resolvedUserId = data.userId || userId || null
@@ -169,15 +186,6 @@ export function EncryptionProvider({
   )
 
   useEffect(() => {
-    // Check if encrypted session secret key is in session storage
-    loadSessionSecretKey(userId || undefined).then((sessionSecret) => {
-      if (sessionSecret) {
-        inMemorySecretKey = sessionSecret
-        setSecretKey(sessionSecret)
-        setIsActive(true)
-      }
-    })
-
     if (status === "authenticated" && userId) {
       if (initialFetchDone.current !== userId) {
         initialFetchDone.current = userId
@@ -315,24 +323,41 @@ export function EncryptionProvider({
     setError(null)
   }, [userId])
 
+  const refreshVault = useCallback(async () => {
+    await fetchKeys(true)
+  }, [fetchKeys])
+
+  const contextValue = useMemo(
+    () => ({
+      isActive,
+      publicKey,
+      encryptedPrivateKey,
+      secretKey: secretKey || inMemorySecretKey,
+      fingerprint,
+      isLoading,
+      error,
+      unlockVault,
+      unlockWithSecretKey,
+      lockVault,
+      refreshVault,
+    }),
+    [
+      isActive,
+      publicKey,
+      encryptedPrivateKey,
+      secretKey,
+      fingerprint,
+      isLoading,
+      error,
+      unlockVault,
+      unlockWithSecretKey,
+      lockVault,
+      refreshVault,
+    ]
+  )
+
   return (
-    <EncryptionContext.Provider
-      value={{
-        isActive,
-        publicKey,
-        encryptedPrivateKey,
-        secretKey: secretKey || inMemorySecretKey,
-        fingerprint,
-        isLoading,
-        error,
-        unlockVault,
-        unlockWithSecretKey,
-        lockVault,
-        refreshVault: async () => {
-          await fetchKeys(true)
-        },
-      }}
-    >
+    <EncryptionContext.Provider value={contextValue}>
       {children}
     </EncryptionContext.Provider>
   )

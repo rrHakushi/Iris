@@ -29,12 +29,14 @@ export type SessionStatus = "loading" | "authenticated" | "unauthenticated"
 
 export interface SessionContextValue {
   session: Session | null
+  rawUser: Record<string, any> | null
   status: SessionStatus
   update: () => Promise<Session | null>
 }
 
 const SessionContext = createContext<SessionContextValue>({
   session: null,
+  rawUser: null,
   status: "loading",
   update: async () => null,
 })
@@ -47,6 +49,75 @@ export interface SessionProviderProps {
   [key: string]: any
 }
 
+let cachedSessionResult: { session: Session | null; rawUser: Record<string, any> | null } | null = null
+let cachedSessionTimestamp = 0
+let inFlightSessionRequest: Promise<{
+  session: Session | null
+  rawUser: Record<string, any> | null
+}> | null = null
+const SESSION_CACHE_TTL_MS = 10_000
+
+function mapUserToSession(u: any): Session {
+  return {
+    user: {
+      id: u.id,
+      name: u.displayName ?? u.customization?.displayName ?? u.username,
+      username: u.username,
+      email: u.email ?? null,
+      image: u.avatarUrl ?? u.customization?.avatarUrl ?? null,
+      avatarUrl: u.avatarUrl ?? u.customization?.avatarUrl ?? null,
+      permissions: u.permissions ?? [],
+    },
+  }
+}
+
+async function fetchSessionShared(force = false): Promise<{
+  session: Session | null
+  rawUser: Record<string, any> | null
+}> {
+  if (
+    !force &&
+    cachedSessionResult &&
+    Date.now() - cachedSessionTimestamp < SESSION_CACHE_TTL_MS
+  ) {
+    return cachedSessionResult
+  }
+
+  if (!force && inFlightSessionRequest) {
+    return inFlightSessionRequest
+  }
+
+  const request = (async () => {
+    try {
+      const { data, error } = await elysia.eleuthia.users.me.get({
+        fetch: { credentials: "include" },
+      })
+
+      if (error || !data || !data.success || !data.user) {
+        const empty = { session: null, rawUser: null }
+        cachedSessionResult = empty
+        cachedSessionTimestamp = Date.now()
+        return empty
+      }
+
+      const u = data.user as any
+      const result = { session: mapUserToSession(u), rawUser: u }
+      cachedSessionResult = result
+      cachedSessionTimestamp = Date.now()
+      return result
+    } catch {
+      return { session: null, rawUser: null }
+    } finally {
+      if (inFlightSessionRequest === request) {
+        inFlightSessionRequest = null
+      }
+    }
+  })()
+
+  inFlightSessionRequest = request
+  return request
+}
+
 /**
  * Drop-in session provider backed directly by Elysia session cookie and Eden Treaty.
  */
@@ -56,51 +127,32 @@ export function SessionProvider({
   refetchOnWindowFocus = false,
   refetchInterval = 0,
 }: SessionProviderProps) {
-  const [session, setSession] = useState<Session | null>(initialSession)
-  const [status, setStatus] = useState<SessionStatus>(
-    initialSession ? "authenticated" : "loading"
+  const [session, setSession] = useState<Session | null>(
+    () => initialSession ?? cachedSessionResult?.session ?? null
+  )
+  const [rawUser, setRawUser] = useState<Record<string, any> | null>(
+    () => cachedSessionResult?.rawUser ?? null
+  )
+  const [status, setStatus] = useState<SessionStatus>(() =>
+    initialSession || cachedSessionResult?.session
+      ? "authenticated"
+      : "loading"
   )
 
-  const fetchSession = useCallback(async (): Promise<Session | null> => {
-    try {
-      const { data, error } = await elysia.eleuthia.users.me.get({
-        fetch: { credentials: "include" },
-      })
-
-      if (error || !data || !data.success || !data.user) {
-        setSession(null)
-        setStatus("unauthenticated")
-        return null
-      }
-
-      const u = data.user as any
-      const newSession: Session = {
-        user: {
-          id: u.id,
-          name: u.displayName ?? u.customization?.displayName ?? u.username,
-          username: u.username,
-          email: u.email ?? null,
-          image: u.avatarUrl ?? u.customization?.avatarUrl ?? null,
-          avatarUrl: u.avatarUrl ?? u.customization?.avatarUrl ?? null,
-          permissions: u.permissions ?? [],
-        },
-      }
-
-      setSession(newSession)
-      setStatus("authenticated")
-      return newSession
-    } catch {
-      setSession(null)
-      setStatus("unauthenticated")
-      return null
-    }
+  const fetchSession = useCallback(async (force = false): Promise<Session | null> => {
+    const result = await fetchSessionShared(force)
+    setRawUser(result.rawUser)
+    setSession(result.session)
+    setStatus(result.session ? "authenticated" : "unauthenticated")
+    return result.session
   }, [])
 
   useEffect(() => {
-    fetchSession()
+    fetchSession(false)
 
     const onSessionUpdate = () => {
-      fetchSession()
+      cachedSessionResult = null
+      fetchSession(true)
     }
     window.addEventListener("iris-session-updated", onSessionUpdate)
 
@@ -110,7 +162,7 @@ export function SessionProvider({
 
     let intervalId: any = null
     if (refetchInterval && refetchInterval > 0) {
-      intervalId = setInterval(fetchSession, refetchInterval * 1000)
+      intervalId = setInterval(() => fetchSession(true), refetchInterval * 1000)
     }
 
     return () => {
@@ -124,13 +176,16 @@ export function SessionProvider({
     }
   }, [fetchSession, refetchOnWindowFocus, refetchInterval])
 
+  const updateSession = useCallback(() => fetchSession(true), [fetchSession])
+
   const value = useMemo(
     () => ({
       session,
+      rawUser,
       status,
-      update: fetchSession,
+      update: updateSession,
     }),
-    [session, status, fetchSession]
+    [session, rawUser, status, updateSession]
   )
 
   return (
@@ -144,9 +199,10 @@ export function SessionProvider({
  * Client hook accessing current session state.
  */
 export function useSession() {
-  const { session, status, update } = useContext(SessionContext)
+  const { session, rawUser, status, update } = useContext(SessionContext)
   return {
     data: session,
+    rawUser,
     status,
     update,
   }
@@ -156,30 +212,8 @@ export function useSession() {
  * Asynchronously fetch current active session.
  */
 export async function getSession(): Promise<Session | null> {
-  try {
-    const { data, error } = await elysia.eleuthia.users.me.get({
-      fetch: { credentials: "include" },
-    })
-
-    if (error || !data || !data.success || !data.user) {
-      return null
-    }
-
-    const u = data.user as any
-    return {
-      user: {
-        id: u.id,
-        name: u.displayName ?? u.customization?.displayName ?? u.username,
-        username: u.username,
-        email: u.email ?? null,
-        image: u.avatarUrl ?? u.customization?.avatarUrl ?? null,
-        avatarUrl: u.avatarUrl ?? u.customization?.avatarUrl ?? null,
-        permissions: u.permissions ?? [],
-      },
-    }
-  } catch {
-    return null
-  }
+  const { session } = await fetchSessionShared(false)
+  return session
 }
 
 /**

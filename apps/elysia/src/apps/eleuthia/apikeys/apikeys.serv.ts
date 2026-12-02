@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { prisma, countOf, toDate } from '@NamelessLiberty/db'
 import { BaseService } from '../../../core/base/base.serv'
-import { hashApiKey } from '../../../core/utils/auth-crypto'
+import { hashApiKey, signApiKeyJwt } from '../../../core/utils/auth-crypto'
+import { invalidateApiKeyCache } from '../../../core/plugins/session'
 import { BadRequest, NotFound } from '../../../core/errors/http-errors'
 import type { EleuthiaApiKeysModel } from './apikeys.model'
 
@@ -57,8 +58,8 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
   }
 
   /**
-   * Create a new API key for the user.
-   * Generates a 24-byte entropy key (`iris-key-...`), stores SHA-256 hash, and returns raw token once.
+   * Create a new JWT-signed API key for the user.
+   * Stores SHA-256 hash & prefix in PostgreSQL and returns the signed JWT once.
    */
   static async createKey(
     userId: string,
@@ -69,10 +70,13 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
       throw new BadRequest('API key name cannot be empty or contain only whitespace.')
     }
 
-    const entropy = randomBytes(24).toString('hex')
-    const rawKey = `iris-key-${entropy}`
-    const prefix = rawKey.slice(0, 17)
-    const hash = hashApiKey(rawKey)
+    const user = await prisma.orm.public.User
+      .select('id', 'username', 'email', 'permissions')
+      .first({ id: userId })
+
+    if (!user) {
+      throw new NotFound(`User account '${userId}' was not found.`)
+    }
 
     let expiresAt: Date | null = null
     if (typeof body.expirationDays === 'number' && body.expirationDays > 0) {
@@ -81,18 +85,34 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
       )
     }
 
+    const placeholderHash = randomBytes(16).toString('hex')
     const created = await prisma.orm.public.ApiKey.create({
       userId,
       name: rawName.slice(0, 64),
-      prefix,
-      hash,
+      prefix: 'iris-jwt',
+      hash: placeholderHash,
       expiresAt,
     })
+
+    const rawKey = await signApiKeyJwt({
+      keyId: created.id,
+      id: user.id,
+      username: user.username.trim(),
+      email: user.email,
+      permissions: [...user.permissions],
+      expiresAt,
+    })
+    const prefix = rawKey.slice(0, 17)
+    const hash = hashApiKey(rawKey)
+
+    const updated = await prisma.orm.public.ApiKey
+      .where({ id: created.id })
+      .update({ prefix, hash })
 
     return {
       success: true,
       rawKey,
-      apiKey: serializeApiKey(created),
+      apiKey: serializeApiKey(updated ?? { ...created, prefix, hash }),
     }
   }
 
@@ -147,6 +167,8 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
       .where({ id: existing.id })
       .delete()
 
+    await invalidateApiKeyCache(existing.id)
+
     return {
       success: true,
       message: `API key '${keyId}' was deleted successfully.`,
@@ -154,8 +176,8 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
   }
 
   /**
-   * Regenerate an API key token.
-   * Generates a new secret, updates database hash and prefix, resets lastUsedAt.
+   * Regenerate a JWT-signed API key token.
+   * Signs a fresh JWT, updates database hash and prefix, clears lastUsedAt, and invalidates cache.
    */
   static async regenerateKey(userId: string, keyId: string) {
     const existing = await prisma.orm.public.ApiKey
@@ -166,8 +188,22 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
       throw new NotFound(`API key with ID '${keyId}' was not found.`)
     }
 
-    const entropy = randomBytes(24).toString('hex')
-    const rawKey = `iris-key-${entropy}`
+    const user = await prisma.orm.public.User
+      .select('id', 'username', 'email', 'permissions')
+      .first({ id: userId })
+
+    if (!user) {
+      throw new NotFound(`User account '${userId}' was not found.`)
+    }
+
+    const rawKey = await signApiKeyJwt({
+      keyId: existing.id,
+      id: user.id,
+      username: user.username.trim(),
+      email: user.email,
+      permissions: [...user.permissions],
+      expiresAt: existing.expiresAt ? toDate(existing.expiresAt) : null,
+    })
     const prefix = rawKey.slice(0, 17)
     const hash = hashApiKey(rawKey)
 
@@ -182,6 +218,8 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
     if (!updated) {
       throw new NotFound(`API key with ID '${keyId}' was not found.`)
     }
+
+    await invalidateApiKeyCache(existing.id)
 
     return {
       success: true,

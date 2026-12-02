@@ -17,6 +17,7 @@ import {
 import { uploadPublicAsset } from '../../../core/utils/s3'
 import { EleuthiaNotificationsServ } from '../../eleuthia/notifications/notifications.serv'
 import { getProfileCustomization } from '@NamelessLiberty/shared'
+import { cache } from '../../../core/utils/cache'
 import {
   buildOtherScalarData,
   resolveOtherRelations,
@@ -219,47 +220,57 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
    * Get aggregated filters for published custom items.
    */
   public static async getFilters() {
-    const [allPublished, allGenres, allTags] = await Promise.all([
-      prisma.orm.public.Other.where({ isPublished: true })
-        .select('format', 'status', 'startDateYear', 'seasonSeason')
-        .all(),
-      prisma.orm.public.Genre.select('id', 'name')
-        .include('others', (o) => o.where((x) => x.other.some((ot) => ot.isPublished.eq(true))).count())
-        .orderBy((g) => g.name.asc())
-        .all(),
-      prisma.orm.public.Tag.select('id', 'name')
-        .include('others', (o) => o.where((x) => x.other.some((ot) => ot.isPublished.eq(true))).count())
-        .orderBy((t) => t.name.asc())
-        .all(),
-    ])
+    return cache.getOrSet(
+      'borealis:filters:other',
+      async () => {
+        const [formats, statuses, years, seasons, allGenres, allTags] = await Promise.all([
+          prisma.orm.public.Other.where({ isPublished: true })
+            .groupBy('format')
+            .aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Other.where({ isPublished: true })
+            .groupBy('status')
+            .aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Other.where({ isPublished: true })
+            .groupBy('startDateYear')
+            .aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Other.where({ isPublished: true })
+            .groupBy('seasonSeason')
+            .aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Genre.select('id', 'name')
+            .include('others', (o) => o.where((x) => x.other.some((ot) => ot.isPublished.eq(true))).count())
+            .orderBy((g) => g.name.asc())
+            .all(),
+          prisma.orm.public.Tag.select('id', 'name')
+            .include('others', (o) => o.where((x) => x.other.some((ot) => ot.isPublished.eq(true))).count())
+            .orderBy((t) => t.name.asc())
+            .all(),
+        ])
 
-    const formatCounts: Record<string, number> = {}
-    const statusCounts: Record<string, number> = {}
-    const yearCounts: Record<number, number> = {}
-    const seasonCounts: Record<string, number> = {}
-
-    for (const m of allPublished) {
-      if (m.format) formatCounts[m.format] = (formatCounts[m.format] || 0) + 1
-      if (m.status) statusCounts[m.status] = (statusCounts[m.status] || 0) + 1
-      if (m.startDateYear) yearCounts[m.startDateYear] = (yearCounts[m.startDateYear] || 0) + 1
-      if (m.seasonSeason) seasonCounts[m.seasonSeason] = (seasonCounts[m.seasonSeason] || 0) + 1
-    }
-
-    return {
-      success: true,
-      formats: Object.entries(formatCounts).map(([value, count]) => ({ value, count })),
-      statuses: Object.entries(statusCounts).map(([value, count]) => ({ value, count })),
-      genres: allGenres
-        .map((g: any) => ({ value: g.name, count: g.others ?? 0 }))
-        .filter((g) => g.count > 0),
-      tags: allTags
-        .map((t: any) => ({ value: t.name, count: t.others ?? 0 }))
-        .filter((t) => t.count > 0),
-      years: Object.entries(yearCounts)
-        .map(([value, count]) => ({ value: Number(value), count }))
-        .sort((a, b) => b.value - a.value),
-      seasons: Object.entries(seasonCounts).map(([value, count]) => ({ value, count })),
-    }
+        return {
+          success: true,
+          formats: formats
+            .filter((r) => Boolean(r.format))
+            .map((r) => ({ value: r.format as string, count: r.count })),
+          statuses: statuses
+            .filter((r) => Boolean(r.status))
+            .map((r) => ({ value: r.status as string, count: r.count })),
+          genres: allGenres
+            .map((g: any) => ({ value: g.name, count: g.others ?? 0 }))
+            .filter((g) => g.count > 0),
+          tags: allTags
+            .map((t: any) => ({ value: t.name, count: t.others ?? 0 }))
+            .filter((t) => t.count > 0),
+          years: years
+            .filter((r) => r.startDateYear !== null)
+            .map((r) => ({ value: Number(r.startDateYear), count: r.count }))
+            .sort((a, b) => b.value - a.value),
+          seasons: seasons
+            .filter((r) => Boolean(r.seasonSeason))
+            .map((r) => ({ value: r.seasonSeason as string, count: r.count })),
+        }
+      },
+      600
+    )
   }
 
   /**

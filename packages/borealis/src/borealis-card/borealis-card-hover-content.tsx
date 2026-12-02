@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import { createPortal } from "react-dom"
 
 import {
@@ -765,12 +766,12 @@ export function BorealisCardHoverContent({
               <div className="flex items-start justify-between gap-2">
                 <h4 className="line-clamp-2 text-sm sm:text-base font-extrabold text-foreground font-mono">
                   {data.href && data.href !== "#" ? (
-                    <a
+                    <Link
                       href={data.href}
                       className="text-foreground hover:text-primary transition-colors hover:underline"
                     >
                       {data.title}
-                    </a>
+                    </Link>
                   ) : (
                     data.title
                   )}
@@ -1019,7 +1020,7 @@ export function BorealisCardHoverContent({
                           .filter(Boolean)
                           .join(" • ")
                         return (
-                          <a
+                          <Link
                             key={`${app.mediaType}-${app.id}`}
                             href={getMediaDetailHref(app.mediaType, app.id)}
                             onClick={(e) => e.stopPropagation()}
@@ -1046,7 +1047,7 @@ export function BorealisCardHoverContent({
                                 </span>
                               )}
                             </div>
-                          </a>
+                          </Link>
                         )
                       })}
                     </div>
