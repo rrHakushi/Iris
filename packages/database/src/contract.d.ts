@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'f6b2556d3b67f79848e535df79446a5c5a57648661d488d82241ab83f0fecb52'>;
+  StorageHashBase<'2e659f5831d9c14454fe831a0c94f226eb5f672d20f859d295f6a32cf3ae64bd'>;
 export type ExecutionHash =
-  ExecutionHashBase<'53643411246bc7b72e9224163abe0c8d054bf2a51c9cb6bd2fc07064d61a141d'>;
+  ExecutionHashBase<'814b494362bb047d8e08571accc79212f7e3f2b0317a532bb67690131d167cf1'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -2781,6 +2781,126 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_LynxBanHistory = {
+    createdAt: FieldOutputTypes['public']['LynxBanHistory']['createdAt'];
+    duration: FieldOutputTypes['public']['LynxBanHistory']['duration'];
+    guildId: FieldOutputTypes['public']['LynxBanHistory']['guildId'];
+    id: FieldOutputTypes['public']['LynxBanHistory']['id'];
+    moderator: FieldOutputTypes['public']['LynxBanHistory']['moderator'];
+    reason: FieldOutputTypes['public']['LynxBanHistory']['reason'];
+    until: FieldOutputTypes['public']['LynxBanHistory']['until'];
+    userId: FieldOutputTypes['public']['LynxBanHistory']['userId'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_LynxClearBatch = {
+    channelId: FieldOutputTypes['public']['LynxClearBatch']['channelId'];
+    createdAt: FieldOutputTypes['public']['LynxClearBatch']['createdAt'];
+    guildId: FieldOutputTypes['public']['LynxClearBatch']['guildId'];
+    id: FieldOutputTypes['public']['LynxClearBatch']['id'];
+    moderatorId: FieldOutputTypes['public']['LynxClearBatch']['moderatorId'];
+    messages: public_LynxClearedMessage[];
+    readonly [RelationKeys]?: 'messages';
+  };
+  export type public_LynxClearedMessage = {
+    attachments: FieldOutputTypes['public']['LynxClearedMessage']['attachments'];
+    authorId: FieldOutputTypes['public']['LynxClearedMessage']['authorId'];
+    avatarUrl: FieldOutputTypes['public']['LynxClearedMessage']['avatarUrl'];
+    batchId: FieldOutputTypes['public']['LynxClearedMessage']['batchId'];
+    content: FieldOutputTypes['public']['LynxClearedMessage']['content'];
+    createdAt: FieldOutputTypes['public']['LynxClearedMessage']['createdAt'];
+    embeds: FieldOutputTypes['public']['LynxClearedMessage']['embeds'];
+    id: FieldOutputTypes['public']['LynxClearedMessage']['id'];
+    timestamp: FieldOutputTypes['public']['LynxClearedMessage']['timestamp'];
+    username: FieldOutputTypes['public']['LynxClearedMessage']['username'];
+    batch: public_LynxClearBatch;
+    readonly [RelationKeys]?: 'batch';
+  };
+  export type public_LynxCommandUsage = {
+    commandName: FieldOutputTypes['public']['LynxCommandUsage']['commandName'];
+    count: FieldOutputTypes['public']['LynxCommandUsage']['count'];
+    guildId: FieldOutputTypes['public']['LynxCommandUsage']['guildId'];
+    id: FieldOutputTypes['public']['LynxCommandUsage']['id'];
+    userId: FieldOutputTypes['public']['LynxCommandUsage']['userId'];
+    year: FieldOutputTypes['public']['LynxCommandUsage']['year'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_LynxKickHistory = {
+    createdAt: FieldOutputTypes['public']['LynxKickHistory']['createdAt'];
+    guildId: FieldOutputTypes['public']['LynxKickHistory']['guildId'];
+    id: FieldOutputTypes['public']['LynxKickHistory']['id'];
+    moderator: FieldOutputTypes['public']['LynxKickHistory']['moderator'];
+    reason: FieldOutputTypes['public']['LynxKickHistory']['reason'];
+    userId: FieldOutputTypes['public']['LynxKickHistory']['userId'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_LynxRewindConfig = {
+    announcementChannelId: FieldOutputTypes['public']['LynxRewindConfig']['announcementChannelId'];
+    enabled: FieldOutputTypes['public']['LynxRewindConfig']['enabled'];
+    guildId: FieldOutputTypes['public']['LynxRewindConfig']['guildId'];
+    updatedAt: FieldOutputTypes['public']['LynxRewindConfig']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_LynxUserYearlyStats = {
+    activeStreakDays: FieldOutputTypes['public']['LynxUserYearlyStats']['activeStreakDays'];
+    attachmentsSent: FieldOutputTypes['public']['LynxUserYearlyStats']['attachmentsSent'];
+    boostingSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['boostingSeconds'];
+    cameraSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['cameraSeconds'];
+    commandsUsed: FieldOutputTypes['public']['LynxUserYearlyStats']['commandsUsed'];
+    createdAt: FieldOutputTypes['public']['LynxUserYearlyStats']['createdAt'];
+    customStatusQuotes: FieldOutputTypes['public']['LynxUserYearlyStats']['customStatusQuotes'];
+    dailyActivity: FieldOutputTypes['public']['LynxUserYearlyStats']['dailyActivity'];
+    deafenedSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['deafenedSeconds'];
+    dndSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['dndSeconds'];
+    gameActivity: FieldOutputTypes['public']['LynxUserYearlyStats']['gameActivity'];
+    guildId: FieldOutputTypes['public']['LynxUserYearlyStats']['guildId'];
+    hourlyActivity: FieldOutputTypes['public']['LynxUserYearlyStats']['hourlyActivity'];
+    id: FieldOutputTypes['public']['LynxUserYearlyStats']['id'];
+    idleSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['idleSeconds'];
+    invitesCount: FieldOutputTypes['public']['LynxUserYearlyStats']['invitesCount'];
+    isBooster: FieldOutputTypes['public']['LynxUserYearlyStats']['isBooster'];
+    longestVcSessionSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['longestVcSessionSeconds'];
+    mediaCount: FieldOutputTypes['public']['LynxUserYearlyStats']['mediaCount'];
+    mentionsReceived: FieldOutputTypes['public']['LynxUserYearlyStats']['mentionsReceived'];
+    mentionsSent: FieldOutputTypes['public']['LynxUserYearlyStats']['mentionsSent'];
+    messagesClearedCount: FieldOutputTypes['public']['LynxUserYearlyStats']['messagesClearedCount'];
+    messagesDeleted: FieldOutputTypes['public']['LynxUserYearlyStats']['messagesDeleted'];
+    messagesEdited: FieldOutputTypes['public']['LynxUserYearlyStats']['messagesEdited'];
+    messagesSent: FieldOutputTypes['public']['LynxUserYearlyStats']['messagesSent'];
+    moderationActionsCount: FieldOutputTypes['public']['LynxUserYearlyStats']['moderationActionsCount'];
+    mostActiveChannelId: FieldOutputTypes['public']['LynxUserYearlyStats']['mostActiveChannelId'];
+    mutedSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['mutedSeconds'];
+    onlineSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['onlineSeconds'];
+    peakDayOfWeek: FieldOutputTypes['public']['LynxUserYearlyStats']['peakDayOfWeek'];
+    peakHourOfDay: FieldOutputTypes['public']['LynxUserYearlyStats']['peakHourOfDay'];
+    reactionsAdded: FieldOutputTypes['public']['LynxUserYearlyStats']['reactionsAdded'];
+    reactionsReceived: FieldOutputTypes['public']['LynxUserYearlyStats']['reactionsReceived'];
+    spotifyArtists: FieldOutputTypes['public']['LynxUserYearlyStats']['spotifyArtists'];
+    spotifySeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['spotifySeconds'];
+    spotifyTracks: FieldOutputTypes['public']['LynxUserYearlyStats']['spotifyTracks'];
+    streamingSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['streamingSeconds'];
+    topEmojis: FieldOutputTypes['public']['LynxUserYearlyStats']['topEmojis'];
+    topGameName: FieldOutputTypes['public']['LynxUserYearlyStats']['topGameName'];
+    topGameSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['topGameSeconds'];
+    topSpotifyArtist: FieldOutputTypes['public']['LynxUserYearlyStats']['topSpotifyArtist'];
+    topSpotifyTrack: FieldOutputTypes['public']['LynxUserYearlyStats']['topSpotifyTrack'];
+    topVcCompanionUserId: FieldOutputTypes['public']['LynxUserYearlyStats']['topVcCompanionUserId'];
+    topVoiceChannelId: FieldOutputTypes['public']['LynxUserYearlyStats']['topVoiceChannelId'];
+    totalCharCount: FieldOutputTypes['public']['LynxUserYearlyStats']['totalCharCount'];
+    totalVoiceSeconds: FieldOutputTypes['public']['LynxUserYearlyStats']['totalVoiceSeconds'];
+    totalWordCount: FieldOutputTypes['public']['LynxUserYearlyStats']['totalWordCount'];
+    updatedAt: FieldOutputTypes['public']['LynxUserYearlyStats']['updatedAt'];
+    userId: FieldOutputTypes['public']['LynxUserYearlyStats']['userId'];
+    year: FieldOutputTypes['public']['LynxUserYearlyStats']['year'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_LynxVoiceSession = {
+    channelId: FieldOutputTypes['public']['LynxVoiceSession']['channelId'];
+    guildId: FieldOutputTypes['public']['LynxVoiceSession']['guildId'];
+    id: FieldOutputTypes['public']['LynxVoiceSession']['id'];
+    joinedAt: FieldOutputTypes['public']['LynxVoiceSession']['joinedAt'];
+    userId: FieldOutputTypes['public']['LynxVoiceSession']['userId'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Manga = {
     ageRating: FieldOutputTypes['public']['Manga']['ageRating'];
     ageRatingGuide: FieldOutputTypes['public']['Manga']['ageRatingGuide'];
@@ -4225,6 +4345,14 @@ export declare const models: {
     ListComment: Models.public_ListComment;
     ListCommentReply: Models.public_ListCommentReply;
     ListExportShare: Models.public_ListExportShare;
+    LynxBanHistory: Models.public_LynxBanHistory;
+    LynxClearBatch: Models.public_LynxClearBatch;
+    LynxClearedMessage: Models.public_LynxClearedMessage;
+    LynxCommandUsage: Models.public_LynxCommandUsage;
+    LynxKickHistory: Models.public_LynxKickHistory;
+    LynxRewindConfig: Models.public_LynxRewindConfig;
+    LynxUserYearlyStats: Models.public_LynxUserYearlyStats;
+    LynxVoiceSession: Models.public_LynxVoiceSession;
     Manga: Models.public_Manga;
     MangaGenre: Models.public_MangaGenre;
     MangaList: Models.public_MangaList;
@@ -9629,6 +9757,851 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly LynxBanHistory: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly duration: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly guildId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly moderator: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly until: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'LynxBanHistory_guildId_idx_b8c02cbb';
+                  readonly prefix: 'LynxBanHistory_guildId_idx';
+                  readonly columns: readonly ['guildId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'LynxBanHistory_userId_idx_a489d58a';
+                  readonly prefix: 'LynxBanHistory_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly LynxClearBatch: {
+              columns: {
+                readonly channelId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly guildId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly moderatorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'LynxClearBatch_channelId_idx_166d3598';
+                  readonly prefix: 'LynxClearBatch_channelId_idx';
+                  readonly columns: readonly ['channelId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'LynxClearBatch_guildId_idx_b8c02cbb';
+                  readonly prefix: 'LynxClearBatch_guildId_idx';
+                  readonly columns: readonly ['guildId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly LynxClearedMessage: {
+              columns: {
+                readonly attachments: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly authorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly avatarUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly batchId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly content: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly embeds: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly timestamp: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly username: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'LynxClearedMessage_batchId_idx_84d4b0b9';
+                  readonly prefix: 'LynxClearedMessage_batchId_idx';
+                  readonly columns: readonly ['batchId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LynxClearedMessage';
+                    readonly columns: readonly ['batchId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LynxClearBatch';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly LynxCommandUsage: {
+              columns: {
+                readonly commandName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly count: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly guildId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly year: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['guildId', 'userId', 'year', 'commandName'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'LynxCommandUsage_guildId_userId_year_idx_d54c720a';
+                  readonly prefix: 'LynxCommandUsage_guildId_userId_year_idx';
+                  readonly columns: readonly ['guildId', 'userId', 'year'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly LynxKickHistory: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly guildId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly moderator: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'LynxKickHistory_guildId_idx_b8c02cbb';
+                  readonly prefix: 'LynxKickHistory_guildId_idx';
+                  readonly columns: readonly ['guildId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'LynxKickHistory_userId_idx_a489d58a';
+                  readonly prefix: 'LynxKickHistory_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly LynxRewindConfig: {
+              columns: {
+                readonly announcementChannelId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly enabled: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly guildId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['guildId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly LynxUserYearlyStats: {
+              columns: {
+                readonly activeStreakDays: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly attachmentsSent: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly boostingSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly cameraSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly commandsUsed: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly customStatusQuotes: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly dailyActivity: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deafenedSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly dndSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly gameActivity: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly guildId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly hourlyActivity: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly idleSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly invitesCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly isBooster: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly longestVcSessionSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly mediaCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly mentionsReceived: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly mentionsSent: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly messagesClearedCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly messagesDeleted: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly messagesEdited: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly messagesSent: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly moderationActionsCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly mostActiveChannelId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly mutedSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly onlineSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly peakDayOfWeek: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly peakHourOfDay: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reactionsAdded: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly reactionsReceived: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly spotifyArtists: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly spotifySeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly spotifyTracks: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly streamingSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly topEmojis: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly topGameName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly topGameSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly topSpotifyArtist: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly topSpotifyTrack: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly topVcCompanionUserId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly topVoiceChannelId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly totalCharCount: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int8@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly totalVoiceSeconds: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly totalWordCount: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int8@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly year: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['guildId', 'userId', 'year'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'LynxUserYearlyStats_guildId_year_idx_a834c770';
+                  readonly prefix: 'LynxUserYearlyStats_guildId_year_idx';
+                  readonly columns: readonly ['guildId', 'year'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'LynxUserYearlyStats_userId_idx_a489d58a';
+                  readonly prefix: 'LynxUserYearlyStats_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly LynxVoiceSession: {
+              columns: {
+                readonly channelId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly guildId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly joinedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'LynxVoiceSession_guildId_userId_idx_e10d6f2b';
+                  readonly prefix: 'LynxVoiceSession_guildId_userId_idx';
+                  readonly columns: readonly ['guildId', 'userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly Manga: {
               columns: {
@@ -18741,6 +19714,38 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ListExportShare';
     };
+    readonly LynxBanHistory: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LynxBanHistory';
+    };
+    readonly LynxClearBatch: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LynxClearBatch';
+    };
+    readonly LynxClearedMessage: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LynxClearedMessage';
+    };
+    readonly LynxCommandUsage: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LynxCommandUsage';
+    };
+    readonly LynxKickHistory: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LynxKickHistory';
+    };
+    readonly LynxRewindConfig: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LynxRewindConfig';
+    };
+    readonly LynxUserYearlyStats: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LynxUserYearlyStats';
+    };
+    readonly LynxVoiceSession: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LynxVoiceSession';
+    };
     readonly Manga: { readonly namespace: 'public' & NamespaceId; readonly model: 'Manga' };
     readonly MangaList: { readonly namespace: 'public' & NamespaceId; readonly model: 'MangaList' };
     readonly MangaReview: {
@@ -22937,6 +23942,619 @@ type ContractBase = Omit<
                 readonly mediaTypes: { readonly column: 'mediaTypes' };
                 readonly passwordHash: { readonly column: 'passwordHash' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly LynxBanHistory: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly duration: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly guildId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly moderator: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly until: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'LynxBanHistory';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly duration: { readonly column: 'duration' };
+                readonly guildId: { readonly column: 'guildId' };
+                readonly id: { readonly column: 'id' };
+                readonly moderator: { readonly column: 'moderator' };
+                readonly reason: { readonly column: 'reason' };
+                readonly until: { readonly column: 'until' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly LynxClearBatch: {
+            readonly fields: {
+              readonly channelId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly guildId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly moderatorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly messages: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LynxClearedMessage';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['batchId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'LynxClearBatch';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly channelId: { readonly column: 'channelId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly guildId: { readonly column: 'guildId' };
+                readonly id: { readonly column: 'id' };
+                readonly moderatorId: { readonly column: 'moderatorId' };
+              };
+            };
+          };
+          readonly LynxClearedMessage: {
+            readonly fields: {
+              readonly attachments: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly authorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly avatarUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly batchId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly content: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly embeds: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly timestamp: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly username: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly batch: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LynxClearBatch';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['batchId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'LynxClearedMessage';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attachments: { readonly column: 'attachments' };
+                readonly authorId: { readonly column: 'authorId' };
+                readonly avatarUrl: { readonly column: 'avatarUrl' };
+                readonly batchId: { readonly column: 'batchId' };
+                readonly content: { readonly column: 'content' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly embeds: { readonly column: 'embeds' };
+                readonly id: { readonly column: 'id' };
+                readonly timestamp: { readonly column: 'timestamp' };
+                readonly username: { readonly column: 'username' };
+              };
+            };
+          };
+          readonly LynxCommandUsage: {
+            readonly fields: {
+              readonly commandName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly count: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly guildId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly year: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'LynxCommandUsage';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly commandName: { readonly column: 'commandName' };
+                readonly count: { readonly column: 'count' };
+                readonly guildId: { readonly column: 'guildId' };
+                readonly id: { readonly column: 'id' };
+                readonly userId: { readonly column: 'userId' };
+                readonly year: { readonly column: 'year' };
+              };
+            };
+          };
+          readonly LynxKickHistory: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly guildId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly moderator: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'LynxKickHistory';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly guildId: { readonly column: 'guildId' };
+                readonly id: { readonly column: 'id' };
+                readonly moderator: { readonly column: 'moderator' };
+                readonly reason: { readonly column: 'reason' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly LynxRewindConfig: {
+            readonly fields: {
+              readonly announcementChannelId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly enabled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly guildId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'LynxRewindConfig';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly announcementChannelId: { readonly column: 'announcementChannelId' };
+                readonly enabled: { readonly column: 'enabled' };
+                readonly guildId: { readonly column: 'guildId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly LynxUserYearlyStats: {
+            readonly fields: {
+              readonly activeStreakDays: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly attachmentsSent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly boostingSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly cameraSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly commandsUsed: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly customStatusQuotes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly dailyActivity: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly deafenedSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly dndSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly gameActivity: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly guildId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly hourlyActivity: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly idleSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly invitesCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly isBooster: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly longestVcSessionSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly mediaCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly mentionsReceived: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly mentionsSent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly messagesClearedCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly messagesDeleted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly messagesEdited: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly messagesSent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly moderationActionsCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly mostActiveChannelId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly mutedSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly onlineSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly peakDayOfWeek: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly peakHourOfDay: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reactionsAdded: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reactionsReceived: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly spotifyArtists: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly spotifySeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly spotifyTracks: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly streamingSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly topEmojis: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly topGameName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topGameSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly topSpotifyArtist: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topSpotifyTrack: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topVcCompanionUserId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topVoiceChannelId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly totalCharCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly totalVoiceSeconds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly totalWordCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly year: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'LynxUserYearlyStats';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly activeStreakDays: { readonly column: 'activeStreakDays' };
+                readonly attachmentsSent: { readonly column: 'attachmentsSent' };
+                readonly boostingSeconds: { readonly column: 'boostingSeconds' };
+                readonly cameraSeconds: { readonly column: 'cameraSeconds' };
+                readonly commandsUsed: { readonly column: 'commandsUsed' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly customStatusQuotes: { readonly column: 'customStatusQuotes' };
+                readonly dailyActivity: { readonly column: 'dailyActivity' };
+                readonly deafenedSeconds: { readonly column: 'deafenedSeconds' };
+                readonly dndSeconds: { readonly column: 'dndSeconds' };
+                readonly gameActivity: { readonly column: 'gameActivity' };
+                readonly guildId: { readonly column: 'guildId' };
+                readonly hourlyActivity: { readonly column: 'hourlyActivity' };
+                readonly id: { readonly column: 'id' };
+                readonly idleSeconds: { readonly column: 'idleSeconds' };
+                readonly invitesCount: { readonly column: 'invitesCount' };
+                readonly isBooster: { readonly column: 'isBooster' };
+                readonly longestVcSessionSeconds: { readonly column: 'longestVcSessionSeconds' };
+                readonly mediaCount: { readonly column: 'mediaCount' };
+                readonly mentionsReceived: { readonly column: 'mentionsReceived' };
+                readonly mentionsSent: { readonly column: 'mentionsSent' };
+                readonly messagesClearedCount: { readonly column: 'messagesClearedCount' };
+                readonly messagesDeleted: { readonly column: 'messagesDeleted' };
+                readonly messagesEdited: { readonly column: 'messagesEdited' };
+                readonly messagesSent: { readonly column: 'messagesSent' };
+                readonly moderationActionsCount: { readonly column: 'moderationActionsCount' };
+                readonly mostActiveChannelId: { readonly column: 'mostActiveChannelId' };
+                readonly mutedSeconds: { readonly column: 'mutedSeconds' };
+                readonly onlineSeconds: { readonly column: 'onlineSeconds' };
+                readonly peakDayOfWeek: { readonly column: 'peakDayOfWeek' };
+                readonly peakHourOfDay: { readonly column: 'peakHourOfDay' };
+                readonly reactionsAdded: { readonly column: 'reactionsAdded' };
+                readonly reactionsReceived: { readonly column: 'reactionsReceived' };
+                readonly spotifyArtists: { readonly column: 'spotifyArtists' };
+                readonly spotifySeconds: { readonly column: 'spotifySeconds' };
+                readonly spotifyTracks: { readonly column: 'spotifyTracks' };
+                readonly streamingSeconds: { readonly column: 'streamingSeconds' };
+                readonly topEmojis: { readonly column: 'topEmojis' };
+                readonly topGameName: { readonly column: 'topGameName' };
+                readonly topGameSeconds: { readonly column: 'topGameSeconds' };
+                readonly topSpotifyArtist: { readonly column: 'topSpotifyArtist' };
+                readonly topSpotifyTrack: { readonly column: 'topSpotifyTrack' };
+                readonly topVcCompanionUserId: { readonly column: 'topVcCompanionUserId' };
+                readonly topVoiceChannelId: { readonly column: 'topVoiceChannelId' };
+                readonly totalCharCount: { readonly column: 'totalCharCount' };
+                readonly totalVoiceSeconds: { readonly column: 'totalVoiceSeconds' };
+                readonly totalWordCount: { readonly column: 'totalWordCount' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+                readonly year: { readonly column: 'year' };
+              };
+            };
+          };
+          readonly LynxVoiceSession: {
+            readonly fields: {
+              readonly channelId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly guildId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly joinedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'LynxVoiceSession';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly channelId: { readonly column: 'channelId' };
+                readonly guildId: { readonly column: 'guildId' };
+                readonly id: { readonly column: 'id' };
+                readonly joinedAt: { readonly column: 'joinedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -32065,6 +33683,80 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'ListExportShare';
             readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'nanoid'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LynxBanHistory';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'nanoid'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LynxClearBatch';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'nanoid'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LynxClearedMessage';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'nanoid'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LynxCommandUsage';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'nanoid'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LynxKickHistory';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LynxRewindConfig';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'nanoid'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LynxUserYearlyStats';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LynxUserYearlyStats';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'nanoid'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LynxVoiceSession';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },

@@ -215,6 +215,35 @@ services:
     ports:
       - "10010:4005"
 
+  lynx:
+    container_name: NamelessLiberty-Lynx
+    build:
+      context: .
+      dockerfile: apps/lynx/Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION}
+        INFISICAL_SITE_URL: ${INFISICAL_SITE_URL}
+      secrets:
+        - app_env
+        - infisical_token
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    env_file:
+      - .env
+    depends_on:
+      postgre:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      NamelessLiberty:
+        ipv4_address: 180.0.0.11
+
 secrets:
   app_env:
     file: .env
