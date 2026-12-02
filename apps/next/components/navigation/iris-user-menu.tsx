@@ -335,14 +335,16 @@ export function IrisUserMenu({
     if (typeof window === "undefined") return
     const params = new URLSearchParams(window.location.search)
     const statusParam = params.get("status")
-    const provider = params.get("provider")
+    const connectedParam = params.get("connected")
+    const errorParam = params.get("error")
+    const provider = params.get("provider") || connectedParam
     const tab = params.get("tab") || params.get("openSettings")
 
-    if (statusParam || tab === "connections" || provider) {
-      if (statusParam === "connected" && provider) {
+    if (statusParam || connectedParam || errorParam || tab === "connections" || provider) {
+      if ((statusParam === "connected" || connectedParam) && provider) {
         toast.success(`Successfully connected to ${provider}!`)
-      } else if (statusParam === "error") {
-        const msg = params.get("message")
+      } else if (statusParam === "error" || errorParam) {
+        const msg = params.get("message") || errorParam
         toast.error(msg ? decodeURIComponent(msg) : "Connection failed")
       }
 
@@ -351,6 +353,8 @@ export function IrisUserMenu({
 
       const cleanUrl = new URL(window.location.href)
       cleanUrl.searchParams.delete("status")
+      cleanUrl.searchParams.delete("connected")
+      cleanUrl.searchParams.delete("error")
       cleanUrl.searchParams.delete("provider")
       cleanUrl.searchParams.delete("message")
       cleanUrl.searchParams.delete("tab")

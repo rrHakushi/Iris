@@ -25,7 +25,11 @@ export function LastAppRedirect(): null {
     } catch {
       targetPath = "/borealis"
     }
-    router.replace(targetPath)
+    const search = window.location.search
+    const finalPath = search
+      ? `${targetPath}${targetPath.includes("?") ? "&" : "?"}${search.slice(1)}`
+      : targetPath
+    router.replace(finalPath)
   }, [router])
 
   return null

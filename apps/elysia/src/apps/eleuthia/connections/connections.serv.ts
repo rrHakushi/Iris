@@ -46,6 +46,7 @@ export class EleuthiaConnectionsServ extends BaseService {
     'MANGAUPDATES',
     'MANGABAKA',
     'TRAKT',
+    'DISCORD',
   ]
 
   /**
@@ -368,28 +369,7 @@ export class EleuthiaConnectionsServ extends BaseService {
 
     // 1. Resolve target provider: check if param is a direct provider key or an existing connection ID
     let provider: ConnectionProvider | null = null
-    const registeredProviders: readonly string[] = [
-      'ANILIST',
-      'MAL',
-      'SIMKL',
-      'BANGUMI',
-      'RIOT_GAMES',
-      'RADARR',
-      'SONARR',
-      'READARR',
-      'LIDARR',
-      'JELLYFIN',
-      'PLEX',
-      'DEEZER',
-      'LASTFM',
-      'CUSTOM',
-      'HIKKA',
-      'MANGAUPDATES',
-      'MANGABAKA',
-      'TRAKT',
-    ]
-
-    if (registeredProviders.includes(normalized)) {
+    if (this.REGISTERED_PROVIDERS.includes(normalized)) {
       provider = normalized as ConnectionProvider
     } else {
       const existing = await prisma.orm.public.Connection.where((c) =>
@@ -497,28 +477,7 @@ export class EleuthiaConnectionsServ extends BaseService {
       // Some providers (like Hikka) do not return the state parameter in the callback redirect.
       // In this case, resolve the provider directly from connectionIdOrProvider.
       const normalized = connectionIdOrProvider.trim().toUpperCase()
-      const registeredProviders: readonly string[] = [
-        'ANILIST',
-        'MAL',
-        'SIMKL',
-        'BANGUMI',
-        'RIOT_GAMES',
-        'RADARR',
-        'SONARR',
-        'READARR',
-        'LIDARR',
-        'JELLYFIN',
-        'PLEX',
-        'DEEZER',
-        'LASTFM',
-        'CUSTOM',
-        'HIKKA',
-        'MANGAUPDATES',
-        'MANGABAKA',
-        'TRAKT',
-      ]
-
-      if (registeredProviders.includes(normalized)) {
+      if (this.REGISTERED_PROVIDERS.includes(normalized)) {
         provider = normalized as ConnectionProvider
       } else {
         const existing = await prisma.orm.public.Connection.where((c) =>
