@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
 import { useUser } from "@/context/user-context"
 import {
@@ -82,9 +82,12 @@ export function ProfileTab({
   }, [user?.profile])
 
   // Dirty check comparing draftProfile with savedProfile and any staged pending files
-  const isDirty =
-    JSON.stringify(draftProfile) !== JSON.stringify(savedProfile) ||
-    Object.keys(pendingFiles).length > 0
+  const isDirty = useMemo(
+    () =>
+      JSON.stringify(draftProfile) !== JSON.stringify(savedProfile) ||
+      Object.keys(pendingFiles).length > 0,
+    [draftProfile, savedProfile, pendingFiles]
+  )
 
   const username = user?.username || "user"
   const email = user?.email || ""

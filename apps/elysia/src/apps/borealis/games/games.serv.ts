@@ -6,6 +6,7 @@ import { MediaQueueManager } from '../sync/media.queue'
 import { fetchMediaRelations } from '../_shared/media-relations.helper'
 import { MediaEntitySyncer } from '../sync/media-entity.syncer'
 import { fetchTopCharacters, pick, flattenGenres, flattenTags, imageSource } from '../_shared/media-overview.helper'
+import { cache } from '../../../core/utils/cache'
 
 export interface GameCatalogQuery {
   cursor?: number
@@ -185,38 +186,44 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
   }
 
   public static async getFilters() {
-    const [allGames, allGenres] = await Promise.all([
-      prisma.orm.public.Game.select('status', 'releaseDateYear', 'platforms').all(),
-      prisma.orm.public.Genre.select('id', 'name')
-        .include('games', (g) => g.count())
-        .orderBy((g) => g.name.asc())
-        .all(),
-    ])
+    return cache.getOrSet(
+      'borealis:filters:games',
+      async () => {
+        const [statuses, years, platformRows, allGenres] = await Promise.all([
+          prisma.orm.public.Game.groupBy('status').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Game.groupBy('releaseDateYear').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Game.select('platforms').all(),
+          prisma.orm.public.Genre.select('id', 'name')
+            .include('games', (g) => g.count())
+            .orderBy((g) => g.name.asc())
+            .all(),
+        ])
 
-    const statusCounts: Record<string, number> = {}
-    const formatCounts: Record<string, number> = {}
-    const yearCounts: Record<number, number> = {}
+        const formatCounts: Record<string, number> = {}
+        for (const g of platformRows) {
+          for (const p of g.platforms || []) {
+            formatCounts[p] = (formatCounts[p] || 0) + 1
+          }
+        }
 
-    for (const g of allGames) {
-      if (g.status) statusCounts[g.status] = (statusCounts[g.status] || 0) + 1
-      if (g.releaseDateYear) yearCounts[g.releaseDateYear] = (yearCounts[g.releaseDateYear] || 0) + 1
-      for (const p of g.platforms || []) {
-        formatCounts[p] = (formatCounts[p] || 0) + 1
-      }
-    }
-
-    return {
-      success: true,
-      statuses: Object.entries(statusCounts).map(([value, count]) => ({ value, count })),
-      formats: Object.entries(formatCounts).map(([value, count]) => ({ value, count })),
-      genres: allGenres
-        .map((g: any) => ({ value: g.name, count: g.games ?? 0 }))
-        .filter((g) => g.count > 0),
-      tags: [],
-      years: Object.entries(yearCounts)
-        .map(([value, count]) => ({ value: Number(value), count }))
-        .sort((a, b) => b.value - a.value),
-    }
+        return {
+          success: true,
+          statuses: statuses
+            .filter((r) => r.status !== null)
+            .map((r) => ({ value: r.status as string, count: r.count })),
+          formats: Object.entries(formatCounts).map(([value, count]) => ({ value, count })),
+          genres: allGenres
+            .map((g: any) => ({ value: g.name, count: g.games ?? 0 }))
+            .filter((g) => g.count > 0),
+          tags: [],
+          years: years
+            .filter((r) => r.releaseDateYear !== null)
+            .map((r) => ({ value: Number(r.releaseDateYear), count: r.count }))
+            .sort((a, b) => b.value - a.value),
+        }
+      },
+      600
+    )
   }
 
   public static async getById(id: number) {

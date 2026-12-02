@@ -77,7 +77,11 @@ export function DocsDirectory({ entries }: DocsDirectoryProps) {
         {filtered.map((entry) => {
           const isRoute = entry.routePaths.length > 0
           return (
-            <Link key={entry.slug} href={`/docs/${entry.slug}`} className="group block">
+            <Link
+              key={entry.slug}
+              href={`/docs/${entry.slug}`}
+              className="group block [content-visibility:auto] [contain-intrinsic-size:auto_180px]"
+            >
               <Card className="h-full rounded-2xl transition-colors group-hover:border-primary/50">
                 <CardHeader className="space-y-2">
                   <div className="flex items-start justify-between gap-2">

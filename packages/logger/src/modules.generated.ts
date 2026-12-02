@@ -35,7 +35,17 @@ export interface KnownModules {
   "BullMQ:Worker:connection-sync-trakt": true
   "BullMQ:Worker:email-queue": true
   "BullMQ:Worker:media-updates": true
+  "CarinaAuth": true
+  "CarinaBackupCodesServ": true
+  "CarinaEmail2faServ": true
+  "CarinaNotifications": true
+  "CarinaPasskeysServ": true
+  "CarinaTotpServ": true
+  "CarinaUsersServ": true
+  "Command Handler": true
+  "CommandHandlerEvent": true
   "Controller": true
+  "Cron Handler": true
   "Database": true
   "DevModule": true
   "EleuthiaAuth": true
@@ -52,13 +62,21 @@ export interface KnownModules {
   "Elysia:WebSocket": true
   "ElysiaMain": true
   "EmailService": true
+  "ErrorEvent": true
+  "Event Handler": true
   "Kiroshi:History": true
   "Kiroshi:Search": true
   "Kiroshi:Settings": true
+  "Lynx": true
   "Mailer": true
   "MediaQueue": true
   "MediaStatsServ": true
+  "MessageCreateEvent": true
+  "MessageDeleteEvent": true
+  "MessageReactionAddEvent": true
+  "MessageUpdateEvent": true
   "NotificationService": true
+  "PresenceUpdateEvent": true
   "ProdModule": true
   "Provider:AniList": true
   "Provider:AnimeMapping": true
@@ -67,6 +85,8 @@ export interface KnownModules {
   "Provider:IGDB": true
   "Provider:TheTVDB": true
   "PublicAssetsServ": true
+  "ReadyEvent": true
+  "RegisterCommandsEvent": true
   "Reliquary": true
   "Scoped": true
   "Script:UpdateAllMedia": true
@@ -75,7 +95,37 @@ export interface KnownModules {
   "TestMediaService": true
   "TestService": true
   "UserMediaStatsServ": true
+  "VoiceStateUpdateEvent": true
   "Worker:ConnectionSync": true
   "Worker:Email": true
   "Worker:Media": true
+  "avatar": true
+  "ban": true
+  "clear": true
+  "eleuthia": true
+  "eleuthia-connect": true
+  "eleuthia-disconnect": true
+  "eleuthia.activity": true
+  "eleuthia.connect": true
+  "eleuthia.disconnect": true
+  "eleuthia.favorites": true
+  "eleuthia.profile": true
+  "eleuthia.stats": true
+  "kick": true
+  "kiroshi": true
+  "kiroshi-search": true
+  "kiroshi.search": true
+  "lock": true
+  "ping": true
+  "restore": true
+  "rewind": true
+  "role": true
+  "role.add": true
+  "role.info": true
+  "role.remove": true
+  "slowmode": true
+  "sync-rewind-stats": true
+  "unlock": true
+  "video": true
+  "wrapped": true
 }

@@ -17,8 +17,8 @@
     - 
 
 # Lynx [Discord bot]
-    - Copy from Runa and update
     - Borealis integration
+    - 
 
 # Apertune [Music player]
     - 
@@ -55,6 +55,7 @@
 
 # Tauri
     - automatic updates
+    - OS notifications
 
 
 ### Plugins

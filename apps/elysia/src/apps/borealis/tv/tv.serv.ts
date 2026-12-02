@@ -6,6 +6,7 @@ import { MediaQueueManager } from '../sync/media.queue'
 import { fetchMediaRelations } from '../_shared/media-relations.helper'
 import { MediaEntitySyncer } from '../sync/media-entity.syncer'
 import { fetchTopCharacters, pick, flattenGenres, flattenTags, imageSource } from '../_shared/media-overview.helper'
+import { cache } from '../../../core/utils/cache'
 
 export interface TvCatalogQuery {
   cursor?: number
@@ -196,36 +197,39 @@ export class BorealisTvServ extends BaseBorealisMediaService {
   }
 
   public static async getFilters() {
-    const [allTv, allGenres] = await Promise.all([
-      prisma.orm.public.Tv.select('status', 'showType', 'firstAiredYear').all(),
-      prisma.orm.public.Genre.select('id', 'name')
-        .include('tv', (t) => t.count())
-        .orderBy((g) => g.name.asc())
-        .all(),
-    ])
+    return cache.getOrSet(
+      'borealis:filters:tv',
+      async () => {
+        const [statuses, formats, years, allGenres] = await Promise.all([
+          prisma.orm.public.Tv.groupBy('status').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Tv.groupBy('showType').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Tv.groupBy('firstAiredYear').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Genre.select('id', 'name')
+            .include('tv', (t) => t.count())
+            .orderBy((g) => g.name.asc())
+            .all(),
+        ])
 
-    const statusCounts: Record<string, number> = {}
-    const formatCounts: Record<string, number> = {}
-    const yearCounts: Record<number, number> = {}
-
-    for (const t of allTv) {
-      if (t.status) statusCounts[t.status] = (statusCounts[t.status] || 0) + 1
-      if (t.showType) formatCounts[t.showType] = (formatCounts[t.showType] || 0) + 1
-      if (t.firstAiredYear) yearCounts[t.firstAiredYear] = (yearCounts[t.firstAiredYear] || 0) + 1
-    }
-
-    return {
-      success: true,
-      statuses: Object.entries(statusCounts).map(([value, count]) => ({ value, count })),
-      formats: Object.entries(formatCounts).map(([value, count]) => ({ value, count })),
-      genres: allGenres
-        .map((g: any) => ({ value: g.name, count: g.tv ?? 0 }))
-        .filter((g) => g.count > 0),
-      tags: [],
-      years: Object.entries(yearCounts)
-        .map(([value, count]) => ({ value: Number(value), count }))
-        .sort((a, b) => b.value - a.value),
-    }
+        return {
+          success: true,
+          statuses: statuses
+            .filter((r) => r.status !== null)
+            .map((r) => ({ value: r.status as string, count: r.count })),
+          formats: formats
+            .filter((r) => r.showType !== null)
+            .map((r) => ({ value: r.showType as string, count: r.count })),
+          genres: allGenres
+            .map((g: any) => ({ value: g.name, count: g.tv ?? 0 }))
+            .filter((g) => g.count > 0),
+          tags: [],
+          years: years
+            .filter((r) => r.firstAiredYear !== null)
+            .map((r) => ({ value: Number(r.firstAiredYear), count: r.count }))
+            .sort((a, b) => b.value - a.value),
+        }
+      },
+      600
+    )
   }
 
   public static async getById(id: number) {

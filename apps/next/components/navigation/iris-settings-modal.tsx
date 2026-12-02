@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
+import dynamic from "next/dynamic"
 import { useTranslations } from "next-intl"
 import {
   Dialog,
@@ -39,43 +40,98 @@ import { cn } from "@workspace/ui/lib/utils"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { useUser } from "@/context/user-context"
 
-// Account Tabs
-import { ProfileSettingsTab } from "./settings-tabs/account/profile-tab"
-import { InfoSettingsTab } from "./settings-tabs/account/info-tab"
-import { SecuritySettingsTab } from "./settings-tabs/account/security-tab"
-import { ApiKeysSettingsTab } from "./settings-tabs/account/api-keys-tab"
-import { ConnectionsSettingsTab } from "./settings-tabs/account/connections-tab"
-import { PrivacySettingsTab } from "./settings-tabs/account/privacy-tab"
-import { OAuthAppsSettingsTab } from "./settings-tabs/account/oauth-apps-tab"
-import { AuthorizedAppsSettingsTab } from "./settings-tabs/account/authorized-apps-tab"
+// Account Tabs (lazy-loaded on demand)
+const ProfileSettingsTab = dynamic(
+  () => import("./settings-tabs/account/profile-tab").then((m) => m.ProfileSettingsTab),
+  { ssr: false }
+)
+const InfoSettingsTab = dynamic(
+  () => import("./settings-tabs/account/info-tab").then((m) => m.InfoSettingsTab),
+  { ssr: false }
+)
+const SecuritySettingsTab = dynamic(
+  () => import("./settings-tabs/account/security-tab").then((m) => m.SecuritySettingsTab),
+  { ssr: false }
+)
+const ApiKeysSettingsTab = dynamic(
+  () => import("./settings-tabs/account/api-keys-tab").then((m) => m.ApiKeysSettingsTab),
+  { ssr: false }
+)
+const ConnectionsSettingsTab = dynamic(
+  () => import("./settings-tabs/account/connections-tab").then((m) => m.ConnectionsSettingsTab),
+  { ssr: false }
+)
+const PrivacySettingsTab = dynamic(
+  () => import("./settings-tabs/account/privacy-tab").then((m) => m.PrivacySettingsTab),
+  { ssr: false }
+)
+const OAuthAppsSettingsTab = dynamic(
+  () => import("./settings-tabs/account/oauth-apps-tab").then((m) => m.OAuthAppsSettingsTab),
+  { ssr: false }
+)
+const AuthorizedAppsSettingsTab = dynamic(
+  () => import("./settings-tabs/account/authorized-apps-tab").then((m) => m.AuthorizedAppsSettingsTab),
+  { ssr: false }
+)
 // @app:akaromi:start
-import { PassSettingsTab } from "@NamelessLiberty/akaromi"
+const PassSettingsTab = dynamic(
+  () => import("@NamelessLiberty/akaromi/settings/pass-tab").then((m) => m.PassSettingsTab),
+  { ssr: false }
+)
 // @app:akaromi:end
 
 // Customization Tabs
-import { AppearanceSettingsTab } from "./settings-tabs/customization/appearance-tab"
-import { SidebarSettingsTab } from "./settings-tabs/customization/sidebar-tab"
-import { DockSettingsTab } from "./settings-tabs/customization/dock-tab"
+const AppearanceSettingsTab = dynamic(
+  () => import("./settings-tabs/customization/appearance-tab").then((m) => m.AppearanceSettingsTab),
+  { ssr: false }
+)
+const SidebarSettingsTab = dynamic(
+  () => import("./settings-tabs/customization/sidebar-tab").then((m) => m.SidebarSettingsTab),
+  { ssr: false }
+)
+const DockSettingsTab = dynamic(
+  () => import("./settings-tabs/customization/dock-tab").then((m) => m.DockSettingsTab),
+  { ssr: false }
+)
 // @app:borealis:start
-import {
-  MediaPreferencesSettingsTab,
-  ListsImportSettingsTab,
-  ListsExportSettingsTab,
-} from "@NamelessLiberty/borealis"
+const MediaPreferencesSettingsTab = dynamic(
+  () => import("@NamelessLiberty/borealis/settings/media-preferences-tab").then((m) => m.MediaPreferencesSettingsTab),
+  { ssr: false }
+)
+const ListsImportSettingsTab = dynamic(
+  () => import("@NamelessLiberty/borealis/settings/lists/lists-import-tab").then((m) => m.ListsImportSettingsTab),
+  { ssr: false }
+)
+const ListsExportSettingsTab = dynamic(
+  () => import("@NamelessLiberty/borealis/settings/lists/lists-export-tab").then((m) => m.ListsExportSettingsTab),
+  { ssr: false }
+)
 // @app:borealis:end
 
 // Email Tabs
-import { EmailAccountsSettingsTab } from "./settings-tabs/email/email-accounts-tab"
+const EmailAccountsSettingsTab = dynamic(
+  () => import("./settings-tabs/email/email-accounts-tab").then((m) => m.EmailAccountsSettingsTab),
+  { ssr: false }
+)
 
 // @app:kiroshi:start
-import { SearchSettingsTab } from "@NamelessLiberty/kiroshi"
+const SearchSettingsTab = dynamic(
+  () => import("@NamelessLiberty/kiroshi/settings/search-tab").then((m) => m.SearchSettingsTab),
+  { ssr: false }
+)
 // @app:kiroshi:end
 
 // Tauri App Tab
-import { AppSettingsTab } from "./settings-tabs/tauri/app-tab"
+const AppSettingsTab = dynamic(
+  () => import("./settings-tabs/tauri/app-tab").then((m) => m.AppSettingsTab),
+  { ssr: false }
+)
 
 // Server Tab (Admin only)
-import { ServerSettingsTab } from "./settings-tabs/server/server-tab"
+const ServerSettingsTab = dynamic(
+  () => import("./settings-tabs/server/server-tab").then((m) => m.ServerSettingsTab),
+  { ssr: false }
+)
 
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 

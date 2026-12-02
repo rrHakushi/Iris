@@ -1,3 +1,4 @@
+import { cache } from "react"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { elysia } from "@/lib/elysia"
@@ -9,6 +10,10 @@ type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
+const getAnimeDetail = cache(async (animeId: number) => {
+  return elysia.borealis.anime({ animeId }).get()
+})
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const numericId = parseInt(id, 10)
@@ -19,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   try {
-    const { data } = await elysia.borealis.anime({ animeId: numericId }).get()
+    const { data } = await getAnimeDetail(numericId)
     const animeData = (data as any)?.media ?? data
     if (!animeData) {
       return {
@@ -55,7 +60,7 @@ export default async function DetailPage({ params, searchParams }: Props) {
 
   // Overview only. Every tab (relations, characters, staff, episodes, images,
   // stats, similar...) fetches its own data client-side and caches it.
-  const res = await elysia.borealis.anime({ animeId: numericId }).get()
+  const res = await getAnimeDetail(numericId)
   if (res.error || !res.data) {
     notFound()
   }

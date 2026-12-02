@@ -1,13 +1,22 @@
 "use client"
 
 import * as React from "react"
-import * as TablerIcons from "@tabler/icons-react"
 import {
+  IconAlertCircle,
+  IconAlertTriangle,
   IconArrowBackUp,
   IconCheck,
   IconCode,
   IconCopy,
+  IconCornerDownLeft,
+  IconFunction,
+  IconGitBranch,
+  IconListNumbers,
   IconPencil,
+  IconPoint,
+  IconRepeat,
+  IconShieldCheck,
+  IconVariable,
 } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
@@ -58,10 +67,21 @@ const EMPTY_DOC: AlgoDocument = {
   steps: [],
 }
 
+const ALGO_KIND_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  IconPoint,
+  IconListNumbers,
+  IconGitBranch,
+  IconRepeat,
+  IconAlertTriangle,
+  IconAlertCircle,
+  IconShieldCheck,
+  IconVariable,
+  IconFunction,
+  IconCornerDownLeft,
+}
+
 function KindIcon({ iconName, className }: { iconName: string; className?: string }) {
-  const Icon = (TablerIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[
-    iconName
-  ]
+  const Icon = ALGO_KIND_ICONS[iconName]
   if (!Icon) return null
   return <Icon className={className} />
 }

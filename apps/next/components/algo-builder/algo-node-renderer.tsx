@@ -1,22 +1,31 @@
 "use client"
 
 import * as React from "react"
-import * as TablerIcons from "@tabler/icons-react"
 import {
+  IconAlertCircle,
+  IconAlertTriangle,
   IconChevronDown,
   IconChevronRight,
   IconClipboard,
   IconCopy,
+  IconCornerDownLeft,
   IconArrowUp,
   IconArrowDown,
   IconDotsVertical,
+  IconFunction,
+  IconGitBranch,
+  IconListNumbers,
   IconPencil,
   IconPlus,
+  IconPoint,
   IconRefresh,
+  IconRepeat,
   IconRowInsertBottom,
   IconRowInsertTop,
   IconScissors,
+  IconShieldCheck,
   IconTrash,
+  IconVariable,
   IconCheck,
 } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
@@ -84,10 +93,21 @@ function renderInlineFormattedText(text: string): React.ReactNode {
   })
 }
 
+const ALGO_KIND_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  IconPoint,
+  IconListNumbers,
+  IconGitBranch,
+  IconRepeat,
+  IconAlertTriangle,
+  IconAlertCircle,
+  IconShieldCheck,
+  IconVariable,
+  IconFunction,
+  IconCornerDownLeft,
+}
+
 function KindIcon({ iconName, className }: { iconName: string; className?: string }) {
-  const Icon = (TablerIcons as unknown as Record<string, React.ComponentType<{ className?: string }>>)[
-    iconName
-  ]
+  const Icon = ALGO_KIND_ICONS[iconName]
   if (!Icon) return null
   return <Icon className={className} />
 }

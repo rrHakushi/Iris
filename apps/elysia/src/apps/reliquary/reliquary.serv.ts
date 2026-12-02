@@ -47,11 +47,24 @@ function normalizeTags(tags?: readonly string[]): string[] {
   return result
 }
 
-function formatUserPreview(user: {
-  id: string
-  username: string
-  customization?: unknown
-}) {
+function formatUserPreview(
+  user:
+    | {
+        id: string
+        username: string
+        customization?: unknown
+      }
+    | null
+    | undefined
+) {
+  if (!user) {
+    return {
+      id: '',
+      username: 'unknown',
+      displayName: null,
+      avatarUrl: null,
+    }
+  }
   const profile = getProfileCustomization(user.customization)
   return {
     id: user.id,
@@ -223,7 +236,7 @@ export class ReliquaryServ extends BaseService {
       tags: readonly string[]
       visibility: ReliquaryVisibility
       creatorId: string
-      creator: { id: string; username: string; customization?: unknown }
+      creator: { id: string; username: string; customization?: unknown } | null
       pageIds: readonly string[]
       createdAt: unknown
       updatedAt: unknown
@@ -434,7 +447,7 @@ export class ReliquaryServ extends BaseService {
     })
 
     const allAccessibleDocs = await accessibleQuery
-      .include('creator')
+      .include('creator', (u) => u.select('id', 'username', 'customization'))
       .orderBy((d) => d.updatedAt.desc())
       .all()
 
@@ -454,6 +467,7 @@ export class ReliquaryServ extends BaseService {
       const matchingPages = await prisma.orm.public.ReliquaryPage.where((p) =>
         and(p.docId.in(accessibleDocIds), p.title.ilike(`%${escaped}%`))
       )
+        .select('id', 'docId', 'title', 'icon')
         .orderBy((p) => p.updatedAt.desc())
         .all()
 

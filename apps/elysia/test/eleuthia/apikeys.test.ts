@@ -1,8 +1,8 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
+import { describe, expect, it, beforeEach, afterEach } from 'bun:test'
 import { Elysia } from 'elysia'
 import { eleuthiaApiKeys } from '../../src/apps/eleuthia/apikeys/apikeys.ctrl'
 import { isHttpError } from '../../src/core/errors/http-errors'
-import { signUserJwt, hashApiKey } from '../../src/core/utils/auth-crypto'
+import { signUserJwt, hashApiKey, verifyJwtToken } from '../../src/core/utils/auth-crypto'
 import { prisma } from '@NamelessLiberty/db'
 
 // -----------------------------------------------------------------------------
@@ -31,8 +31,12 @@ interface MockApiKey {
 
 let mockUsers: MockUser[] = []
 let mockApiKeys: MockApiKey[] = []
+let originalOrm: any = null
 
 function setupPrismaMock() {
+  if (!originalOrm) {
+    originalOrm = (prisma as any).orm
+  }
   mockUsers = [
     {
       id: 'user-alice-123',
@@ -52,66 +56,98 @@ function setupPrismaMock() {
 
   mockApiKeys = []
 
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
-    return mockUsers.find((u) => u.id === where.id) ?? null
-  }
-
-  ;((prisma as any).apiKey.count as any) = async ({ where }: any) => {
-    return mockApiKeys.filter((k) => k.userId === where.userId).length
-  }
-
-  ;((prisma as any).apiKey.findMany as any) = async ({ where, skip = 0, take = 10 }: any) => {
-    return mockApiKeys
-      .filter((k) => k.userId === where.userId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(skip, skip + take)
-  }
-
-  ;((prisma as any).apiKey.findFirst as any) = async ({ where }: any) => {
-    return (
-      mockApiKeys.find((k) => {
-        if (where.id && k.id !== where.id) return false
-        if (where.userId && k.userId !== where.userId) return false
-        return true
-      }) ?? null
-    )
-  }
-
-  ;((prisma as any).apiKey.create as any) = async ({ data }: any) => {
-    const newKey: MockApiKey = {
-      id: `key-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      userId: data.userId,
-      name: data.name,
-      prefix: data.prefix,
-      hash: data.hash,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      lastUsedAt: null,
-      expiresAt: data.expiresAt ?? null,
+  const makeApiKeyQuery = (filters: Array<(k: MockApiKey) => boolean> = []) => {
+    const matchAll = () => mockApiKeys.filter((k) => filters.every((fn) => fn(k)))
+    let skip = 0
+    let take = 10
+    let desc = false
+    const chain: any = {
+      where(where: any) {
+        const pred = (k: MockApiKey) => {
+          if (where.id && k.id !== where.id) return false
+          if (where.userId && k.userId !== where.userId) return false
+          return true
+        }
+        return makeApiKeyQuery([...filters, pred])
+      },
+      select() {
+        return chain
+      },
+      orderBy() {
+        desc = true
+        return chain
+      },
+      offset(n: number) {
+        skip = n
+        return chain
+      },
+      limit(n: number) {
+        take = n
+        return chain
+      },
+      async aggregate() {
+        return { count: matchAll().length }
+      },
+      async all() {
+        const list = matchAll()
+        if (desc) {
+          list.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        }
+        return list.slice(skip, skip + take)
+      },
+      async first() {
+        return matchAll()[0] ?? null
+      },
+      async create(data: any) {
+        const newKey: MockApiKey = {
+          id: `key-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          userId: data.userId,
+          name: data.name,
+          prefix: data.prefix,
+          hash: data.hash,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          lastUsedAt: null,
+          expiresAt: data.expiresAt ?? null,
+        }
+        mockApiKeys.push(newKey)
+        return newKey
+      },
+      async update(data: any) {
+        const key = matchAll()[0]
+        if (!key) return null
+        if (data.name !== undefined) key.name = data.name
+        if (data.hash !== undefined) key.hash = data.hash
+        if (data.prefix !== undefined) key.prefix = data.prefix
+        if (data.lastUsedAt !== undefined) key.lastUsedAt = data.lastUsedAt
+        if (data.expiresAt !== undefined) key.expiresAt = data.expiresAt
+        key.updatedAt = new Date()
+        return key
+      },
+      async delete() {
+        const key = matchAll()[0]
+        if (!key) return null
+        const idx = mockApiKeys.findIndex((k) => k.id === key.id)
+        if (idx !== -1) mockApiKeys.splice(idx, 1)
+        return key
+      },
     }
-    mockApiKeys.push(newKey)
-    return newKey
+    return chain
   }
 
-  ;((prisma as any).apiKey.update as any) = async ({ where, data }: any) => {
-    const key = mockApiKeys.find((k) => k.id === where.id)
-    if (!key) throw new Error('Key not found')
-
-    if (data.name !== undefined) key.name = data.name
-    if (data.hash !== undefined) key.hash = data.hash
-    if (data.prefix !== undefined) key.prefix = data.prefix
-    if (data.lastUsedAt !== undefined) key.lastUsedAt = data.lastUsedAt
-    if (data.expiresAt !== undefined) key.expiresAt = data.expiresAt
-    key.updatedAt = new Date()
-
-    return key
-  }
-
-  ;((prisma as any).apiKey.delete as any) = async ({ where }: any) => {
-    const idx = mockApiKeys.findIndex((k) => k.id === where.id)
-    if (idx === -1) throw new Error('Key not found')
-    const [deleted] = mockApiKeys.splice(idx, 1)
-    return deleted
+  ;(prisma as any).orm = {
+    public: {
+      User: {
+        select: () => ({
+          first: async (where: any) =>
+            mockUsers.find((u) => u.id === where?.id) ?? null,
+        }),
+        where: (where: any) => ({
+          first: async () => mockUsers.find((u) => u.id === where?.id) ?? null,
+        }),
+      },
+      ApiKey: makeApiKeyQuery(),
+    },
   }
 }
 
@@ -133,6 +169,7 @@ describe('Comprehensive Eleuthia API Keys Test Suite', () => {
   let bobToken: string
 
   beforeEach(async () => {
+    Bun.env.JWT_SECRET = 'test-iris-secret-key-at-least-32-chars!'
     setupPrismaMock()
     aliceToken = await signUserJwt({
       id: 'user-alice-123',
@@ -144,6 +181,12 @@ describe('Comprehensive Eleuthia API Keys Test Suite', () => {
       username: 'bob',
       email: 'bob@example.com',
     })
+  })
+
+  afterEach(() => {
+    if (originalOrm) {
+      ;(prisma as any).orm = originalOrm
+    }
   })
 
   // ===========================================================================
@@ -357,7 +400,13 @@ describe('Comprehensive Eleuthia API Keys Test Suite', () => {
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(data.rawKey).toMatch(/^iris-key-[a-f0-9]{48}$/)
+      expect(data.rawKey.split('.').length).toBe(3)
+      const verifiedPayload = await verifyJwtToken(data.rawKey)
+      expect(verifiedPayload).not.toBe(false)
+      if (verifiedPayload) {
+        expect(verifiedPayload.type).toBe('apikey')
+        expect(verifiedPayload.id).toBe('user-alice-123')
+      }
       expect(data.apiKey.name).toBe('CLI Tool Key')
       expect(data.apiKey.prefix).toBe(data.rawKey.slice(0, 17))
       expect(data.apiKey.expiresAt).toBeNull()
@@ -366,6 +415,15 @@ describe('Comprehensive Eleuthia API Keys Test Suite', () => {
       // Verify stored in mock database with hash
       expect(mockApiKeys.length).toBe(1)
       expect(mockApiKeys[0]!.hash).toBe(hashApiKey(data.rawKey))
+
+      // Verify the signed JWT API key authenticates via x-api-key header
+      const authRes = await app.handle(
+        new Request('http://localhost/eleuthia/auth/apikeys', {
+          method: 'GET',
+          headers: { 'x-api-key': data.rawKey },
+        })
+      )
+      expect(authRes.status).toBe(200)
     })
 
     it('successfully creates expiring API key with expirationDays', async () => {
@@ -659,7 +717,13 @@ describe('Comprehensive Eleuthia API Keys Test Suite', () => {
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(data.rawKey).toMatch(/^iris-key-[a-f0-9]{48}$/)
+      expect(data.rawKey.split('.').length).toBe(3)
+      const verifiedRegen = await verifyJwtToken(data.rawKey)
+      expect(verifiedRegen).not.toBe(false)
+      if (verifiedRegen) {
+        expect(verifiedRegen.type).toBe('apikey')
+        expect(verifiedRegen.keyId).toBe('key-alice-regen')
+      }
       expect(data.apiKey.id).toBe('key-alice-regen')
       expect(data.apiKey.name).toBe('Active Sync Key')
       expect(data.apiKey.prefix).toBe(data.rawKey.slice(0, 17))

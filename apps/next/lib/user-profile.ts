@@ -14,6 +14,19 @@ export interface UserProfileData {
 const userProfileCache = new Map<string, { data: any; timestamp: number }>()
 const userProfileInFlight = new Map<string, Promise<any>>()
 const USER_PROFILE_CACHE_TTL = 30 * 1000 // 30 seconds
+const USER_PROFILE_CACHE_MAX_ENTRIES = 200
+
+function setCachedUserProfile(cacheKey: string, data: any) {
+  if (userProfileCache.has(cacheKey)) {
+    userProfileCache.delete(cacheKey)
+  } else if (userProfileCache.size >= USER_PROFILE_CACHE_MAX_ENTRIES) {
+    const oldestKey = userProfileCache.keys().next().value
+    if (oldestKey !== undefined) {
+      userProfileCache.delete(oldestKey)
+    }
+  }
+  userProfileCache.set(cacheKey, { data, timestamp: Date.now() })
+}
 
 export function invalidateEleuthiaUserCache(userIdOrUsername?: string) {
   if (userIdOrUsername) {
@@ -71,18 +84,12 @@ export async function fetchEleuthiaUser(
       }
 
       if (userData) {
-        userProfileCache.set(key, { data: userData, timestamp: Date.now() })
+        setCachedUserProfile(key, userData)
         if (userData.id && userData.id.toLowerCase() !== key) {
-          userProfileCache.set(userData.id.toLowerCase(), {
-            data: userData,
-            timestamp: Date.now(),
-          })
+          setCachedUserProfile(userData.id.toLowerCase(), userData)
         }
         if (userData.username && userData.username.toLowerCase() !== key) {
-          userProfileCache.set(userData.username.toLowerCase(), {
-            data: userData,
-            timestamp: Date.now(),
-          })
+          setCachedUserProfile(userData.username.toLowerCase(), userData)
         }
       }
 

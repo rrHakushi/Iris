@@ -28,6 +28,7 @@ import {
   VOID_HTML_TAGS,
   resolveComponent,
   resolveTablerIcon,
+  useTablerIconCatalogLoaded,
   type IrisNode,
   type IrisPageSchema,
 } from "@/components/iris-page"
@@ -144,6 +145,7 @@ function SearchableIconSelector({
   label: string
 }) {
   const [query, setQuery] = React.useState("")
+  const iconsLoaded = useTablerIconCatalogLoaded(true)
   const matches = React.useMemo(() => {
     const q = query.trim().toLowerCase().replace(/^icon/, "")
     if (!q) {
@@ -152,7 +154,7 @@ function SearchableIconSelector({
     return ALL_TABLER_ICON_NAMES.filter((name) =>
       name.toLowerCase().includes(q)
     ).slice(0, 24)
-  }, [query])
+  }, [query, iconsLoaded])
 
   return (
     <div className="space-y-2">

@@ -1,0 +1,28 @@
+{
+  "name": "@NamelessLiberty/lynx",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "dev": "infisical run --env=dev -- bun --watch src/index.ts --dev",
+    "build": "bun run typecheck",
+    "typecheck": "tsc --noEmit",
+    "start": "bun src/index.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@NamelessLiberty/cache": "workspace:*",
+    "@NamelessLiberty/connections": "workspace:*",
+    "@NamelessLiberty/db": "workspace:*",
+    "@NamelessLiberty/logger": "workspace:*",
+    "discord.js": "^14.28.1",
+    "yt-dlp-exec": "^1.0.2"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@workspace/typescript-config": "workspace:*",
+    "typescript": "^7.0.2"
+  }
+}

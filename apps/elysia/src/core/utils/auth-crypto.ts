@@ -9,7 +9,7 @@ import {
   timingSafeEqual,
 } from "node:crypto"
 import { promisify } from "node:util"
-import { SignJWT } from "jose"
+import { jwt } from "@elysia/jwt"
 
 const scryptAsync = promisify(scrypt)
 
@@ -207,33 +207,113 @@ export interface UserSessionTokenData {
   permissions?: number[]
 }
 
+export interface ApiKeyTokenData {
+  keyId: string
+  id: string
+  username: string
+  email: string | null
+  permissions?: number[]
+  expiresAt?: Date | null
+}
+
+type JwtHelper = ReturnType<typeof createJwtPlugin>["~Singleton"]["decorator"]["jwt"]
+
+function createJwtPlugin(secret: string) {
+  return jwt({
+    name: "jwt",
+    secret,
+    alg: "HS256",
+    exp: "365d",
+  })
+}
+
+const jwtHelperCache = new Map<string, JwtHelper>()
+
 /**
- * Signs a standard JWT session token using HS256.
+ * Returns a cached @elysia/jwt helper bound to the active JWT_SECRET.
+ * Caches by secret value so production reuses one instance while tests that
+ * rotate Bun.env.JWT_SECRET pick up the new secret cleanly.
  */
-export async function signUserJwt(user: UserSessionTokenData): Promise<string> {
+export function getJwtHelper(): JwtHelper {
   const secret = Bun.env.JWT_SECRET
   if (!secret) {
     throw new Error("JWT_SECRET environment variable is required")
   }
 
+  let helper = jwtHelperCache.get(secret)
+  if (!helper) {
+    const plugin = createJwtPlugin(secret) as unknown as {
+      "~ext"?: { decorator?: { jwt?: JwtHelper } }
+      decorator?: { jwt?: JwtHelper }
+    }
+    const resolved = plugin["~ext"]?.decorator?.jwt ?? plugin.decorator?.jwt
+    if (!resolved) {
+      throw new Error("Failed to initialize @elysia/jwt helper")
+    }
+    helper = resolved
+    jwtHelperCache.set(secret, helper)
+  }
+  return helper
+}
+
+/**
+ * Signs an arbitrary JWT payload using @elysia/jwt.
+ */
+export async function signJwtToken(
+  payload: Record<string, any>,
+  exp?: string | number
+): Promise<string> {
+  const jwtHelper = getJwtHelper()
+  return await jwtHelper.sign(exp !== undefined ? { ...payload, exp } : payload)
+}
+
+/**
+ * Verifies a JWT token using @elysia/jwt, returning its payload or false.
+ */
+export async function verifyJwtToken(
+  token: string
+): Promise<Record<string, any> | false> {
+  if (!token) return false
+  const jwtHelper = getJwtHelper()
+  return (await jwtHelper.verify(token)) as Record<string, any> | false
+}
+
+/**
+ * Signs a standard JWT session token using @elysia/jwt (HS256).
+ */
+export async function signUserJwt(user: UserSessionTokenData): Promise<string> {
   const pwdChangedSeconds = user.passwordChangedAt
     ? Math.floor(user.passwordChangedAt.getTime() / 1000)
     : null
 
-  const secretKey = new TextEncoder().encode(secret)
-  const now = Math.floor(Date.now() / 1000)
-
-  return await new SignJWT({
+  return await signJwtToken({
     id: user.id,
     username: user.username,
     email: user.email ?? "",
     passwordChangedAt: pwdChangedSeconds,
     permissions: user.permissions ?? [],
   })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt(now)
-    .setExpirationTime("365d")
-    .sign(secretKey)
+}
+
+/**
+ * Signs an API key JWT token using @elysia/jwt (HS256).
+ */
+export async function signApiKeyJwt(data: ApiKeyTokenData): Promise<string> {
+  const expSeconds = data.expiresAt
+    ? Math.floor(data.expiresAt.getTime() / 1000)
+    : "3650d"
+
+  return await signJwtToken(
+    {
+      type: "apikey",
+      keyId: data.keyId,
+      id: data.id,
+      username: data.username,
+      email: data.email ?? "",
+      permissions: data.permissions ?? [],
+    },
+    expSeconds
+  )
 }
 
 /**

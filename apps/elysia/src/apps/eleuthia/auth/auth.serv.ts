@@ -4,6 +4,7 @@ import { isReservedKeyword } from '@NamelessLiberty/shared'
 import { IRISFlags } from '@NamelessLiberty/permissions'
 import { BaseService } from '../../../core/base/base.serv'
 import { cache } from '../../../core/utils/cache'
+import { invalidateUserSessionCache } from '../../../core/plugins/session'
 import {
   hashPassword,
   verifyPassword,
@@ -268,6 +269,8 @@ export class EleuthiaAuthServ extends BaseService {
         passwordChangedAt: now,
       })
 
+    await invalidateUserSessionCache(user.id)
+
     return {
       success: true,
       message: 'Password changed successfully',
@@ -347,8 +350,11 @@ export class EleuthiaAuthServ extends BaseService {
         passwordChangedAt: now,
       })
 
-    // 3. Invalidate token immediately
-    await cache.del(`auth:pwd-reset:${body.token}`)
+    // 3. Invalidate token and user session cache immediately
+    await Promise.all([
+      cache.del(`auth:pwd-reset:${body.token}`),
+      invalidateUserSessionCache(userId),
+    ])
 
     return {
       success: true,

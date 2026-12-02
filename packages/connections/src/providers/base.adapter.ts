@@ -114,6 +114,7 @@ export abstract class BaseConnectionAdapter implements ConnectionProviderAdapter
     try {
       const response = await fetch(url, {
         ...options,
+        signal: options.signal ?? AbortSignal.timeout(15_000),
         headers: mergedHeaders,
       });
 

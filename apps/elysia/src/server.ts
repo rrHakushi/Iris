@@ -1,15 +1,24 @@
-import './load-env'
 import './core/typebox/setup'
 import { Elysia, NotFound, ValidationError } from 'elysia'
 import { openapi } from '@elysia/openapi'
 import { cors } from '@elysia/cors'
-import { rateLimiter, generateControllersManifest } from './core/plugins'
-import { isElysiaAppEnabled } from './core/plugins/controllers'
+import { compress } from '@elysia/compress'
+import { cron, Patterns } from '@elysia/cron'
+import { serverTiming } from '@elysia/server-timing'
+import { opentelemetry } from '@elysia/opentelemetry'
+import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-node'
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto'
+import { rateLimit, memoryStore, firstOf, header, custom, ip, type RedisClientLike } from 'elysia-nazli'
+import { redisStore } from 'elysia-nazli/redis'
+import Redis from 'ioredis'
+import { generateControllersManifest, isElysiaAppEnabled } from './core/plugins/controllers'
 import { resolveSessionFromRequest } from './core/plugins/session'
 import { isHttpError } from './core/errors/http-errors'
-import { LogFactory, c } from '@NamelessLiberty/logger'
+import { LogFactory } from '@NamelessLiberty/logger'
 import { wsHub } from './core/ws/ws.serv'
 import { isPrivateLanOrigin, tesseractServ } from './apps/tesseract/signaling/tesseract.serv'
+import { ActivityServ } from './apps/eleuthia/activity/activity.serv'
+import { MediaQueueManager } from './apps/borealis/sync/media.queue'
 import { controllers, type ControllersApp } from './apps/controllers.generated'
 import { websocket } from 'elysia/websocket'
 
@@ -20,18 +29,20 @@ declare global {
 }
 
 if (!('toJSON' in BigInt.prototype)) {
-  ; (BigInt.prototype as any).toJSON = function () {
+  ;(BigInt.prototype as any).toJSON = function () {
     const num = Number(this)
     return Number.isSafeInteger(num) ? num : this.toString()
   }
 }
 
-const logger = new LogFactory(`Elysia:Server`)
+const logger = new LogFactory('Elysia:Server')
 const authTimeouts = new WeakMap<object, ReturnType<typeof setTimeout>>()
-const requestStartTimes = new WeakMap<Request, number>()
+
+const isTest = Bun.env.BUN_ENV === 'test' || Bun.env.NODE_ENV === 'test'
+const isDev = Bun.env.BUN_ENV !== 'production'
 
 // In development, auto-sync static controllers manifest when running against source
-if (Bun.env.BUN_ENV !== 'production' && Bun.env.BUN_ENV !== 'test') {
+if (isDev && !isTest) {
   try {
     generateControllersManifest()
   } catch (err: any) {
@@ -39,26 +50,20 @@ if (Bun.env.BUN_ENV !== 'production' && Bun.env.BUN_ENV !== 'test') {
   }
 }
 
-const isDev = Bun.env.BUN_ENV !== 'production'
+function extractPathname(url: string): string {
+  const schemeIdx = url.indexOf('://')
+  const start = schemeIdx !== -1 ? url.indexOf('/', schemeIdx + 3) : 0
+  if (start === -1) return '/'
+  const qIdx = url.indexOf('?', start)
+  return qIdx === -1 ? url.slice(start) : url.slice(start, qIdx)
+}
 
 function isWsRoute(pathname: string): boolean {
   return (
     pathname === '/ws' ||
-    pathname.startsWith('/ws?') ||
     pathname.startsWith('/ws/') ||
     pathname === '/tesseract/ws' ||
-    pathname.startsWith('/tesseract/ws?') ||
-    pathname === '/tesseract/events' ||
-    pathname.startsWith('/tesseract/events?')
-  )
-}
-
-function isPublicRoute(pathname: string): boolean {
-  return (
-    pathname === '/public' ||
-    pathname.startsWith('/public/') ||
-    pathname === '/eleuthia/public' ||
-    pathname.startsWith('/eleuthia/public/')
+    pathname === '/tesseract/events'
   )
 }
 
@@ -85,18 +90,122 @@ const ELYSIA_APP_PREFIXES = new Set([
   'tesseract',
 ])
 
-export const app = new Elysia()
+function createRateLimitPlugin() {
+  const redisHost = Bun.env.REDIS_HOST
+  const redisPort = Number(Bun.env.REDIS_PORT || 0)
+
+  const useRedis = !isTest && Boolean(redisHost && redisPort)
+  const store = useRedis
+    ? redisStore({
+        client: new Redis({
+          host: redisHost,
+          port: redisPort,
+          ...(Bun.env.REDIS_PASSWORD ? { password: Bun.env.REDIS_PASSWORD } : {}),
+          db: Number(Bun.env.REDIS_DB || 0),
+          lazyConnect: true,
+          maxRetriesPerRequest: 1,
+          enableReadyCheck: false,
+        }) as unknown as RedisClientLike,
+        prefix: 'iris:rl',
+        adapter: 'ioredis',
+      })
+    : memoryStore({ maxEntries: 50_000 })
+
+  return rateLimit({
+    pluginName: 'iris-rate-limiter',
+    algorithm: 'gcra',
+    limit: 200,
+    window: '1m',
+    store,
+    ...(useRedis
+      ? {
+          fallbackStore: { type: 'memory', maxEntries: 50_000 },
+          storeTimeout: '250ms',
+          onStoreError: 'allow' as const,
+        }
+      : {}),
+    hashKeys: true,
+    trustProxy: true,
+    key: firstOf(
+      header('x-api-key'),
+      header('apikey'),
+      header('x-api'),
+      custom((ctx) => {
+        const auth = ctx.request.headers.get('authorization')
+        if (auth?.startsWith('Bearer ')) return `bearer:${auth.slice(7).trim()}`
+        if (auth?.startsWith('ApiKey ')) return `apikey:${auth.slice(7).trim()}`
+        return undefined
+      }),
+      ip({ trustProxy: true })
+    ),
+    skip: (ctx) => {
+      const pathname = extractPathname(ctx.request.url)
+      return (
+        isWsRoute(pathname) ||
+        pathname.startsWith('/public/') ||
+        pathname.startsWith('/openapi')
+      )
+    },
+  })
+}
+
+const baseApp = new Elysia()
+  .use(compress())
+  .use(serverTiming({ enabled: isDev }))
+
+if (!isTest) {
+  baseApp.use(
+    opentelemetry({
+      serviceName: 'iris-elysia',
+      spanProcessors: [new BatchSpanProcessor(new OTLPTraceExporter())],
+    })
+  )
+
+  if (isElysiaAppEnabled('eleuthia')) {
+    baseApp.use(
+      cron({
+        name: 'activity-retention-cleanup',
+        pattern: Patterns.everyDayAt('03:00'),
+        run: async () => {
+          try {
+            await ActivityServ.purgeOldActivities(30)
+          } catch (err: any) {
+            logger.warn(`Activity retention cron failed: ${err?.message || err}`)
+          }
+        },
+      })
+    )
+  }
+
+  if (isElysiaAppEnabled('borealis') && !isDev) {
+    baseApp.use(
+      cron({
+        name: 'borealis-weekly-active-sync',
+        pattern: Patterns.everyWeekOn(Patterns.SUNDAY, '03:00'),
+        run: async () => {
+          try {
+            await MediaQueueManager.triggerActiveMediaSync()
+          } catch (err: any) {
+            logger.warn(`Borealis weekly active sync cron failed: ${err?.message || err}`)
+          }
+        },
+      })
+    )
+  }
+}
+
+export const app = baseApp
   .onRequest(({ request, set }) => {
-    try {
-      const seg = new URL(request.url).pathname.split('/')[1]?.toLowerCase()
-      if (seg && ELYSIA_APP_PREFIXES.has(seg) && !isElysiaAppEnabled(seg)) {
-        set.status = 404
-        return new Response(JSON.stringify({ error: 'App is disabled' }), {
-          status: 404,
-          headers: { 'Content-Type': 'application/json' },
-        })
-      }
-    } catch {}
+    const pathname = extractPathname(request.url)
+    const slashIdx = pathname.indexOf('/', 1)
+    const seg = (slashIdx === -1 ? pathname.slice(1) : pathname.slice(1, slashIdx)).toLowerCase()
+    if (seg && ELYSIA_APP_PREFIXES.has(seg) && !isElysiaAppEnabled(seg)) {
+      set.status = 404
+      return new Response(JSON.stringify({ error: 'App is disabled' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
   })
   .use(
     cors({
@@ -106,10 +215,7 @@ export const app = new Elysia()
         if (allowedOrigins.has(origin)) return true
         if (isPrivateLanOrigin(origin)) {
           if (isDev) return true
-          try {
-            const pathname = new URL(request.url).pathname
-            if (pathname.startsWith('/tesseract')) return true
-          } catch {}
+          if (extractPathname(request.url).startsWith('/tesseract')) return true
         }
         return false
       },
@@ -118,44 +224,7 @@ export const app = new Elysia()
       allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key', 'apikey', 'x-device-id'],
     })
   )
-  .use(rateLimiter())
-  .onRequest(({ request }) => {
-    let pathname = ''
-    try {
-      pathname = new URL(request.url).pathname
-    } catch {}
-    if (isWsRoute(pathname) || (!isDev && isPublicRoute(pathname))) return
-    requestStartTimes.set(request, performance.now())
-  })
-  .onAfterResponse(({ request, path, set, responseValue }) => {
-    let pathname = path || ''
-    try {
-      const parsed = new URL(request.url)
-      pathname = parsed.pathname + parsed.search
-    } catch { }
-
-    const routeOnly = pathname.split('?')[0] || ''
-    if (isWsRoute(routeOnly) || (!isDev && isPublicRoute(routeOnly))) return
-
-    const start = requestStartTimes.get(request)
-    const duration = start ? (performance.now() - start).toFixed(1) : '?'
-    let status = typeof set.status === 'number' ? set.status : 200
-    if (responseValue instanceof Response) {
-      status = responseValue.status
-    }
-
-    const { method } = request
-    const formattedDuration = c.dim(`(${duration}ms)`)
-    const formattedMethod = c.bold(method)
-
-    if (status >= 500) {
-      logger.error(`${formattedMethod} ${pathname} -> ${c.red(c.bold(String(status)))} ${formattedDuration}`)
-    } else if (status >= 400) {
-      logger.warn(`${formattedMethod} ${pathname} -> ${c.yellow(c.bold(String(status)))} ${formattedDuration}`)
-    } else {
-      logger.info(`${formattedMethod} ${pathname} -> ${c.green(c.bold(String(status)))} ${formattedDuration}`)
-    }
-  })
+  .use(createRateLimitPlugin())
   .onError(({ error, request, set }) => {
     const { method, url } = request
 
@@ -258,7 +327,7 @@ export const app = new Elysia()
           if (!wsHub.hasConnection(conn as any)) {
             try {
               ws.close?.(4401, 'Unauthorized')
-            } catch { }
+            } catch {}
           }
         }, 5000)
         authTimeouts.set(conn, authTimeout)
@@ -330,40 +399,27 @@ export type App = ControllersApp
 
 /**
  * Starts listening for incoming HTTP connections.
- * Uses reusePort: true for kernel-level multi-threaded connection distribution across cluster workers.
  */
 export function startServer(port?: number) {
   const resolvedPort = port ?? Number(Bun.env.ELYSIA_PORT)
-  if (!resolvedPort || Number.isNaN(resolvedPort)) {
+  if (
+    resolvedPort === undefined ||
+    resolvedPort === null ||
+    Number.isNaN(resolvedPort) ||
+    resolvedPort < 0
+  ) {
     throw new Error('Missing or invalid environment variable: ELYSIA_PORT')
   }
 
-  const server = app.listen(
+  return app.listen(
     {
       port: resolvedPort,
-      reusePort: true,
     },
     ({ hostname, port }) => {
       const host = hostname === '0.0.0.0' ? 'localhost' : hostname
-      logger.info(`Worker ${process.pid} listening on http://${host}:${port}`)
-      logger.info(`Worker ${process.pid} loaded ${app.routes.length} routes`)
+      logger.info(`Server ${process.pid} listening on http://${host}:${port}`)
+      logger.info(`Server ${process.pid} loaded ${app.routes.length} routes`)
       logger.info(`OpenAPI docs available at http://${host}:${port}/openapi`)
     }
   )
-
-  const handleShutdown = async (signal: string) => {
-    logger.info(`Worker ${process.pid} received ${signal}, shutting down...`)
-    try {
-      await tesseractServ.shutdown()
-    } catch {}
-    try {
-      await app.stop()
-    } catch { }
-    process.exit(0)
-  }
-
-  process.on('SIGTERM', () => handleShutdown('SIGTERM'))
-  process.on('SIGINT', () => handleShutdown('SIGINT'))
-
-  return server
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import Link from "next/link"
 
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -51,13 +52,13 @@ export function BorealisCardExtras({
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <a
+          <Link
             href={`/borealis/people/${actor.id}`}
             title={actor.namePrimary}
             className="truncate text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 hover:underline dark:text-cyan-400"
           >
             {actor.namePrimary}
-          </a>
+          </Link>
           {actor.language && (
             <span className="truncate text-[10px] text-muted-foreground/80">
               {actor.language}
@@ -104,13 +105,13 @@ export function BorealisCardExtras({
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <a
+          <Link
             href={mediaHref}
             title={media.titlePrimary}
             className="truncate text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 hover:underline dark:text-cyan-400"
           >
             {media.titlePrimary}
-          </a>
+          </Link>
           {metaLabel && (
             <span className="truncate text-[10px] text-muted-foreground/80">
               {metaLabel}

@@ -32,3 +32,9 @@ export default function proxy(request: NextRequest) {
 
   return response
 }
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon\\.ico|images/|icons/|banners/|public/|elysia/|site\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff2?)$).*)",
+  ],
+}

@@ -7,6 +7,7 @@ export {
   Callout,
   CodeBlock,
   ALL_TABLER_ICON_NAMES,
+  useTablerIconCatalogLoaded,
   HTML_TAGS,
   VOID_HTML_TAGS,
   type CalloutProps,

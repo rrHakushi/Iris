@@ -6,6 +6,7 @@ import React, {
   useEffect,
   useState,
   useCallback,
+  useMemo,
 } from "react"
 import { useSession } from "@/context/session-context"
 import { API_URL } from "@/lib/elysia"
@@ -381,16 +382,19 @@ export function WebSocketProvider({ children }: { children: React.ReactNode }) {
     [status, userId]
   )
 
+  const contextValue = useMemo(
+    () => ({
+      isConnected,
+      authenticatedUserId,
+      subscribe,
+      send,
+      reconnect,
+    }),
+    [isConnected, authenticatedUserId, subscribe, send, reconnect]
+  )
+
   return (
-    <WebSocketContext.Provider
-      value={{
-        isConnected,
-        authenticatedUserId,
-        subscribe,
-        send,
-        reconnect,
-      }}
-    >
+    <WebSocketContext.Provider value={contextValue}>
       {children}
     </WebSocketContext.Provider>
   )

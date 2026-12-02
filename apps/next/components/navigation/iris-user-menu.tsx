@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useSession, signIn, signOut } from "@/context/session-context"
 import { useTranslations } from "next-intl"
@@ -45,14 +46,28 @@ import {
 } from "@tabler/icons-react"
 import { useIrisSidebar } from "./sidebar-provider"
 import { IrisSidebarUserCard } from "./iris-sidebar-user-card"
-import { IrisNotificationsModal } from "./iris-notifications-modal"
-import { IrisFriendsModal } from "./iris-friends-modal"
-import {
-  IrisSettingsModal,
-  type IrisSettingsCategory,
-} from "./iris-settings-modal"
-import { BookmarkDialog } from "./bookmark-dialog"
-import { UnlockVaultDialog } from "./unlock-vault-dialog"
+import type { IrisSettingsCategory } from "./iris-settings-modal"
+
+const IrisNotificationsModal = dynamic(
+  () => import("./iris-notifications-modal").then((m) => m.IrisNotificationsModal),
+  { ssr: false }
+)
+const IrisFriendsModal = dynamic(
+  () => import("./iris-friends-modal").then((m) => m.IrisFriendsModal),
+  { ssr: false }
+)
+const IrisSettingsModal = dynamic(
+  () => import("./iris-settings-modal").then((m) => m.IrisSettingsModal),
+  { ssr: false }
+)
+const BookmarkDialog = dynamic(
+  () => import("./bookmark-dialog").then((m) => m.BookmarkDialog),
+  { ssr: false }
+)
+const UnlockVaultDialog = dynamic(
+  () => import("./unlock-vault-dialog").then((m) => m.UnlockVaultDialog),
+  { ssr: false }
+)
 import { formatBadgeNumber } from "@/lib/numbers"
 import { useNotifications } from "@/context/notification-context"
 import { useUser } from "@/context/user-context"
@@ -290,8 +305,17 @@ export function IrisUserMenu({
   )
 
   useEffect(() => {
-    fetchBookmarks()
-  }, [fetchBookmarks])
+    if (!isAuthenticated) {
+      cachedBookmarks = null
+      cachedServerGroups = null
+      setBookmarks([])
+      setServerGroups([])
+      return
+    }
+    if (menuOpen || cachedBookmarks !== null) {
+      fetchBookmarks()
+    }
+  }, [isAuthenticated, menuOpen, fetchBookmarks])
 
   // Re-decrypt bookmarks if vaultKey activates after initial fetch
   useEffect(() => {
@@ -311,14 +335,16 @@ export function IrisUserMenu({
     if (typeof window === "undefined") return
     const params = new URLSearchParams(window.location.search)
     const statusParam = params.get("status")
-    const provider = params.get("provider")
+    const connectedParam = params.get("connected")
+    const errorParam = params.get("error")
+    const provider = params.get("provider") || connectedParam
     const tab = params.get("tab") || params.get("openSettings")
 
-    if (statusParam || tab === "connections" || provider) {
-      if (statusParam === "connected" && provider) {
+    if (statusParam || connectedParam || errorParam || tab === "connections" || provider) {
+      if ((statusParam === "connected" || connectedParam) && provider) {
         toast.success(`Successfully connected to ${provider}!`)
-      } else if (statusParam === "error") {
-        const msg = params.get("message")
+      } else if (statusParam === "error" || errorParam) {
+        const msg = params.get("message") || errorParam
         toast.error(msg ? decodeURIComponent(msg) : "Connection failed")
       }
 
@@ -327,6 +353,8 @@ export function IrisUserMenu({
 
       const cleanUrl = new URL(window.location.href)
       cleanUrl.searchParams.delete("status")
+      cleanUrl.searchParams.delete("connected")
+      cleanUrl.searchParams.delete("error")
       cleanUrl.searchParams.delete("provider")
       cleanUrl.searchParams.delete("message")
       cleanUrl.searchParams.delete("tab")
@@ -1454,38 +1482,48 @@ export function IrisUserMenu({
 
   const renderModals = () => (
     <>
-      <IrisNotificationsModal
-        open={notificationsOpen}
-        onOpenChange={setNotificationsOpen}
-      />
+      {notificationsOpen && (
+        <IrisNotificationsModal
+          open={notificationsOpen}
+          onOpenChange={setNotificationsOpen}
+        />
+      )}
 
-      <IrisFriendsModal open={friendsOpen} onOpenChange={setFriendsOpen} />
+      {friendsOpen && (
+        <IrisFriendsModal open={friendsOpen} onOpenChange={setFriendsOpen} />
+      )}
 
-      <IrisSettingsModal
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        defaultCategory={settingsDefaultCategory}
-      />
+      {settingsOpen && (
+        <IrisSettingsModal
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          defaultCategory={settingsDefaultCategory}
+        />
+      )}
 
-      <BookmarkDialog
-        isOpen={bookmarkDialogOpen}
-        onClose={() => setBookmarkDialogOpen(false)}
-        bookmark={editingBookmark}
-        existingGroups={existingGroups}
-        defaultAppId={activeApp?.id}
-        defaultAppColor={activeApp?.color}
-        onSave={handleSaveBookmark}
-        onDelete={
-          editingBookmark
-            ? (id) => handleDeleteBookmark(id)
-            : undefined
-        }
-      />
+      {bookmarkDialogOpen && (
+        <BookmarkDialog
+          isOpen={bookmarkDialogOpen}
+          onClose={() => setBookmarkDialogOpen(false)}
+          bookmark={editingBookmark}
+          existingGroups={existingGroups}
+          defaultAppId={activeApp?.id}
+          defaultAppColor={activeApp?.color}
+          onSave={handleSaveBookmark}
+          onDelete={
+            editingBookmark
+              ? (id) => handleDeleteBookmark(id)
+              : undefined
+          }
+        />
+      )}
 
-      <UnlockVaultDialog
-        isOpen={unlockVaultOpen}
-        onClose={() => setUnlockVaultOpen(false)}
-      />
+      {unlockVaultOpen && (
+        <UnlockVaultDialog
+          isOpen={unlockVaultOpen}
+          onClose={() => setUnlockVaultOpen(false)}
+        />
+      )}
     </>
   )
 

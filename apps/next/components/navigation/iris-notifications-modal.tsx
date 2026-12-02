@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useState, useMemo } from "react"
+import React, { useState, useEffect, useMemo } from "react"
+import Link from "next/link"
 import { useTranslations } from "next-intl"
 import {
   Dialog,
@@ -53,6 +54,7 @@ export function IrisNotificationsModal({
     filteredNotifications,
     unreadCount,
     filters,
+    setIsModalOpen,
     updateFilter,
     toggleFilterItem,
     resetFilters,
@@ -61,7 +63,16 @@ export function IrisNotificationsModal({
     deleteNotification,
     deleteAllNotifications,
     submitAction,
+    refresh,
   } = useNotifications()
+
+  useEffect(() => {
+    setIsModalOpen(open)
+    if (open) {
+      void refresh()
+    }
+    return () => setIsModalOpen(false)
+  }, [open, setIsModalOpen, refresh])
 
 
 
@@ -659,7 +670,7 @@ export function IrisNotificationsModal({
                 <div
                   key={item.id}
                   className={cn(
-                    "group relative rounded-2xl border p-4 transition-all duration-150 sm:p-5",
+                    "group relative rounded-2xl border p-4 transition-all duration-150 [content-visibility:auto] [contain-intrinsic-size:auto_140px] sm:p-5",
                     item.isRead
                       ? "border-border/40 bg-card/40 hover:border-border/80"
                       : "border-primary/40 bg-card shadow-xs ring-1 ring-primary/20 hover:border-primary/60",
@@ -1156,13 +1167,25 @@ export function IrisNotificationsModal({
                       {/* 4. Type INFO with optional Link */}
                       {item.type === "INFO" && item.content.link && (
                         <div className="pt-1">
-                          <a
-                            href={item.content.link}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                          >
-                            <span>{t("openReference")}</span>
-                            <IconArrowRight className="size-3.5" />
-                          </a>
+                          {item.content.link.startsWith("/") ? (
+                            <Link
+                              href={item.content.link}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                            >
+                              <span>{t("openReference")}</span>
+                              <IconArrowRight className="size-3.5" />
+                            </Link>
+                          ) : (
+                            <a
+                              href={item.content.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                            >
+                              <span>{t("openReference")}</span>
+                              <IconArrowRight className="size-3.5" />
+                            </a>
+                          )}
                         </div>
                       )}
                     </div>

@@ -5,39 +5,41 @@ import type { SidebarConfig } from "@/types/sidebar-config"
 import {
   useBorealisSidebarConfig,
   getBorealisSidebarConfig,
-} from "@NamelessLiberty/borealis"
+} from "@NamelessLiberty/borealis/config/borealis-sidebar-config"
 // @app:borealis:end
 // @app:akaromi:start
 import {
   useAkaromiSidebarConfig,
   getAkaromiSidebarConfig,
-} from "@NamelessLiberty/akaromi"
+} from "@NamelessLiberty/akaromi/config/akaromi-sidebar-config"
 // @app:akaromi:end
 // @app:kiroshi:start
 import {
   useKiroshiSidebarConfig,
   getKiroshiSidebarConfig,
-} from "@NamelessLiberty/kiroshi"
+} from "@NamelessLiberty/kiroshi/config/kiroshi-sidebar-config"
 // @app:kiroshi:end
 // @app:eleuthia:start
 import {
   useEleuthiaSidebarConfig,
   getEleuthiaSidebarConfig,
+} from "@NamelessLiberty/eleuthia/config/eleuthia-sidebar-config"
+import {
   useEleuthiaUserSidebarConfig,
   getEleuthiaUserSidebarConfig,
-} from "@NamelessLiberty/eleuthia"
+} from "@NamelessLiberty/eleuthia/config/eleuthia-user-sidebar-config"
 // @app:eleuthia:end
 // @app:tesseract:start
 import {
   useTesseractSidebarConfig,
   getTesseractSidebarConfig,
-} from "@NamelessLiberty/tesseract"
+} from "@NamelessLiberty/tesseract/config/tesseract-sidebar-config"
 // @app:tesseract:end
 // @app:reliquary:start
 import {
   useReliquarySidebarConfig,
   getReliquarySidebarConfig,
-} from "@NamelessLiberty/reliquary"
+} from "@NamelessLiberty/reliquary/config/reliquary-sidebar-config"
 // @app:reliquary:end
 
 export interface AppSidebarRegistryEntry {

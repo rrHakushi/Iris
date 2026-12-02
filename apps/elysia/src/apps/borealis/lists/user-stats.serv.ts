@@ -321,6 +321,16 @@ export class MediaStatsService extends BaseMediaStatsService {
     return MediaStatsService.instance
   }
 
+  private async buildStatsCacheKey(
+    userId: string,
+    domain: string,
+    isOwner: boolean,
+    period?: PeriodFilter
+  ): Promise<string> {
+    const ver = await cache.get<number>(`iris:stats:ver:${userId}`)
+    return `iris:stats:v${typeof ver === 'number' ? ver : 0}:${userId}:${domain}:${period?.year ?? 'all'}:${period?.quarter ?? 'all'}:${period?.month ?? 'all'}:${isOwner ? '1' : '0'}`
+  }
+
   /**
    * Calculates comprehensive stats for user's anime list.
    */
@@ -329,7 +339,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = `iris:stats:${userId}:anime:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
+    const cacheKey = await this.buildStatsCacheKey(userId, 'anime', isOwner, period)
 
     return cache.getOrSet(
       cacheKey,
@@ -754,7 +764,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = `iris:stats:${userId}:manga:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
+    const cacheKey = await this.buildStatsCacheKey(userId, 'manga', isOwner, period)
 
     return cache.getOrSet(
       cacheKey,
@@ -1187,7 +1197,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = `iris:stats:${userId}:movie:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
+    const cacheKey = await this.buildStatsCacheKey(userId, 'movie', isOwner, period)
 
     return cache.getOrSet(
       cacheKey,
@@ -1501,7 +1511,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = `iris:stats:${userId}:tv:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
+    const cacheKey = await this.buildStatsCacheKey(userId, 'tv', isOwner, period)
 
     return cache.getOrSet(
       cacheKey,
@@ -1826,7 +1836,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = `iris:stats:${userId}:game:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
+    const cacheKey = await this.buildStatsCacheKey(userId, 'game', isOwner, period)
 
     return cache.getOrSet(
       cacheKey,
@@ -2138,7 +2148,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = `iris:stats:${userId}:book:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
+    const cacheKey = await this.buildStatsCacheKey(userId, 'book', isOwner, period)
 
     return cache.getOrSet(
       cacheKey,
@@ -2457,7 +2467,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = `iris:stats:${userId}:music:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
+    const cacheKey = await this.buildStatsCacheKey(userId, 'music', isOwner, period)
 
     return cache.getOrSet(
       cacheKey,
@@ -2599,7 +2609,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = `iris:stats:v2:${userId}:other:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
+    const cacheKey = await this.buildStatsCacheKey(userId, 'other', isOwner, period)
 
     return cache.getOrSet(
       cacheKey,
@@ -2920,7 +2930,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<CombinedStatsResponse> {
-    const cacheKey = `iris:stats:v2:${userId}:combined:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
+    const cacheKey = await this.buildStatsCacheKey(userId, 'combined', isOwner, period)
 
     return cache.getOrSet(
       cacheKey,
@@ -3212,8 +3222,13 @@ export class MediaStatsService extends BaseMediaStatsService {
    * Invalidate stats cache for a user.
    */
   public async invalidateUserStats(userId: string): Promise<void> {
-    await cache.clear(`stats:${userId}:*`)
-    await cache.clear(`iris:stats:${userId}:*`)
+    const verKey = `iris:stats:ver:${userId}`
+    const current = await cache.get<number>(verKey)
+    await cache.set(
+      verKey,
+      (typeof current === 'number' ? current : 0) + 1,
+      STATS_CACHE_TTL_SECONDS * 2
+    )
   }
 }
 

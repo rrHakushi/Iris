@@ -6,6 +6,7 @@ import { MediaQueueManager } from '../sync/media.queue'
 import { fetchMediaRelations } from '../_shared/media-relations.helper'
 import { MediaEntitySyncer } from '../sync/media-entity.syncer'
 import { fetchTopCharacters, pick, flattenGenres, flattenTags, imageSource } from '../_shared/media-overview.helper'
+import { cache } from '../../../core/utils/cache'
 
 export interface MovieCatalogQuery {
   cursor?: number
@@ -183,34 +184,37 @@ export class BorealisMoviesServ extends BaseBorealisMediaService {
   }
 
   public static async getFilters() {
-    const [allMovies, allGenres] = await Promise.all([
-      prisma.orm.public.Movie.select('status', 'releaseDateYear').all(),
-      prisma.orm.public.Genre.select('id', 'name')
-        .include('movies', (m) => m.count())
-        .orderBy((g) => g.name.asc())
-        .all(),
-    ])
+    return cache.getOrSet(
+      'borealis:filters:movies',
+      async () => {
+        const [statuses, years, totalMovies, allGenres] = await Promise.all([
+          prisma.orm.public.Movie.groupBy('status').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Movie.groupBy('releaseDateYear').aggregate((a) => ({ count: a.count() })),
+          countOf(prisma.orm.public.Movie),
+          prisma.orm.public.Genre.select('id', 'name')
+            .include('movies', (m) => m.count())
+            .orderBy((g) => g.name.asc())
+            .all(),
+        ])
 
-    const statusCounts: Record<string, number> = {}
-    const yearCounts: Record<number, number> = {}
-
-    for (const m of allMovies) {
-      if (m.status) statusCounts[m.status] = (statusCounts[m.status] || 0) + 1
-      if (m.releaseDateYear) yearCounts[m.releaseDateYear] = (yearCounts[m.releaseDateYear] || 0) + 1
-    }
-
-    return {
-      success: true,
-      statuses: Object.entries(statusCounts).map(([value, count]) => ({ value, count })),
-      formats: [{ value: 'MOVIE', count: allMovies.length }],
-      genres: allGenres
-        .map((g: any) => ({ value: g.name, count: g.movies ?? 0 }))
-        .filter((g) => g.count > 0),
-      tags: [],
-      years: Object.entries(yearCounts)
-        .map(([value, count]) => ({ value: Number(value), count }))
-        .sort((a, b) => b.value - a.value),
-    }
+        return {
+          success: true,
+          statuses: statuses
+            .filter((r) => r.status !== null)
+            .map((r) => ({ value: r.status as string, count: r.count })),
+          formats: [{ value: 'MOVIE', count: totalMovies }],
+          genres: allGenres
+            .map((g: any) => ({ value: g.name, count: g.movies ?? 0 }))
+            .filter((g) => g.count > 0),
+          tags: [],
+          years: years
+            .filter((r) => r.releaseDateYear !== null)
+            .map((r) => ({ value: Number(r.releaseDateYear), count: r.count }))
+            .sort((a, b) => b.value - a.value),
+        }
+      },
+      600
+    )
   }
 
   public static async getById(id: number) {

@@ -213,7 +213,6 @@ export function formatActivityAuthor(user: {
 
 export class ActivityServ extends BaseService {
   private static instance: ActivityServ
-  private cronJobTimer: NodeJS.Timeout | null = null
 
   private constructor() {
     super('ActivityServ')
@@ -1085,51 +1084,6 @@ export class ActivityServ extends BaseService {
     return await prisma.orm.public.ActivityLog
       .where((a) => a.createdAt.lt(cutoff))
       .deleteAndCount()
-  }
-
-  /**
-   * Initializes a recurring daily retention cleanup task (30 days across all activity types).
-   */
-  public initCron(): void {
-    if (this.cronJobTimer) return
-
-    logger.info(
-      `${c.green('📅 [Retention Cleanup]')}: 30-day activity stream retention scheduler registered`
-    )
-
-    const runCleanup = async () => {
-      try {
-        const count = await ActivityServ.purgeOldActivities(30)
-        if (count > 0) {
-          logger.info(
-            `${c.cyan('🧹 [Retention Cleanup]')}: Purged ${c.bold(String(count))} activity logs older than 30 days`
-          )
-        }
-      } catch (err: any) {
-        logger.warn(
-          `${c.red('⚠️ [Retention Cleanup Error]')}: Failed to purge old activities: ${err?.message || err}`
-        )
-      }
-    }
-
-    setTimeout(() => {
-      runCleanup().catch(() => {})
-    }, 10_000)
-
-    this.cronJobTimer = setInterval(() => {
-      runCleanup().catch(() => {})
-    }, 24 * 60 * 60 * 1000)
-
-    if (this.cronJobTimer && typeof this.cronJobTimer.unref === 'function') {
-      this.cronJobTimer.unref()
-    }
-  }
-
-  public shutdown(): void {
-    if (this.cronJobTimer) {
-      clearInterval(this.cronJobTimer)
-      this.cronJobTimer = null
-    }
   }
 }
 

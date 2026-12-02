@@ -18,7 +18,8 @@ export type ConnectionProvider =
   | "HIKKA"
   | "MANGAUPDATES"
   | "MANGABAKA"
-  | "TRAKT";
+  | "TRAKT"
+  | "DISCORD";
 
 export type ConnectionAuthType =
   | "OAUTH2"
@@ -38,7 +39,8 @@ export type ConnectionCategory =
   | "GAMING"
   | "MEDIA"
   | "SERVARR"
-  | "MUSIC";
+  | "MUSIC"
+  | "SOCIAL";
 
 export interface OAuthTokens {
   accessToken: string;
