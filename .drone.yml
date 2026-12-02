@@ -102,11 +102,17 @@ steps:
         set -- $(check_app "NamelessLiberty-Next" "apps/next/package.json" "[rebuild next]")
         BUILD_NEXT="$1"; NEXTVER="$2"
 
+        echo "Checking Lynx..." >&2
+        set -- $(check_app "NamelessLiberty-Lynx" "apps/lynx/package.json" "[rebuild lynx]")
+        BUILD_LYNX="$1"; LYNXVER="$2"
+
         cat << EOF > .ci-flags
         BUILD_ELYSIA=$BUILD_ELYSIA
         ELYSIA_VER=$ELYSIAVER
         BUILD_NEXT=$BUILD_NEXT
         NEXT_VER=$NEXTVER
+        BUILD_LYNX=$BUILD_LYNX
+        LYNX_VER=$LYNXVER
         EOF
     depends_on:
       - Clone
@@ -143,11 +149,11 @@ steps:
       - bun scripts/ci-check.ts
       - |
         set -a && . ./.ci-flags && set +a
-        if [ "$UPDATE_DB" = "1" ] || [ "$BUILD_ELYSIA" = "1" ] || [ "$BUILD_NEXT" = "1" ]; then
+        if [ "$UPDATE_DB" = "1" ] || [ "$BUILD_ELYSIA" = "1" ] || [ "$BUILD_NEXT" = "1" ] || [ "$BUILD_LYNX" = "1" ]; then
           bun install --frozen-lockfile
           cp /usr/local/bin/infisical node_modules/.bin/infisical
         else
-          echo "DB, Elysia, and Next unchanged; skipping bun install and package build."
+          echo "DB, Elysia, Next, and Lynx unchanged; skipping bun install and package build."
         fi
 
         if [ "$UPDATE_DB" = "1" ]; then
@@ -157,7 +163,7 @@ steps:
           printf '%s' "$DB_VER" > /ci-cache/state/db-version
         fi
 
-        if [ "$BUILD_ELYSIA" = "1" ] || [ "$BUILD_NEXT" = "1" ]; then
+        if [ "$BUILD_ELYSIA" = "1" ] || [ "$BUILD_NEXT" = "1" ] || [ "$BUILD_LYNX" = "1" ]; then
           INFISICAL_ENV=prod INFISICAL_API_URL="$(printf '%s' "$INFISICAL_SITE_URL" | sed 's|/$||')/api" bun run build:packages
         fi
     depends_on:
@@ -200,6 +206,15 @@ steps:
           echo "Skipping Next rebuild (already at v$NEXT_VER)."
           APP_VERSION="$NEXT_VER" docker compose up -d --no-deps next
         fi
+
+        if [ "$BUILD_LYNX" = "1" ]; then
+          echo "Building NamelessLiberty-Lynx v$LYNX_VER..."
+          APP_VERSION="$LYNX_VER" docker compose build --build-arg APP_VERSION="$LYNX_VER" lynx
+          APP_VERSION="$LYNX_VER" docker compose up -d --no-deps lynx
+        else
+          echo "Skipping Lynx rebuild (already at v$LYNX_VER)."
+          APP_VERSION="$LYNX_VER" docker compose up -d --no-deps lynx
+        fi
       - |
         docker compose ps
         FAILED=0
@@ -212,6 +227,7 @@ steps:
           NamelessLiberty-SearXNG \
           NamelessLiberty-Elysia \
           NamelessLiberty-Next \
+          NamelessLiberty-Lynx \
           NamelessLiberty-Databasus; do
           STATE=$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null || echo "false")
           if [ "$STATE" != "true" ]; then
@@ -224,6 +240,7 @@ steps:
         done
         docker compose logs elysia --tail=20
         docker compose logs next --tail=20
+        docker compose logs lynx --tail=20
         exit $FAILED
     depends_on:
       - Env & DB
