@@ -165,7 +165,12 @@ const mockOther = [
 ]
 
 function setupPrismaMock() {
-  const tableMap: Array<[string, any[]]> = [
+  const tableMap: Array<
+    [
+      string,
+      Array<Record<string, string | number | boolean | Date | object | null>>,
+    ]
+  > = [
     ['FROM "Anime"', mockAnime],
     ['FROM "Manga"', mockManga],
     ['FROM "Movie"', mockMovies],
@@ -179,7 +184,15 @@ function setupPrismaMock() {
     ['FROM "Other"', mockOther],
   ]
 
-  ;(prisma as any).raw = {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).raw = {
     sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({
       returnsRow: () => ({
         build: () => ({ sql: strings.join(" "), values }),
@@ -187,7 +200,10 @@ function setupPrismaMock() {
     }),
   }
 
-  ;(prisma as any).query = async (plan: { sql: string; values: unknown[] }) => {
+  ;(prisma as unknown as Record<string, unknown>).query = async (plan: {
+    sql: string
+    values: unknown[]
+  }) => {
     for (const [marker, items] of tableMap) {
       if (plan.sql.includes(marker)) {
         return items.map((item) => ({ ...item, _score: 1 }))
@@ -245,7 +261,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       new Request("http://localhost/borealis/search?q=ring")
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.category).toBe("media")
     expect(data.query).toBe("ring")
@@ -258,7 +280,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       new Request("http://localhost/borealis/search?q=frieren&category=anime")
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.category).toBe("anime")
     expect(data.results.length).toBeGreaterThan(0)
@@ -271,7 +299,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       new Request("http://localhost/borealis/search?q=chainsaw&category=manga")
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.category).toBe("manga")
     expect(data.results[0].mediaType).toBe("manga")
@@ -283,7 +317,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       new Request("http://localhost/borealis/search?q=spirited&category=movies")
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.category).toBe("movies")
     expect(data.results[0].mediaType).toBe("movie")
@@ -294,7 +334,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       new Request("http://localhost/borealis/search?q=breaking&category=tv")
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.category).toBe("tv")
     expect(data.results[0].mediaType).toBe("tv")
@@ -305,7 +351,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       new Request("http://localhost/borealis/search?q=hikaru&category=music")
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.category).toBe("music")
     expect(data.results[0].mediaType).toBe("music")
@@ -316,7 +368,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       new Request("http://localhost/borealis/search?q=dune&category=books")
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.category).toBe("books")
     expect(data.results[0].mediaType).toBe("book")
@@ -329,7 +387,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       )
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.category).toBe("characters")
     expect(data.results[0].namePrimary).toBe("Frieren")
@@ -340,7 +404,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       new Request("http://localhost/borealis/search?q=miyazaki&category=people")
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.category).toBe("people")
     expect(data.results[0].namePrimary).toBe("Hayao Miyazaki")
@@ -351,7 +421,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       new Request("http://localhost/borealis/search?q=ghibli&category=studios")
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.category).toBe("studios")
     expect(data.results[0].name).toBe("Studio Ghibli")
   })
@@ -361,7 +437,13 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
       new Request("http://localhost/borealis/search?q=rust&category=other")
     )
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      results?: Array<Record<string, string | number | boolean | object | null>>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      pagination?: { total?: number; hasMore?: boolean }
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.category).toBe("other")
     expect(data.results[0].titlePrimary).toBe("Learn Rust Programming")

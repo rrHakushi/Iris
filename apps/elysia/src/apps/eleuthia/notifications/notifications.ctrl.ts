@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaNotificationsModel } from "./notifications.model"
@@ -19,9 +20,11 @@ export const eleuthiaNotifications = new Elysia({
         tags: ["Eleuthia Notifications"],
       },
       response: {
-        200: EleuthiaNotificationsModel.listNotificationsResponse,
-        401: EleuthiaNotificationsModel.unauthorizedError,
-        422: EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaNotificationsModel.listNotificationsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]:
+          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -41,9 +44,12 @@ export const eleuthiaNotifications = new Elysia({
         tags: ["Eleuthia Notifications"],
       },
       response: {
-        200: EleuthiaNotificationsModel.deleteNotificationsResponse,
-        401: EleuthiaNotificationsModel.unauthorizedError,
-        422: EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.OK]:
+          EleuthiaNotificationsModel.deleteNotificationsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]:
+          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -64,8 +70,9 @@ export const eleuthiaNotifications = new Elysia({
         tags: ["Eleuthia Notifications"],
       },
       response: {
-        200: EleuthiaNotificationsModel.readAllResponse,
-        401: EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: EleuthiaNotificationsModel.readAllResponse,
+        [HTTP_STATUS.UNAUTHORIZED]:
+          EleuthiaNotificationsModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -85,10 +92,12 @@ export const eleuthiaNotifications = new Elysia({
         tags: ["Eleuthia Notifications"],
       },
       response: {
-        200: EleuthiaNotificationsModel.readSingleResponse,
-        401: EleuthiaNotificationsModel.unauthorizedError,
-        404: EleuthiaNotificationsModel.notFoundError,
-        422: EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaNotificationsModel.readSingleResponse,
+        [HTTP_STATUS.UNAUTHORIZED]:
+          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaNotificationsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -112,11 +121,13 @@ export const eleuthiaNotifications = new Elysia({
         tags: ["Eleuthia Notifications"],
       },
       response: {
-        200: EleuthiaNotificationsModel.actionResponse,
-        400: EleuthiaNotificationsModel.badRequestError,
-        401: EleuthiaNotificationsModel.unauthorizedError,
-        404: EleuthiaNotificationsModel.notFoundError,
-        422: EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaNotificationsModel.actionResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaNotificationsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]:
+          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaNotificationsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
@@ -140,10 +151,12 @@ export const eleuthiaNotifications = new Elysia({
         tags: ["Eleuthia Notifications"],
       },
       response: {
-        200: EleuthiaNotificationsModel.singleNotificationResponse,
-        401: EleuthiaNotificationsModel.unauthorizedError,
-        404: EleuthiaNotificationsModel.notFoundError,
-        422: EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaNotificationsModel.singleNotificationResponse,
+        [HTTP_STATUS.UNAUTHORIZED]:
+          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaNotificationsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -166,10 +179,13 @@ export const eleuthiaNotifications = new Elysia({
         tags: ["Eleuthia Notifications"],
       },
       response: {
-        200: EleuthiaNotificationsModel.deleteSingleNotificationResponse,
-        401: EleuthiaNotificationsModel.unauthorizedError,
-        404: EleuthiaNotificationsModel.notFoundError,
-        422: EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.OK]:
+          EleuthiaNotificationsModel.deleteSingleNotificationResponse,
+        [HTTP_STATUS.UNAUTHORIZED]:
+          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaNotificationsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {

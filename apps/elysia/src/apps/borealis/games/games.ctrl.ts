@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { BorealisGamesModel } from "./games.model"
@@ -13,8 +14,8 @@ const coreRoutes = new Elysia()
     {
       query: BorealisGamesModel.catalogQuery,
       response: {
-        200: BorealisGamesModel.catalogResponse,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.catalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Get game catalog",
@@ -32,7 +33,7 @@ const coreRoutes = new Elysia()
     "/filters",
     {
       response: {
-        200: BorealisGamesModel.filtersResponse,
+        [HTTP_STATUS.OK]: BorealisGamesModel.filtersResponse,
       },
       detail: {
         summary: "Get game catalog filters",
@@ -51,9 +52,9 @@ const coreRoutes = new Elysia()
     {
       params: BorealisGamesModel.param,
       response: {
-        200: BorealisGamesModel.detailResponse,
-        404: BorealisGamesModel.notFoundError,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.detailResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisGamesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Get game overview",
@@ -71,10 +72,10 @@ const coreRoutes = new Elysia()
     {
       params: BorealisGamesModel.param,
       response: {
-        200: BorealisGamesModel.refreshResponse,
-        401: BorealisGamesModel.unauthorizedError,
-        404: BorealisGamesModel.notFoundError,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.refreshResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisGamesModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisGamesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Refresh game metadata",
@@ -95,9 +96,9 @@ const coreRoutes = new Elysia()
       params: BorealisGamesModel.param,
       query: BorealisGamesModel.similarQuery,
       response: {
-        200: BorealisGamesModel.similarResponse,
-        404: BorealisGamesModel.notFoundError,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.similarResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisGamesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Get similar games",
@@ -119,9 +120,9 @@ const metaRoutes = new Elysia()
     {
       params: BorealisGamesModel.param,
       response: {
-        200: BorealisGamesModel.charactersResponse,
-        404: BorealisGamesModel.notFoundError,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.charactersResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisGamesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Get game characters",
@@ -139,9 +140,9 @@ const metaRoutes = new Elysia()
     {
       params: BorealisGamesModel.param,
       response: {
-        200: BorealisGamesModel.staffResponse,
-        404: BorealisGamesModel.notFoundError,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.staffResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisGamesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Get game staff",
@@ -160,9 +161,9 @@ const metaRoutes = new Elysia()
     {
       params: BorealisGamesModel.param,
       response: {
-        200: BorealisGamesModel.imagesResponse,
-        404: BorealisGamesModel.notFoundError,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.imagesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisGamesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Get game images",
@@ -180,9 +181,9 @@ const metaRoutes = new Elysia()
     {
       params: BorealisGamesModel.param,
       response: {
-        200: BorealisGamesModel.statsResponse,
-        404: BorealisGamesModel.notFoundError,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.statsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisGamesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Get game statistics",
@@ -204,9 +205,9 @@ const communityRoutes = new Elysia()
     {
       params: BorealisGamesModel.param,
       response: {
-        200: BorealisGamesModel.friendsResponse,
-        404: BorealisGamesModel.notFoundError,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.friendsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisGamesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Get friends tracking game",
@@ -227,9 +228,9 @@ const communityRoutes = new Elysia()
       params: BorealisGamesModel.param,
       query: BorealisGamesModel.peopleQuery,
       response: {
-        200: BorealisGamesModel.peopleResponse,
-        404: BorealisGamesModel.notFoundError,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.peopleResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisGamesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Get public people tracking game",
@@ -248,9 +249,9 @@ const communityRoutes = new Elysia()
     {
       params: BorealisGamesModel.param,
       response: {
-        200: BorealisGamesModel.recommendationsResponse,
-        404: BorealisGamesModel.notFoundError,
-        422: BorealisGamesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisGamesModel.recommendationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisGamesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisGamesModel.validationError,
       },
       detail: {
         summary: "Get game recommendations",

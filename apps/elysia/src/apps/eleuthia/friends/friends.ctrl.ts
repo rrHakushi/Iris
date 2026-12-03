@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaFriendsModel } from "./friends.model"
@@ -17,9 +18,10 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.listFriendsResponse,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.listFriendsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -39,9 +41,10 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.listRequestsResponse,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.listRequestsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -60,11 +63,12 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.sendRequestResponse,
-        400: EleuthiaFriendsModel.badRequestError,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        404: EleuthiaFriendsModel.notFoundError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.sendRequestResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaFriendsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaFriendsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -83,11 +87,12 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.acceptRequestResponse,
-        400: EleuthiaFriendsModel.badRequestError,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        404: EleuthiaFriendsModel.notFoundError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.acceptRequestResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaFriendsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaFriendsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -109,10 +114,11 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.declineRequestResponse,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        404: EleuthiaFriendsModel.notFoundError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.declineRequestResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaFriendsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -135,10 +141,11 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.mediaTrackingResponse,
-        400: EleuthiaFriendsModel.badRequestError,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.mediaTrackingResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaFriendsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -162,10 +169,11 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.recommendResponse,
-        400: EleuthiaFriendsModel.badRequestError,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.recommendResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaFriendsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -185,10 +193,11 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.deleteFriendResponse,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        404: EleuthiaFriendsModel.notFoundError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.deleteFriendResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaFriendsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -208,10 +217,11 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.updateFriendResponse,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        404: EleuthiaFriendsModel.notFoundError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.updateFriendResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaFriendsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
@@ -235,11 +245,12 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.respondRequestResponse,
-        400: EleuthiaFriendsModel.badRequestError,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        404: EleuthiaFriendsModel.notFoundError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.respondRequestResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaFriendsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaFriendsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
@@ -262,10 +273,11 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.cancelRequestResponse,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        404: EleuthiaFriendsModel.notFoundError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.cancelRequestResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaFriendsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -287,11 +299,12 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.blockUserResponse,
-        400: EleuthiaFriendsModel.badRequestError,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        404: EleuthiaFriendsModel.notFoundError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.blockUserResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaFriendsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaFriendsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -310,10 +323,11 @@ export const eleuthiaFriends = new Elysia({ prefix: "/eleuthia/friends" })
         tags: ["Eleuthia Friends"],
       },
       response: {
-        200: EleuthiaFriendsModel.unblockUserResponse,
-        401: EleuthiaFriendsModel.unauthorizedError,
-        404: EleuthiaFriendsModel.notFoundError,
-        422: EleuthiaFriendsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.unblockUserResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFriendsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaFriendsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFriendsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {

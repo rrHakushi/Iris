@@ -13,6 +13,8 @@ setupTypebox({
     system,
     value,
     schema,
-    compile: compile as any,
+    compile: compile as unknown as NonNullable<
+      NonNullable<Parameters<typeof setupTypebox>[0]>["typebox"]
+    >["compile"],
   },
 })

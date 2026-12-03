@@ -1,3 +1,9 @@
+import {
+  PAGINATION,
+  BOREALIS_LIMITS,
+  BOREALIS_SIMILARITY,
+  CACHE_TTL,
+} from "../constants"
 import { BaseBorealisMediaService } from "../_shared/base-media.serv"
 import { prisma, countOf, or, and, toDate } from "@NamelessLiberty/db"
 import type { MediaType } from "@NamelessLiberty/db"
@@ -48,11 +54,10 @@ function parseList(val?: unknown): string[] {
 }
 
 export class BorealisGamesServ extends BaseBorealisMediaService {
-  public static async getCatalog(query?: GameCatalogQuery) {
-    const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 50)))
-    const skip = query?.cursor ? 0 : (page - 1) * limit
-
+  private static buildCatalogFilterQuery(
+    query: GameCatalogQuery | undefined,
+    sortOrder: string
+  ) {
     const search = query?.search?.trim()
     const genres = parseList(query?.genres)
     const tags = parseList(query?.tags)
@@ -60,11 +65,9 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
     const years = parseList(query?.years)
       .map((y) => Number(y))
       .filter((y) => !isNaN(y))
-    const platforms = parseList(query?.platforms)
-    const developers = parseList(query?.developers)
-    const publishers = parseList(query?.publishers)
-    const sortBy = query?.sortBy ?? "popularity"
-    const sortOrder = query?.sortOrder ?? (sortBy === "title" ? "asc" : "desc")
+    const _platforms = parseList(query?.platforms)
+    const _developers = parseList(query?.developers)
+    const _publishers = parseList(query?.publishers)
 
     let q = prisma.orm.public.Game
     if (search) {
@@ -87,7 +90,9 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
       )
     }
     if (statuses.length > 0) {
-      q = q.where((m) => m.status.in(statuses as any))
+      q = q.where((m) =>
+        m.status.in(statuses as Parameters<typeof m.status.in>[0])
+      )
     }
     if (years.length > 0) {
       q = q.where((m) => m.releaseDateYear.in(years))
@@ -97,6 +102,50 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
         sortOrder === "asc" ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)
       )
     }
+    return q
+  }
+
+  private static formatCatalogItems<
+    T extends {
+      id: number
+      titlePrimary: string
+      titleSecondary?: string | null
+      titleNative?: string | null
+      coverImage?: string | null
+      bannerImage?: string | null
+      averageScore?: number | null
+      format?: unknown
+      type?: unknown
+      status?: unknown
+      startDateYear?: number | null
+      seasonYear?: number | null
+      releaseDateYear?: number | null
+      firstAiredYear?: number | null
+      artistName?: string | null
+      duration?: number | null
+      description?: string | null
+      genres?: Array<{ genre?: { id: number; name: string } | null }>
+      tags?: Array<{ tag?: { id: number; name: string } | null }>
+    },
+  >(rawItems: T[]) {
+    const items = this.formatCatalogItems(rawItems)
+    return items
+  }
+
+  public static async getCatalog(query?: GameCatalogQuery) {
+    const page = Math.max(1, Number(query?.page ?? 1))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query?.limit ?? BOREALIS_LIMITS.DEFAULT_LIST)
+      )
+    )
+    const skip = query?.cursor ? 0 : (page - 1) * limit
+
+    const sortBy = query?.sortBy ?? "popularity"
+    const sortOrder = query?.sortOrder ?? (sortBy === "title" ? "asc" : "desc")
+    const q = this.buildCatalogFilterQuery(query, sortOrder)
 
     let itemsQ = q
     if (sortBy === "score") {
@@ -167,25 +216,7 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
         .all(),
     ])
 
-    const items = rawItems.map((x) => ({
-      id: x.id,
-      titlePrimary: x.titlePrimary,
-      titleSecondary: x.titleSecondary ?? null,
-      titleNative: x.titleNative ?? null,
-      coverImage: x.coverImage ?? null,
-      bannerImage: x.bannerImage ?? null,
-      averageScore: x.averageScore ?? null,
-      format: "GAME",
-      status: x.status ? String(x.status) : null,
-      startDateYear: x.releaseDateYear ?? null,
-      description: x.description ?? null,
-      genres: (x.genres || [])
-        .filter((g: any) => Boolean(g.genre))
-        .map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })),
-      tags: (x.tags || [])
-        .filter((t: any) => Boolean(t.tag))
-        .map((t: any) => ({ id: t.tag!.id, name: t.tag!.name })),
-    }))
+    const items = this.formatCatalogItems(rawItems)
 
     const hasMore = skip + items.length < total
 
@@ -240,7 +271,7 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
             count,
           })),
           genres: allGenres
-            .map((g: any) => ({ value: g.name, count: g.games ?? 0 }))
+            .map((g) => ({ value: g.name, count: g.games ?? 0 }))
             .filter((g) => g.count > 0),
           tags: [],
           years: years
@@ -249,7 +280,7 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
             .sort((a, b) => b.value - a.value),
         }
       },
-      600
+      CACHE_TTL.TEN_MINUTES_SECONDS
     )
   }
 
@@ -273,14 +304,16 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
     }
 
     if (!game.igdbUpdatedAt && game.igdbId) {
-      await MediaEntitySyncer.syncGame(id, game.igdbId).catch(() => {})
+      await MediaEntitySyncer.syncGame(id, game.igdbId).catch((err) => {
+        console.warn("Background operation failed:", err)
+      })
       game = (await load()) ?? game
     }
 
     MediaQueueManager.queueIfStale("GAME", id, game, game.igdbId)
 
     const characters = await fetchTopCharacters("GAME", id)
-    const g: any = game
+    const g = game
     return {
       success: true,
       media: {
@@ -328,8 +361,8 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
         genres: flattenGenres(g.genres),
         tags: flattenTags(g.tags),
         studios: (g.studios || [])
-          .filter((s: any) => Boolean(s.studio))
-          .map((s: any) => s.studio!),
+          .filter((s) => Boolean(s.studio))
+          .map((s) => s.studio!),
         characters,
       },
     }
@@ -351,7 +384,9 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
       maxDepth: 0,
       triggeredBy: "manual",
       forceRefresh: true,
-    }).catch(() => {})
+    }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
 
     return {
       success: true,
@@ -360,7 +395,91 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
     }
   }
 
-  public static async getSimilar(id: number, limit: number = 24) {
+  private static normalizeSimilarCandidates<
+    T extends {
+      genres?: Array<{ genre?: { id: number; name: string } | null }>
+      tags?: Array<{ tag?: { id: number; name: string } | null }>
+    },
+  >(rawCandidates: T[]) {
+    return rawCandidates.map((candidate) => {
+      const { genres, tags, ...rest } = candidate
+      return {
+        ...rest,
+        genres: (genres || [])
+          .filter((g) => Boolean(g.genre))
+          .map((g) => g.genre!),
+        tags: (tags || []).filter((t) => Boolean(t.tag)).map((t) => t.tag!),
+      }
+    })
+  }
+
+  private static scoreSimilarCandidates<
+    T extends {
+      id: number
+      titlePrimary: string
+      titleSecondary?: string | null
+      titleNative?: string | null
+      coverImage?: string | null
+      bannerImage?: string | null
+      averageScore?: number | null
+      format?: unknown
+      status?: unknown
+      startDateYear?: number | null
+      seasonYear?: number | null
+      releaseDateYear?: number | null
+      firstAiredYear?: number | null
+      description?: string | null
+      genres: Array<{ id: number; name: string }>
+      tags: Array<{ id: number; name: string }>
+    },
+  >(
+    candidates: T[],
+    sourceGenreIds: Set<number>,
+    sourceTagIds: Set<number>,
+    sourceFormat?: string | null
+  ) {
+    return candidates.map((candidate) => {
+      let similarityScore = 0
+      const candGenreIds = new Set(candidate.genres.map((g) => g.id))
+      const genreIntersection = Array.from(sourceGenreIds).filter((gid) =>
+        candGenreIds.has(gid)
+      )
+      const genreUnion = new Set([...sourceGenreIds, ...candGenreIds])
+      if (genreUnion.size > 0 && genreIntersection.length > 0) {
+        similarityScore += Math.round(
+          (genreIntersection.length / genreUnion.size) *
+            BOREALIS_SIMILARITY.GENRE_WEIGHT
+        )
+      }
+      const candTagIds = new Set(candidate.tags.map((t) => t.id))
+      const tagIntersection = Array.from(sourceTagIds).filter((tid) =>
+        candTagIds.has(tid)
+      )
+      const tagUnion = new Set([...sourceTagIds, ...candTagIds])
+      if (tagUnion.size > 0 && tagIntersection.length > 0) {
+        similarityScore += Math.round(
+          (tagIntersection.length / tagUnion.size) *
+            BOREALIS_SIMILARITY.TAG_WEIGHT
+        )
+      }
+      if (
+        candidate.format &&
+        sourceFormat &&
+        String(candidate.format) === sourceFormat
+      ) {
+        similarityScore += BOREALIS_SIMILARITY.FORMAT_BONUS
+      }
+      return {
+        ...candidate,
+        similarityScore,
+      }
+    })
+  }
+
+  public static async getSimilar(
+    id: number,
+    limit: number = BOREALIS_LIMITS.SIMILAR_DEFAULT
+  ) {
     const source = await prisma.orm.public.Game.where({ id })
       .include("genres", (g) =>
         g.include("genre", (ge) => ge.select("id", "name"))
@@ -373,45 +492,39 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
     }
 
     const sourceGenres = (source.genres || [])
-      .filter((g: any) => Boolean(g.genre))
-      .map((g: any) => g.genre!)
+      .filter((g) => Boolean(g.genre))
+      .map((g) => g.genre!)
     const sourceTags = (source.tags || [])
-      .filter((t: any) => Boolean(t.tag))
-      .map((t: any) => t.tag!)
-    const sourceGenreIds = new Set(sourceGenres.map((g: any) => g.id))
-    const sourceTagIds = new Set(sourceTags.map((t: any) => t.id))
+      .filter((t) => Boolean(t.tag))
+      .map((t) => t.tag!)
+    const sourceGenreIds = new Set(sourceGenres.map((g) => g.id))
+    const sourceTagIds = new Set(sourceTags.map((t) => t.id))
 
     let candidatesQ = prisma.orm.public.Game.where((m) => m.id.neq(id))
-    const conds: any[] = []
-    if (sourceGenreIds.size > 0)
-      conds.push((m: any) =>
-        m.genres.some((g: any) => g.genreId.in(Array.from(sourceGenreIds)))
-      )
-    if (sourceTagIds.size > 0)
-      conds.push((m: any) =>
-        m.tags.some((t: any) => t.tagId.in(Array.from(sourceTagIds)))
-      )
-    if (conds.length > 0) {
-      candidatesQ = candidatesQ.where((m) => or(...conds.map((c) => c(m))))
+    if (sourceGenreIds.size > 0 || sourceTagIds.size > 0) {
+      candidatesQ = candidatesQ.where((m) => {
+        const conds: ReturnType<typeof m.id.neq>[] = []
+        if (sourceGenreIds.size > 0) {
+          conds.push(
+            m.genres.some((g) => g.genreId.in(Array.from(sourceGenreIds)))
+          )
+        }
+        if (sourceTagIds.size > 0) {
+          conds.push(m.tags.some((t) => t.tagId.in(Array.from(sourceTagIds))))
+        }
+        return or(...conds)
+      })
     }
 
     const rawCandidates = await candidatesQ
-      .limit(120)
+      .limit(BOREALIS_LIMITS.SIMILAR_CANDIDATES)
       .include("genres", (g) =>
         g.include("genre", (ge) => ge.select("id", "name"))
       )
       .include("tags", (t) => t.include("tag", (te) => te.select("id", "name")))
       .all()
 
-    const candidates = rawCandidates.map((candidate: any) => ({
-      ...candidate,
-      genres: (candidate.genres || [])
-        .filter((g: any) => Boolean(g.genre))
-        .map((g: any) => g.genre!),
-      tags: (candidate.tags || [])
-        .filter((t: any) => Boolean(t.tag))
-        .map((t: any) => t.tag!),
-    }))
+    const candidates = this.normalizeSimilarCandidates(rawCandidates)
 
     const scored = candidates.map((candidate) => {
       let similarityScore = 0
@@ -422,7 +535,8 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
       const genreUnion = new Set([...sourceGenreIds, ...candGenreIds])
       if (genreUnion.size > 0 && genreIntersection.length > 0) {
         similarityScore += Math.round(
-          (genreIntersection.length / genreUnion.size) * 40
+          (genreIntersection.length / genreUnion.size) *
+            BOREALIS_SIMILARITY.GENRE_WEIGHT
         )
       }
       const candTagIds = new Set(candidate.tags.map((t) => t.id))
@@ -432,7 +546,8 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
       const tagUnion = new Set([...sourceTagIds, ...candTagIds])
       if (tagUnion.size > 0 && tagIntersection.length > 0) {
         similarityScore += Math.round(
-          (tagIntersection.length / tagUnion.size) * 25
+          (tagIntersection.length / tagUnion.size) *
+            BOREALIS_SIMILARITY.TAG_WEIGHT
         )
       }
 
@@ -494,7 +609,7 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
 
     return {
       success: true,
-      characters: raw.map((c: any) => ({
+      characters: raw.map((c) => ({
         id: c.id,
         mediaId: c.mediaId,
         mediaType: c.mediaType,
@@ -536,7 +651,7 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
 
     return {
       success: true,
-      staff: raw.map((s: any) => ({
+      staff: raw.map((s) => ({
         id: s.id,
         mediaId: s.mediaId,
         mediaType: s.mediaType,
@@ -573,7 +688,7 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
   }
 
   public static async getStats(id: number) {
-    const game: any = await prisma.orm.public.Game.where({ id })
+    const game = await prisma.orm.public.Game.where({ id })
       .select(
         "averageScore",
         "favorites",
@@ -615,10 +730,10 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
     const rawEntries = await prisma.orm.public.GameList.where((l) =>
       and(l.gameId.eq(id), l.private.eq(false), l.userId.in(friendIds))
     )
-      .include("user", (u: any) => u.select("id", "username", "customization"))
+      .include("user", (u) => u.select("id", "username", "customization"))
       .all()
 
-    const friends = rawEntries.map((raw: any) => {
+    const friends = rawEntries.map((raw) => {
       const profile = getProfileCustomization(raw.user?.customization)
       return {
         id: raw.id,
@@ -650,26 +765,36 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
     query?: { page?: number; limit?: number; status?: string }
   ) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 40)))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
+      )
+    )
     const skip = (page - 1) * limit
     const filterStatus = query?.status?.toUpperCase()?.trim()
 
     let q = prisma.orm.public.GameList.where({ gameId: id, private: false })
-    if (filterStatus) q = q.where({ status: filterStatus as any })
+    if (filterStatus) {
+      q = q.where({
+        status: filterStatus as Parameters<
+          typeof prisma.orm.public.GameList.create
+        >[0]["status"],
+      })
+    }
 
     const [total, rawEntries] = await Promise.all([
       countOf(q),
       q
-        .orderBy((item: any) => item.updatedAt.desc())
+        .orderBy((item) => item.updatedAt.desc())
         .offset(skip)
         .limit(limit)
-        .include("user", (u: any) =>
-          u.select("id", "username", "customization")
-        )
+        .include("user", (u) => u.select("id", "username", "customization"))
         .all(),
     ])
 
-    const people = rawEntries.map((raw: any) => {
+    const people = rawEntries.map((raw) => {
       const profile = getProfileCustomization(raw.user?.customization)
       return {
         id: raw.id,
@@ -710,13 +835,13 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
     const recs = await prisma.orm.public.MediaRecommendation.where((r) =>
       and(r.sourceType.eq("GAME" as MediaType), r.sourceId.eq(id))
     )
-      .include("user", (u: any) => u.select("id", "username", "customization"))
+      .include("user", (u) => u.select("id", "username", "customization"))
       .orderBy((r) => r.score.desc())
       .all()
 
     return {
       success: true,
-      recommendations: recs.map((r: any) => {
+      recommendations: recs.map((r) => {
         const profile = getProfileCustomization(r.user?.customization)
         return {
           id: r.id,

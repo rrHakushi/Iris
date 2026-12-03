@@ -79,10 +79,10 @@ export async function sendDirectMail({
       })
       logger.info(`Email dispatched successfully to ${c.cyan(to)} (${subject})`)
       return true
-    } catch (error: any) {
+    } catch (error) {
       logger.error(
         `Failed to dispatch email to ${to}:`,
-        error?.message || error
+        error instanceof Error ? error.message : error
       )
       return false
     }

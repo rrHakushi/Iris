@@ -1,3 +1,4 @@
+import { BOREALIS_PROVIDERS } from "../constants"
 import { LogFactory } from "@NamelessLiberty/logger"
 
 /**
@@ -18,7 +19,8 @@ export abstract class BaseMediaProvider {
     url: string,
     init?: RequestInit & { timeoutMs?: number }
   ): Promise<{ ok: boolean; status: number; data: T | null }> {
-    const { timeoutMs = 15_000, ...requestInit } = init ?? {}
+    const { timeoutMs = BOREALIS_PROVIDERS.FETCH_TIMEOUT_MS, ...requestInit } =
+      init ?? {}
     try {
       // Step 1: Execute fetch with AbortSignal timeout guard
       const response = await fetch(url, {

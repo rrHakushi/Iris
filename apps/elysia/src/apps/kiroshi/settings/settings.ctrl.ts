@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { KiroshiSettingsModel } from "./settings.model"
@@ -16,8 +17,8 @@ export const kiroshiSettings = new Elysia({ prefix: "/kiroshi/settings" })
         tags: ["Kiroshi Settings"],
       },
       response: {
-        200: KiroshiSettingsModel.settingsResponse,
-        401: KiroshiSettingsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: KiroshiSettingsModel.settingsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiSettingsModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -37,10 +38,11 @@ export const kiroshiSettings = new Elysia({ prefix: "/kiroshi/settings" })
         tags: ["Kiroshi Settings"],
       },
       response: {
-        200: KiroshiSettingsModel.updateSettingsResponse,
-        400: KiroshiSettingsModel.badRequestError,
-        401: KiroshiSettingsModel.unauthorizedError,
-        422: KiroshiSettingsModel.validationError,
+        [HTTP_STATUS.OK]: KiroshiSettingsModel.updateSettingsResponse,
+        [HTTP_STATUS.BAD_REQUEST]: KiroshiSettingsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiSettingsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          KiroshiSettingsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {

@@ -13,7 +13,7 @@ interface MockUser {
   id: string
   username: string
   email: string
-  customization: any
+  customization: Record<string, string | number | boolean | null> | null
   badges: number[]
   passwordChangedAt: Date | null
 }
@@ -124,23 +124,43 @@ function setupPrismaMock() {
   mockMusicList = []
 
   // Mock User
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock Friends
-  ;((prisma as any).friend.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friend!.count = async ({ where }) => {
     return mockFriends.filter((f) => {
       if (where.userId && f.userId !== where.userId) return false
       return true
     }).length
   }
 
-  ;((prisma as any).friend.findMany as any) = async ({
-    where,
-    skip = 0,
-    take = 10,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friend!.findMany = async ({ where, skip = 0, take = 10 }) => {
     const list = mockFriends.filter((f) => {
       if (where.userId && f.userId !== where.userId) return false
       if (where.friendId?.in && !where.friendId.in.includes(f.friendId))
@@ -169,14 +189,22 @@ function setupPrismaMock() {
     })
   }
 
-  ;((prisma as any).friend.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friend!.findFirst = async ({ where }) => {
     return (
       mockFriends.find((f) => {
         if (where.userId && f.userId !== where.userId) return false
         if (where.friendId && f.friendId !== where.friendId) return false
         if (where.id && f.id !== where.id) return false
         if (where.OR) {
-          const match = where.OR.some((cond: any) => {
+          const match = where.OR.some((cond) => {
             if (cond.userId && cond.friendId) {
               return cond.userId === f.userId && cond.friendId === f.friendId
             }
@@ -191,7 +219,15 @@ function setupPrismaMock() {
     )
   }
 
-  ;((prisma as any).friend.upsert as any) = async ({ where, create }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friend!.upsert = async ({ where, create: _create }) => {
     const { userId, friendId } = where.userId_friendId
     let existing = mockFriends.find(
       (f) => f.userId === userId && f.friendId === friendId
@@ -211,13 +247,20 @@ function setupPrismaMock() {
     return existing
   }
 
-  ;((prisma as any).friend.deleteMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friend!.deleteMany = async ({ where }) => {
     let count = 0
     if (where.OR) {
       mockFriends = mockFriends.filter((f) => {
         const matches = where.OR.some(
-          (cond: any) =>
-            cond.userId === f.userId && cond.friendId === f.friendId
+          (cond) => cond.userId === f.userId && cond.friendId === f.friendId
         )
         if (matches) count++
         return !matches
@@ -227,14 +270,22 @@ function setupPrismaMock() {
   }
 
   // Mock Friend Requests
-  ;((prisma as any).friendRequest.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friendRequest!.count = async ({ where }) => {
     return mockFriendRequests.filter((r) => {
       if (where.status && r.status !== where.status) return false
       if (where.senderId && r.senderId !== where.senderId) return false
       if (where.receiverId && r.receiverId !== where.receiverId) return false
       if (where.OR) {
         const matches = where.OR.some(
-          (cond: any) =>
+          (cond) =>
             (cond.senderId && r.senderId === cond.senderId) ||
             (cond.receiverId && r.receiverId === cond.receiverId)
         )
@@ -244,18 +295,22 @@ function setupPrismaMock() {
     }).length
   }
 
-  ;((prisma as any).friendRequest.findMany as any) = async ({
-    where,
-    skip = 0,
-    take = 10,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friendRequest!.findMany = async ({ where, skip = 0, take = 10 }) => {
     const list = mockFriendRequests.filter((r) => {
       if (where.status && r.status !== where.status) return false
       if (where.senderId && r.senderId !== where.senderId) return false
       if (where.receiverId && r.receiverId !== where.receiverId) return false
       if (where.OR) {
         const matches = where.OR.some(
-          (cond: any) =>
+          (cond) =>
             (cond.senderId && r.senderId === cond.senderId) ||
             (cond.receiverId && r.receiverId === cond.receiverId)
         )
@@ -285,15 +340,27 @@ function setupPrismaMock() {
     })
   }
 
-  ;((prisma as any).friendRequest.findUnique as any) = async ({
-    where,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friendRequest!.findUnique = async ({ where }) => {
     return mockFriendRequests.find((r) => r.id === where.id) ?? null
   }
 
-  ;((prisma as any).friendRequest.findFirst as any) = async ({
-    where,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friendRequest!.findFirst = async ({ where }) => {
     return (
       mockFriendRequests.find((r) => {
         if (where.senderId && r.senderId !== where.senderId) return false
@@ -304,7 +371,15 @@ function setupPrismaMock() {
     )
   }
 
-  ;((prisma as any).friendRequest.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friendRequest!.create = async ({ data }) => {
     const req: MockFriendRequest = {
       id: `req-${Date.now()}-${Math.random()}`,
       senderId: data.senderId,
@@ -318,7 +393,15 @@ function setupPrismaMock() {
     return req
   }
 
-  ;((prisma as any).friendRequest.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friendRequest!.delete = async ({ where }) => {
     const idx = mockFriendRequests.findIndex((r) => r.id === where.id)
     if (idx === -1) throw new Error("Request not found")
     const [deleted] = mockFriendRequests.splice(idx, 1)
@@ -326,12 +409,20 @@ function setupPrismaMock() {
   }
 
   // Mock User Blocks
-  ;((prisma as any).userBlock.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).userBlock!.findFirst = async ({ where }) => {
     if (where.OR) {
       return (
         mockUserBlocks.find((b) =>
           where.OR.some(
-            (cond: any) =>
+            (cond) =>
               cond.blockerId === b.blockerId && cond.blockedId === b.blockedId
           )
         ) ?? null
@@ -340,7 +431,15 @@ function setupPrismaMock() {
     return null
   }
 
-  ;((prisma as any).userBlock.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).userBlock!.findMany = async ({ where }) => {
     return mockUserBlocks
       .filter((b) => !where?.blockerId || b.blockerId === where.blockerId)
       .map((b) => {
@@ -365,7 +464,15 @@ function setupPrismaMock() {
   }
 
   // Mock Media List Queries
-  ;((prisma as any).animeList.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).animeList!.findMany = async ({ where }) => {
     return mockAnimeList
       .filter(
         (e) => where.userId.in.includes(e.userId) && e.mediaId === where.animeId
@@ -373,7 +480,15 @@ function setupPrismaMock() {
       .map((e) => ({ ...e, animeId: e.mediaId }))
   }
 
-  ;((prisma as any).mangaList.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).mangaList!.findMany = async ({ where }) => {
     return mockMangaList
       .filter(
         (e) => where.userId.in.includes(e.userId) && e.mediaId === where.mangaId
@@ -381,7 +496,15 @@ function setupPrismaMock() {
       .map((e) => ({ ...e, mangaId: e.mediaId }))
   }
 
-  ;((prisma as any).movieList.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).movieList!.findMany = async ({ where }) => {
     return mockMovieList
       .filter(
         (e) => where.userId.in.includes(e.userId) && e.mediaId === where.movieId
@@ -389,7 +512,15 @@ function setupPrismaMock() {
       .map((e) => ({ ...e, movieId: e.mediaId }))
   }
 
-  ;((prisma as any).tvList.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).tvList!.findMany = async ({ where }) => {
     return mockTvList
       .filter(
         (e) => where.userId.in.includes(e.userId) && e.mediaId === where.tvId
@@ -397,7 +528,15 @@ function setupPrismaMock() {
       .map((e) => ({ ...e, tvId: e.mediaId }))
   }
 
-  ;((prisma as any).gameList.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).gameList!.findMany = async ({ where }) => {
     return mockGameList
       .filter(
         (e) => where.userId.in.includes(e.userId) && e.mediaId === where.gameId
@@ -405,7 +544,15 @@ function setupPrismaMock() {
       .map((e) => ({ ...e, gameId: e.mediaId }))
   }
 
-  ;((prisma as any).bookList.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).bookList!.findMany = async ({ where }) => {
     return mockBookList
       .filter(
         (e) => where.userId.in.includes(e.userId) && e.mediaId === where.bookId
@@ -413,7 +560,15 @@ function setupPrismaMock() {
       .map((e) => ({ ...e, bookId: e.mediaId }))
   }
 
-  ;((prisma as any).musicList.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).musicList!.findMany = async ({ where }) => {
     return mockMusicList
       .filter(
         (e) => where.userId.in.includes(e.userId) && e.mediaId === where.musicId
@@ -422,12 +577,26 @@ function setupPrismaMock() {
   }
 
   // Mock Activity Log
-  ;((prisma as any).activityLog.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).activityLog!.create = async ({ data }) => {
     return { id: "act-new", ...data }
   }
 
   // Mock $transaction
-  ;((prisma as any).$transaction as any) = async (ops: any[]) => {
+  ;(
+    prisma as unknown as {
+      $transaction: (
+        ops: Array<Promise<object | null | undefined>>
+      ) => Promise<Array<object | null | undefined>>
+    }
+  ).$transaction = async (ops) => {
     return await Promise.all(ops)
   }
 }
@@ -452,7 +621,7 @@ const app = new Elysia()
 describe("Comprehensive Eleuthia Friends & Social Graph Test Suite", () => {
   let aliceToken: string
   let bobToken: string
-  let charlieToken: string
+  let _charlieToken: string
 
   const ALICE_ID = "00000000-0000-0000-0000-000000000001"
   const BOB_ID = "00000000-0000-0000-0000-000000000002"
@@ -470,7 +639,7 @@ describe("Comprehensive Eleuthia Friends & Social Graph Test Suite", () => {
       username: "bob",
       email: "bob@example.com",
     })
-    charlieToken = await signUserJwt({
+    _charlieToken = await signUserJwt({
       id: CHARLIE_ID,
       username: "charlie",
       email: "charlie@example.com",

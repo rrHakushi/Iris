@@ -52,10 +52,10 @@ export interface ControllersOptions<Prefix extends string = string> {
    * Example: LogFactory from @NamelessLiberty/logger or console.
    */
   logger?: {
-    info?: (...args: any[]) => void
-    warn?: (...args: any[]) => void
-    error?: (...args: any[]) => void
-    debug?: (...args: any[]) => void
+    info?: (...args: unknown[]) => void
+    warn?: (...args: unknown[]) => void
+    error?: (...args: unknown[]) => void
+    debug?: (...args: unknown[]) => void
   }
 
   /**
@@ -217,7 +217,7 @@ export function scanFiles(
 
 interface LoadedControllerItem {
   exportName: string
-  instance: Elysia | ((app: Elysia) => any)
+  instance: Elysia | ((app: Elysia) => unknown)
   filePath: string
   fileName: string
   routesCount: number
@@ -225,7 +225,7 @@ interface LoadedControllerItem {
 }
 
 function extractControllersFromModule(
-  mod: Record<string, any>,
+  mod: Record<string, unknown>,
   fullPath: string
 ): LoadedControllerItem[] {
   const fileName = path.basename(fullPath)
@@ -236,9 +236,13 @@ function extractControllersFromModule(
     if (isElysiaInstance(val)) {
       if (!seenInstances.has(val)) {
         seenInstances.add(val)
-        const routes = (val as any).routes || []
-        const prefix =
-          (val as any).config?.prefix || (val as any).prefix || undefined
+        const meta = val as unknown as {
+          routes?: unknown[]
+          config?: { prefix?: string }
+          prefix?: string
+        }
+        const routes = meta.routes || []
+        const prefix = meta.config?.prefix || meta.prefix || undefined
         results.push({
           exportName: key,
           instance: val,
@@ -257,7 +261,7 @@ function extractControllersFromModule(
         seenInstances.add(val)
         results.push({
           exportName: key,
-          instance: val as (app: Elysia) => any,
+          instance: val as (app: Elysia) => unknown,
           filePath: fullPath,
           fileName,
           routesCount: 0,
@@ -293,7 +297,7 @@ export function generateStaticManifest(
     const importPath = relativePath.startsWith(".")
       ? relativePath
       : `./${relativePath}`
-    const varName = `_ctrl_${index}`
+    const varName = `ctrl${index}`
 
     if (item.exportName === "default") {
       importStatements.push(`import ${varName} from '${importPath}'`)
@@ -309,14 +313,14 @@ export function generateStaticManifest(
   const batches: string[][] = []
   for (let i = 0; i < controllers.length; i += BATCH_SIZE) {
     const chunk = controllers.slice(i, i + BATCH_SIZE)
-    batches.push(chunk.map((_, idx) => `_ctrl_${i + idx}`))
+    batches.push(chunk.map((_, idx) => `ctrl${i + idx}`))
   }
 
   const groupDefinitions = batches.map((batch, bIdx) => {
-    return `const _group_${bIdx} = new Elysia()\n  ${batch.map((name) => `.use(${name})`).join("\n  ")}`
+    return `const group${bIdx} = new Elysia()\n  ${batch.map((name) => `.use(${name})`).join("\n  ")}`
   })
 
-  const groupUses = batches.map((_, bIdx) => `.use(_group_${bIdx})`)
+  const groupUses = batches.map((_, bIdx) => `.use(group${bIdx})`)
 
   const code = [
     "// [AUTO-GENERATED] DO NOT EDIT MANUALLY",
@@ -339,7 +343,17 @@ export function generateStaticManifest(
   fs.writeFileSync(outputFile, code, "utf-8")
 }
 
-type IrisAppConfig = Record<string, any>
+type IrisAppConfig = Record<
+  string,
+  {
+    enabled?: boolean
+    auth?: {
+      register?: {
+        allowAccountCreation?: boolean
+      }
+    }
+  }
+>
 
 let cachedIrisAppConfig: IrisAppConfig | null = null
 
@@ -436,10 +450,10 @@ export function generateControllersManifest(
       if (!foundNamed && /export\s+default\s+/.test(content)) {
         items.push({ exportName: "default", filePath })
       }
-    } catch (err: any) {
+    } catch (err) {
       console.warn(
         `[ControllersManifest] Skipping ${filePath}:`,
-        err?.message || err
+        err instanceof Error ? err.message : err
       )
     }
   }
@@ -450,7 +464,10 @@ export function generateControllersManifest(
       ? path.join(targetDir, "controllers.generated.ts")
       : path.join(path.dirname(targetDir), "controllers.generated.ts")
 
-  generateStaticManifest(items as any, outFile)
+  generateStaticManifest(
+    items as unknown as Parameters<typeof generateStaticManifest>[0],
+    outFile
+  )
   return outFile
 }
 
@@ -518,7 +535,7 @@ function controllersSync<Prefix extends string = "">(
       const mod = req(filePath)
       const items = extractControllersFromModule(mod, filePath)
       for (const item of items) {
-        plugin.use(item.instance as any)
+        plugin.use(item.instance as Elysia)
         loadedItems.push(item)
         options.onLoad?.({
           filePath: item.filePath,
@@ -528,8 +545,8 @@ function controllersSync<Prefix extends string = "">(
           prefix: item.prefix,
         })
       }
-    } catch (err: any) {
-      const msg = `[Controllers] Failed to load controller at ${filePath}: ${err?.message || err}`
+    } catch (err) {
+      const msg = `[Controllers] Failed to load controller at ${filePath}: ${err instanceof Error ? err.message : err}`
       if (options.logger?.error) {
         options.logger.error(msg, err)
       } else {
@@ -611,7 +628,7 @@ async function controllersAsync<Prefix extends string = "">(
       const mod = await import(fileUrl)
       const items = extractControllersFromModule(mod, filePath)
       for (const item of items) {
-        plugin.use(item.instance as any)
+        plugin.use(item.instance as Elysia)
         loadedItems.push(item)
         options.onLoad?.({
           filePath: item.filePath,
@@ -621,8 +638,8 @@ async function controllersAsync<Prefix extends string = "">(
           prefix: item.prefix,
         })
       }
-    } catch (err: any) {
-      const msg = `[Controllers] Failed to async load controller at ${filePath}: ${err?.message || err}`
+    } catch (err) {
+      const msg = `[Controllers] Failed to async load controller at ${filePath}: ${err instanceof Error ? err.message : err}`
       if (options.logger?.error) {
         options.logger.error(msg, err)
       } else {

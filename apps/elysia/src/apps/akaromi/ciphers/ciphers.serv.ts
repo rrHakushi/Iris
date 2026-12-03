@@ -41,9 +41,9 @@ export class AkaromiCiphersServ extends BaseService {
     reprompt: string
     encryptedTitle: string
     encryptedData: string
-    deletedAt: any | null
-    createdAt: any
-    updatedAt: any
+    deletedAt: Parameters<typeof toDate>[0] | null
+    createdAt: Parameters<typeof toDate>[0]
+    updatedAt: Parameters<typeof toDate>[0]
   }) {
     return {
       id: cipher.id,

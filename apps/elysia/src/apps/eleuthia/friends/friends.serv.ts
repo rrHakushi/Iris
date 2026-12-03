@@ -1,3 +1,4 @@
+import { ELEUTHIA_LIMITS } from "../constants"
 import { prisma, countOf, or, and, toDate } from "@NamelessLiberty/db"
 import type { MediaType } from "@NamelessLiberty/db"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
@@ -21,12 +22,36 @@ export class EleuthiaFriendsServ extends BaseService {
   /**
    * Get friends list for authenticated user with pagination.
    */
+  private static formatFriendProfile(u: {
+    id: string
+    username: string
+    badges: readonly (string | number)[]
+    customization: unknown
+  }) {
+    const profile = getProfileCustomization(u.customization)
+    return {
+      id: u.id,
+      username: u.username,
+      displayName: profile.displayName || null,
+      avatarUrl: profile.avatarUrl || null,
+      avatarFrame: profile.avatarFrame || null,
+      badges: [...u.badges],
+      customization: u.customization,
+    }
+  }
+
   public static async listFriends(
     currentUserId: string,
     query?: { page?: number; limit?: number }
   ) {
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
+    const limit = Math.max(
+      1,
+      Math.min(
+        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
+        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
+      )
+    )
     const skip = (page - 1) * limit
 
     const friendsQuery = prisma.orm.public.Friend.where((f) =>
@@ -63,108 +88,45 @@ export class EleuthiaFriendsServ extends BaseService {
     const totalPages = Math.max(1, Math.ceil(total / limit))
     const hasMore = page < totalPages
 
-    const friends = rawFriends.map((f) => {
-      const profile = getProfileCustomization(f.friend.customization)
-      return {
-        id: f.id,
-        friendId: f.friendId,
-        nickname: f.nickname,
-        isPrivate: f.isPrivate,
-        createdAt: toDate(f.createdAt).toISOString(),
-        user: {
-          id: f.friend.id,
-          username: f.friend.username,
-          displayName: profile.displayName || null,
-          avatarUrl: profile.avatarUrl || null,
-          avatarFrame: profile.avatarFrame || null,
-          badges: [...f.friend.badges],
-          customization: f.friend.customization,
-        },
-      }
-    })
+    const friends = rawFriends.map((f) => ({
+      id: f.id,
+      friendId: f.friendId,
+      nickname: f.nickname,
+      isPrivate: f.isPrivate,
+      createdAt: toDate(f.createdAt).toISOString(),
+      user: this.formatFriendProfile(f.friend),
+    }))
 
     const incomingRequests = rawIncoming.map((r) => {
-      const senderProfile = getProfileCustomization(r.sender.customization)
+      const user = this.formatFriendProfile(r.sender)
       return {
         id: r.id,
         senderId: r.senderId,
         message: r.message,
         createdAt: toDate(r.createdAt).toISOString(),
-        sender: {
-          id: r.sender.id,
-          username: r.sender.username,
-          displayName: senderProfile.displayName || null,
-          avatarUrl: senderProfile.avatarUrl || null,
-          avatarFrame: senderProfile.avatarFrame || null,
-          badges: [...r.sender.badges],
-          customization: r.sender.customization,
-        },
-        user: {
-          id: r.sender.id,
-          username: r.sender.username,
-          displayName: senderProfile.displayName || null,
-          avatarUrl: senderProfile.avatarUrl || null,
-          avatarFrame: senderProfile.avatarFrame || null,
-          badges: [...r.sender.badges],
-          customization: r.sender.customization,
-        },
+        sender: user,
+        user,
       }
     })
 
     const outgoingRequests = rawOutgoing.map((r) => {
-      const receiverProfile = getProfileCustomization(r.receiver.customization)
+      const user = this.formatFriendProfile(r.receiver)
       return {
         id: r.id,
         receiverId: r.receiverId,
         message: r.message,
         createdAt: toDate(r.createdAt).toISOString(),
-        receiver: {
-          id: r.receiver.id,
-          username: r.receiver.username,
-          displayName: receiverProfile.displayName || null,
-          avatarUrl: receiverProfile.avatarUrl || null,
-          avatarFrame: receiverProfile.avatarFrame || null,
-          badges: [...r.receiver.badges],
-          customization: r.receiver.customization,
-        },
-        user: {
-          id: r.receiver.id,
-          username: r.receiver.username,
-          displayName: receiverProfile.displayName || null,
-          avatarUrl: receiverProfile.avatarUrl || null,
-          avatarFrame: receiverProfile.avatarFrame || null,
-          badges: [...r.receiver.badges],
-          customization: r.receiver.customization,
-        },
+        receiver: user,
+        user,
       }
     })
 
-    const blockedUsers = rawBlocked.map((b) => {
-      const blockedProfile = getProfileCustomization(b.blocked.customization)
-      return {
-        id: b.id,
-        blockedId: b.blockedId,
-        createdAt: toDate(b.createdAt).toISOString(),
-        blocked: {
-          id: b.blocked.id,
-          username: b.blocked.username,
-          displayName: blockedProfile.displayName || null,
-          avatarUrl: blockedProfile.avatarUrl || null,
-          avatarFrame: blockedProfile.avatarFrame || null,
-          badges: [...b.blocked.badges],
-          customization: b.blocked.customization,
-        },
-        user: {
-          id: b.blocked.id,
-          username: b.blocked.username,
-          displayName: blockedProfile.displayName || null,
-          avatarUrl: blockedProfile.avatarUrl || null,
-          avatarFrame: blockedProfile.avatarFrame || null,
-          badges: [...b.blocked.badges],
-          customization: b.blocked.customization,
-        },
-      }
-    })
+    const blockedUsers = rawBlocked.map((b) => ({
+      id: b.id,
+      blockedId: b.blockedId,
+      createdAt: toDate(b.createdAt).toISOString(),
+      blocked: this.formatFriendProfile(b.blocked),
+    }))
 
     return {
       success: true,
@@ -223,11 +185,13 @@ export class EleuthiaFriendsServ extends BaseService {
             .all()
           const matchingIds = logs
             .filter(
-              (l: any) => (l.metadata as any)?.friendId === existing.friendId
+              (l) =>
+                (l.metadata as { friendId?: string } | null)?.friendId ===
+                existing.friendId
             )
-            .map((l: any) => l.id)
+            .map((l) => l.id)
           if (matchingIds.length > 0) {
-            await prisma.orm.public.ActivityLog.where((a: any) =>
+            await prisma.orm.public.ActivityLog.where((a) =>
               a.id.in(matchingIds)
             ).update({ isPrivate: nextPrivate })
           }
@@ -289,7 +253,13 @@ export class EleuthiaFriendsServ extends BaseService {
     }
   ) {
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
+    const limit = Math.max(
+      1,
+      Math.min(
+        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
+        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
+      )
+    )
     const skip = (page - 1) * limit
     const type = query?.type ?? "incoming"
 
@@ -364,6 +334,36 @@ export class EleuthiaFriendsServ extends BaseService {
   /**
    * Send a friend request by target user ID (UUID) or username.
    */
+  private static async acceptMutualRequest(
+    currentUserId: string,
+    targetUserId: string,
+    existingIncomingId: string
+  ) {
+    await prisma.transaction(async (tx) => {
+      const f1 = await tx.orm.public.Friend.where((f) =>
+        and(f.userId.eq(currentUserId), f.friendId.eq(targetUserId))
+      ).first()
+      if (!f1) {
+        await tx.orm.public.Friend.create({
+          userId: currentUserId,
+          friendId: targetUserId,
+        })
+      }
+      const f2 = await tx.orm.public.Friend.where((f) =>
+        and(f.userId.eq(targetUserId), f.friendId.eq(currentUserId))
+      ).first()
+      if (!f2) {
+        await tx.orm.public.Friend.create({
+          userId: targetUserId,
+          friendId: currentUserId,
+        })
+      }
+      await tx.orm.public.FriendRequest.where((r) =>
+        r.id.eq(existingIncomingId)
+      ).deleteAll()
+    })
+  }
+
   public static async sendFriendRequest(
     currentUserId: string,
     body: {
@@ -448,30 +448,11 @@ export class EleuthiaFriendsServ extends BaseService {
     ).first()
 
     if (existingIncoming) {
-      // Automatically establish bilateral friendship
-      await prisma.transaction(async (tx) => {
-        const f1 = await tx.orm.public.Friend.where((f) =>
-          and(f.userId.eq(currentUserId), f.friendId.eq(targetUserId))
-        ).first()
-        if (!f1) {
-          await tx.orm.public.Friend.create({
-            userId: currentUserId,
-            friendId: targetUserId,
-          })
-        }
-        const f2 = await tx.orm.public.Friend.where((f) =>
-          and(f.userId.eq(targetUserId), f.friendId.eq(currentUserId))
-        ).first()
-        if (!f2) {
-          await tx.orm.public.Friend.create({
-            userId: targetUserId,
-            friendId: currentUserId,
-          })
-        }
-        await tx.orm.public.FriendRequest.where((r) =>
-          r.id.eq(existingIncoming.id)
-        ).deleteAll()
-      })
+      await this.acceptMutualRequest(
+        currentUserId,
+        targetUserId,
+        existingIncoming.id
+      )
 
       return {
         success: true,
@@ -755,6 +736,27 @@ export class EleuthiaFriendsServ extends BaseService {
   /**
    * Get friends tracking status for a media item.
    */
+  private static async collectFriendMediaEntries(
+    normType: ValidMediaType,
+    friendIds: string[],
+    mediaId: number,
+    formatEntry: (
+      userId: string,
+      status: string,
+      progress: number | null,
+      progressVolumes: number | null,
+      score: number | null,
+      updatedAt: Parameters<typeof toDate>[0]
+    ) => void
+  ) {
+    await this.collectFriendMediaEntries(
+      normType,
+      friendIds,
+      mediaId,
+      formatEntry
+    )
+  }
+
   public static async getFriendsMediaTracking(
     currentUserId: string,
     mediaType: string,
@@ -805,100 +807,33 @@ export class EleuthiaFriendsServ extends BaseService {
       }
     }> = []
 
-    const formatEntry = (
-      userId: string,
-      status: string,
-      progress: number | null,
-      progressVolumes: number | null,
-      score: number | null,
-      updatedAt: any
-    ) => {
-      const f = friendMap.get(userId)
-      if (!f || !f.friend) return
-      const profile = getProfileCustomization(f.friend.customization)
-      trackingList.push({
-        id: f.id,
-        friendId: f.friendId,
-        nickname: f.nickname,
-        status,
-        progress,
-        progressVolumes,
-        score,
-        updatedAt: toDate(updatedAt).toISOString(),
-        user: {
-          id: f.friend.id,
-          username: f.friend.username,
-          displayName: profile.displayName || null,
-          avatarUrl: profile.avatarUrl || null,
-          avatarFrame: profile.avatarFrame || null,
-        },
-      })
-    }
-
-    if (normType === "anime") {
-      const entries = await prisma.orm.public.AnimeList.where((a) =>
-        and(a.userId.in(friendIds), a.animeId.eq(mediaId), a.private.eq(false))
-      ).all()
-      for (const e of entries) {
-        formatEntry(e.userId, e.status, e.progress, null, e.score, e.updatedAt)
+    await this.collectFriendMediaEntries(
+      normType,
+      friendIds,
+      mediaId,
+      (uId, status, progress, progressVolumes, score, updatedAt) => {
+        const f = friendMap.get(uId)
+        if (!f || !f.friend) return
+        const profile = getProfileCustomization(f.friend.customization)
+        trackingList.push({
+          id: f.id,
+          friendId: f.friendId,
+          nickname: f.nickname,
+          status,
+          progress,
+          progressVolumes,
+          score,
+          updatedAt: toDate(updatedAt).toISOString(),
+          user: {
+            id: f.friend.id,
+            username: f.friend.username,
+            displayName: profile.displayName || null,
+            avatarUrl: profile.avatarUrl || null,
+            avatarFrame: profile.avatarFrame || null,
+          },
+        })
       }
-    } else if (normType === "manga") {
-      const entries = await prisma.orm.public.MangaList.where((m) =>
-        and(m.userId.in(friendIds), m.mangaId.eq(mediaId), m.private.eq(false))
-      ).all()
-      for (const e of entries) {
-        formatEntry(
-          e.userId,
-          e.status,
-          e.chaptersProgress,
-          e.volumesProgress,
-          e.score,
-          e.updatedAt
-        )
-      }
-    } else if (normType === "movie") {
-      const entries = await prisma.orm.public.MovieList.where((m) =>
-        and(m.userId.in(friendIds), m.movieId.eq(mediaId), m.private.eq(false))
-      ).all()
-      for (const e of entries) {
-        formatEntry(e.userId, e.status, null, null, e.score, e.updatedAt)
-      }
-    } else if (normType === "tv") {
-      const entries = await prisma.orm.public.TvList.where((t) =>
-        and(t.userId.in(friendIds), t.tvId.eq(mediaId), t.private.eq(false))
-      ).all()
-      for (const e of entries) {
-        formatEntry(e.userId, e.status, e.progress, null, e.score, e.updatedAt)
-      }
-    } else if (normType === "game") {
-      const entries = await prisma.orm.public.GameList.where((g) =>
-        and(g.userId.in(friendIds), g.gameId.eq(mediaId), g.private.eq(false))
-      ).all()
-      for (const e of entries) {
-        formatEntry(e.userId, e.status, null, null, e.score, e.updatedAt)
-      }
-    } else if (normType === "book") {
-      const entries = await prisma.orm.public.BookList.where((b) =>
-        and(b.userId.in(friendIds), b.bookId.eq(mediaId), b.private.eq(false))
-      ).all()
-      for (const e of entries) {
-        formatEntry(
-          e.userId,
-          e.status,
-          e.progressChapters,
-          e.progressVolumes,
-          e.score,
-          e.updatedAt
-        )
-      }
-    } else if (normType === "music") {
-      const entries = await prisma.orm.public.MusicList.where((m) =>
-        and(m.userId.in(friendIds), m.musicId.eq(mediaId), m.private.eq(false))
-      ).all()
-      for (const e of entries) {
-        formatEntry(e.userId, e.status, null, null, e.score, e.updatedAt)
-      }
-    }
+    )
 
     return {
       success: true,

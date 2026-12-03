@@ -5,7 +5,7 @@ import {
   verifyAuthenticationResponse,
 } from "@simplewebauthn/server"
 import { prisma, countOf, or, toDate } from "@NamelessLiberty/db"
-import { CACHE_TTL } from "../constants"
+import { CACHE_TTL, TIME, ELEUTHIA_LIMITS, PAGINATION } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
 import { cache } from "../../../core/utils/cache"
 import { generateBackupCodes } from "../../../core/utils/auth-crypto"
@@ -44,6 +44,12 @@ function getOriginAndRpId(request: Request) {
   }
 }
 
+type PasskeyTransports = NonNullable<
+  NonNullable<
+    Parameters<typeof generateRegistrationOptions>[0]["excludeCredentials"]
+  >[number]["transports"]
+>
+
 export class EleuthiaPasskeysServ extends BaseMfaService {
   private static readonly instance = new EleuthiaPasskeysServ()
 
@@ -58,7 +64,13 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
     query: { page?: number; limit?: number } = {}
   ) {
     const page = Math.max(1, Number(query.page) || 1)
-    const limit = Math.max(1, Math.min(100, Number(query.limit) || 10))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query.limit) || ELEUTHIA_LIMITS.MIN_LIST_LIMIT
+      )
+    )
     const skip = (page - 1) * limit
 
     const [total, passkeys] = await Promise.all([
@@ -108,7 +120,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
       excludeCredentials: user.passkeys.map((pk) => ({
         id: pk.id,
         type: "public-key" as const,
-        transports: pk.transports as any,
+        transports: pk.transports as PasskeyTransports,
       })),
       authenticatorSelection: {
         residentKey: "preferred",
@@ -138,7 +150,9 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
       request || new Request("http://localhost")
     )
 
-    let allowCredentials: any[] | undefined = undefined
+    let allowCredentials:
+      | Parameters<typeof generateAuthenticationOptions>[0]["allowCredentials"]
+      | undefined = undefined
 
     if (body?.identifier) {
       const rawIdentifier = body.identifier.trim()
@@ -154,7 +168,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
         allowCredentials = user.passkeys.map((pk) => ({
           id: pk.id,
           type: "public-key" as const,
-          transports: pk.transports as any,
+          transports: pk.transports as PasskeyTransports,
         }))
       }
     }
@@ -179,7 +193,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
         type: "public-key" as const,
         transports: cred.transports,
       })),
-      timeout: options.timeout ?? 60000,
+      timeout: options.timeout ?? TIME.MS_PER_MINUTE,
       userVerification: options.userVerification,
     }
   }
@@ -187,7 +201,73 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
   /**
    * Verify WebAuthn passkey authentication/login assertion response.
    */
-  static async verifyLogin(body: { passkeyResponse: any }, request: Request) {
+  private static async verifyAssertionWithCounterFallback(params: {
+    response: Parameters<typeof verifyAuthenticationResponse>[0]["response"]
+    expectedChallenge: string
+    expectedOrigin: string | string[]
+    rpID: string
+    passkey: {
+      id: string
+      publicKey: string
+      counter: number
+      transports: unknown
+    }
+  }) {
+    try {
+      return await verifyAuthenticationResponse({
+        response: params.response,
+        expectedChallenge: params.expectedChallenge,
+        expectedOrigin: params.expectedOrigin,
+        expectedRPID: params.rpID,
+        credential: {
+          id: params.passkey.id,
+          publicKey: Buffer.from(params.passkey.publicKey, "base64url"),
+          counter: params.passkey.counter,
+          transports: params.passkey.transports as PasskeyTransports,
+        },
+      })
+    } catch (err: unknown) {
+      if (
+        err instanceof Error &&
+        err.message.includes("was lower than expected")
+      ) {
+        try {
+          return await verifyAuthenticationResponse({
+            response: params.response,
+            expectedChallenge: params.expectedChallenge,
+            expectedOrigin: params.expectedOrigin,
+            expectedRPID: params.rpID,
+            credential: {
+              id: params.passkey.id,
+              publicKey: Buffer.from(params.passkey.publicKey, "base64url"),
+              counter: 0,
+              transports: params.passkey.transports as PasskeyTransports,
+            },
+          })
+        } catch (retryErr: unknown) {
+          throw new BadRequest(
+            retryErr instanceof Error
+              ? retryErr.message
+              : "Passkey assertion verification failed"
+          )
+        }
+      }
+      throw new BadRequest(
+        err instanceof Error
+          ? err.message
+          : "Passkey assertion verification failed"
+      )
+    }
+  }
+
+  static async verifyLogin(
+    body: {
+      passkeyResponse: Parameters<
+        typeof verifyAuthenticationResponse
+      >[0]["response"]
+    },
+    request: Request
+  ) {
     if (!body?.passkeyResponse) {
       throw new BadRequest("Missing passkey response payload.")
     }
@@ -211,7 +291,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
       throw new BadRequest("Missing clientDataJSON in passkey assertion.")
     }
 
-    let clientDataJSONString = ""
+    let clientDataJSONString: string
     try {
       clientDataJSONString = Buffer.from(
         clientDataJSONB64,
@@ -223,7 +303,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
       )
     }
 
-    let clientDataObj: any
+    let clientDataObj: { challenge?: string }
     try {
       clientDataObj = JSON.parse(clientDataJSONString)
     } catch {
@@ -246,56 +326,13 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
 
     const { expectedOrigin, rpID } = getOriginAndRpId(request)
 
-    let verification: any
-    try {
-      verification = await verifyAuthenticationResponse({
-        response: resp,
-        expectedChallenge,
-        expectedOrigin,
-        expectedRPID: rpID,
-        credential: {
-          id: passkey.id,
-          publicKey: Buffer.from(passkey.publicKey, "base64url"),
-          counter: passkey.counter,
-          transports: passkey.transports as any,
-        },
-      })
-    } catch (err: unknown) {
-      // Multi-device passkeys (e.g. iCloud Keychain, Bitwarden, 1Password, Windows Hello)
-      // often do not increment signature counters across synced devices. If the counter
-      // check fails because it is static or equal, retry with counter: 0 to verify signature.
-      if (
-        err instanceof Error &&
-        err.message.includes("was lower than expected")
-      ) {
-        try {
-          verification = await verifyAuthenticationResponse({
-            response: resp,
-            expectedChallenge,
-            expectedOrigin,
-            expectedRPID: rpID,
-            credential: {
-              id: passkey.id,
-              publicKey: Buffer.from(passkey.publicKey, "base64url"),
-              counter: 0,
-              transports: passkey.transports as any,
-            },
-          })
-        } catch (retryErr: unknown) {
-          const msg =
-            retryErr instanceof Error
-              ? retryErr.message
-              : "Passkey assertion verification failed"
-          throw new BadRequest(msg)
-        }
-      } else {
-        const msg =
-          err instanceof Error
-            ? err.message
-            : "Passkey assertion verification failed"
-        throw new BadRequest(msg)
-      }
-    }
+    const verification = await this.verifyAssertionWithCounterFallback({
+      response: resp,
+      expectedChallenge,
+      expectedOrigin,
+      rpID,
+      passkey,
+    })
 
     if (!verification.verified) {
       throw new BadRequest("Passkey authentication verification failed.")
@@ -324,7 +361,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
         username: passkey.user.username,
         email: passkey.user.email,
         passwordChangedAt: pwdChangedAt
-          ? Math.floor(pwdChangedAt.getTime() / 1000)
+          ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND)
           : null,
       },
     }
@@ -362,7 +399,9 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
     let verification
     try {
       verification = await verifyRegistrationResponse({
-        response: body.passkeyResponse as any,
+        response: body.passkeyResponse as Parameters<
+          typeof verifyRegistrationResponse
+        >[0]["response"],
         expectedChallenge,
         expectedOrigin,
         expectedRPID: rpID,

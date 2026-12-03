@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia, t } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaOAuthModel } from "./oauth.model"
@@ -22,10 +23,10 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Provider"],
       },
       response: {
-        200: EleuthiaOAuthModel.authorizeGetResponse,
-        400: EleuthiaOAuthModel.badRequestError,
-        404: EleuthiaOAuthModel.notFoundError,
-        422: EleuthiaOAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.authorizeGetResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaOAuthModel.badRequestError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaOAuthModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaOAuthModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -46,11 +47,11 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Provider"],
       },
       response: {
-        200: EleuthiaOAuthModel.authorizePostResponse,
-        400: EleuthiaOAuthModel.badRequestError,
-        401: EleuthiaOAuthModel.unauthorizedError,
-        404: EleuthiaOAuthModel.notFoundError,
-        422: EleuthiaOAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.authorizePostResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaOAuthModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaOAuthModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaOAuthModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -71,10 +72,10 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Provider"],
       },
       response: {
-        200: EleuthiaOAuthModel.tokenResponse,
-        400: EleuthiaOAuthModel.badRequestError,
-        401: EleuthiaOAuthModel.unauthorizedError,
-        422: EleuthiaOAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.tokenResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaOAuthModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaOAuthModel.validationError,
       },
     },
     async ({ body, request }) => {
@@ -94,9 +95,9 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Provider"],
       },
       response: {
-        200: EleuthiaOAuthModel.userinfoResponse,
-        401: EleuthiaOAuthModel.unauthorizedError,
-        404: EleuthiaOAuthModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.userinfoResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaOAuthModel.notFoundError,
       },
     },
     async ({ session: userSession }) => {
@@ -117,9 +118,9 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Provider"],
       },
       response: {
-        200: EleuthiaOAuthModel.revokeResponse,
-        400: EleuthiaOAuthModel.badRequestError,
-        422: EleuthiaOAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.revokeResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaOAuthModel.badRequestError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaOAuthModel.validationError,
       },
     },
     async ({ body }) => {
@@ -139,8 +140,8 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Provider"],
       },
       response: {
-        200: EleuthiaOAuthModel.introspectResponse,
-        422: EleuthiaOAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.introspectResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaOAuthModel.validationError,
       },
     },
     async ({ body }) => {
@@ -160,9 +161,9 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Provider"],
       },
       response: {
-        200: EleuthiaOAuthModel.registerClientResponse,
-        400: EleuthiaOAuthModel.badRequestError,
-        422: EleuthiaOAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.registerClientResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaOAuthModel.badRequestError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaOAuthModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -186,8 +187,8 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Apps"],
       },
       response: {
-        200: EleuthiaOAuthModel.listAppsResponse,
-        401: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.listAppsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -208,10 +209,10 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Apps"],
       },
       response: {
-        200: EleuthiaOAuthModel.createAppResponse,
-        400: EleuthiaOAuthModel.badRequestError,
-        401: EleuthiaOAuthModel.unauthorizedError,
-        422: EleuthiaOAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.createAppResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaOAuthModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaOAuthModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -234,9 +235,9 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Apps"],
       },
       response: {
-        200: EleuthiaOAuthModel.appDetailsResponse,
-        401: EleuthiaOAuthModel.unauthorizedError,
-        404: EleuthiaOAuthModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.appDetailsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaOAuthModel.notFoundError,
       },
     },
     async ({ params: { id }, session: userSession }) => {
@@ -260,11 +261,11 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Apps"],
       },
       response: {
-        200: EleuthiaOAuthModel.appDetailsResponse,
-        400: EleuthiaOAuthModel.badRequestError,
-        401: EleuthiaOAuthModel.unauthorizedError,
-        404: EleuthiaOAuthModel.notFoundError,
-        422: EleuthiaOAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.appDetailsResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaOAuthModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaOAuthModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaOAuthModel.validationError,
       },
     },
     async ({ params: { id }, body, session: userSession }) => {
@@ -288,11 +289,11 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Apps"],
       },
       response: {
-        200: EleuthiaOAuthModel.appDetailsResponse,
-        400: EleuthiaOAuthModel.badRequestError,
-        401: EleuthiaOAuthModel.unauthorizedError,
-        404: EleuthiaOAuthModel.notFoundError,
-        422: EleuthiaOAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.appDetailsResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaOAuthModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaOAuthModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaOAuthModel.validationError,
       },
     },
     async ({ params: { id }, body, session: userSession }) => {
@@ -315,9 +316,9 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Apps"],
       },
       response: {
-        200: EleuthiaOAuthModel.deleteAppResponse,
-        401: EleuthiaOAuthModel.unauthorizedError,
-        404: EleuthiaOAuthModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.deleteAppResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaOAuthModel.notFoundError,
       },
     },
     async ({ params: { id }, session: userSession }) => {
@@ -340,9 +341,9 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Apps"],
       },
       response: {
-        200: EleuthiaOAuthModel.regenerateSecretResponse,
-        401: EleuthiaOAuthModel.unauthorizedError,
-        404: EleuthiaOAuthModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.regenerateSecretResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaOAuthModel.notFoundError,
       },
     },
     async ({ params: { id }, session: userSession }) => {
@@ -366,8 +367,8 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Grants"],
       },
       response: {
-        200: EleuthiaOAuthModel.listAuthorizationsResponse,
-        401: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.listAuthorizationsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -392,9 +393,9 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
         tags: ["Eleuthia OAuth Grants"],
       },
       response: {
-        200: EleuthiaOAuthModel.revokeAuthorizationResponse,
-        401: EleuthiaOAuthModel.unauthorizedError,
-        404: EleuthiaOAuthModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.revokeAuthorizationResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaOAuthModel.notFoundError,
       },
     },
     async ({ params: { id }, session: userSession }) => {

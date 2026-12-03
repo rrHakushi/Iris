@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test"
-import { Elysia, t } from "elysia"
+import { Elysia } from "elysia"
 import { openapi } from "@elysia/openapi"
 import fs from "node:fs"
 import path from "node:path"
@@ -34,9 +34,13 @@ describe("Controllers Autoload Plugin", () => {
 
     expect(isElysiaInstance(null)).toBe(false)
     expect(isElysiaInstance({})).toBe(false)
-    expect(isElysiaInstance(() => {})).toBe(false)
+    expect(isElysiaInstance(() => undefined)).toBe(false)
     expect(
-      isElysiaInstance({ handle: () => {}, use: () => {}, routes: [] })
+      isElysiaInstance({
+        handle: () => undefined,
+        use: () => undefined,
+        routes: [],
+      })
     ).toBe(true)
   })
 

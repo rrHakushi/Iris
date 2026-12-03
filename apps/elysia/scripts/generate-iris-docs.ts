@@ -2,8 +2,6 @@ import fs from "node:fs"
 import path from "node:path"
 import type {
   AlgorithmStep,
-  ExportedSymbol,
-  ExtractedRoute,
   FileAnalysis,
   MethodDoc,
   ModelSchemaField,
@@ -12,7 +10,7 @@ import type {
 export interface IrisNode {
   type: string
   key?: string | number
-  props?: Record<string, any>
+  props?: Record<string, unknown>
   children?: (IrisNode | string | number)[] | IrisNode | string | number | null
   text?: string
 }
@@ -60,7 +58,7 @@ interface IrisDocsContext {
   classByName: Map<string, FileAnalysis>
 }
 
-const STEP_BADGE_STYLES: Record<
+const _STEP_BADGE_STYLES: Record<
   AlgorithmStep["kind"],
   { variant: string; className: string }
 > = {

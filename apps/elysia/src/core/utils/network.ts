@@ -2,6 +2,25 @@ import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
 import { BadRequest } from "../errors/http-errors"
 
+const IPV4_MAPPED_PREFIX = "::ffff:"
+const IPV4_FAMILY = 4
+const IPV6_FAMILY = 6
+const IPV4_OCTET_COUNT = 4
+const IPV4_OCTET_MAX = 255
+const IPV4_PRIVATE_CLASS_A = 10
+const IPV4_LOOPBACK_OCTET = 127
+const IPV4_LINK_LOCAL_A = 169
+const IPV4_LINK_LOCAL_B = 254
+const IPV4_PRIVATE_B_START_A = 172
+const IPV4_PRIVATE_B_MIN = 16
+const IPV4_PRIVATE_B_MAX = 31
+const IPV4_PRIVATE_C_A = 192
+const IPV4_PRIVATE_C_B = 168
+const IPV4_CGNAT_A = 100
+const IPV4_CGNAT_MIN = 64
+const IPV4_CGNAT_MAX = 127
+const IPV4_MULTICAST_MIN = 224
+
 /**
  * Checks whether an IPv4 or IPv6 address belongs to loopback, private, link-local,
  * carrier-grade NAT, or multicast ranges.
@@ -12,31 +31,38 @@ export function isPrivateOrLoopbackIp(rawIp?: string | null): boolean {
   if (!ip) return false
 
   // Step 1: Unwrap IPv4-mapped IPv6 addresses (e.g. ::ffff:127.0.0.1)
-  if (ip.startsWith("::ffff:")) {
-    ip = ip.slice(7)
+  if (ip.startsWith(IPV4_MAPPED_PREFIX)) {
+    ip = ip.slice(IPV4_MAPPED_PREFIX.length)
   }
 
   // Step 2: Evaluate IPv4 private/reserved ranges
-  if (isIP(ip) === 4) {
+  if (isIP(ip) === IPV4_FAMILY) {
     const parts = ip.split(".").map(Number)
     if (
-      parts.length !== 4 ||
-      parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)
+      parts.length !== IPV4_OCTET_COUNT ||
+      parts.some((n) => !Number.isInteger(n) || n < 0 || n > IPV4_OCTET_MAX)
     ) {
       return true
     }
     const [a, b] = parts as [number, number, number, number]
-    if (a === 0 || a === 10 || a === 127) return true
-    if (a === 169 && b === 254) return true
-    if (a === 172 && b >= 16 && b <= 31) return true
-    if (a === 192 && b === 168) return true
-    if (a === 100 && b >= 64 && b <= 127) return true
-    if (a >= 224) return true
+    if (a === 0 || a === IPV4_PRIVATE_CLASS_A || a === IPV4_LOOPBACK_OCTET)
+      return true
+    if (a === IPV4_LINK_LOCAL_A && b === IPV4_LINK_LOCAL_B) return true
+    if (
+      a === IPV4_PRIVATE_B_START_A &&
+      b >= IPV4_PRIVATE_B_MIN &&
+      b <= IPV4_PRIVATE_B_MAX
+    )
+      return true
+    if (a === IPV4_PRIVATE_C_A && b === IPV4_PRIVATE_C_B) return true
+    if (a === IPV4_CGNAT_A && b >= IPV4_CGNAT_MIN && b <= IPV4_CGNAT_MAX)
+      return true
+    if (a >= IPV4_MULTICAST_MIN) return true
     return false
   }
 
   // Step 3: Evaluate IPv6 loopback, ULA, link-local, and multicast ranges
-  if (isIP(ip) === 6) {
+  if (isIP(ip) === IPV6_FAMILY) {
     if (ip === "::1" || ip === "::") return true
     if (ip.startsWith("fc") || ip.startsWith("fd")) return true
     if (
@@ -70,8 +96,8 @@ export function normalizeIpAddress(raw?: string | null): string {
   if (zoneIdx !== -1) {
     ip = ip.slice(0, zoneIdx)
   }
-  if (ip.toLowerCase().startsWith("::ffff:")) {
-    ip = ip.slice(7)
+  if (ip.toLowerCase().startsWith(IPV4_MAPPED_PREFIX)) {
+    ip = ip.slice(IPV4_MAPPED_PREFIX.length)
   }
   return ip.trim()
 }

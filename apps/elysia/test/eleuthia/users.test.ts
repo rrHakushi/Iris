@@ -14,8 +14,8 @@ interface MockUser {
   id: string
   username: string
   email: string
-  customization: any
-  settings: any
+  customization: Record<string, string | number | boolean | null> | null
+  settings: Record<string, string | number | boolean | null> | null
   permissions: number[]
   badges: number[]
   TOTPEnabled: boolean
@@ -65,7 +65,7 @@ interface MockActivityLog {
   score: number | null
   title: string | null
   content: string | null
-  metadata: any
+  metadata: Record<string, string | number | boolean | null> | null
   isPrivate: boolean
   isSpoiler: boolean
   likeCount: number
@@ -183,11 +183,27 @@ function setupPrismaMock() {
   mockCustomListCount = 0
 
   // Mock User
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  ;((prisma as any).user.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findFirst = async ({ where }) => {
     return (
       mockUsers.find((u) => {
         if (where.id && u.id !== where.id) return false
@@ -213,11 +229,15 @@ function setupPrismaMock() {
     )
   }
 
-  ;((prisma as any).user.findMany as any) = async ({
-    where,
-    skip = 0,
-    take = 10,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findMany = async ({ where, skip = 0, take = 10 }) => {
     let list = [...mockUsers]
     if (where?.username?.contains) {
       const q = where.username.contains.toLowerCase()
@@ -226,7 +246,15 @@ function setupPrismaMock() {
     return list.slice(skip, skip + take)
   }
 
-  ;((prisma as any).user.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.count = async ({ where }) => {
     let list = [...mockUsers]
     if (where?.username?.contains) {
       const q = where.username.contains.toLowerCase()
@@ -235,7 +263,15 @@ function setupPrismaMock() {
     return list.length
   }
 
-  ;((prisma as any).user.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found")
     if (data.username !== undefined) user.username = data.username
@@ -249,7 +285,15 @@ function setupPrismaMock() {
   }
 
   // Mock UserBlock
-  ;((prisma as any).userBlock.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).userBlock!.findUnique = async ({ where }) => {
     if (where.blockerId_blockedId) {
       const { blockerId, blockedId } = where.blockerId_blockedId
       return (
@@ -261,10 +305,15 @@ function setupPrismaMock() {
     return null
   }
 
-  ;((prisma as any).userBlock.upsert as any) = async ({
-    where,
-    create,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).userBlock!.upsert = async ({ where, create: _create }) => {
     const { blockerId, blockedId } = where.blockerId_blockedId
     let existing = mockUserBlocks.find(
       (b) => b.blockerId === blockerId && b.blockedId === blockedId
@@ -281,7 +330,15 @@ function setupPrismaMock() {
     return existing
   }
 
-  ;((prisma as any).userBlock.deleteMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).userBlock!.deleteMany = async ({ where }) => {
     let count = 0
     mockUserBlocks = mockUserBlocks.filter((b) => {
       const matches =
@@ -293,13 +350,20 @@ function setupPrismaMock() {
   }
 
   // Mock Friend & FriendRequest
-  ;((prisma as any).friend.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friend!.findFirst = async ({ where }) => {
     if (where.OR) {
       return (
         mockFriends.find((f) =>
           where.OR.some(
-            (cond: any) =>
-              cond.userId === f.userId && cond.friendId === f.friendId
+            (cond) => cond.userId === f.userId && cond.friendId === f.friendId
           )
         ) ?? null
       )
@@ -307,7 +371,15 @@ function setupPrismaMock() {
     return null
   }
 
-  ;((prisma as any).friend.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friend!.count = async ({ where }) => {
     if (where?.OR) {
       const targetId = where.OR[0]?.userId ?? where.OR[0]?.friendId
       return mockFriends.filter(
@@ -317,13 +389,20 @@ function setupPrismaMock() {
     return mockFriends.length
   }
 
-  ;((prisma as any).friend.deleteMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friend!.deleteMany = async ({ where }) => {
     let count = 0
     if (where.OR) {
       mockFriends = mockFriends.filter((f) => {
         const matches = where.OR.some(
-          (cond: any) =>
-            cond.userId === f.userId && cond.friendId === f.friendId
+          (cond) => cond.userId === f.userId && cond.friendId === f.friendId
         )
         if (matches) count++
         return !matches
@@ -332,14 +411,20 @@ function setupPrismaMock() {
     return { count }
   }
 
-  ;((prisma as any).friendRequest.findFirst as any) = async ({
-    where,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friendRequest!.findFirst = async ({ where }) => {
     if (where.OR) {
       return (
         mockFriendRequests.find((r) =>
           where.OR.some(
-            (cond: any) =>
+            (cond) =>
               cond.senderId === r.senderId &&
               cond.receiverId === r.receiverId &&
               (!cond.status || cond.status === r.status)
@@ -350,14 +435,20 @@ function setupPrismaMock() {
     return null
   }
 
-  ;((prisma as any).friendRequest.deleteMany as any) = async ({
-    where,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friendRequest!.deleteMany = async ({ where }) => {
     let count = 0
     if (where.OR) {
       mockFriendRequests = mockFriendRequests.filter((r) => {
         const matches = where.OR.some(
-          (cond: any) =>
+          (cond) =>
             cond.senderId === r.senderId && cond.receiverId === r.receiverId
         )
         if (matches) count++
@@ -368,7 +459,15 @@ function setupPrismaMock() {
   }
 
   // Mock ActivityLog
-  ;((prisma as any).activityLog.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).activityLog!.count = async ({ where }) => {
     return mockActivityLogs.filter((a) => {
       if (where.userId && a.userId !== where.userId) return false
       if (where.isPrivate !== undefined && a.isPrivate !== where.isPrivate)
@@ -378,11 +477,15 @@ function setupPrismaMock() {
     }).length
   }
 
-  ;((prisma as any).activityLog.findMany as any) = async ({
-    where,
-    skip = 0,
-    take = 10,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).activityLog!.findMany = async ({ where, skip = 0, take = 10 }) => {
     const filtered = mockActivityLogs.filter((a) => {
       if (where.userId && a.userId !== where.userId) return false
       if (where.isPrivate !== undefined && a.isPrivate !== where.isPrivate)
@@ -403,11 +506,27 @@ function setupPrismaMock() {
     })
   }
 
-  ;((prisma as any).activityLog.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).activityLog!.findUnique = async ({ where }) => {
     return mockActivityLogs.find((a) => a.id === where.id) ?? null
   }
 
-  ;((prisma as any).activityLog.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).activityLog!.delete = async ({ where }) => {
     const idx = mockActivityLogs.findIndex((a) => a.id === where.id)
     if (idx === -1) throw new Error("Activity item not found")
     const [deleted] = mockActivityLogs.splice(idx, 1)
@@ -415,7 +534,15 @@ function setupPrismaMock() {
   }
 
   // Mock Favorites
-  ;((prisma as any).favorite.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).favorite!.count = async ({ where }) => {
     return mockFavorites.filter((f) => {
       if (where.userId && f.userId !== where.userId) return false
       if (where.type && f.type !== where.type) return false
@@ -423,11 +550,15 @@ function setupPrismaMock() {
     }).length
   }
 
-  ;((prisma as any).favorite.findMany as any) = async ({
-    where,
-    skip = 0,
-    take = 10,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).favorite!.findMany = async ({ where, skip = 0, take = 10 }) => {
     return mockFavorites
       .filter((f) => {
         if (where.userId && f.userId !== where.userId) return false
@@ -438,14 +569,78 @@ function setupPrismaMock() {
   }
 
   // Mock Media List Counts for Badge Evaluation
-  ;((prisma as any).animeList.count as any) = async () => mockAnimeCount
-  ;((prisma as any).mangaList.count as any) = async () => mockMangaCount
-  ;((prisma as any).movieList.count as any) = async () => mockMovieCount
-  ;((prisma as any).tvList.count as any) = async () => mockTvCount
-  ;((prisma as any).gameList.count as any) = async () => mockGameCount
-  ;((prisma as any).bookList.count as any) = async () => mockBookCount
-  ;((prisma as any).musicList.count as any) = async () => mockMusicCount
-  ;((prisma as any).customList.count as any) = async () => mockCustomListCount
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).animeList!.count = async () => mockAnimeCount
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).mangaList!.count = async () => mockMangaCount
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).movieList!.count = async () => mockMovieCount
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).tvList!.count = async () => mockTvCount
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).gameList!.count = async () => mockGameCount
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).bookList!.count = async () => mockBookCount
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).musicList!.count = async () => mockMusicCount
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customList!.count = async () => mockCustomListCount
 }
 
 // -----------------------------------------------------------------------------
@@ -1125,7 +1320,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
       const data = await res.json()
       expect(data.success).toBe(true)
       expect(data.activities.length).toBe(2) // 2 public, 1 private hidden
-      expect(data.activities.some((a: any) => a.id === "act-3")).toBe(false)
+      expect(data.activities.some((a) => a.id === "act-3")).toBe(false)
     })
 
     it("returns private activities to the activity owner", async () => {
@@ -1138,7 +1333,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
       const data = await res.json()
       expect(data.success).toBe(true)
       expect(data.activities.length).toBe(3) // all 3 visible to owner
-      expect(data.activities.some((a: any) => a.id === "act-3")).toBe(true)
+      expect(data.activities.some((a) => a.id === "act-3")).toBe(true)
     })
 
     it('filters activity by category "media"', async () => {

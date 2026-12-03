@@ -461,6 +461,34 @@ export class ReliquaryServ extends BaseService {
   /**
    * Browse PUBLIC + authorized PRIVATE docs (UNLISTED excluded), with title-only search.
    */
+  private static async findMatchingPagesByDoc(
+    search: string,
+    accessibleDocIds: string[]
+  ): Promise<
+    Map<string, Array<{ id: string; title: string; icon: string | null }>>
+  > {
+    const matchedPagesByDoc = new Map<
+      string,
+      Array<{ id: string; title: string; icon: string | null }>
+    >()
+    const escaped = escapeLikePattern(search)
+    const matchingPages = await prisma.orm.public.ReliquaryPage.where((p) =>
+      and(p.docId.in(accessibleDocIds), p.title.ilike(`%${escaped}%`))
+    )
+      .select("id", "docId", "title", "icon")
+      .orderBy((p) => p.updatedAt.desc())
+      .all()
+
+    for (const p of matchingPages) {
+      const list = matchedPagesByDoc.get(p.docId) ?? []
+      if (list.length < RELIQUARY_LIMITS.MATCHED_PAGES_PREVIEW_LIMIT) {
+        list.push({ id: p.id, title: p.title, icon: p.icon ?? null })
+      }
+      matchedPagesByDoc.set(p.docId, list)
+    }
+    return matchedPagesByDoc
+  }
+
   public static async browseDocs(
     user: ReliquarySessionUser | null,
     query: ReliquaryModel["browseDocsQuery"]
@@ -513,30 +541,17 @@ export class ReliquaryServ extends BaseService {
       }
     }
 
-    const matchedPagesByDoc = new Map<
-      string,
-      Array<{ id: string; title: string; icon: string | null }>
-    >()
+    const matchedPagesByDoc =
+      search && allAccessibleDocs.length > 0
+        ? await this.findMatchingPagesByDoc(
+            search,
+            allAccessibleDocs.map((d) => d.id)
+          )
+        : new Map<
+            string,
+            Array<{ id: string; title: string; icon: string | null }>
+          >()
     const searchLower = search.toLowerCase()
-
-    if (search && allAccessibleDocs.length > 0) {
-      const accessibleDocIds = allAccessibleDocs.map((d) => d.id)
-      const escaped = escapeLikePattern(search)
-      const matchingPages = await prisma.orm.public.ReliquaryPage.where((p) =>
-        and(p.docId.in(accessibleDocIds), p.title.ilike(`%${escaped}%`))
-      )
-        .select("id", "docId", "title", "icon")
-        .orderBy((p) => p.updatedAt.desc())
-        .all()
-
-      for (const p of matchingPages) {
-        const list = matchedPagesByDoc.get(p.docId) ?? []
-        if (list.length < RELIQUARY_LIMITS.MATCHED_PAGES_PREVIEW_LIMIT) {
-          list.push({ id: p.id, title: p.title, icon: p.icon ?? null })
-        }
-        matchedPagesByDoc.set(p.docId, list)
-      }
-    }
 
     const filteredDocs = allAccessibleDocs.filter((doc) => {
       if (tagFilter && !doc.tags.some((t) => t.toLowerCase() === tagFilter)) {
@@ -602,7 +617,12 @@ export class ReliquaryServ extends BaseService {
       creatorId: user.id,
       sidebarConfig: [],
       pageIds: [],
-      schema: buildStarterDocSchema(title, description) as any,
+      schema: buildStarterDocSchema(
+        title,
+        description
+      ) as unknown as Parameters<
+        typeof prisma.orm.public.ReliquaryDoc.create
+      >[0]["schema"],
     })
 
     return await this.getDoc(user, id, { skipVisitTracking: true })
@@ -729,7 +749,9 @@ export class ReliquaryServ extends BaseService {
 
     const shouldRelease = body.releaseLock !== false
     await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
-      schema: body.schema as any,
+      schema: body.schema as unknown as Parameters<
+        typeof prisma.orm.public.ReliquaryDoc.create
+      >[0]["schema"],
       ...(shouldRelease && doc.lockedById === user.id
         ? { lockedById: null, lockedAt: null, lockExpiresAt: null }
         : {}),
@@ -784,7 +806,9 @@ export class ReliquaryServ extends BaseService {
     }
 
     await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
-      sidebarConfig: body.sidebarConfig as any,
+      sidebarConfig: body.sidebarConfig as unknown as Parameters<
+        typeof prisma.orm.public.ReliquaryDoc.create
+      >[0]["sidebarConfig"],
       pageIds: nextPageIds,
     })
 
@@ -853,13 +877,17 @@ export class ReliquaryServ extends BaseService {
         docId: doc.id,
         title,
         icon,
-        schema: buildStarterPageSchema(title) as any,
+        schema: buildStarterPageSchema(title) as unknown as Parameters<
+          typeof prisma.orm.public.ReliquaryPage.create
+        >[0]["schema"],
         creatorId: user.id,
         lastEditedById: user.id,
       })
 
       await tx.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
-        sidebarConfig: insertResult.nodes as any,
+        sidebarConfig: insertResult.nodes as unknown as Parameters<
+          typeof prisma.orm.public.ReliquaryDoc.create
+        >[0]["sidebarConfig"],
         pageIds: nextPageIds,
       })
 
@@ -954,7 +982,13 @@ export class ReliquaryServ extends BaseService {
     await prisma.orm.public.ReliquaryPage.where({ id: page.id }).update({
       title: nextTitle,
       icon: nextIcon,
-      ...(body.schema !== undefined ? { schema: body.schema as any } : {}),
+      ...(body.schema !== undefined
+        ? {
+            schema: body.schema as unknown as Parameters<
+              typeof prisma.orm.public.ReliquaryPage.create
+            >[0]["schema"],
+          }
+        : {}),
       lastEditedById: user.id,
       ...(releasingOwnLock
         ? { lockedById: null, lockedAt: null, lockExpiresAt: null }
@@ -970,7 +1004,9 @@ export class ReliquaryServ extends BaseService {
       )
       if (updatedTree.updated) {
         await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
-          sidebarConfig: updatedTree.nodes as any,
+          sidebarConfig: updatedTree.nodes as unknown as Parameters<
+            typeof prisma.orm.public.ReliquaryDoc.create
+          >[0]["sidebarConfig"],
         })
       }
     }
@@ -1024,7 +1060,9 @@ export class ReliquaryServ extends BaseService {
     await prisma.transaction(async (tx) => {
       await tx.orm.public.ReliquaryPage.where({ id: page.id }).delete()
       await tx.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
-        sidebarConfig: promoted.nodes as any,
+        sidebarConfig: promoted.nodes as unknown as Parameters<
+          typeof prisma.orm.public.ReliquaryDoc.create
+        >[0]["sidebarConfig"],
         pageIds: nextPageIds,
       })
     })

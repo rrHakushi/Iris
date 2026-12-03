@@ -1,11 +1,8 @@
 import { describe, expect, it, beforeEach, afterEach } from "bun:test"
 import { Elysia } from "elysia"
-import {
-  session,
-  resolveSessionFromRequest,
-} from "../../src/core/plugins/session"
+import { session } from "../../src/core/plugins/session"
 import { signUserJwt } from "../../src/core/utils/auth-crypto"
-import { isHttpError, Unauthorized } from "../../src/core/errors/http-errors"
+import { isHttpError } from "../../src/core/errors/http-errors"
 import { prisma } from "@NamelessLiberty/db"
 
 Bun.env.JWT_SECRET = "iris-default-secret-key-32-chars!!"
@@ -20,11 +17,19 @@ interface MockUser {
 }
 
 let mockUsers: MockUser[] = []
-let originalOrm: any = null
+let originalOrm: typeof prisma.orm | null = null
 
 function setupPrismaMock() {
   if (!originalOrm) {
-    originalOrm = (prisma as any).orm
+    originalOrm = (
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).orm
   }
   mockUsers = [
     {
@@ -43,15 +48,15 @@ function setupPrismaMock() {
     },
   ]
 
-  ;(prisma as any).orm = {
+  ;(prisma as unknown as Record<string, unknown>).orm = {
     public: {
       User: {
         select: (..._fields: string[]) => ({
-          first: async (where: any) => {
+          first: async (where) => {
             return mockUsers.find((u) => u.id === where?.id) ?? null
           },
         }),
-        where: (where: any) => ({
+        where: (where) => ({
           first: async () => {
             return mockUsers.find((u) => u.id === where?.id) ?? null
           },
@@ -95,7 +100,17 @@ describe("Session Plugin Test Suite", () => {
 
   afterEach(() => {
     if (originalOrm) {
-      ;(prisma as any).orm = originalOrm
+      ;(
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).orm = originalOrm
     }
   })
 

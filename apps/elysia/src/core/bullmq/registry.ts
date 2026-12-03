@@ -8,20 +8,24 @@ const logger = new LogFactory("BullMQ:Registry")
  * Coordinates primary-only BullMQ worker startup and graceful shutdown across the cluster.
  */
 export class BullMQRegistry {
-  private static readonly workers = new Set<BaseBullMQWorker<any, any>>()
-  private static readonly queues = new Set<BaseBullMQQueue<any, any>>()
+  private static readonly workers = new Set<{ shutdown(): Promise<void> }>()
+  private static readonly queues = new Set<{ close(): Promise<void> }>()
 
   /**
    * Registers an active worker for coordinated shutdown.
    */
-  public static registerWorker(worker: BaseBullMQWorker<any, any>): void {
+  public static registerWorker<TData, TResult>(
+    worker: BaseBullMQWorker<TData, TResult>
+  ): void {
     this.workers.add(worker)
   }
 
   /**
    * Registers a queue for coordinated shutdown.
    */
-  public static registerQueue(queue: BaseBullMQQueue<any, any>): void {
+  public static registerQueue<TData, TResult>(
+    queue: BaseBullMQQueue<TData, TResult>
+  ): void {
     this.queues.add(queue)
   }
 

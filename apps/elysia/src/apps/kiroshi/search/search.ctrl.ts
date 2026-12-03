@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { createHash } from "node:crypto"
 import { Elysia } from "elysia"
 import { prisma, toDate } from "@NamelessLiberty/db"
@@ -20,12 +21,13 @@ export const kiroshiSearch = new Elysia({ prefix: "/kiroshi" })
         tags: ["Kiroshi Search"],
       },
       response: {
-        200: KiroshiSearchModel.searchResponse,
-        400: KiroshiSearchModel.badRequestError,
-        401: KiroshiSearchModel.unauthorizedError,
-        422: KiroshiSearchModel.validationError,
-        429: KiroshiSearchModel.tooManyRequestsError,
-        502: KiroshiSearchModel.badGatewayError,
+        [HTTP_STATUS.OK]: KiroshiSearchModel.searchResponse,
+        [HTTP_STATUS.BAD_REQUEST]: KiroshiSearchModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiSearchModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiSearchModel.validationError,
+        [HTTP_STATUS.TOO_MANY_REQUESTS]:
+          KiroshiSearchModel.tooManyRequestsError,
+        [HTTP_STATUS.BAD_GATEWAY]: KiroshiSearchModel.badGatewayError,
       },
     },
     async ({ query, session: userSession, request }) => {
@@ -79,9 +81,9 @@ export const kiroshiSearch = new Elysia({ prefix: "/kiroshi" })
         tags: ["Kiroshi Search"],
       },
       response: {
-        200: KiroshiSearchModel.suggestionsResponse,
-        400: KiroshiSearchModel.badRequestError,
-        422: KiroshiSearchModel.validationError,
+        [HTTP_STATUS.OK]: KiroshiSearchModel.suggestionsResponse,
+        [HTTP_STATUS.BAD_REQUEST]: KiroshiSearchModel.badRequestError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiSearchModel.validationError,
       },
     },
     async ({ query }) => {

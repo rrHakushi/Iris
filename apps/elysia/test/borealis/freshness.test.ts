@@ -1,7 +1,6 @@
 import { describe, expect, it, beforeEach } from "bun:test"
 import {
   evaluateRecordFreshness,
-  getEntityFreshness,
   isRecordHydrated,
   normalizeToStartOfDay,
 } from "../../src/apps/borealis/_shared/freshness"
@@ -172,23 +171,27 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
   })
 
   describe("Integration with MediaQueueManager & Previews", () => {
-    let mockAnimeDb: any = null
-    let enqueuedJobs: any[] = []
+    let mockAnimeDb: Record<
+      string,
+      string | number | boolean | Date | null | object
+    > | null = null
+    let enqueuedJobs: Array<{ name: string; data: object; opts: object }> = []
 
     beforeEach(() => {
       enqueuedJobs = []
-      ;(MediaQueueManager.getQueue as any) = () => ({
-        add: async (name: string, data: any, opts: any) => {
-          const job = {
-            id: opts?.jobId || `job-${Date.now()}`,
-            name,
-            data,
-            opts,
-          }
-          enqueuedJobs.push(job)
-          return job
-        },
-      })
+      ;(MediaQueueManager as unknown as { getQueue: () => object }).getQueue =
+        () => ({
+          add: async (name: string, data: object, opts: object) => {
+            const job = {
+              id: opts?.jobId || `job-${Date.now()}`,
+              name,
+              data,
+              opts,
+            }
+            enqueuedJobs.push(job)
+            return job
+          },
+        })
     })
 
     it("MediaQueueManager skips queueing when local entity is already fresh", async () => {
@@ -200,7 +203,17 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
         alUpdatedAt: 1720000000,
       }
 
-      ;((prisma as any).anime.findUnique as any) = async ({ where }: any) => {
+      ;(
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).anime!.findUnique = async ({ where }) => {
         if (where.id === 501) return mockAnimeDb
         return null
       }
@@ -223,7 +236,17 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
         alUpdatedAt: 1720000000,
       }
 
-      ;((prisma as any).anime.findUnique as any) = async ({ where }: any) => {
+      ;(
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).anime!.findUnique = async ({ where }) => {
         if (where.id === 501) return mockAnimeDb
         return null
       }
@@ -239,7 +262,17 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
     })
 
     it("MediaPreviewSyncer returns queuedForFetch: false for fresh existing stubs", async () => {
-      ;((prisma as any).anime.findUnique as any) = async ({ where }: any) => {
+      ;(
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).anime!.findUnique = async ({ where }) => {
         if (where.anilistId === 206949) {
           return {
             id: 603,
@@ -263,14 +296,24 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
         id: 206949,
         title: { userPreferred: "Nia Liston" },
         format: "TV",
-      } as any)
+      } as never)
 
       expect(preview.id).toBe(603)
       expect(preview.queuedForFetch).toBe(false)
     })
 
     it("MediaPreviewSyncer returns queuedForFetch: true for stale or unhydrated existing stubs", async () => {
-      ;((prisma as any).anime.findUnique as any) = async ({ where }: any) => {
+      ;(
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).anime!.findUnique = async ({ where }) => {
         if (where.anilistId === 206949) {
           return {
             id: 603,
@@ -294,7 +337,7 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
         id: 206949,
         title: { userPreferred: "Nia Liston" },
         format: "TV",
-      } as any)
+      } as never)
 
       expect(preview.id).toBe(603)
       expect(preview.queuedForFetch).toBe(true)

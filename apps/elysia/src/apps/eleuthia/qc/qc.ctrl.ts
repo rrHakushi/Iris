@@ -1,3 +1,4 @@
+import { TIME, HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaQcModel } from "./qc.model"
@@ -17,8 +18,8 @@ export const eleuthiaQc = new Elysia({ prefix: "/eleuthia/auth/qc" })
         tags: ["Eleuthia Quick Connect"],
       },
       response: {
-        200: EleuthiaQcModel.generateResponse,
-        422: EleuthiaQcModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaQcModel.generateResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaQcModel.validationError,
       },
     },
     async ({ body }) => {
@@ -36,10 +37,10 @@ export const eleuthiaQc = new Elysia({ prefix: "/eleuthia/auth/qc" })
         tags: ["Eleuthia Quick Connect"],
       },
       response: {
-        200: EleuthiaQcModel.approveResponse,
-        400: EleuthiaQcModel.badRequestError,
-        401: EleuthiaQcModel.unauthorizedError,
-        422: EleuthiaQcModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaQcModel.approveResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaQcModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaQcModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaQcModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -58,8 +59,8 @@ export const eleuthiaQc = new Elysia({ prefix: "/eleuthia/auth/qc" })
         tags: ["Eleuthia Quick Connect"],
       },
       response: {
-        200: EleuthiaQcModel.statusResponse,
-        422: EleuthiaQcModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaQcModel.statusResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaQcModel.validationError,
       },
     },
     async ({ query, cookie: { session: sessionCookie } }) => {
@@ -72,7 +73,7 @@ export const eleuthiaQc = new Elysia({ prefix: "/eleuthia/auth/qc" })
           sameSite: "lax",
           path: "/",
           secure: isSecure,
-          maxAge: 365 * 24 * 60 * 60,
+          maxAge: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
           ...(cookieDomain ? { domain: cookieDomain } : {}),
         })
       }

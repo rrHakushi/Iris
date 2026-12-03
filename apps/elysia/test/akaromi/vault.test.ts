@@ -15,7 +15,7 @@ interface MockUser {
   username: string
   email: string
   permissions: number[]
-  customization: any
+  customization: Record<string, string | number | boolean | null> | null
   passwordChangedAt: Date | null
 }
 
@@ -57,16 +57,28 @@ function setupPrismaMock() {
   ]
 
   // Mock User findUnique
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock PassCipher findMany
-  ;((prisma as any).passCipher.findMany as any) = async ({
-    where,
-    select,
-    orderBy,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passCipher!.findMany = async ({ where, select, orderBy }) => {
     const result = mockCiphers.filter((c) => {
       if (where.userId && c.userId !== where.userId) return false
       if (where.deletedAt === null && c.deletedAt !== null) return false
@@ -85,7 +97,10 @@ function setupPrismaMock() {
 
     if (select) {
       return result.map((c) => {
-        const sel: any = {}
+        const sel: Record<
+          string,
+          object | string | number | boolean | Date | null | undefined
+        > = {}
         if (select.id) sel.id = c.id
         if (select.type) sel.type = c.type
         if (select.favorite !== undefined) sel.favorite = c.favorite
@@ -101,7 +116,15 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher create
-  ;((prisma as any).passCipher.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passCipher!.create = async ({ data }) => {
     const created: MockCipher = {
       id: `cipher-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       userId: data.userId,

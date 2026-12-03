@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { EleuthiaOAuthModel } from "./oauth.model"
 import { EleuthiaOAuthServ } from "./oauth.serv"
@@ -14,7 +15,7 @@ export const eleuthiaOAuthDiscovery = new Elysia({ prefix: "/.well-known" })
         tags: ["OAuth 2.0 Discovery"],
       },
       response: {
-        200: EleuthiaOAuthModel.openidConfigResponse,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.openidConfigResponse,
       },
     },
     () => {
@@ -33,7 +34,7 @@ export const eleuthiaOAuthDiscovery = new Elysia({ prefix: "/.well-known" })
         tags: ["OAuth 2.0 Discovery"],
       },
       response: {
-        200: EleuthiaOAuthModel.oauthServerConfigResponse,
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.oauthServerConfigResponse,
       },
     },
     () => {

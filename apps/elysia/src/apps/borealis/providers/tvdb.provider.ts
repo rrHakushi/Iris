@@ -1,3 +1,5 @@
+import { BOREALIS_LIMITS, TIME, BOREALIS_PROVIDERS } from "../constants"
+import { HTTP_STATUS } from "../../../constants"
 import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
 
@@ -193,7 +195,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
   private token: string | null = null
   private tokenExpiresAt = 0
   private lastRequestTime = 0
-  private readonly minDelayMs = 250 // 4 req/s
+  private readonly minDelayMs = BOREALIS_PROVIDERS.TVDB_DELAY_MS // 4 req/s
 
   private getApiKey(): string {
     const key = Bun.env.TVDB_API_KEY
@@ -216,7 +218,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
 
   private async getValidToken(): Promise<string> {
     const now = Date.now()
-    if (this.token && this.tokenExpiresAt > now + 60000) {
+    if (this.token && this.tokenExpiresAt > now + TIME.MS_PER_MINUTE) {
       return this.token
     }
 
@@ -245,7 +247,8 @@ export class TheTVDBProvider extends BaseMediaProvider {
     }
 
     this.token = json.data.token
-    this.tokenExpiresAt = now + 28 * 24 * 60 * 60 * 1000 // 28 days
+    this.tokenExpiresAt =
+      now + BOREALIS_PROVIDERS.TVDB_TOKEN_TTL_DAYS * TIME.MS_PER_DAY // 28 days
     return this.token
   }
 
@@ -264,7 +267,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
     })
 
     if (!res.ok) {
-      if (res.status === 404) return null
+      if (res.status === HTTP_STATUS.NOT_FOUND) return null
       throw new Error(
         `[TheTVDBProvider] Request to ${endpoint} failed HTTP ${res.status}`
       )
@@ -279,18 +282,23 @@ export class TheTVDBProvider extends BaseMediaProvider {
    */
   async searchTvSeries(
     query: string,
-    limit: number = 25
+    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
   ): Promise<TvdbSearchItem[]> {
     const clean = query.trim()
     if (!clean) return []
 
     try {
-      const maxLimit = Math.min(Math.max(limit, 1), 50)
+      const maxLimit = Math.min(
+        Math.max(limit, 1),
+        BOREALIS_LIMITS.PROVIDER_SEARCH_MAX
+      )
       const url = `/search?query=${encodeURIComponent(clean)}&type=series&limit=${maxLimit}`
       const results = await this.fetchJson<TvdbSearchItem[]>(url)
       return Array.isArray(results) ? results : []
-    } catch (err: any) {
-      logger.error(`searchTvSeries failed: ${err.message}`)
+    } catch (err) {
+      logger.error(
+        `searchTvSeries failed: ${err instanceof Error ? err.message : String(err)}`
+      )
       return []
     }
   }
@@ -300,18 +308,23 @@ export class TheTVDBProvider extends BaseMediaProvider {
    */
   async searchMovies(
     query: string,
-    limit: number = 25
+    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
   ): Promise<TvdbSearchItem[]> {
     const clean = query.trim()
     if (!clean) return []
 
     try {
-      const maxLimit = Math.min(Math.max(limit, 1), 50)
+      const maxLimit = Math.min(
+        Math.max(limit, 1),
+        BOREALIS_LIMITS.PROVIDER_SEARCH_MAX
+      )
       const url = `/search?query=${encodeURIComponent(clean)}&type=movie&limit=${maxLimit}`
       const results = await this.fetchJson<TvdbSearchItem[]>(url)
       return Array.isArray(results) ? results : []
-    } catch (err: any) {
-      logger.error(`searchMovies failed: ${err.message}`)
+    } catch (err) {
+      logger.error(
+        `searchMovies failed: ${err instanceof Error ? err.message : String(err)}`
+      )
       return []
     }
   }
@@ -389,7 +402,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
     let page = 0
     let hasMore = true
 
-    while (hasMore && page < 20) {
+    while (hasMore && page < BOREALIS_PROVIDERS.TVDB_MAX_PAGES) {
       try {
         let res: { episodes?: TvdbEpisode[] } | null = null
         if (language) {

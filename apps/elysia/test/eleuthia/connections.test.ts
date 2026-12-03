@@ -1,7 +1,6 @@
 import { describe, expect, it, beforeEach } from "bun:test"
 import { Elysia, ValidationError } from "elysia"
 import { eleuthiaConnections } from "../../src/apps/eleuthia/connections/connections.ctrl"
-import { EleuthiaConnectionsServ } from "../../src/apps/eleuthia/connections/connections.serv"
 import {
   encryptConnectionData,
   decryptConnectionData,
@@ -26,16 +25,22 @@ interface MockUser {
 interface MockConnection {
   id: string
   userId: string
-  provider: any
-  authType: any
+  provider: Parameters<
+    typeof prisma.orm.public.Connection.create
+  >[0]["provider"]
+  authType: Parameters<
+    typeof prisma.orm.public.Connection.create
+  >[0]["authType"]
   externalId: string | null
   displayName: string | null
   avatarUrl: string | null
   profileUrl: string | null
   encryptedData: string
-  status: any
+  status: Parameters<typeof prisma.orm.public.Connection.create>[0]["status"]
   errorMessage: string | null
-  settings: any
+  settings: Parameters<
+    typeof prisma.orm.public.Connection.create
+  >[0]["settings"]
   lastSyncedAt: Date | null
   expiresAt: Date | null
   createdAt: Date
@@ -64,17 +69,41 @@ function setupPrismaMock() {
   mockConnections = []
 
   // Mock User findUnique
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock Connection findUnique
-  ;((prisma as any).connection.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).connection!.findUnique = async ({ where }) => {
     return mockConnections.find((c) => c.id === where.id) ?? null
   }
 
   // Mock Connection findFirst
-  ;((prisma as any).connection.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).connection!.findFirst = async ({ where }) => {
     return (
       mockConnections.find((c) => {
         if (where.userId && c.userId !== where.userId) return false
@@ -86,12 +115,15 @@ function setupPrismaMock() {
   }
 
   // Mock Connection findMany
-  ;((prisma as any).connection.findMany as any) = async ({
-    where,
-    orderBy,
-    skip = 0,
-    take = 10,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).connection!.findMany = async ({ where, orderBy, skip = 0, take = 10 }) => {
     let filtered = mockConnections.filter((c) => {
       if (where.userId && c.userId !== where.userId) return false
       if (where.provider && c.provider !== where.provider) return false
@@ -109,7 +141,15 @@ function setupPrismaMock() {
   }
 
   // Mock Connection count
-  ;((prisma as any).connection.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).connection!.count = async ({ where }) => {
     return mockConnections.filter((c) => {
       if (where.userId && c.userId !== where.userId) return false
       if (where.provider && c.provider !== where.provider) return false
@@ -119,7 +159,15 @@ function setupPrismaMock() {
   }
 
   // Mock Connection create
-  ;((prisma as any).connection.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).connection!.create = async ({ data }) => {
     const item: MockConnection = {
       id: `conn-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       userId: data.userId,
@@ -143,10 +191,15 @@ function setupPrismaMock() {
   }
 
   // Mock Connection update
-  ;((prisma as any).connection.update as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).connection!.update = async ({ where, data }) => {
     const item = mockConnections.find((c) => c.id === where.id)
     if (!item) throw new Error("Connection not found")
 
@@ -167,7 +220,15 @@ function setupPrismaMock() {
   }
 
   // Mock Connection delete
-  ;((prisma as any).connection.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).connection!.delete = async ({ where }) => {
     const idx = mockConnections.findIndex((c) => c.id === where.id)
     if (idx === -1) throw new Error("Connection not found")
     const [deleted] = mockConnections.splice(idx, 1)
@@ -242,7 +303,7 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
       expect(json.total).toBeGreaterThanOrEqual(10)
 
       // Ensure key providers are registered
-      const providerKeys = json.providers.map((p: any) => p.provider)
+      const providerKeys = json.providers.map((p) => p.provider)
       expect(providerKeys).toContain("MAL")
       expect(providerKeys).toContain("ANILIST")
       expect(providerKeys).toContain("SIMKL")
@@ -252,7 +313,7 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
       expect(providerKeys).toContain("RADARR")
 
       // Check schema shape
-      const mal = json.providers.find((p: any) => p.provider === "MAL")
+      const mal = json.providers.find((p) => p.provider === "MAL")
       expect(mal.name).toBe("MyAnimeList")
       expect(mal.capabilities.supportsOAuth).toBe(true)
       expect(mal.capabilities.supportsSearch).toBe(true)
@@ -294,7 +355,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     it("returns paginated connections strictly isolated to authenticated user", async () => {
       // Alice has 3 connections
       for (const p of ["MAL", "ANILIST", "STEAM"] as const) {
-        await (prisma as any).connection.create({
+        await (
+          prisma as unknown as Record<
+            string,
+            Record<
+              string,
+              (
+                ...args: never[]
+              ) => Promise<object | null | number> | object | void
+            >
+          >
+        ).connection!.create!({
           data: {
             userId: ALICE_ID,
             provider: p,
@@ -308,7 +379,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
       }
 
       // Bob has 1 connection
-      await (prisma as any).connection.create({
+      await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: BOB_ID,
           provider: "MAL",
@@ -330,7 +411,9 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
       expect(json.connections.length).toBe(3)
       // Verify raw encrypted tokens are never leaked
       for (const conn of json.connections) {
-        expect((conn as any).encryptedData).toBeUndefined()
+        expect(
+          (conn as { encryptedData?: string }).encryptedData
+        ).toBeUndefined()
         expect(conn.userId).toBe(ALICE_ID)
       }
 
@@ -347,7 +430,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     })
 
     it("filters connections by provider and status", async () => {
-      await (prisma as any).connection.create({
+      await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: ALICE_ID,
           provider: "MAL",
@@ -355,7 +448,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
           encryptedData: encryptConnectionData({ t: 1 }, ALICE_ID),
         },
       })
-      await (prisma as any).connection.create({
+      await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: ALICE_ID,
           provider: "STEAM",
@@ -425,7 +528,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     })
 
     it("fails (404) when trying to access another user connection", async () => {
-      const bobConn = await (prisma as any).connection.create({
+      const bobConn = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: BOB_ID,
           provider: "MAL",
@@ -443,7 +556,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     })
 
     it("returns single connection details strictly by UUID", async () => {
-      const aliceConn = await (prisma as any).connection.create({
+      const aliceConn = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: ALICE_ID,
           provider: "MAL",
@@ -502,7 +625,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     })
 
     it("updates connection settings and custom profile display info successfully", async () => {
-      const conn = await (prisma as any).connection.create({
+      const conn = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: ALICE_ID,
           provider: "MAL",
@@ -563,7 +696,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     })
 
     it("fails (404) when trying to delete another user connection", async () => {
-      const bobConn = await (prisma as any).connection.create({
+      const bobConn = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: BOB_ID,
           provider: "MAL",
@@ -581,7 +724,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     })
 
     it("disconnects and deletes connection record successfully", async () => {
-      const conn = await (prisma as any).connection.create({
+      const conn = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: ALICE_ID,
           provider: "MAL",
@@ -667,7 +820,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     })
 
     it("generates OAuth initiation URL for an existing connection ID", async () => {
-      const conn = await (prisma as any).connection.create({
+      const conn = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: ALICE_ID,
           provider: "MAL",
@@ -825,10 +988,11 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
         )
         expect(saved).toBeDefined()
         expect(saved?.userId).toBe(ALICE_ID)
-        const decrypted = decryptConnectionData<any>(
-          saved!.encryptedData,
-          ALICE_ID
-        )
+        const decrypted = decryptConnectionData<{
+          accessToken?: string
+          refreshToken?: string
+          token?: string
+        }>(saved!.encryptedData, ALICE_ID)
         expect(decrypted.accessToken).toBe("mock_mal_access_token_xyz")
       } finally {
         adapter.exchangeAuthCode = originalExchange
@@ -862,7 +1026,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     })
 
     it("successfully syncs connection library and updates lastSyncedAt", async () => {
-      const conn = await (prisma as any).connection.create({
+      const conn = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: ALICE_ID,
           provider: "MAL",
@@ -906,7 +1080,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
         expect(json.message).toBe("Library synced successfully")
 
         // Verify DB update
-        const updated = await (prisma as any).connection.findUnique({
+        const updated = await (
+          prisma as unknown as Record<
+            string,
+            Record<
+              string,
+              (
+                ...args: never[]
+              ) => Promise<object | null | number> | object | void
+            >
+          >
+        ).connection!.findUnique!({
           where: { id: conn.id },
         })
         expect(updated?.lastSyncedAt).toBeDefined()
@@ -942,7 +1126,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     })
 
     it("tests connection successfully when credentials are valid", async () => {
-      const conn = await (prisma as any).connection.create({
+      const conn = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: ALICE_ID,
           provider: "MAL",
@@ -981,7 +1175,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
         expect(json.message).toBe("Connection successful")
         expect(json.profile.username).toBe("alice")
 
-        const updated = await (prisma as any).connection.findUnique({
+        const updated = await (
+          prisma as unknown as Record<
+            string,
+            Record<
+              string,
+              (
+                ...args: never[]
+              ) => Promise<object | null | number> | object | void
+            >
+          >
+        ).connection!.findUnique!({
           where: { id: conn.id },
         })
         expect(updated?.status).toBe("CONNECTED")
@@ -992,7 +1196,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
     })
 
     it("updates connection status to ERROR when test fails", async () => {
-      const conn = await (prisma as any).connection.create({
+      const conn = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).connection!.create!({
         data: {
           userId: ALICE_ID,
           provider: "MAL",
@@ -1025,7 +1239,17 @@ describe("Comprehensive Eleuthia Connected Accounts Test Suite", () => {
         expect(json.status).toBe("ERROR")
         expect(json.message).toBe("OAuth token has expired")
 
-        const updated = await (prisma as any).connection.findUnique({
+        const updated = await (
+          prisma as unknown as Record<
+            string,
+            Record<
+              string,
+              (
+                ...args: never[]
+              ) => Promise<object | null | number> | object | void
+            >
+          >
+        ).connection!.findUnique!({
           where: { id: conn.id },
         })
         expect(updated?.status).toBe("ERROR")

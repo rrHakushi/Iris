@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
 import { session } from "../../../core/plugins/session"
@@ -20,7 +21,7 @@ export const borealisFullUpdate = new Elysia({
         tags: ["Borealis - Admin"],
       },
       response: {
-        200: BorealisFullUpdateModel.statusResponse,
+        [HTTP_STATUS.OK]: BorealisFullUpdateModel.statusResponse,
       },
     },
     async ({ session: userSession }) => {
@@ -47,7 +48,7 @@ export const borealisFullUpdate = new Elysia({
         tags: ["Borealis - Admin"],
       },
       response: {
-        200: BorealisFullUpdateModel.startResponse,
+        [HTTP_STATUS.OK]: BorealisFullUpdateModel.startResponse,
       },
     },
     async ({ session: userSession, body }) => {
@@ -79,7 +80,7 @@ export const borealisFullUpdate = new Elysia({
         tags: ["Borealis - Admin"],
       },
       response: {
-        200: BorealisFullUpdateModel.cancelResponse,
+        [HTTP_STATUS.OK]: BorealisFullUpdateModel.cancelResponse,
       },
     },
     async ({ session: userSession }) => {

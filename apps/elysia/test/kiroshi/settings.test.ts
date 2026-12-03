@@ -9,7 +9,7 @@ interface MockUser {
   id: string
   username: string
   email: string
-  settings: any
+  settings: Record<string, string | number | boolean | null> | null
   permissions: number[]
   passwordChangedAt: Date | null
 }
@@ -36,11 +36,27 @@ function setupPrismaMock() {
     },
   ]
 
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  ;((prisma as any).user.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found")
     if (data.settings !== undefined) {

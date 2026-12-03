@@ -1,7 +1,8 @@
+import { BOREALIS_LIMITS, BOREALIS_PROVIDERS } from "../constants"
 import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory("Borealis:Provider:Deezer")
+const _logger = new LogFactory("Borealis:Provider:Deezer")
 
 export interface DeezerTrackPayload {
   id: number
@@ -50,7 +51,7 @@ export class DeezerProvider extends BaseMediaProvider {
   }
   private readonly baseUrl = "https://api.deezer.com"
   private lastRequestTime = 0
-  private readonly minDelayMs = 100 // 10 req/s
+  private readonly minDelayMs = BOREALIS_PROVIDERS.DEEZER_DELAY_MS // 10 req/s
 
   private async waitForRateLimit(): Promise<void> {
     const now = Date.now()
@@ -83,14 +84,20 @@ export class DeezerProvider extends BaseMediaProvider {
     }
   }
 
-  async searchTracks(query: string, limit = 25): Promise<DeezerTrackPayload[]> {
+  async searchTracks(
+    query: string,
+    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
+  ): Promise<DeezerTrackPayload[]> {
     const res = await this.fetchJson<{ data?: DeezerTrackPayload[] }>(
       `/search?q=${encodeURIComponent(query)}&limit=${limit}`
     )
     return res?.data ?? []
   }
 
-  async searchAlbums(query: string, limit = 25): Promise<DeezerAlbumPayload[]> {
+  async searchAlbums(
+    query: string,
+    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
+  ): Promise<DeezerAlbumPayload[]> {
     const res = await this.fetchJson<{ data?: DeezerAlbumPayload[] }>(
       `/search/album?q=${encodeURIComponent(query)}&limit=${limit}`
     )

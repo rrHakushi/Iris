@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto"
 import { verify as verifyTotpCode } from "otplib"
 import { prisma, toDate } from "@NamelessLiberty/db"
-import { CACHE_TTL } from "../constants"
+import { CACHE_TTL, ELEUTHIA_MFA, TIME } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
 import { cache } from "../../../core/utils/cache"
 import {
@@ -75,7 +75,10 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
     }
 
     // Generate cryptographically secure 6-digit numeric code
-    const code = randomInt(100000, 1000000).toString()
+    const code = randomInt(
+      ELEUTHIA_MFA.EMAIL_CODE_MIN,
+      ELEUTHIA_MFA.EMAIL_CODE_MAX
+    ).toString()
 
     // Cache pending setup for 10 minutes (600 seconds)
     await cache.set(
@@ -92,7 +95,11 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
     )
 
     // Dispatch verification email via BullMQ / EmailService
-    await EmailService.sendMfaVerificationEmail(user.email, code, 10)
+    await EmailService.sendMfaVerificationEmail(
+      user.email,
+      code,
+      ELEUTHIA_MFA.EMAIL_SETUP_EXPIRY_MINUTES
+    )
 
     return {
       success: true,
@@ -107,62 +114,73 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
    * 1. Login challenge: unauthenticated, provides `mfaTicket` in body.
    * 2. Logged-in setup resend: authenticated session.
    */
+  private static async sendChallengeEmail2fa(mfaTicket: string) {
+    const ticketData = await cache.get<{ userId: string }>(
+      `auth:mfa-ticket:${mfaTicket}`
+    )
+
+    if (!ticketData || !ticketData.userId) {
+      throw new BadRequest("Invalid or expired MFA session ticket.")
+    }
+
+    const user = await prisma.orm.public.User.where({ id: ticketData.userId })
+      .select("id", "email", "emailMfaEnabled")
+      .first()
+
+    if (!user || !user.email) {
+      throw new NotFound("User account or email address not found.")
+    }
+
+    if (!user.emailMfaEnabled) {
+      throw new BadRequest("Email MFA is not enabled on this account.")
+    }
+
+    const cooldown = await cache.get<string>(
+      `auth:email-2fa:cooldown:${user.id}`
+    )
+    if (cooldown) {
+      throw new TooManyRequests(
+        "Please wait a moment before requesting another verification code."
+      )
+    }
+
+    const code = randomInt(
+      ELEUTHIA_MFA.EMAIL_CODE_MIN,
+      ELEUTHIA_MFA.EMAIL_CODE_MAX
+    ).toString()
+
+    // Cache login code for 5 minutes (300 seconds)
+    await cache.set(
+      `auth:mfa-email-code:${user.id}`,
+      code,
+      CACHE_TTL.FIVE_MINUTES_SECONDS
+    )
+    await cache.set(
+      `auth:email-2fa:cooldown:${user.id}`,
+      "1",
+      CACHE_TTL.ONE_MINUTE_SECONDS
+    )
+
+    await EmailService.sendMfaVerificationEmail(
+      user.email,
+      code,
+      ELEUTHIA_MFA.EMAIL_LOGIN_EXPIRY_MINUTES
+    )
+
+    return {
+      success: true,
+      message: "Verification code sent to registered email",
+      email: maskEmail(user.email),
+    }
+  }
+
   static async sendEmail2fa(
     userId?: string | null,
     body?: EleuthiaEmail2faModel["sendBody"] | null
   ) {
     // 1. Unauthenticated Login Challenge Flow via mfaTicket
     if (body?.mfaTicket) {
-      const ticketData = await cache.get<{ userId: string }>(
-        `auth:mfa-ticket:${body.mfaTicket}`
-      )
-
-      if (!ticketData || !ticketData.userId) {
-        throw new BadRequest("Invalid or expired MFA session ticket.")
-      }
-
-      const user = await prisma.orm.public.User.where({ id: ticketData.userId })
-        .select("id", "email", "emailMfaEnabled")
-        .first()
-
-      if (!user || !user.email) {
-        throw new NotFound("User account or email address not found.")
-      }
-
-      if (!user.emailMfaEnabled) {
-        throw new BadRequest("Email MFA is not enabled on this account.")
-      }
-
-      const cooldown = await cache.get<string>(
-        `auth:email-2fa:cooldown:${user.id}`
-      )
-      if (cooldown) {
-        throw new TooManyRequests(
-          "Please wait a moment before requesting another verification code."
-        )
-      }
-
-      const code = randomInt(100000, 1000000).toString()
-
-      // Cache login code for 5 minutes (300 seconds)
-      await cache.set(
-        `auth:mfa-email-code:${user.id}`,
-        code,
-        CACHE_TTL.FIVE_MINUTES_SECONDS
-      )
-      await cache.set(
-        `auth:email-2fa:cooldown:${user.id}`,
-        "1",
-        CACHE_TTL.ONE_MINUTE_SECONDS
-      )
-
-      await EmailService.sendMfaVerificationEmail(user.email, code, 5)
-
-      return {
-        success: true,
-        message: "Verification code sent to registered email",
-        email: maskEmail(user.email),
-      }
+      return this.sendChallengeEmail2fa(body.mfaTicket)
     }
 
     // 2. Authenticated Resend Setup Flow
@@ -192,7 +210,10 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
         )
       }
 
-      const code = randomInt(100000, 1000000).toString()
+      const code = randomInt(
+        ELEUTHIA_MFA.EMAIL_CODE_MIN,
+        ELEUTHIA_MFA.EMAIL_CODE_MAX
+      ).toString()
 
       await cache.set(
         `auth:email-2fa:setup:${user.id}`,
@@ -205,7 +226,11 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
         CACHE_TTL.ONE_MINUTE_SECONDS
       )
 
-      await EmailService.sendMfaVerificationEmail(user.email, code, 10)
+      await EmailService.sendMfaVerificationEmail(
+        user.email,
+        code,
+        ELEUTHIA_MFA.EMAIL_SETUP_EXPIRY_MINUTES
+      )
 
       return {
         success: true,
@@ -225,6 +250,109 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
    * 1. Login challenge: unauthenticated, provides `mfaTicket` and `code`.
    * 2. Setup verification: authenticated session, provides `code`.
    */
+  private static async verifyMfaTicketLogin(
+    mfaTicket: string,
+    cleanCode: string
+  ) {
+    const ticketData = await cache.get<{ userId: string }>(
+      `auth:mfa-ticket:${mfaTicket}`
+    )
+
+    if (!ticketData || !ticketData.userId) {
+      throw new BadRequest("Invalid or expired MFA session ticket.")
+    }
+
+    const user = await prisma.orm.public.User.where({
+      id: ticketData.userId,
+    }).first()
+
+    if (!user) {
+      throw new NotFound("User account not found.")
+    }
+
+    const hasMfaActive =
+      user.emailMfaEnabled || user.TOTPEnabled || user.backupCodes.length > 0
+    if (!hasMfaActive) {
+      throw new BadRequest(
+        "Multi-factor authentication is not active on this account."
+      )
+    }
+
+    let isVerified = false
+    if (user.TOTPEnabled && user.TOTPSecret) {
+      try {
+        const secret = decryptSecret(user.TOTPSecret)
+        const totpResult = await verifyTotpCode({
+          token: cleanCode,
+          secret,
+          epochTolerance: 30,
+        })
+        if (totpResult?.valid) isVerified = true
+      } catch {
+        /* ignored */
+      }
+    }
+
+    if (!isVerified && user.emailMfaEnabled) {
+      const cachedCode = await cache.get<string>(
+        `auth:mfa-email-code:${user.id}`
+      )
+      if (cachedCode && cachedCode === cleanCode) {
+        isVerified = true
+        await cache.del(`auth:mfa-email-code:${user.id}`)
+      }
+    }
+
+    if (!isVerified && user.backupCodes && user.backupCodes.length > 0) {
+      const matchedIndex = await verifyBackupCode(cleanCode, user.backupCodes)
+      if (matchedIndex !== -1) {
+        isVerified = true
+        const updatedCodes = [...user.backupCodes]
+        updatedCodes.splice(matchedIndex, 1)
+        await prisma.orm.public.User.where({ id: user.id }).update({
+          backupCodes: updatedCodes,
+        })
+      }
+    }
+
+    if (!isVerified) {
+      const attemptKey = `auth:mfa-ticket:attempts:${mfaTicket}`
+      const attempts = (await cache.get<number>(attemptKey)) || 0
+      if (attempts >= ELEUTHIA_MFA.MAX_CODE_ATTEMPTS) {
+        await cache.del(`auth:mfa-ticket:${mfaTicket}`)
+        await cache.del(attemptKey)
+        throw new Unauthorized(
+          "Too many failed verification attempts. Please log in again."
+        )
+      }
+      await cache.set(attemptKey, attempts + 1, CACHE_TTL.FIVE_MINUTES_SECONDS)
+      throw new Unauthorized(
+        `Invalid verification code. ${ELEUTHIA_MFA.MAX_CODE_ATTEMPTS - attempts} attempt(s) remaining.`
+      )
+    }
+
+    await EleuthiaEmail2faServ.instance.clearMfaTicket(mfaTicket)
+    const pwdChangedAt = toDate(user.passwordChangedAt)
+    const token = await EleuthiaEmail2faServ.instance.issueMfaSessionToken({
+      ...user,
+      passwordChangedAt: pwdChangedAt,
+    })
+
+    return {
+      success: true,
+      message: "Successfully verified and logged in",
+      token,
+      user: {
+        id: user.id,
+        username: user.username.trim(),
+        email: user.email,
+        passwordChangedAt: pwdChangedAt
+          ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND)
+          : null,
+      },
+    }
+  }
+
   static async verifyEmail2fa(
     userId?: string | null,
     body?: EleuthiaEmail2faModel["verifyBody"]
@@ -237,116 +365,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
     // 1. Unauthenticated Login Challenge Verification
     if (body.mfaTicket) {
-      const ticketData = await cache.get<{ userId: string }>(
-        `auth:mfa-ticket:${body.mfaTicket}`
-      )
-
-      if (!ticketData || !ticketData.userId) {
-        throw new BadRequest("Invalid or expired MFA session ticket.")
-      }
-
-      const user = await prisma.orm.public.User.where({
-        id: ticketData.userId,
-      }).first()
-
-      if (!user) {
-        throw new NotFound("User account not found.")
-      }
-
-      const hasMfaActive =
-        user.emailMfaEnabled || user.TOTPEnabled || user.backupCodes.length > 0
-      if (!hasMfaActive) {
-        throw new BadRequest(
-          "Multi-factor authentication is not active on this account."
-        )
-      }
-
-      let isVerified = false
-
-      // Option A: Check TOTP Authenticator code if user has TOTP enabled
-      if (user.TOTPEnabled && user.TOTPSecret) {
-        try {
-          const secret = decryptSecret(user.TOTPSecret)
-          const totpResult = await verifyTotpCode({
-            token: cleanCode,
-            secret,
-            epochTolerance: 30,
-          })
-          if (totpResult?.valid) {
-            isVerified = true
-          }
-        } catch {
-          /* ignored */
-        }
-      }
-
-      // Option B: Check cached Email OTP if not yet verified and email MFA is active
-      if (!isVerified && user.emailMfaEnabled) {
-        const cachedCode = await cache.get<string>(
-          `auth:mfa-email-code:${user.id}`
-        )
-        if (cachedCode && cachedCode === cleanCode) {
-          isVerified = true
-          await cache.del(`auth:mfa-email-code:${user.id}`)
-        }
-      }
-
-      // Option C: Check Recovery Backup Code if not yet verified
-      if (!isVerified && user.backupCodes && user.backupCodes.length > 0) {
-        const matchedIndex = await verifyBackupCode(cleanCode, user.backupCodes)
-        if (matchedIndex !== -1) {
-          isVerified = true
-          const updatedCodes = [...user.backupCodes]
-          updatedCodes.splice(matchedIndex, 1)
-          await prisma.orm.public.User.where({ id: user.id }).update({
-            backupCodes: updatedCodes,
-          })
-        }
-      }
-
-      if (!isVerified) {
-        const attemptKey = `auth:mfa-ticket:attempts:${body.mfaTicket}`
-        const attempts = (await cache.get<number>(attemptKey)) || 0
-        if (attempts >= 4) {
-          await cache.del(`auth:mfa-ticket:${body.mfaTicket}`)
-          await cache.del(attemptKey)
-          throw new Unauthorized(
-            "Too many failed verification attempts. Please log in again."
-          )
-        }
-        await cache.set(
-          attemptKey,
-          attempts + 1,
-          CACHE_TTL.FIVE_MINUTES_SECONDS
-        )
-        throw new Unauthorized(
-          `Invalid verification code. ${4 - attempts} attempt(s) remaining.`
-        )
-      }
-
-      // Cleanup single-use ticket and attempt counter via BaseMfaService
-      await EleuthiaEmail2faServ.instance.clearMfaTicket(body.mfaTicket)
-
-      // Issue authenticated JWT session token
-      const pwdChangedAt = toDate(user.passwordChangedAt)
-      const token = await EleuthiaEmail2faServ.instance.issueMfaSessionToken({
-        ...user,
-        passwordChangedAt: pwdChangedAt,
-      })
-
-      return {
-        success: true,
-        message: "Successfully verified and logged in",
-        token,
-        user: {
-          id: user.id,
-          username: user.username.trim(),
-          email: user.email,
-          passwordChangedAt: pwdChangedAt
-            ? Math.floor(pwdChangedAt.getTime() / 1000)
-            : null,
-        },
-      }
+      return await this.verifyMfaTicketLogin(body.mfaTicket, cleanCode)
     }
 
     // 2. Authenticated 2FA Setup Verification

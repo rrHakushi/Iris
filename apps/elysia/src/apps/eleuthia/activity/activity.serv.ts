@@ -1,3 +1,10 @@
+import {
+  COMPLETED_MILESTONE_THRESHOLDS,
+  ELEUTHIA_LIMITS,
+  MATH,
+  PAGINATION,
+  TIME,
+} from "../constants"
 import { prisma, and, countOf, toDate } from "@NamelessLiberty/db"
 import type { ActivityType, MediaType } from "@NamelessLiberty/db"
 import { LogFactory, c } from "@NamelessLiberty/logger"
@@ -140,10 +147,6 @@ export interface ResolvedMediaSummary {
   format: string | null
 }
 
-const COMPLETED_MILESTONE_THRESHOLDS = [
-  10, 25, 50, 100, 250, 500, 1000,
-] as const
-
 const MEDIA_MODEL_BY_TYPE: Record<
   string,
   {
@@ -173,8 +176,9 @@ export function normalizeDisplayScore(
   }
   const num = Number(score)
   if (num <= 0) return null
-  const normalized = num > 10 ? num / 10 : num
-  return Math.round(normalized * 10) / 10
+  const normalized =
+    num > MATH.SCORE_SCALE_MAX ? num / MATH.SCORE_SCALE_MAX : num
+  return Math.round(normalized * MATH.SCORE_SCALE_MAX) / MATH.SCORE_SCALE_MAX
 }
 
 export function toActivityScoreInt(
@@ -182,13 +186,13 @@ export function toActivityScoreInt(
 ): number | null {
   const displayScore = normalizeDisplayScore(score)
   if (displayScore === null) return null
-  return Math.round(displayScore * 10)
+  return Math.round(displayScore * MATH.SCORE_SCALE_MAX)
 }
 
 export function formatActivityAuthor(user: {
   id: string
   username: string
-  customization?: any
+  customization?: Parameters<typeof getProfileCustomization>[0]
 }) {
   const profile = getProfileCustomization(user.customization)
   const displayName =
@@ -240,9 +244,9 @@ export class ActivityServ extends BaseService {
     setImmediate(async () => {
       try {
         await task()
-      } catch (err: any) {
+      } catch (err) {
         logger.warn(
-          `${c.red(`⚠️ [${context}]`)} Failed to record activity log asynchronously: ${err?.message || err}`
+          `${c.red(`⚠️ [${context}]`)} Failed to record activity log asynchronously: ${err instanceof Error ? err.message : err}`
         )
       }
     })
@@ -259,7 +263,31 @@ export class ActivityServ extends BaseService {
     try {
       const mediaSpec = MEDIA_MODEL_BY_TYPE[upper]
       if (mediaSpec) {
-        const table = (prisma.orm.public as any)[mediaSpec.model]
+        const table = (
+          prisma.orm.public as unknown as Record<
+            string,
+            {
+              where?: (filter: Record<string, number | string | boolean>) => {
+                first: () => Promise<{
+                  titlePrimary?: string | null
+                  titleSecondary?: string | null
+                  titleNative?: string | null
+                  namePrimary?: string | null
+                  nameSecondary?: string | null
+                  coverImage?: string | null
+                  bannerImage?: string | null
+                  image?: string | null
+                  format?: string | null
+                  name?: string | null
+                  description?: string | null
+                } | null>
+                aggregate: (
+                  fn: (agg: never) => never
+                ) => Promise<Record<string, number | null>>
+              }
+            }
+          >
+        )[mediaSpec.model]
         if (table?.where) {
           const item = await table.where({ id: targetId }).first()
           if (item) {
@@ -323,7 +351,29 @@ export class ActivityServ extends BaseService {
    * Formats raw ActivityLog rows into unified API payload with full author profile and viewer like state.
    */
   public static async formatActivityEntries(
-    rawActivities: any[],
+    rawActivities: Array<{
+      id: string
+      userId: string
+      type: ActivityType
+      mediaType?: MediaType | null
+      mediaId?: number | null
+      mediaTitle?: string | null
+      mediaCover?: string | null
+      content?: string | null
+      metadata?: unknown
+      isPrivate?: boolean
+      isSpoiler?: boolean
+      status?: string | null
+      progress?: number | null
+      progressVolumes?: number | null
+      score?: number | null
+      title?: string | null
+      likeCount?: number
+      replyCount?: number
+      createdAt: Parameters<typeof toDate>[0]
+      updatedAt?: Parameters<typeof toDate>[0]
+      user?: Parameters<typeof formatActivityAuthor>[0] | null
+    }>,
     options?: {
       viewerUserId?: string | null
       isOwner?: boolean
@@ -335,12 +385,12 @@ export class ActivityServ extends BaseService {
 
     if (viewerUserId && rawActivities.length > 0) {
       try {
-        const activityLikeTable = (prisma as any)?.orm?.public?.ActivityLike
+        const activityLikeTable = prisma.orm.public.ActivityLike
         if (activityLikeTable?.where) {
           const ids = rawActivities.map((a) => a.id).filter(Boolean)
           if (ids.length > 0) {
             const likes = await activityLikeTable
-              .where((l: any) =>
+              .where((l) =>
                 and(l.userId.eq(viewerUserId), l.activityId.in(ids))
               )
               .select("activityId")
@@ -404,7 +454,11 @@ export class ActivityServ extends BaseService {
    * Ensures viewer has access to read or engage with an activity item.
    */
   public static async assertCanViewActivity(
-    activity: any,
+    activity: {
+      isPrivate?: boolean
+      userId?: string
+      metadata?: unknown
+    } | null,
     viewer?: { id: string; permissions?: number[] } | null
   ): Promise<void> {
     if (!activity) {
@@ -419,7 +473,8 @@ export class ActivityServ extends BaseService {
 
     if (isOwner || isAdmin) return
 
-    const customListId = (activity.metadata as any)?.customListId
+    const customListId = (activity.metadata as { customListId?: string } | null)
+      ?.customListId
     if (customListId && viewer?.id) {
       const list = await prisma.orm.public.CustomList.where({
         id: customListId,
@@ -428,9 +483,9 @@ export class ActivityServ extends BaseService {
         .first()
 
       if (list) {
-        const isCollab = (list.collaborators as any[])?.some(
-          (c) => c.userId === viewer.id
-        )
+        const isCollab = (
+          list.collaborators as Array<{ userId: string }> | undefined
+        )?.some((c) => c.userId === viewer.id)
         if (list.userId === viewer.id || isCollab || !list.isPrivate) {
           return
         }
@@ -451,7 +506,31 @@ export class ActivityServ extends BaseService {
     listModel: NonNullable<RecordMediaListActivityInput["listModel"]>
     isPrivate: boolean
   }): Promise<void> {
-    const listTable = (prisma.orm.public as any)[input.listModel]
+    const listTable = (
+      prisma.orm.public as unknown as Record<
+        string,
+        {
+          where?: (filter: Record<string, number | string | boolean>) => {
+            first: () => Promise<{
+              titlePrimary?: string | null
+              titleSecondary?: string | null
+              titleNative?: string | null
+              namePrimary?: string | null
+              nameSecondary?: string | null
+              coverImage?: string | null
+              bannerImage?: string | null
+              image?: string | null
+              format?: string | null
+              name?: string | null
+              description?: string | null
+            } | null>
+            aggregate: (
+              fn: (agg: never) => never
+            ) => Promise<Record<string, number | null>>
+          }
+        }
+      >
+    )[input.listModel]
     if (!listTable?.where) return
 
     const completedQuery = input.isPrivate
@@ -462,7 +541,9 @@ export class ActivityServ extends BaseService {
           private: false,
         })
 
-    const completedCount = await countOf(completedQuery)
+    const completedCount = await countOf(
+      completedQuery as unknown as Parameters<typeof countOf>[0]
+    )
     const threshold = [...COMPLETED_MILESTONE_THRESHOLDS]
       .reverse()
       .find((t) => completedCount === t)
@@ -508,7 +589,9 @@ export class ActivityServ extends BaseService {
       .all()
 
     const alreadyLogged = existingMilestones.some(
-      (m: any) => (m.metadata as any)?.milestoneKey === input.milestoneKey
+      (m) =>
+        (m.metadata as { milestoneKey?: string } | null)?.milestoneKey ===
+        input.milestoneKey
     )
     if (alreadyLogged) return false
 
@@ -839,7 +922,7 @@ export class ActivityServ extends BaseService {
     if (!content) {
       throw new BadRequest("Status post cannot be empty")
     }
-    if (content.length > 2000) {
+    if (content.length > ELEUTHIA_LIMITS.ACTIVITY_MAX_BODY_LENGTH) {
       throw new BadRequest("Status post cannot exceed 2000 characters")
     }
 
@@ -927,7 +1010,7 @@ export class ActivityServ extends BaseService {
       userId,
     }).first()
 
-    let liked = false
+    let liked: boolean
     if (existing) {
       await prisma.orm.public.ActivityLike.where({ id: existing.id }).delete()
       liked = false
@@ -967,7 +1050,13 @@ export class ActivityServ extends BaseService {
     await this.assertCanViewActivity(activity, viewer)
 
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 20))
+    const limit = Math.max(
+      1,
+      Math.min(
+        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
+        query?.limit ?? PAGINATION.DEFAULT_LIMIT
+      )
+    )
     const skip = (page - 1) * limit
 
     const replyQuery = prisma.orm.public.ActivityReply.where({ activityId })
@@ -985,7 +1074,7 @@ export class ActivityServ extends BaseService {
       ? new IRISBitField(viewer.permissions).has(IRISFlags.ADMINISTRATOR)
       : false
 
-    const replies = rawReplies.map((r: any) => ({
+    const replies = rawReplies.map((r) => ({
       id: r.id,
       activityId: r.activityId,
       userId: r.userId,
@@ -1047,7 +1136,7 @@ export class ActivityServ extends BaseService {
     if (!content) {
       throw new BadRequest("Reply content cannot be empty")
     }
-    if (content.length > 1000) {
+    if (content.length > ELEUTHIA_LIMITS.REPLY_MAX_LENGTH) {
       throw new BadRequest("Reply content cannot exceed 1000 characters")
     }
 
@@ -1079,8 +1168,16 @@ export class ActivityServ extends BaseService {
         likeCount: row.likeCount ?? 0,
         createdAt: toDate(row.createdAt).toISOString(),
         updatedAt: toDate(row.updatedAt).toISOString(),
-        user: (row as any).user
-          ? formatActivityAuthor((row as any).user)
+        user: (
+          row as { user?: Parameters<typeof formatActivityAuthor>[0] | null }
+        ).user
+          ? formatActivityAuthor(
+              (
+                row as unknown as {
+                  user: Parameters<typeof formatActivityAuthor>[0]
+                }
+              ).user
+            )
           : {
               id: userId,
               username: "Unknown",
@@ -1145,8 +1242,10 @@ export class ActivityServ extends BaseService {
   /**
    * Purges ALL activity log records older than the retention window (default: 30 days).
    */
-  public static async purgeOldActivities(daysToKeep = 30): Promise<number> {
-    const cutoff = new Date(Date.now() - daysToKeep * 24 * 60 * 60 * 1000)
+  public static async purgeOldActivities(
+    daysToKeep: number = ELEUTHIA_LIMITS.DEFAULT_PURGE_DAYS
+  ): Promise<number> {
+    const cutoff = new Date(Date.now() - daysToKeep * TIME.MS_PER_DAY)
     return await prisma.orm.public.ActivityLog.where((a) =>
       a.createdAt.lt(cutoff)
     ).deleteAndCount()

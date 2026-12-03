@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { BorealisSearchModel } from "./search.model"
 import { BorealisSearchServ } from "./search.serv"
@@ -15,8 +16,8 @@ export const borealisSearch = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - Search"],
       },
       response: {
-        200: BorealisSearchModel.searchResponse,
-        422: BorealisSearchModel.validationError,
+        [HTTP_STATUS.OK]: BorealisSearchModel.searchResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisSearchModel.validationError,
       },
     },
     async ({ query }) => {

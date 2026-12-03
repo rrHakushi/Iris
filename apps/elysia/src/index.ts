@@ -18,24 +18,28 @@ const logger = new LogFactory("Elysia:Server")
 if (Bun.env.BUN_ENV !== "test") {
   if (isElysiaAppEnabled("borealis")) {
     MediaQueueManager.initWorkerAndSchedule().catch((err) => {
-      logger.warn(`MediaQueue initialization notice: ${err?.message || err}`)
+      logger.warn(
+        `MediaQueue initialization notice: ${err instanceof Error ? err.message : err}`
+      )
     })
   }
 
   if (isElysiaAppEnabled("eleuthia")) {
     try {
       ConnectionSyncQueueManager.initWorkers()
-    } catch (err: any) {
+    } catch (err) {
       logger.warn(
-        `ConnectionSyncQueue initialization notice: ${err?.message || err}`
+        `ConnectionSyncQueue initialization notice: ${err instanceof Error ? err.message : err}`
       )
     }
   }
 
   try {
     emailWorker.start()
-  } catch (err: any) {
-    logger.warn(`EmailWorker initialization notice: ${err?.message || err}`)
+  } catch (err) {
+    logger.warn(
+      `EmailWorker initialization notice: ${err instanceof Error ? err.message : err}`
+    )
   }
 
   let isShuttingDown = false

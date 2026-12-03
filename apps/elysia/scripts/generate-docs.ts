@@ -168,8 +168,85 @@ function cleanJsDoc(raw: string): string {
     .join(" ")
 }
 
+interface AstSourceLoc {
+  start: { line: number; column: number }
+  end: { line: number; column: number }
+}
+
+interface AstComment {
+  type: string
+  value: string
+  loc?: AstSourceLoc | null
+}
+
+interface AstNode {
+  type: string
+  loc?: AstSourceLoc | null
+  name?: string
+  value?: string | number | boolean | null
+  raw?: string
+  operator?: string
+  computed?: boolean
+  async?: boolean
+  shorthand?: boolean
+  method?: boolean
+  optional?: boolean
+  object?: AstNode
+  property?: AstNode
+  callee?: AstNode
+  argument?: AstNode
+  arguments?: AstNode[]
+  left?: AstNode
+  right?: AstNode
+  key?: AstNode
+  id?: AstNode
+  init?: AstNode
+  declaration?: AstNode
+  declarations?: AstNode[]
+  expression?: AstNode
+  expressions?: AstNode[]
+  elements?: Array<AstNode | null>
+  properties?: AstNode[]
+  params?: AstNode[]
+  body?: AstNode | AstNode[]
+  block?: AstNode
+  handler?: AstNode
+  finalizer?: AstNode
+  test?: AstNode
+  consequent?: AstNode | AstNode[]
+  alternate?: AstNode
+  cases?: AstNode[]
+  discriminant?: AstNode
+  initExpression?: AstNode
+  update?: AstNode
+  statements?: AstNode[]
+  quasis?: Array<{ value: { cooked?: string | null; raw: string } }>
+  typeAnnotation?: AstNode
+  typeParameters?: { params?: AstNode[] }
+  returnType?: AstNode
+  superClass?: AstNode
+  source?: AstNode
+  specifiers?: AstNode[]
+  local?: AstNode
+  imported?: AstNode
+  exported?: AstNode
+  extra?: { raw?: string }
+  [key: string]:
+    | string
+    | number
+    | boolean
+    | null
+    | undefined
+    | AstSourceLoc
+    | AstNode
+    | Array<AstNode | null>
+    | Array<{ value: { cooked?: string | null; raw: string } }>
+    | { params?: AstNode[] }
+    | { raw?: string }
+}
+
 function findLeadingDoc(
-  comments: any[],
+  comments: AstComment[],
   targetLine: number
 ): string | undefined {
   for (let i = comments.length - 1; i >= 0; i--) {
@@ -191,7 +268,10 @@ function findLeadingDoc(
   return undefined
 }
 
-function sliceNodeSource(node: any, sourceLines: string[]): string {
+function sliceNodeSource(
+  node: AstNode | null | undefined,
+  sourceLines: string[]
+): string {
   if (!node?.loc) return ""
   const startLine = node.loc.start.line - 1
   const endLine = node.loc.end.line - 1
@@ -211,7 +291,10 @@ function sliceNodeSource(node: any, sourceLines: string[]): string {
   return parts.join(" ").replace(/\s+/g, " ").trim()
 }
 
-function exprToText(node: any, sourceLines: string[]): string {
+function exprToText(
+  node: AstNode | null | undefined,
+  sourceLines: string[]
+): string {
   if (!node) return ""
   if (node.type === "Identifier") return node.name
   if (node.type === "ThisExpression") return "this"
@@ -240,7 +323,7 @@ function exprToText(node: any, sourceLines: string[]): string {
     const callee = exprToText(node.callee, sourceLines)
     const args = (node.arguments ?? [])
       .slice(0, 3)
-      .map((a: any) => exprToText(a, sourceLines))
+      .map((a) => exprToText(a, sourceLines))
       .join(", ")
     const ellipsis = (node.arguments?.length ?? 0) > 3 ? ", ..." : ""
     return `${callee}(${args}${ellipsis})`
@@ -248,7 +331,7 @@ function exprToText(node: any, sourceLines: string[]): string {
   return sliceNodeSource(node, sourceLines)
 }
 
-function getPropKeyName(prop: any): string {
+function getPropKeyName(prop: AstNode | null | undefined): string {
   if (!prop?.key) return ""
   if (prop.key.type === "Identifier") return prop.key.name
   if (prop.key.type === "StringLiteral" || prop.key.type === "NumericLiteral")
@@ -256,7 +339,10 @@ function getPropKeyName(prop: any): string {
   return ""
 }
 
-function extractStringProp(obj: any, keyName: string): string | undefined {
+function extractStringProp(
+  obj: AstNode | null | undefined,
+  keyName: string
+): string | undefined {
   if (!obj?.properties) return undefined
   for (const prop of obj.properties) {
     if (
@@ -271,7 +357,7 @@ function extractStringProp(obj: any, keyName: string): string | undefined {
 }
 
 function extractThrowStep(
-  throwNode: any,
+  throwNode: AstNode,
   sourceLines: string[]
 ): Omit<AlgorithmStep, "number"> {
   const arg = throwNode.argument
@@ -296,7 +382,7 @@ function extractThrowStep(
 }
 
 function findInlineCommentAbove(
-  comments: any[],
+  comments: AstComment[],
   line: number
 ): string | undefined {
   for (let i = comments.length - 1; i >= 0; i--) {
@@ -318,7 +404,7 @@ function findInlineCommentAbove(
 }
 
 function describeExpressionCall(
-  expr: any,
+  expr: AstNode | null | undefined,
   sourceLines: string[],
   targetVar?: string,
   commentHint?: string
@@ -329,7 +415,7 @@ function describeExpressionCall(
   if (/(?:logger|console)\.warn\b/.test(raw)) {
     const args =
       expr?.type === "CallExpression"
-        ? expr.arguments.map((a: any) => exprToText(a, sourceLines)).join(", ")
+        ? expr.arguments.map((a) => exprToText(a, sourceLines)).join(", ")
         : raw
     return {
       kind: "Warning",
@@ -411,9 +497,9 @@ function describeExpressionCall(
 }
 
 function buildStepsFromBlock(
-  stmts: any[],
+  stmts: AstNode[],
   sourceLines: string[],
-  comments: any[],
+  comments: AstComment[],
   prefix: string
 ): AlgorithmStep[] {
   const result: AlgorithmStep[] = []
@@ -442,7 +528,7 @@ function buildStepsFromBlock(
     }
 
     function astValueToSampleJson(
-      node: any,
+      node: AstNode | null | undefined,
       sourceLines: string[],
       depth = 0
     ): unknown {
@@ -469,7 +555,7 @@ function buildStepsFromBlock(
     }
 
     function objectExprToSampleJson(
-      objNode: any,
+      objNode: AstNode,
       sourceLines: string[],
       depth = 0
     ): Record<string, unknown> {
@@ -715,7 +801,7 @@ function buildStepsFromBlock(
           ? `Case \`${exprToText(c.test, sourceLines)}\``
           : "Default"
         const cStmts = (c.consequent ?? []).filter(
-          (s: any) => s.type !== "BreakStatement"
+          (s) => s.type !== "BreakStatement"
         )
         caseChildren.push({
           number: cNum,
@@ -773,9 +859,9 @@ function buildStepsFromBlock(
 }
 
 function extractBodySteps(
-  fnNode: any,
+  fnNode: AstNode | null | undefined,
   sourceLines: string[],
-  comments: any[]
+  comments: AstComment[]
 ): AlgorithmStep[] {
   if (!fnNode?.body) return []
   if (fnNode.body.type === "BlockStatement") {
@@ -793,9 +879,9 @@ function extractBodySteps(
 }
 
 function extractRoutesFromAst(
-  program: any,
+  program: AstNode,
   sourceLines: string[],
-  comments: any[]
+  comments: AstComment[]
 ): ExtractedRoute[] {
   const routes: ExtractedRoute[] = []
   const HTTP_METHODS = new Set([
@@ -809,7 +895,7 @@ function extractRoutesFromAst(
     "ws",
   ])
 
-  function walkNode(node: any, currentPrefix: string) {
+  function walkNode(node: AstNode | null | undefined, currentPrefix: string) {
     if (!node || typeof node !== "object") return
 
     if (
@@ -868,8 +954,8 @@ function extractRoutesFromAst(
                   dp.value?.type === "ArrayExpression"
                 ) {
                   tags = (dp.value.elements ?? [])
-                    .filter((e: any) => e?.type === "StringLiteral")
-                    .map((e: any) => String(e.value))
+                    .filter((e) => e?.type === "StringLiteral")
+                    .map((e) => String(e.value))
                 }
               }
             } else if (
@@ -902,7 +988,7 @@ function extractRoutesFromAst(
               : null
 
         if (handlerNode) {
-          const walkHandler = (n: any) => {
+          const walkHandler = (n) => {
             if (!n || typeof n !== "object") return
             if (
               n.type === "CallExpression" &&
@@ -1037,13 +1123,13 @@ function extractRoutesFromAst(
 }
 
 function extractModelSchemas(
-  program: any,
+  program: AstNode,
   sourceLines: string[]
 ): ModelSchemaField[] {
   const schemas: ModelSchemaField[] = []
 
   const extractFieldsFromTObject = (
-    callNode: any
+    callNode: AstNode
   ): Array<{ name: string; typeExpr: string }> => {
     const objArg = callNode?.arguments?.[0]
     if (objArg?.type !== "ObjectExpression") return []
@@ -1115,7 +1201,8 @@ function analyzeFile(
     errorRecovery: true,
   })
 
-  const comments: any[] = (ast as any).comments ?? []
+  const comments: AstComment[] =
+    (ast as { comments?: AstComment[] }).comments ?? []
   const imports: FileAnalysis["imports"] = []
   const exports: ExportedSymbol[] = []
 
@@ -1131,7 +1218,7 @@ function analyzeFile(
     }
   }
 
-  const collectDecl = (decl: any, exportLine: number) => {
+  const collectDecl = (decl, exportLine: number) => {
     if (!decl) return
     if (decl.type === "ClassDeclaration" && decl.id) {
       const extendsName = decl.superClass
@@ -1144,7 +1231,7 @@ function analyzeFile(
           member.key?.type === "Identifier"
         ) {
           const params = (member.params ?? [])
-            .map((p: any) => exprToText(p, sourceLines))
+            .map((p) => exprToText(p, sourceLines))
             .join(", ")
           methods.push({
             name: member.key.name,

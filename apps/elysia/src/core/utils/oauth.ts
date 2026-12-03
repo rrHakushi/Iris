@@ -1,3 +1,4 @@
+import { OAUTH_BYTES } from "../../constants"
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
 
 /**
@@ -38,14 +39,14 @@ export function parseScopes(scopeString?: string | null): string[] {
  * Generates a public Client ID for registered OAuth applications.
  */
 export function generateClientId(): string {
-  return `iris_app_${randomBytes(16).toString("hex")}`
+  return `iris_app_${randomBytes(OAUTH_BYTES.CLIENT_ID).toString("hex")}`
 }
 
 /**
  * Generates a secure random Client Secret.
  */
 export function generateClientSecret(): string {
-  return `iris_sec_${randomBytes(32).toString("base64url")}`
+  return `iris_sec_${randomBytes(OAUTH_BYTES.CLIENT_SECRET).toString("base64url")}`
 }
 
 /**
@@ -97,7 +98,10 @@ export function verifyPkceChallenge(
 /**
  * Generates an opaque, cryptographically secure bearer token or code with a custom prefix.
  */
-export function generateSecureToken(prefix = "", bytes = 32): string {
+export function generateSecureToken(
+  prefix = "",
+  bytes: number = OAUTH_BYTES.DEFAULT_TOKEN
+): string {
   return `${prefix}${randomBytes(bytes).toString("base64url")}`
 }
 

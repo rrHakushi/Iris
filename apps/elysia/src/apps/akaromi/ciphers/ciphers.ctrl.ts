@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { AkaromiCiphersModel } from "./ciphers.model"
@@ -17,10 +18,10 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
         tags: ["Akaromi Ciphers"],
       },
       response: {
-        200: AkaromiCiphersModel.listCiphersResponse,
-        400: AkaromiCiphersModel.badRequestError,
-        401: AkaromiCiphersModel.unauthorizedError,
-        422: AkaromiCiphersModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiCiphersModel.listCiphersResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiCiphersModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiCiphersModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiCiphersModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -39,11 +40,11 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
         tags: ["Akaromi Ciphers"],
       },
       response: {
-        200: AkaromiCiphersModel.createCipherResponse,
-        400: AkaromiCiphersModel.badRequestError,
-        401: AkaromiCiphersModel.unauthorizedError,
-        404: AkaromiCiphersModel.notFoundError,
-        422: AkaromiCiphersModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiCiphersModel.createCipherResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiCiphersModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiCiphersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: AkaromiCiphersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiCiphersModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -62,8 +63,8 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
         tags: ["Akaromi Ciphers"],
       },
       response: {
-        200: AkaromiCiphersModel.emptyTrashResponse,
-        401: AkaromiCiphersModel.unauthorizedError,
+        [HTTP_STATUS.OK]: AkaromiCiphersModel.emptyTrashResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiCiphersModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -82,11 +83,11 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
         tags: ["Akaromi Ciphers"],
       },
       response: {
-        200: AkaromiCiphersModel.singleCipherResponse,
-        400: AkaromiCiphersModel.badRequestError,
-        401: AkaromiCiphersModel.unauthorizedError,
-        404: AkaromiCiphersModel.notFoundError,
-        422: AkaromiCiphersModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiCiphersModel.singleCipherResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiCiphersModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiCiphersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: AkaromiCiphersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiCiphersModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -107,11 +108,11 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
         tags: ["Akaromi Ciphers"],
       },
       response: {
-        200: AkaromiCiphersModel.updateCipherResponse,
-        400: AkaromiCiphersModel.badRequestError,
-        401: AkaromiCiphersModel.unauthorizedError,
-        404: AkaromiCiphersModel.notFoundError,
-        422: AkaromiCiphersModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiCiphersModel.updateCipherResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiCiphersModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiCiphersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: AkaromiCiphersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiCiphersModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
@@ -135,11 +136,11 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
         tags: ["Akaromi Ciphers"],
       },
       response: {
-        200: AkaromiCiphersModel.updateCipherResponse,
-        400: AkaromiCiphersModel.badRequestError,
-        401: AkaromiCiphersModel.unauthorizedError,
-        404: AkaromiCiphersModel.notFoundError,
-        422: AkaromiCiphersModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiCiphersModel.updateCipherResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiCiphersModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiCiphersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: AkaromiCiphersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiCiphersModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
@@ -164,11 +165,11 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
         tags: ["Akaromi Ciphers"],
       },
       response: {
-        200: AkaromiCiphersModel.deleteCipherResponse,
-        400: AkaromiCiphersModel.badRequestError,
-        401: AkaromiCiphersModel.unauthorizedError,
-        404: AkaromiCiphersModel.notFoundError,
-        422: AkaromiCiphersModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiCiphersModel.deleteCipherResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiCiphersModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiCiphersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: AkaromiCiphersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiCiphersModel.validationError,
       },
     },
     async ({ params, query, session: userSession }) => {
@@ -191,11 +192,11 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
         tags: ["Akaromi Ciphers"],
       },
       response: {
-        200: AkaromiCiphersModel.restoreCipherResponse,
-        400: AkaromiCiphersModel.badRequestError,
-        401: AkaromiCiphersModel.unauthorizedError,
-        404: AkaromiCiphersModel.notFoundError,
-        422: AkaromiCiphersModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiCiphersModel.restoreCipherResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiCiphersModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiCiphersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: AkaromiCiphersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiCiphersModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaUsersModel } from "./users.model"
@@ -17,8 +18,8 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.listUsersResponse,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.listUsersResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ query }) => {
@@ -35,9 +36,9 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.currentUserResponse,
-        401: EleuthiaUsersModel.unauthorizedError,
-        404: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.currentUserResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaUsersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
       },
     },
     async ({ session: userSession }) => {
@@ -57,11 +58,11 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.updateMeResponse,
-        400: EleuthiaUsersModel.badRequestError,
-        401: EleuthiaUsersModel.unauthorizedError,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.updateMeResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaUsersModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaUsersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -81,10 +82,10 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.uploadAssetResponse,
-        400: EleuthiaUsersModel.badRequestError,
-        401: EleuthiaUsersModel.unauthorizedError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.uploadAssetResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaUsersModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaUsersModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -103,10 +104,10 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.deleteAssetResponse,
-        401: EleuthiaUsersModel.unauthorizedError,
-        403: EleuthiaUsersModel.forbiddenError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.deleteAssetResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaUsersModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: EleuthiaUsersModel.forbiddenError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -125,11 +126,11 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.deleteActivityResponse,
-        401: EleuthiaUsersModel.unauthorizedError,
-        403: EleuthiaUsersModel.forbiddenError,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.deleteActivityResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaUsersModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: EleuthiaUsersModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -152,11 +153,11 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.blockUserResponse,
-        400: EleuthiaUsersModel.badRequestError,
-        401: EleuthiaUsersModel.unauthorizedError,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.blockUserResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaUsersModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaUsersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -175,10 +176,10 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.unblockUserResponse,
-        401: EleuthiaUsersModel.unauthorizedError,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.unblockUserResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaUsersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -198,10 +199,10 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.friendshipResponse,
-        401: EleuthiaUsersModel.unauthorizedError,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.friendshipResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaUsersModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -221,9 +222,9 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.userAssetsResponse,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.userAssetsResponse,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params }) => {
@@ -242,9 +243,9 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.userBadgesResponse,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.userBadgesResponse,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params }) => {
@@ -263,11 +264,11 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.evaluateBadgesResponse,
-        401: EleuthiaUsersModel.unauthorizedError,
-        403: EleuthiaUsersModel.forbiddenError,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.evaluateBadgesResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaUsersModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: EleuthiaUsersModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -291,10 +292,10 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.activityResponse,
-        400: EleuthiaUsersModel.badRequestError,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.activityResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaUsersModel.badRequestError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, query, session: userSession }) => {
@@ -319,9 +320,9 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.activityResponse,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.activityResponse,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, query, session: userSession }) => {
@@ -345,10 +346,10 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.allFavoritesResponse,
-        400: EleuthiaUsersModel.badRequestError,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.allFavoritesResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaUsersModel.badRequestError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, query }) => {
@@ -367,10 +368,10 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.favoritesResponse,
-        400: EleuthiaUsersModel.badRequestError,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.favoritesResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaUsersModel.badRequestError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, query }) => {
@@ -393,9 +394,9 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.favoritesResponse,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.favoritesResponse,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, query }) => {
@@ -413,9 +414,9 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaUsersModel.userProfileResponse,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.userProfileResponse,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -437,9 +438,9 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
         tags: ["Eleuthia Users"],
       },
       response: {
-        200: EleuthiaFriendsModel.listFriendsResponse,
-        404: EleuthiaUsersModel.notFoundError,
-        422: EleuthiaUsersModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFriendsModel.listFriendsResponse,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaUsersModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaUsersModel.validationError,
       },
     },
     async ({ params, query, session: userSession }) => {

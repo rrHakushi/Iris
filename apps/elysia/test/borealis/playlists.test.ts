@@ -14,7 +14,7 @@ interface MockUser {
   username: string
   email: string
   permissions: number[]
-  customization: any
+  customization: Record<string, string | number | boolean | null> | null
   passwordChangedAt: Date | null
 }
 
@@ -80,12 +80,28 @@ function setupPrismaMock() {
   ]
 
   // Mock User
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock CustomList
-  ;((prisma as any).customList.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customList!.count = async ({ where }) => {
     return mockPlaylists.filter((p) => {
       if (where.userId && p.userId !== where.userId) return false
       if (
@@ -99,11 +115,15 @@ function setupPrismaMock() {
     }).length
   }
 
-  ;((prisma as any).customList.findMany as any) = async ({
-    where,
-    skip = 0,
-    take = 20,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customList!.findMany = async ({ where, skip = 0, take = 20 }) => {
     const filtered = mockPlaylists.filter((p) => {
       if (where.userId && p.userId !== where.userId) return false
       if (
@@ -123,7 +143,15 @@ function setupPrismaMock() {
     }))
   }
 
-  ;((prisma as any).customList.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customList!.findUnique = async ({ where }) => {
     const p = mockPlaylists.find((item) => item.id === where.id)
     if (!p) return null
     return {
@@ -134,7 +162,15 @@ function setupPrismaMock() {
     }
   }
 
-  ;((prisma as any).customList.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customList!.findFirst = async ({ where }) => {
     const p = mockPlaylists.find((item) => {
       if (where.id && item.id !== where.id) return false
       if (where.userId && item.userId !== where.userId) return false
@@ -149,7 +185,15 @@ function setupPrismaMock() {
     }
   }
 
-  ;((prisma as any).customList.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customList!.create = async ({ data }) => {
     const now = new Date()
     const p: MockCustomList = {
       id: `playlist-${nextPlaylistId++}`,
@@ -167,10 +211,15 @@ function setupPrismaMock() {
     return p
   }
 
-  ;((prisma as any).customList.update as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customList!.update = async ({ where, data }) => {
     const idx = mockPlaylists.findIndex((p) => p.id === where.id)
     if (idx === -1) throw new Error("Playlist not found")
     const current = mockPlaylists[idx]!
@@ -183,7 +232,15 @@ function setupPrismaMock() {
     return updated
   }
 
-  ;((prisma as any).customList.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customList!.delete = async ({ where }) => {
     const idx = mockPlaylists.findIndex((p) => p.id === where.id)
     if (idx === -1) throw new Error("Playlist not found")
     const [deleted] = mockPlaylists.splice(idx, 1)
@@ -192,7 +249,15 @@ function setupPrismaMock() {
   }
 
   // Mock CustomListEntry
-  ;((prisma as any).customListEntry.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customListEntry!.count = async ({ where }) => {
     return mockEntries.filter((e) => {
       if (where.listId && e.listId !== where.listId) return false
       if (where.mediaType && e.mediaType !== where.mediaType) return false
@@ -200,12 +265,20 @@ function setupPrismaMock() {
     }).length
   }
 
-  ;((prisma as any).customListEntry.findMany as any) = async ({
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customListEntry!.findMany = async ({
     where,
     skip = 0,
     take = 40,
-    orderBy,
-  }: any) => {
+    orderBy: _orderBy,
+  }) => {
     const filtered = mockEntries.filter((e) => {
       if (where.listId && e.listId !== where.listId) return false
       if (where.mediaType && e.mediaType !== where.mediaType) return false
@@ -231,10 +304,15 @@ function setupPrismaMock() {
     }))
   }
 
-  ;((prisma as any).customListEntry.findFirst as any) = async ({
-    where,
-    orderBy,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customListEntry!.findFirst = async ({ where, orderBy }) => {
     if (where.listId && orderBy?.order === "desc") {
       const items = mockEntries
         .filter((e) => e.listId === where.listId)
@@ -250,9 +328,15 @@ function setupPrismaMock() {
     )
   }
 
-  ;((prisma as any).customListEntry.findUnique as any) = async ({
-    where,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customListEntry!.findUnique = async ({ where }) => {
     if (where.listId_mediaType_mediaId) {
       const { listId, mediaType, mediaId } = where.listId_mediaType_mediaId
       return (
@@ -267,11 +351,15 @@ function setupPrismaMock() {
     return null
   }
 
-  ;((prisma as any).customListEntry.upsert as any) = async ({
-    where,
-    create,
-    update,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customListEntry!.upsert = async ({ where, create, update }) => {
     const { listId, mediaType, mediaId } = where.listId_mediaType_mediaId
     const idx = mockEntries.findIndex(
       (e) =>
@@ -310,10 +398,15 @@ function setupPrismaMock() {
     }
   }
 
-  ;((prisma as any).customListEntry.update as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customListEntry!.update = async ({ where, data }) => {
     const idx = mockEntries.findIndex((e) => e.id === where.id)
     if (idx === -1) throw new Error("Entry not found")
     const current = mockEntries[idx]!
@@ -325,10 +418,15 @@ function setupPrismaMock() {
     return updated
   }
 
-  ;((prisma as any).customListEntry.updateMany as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customListEntry!.updateMany = async ({ where, data }) => {
     let count = 0
     for (let i = 0; i < mockEntries.length; i++) {
       if (
@@ -345,7 +443,15 @@ function setupPrismaMock() {
     return { count }
   }
 
-  ;((prisma as any).customListEntry.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customListEntry!.delete = async ({ where }) => {
     const idx = mockEntries.findIndex((e) => e.id === where.id)
     if (idx === -1) throw new Error("Entry not found")
     const [deleted] = mockEntries.splice(idx, 1)
@@ -417,7 +523,18 @@ describe("Comprehensive Borealis Playlists Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        playlist?: Record<string, string | number | boolean | object | null>
+        playlists?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entries?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entry?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(data.playlists).toEqual([])
       expect(data.pagination.total).toBe(0)
@@ -454,7 +571,18 @@ describe("Comprehensive Borealis Playlists Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        playlist?: Record<string, string | number | boolean | object | null>
+        playlists?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entries?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entry?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(data.playlist.name).toBe("Favorite Anime & Movies")
       expect(data.playlist.isPrivate).toBe(true)
@@ -475,7 +603,18 @@ describe("Comprehensive Borealis Playlists Test Suite", () => {
           body: JSON.stringify({ name: "Summer Vibes" }),
         })
       )
-      const { playlist } = (await createRes.json()) as any
+      const { playlist } = (await createRes.json()) as {
+        success?: boolean
+        playlist?: Record<string, string | number | boolean | object | null>
+        playlists?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entries?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entry?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
 
       // Update playlist
       const updateRes = await app.handle(
@@ -493,7 +632,18 @@ describe("Comprehensive Borealis Playlists Test Suite", () => {
         })
       )
       expect(updateRes.status).toBe(200)
-      const updateData = (await updateRes.json()) as any
+      const updateData = (await updateRes.json()) as {
+        success?: boolean
+        playlist?: Record<string, string | number | boolean | object | null>
+        playlists?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entries?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entry?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(updateData.playlist.name).toBe("Summer Chill")
       expect(updateData.playlist.description).toBe("Relaxing playlist")
       expect(updateData.playlist.isPrivate).toBe(false)
@@ -510,7 +660,18 @@ describe("Comprehensive Borealis Playlists Test Suite", () => {
           body: JSON.stringify({ name: "Alice Private List" }),
         })
       )
-      const { playlist } = (await createRes.json()) as any
+      const { playlist } = (await createRes.json()) as {
+        success?: boolean
+        playlist?: Record<string, string | number | boolean | object | null>
+        playlists?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entries?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entry?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
 
       const updateRes = await app.handle(
         new Request(`http://localhost/borealis/playlists/${playlist.id}`, {
@@ -536,7 +697,18 @@ describe("Comprehensive Borealis Playlists Test Suite", () => {
           body: JSON.stringify({ name: "Temporary Playlist" }),
         })
       )
-      const { playlist } = (await createRes.json()) as any
+      const { playlist } = (await createRes.json()) as {
+        success?: boolean
+        playlist?: Record<string, string | number | boolean | object | null>
+        playlists?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entries?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entry?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
 
       const delRes = await app.handle(
         new Request(`http://localhost/borealis/playlists/${playlist.id}`, {
@@ -574,7 +746,18 @@ describe("Comprehensive Borealis Playlists Test Suite", () => {
           body: JSON.stringify({ name: "Anime Queue" }),
         })
       )
-      const { playlist } = (await createRes.json()) as any
+      const { playlist } = (await createRes.json()) as {
+        success?: boolean
+        playlist?: Record<string, string | number | boolean | object | null>
+        playlists?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entries?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entry?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
 
       // 2. Add entry (ANIME 1)
       const addRes = await app.handle(
@@ -596,7 +779,18 @@ describe("Comprehensive Borealis Playlists Test Suite", () => {
         )
       )
       expect(addRes.status).toBe(200)
-      const addData = (await addRes.json()) as any
+      const addData = (await addRes.json()) as {
+        success?: boolean
+        playlist?: Record<string, string | number | boolean | object | null>
+        playlists?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entries?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entry?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(addData.success).toBe(true)
       expect(addData.entry.mediaId).toBe(1)
       expect(addData.entry.customNotes).toBe("Must watch soon")
@@ -630,7 +824,18 @@ describe("Comprehensive Borealis Playlists Test Suite", () => {
         )
       )
       expect(entriesRes.status).toBe(200)
-      const entriesData = (await entriesRes.json()) as any
+      const entriesData = (await entriesRes.json()) as {
+        success?: boolean
+        playlist?: Record<string, string | number | boolean | object | null>
+        playlists?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entries?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entry?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(entriesData.items.length).toBe(2)
       expect(entriesData.playlist.name).toBe("Anime Queue")
       expect(entriesData.items[0].entry.mediaId).toBe(1)
@@ -702,7 +907,18 @@ describe("Comprehensive Borealis Playlists Test Suite", () => {
           }
         )
       )
-      const finalEntriesData = (await finalEntriesRes.json()) as any
+      const finalEntriesData = (await finalEntriesRes.json()) as {
+        success?: boolean
+        playlist?: Record<string, string | number | boolean | object | null>
+        playlists?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entries?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        entry?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(finalEntriesData.items.length).toBe(1)
       expect(finalEntriesData.items[0].entry.mediaId).toBe(2)
     })

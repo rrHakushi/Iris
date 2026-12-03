@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { t } from "elysia"
 import type { UnwrapSchema } from "elysia"
 
@@ -141,7 +142,7 @@ export const EleuthiaActivityModel = {
   badRequestError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(400),
+    status: t.Literal(HTTP_STATUS.BAD_REQUEST),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),
@@ -150,7 +151,7 @@ export const EleuthiaActivityModel = {
   unauthorizedError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(401),
+    status: t.Literal(HTTP_STATUS.UNAUTHORIZED),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),
@@ -159,7 +160,7 @@ export const EleuthiaActivityModel = {
   forbiddenError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(403),
+    status: t.Literal(HTTP_STATUS.FORBIDDEN),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),
@@ -168,7 +169,7 @@ export const EleuthiaActivityModel = {
   notFoundError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(404),
+    status: t.Literal(HTTP_STATUS.NOT_FOUND),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),
@@ -177,7 +178,7 @@ export const EleuthiaActivityModel = {
   validationError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(422),
+    status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),

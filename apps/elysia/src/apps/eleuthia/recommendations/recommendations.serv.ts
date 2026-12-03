@@ -1,3 +1,4 @@
+import { ELEUTHIA_LIMITS } from "../constants"
 import { prisma, and, or, countOf, toDate } from "@NamelessLiberty/db"
 import type { MediaType } from "@NamelessLiberty/db"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
@@ -51,7 +52,7 @@ export class EleuthiaRecommendationsServ extends BaseService {
   public static formatAuthor(user: {
     id: string
     username: string
-    customization?: any
+    customization?: Parameters<typeof getProfileCustomization>[0]
   }) {
     const profile = getProfileCustomization(user.customization)
     const trimmedDisplayName =
@@ -82,12 +83,12 @@ export class EleuthiaRecommendationsServ extends BaseService {
       upvotes: number
       downvotes: number
       score: number
-      createdAt: any
-      updatedAt: any
+      createdAt: Parameters<typeof toDate>[0]
+      updatedAt: Parameters<typeof toDate>[0]
       user: {
         id: string
         username: string
-        customization?: any
+        customization?: Parameters<typeof getProfileCustomization>[0]
       }
     },
     userVote?: string | null
@@ -201,7 +202,13 @@ export class EleuthiaRecommendationsServ extends BaseService {
   ) {
     const normType = this.parseMediaType(type)
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
+    const limit = Math.max(
+      1,
+      Math.min(
+        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
+        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
+      )
+    )
     const skip = (page - 1) * limit
 
     const recQuery = prisma.orm.public.MediaRecommendation.where((r) =>

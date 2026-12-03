@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaBookmarksModel } from "./bookmarks.model"
@@ -16,9 +17,10 @@ export const eleuthiaBookmarks = new Elysia({ prefix: "/eleuthia/bookmarks" })
         tags: ["Eleuthia Bookmarks"],
       },
       response: {
-        200: EleuthiaBookmarksModel.listBookmarksResponse,
-        401: EleuthiaBookmarksModel.unauthorizedError,
-        422: EleuthiaBookmarksModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaBookmarksModel.listBookmarksResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaBookmarksModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaBookmarksModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -37,9 +39,10 @@ export const eleuthiaBookmarks = new Elysia({ prefix: "/eleuthia/bookmarks" })
         tags: ["Eleuthia Bookmarks"],
       },
       response: {
-        200: EleuthiaBookmarksModel.putBookmarksResponse,
-        401: EleuthiaBookmarksModel.unauthorizedError,
-        422: EleuthiaBookmarksModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaBookmarksModel.putBookmarksResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaBookmarksModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaBookmarksModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -58,10 +61,11 @@ export const eleuthiaBookmarks = new Elysia({ prefix: "/eleuthia/bookmarks" })
         tags: ["Eleuthia Bookmarks"],
       },
       response: {
-        200: EleuthiaBookmarksModel.createBookmarkResponse,
-        400: EleuthiaBookmarksModel.badRequestError,
-        401: EleuthiaBookmarksModel.unauthorizedError,
-        422: EleuthiaBookmarksModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaBookmarksModel.createBookmarkResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaBookmarksModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaBookmarksModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaBookmarksModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -81,12 +85,13 @@ export const eleuthiaBookmarks = new Elysia({ prefix: "/eleuthia/bookmarks" })
         tags: ["Eleuthia Bookmarks"],
       },
       response: {
-        200: EleuthiaBookmarksModel.updateBookmarkResponse,
-        400: EleuthiaBookmarksModel.badRequestError,
-        401: EleuthiaBookmarksModel.unauthorizedError,
-        403: EleuthiaBookmarksModel.forbiddenError,
-        404: EleuthiaBookmarksModel.notFoundError,
-        422: EleuthiaBookmarksModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaBookmarksModel.updateBookmarkResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaBookmarksModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaBookmarksModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: EleuthiaBookmarksModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaBookmarksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaBookmarksModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
@@ -109,11 +114,12 @@ export const eleuthiaBookmarks = new Elysia({ prefix: "/eleuthia/bookmarks" })
         tags: ["Eleuthia Bookmarks"],
       },
       response: {
-        200: EleuthiaBookmarksModel.deleteBookmarkResponse,
-        401: EleuthiaBookmarksModel.unauthorizedError,
-        403: EleuthiaBookmarksModel.forbiddenError,
-        404: EleuthiaBookmarksModel.notFoundError,
-        422: EleuthiaBookmarksModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaBookmarksModel.deleteBookmarkResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaBookmarksModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: EleuthiaBookmarksModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaBookmarksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaBookmarksModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {

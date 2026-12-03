@@ -61,10 +61,15 @@ function setupPrismaMock() {
     },
   ]
 
-  ;((prisma as any).user.findUnique as any) = async ({
-    where,
-    include,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where, include }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) return null
     if (include?.passkeys) {
@@ -73,7 +78,15 @@ function setupPrismaMock() {
     return { ...user }
   }
 
-  ;((prisma as any).user.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found")
     if (data.TOTPSecret !== undefined) user.TOTPSecret = data.TOTPSecret

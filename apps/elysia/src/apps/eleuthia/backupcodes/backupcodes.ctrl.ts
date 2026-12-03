@@ -1,3 +1,4 @@
+import { TIME, HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaBackupCodesModel } from "./backupcodes.model"
@@ -18,10 +19,10 @@ export const eleuthiaBackupCodes = new Elysia({
         tags: ["Eleuthia Two-Factor Backup Codes"],
       },
       response: {
-        200: EleuthiaBackupCodesModel.generateResponse,
-        400: EleuthiaBackupCodesModel.badRequestError,
-        401: EleuthiaBackupCodesModel.unauthorizedError,
-        404: EleuthiaBackupCodesModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaBackupCodesModel.generateResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaBackupCodesModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaBackupCodesModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaBackupCodesModel.notFoundError,
       },
     },
     async ({ session: userSession }) => {
@@ -39,10 +40,10 @@ export const eleuthiaBackupCodes = new Elysia({
         tags: ["Eleuthia Two-Factor Backup Codes"],
       },
       response: {
-        200: EleuthiaBackupCodesModel.regenerateResponse,
-        400: EleuthiaBackupCodesModel.badRequestError,
-        401: EleuthiaBackupCodesModel.unauthorizedError,
-        404: EleuthiaBackupCodesModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaBackupCodesModel.regenerateResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaBackupCodesModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaBackupCodesModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaBackupCodesModel.notFoundError,
       },
     },
     async ({ session: userSession }) => {
@@ -61,11 +62,12 @@ export const eleuthiaBackupCodes = new Elysia({
         tags: ["Eleuthia Two-Factor Backup Codes"],
       },
       response: {
-        200: EleuthiaBackupCodesModel.verifyResponse,
-        400: EleuthiaBackupCodesModel.badRequestError,
-        401: EleuthiaBackupCodesModel.unauthorizedError,
-        404: EleuthiaBackupCodesModel.notFoundError,
-        422: EleuthiaBackupCodesModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaBackupCodesModel.verifyResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaBackupCodesModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaBackupCodesModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaBackupCodesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaBackupCodesModel.validationError,
       },
     },
     async ({
@@ -85,7 +87,7 @@ export const eleuthiaBackupCodes = new Elysia({
           sameSite: "lax",
           path: "/",
           secure: isSecure,
-          maxAge: 365 * 24 * 60 * 60,
+          maxAge: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
           ...(cookieDomain ? { domain: cookieDomain } : {}),
         })
       }

@@ -19,11 +19,19 @@ interface MockUser {
 }
 
 let mockUsers: MockUser[] = []
-let originalOrm: any = null
+let originalOrm: typeof prisma.orm | null = null
 
 function setupPrismaMock() {
   if (!originalOrm) {
-    originalOrm = (prisma as any).orm
+    originalOrm = (
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).orm
   }
   mockUsers = [
     {
@@ -42,14 +50,14 @@ function setupPrismaMock() {
     },
   ]
 
-  ;(prisma as any).orm = {
+  ;(prisma as unknown as Record<string, unknown>).orm = {
     public: {
       User: {
         select: () => ({
-          first: async (where: any) =>
+          first: async (where) =>
             mockUsers.find((u) => u.id === where?.id) ?? null,
         }),
-        where: (where: any) => ({
+        where: (where) => ({
           first: async () => mockUsers.find((u) => u.id === where?.id) ?? null,
         }),
       },
@@ -84,7 +92,17 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
 
   afterEach(() => {
     if (originalOrm) {
-      ;(prisma as any).orm = originalOrm
+      ;(
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).orm = originalOrm
     }
   })
 
@@ -113,7 +131,7 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
       )
       expect(cachedToken).toBe(data.sessionToken)
 
-      const session = await cache.get<any>(
+      const session = await cache.get<{ userId: string }>(
         `auth:quickconnect:session:${data.sessionToken}`
       )
       expect(session).toBeDefined()

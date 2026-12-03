@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { t } from "elysia"
 import type { UnwrapSchema } from "elysia"
 
@@ -83,7 +84,9 @@ export const EleuthiaQcModel = {
       title: t.String({
         description: 'Short human-readable summary ("Bad Request")',
       }),
-      status: t.Literal(400, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.BAD_REQUEST, {
+        description: "HTTP status code",
+      }),
       detail: t.String({ description: "Detailed failure explanation" }),
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
@@ -103,7 +106,9 @@ export const EleuthiaQcModel = {
       title: t.String({
         description: 'Short human-readable summary ("Unauthorized")',
       }),
-      status: t.Literal(401, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.UNAUTHORIZED, {
+        description: "HTTP status code",
+      }),
       detail: t.String({ description: "Detailed unauthorized reason" }),
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
@@ -125,7 +130,9 @@ export const EleuthiaQcModel = {
       title: t.String({
         description: 'Short human-readable summary ("Unprocessable Content")',
       }),
-      status: t.Literal(422, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY, {
+        description: "HTTP status code",
+      }),
       detail: t.String({
         description:
           "Field validation error details from TypeBox schema validator",

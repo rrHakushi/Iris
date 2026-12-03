@@ -50,7 +50,7 @@ describe("Rate Limiter Plugin Test Suite (elysia-nazli)", () => {
     expect(res4.status).toBe(429)
     expect(res4.headers.get("ratelimit-remaining")).toBe("0")
     expect(res4.headers.get("retry-after")).toBeDefined()
-    const json = (await res4.json()) as any
+    const json = (await res4.json()) as { error?: string; message?: string }
     expect(json.error).toBe("Too Many Requests")
   })
 

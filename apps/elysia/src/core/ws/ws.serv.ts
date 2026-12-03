@@ -278,7 +278,7 @@ export class WsServ {
         Bun.env.BUN_ENV === "test"
       ) {
         const uid = msg.userId.trim()
-        const conn = (ws as any).raw ?? ws
+        const conn = (ws as unknown as { raw?: IrisWebSocket }).raw ?? ws
         this.register(conn, uid)
         this.send(conn, "auth:success", { userId: uid })
         return
@@ -294,7 +294,7 @@ export class WsServ {
             const payload = await verifyJwtToken(msg.token.trim())
             if (payload && payload.id && typeof payload.id === "string") {
               const uid = payload.id.trim()
-              const conn = (ws as any).raw ?? ws
+              const conn = (ws as unknown as { raw?: IrisWebSocket }).raw ?? ws
               const alreadyRegistered = this.connectionUsers.get(conn) === uid
               this.register(conn, uid)
               this.send(conn, "auth:success", { userId: uid })

@@ -1,4 +1,4 @@
-import { CACHE_TTL } from "../constants"
+import { CACHE_TTL, ELEUTHIA_MFA } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { BadRequest, Unauthorized } from "../../../core/errors/http-errors"
 import { signUserJwt } from "../../../core/utils/auth-crypto"
@@ -40,7 +40,7 @@ export abstract class BaseMfaService extends BaseService {
    */
   protected async recordFailedMfaAttempt(
     mfaTicket: string,
-    maxAttempts = 5
+    maxAttempts: number = ELEUTHIA_MFA.MAX_VERIFY_ATTEMPTS
   ): Promise<void> {
     // Step 1: Read current attempt count for this ticket
     const attemptKey = `auth:mfa-ticket:attempts:${mfaTicket}`

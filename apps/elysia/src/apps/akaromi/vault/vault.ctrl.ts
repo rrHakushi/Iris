@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { AkaromiVaultModel } from "./vault.model"
@@ -16,10 +17,10 @@ export const akaromiVault = new Elysia({ prefix: "/akaromi" })
         tags: ["Akaromi Vault"],
       },
       response: {
-        200: AkaromiVaultModel.syncResponse,
-        400: AkaromiVaultModel.badRequestError,
-        401: AkaromiVaultModel.unauthorizedError,
-        422: AkaromiVaultModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiVaultModel.syncResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiVaultModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiVaultModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiVaultModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -37,8 +38,8 @@ export const akaromiVault = new Elysia({ prefix: "/akaromi" })
         tags: ["Akaromi Vault"],
       },
       response: {
-        200: AkaromiVaultModel.exportResponse,
-        401: AkaromiVaultModel.unauthorizedError,
+        [HTTP_STATUS.OK]: AkaromiVaultModel.exportResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiVaultModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -57,10 +58,10 @@ export const akaromiVault = new Elysia({ prefix: "/akaromi" })
         tags: ["Akaromi Vault"],
       },
       response: {
-        200: AkaromiVaultModel.importResponse,
-        400: AkaromiVaultModel.badRequestError,
-        401: AkaromiVaultModel.unauthorizedError,
-        422: AkaromiVaultModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiVaultModel.importResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiVaultModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiVaultModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiVaultModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {

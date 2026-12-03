@@ -1,13 +1,14 @@
+import { MATH, BOREALIS_MATH } from "../constants"
 import { prisma, countOf } from "@NamelessLiberty/db"
 import type { FavoriteType, MediaType } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
+import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseService } from "../../../core/base/base.serv"
 
 const logger = new LogFactory("MediaStatsServ")
 
 export function initScoreDistribution(): Record<string, number> {
   const dist: Record<string, number> = {}
-  for (let i = 1; i <= 10; i++) {
+  for (let i = 1; i <= MATH.SCORE_SCALE_MAX; i++) {
     dist[String(i)] = 0
   }
   return dist
@@ -33,13 +34,17 @@ export function computeMediaStats(entries: EntryItem[]) {
     if (item.score !== null && item.score !== undefined && item.score > 0) {
       let normalized = Number(item.score)
       // Normalize score to 10-point scale: if > 10 (e.g. 85), divide by 10
-      if (normalized > 10) normalized = normalized / 10
-      normalized = Math.min(10, Math.max(0, normalized))
+      if (normalized > MATH.SCORE_SCALE_MAX)
+        normalized = normalized / MATH.SCORE_SCALE_MAX
+      normalized = Math.min(MATH.SCORE_SCALE_MAX, Math.max(0, normalized))
 
       scoredCount++
       rawScoreSum += normalized
 
-      const bucket = Math.min(10, Math.max(1, Math.round(normalized)))
+      const bucket = Math.min(
+        MATH.SCORE_SCALE_MAX,
+        Math.max(1, Math.round(normalized))
+      )
       scoreDistribution[String(bucket)] =
         (scoreDistribution[String(bucket)] || 0) + 1
     }
@@ -47,7 +52,11 @@ export function computeMediaStats(entries: EntryItem[]) {
 
   const totalScoreSum = scoredCount > 0 ? Math.round(rawScoreSum) : null
   const averageScore =
-    scoredCount > 0 ? Math.round((rawScoreSum / scoredCount) * 10) / 10 : null
+    scoredCount > 0
+      ? Math.round(
+          (rawScoreSum / scoredCount) * BOREALIS_MATH.ONE_DECIMAL_FACTOR
+        ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
+      : null
 
   return {
     popularity,
@@ -156,9 +165,9 @@ export class MediaStatsServ extends BaseService {
             `Unknown media type for stats recalculation: ${mediaType}`
           )
       }
-    } catch (err: any) {
+    } catch (err) {
       logger.error(
-        `Failed to recalculate stats for ${normType} #${mediaId}: ${err?.message || err}`
+        `Failed to recalculate stats for ${normType} #${mediaId}: ${err instanceof Error ? err.message : err}`
       )
     }
   }
@@ -237,9 +246,9 @@ export class MediaStatsServ extends BaseService {
         default:
           break
       }
-    } catch (err: any) {
+    } catch (err) {
       logger.error(
-        `Failed to recalculate favorites for ${normType} #${targetId}: ${err?.message || err}`
+        `Failed to recalculate favorites for ${normType} #${targetId}: ${err instanceof Error ? err.message : err}`
       )
     }
   }

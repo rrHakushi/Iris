@@ -1,3 +1,4 @@
+import { TIME, HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaTotpModel } from "./totp.model"
@@ -18,9 +19,9 @@ export const eleuthiaTotp = new Elysia({
         tags: ["Eleuthia Two-Factor TOTP"],
       },
       response: {
-        200: EleuthiaTotpModel.setupResponse,
-        401: EleuthiaTotpModel.unauthorizedError,
-        404: EleuthiaTotpModel.notFoundError,
+        [HTTP_STATUS.OK]: EleuthiaTotpModel.setupResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaTotpModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaTotpModel.notFoundError,
       },
     },
     async ({ session: userSession }) => {
@@ -39,11 +40,11 @@ export const eleuthiaTotp = new Elysia({
         tags: ["Eleuthia Two-Factor TOTP"],
       },
       response: {
-        200: EleuthiaTotpModel.verifyResponse,
-        400: EleuthiaTotpModel.badRequestError,
-        401: EleuthiaTotpModel.unauthorizedError,
-        404: EleuthiaTotpModel.notFoundError,
-        422: EleuthiaTotpModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaTotpModel.verifyResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaTotpModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaTotpModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaTotpModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaTotpModel.validationError,
       },
     },
     async ({
@@ -52,7 +53,7 @@ export const eleuthiaTotp = new Elysia({
       cookie: { session: sessionCookie },
     }) => {
       const res = await EleuthiaTotpServ.verifyTotp(userSession.user?.id, body)
-      if (res.token && sessionCookie) {
+      if ("token" in res && res.token && sessionCookie) {
         const { isSecure, cookieDomain } = getDomainConfig()
         sessionCookie.set({
           value: res.token,
@@ -60,7 +61,7 @@ export const eleuthiaTotp = new Elysia({
           sameSite: "lax",
           path: "/",
           secure: isSecure,
-          maxAge: 365 * 24 * 60 * 60,
+          maxAge: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
           ...(cookieDomain ? { domain: cookieDomain } : {}),
         })
       }
@@ -78,11 +79,11 @@ export const eleuthiaTotp = new Elysia({
         tags: ["Eleuthia Two-Factor TOTP"],
       },
       response: {
-        200: EleuthiaTotpModel.deleteResponse,
-        400: EleuthiaTotpModel.badRequestError,
-        401: EleuthiaTotpModel.unauthorizedError,
-        404: EleuthiaTotpModel.notFoundError,
-        422: EleuthiaTotpModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaTotpModel.deleteResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaTotpModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaTotpModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaTotpModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaTotpModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {

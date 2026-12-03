@@ -26,8 +26,8 @@ function cleanImagesJson(images: unknown): {
     const filtered = images.filter((item) => {
       if (typeof item === "string") return !isPlaceholderImageUrl(item)
       if (item && typeof item === "object") {
-        const u =
-          (item as any).url || (item as any).image || (item as any).original
+        const obj = item as { url?: string; image?: string; original?: string }
+        const u = obj.url || obj.image || obj.original
         return typeof u !== "string" || !isPlaceholderImageUrl(u)
       }
       return true
@@ -49,8 +49,12 @@ function cleanImagesJson(images: unknown): {
         const filtered = val.filter((item) => {
           if (typeof item === "string") return !isPlaceholderImageUrl(item)
           if (item && typeof item === "object") {
-            const u =
-              (item as any).url || (item as any).image || (item as any).original
+            const obj = item as {
+              url?: string
+              image?: string
+              original?: string
+            }
+            const u = obj.url || obj.image || obj.original
             return typeof u !== "string" || !isPlaceholderImageUrl(u)
           }
           return true
@@ -78,9 +82,26 @@ function cleanImagesJson(images: unknown): {
   return { changed: false, value: images }
 }
 
+interface CleanableOrmTable {
+  where: (...args: never[]) => {
+    select: (...fields: string[]) => {
+      orderBy: (fn: (...a: never[]) => object) => {
+        limit: (n: number) => {
+          all: () => Promise<
+            Array<Record<string, string | number | null | object>>
+          >
+        }
+      }
+    }
+    update: (
+      data: Record<string, string | number | null | object>
+    ) => Promise<object | null>
+  }
+}
+
 async function cleanSingleImageTable(
   label: string,
-  table: any,
+  table: CleanableOrmTable,
   fields: string[]
 ): Promise<number> {
   let updated = 0
@@ -89,11 +110,11 @@ async function cleanSingleImageTable(
 
   while (true) {
     const rows = (await table
-      .where((r: any) => r.id.gt(cursorId))
-      .orderBy((r: any) => r.id.asc())
+      .where((r) => r.id.gt(cursorId))
+      .orderBy((r) => r.id.asc())
       .select("id", ...fields)
       .limit(batchSize)
-      .all()) as Array<Record<string, any>>
+      .all()) as Array<Record<string, unknown>>
 
     if (rows.length === 0) break
     cursorId = rows[rows.length - 1]!.id

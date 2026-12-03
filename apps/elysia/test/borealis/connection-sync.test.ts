@@ -24,7 +24,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
     queueProvider: ConnectionProvider
     name: string
     data: ConnectionSyncJobData
-    opts?: any
+    opts?: Record<string, string | number | boolean | object>
   }> = []
 
   beforeEach(() => {
@@ -32,7 +32,11 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
 
     // Mock BullMQ queues for each provider
     const createMockQueue = (provider: ConnectionProvider) => ({
-      add: async (name: string, data: ConnectionSyncJobData, opts?: any) => {
+      add: async (
+        name: string,
+        data: ConnectionSyncJobData,
+        opts?: Record<string, string | number | boolean | object>
+      ) => {
         enqueuedJobs.push({ queueProvider: provider, name, data, opts })
         return {
           id: `job-${enqueuedJobs.length}`,
@@ -46,12 +50,12 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
       getCompletedCount: async () => 0,
       getFailedCount: async () => 0,
       getDelayedCount: async () => 0,
-      close: async () => {},
+      close: async () => undefined,
     })
 
-    ;(ConnectionSyncQueueManager as any).getQueue = (
-      provider: ConnectionProvider
-    ) => createMockQueue(provider)
+    ;(
+      ConnectionSyncQueueManager as unknown as { getQueue: () => object }
+    ).getQueue = (provider: ConnectionProvider) => createMockQueue(provider)
   })
 
   describe("1. Provider & Media Type Compatibility", () => {
@@ -217,19 +221,31 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
 
   describe("4. Job Processor Execution & Retry Triggers", () => {
     it("notifies user and skips retrying if user connection does not exist", async () => {
-      let createdNotif: any = null
+      let createdNotif: Record<
+        string,
+        string | number | boolean | object | null
+      > | null = null
       prisma.orm.public.Connection.where = (() => ({
         first: async () => null,
-      })) as any
+      })) as never
 
-      ;(EleuthiaNotificationsServ.createNotification as any) = async (
-        data: any
-      ) => {
+      ;(
+        EleuthiaNotificationsServ as unknown as {
+          createNotification: (
+            data: Record<string, string | number | boolean | object | null>
+          ) => Promise<object>
+        }
+      ).createNotification = async (data) => {
         createdNotif = data
         return { id: "notif-1" }
       }
 
-      const mockJob: any = {
+      const mockJob: {
+        id: string
+        data: ConnectionSyncJobData
+        attemptsMade: number
+        opts: { attempts: number }
+      } = {
         data: {
           userId: "user-789",
           provider: "ANILIST",
@@ -264,18 +280,21 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
           encryptedData: "encrypted-test-data",
           status: "CONNECTED",
         }),
-        update: async (args: any) => {
+        update: async (args) => {
           if (args?.lastSyncedAt) {
             updatedConnection = true
           }
           return { id: "conn-1" }
         },
-      })) as any
+      })) as never
 
       const mockAdapter = {
         id: "ANILIST",
         displayName: "AniList",
-        updateMediaEntry: async (_creds: any, payload: any) => {
+        updateMediaEntry: async (
+          _creds,
+          payload: Record<string, string | number | boolean | object | null>
+        ) => {
           adapterUpdated = true
           expect(payload.mediaId).toBe(1234)
           expect(payload.progress).toBe(12)
@@ -283,7 +302,12 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
         },
       }
 
-      const mockJob: any = {
+      const mockJob: {
+        id: string
+        data: ConnectionSyncJobData
+        attemptsMade: number
+        opts: { attempts: number }
+      } = {
         data: {
           userId: "user-100",
           provider: "ANILIST",
@@ -313,9 +337,16 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
     it("properly maps MANGA READING status to AniList CURRENT", async () => {
       let passedStatus = ""
       const anilistAdapter = new AniListAdapter()
-      ;(anilistAdapter as any).executeGraphQL = async (
+      ;(
+        anilistAdapter as unknown as {
+          executeGraphQL: (
+            query: string,
+            vars: Record<string, string | number | boolean | object | null>
+          ) => Promise<object>
+        }
+      ).executeGraphQL = async (
         _query: string,
-        vars: any
+        vars: Record<string, string | number | boolean | object | null>
       ) => {
         passedStatus = vars.status
         return {
@@ -345,7 +376,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
           encryptedData: "encrypted-data",
           status: "CONNECTED",
         }),
-      })) as any
+      })) as never
 
       const mockAdapter = {
         id: "ANILIST",
@@ -360,13 +391,21 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
       }
 
       let rateLimitDuration = 0
-      const mockWorker: any = {
+      const mockWorker: Record<
+        string,
+        object | ((...args: never[]) => Promise<object | null> | object | void)
+      > = {
         rateLimit: (duration: number) => {
           rateLimitDuration = duration
         },
       }
 
-      const mockJob: any = {
+      const mockJob: {
+        id: string
+        data: ConnectionSyncJobData
+        attemptsMade: number
+        opts: { attempts: number }
+      } = {
         data: {
           userId: "user-rate",
           provider: "ANILIST",
@@ -402,25 +441,37 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
 
   describe("5. Complete Failure Notification & 429 Retries", () => {
     it("dispatches HIGH priority notification to user immediately on non-429 terminal failure", async () => {
-      let notifiedPayload: any = null
+      let notifiedPayload: Record<
+        string,
+        string | number | boolean | object | null
+      > | null = null
       let updatedErrorMsg = ""
 
-      ;(EleuthiaNotificationsServ.createNotification as any) = async (
-        data: any
-      ) => {
+      ;(
+        EleuthiaNotificationsServ as unknown as {
+          createNotification: (
+            data: Record<string, string | number | boolean | object | null>
+          ) => Promise<object>
+        }
+      ).createNotification = async (data) => {
         notifiedPayload = data
         return { id: "notif-fail" }
       }
       prisma.orm.public.Connection.where = (() => ({
-        updateAndCount: async (args: any) => {
+        updateAndCount: async (args) => {
           if (args?.errorMessage) {
             updatedErrorMsg = args.errorMessage
           }
           return 1
         },
-      })) as any
+      })) as never
 
-      const mockJob: any = {
+      const mockJob: {
+        id: string
+        data: ConnectionSyncJobData
+        attemptsMade: number
+        opts: { attempts: number }
+      } = {
         data: {
           userId: "user-fail",
           provider: "ANILIST",
@@ -458,12 +509,23 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
       let discarded = false
       let notified = false
 
-      ;(EleuthiaNotificationsServ.createNotification as any) = async () => {
+      ;(
+        EleuthiaNotificationsServ as unknown as {
+          createNotification: (
+            data: Record<string, string | number | boolean | object | null>
+          ) => Promise<object>
+        }
+      ).createNotification = async () => {
         notified = true
         return { id: "notif-404" }
       }
 
-      const mockJob: any = {
+      const mockJob: {
+        id: string
+        data: ConnectionSyncJobData
+        attemptsMade: number
+        opts: { attempts: number }
+      } = {
         data: {
           userId: "user-404",
           provider: "BANGUMI",
@@ -491,16 +553,28 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
     })
 
     it("does NOT dispatch notification on 429 rate limit attempts prior to exhaustion", async () => {
-      let notifiedPayload: any = null
+      let notifiedPayload: Record<
+        string,
+        string | number | boolean | object | null
+      > | null = null
 
-      ;(EleuthiaNotificationsServ.createNotification as any) = async (
-        data: any
-      ) => {
+      ;(
+        EleuthiaNotificationsServ as unknown as {
+          createNotification: (
+            data: Record<string, string | number | boolean | object | null>
+          ) => Promise<object>
+        }
+      ).createNotification = async (data) => {
         notifiedPayload = data
         return { id: "notif-fail" }
       }
 
-      const mockJob: any = {
+      const mockJob: {
+        id: string
+        data: ConnectionSyncJobData
+        attemptsMade: number
+        opts: { attempts: number }
+      } = {
         data: {
           userId: "user-rate",
           provider: "ANILIST",
@@ -533,25 +607,37 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
     })
 
     it("dispatches HIGH priority notification on 429 rate limit once all 4 attempts (3 retries) are exhausted", async () => {
-      let notifiedPayload: any = null
+      let notifiedPayload: Record<
+        string,
+        string | number | boolean | object | null
+      > | null = null
       let updatedErrorMsg = ""
 
-      ;(EleuthiaNotificationsServ.createNotification as any) = async (
-        data: any
-      ) => {
+      ;(
+        EleuthiaNotificationsServ as unknown as {
+          createNotification: (
+            data: Record<string, string | number | boolean | object | null>
+          ) => Promise<object>
+        }
+      ).createNotification = async (data) => {
         notifiedPayload = data
         return { id: "notif-fail" }
       }
       prisma.orm.public.Connection.where = (() => ({
-        updateAndCount: async (args: any) => {
+        updateAndCount: async (args) => {
           if (args?.errorMessage) {
             updatedErrorMsg = args.errorMessage
           }
           return 1
         },
-      })) as any
+      })) as never
 
-      const mockJob: any = {
+      const mockJob: {
+        id: string
+        data: ConnectionSyncJobData
+        attemptsMade: number
+        opts: { attempts: number }
+      } = {
         data: {
           userId: "user-rate",
           provider: "ANILIST",
@@ -602,13 +688,13 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
           titlePrimary: "Death Note",
           titleSecondary: "Desu Noto",
         }),
-      })) as any
+      })) as never
 
       prisma.orm.public.AnimeList.where = (() => ({
         first: async () => null,
-      })) as any
+      })) as never
 
-      prisma.orm.public.AnimeList.create = (async (args: any) => ({
+      prisma.orm.public.AnimeList.create = (async (args) => ({
         id: 10,
         userId: "user-test",
         animeId: 1,
@@ -623,7 +709,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
         connections: args?.data?.connections ?? { anilist: { id: 1535 } },
         createdAt: new Date(),
         updatedAt: new Date(),
-      })) as any
+      })) as never
 
       await BorealisListsServ.upsertAnimeEntry("user-test", 1, {
         status: "COMPLETED",
@@ -664,7 +750,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
           titlePrimary: "Jujutsu Kaisen",
           titleSecondary: "Sorcery Fight",
         }),
-      })) as any
+      })) as never
 
       prisma.orm.public.AnimeList.where = (() => ({
         first: async () => ({
@@ -680,7 +766,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
             anilist: { id: 113415 },
           },
         }),
-        update: async (args: any) => ({
+        update: async (args) => ({
           id: 20,
           userId: "user-test",
           animeId: 2,
@@ -695,7 +781,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
           createdAt: new Date(),
           updatedAt: new Date(),
         }),
-      })) as any
+      })) as never
 
       await BorealisListsServ.incrementAnime("user-test", 2, {
         count: 1,

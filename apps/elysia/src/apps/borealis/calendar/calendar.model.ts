@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { t } from "elysia"
 import type { UnwrapSchema } from "elysia"
 
@@ -102,7 +103,7 @@ export const BorealisCalendarModel = {
     {
       type: t.String(),
       title: t.String(),
-      status: t.Literal(422),
+      status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY),
       detail: t.String(),
       code: t.String(),
       instance: t.Optional(t.String()),

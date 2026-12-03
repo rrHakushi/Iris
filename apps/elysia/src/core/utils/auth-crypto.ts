@@ -6,10 +6,10 @@ import {
   hkdfSync,
   randomBytes,
   scrypt,
-  timingSafeEqual,
 } from "node:crypto"
 import { promisify } from "node:util"
 import { jwt } from "@elysia/jwt"
+import { CRYPTO, TIME } from "../../constants"
 
 const scryptAsync = promisify(scrypt)
 
@@ -42,13 +42,25 @@ export async function generateBackupCodes(): Promise<{
   const hashed: string[] = []
   const CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 
-  for (let i = 0; i < 10; i++) {
-    const bytes = randomBytes(16)
+  const formatBackupCode = (raw: string): string => {
+    const groups: string[] = []
+    for (
+      let idx = 0;
+      idx < CRYPTO.BACKUP_CODE_BYTES;
+      idx += CRYPTO.BACKUP_CODE_GROUP_SIZE
+    ) {
+      groups.push(raw.slice(idx, idx + CRYPTO.BACKUP_CODE_GROUP_SIZE))
+    }
+    return groups.join("-")
+  }
+
+  for (let i = 0; i < CRYPTO.BACKUP_CODE_COUNT; i++) {
+    const bytes = randomBytes(CRYPTO.BACKUP_CODE_BYTES)
     let code = ""
-    for (let b = 0; b < 16; b++) {
+    for (let b = 0; b < CRYPTO.BACKUP_CODE_BYTES; b++) {
       code += CHARS[bytes[b]! % CHARS.length]
     }
-    const formatted = `${code.slice(0, 4)}-${code.slice(4, 8)}-${code.slice(8, 12)}-${code.slice(12, 16)}`
+    const formatted = formatBackupCode(code)
     plain.push(formatted)
     hashed.push(await hashPassword(formatted))
   }
@@ -66,10 +78,18 @@ export async function verifyBackupCode(
 ): Promise<number> {
   const cleanCode = inputCode.trim().toUpperCase()
   const cleanNoDash = cleanCode.replaceAll("-", "")
-  const reconstructedDash =
-    cleanNoDash.length === 16
-      ? `${cleanNoDash.slice(0, 4)}-${cleanNoDash.slice(4, 8)}-${cleanNoDash.slice(8, 12)}-${cleanNoDash.slice(12, 16)}`
-      : cleanCode
+  let reconstructedDash = cleanCode
+  if (cleanNoDash.length === CRYPTO.BACKUP_CODE_BYTES) {
+    const groups: string[] = []
+    for (
+      let idx = 0;
+      idx < CRYPTO.BACKUP_CODE_BYTES;
+      idx += CRYPTO.BACKUP_CODE_GROUP_SIZE
+    ) {
+      groups.push(cleanNoDash.slice(idx, idx + CRYPTO.BACKUP_CODE_GROUP_SIZE))
+    }
+    reconstructedDash = groups.join("-")
+  }
 
   for (let i = 0; i < storedHashes.length; i++) {
     const storedHash = storedHashes[i]
@@ -112,7 +132,7 @@ function getHkdfEncryptionKey(): Buffer {
       Buffer.from(secret, "utf8"),
       "iris-auth-crypto-salt-v2",
       "iris-totp-secret-v2",
-      32
+      CRYPTO.AES_KEY_BYTES
     )
   )
 }
@@ -123,7 +143,7 @@ function getHkdfEncryptionKey(): Buffer {
 export function encryptSecret(plaintext: string): string {
   // Step 1: Derive domain-separated 256-bit key and generate 96-bit random IV
   const key = getHkdfEncryptionKey()
-  const iv = randomBytes(12)
+  const iv = randomBytes(CRYPTO.AES_GCM_IV_BYTES)
   const cipher = createCipheriv("aes-256-gcm", key, iv)
 
   // Step 2: Encrypt UTF-8 plaintext and attach authentication tag
@@ -142,8 +162,14 @@ export function encryptSecret(plaintext: string): string {
 export function decryptSecret(serialized: string): string {
   // Step 1: Handle versioned HKDF v2 payloads strictly (fail closed on tampering)
   if (serialized.startsWith("enc:v2:")) {
-    const parts = serialized.slice(7).split(":")
-    if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+    const prefix = "enc:v2:"
+    const parts = serialized.slice(prefix.length).split(":")
+    if (
+      parts.length !== CRYPTO.CIPHER_V2_PARTS ||
+      !parts[0] ||
+      !parts[1] ||
+      !parts[2]
+    ) {
       throw new Error("Malformed encrypted v2 secret payload")
     }
     const [ivHex, authTagHex, encryptedHex] = parts as [string, string, string]
@@ -265,8 +291,13 @@ export function getJwtHelper(): JwtHelper {
 /**
  * Signs an arbitrary JWT payload using @elysia/jwt.
  */
+export type JwtPayloadRecord = Record<
+  string,
+  string | number | boolean | null | undefined | string[] | number[]
+>
+
 export async function signJwtToken(
-  payload: Record<string, any>,
+  payload: JwtPayloadRecord,
   exp?: string | number
 ): Promise<string> {
   const jwtHelper = getJwtHelper()
@@ -278,10 +309,10 @@ export async function signJwtToken(
  */
 export async function verifyJwtToken(
   token: string
-): Promise<Record<string, any> | false> {
+): Promise<Record<string, unknown> | false> {
   if (!token) return false
   const jwtHelper = getJwtHelper()
-  return (await jwtHelper.verify(token)) as Record<string, any> | false
+  return (await jwtHelper.verify(token)) as Record<string, unknown> | false
 }
 
 /**
@@ -289,7 +320,7 @@ export async function verifyJwtToken(
  */
 export async function signUserJwt(user: UserSessionTokenData): Promise<string> {
   const pwdChangedSeconds = user.passwordChangedAt
-    ? Math.floor(user.passwordChangedAt.getTime() / 1000)
+    ? Math.floor(user.passwordChangedAt.getTime() / TIME.MS_PER_SECOND)
     : null
 
   return await signJwtToken({
@@ -306,7 +337,7 @@ export async function signUserJwt(user: UserSessionTokenData): Promise<string> {
  */
 export async function signApiKeyJwt(data: ApiKeyTokenData): Promise<string> {
   const expSeconds = data.expiresAt
-    ? Math.floor(data.expiresAt.getTime() / 1000)
+    ? Math.floor(data.expiresAt.getTime() / TIME.MS_PER_SECOND)
     : "3650d"
 
   return await signJwtToken(
@@ -330,9 +361,13 @@ export async function encryptPrivateKey(
   secretKey: Uint8Array | Buffer | string,
   password: string
 ): Promise<string> {
-  const salt = randomBytes(16)
-  const key = (await scryptAsync(password, salt, 32)) as Buffer
-  const iv = randomBytes(12)
+  const salt = randomBytes(CRYPTO.SALT_BYTES)
+  const key = (await scryptAsync(
+    password,
+    salt,
+    CRYPTO.AES_KEY_BYTES
+  )) as Buffer
+  const iv = randomBytes(CRYPTO.AES_GCM_IV_BYTES)
 
   const cipher = createCipheriv("aes-256-gcm", key, iv)
   const secretBuffer =
@@ -362,7 +397,11 @@ export async function decryptPrivateKey(
   const authTag = Buffer.from(authTagHex, "hex")
   const encrypted = Buffer.from(encryptedHex, "hex")
 
-  const key = (await scryptAsync(password, salt, 32)) as Buffer
+  const key = (await scryptAsync(
+    password,
+    salt,
+    CRYPTO.AES_KEY_BYTES
+  )) as Buffer
   const decipher = createDecipheriv("aes-256-gcm", key, iv)
   decipher.setAuthTag(authTag)
 

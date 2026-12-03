@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach, mock } from "bun:test"
+import { describe, expect, it, beforeEach } from "bun:test"
 import { prisma } from "@NamelessLiberty/db"
 import {
   anilistProvider,
@@ -9,12 +9,24 @@ import { MediaQueueManager } from "../../src/apps/borealis/sync/media.queue"
 import { executeMediaUpdate } from "../../src/apps/borealis/sync/media.wrk"
 
 describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
-  let createdAnimeStubs: any[] = []
-  let createdMangaStubs: any[] = []
-  let createdMusicStubs: any[] = []
-  let upsertedRelations: any[] = []
-  let updatedAnime: any[] = []
-  let enqueuedJobs: any[] = []
+  let createdAnimeStubs: Array<
+    Record<string, string | number | boolean | Date | object | null>
+  > = []
+  let createdMangaStubs: Array<
+    Record<string, string | number | boolean | Date | object | null>
+  > = []
+  let createdMusicStubs: Array<
+    Record<string, string | number | boolean | Date | object | null>
+  > = []
+  let upsertedRelations: Array<
+    Record<string, string | number | boolean | Date | object | null>
+  > = []
+  let updatedAnime: Array<
+    Record<string, string | number | boolean | Date | object | null>
+  > = []
+  let enqueuedJobs: Array<
+    Record<string, string | number | boolean | Date | object | null>
+  > = []
 
   beforeEach(() => {
     createdAnimeStubs = []
@@ -25,7 +37,15 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
     enqueuedJobs = []
 
     // Mock Prisma Anime
-    ;((prisma as any).anime.findUnique as any) = async ({ where }: any) => {
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).anime!.findUnique = async ({ where }) => {
       if (where.id === 603 || where.anilistId === 206949) {
         return { id: 603, anilistId: 206949, titlePrimary: "Nia Liston" }
       }
@@ -34,77 +54,175 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
       )
     }
 
-    ;((prisma as any).anime.create as any) = async ({ data }: any) => {
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).anime!.create = async ({ data }) => {
       const created = { id: 700 + createdAnimeStubs.length, ...data }
       createdAnimeStubs.push(created)
       return created
     }
 
-    ;((prisma as any).anime.update as any) = async ({ where, data }: any) => {
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).anime!.update = async ({ where, data }) => {
       updatedAnime.push({ id: where.id, ...data })
       return { id: where.id, ...data }
     }
 
     // Mock Prisma Manga
-    ;((prisma as any).manga.findUnique as any) = async ({ where }: any) => {
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).manga!.findUnique = async ({ where }) => {
       return (
         createdMangaStubs.find((m) => m.anilistId === where.anilistId) || null
       )
     }
 
-    ;((prisma as any).manga.create as any) = async ({ data }: any) => {
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).manga!.create = async ({ data }) => {
       const created = { id: 800 + createdMangaStubs.length, ...data }
       createdMangaStubs.push(created)
       return created
     }
 
-    ;((prisma as any).manga.update as any) = async ({ where, data }: any) => {
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).manga!.update = async ({ where, data }) => {
       return { id: where.id, ...data }
     }
 
     // Mock Prisma Music
-    ;((prisma as any).music.findFirst as any) = async () => null
-    ;((prisma as any).music.findUnique as any) = async () => null
-    ;((prisma as any).music.create as any) = async ({ data }: any) => {
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).music!.findFirst = async () => null
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).music!.findUnique = async () => null
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).music!.create = async ({ data }) => {
       const created = { id: 900 + createdMusicStubs.length, ...data }
       createdMusicStubs.push(created)
       return created
     }
-    ;((prisma as any).music.upsert as any) = async ({
-      create,
-      update,
-      where,
-    }: any) => {
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).music!.upsert = async ({ create, update: _update, where: _where }) => {
       const created = { id: 900 + createdMusicStubs.length, ...create }
       createdMusicStubs.push(created)
       return created
     }
 
     // Mock Prisma MediaRelation
-    ;((prisma as any).mediaRelation.upsert as any) = async ({
-      create,
-      where,
-    }: any) => {
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).mediaRelation!.upsert = async ({ create, where: _where }) => {
       upsertedRelations.push(create)
       return { id: upsertedRelations.length, ...create }
     }
 
     // Mock MediaQueueManager.getQueue
-    ;(MediaQueueManager.getQueue as any) = () => ({
-      add: async (name: string, data: any, opts: any) => {
-        const job = { id: opts?.jobId || `job-${Date.now()}`, name, data, opts }
-        enqueuedJobs.push(job)
-        return job
-      },
-    })
+    ;(MediaQueueManager as unknown as { getQueue: () => object }).getQueue =
+      () => ({
+        add: async (name: string, data: object, opts: object) => {
+          const job = {
+            id: opts?.jobId || `job-${Date.now()}`,
+            name,
+            data,
+            opts,
+          }
+          enqueuedJobs.push(job)
+          return job
+        },
+      })
   })
 
   it("AniList provider paces requests at 2000ms for degraded rate limit", () => {
-    expect((anilistProvider as any).minDelayMs).toBe(2000)
-    expect((anilistProvider as any).rateLimitRemaining).toBeLessThanOrEqual(30)
-    expect((anilistProvider as any).rateLimitRemaining).toBeGreaterThanOrEqual(
-      0
-    )
+    expect(
+      (
+        anilistProvider as unknown as {
+          minDelayMs: number
+          rateLimitRemaining: number
+        }
+      ).minDelayMs
+    ).toBe(2000)
+    expect(
+      (
+        anilistProvider as unknown as {
+          minDelayMs: number
+          rateLimitRemaining: number
+        }
+      ).rateLimitRemaining
+    ).toBeLessThanOrEqual(30)
+    expect(
+      (
+        anilistProvider as unknown as {
+          minDelayMs: number
+          rateLimitRemaining: number
+        }
+      ).rateLimitRemaining
+    ).toBeGreaterThanOrEqual(0)
   })
 
   it("discovers manga adaptation relation, creates stub, and saves MediaRelation edge", async () => {
@@ -130,7 +248,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
             },
           ],
         },
-      }) as any
+      }) as never
 
     const result = await MediaEntitySyncer.syncAnime(603, 206949)
 
@@ -158,7 +276,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
 
   it("queues Deezer music when relation has format: MUSIC and creates Music stub", async () => {
     // Mock Deezer searchTracks
-    deezerProvider.searchTracks = async (query: string) => [
+    deezerProvider.searchTracks = async (_query: string) => [
       {
         id: 1234567,
         title: "Nia Liston Opening Theme",
@@ -169,7 +287,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
           title: "Anime OST Single",
           cover_big: "https://example.com/single.jpg",
         },
-      } as any,
+      } as never,
     ]
 
     anilistProvider.fetchAnime = async () =>
@@ -189,7 +307,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
             },
           ],
         },
-      }) as any
+      }) as never
 
     const result = await MediaEntitySyncer.syncAnime(603, 206949)
 
@@ -237,7 +355,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
             },
           ],
         },
-      }) as any
+      }) as never
 
     const success = await executeMediaUpdate(
       "ANIME",
@@ -277,7 +395,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
             },
           ],
         },
-      }) as any
+      }) as never
 
     // First execution: Anime 603 queues Anime 700 (Season 2)
     await executeMediaUpdate("ANIME", 603, 206949, 0, undefined, [])
@@ -305,7 +423,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
             },
           ],
         },
-      }) as any
+      }) as never
 
     // Run Season 2 with lineage containing Anime 603
     await executeMediaUpdate(
@@ -339,7 +457,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
             },
           ],
         },
-      }) as any
+      }) as never
 
     // Run with maxDepth: 0
     const success = await executeMediaUpdate("ANIME", 603, 206949, 0, 0, [])
@@ -372,7 +490,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
             },
           ],
         },
-      }) as any
+      }) as never
 
     const result = await MediaEntitySyncer.syncAnime(603, 206949)
     expect(result.synced).toBe(true)

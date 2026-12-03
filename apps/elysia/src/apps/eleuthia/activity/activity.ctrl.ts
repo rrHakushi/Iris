@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaActivityModel } from "./activity.model"
@@ -16,11 +17,12 @@ export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
         tags: ["Eleuthia Activity"],
       },
       response: {
-        200: EleuthiaActivityModel.createStatusPostResponse,
-        400: EleuthiaActivityModel.badRequestError,
-        401: EleuthiaActivityModel.unauthorizedError,
-        404: EleuthiaActivityModel.notFoundError,
-        422: EleuthiaActivityModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaActivityModel.createStatusPostResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaActivityModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaActivityModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaActivityModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaActivityModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -39,11 +41,12 @@ export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
         tags: ["Eleuthia Activity"],
       },
       response: {
-        200: EleuthiaActivityModel.toggleLikeResponse,
-        401: EleuthiaActivityModel.unauthorizedError,
-        403: EleuthiaActivityModel.forbiddenError,
-        404: EleuthiaActivityModel.notFoundError,
-        422: EleuthiaActivityModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaActivityModel.toggleLikeResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaActivityModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: EleuthiaActivityModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaActivityModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaActivityModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -63,10 +66,11 @@ export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
         tags: ["Eleuthia Activity"],
       },
       response: {
-        200: EleuthiaActivityModel.repliesResponse,
-        403: EleuthiaActivityModel.forbiddenError,
-        404: EleuthiaActivityModel.notFoundError,
-        422: EleuthiaActivityModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaActivityModel.repliesResponse,
+        [HTTP_STATUS.FORBIDDEN]: EleuthiaActivityModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaActivityModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaActivityModel.validationError,
       },
     },
     async ({ params, query, session: userSession }) => {
@@ -89,12 +93,13 @@ export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
         tags: ["Eleuthia Activity"],
       },
       response: {
-        200: EleuthiaActivityModel.createReplyResponse,
-        400: EleuthiaActivityModel.badRequestError,
-        401: EleuthiaActivityModel.unauthorizedError,
-        403: EleuthiaActivityModel.forbiddenError,
-        404: EleuthiaActivityModel.notFoundError,
-        422: EleuthiaActivityModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaActivityModel.createReplyResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaActivityModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaActivityModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: EleuthiaActivityModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaActivityModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaActivityModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
@@ -118,11 +123,12 @@ export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
         tags: ["Eleuthia Activity"],
       },
       response: {
-        200: EleuthiaActivityModel.deleteReplyResponse,
-        401: EleuthiaActivityModel.unauthorizedError,
-        403: EleuthiaActivityModel.forbiddenError,
-        404: EleuthiaActivityModel.notFoundError,
-        422: EleuthiaActivityModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaActivityModel.deleteReplyResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaActivityModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: EleuthiaActivityModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaActivityModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaActivityModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {

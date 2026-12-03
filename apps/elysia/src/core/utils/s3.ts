@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../constants"
 import {
   S3Client,
   PutObjectCommand,
@@ -6,6 +7,7 @@ import {
   HeadBucketCommand,
   CreateBucketCommand,
 } from "@aws-sdk/client-s3"
+import type { GetObjectCommandOutput } from "@aws-sdk/client-s3"
 
 const RUSTFS_URL = Bun.env.RUSTFS_URL
 const RUSTFS_REGION = Bun.env.RUSTFS_REGION
@@ -50,8 +52,16 @@ export async function ensurePublicBucketExists(): Promise<void> {
   try {
     await s3Client.send(new HeadBucketCommand({ Bucket: PUBLIC_BUCKET }))
     bucketChecked = true
-  } catch (err: any) {
-    if (err?.name === "NotFound" || err?.$metadata?.httpStatusCode === 404) {
+  } catch (err) {
+    const s3Err = err as {
+      name?: string
+      $metadata?: { httpStatusCode?: number }
+      message?: string
+    }
+    if (
+      s3Err?.name === "NotFound" ||
+      s3Err?.$metadata?.httpStatusCode === HTTP_STATUS.NOT_FOUND
+    ) {
       try {
         await s3Client.send(new CreateBucketCommand({ Bucket: PUBLIC_BUCKET }))
         bucketChecked = true
@@ -65,7 +75,7 @@ export async function ensurePublicBucketExists(): Promise<void> {
       // If error is other (e.g. connection refused in offline testing), log softly
       console.warn(
         `[RustFS] S3 HeadBucket info for ${PUBLIC_BUCKET}:`,
-        err?.message || err
+        s3Err?.message || err
       )
     }
   }
@@ -94,7 +104,7 @@ export async function uploadPublicAsset(params: {
 }
 
 export async function getPublicAsset(key: string): Promise<{
-  body: ReadableStream | any
+  body: GetObjectCommandOutput["Body"]
   contentType?: string
   contentLength?: number
 } | null> {
@@ -111,8 +121,15 @@ export async function getPublicAsset(key: string): Promise<{
       contentType: response.ContentType || "application/octet-stream",
       contentLength: response.ContentLength,
     }
-  } catch (err: any) {
-    if (err?.name === "NoSuchKey" || err?.$metadata?.httpStatusCode === 404) {
+  } catch (err) {
+    const s3Err = err as {
+      name?: string
+      $metadata?: { httpStatusCode?: number }
+    }
+    if (
+      s3Err?.name === "NoSuchKey" ||
+      s3Err?.$metadata?.httpStatusCode === HTTP_STATUS.NOT_FOUND
+    ) {
       return null
     }
     return null

@@ -44,15 +44,27 @@ function setupPrismaMock() {
     },
   ]
 
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  ;((prisma as any).searchHistory.findMany as any) = async ({
-    where,
-    orderBy,
-    take,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).searchHistory!.findMany = async ({ where, orderBy, take }) => {
     let result = mockHistories.filter((h) => {
       if (where.userId && h.userId !== where.userId) return false
       if (
@@ -75,9 +87,15 @@ function setupPrismaMock() {
     return result
   }
 
-  ;((prisma as any).searchHistory.deleteMany as any) = async ({
-    where,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).searchHistory!.deleteMany = async ({ where }) => {
     const initialLen = mockHistories.length
     mockHistories = mockHistories.filter((h) => {
       if (where.userId && h.userId !== where.userId) return true
@@ -109,7 +127,7 @@ const app = new Elysia()
 
 describe("Comprehensive Kiroshi Search History Test Suite", () => {
   let aliceToken: string
-  let bobToken: string
+  let _bobToken: string
   const ALICE_ID = "00000000-0000-0000-0000-000000000001"
   const BOB_ID = "00000000-0000-0000-0000-000000000002"
 
@@ -123,7 +141,7 @@ describe("Comprehensive Kiroshi Search History Test Suite", () => {
       email: "alice@example.com",
     })
 
-    bobToken = await signUserJwt({
+    _bobToken = await signUserJwt({
       id: BOB_ID,
       username: "bob",
       email: "bob@example.com",
@@ -210,7 +228,7 @@ describe("Comprehensive Kiroshi Search History Test Suite", () => {
       expect(data.history[1].query).toBe("elysiajs framework")
 
       // Bob's record is excluded
-      expect(data.history.find((h: any) => h.id === "sh_bob")).toBeUndefined()
+      expect(data.history.find((h) => h.id === "sh_bob")).toBeUndefined()
     })
 
     it("excludes entries older than 30 days", async () => {

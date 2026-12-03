@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { prisma } from "@NamelessLiberty/db"
 import { BaseService } from "../../../core/base/base.serv"
 import {
@@ -570,7 +571,7 @@ export class ServarrExtendedServ extends BaseService {
       "Failed to fetch collections",
       async (ctx) => {
         const list = await ctx.adapter.getCollections(ctx.credentials, tmdbId)
-        return (Array.isArray(list) ? list : []).map((c: any) =>
+        return (Array.isArray(list) ? list : []).map((c) =>
           rewriteServarrImages(c, "radarr")
         )
       }
@@ -889,14 +890,16 @@ export class ServarrExtendedServ extends BaseService {
   ): Promise<Response> {
     const ctx = await ServarrServ.getConnectionContext(app, userId)
     if (!ctx.connected || !ctx.adapter || !ctx.credentials) {
-      return new Response("Connection not found", { status: 404 })
+      return new Response("Connection not found", {
+        status: HTTP_STATUS.NOT_FOUND,
+      })
     }
     const backups = await ctx.adapter.getBackups(ctx.credentials)
     const target = Array.isArray(backups)
-      ? backups.find((b: any) => Number(b.id) === Number(id))
+      ? backups.find((b) => Number(b.id) === Number(id))
       : null
     if (!target?.path) {
-      return new Response("Backup not found", { status: 404 })
+      return new Response("Backup not found", { status: HTTP_STATUS.NOT_FOUND })
     }
     const upstream = await ctx.adapter.servarrFetchRaw(
       target.path,
@@ -905,7 +908,7 @@ export class ServarrExtendedServ extends BaseService {
       true
     )
     return new Response(upstream.body, {
-      status: 200,
+      status: HTTP_STATUS.OK,
       headers: {
         "Content-Type":
           upstream.headers.get("content-type") || "application/zip",
@@ -956,7 +959,9 @@ export class ServarrExtendedServ extends BaseService {
   ): Promise<Response> {
     const ctx = await ServarrServ.getConnectionContext(app, userId)
     if (!ctx.connected || !ctx.adapter || !ctx.credentials) {
-      return new Response("Connection not found", { status: 404 })
+      return new Response("Connection not found", {
+        status: HTTP_STATUS.NOT_FOUND,
+      })
     }
     const upstream = await ctx.adapter.downloadLogFile(
       ctx.credentials,
@@ -964,7 +969,7 @@ export class ServarrExtendedServ extends BaseService {
       update
     )
     return new Response(upstream.body, {
-      status: 200,
+      status: HTTP_STATUS.OK,
       headers: {
         "Content-Type":
           upstream.headers.get("content-type") || "text/plain; charset=utf-8",
@@ -1011,7 +1016,9 @@ export class ServarrExtendedServ extends BaseService {
   ): Promise<Response> {
     const ctx = await ServarrServ.getConnectionContext(app, userId)
     if (!ctx.connected || !ctx.adapter || !ctx.credentials) {
-      return new Response("Connection not found", { status: 404 })
+      return new Response("Connection not found", {
+        status: HTTP_STATUS.NOT_FOUND,
+      })
     }
     try {
       const upstream = await ctx.adapter.getMediaCover(
@@ -1020,14 +1027,14 @@ export class ServarrExtendedServ extends BaseService {
         filename
       )
       return new Response(upstream.body, {
-        status: 200,
+        status: HTTP_STATUS.OK,
         headers: {
           "Content-Type": upstream.headers.get("content-type") || "image/jpeg",
           "Cache-Control": "private, max-age=86400",
         },
       })
     } catch {
-      return new Response("Image not found", { status: 404 })
+      return new Response("Image not found", { status: HTTP_STATUS.NOT_FOUND })
     }
   }
 }

@@ -9,36 +9,63 @@ import { prisma } from "@NamelessLiberty/db"
 // In-Memory Database Mock for Lists & Media
 // -----------------------------------------------------------------------------
 
+type MockRow = Record<string, string | number | boolean | Date | object | null>
+interface ListApiResponse {
+  success?: boolean
+  inList?: boolean
+  entry?: MockRow
+  media?: MockRow
+  items?: Array<{ entry: MockRow; media: MockRow }>
+  pagination?: {
+    total?: number
+    page?: number
+    limit?: number
+    hasMore?: boolean
+  }
+  stats?: Record<string, number | object>
+  filters?: Record<string, object>
+  statuses?: Array<object>
+  formats?: Array<object>
+  genres?: Array<object>
+  message?: string
+  error?: string
+  exportedAt?: string
+  lists?: Record<string, MockRow[]>
+  imported?: number
+  updated?: number
+  skipped?: number
+}
+
 interface MockUser {
   id: string
   username: string
   email: string
   permissions: number[]
-  customization: any
+  customization: Record<string, string | number | boolean | null> | null
   passwordChangedAt: Date | null
 }
 
 let mockUsers: MockUser[] = []
 
 // Media catalogs
-let mockAnime: any[] = []
-let mockManga: any[] = []
-let mockMovies: any[] = []
-let mockTv: any[] = []
-let mockGames: any[] = []
-let mockBooks: any[] = []
-let mockMusic: any[] = []
-let mockOther: any[] = []
+let mockAnime: MockRow[] = []
+let mockManga: MockRow[] = []
+let mockMovies: MockRow[] = []
+let mockTv: MockRow[] = []
+let mockGames: MockRow[] = []
+let mockBooks: MockRow[] = []
+let mockMusic: MockRow[] = []
+let mockOther: MockRow[] = []
 
 // User list entries
-let mockAnimeLists: any[] = []
-let mockMangaLists: any[] = []
-let mockMovieLists: any[] = []
-let mockTvLists: any[] = []
-let mockGameLists: any[] = []
-let mockBookLists: any[] = []
-let mockMusicLists: any[] = []
-let mockOtherLists: any[] = []
+let mockAnimeLists: MockRow[] = []
+let mockMangaLists: MockRow[] = []
+let mockMovieLists: MockRow[] = []
+let mockTvLists: MockRow[] = []
+let mockGameLists: MockRow[] = []
+let mockBookLists: MockRow[] = []
+let mockMusicLists: MockRow[] = []
+let mockOtherLists: MockRow[] = []
 
 function setupPrismaMock() {
   mockUsers = [
@@ -230,26 +257,50 @@ function setupPrismaMock() {
   mockOtherLists = []
 
   // User queries
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Helper to attach list model mock handlers
   function bindListMock(
     modelName: string,
-    mockListArray: any[],
-    catalogArray: any[],
+    mockListArray: MockRow[],
+    catalogArray: MockRow[],
     mediaField: string,
     idField: string
   ) {
-    const model = (prisma as any)[modelName]
-    const catalog = (prisma as any)[mediaField]
+    const model = (
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    )[modelName]!
+    const catalog = (
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    )[mediaField]!
 
-    catalog.findUnique = async ({ where }: any) => {
+    catalog.findUnique = async ({ where }) => {
       return catalogArray.find((m) => m.id === where.id) ?? null
     }
 
-    model.count = async ({ where }: any) => {
+    model.count = async ({ where }) => {
       return mockListArray.filter((item) => {
         if (where.userId && item.userId !== where.userId) return false
         if (where.status && item.status !== where.status) return false
@@ -257,7 +308,7 @@ function setupPrismaMock() {
       }).length
     }
 
-    model.findMany = async ({ where, skip = 0, take = 40 }: any) => {
+    model.findMany = async ({ where, skip = 0, take = 40 }) => {
       const filtered = mockListArray.filter((item) => {
         if (where.userId && item.userId !== where.userId) return false
         if (where.status && item.status !== where.status) return false
@@ -273,7 +324,7 @@ function setupPrismaMock() {
       })
     }
 
-    model.findUnique = async ({ where }: any) => {
+    model.findUnique = async ({ where }) => {
       const compoundKey = `userId_${idField}`
       const target = where[compoundKey]
       if (target) {
@@ -290,7 +341,7 @@ function setupPrismaMock() {
       return null
     }
 
-    model.upsert = async ({ where, create, update }: any) => {
+    model.upsert = async ({ where, create, update }) => {
       const compoundKey = `userId_${idField}`
       const target = where[compoundKey]
       const idx = mockListArray.findIndex(
@@ -319,7 +370,7 @@ function setupPrismaMock() {
       }
     }
 
-    model.create = async ({ data }: any) => {
+    model.create = async ({ data }) => {
       const now = new Date()
       const created = {
         id: mockListArray.length + 1,
@@ -331,7 +382,7 @@ function setupPrismaMock() {
       return created
     }
 
-    model.update = async ({ where, data }: any) => {
+    model.update = async ({ where, data }) => {
       const idx = mockListArray.findIndex((i) => i.id === where.id)
       if (idx !== -1) {
         mockListArray[idx] = {
@@ -344,7 +395,7 @@ function setupPrismaMock() {
       return data
     }
 
-    model.delete = async ({ where }: any) => {
+    model.delete = async ({ where }) => {
       const idx = mockListArray.findIndex((i) => i.id === where.id)
       if (idx === -1) throw new Error("Not found")
       const [deleted] = mockListArray.splice(idx, 1)
@@ -355,7 +406,7 @@ function setupPrismaMock() {
       return catalogArray[0] ?? null
     }
 
-    catalog.create = async ({ data }: any) => {
+    catalog.create = async ({ data }) => {
       const created = { id: catalogArray.length + 1, ...data }
       catalogArray.push(created)
       return created
@@ -371,19 +422,27 @@ function setupPrismaMock() {
   bindListMock("musicList", mockMusicLists, mockMusic, "music", "musicId")
   bindListMock("otherList", mockOtherLists, mockOther, "other", "otherId")
 
-  const mockCustomLists: any[] = []
-  ;(prisma as any).customList = {
-    findMany: async ({ where }: any) =>
+  const mockCustomLists: MockRow[] = []
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).customList = {
+    findMany: async ({ where }) =>
       mockCustomLists.filter(
         (l) => !where?.userId || l.userId === where.userId
       ),
-    findFirst: async ({ where }: any) =>
+    findFirst: async ({ where }) =>
       mockCustomLists.find(
         (l) =>
           (!where?.userId || l.userId === where.userId) &&
           (!where?.name || l.name === where.name)
       ) ?? null,
-    create: async ({ data }: any) => {
+    create: async ({ data }) => {
       const created = {
         id: `cl-${mockCustomLists.length + 1}`,
         entries: [],
@@ -424,7 +483,7 @@ const app = new Elysia()
 
 describe("Comprehensive Borealis Media Lists Test Suite", () => {
   let aliceToken: string
-  let bobToken: string
+  let _bobToken: string
   const ALICE_ID = "00000000-0000-0000-0000-000000000001"
   const BOB_ID = "00000000-0000-0000-0000-000000000002"
 
@@ -437,7 +496,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
       email: "alice@example.com",
     })
 
-    bobToken = await signUserJwt({
+    _bobToken = await signUserJwt({
       id: BOB_ID,
       username: "bob",
       email: "bob@example.com",
@@ -462,7 +521,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as ListApiResponse
       expect(data.success).toBe(true)
       expect(data.items).toEqual([])
       expect(data.pagination.total).toBe(0)
@@ -485,7 +544,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as ListApiResponse
       expect(data.success).toBe(true)
       expect(data.entry.animeId).toBe(1)
       expect(data.entry.progress).toBe(5)
@@ -514,7 +573,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as ListApiResponse
       expect(data.success).toBe(true)
       expect(data.inList).toBe(true)
       expect(data.entry.progress).toBe(10)
@@ -545,7 +604,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(incRes.status).toBe(200)
-      const incData = (await incRes.json()) as any
+      const incData = (await incRes.json()) as ListApiResponse
       expect(incData.success).toBe(true)
       expect(incData.entry.progress).toBe(28) // clamped
       expect(incData.entry.status).toBe("COMPLETED")
@@ -573,7 +632,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as ListApiResponse
       expect(data.success).toBe(true)
       expect(data.stats.total).toBe(1)
       expect(data.stats.statusCounts.COMPLETED).toBe(1)
@@ -599,11 +658,11 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as ListApiResponse
       expect(data.success).toBe(true)
-      expect(data.statuses.some((s: any) => s.value === "WATCHING")).toBe(true)
-      expect(data.genres.some((g: any) => g.value === "Adventure")).toBe(true)
-      expect(data.years.some((y: any) => y.value === 2023)).toBe(true)
+      expect(data.statuses.some((s) => s.value === "WATCHING")).toBe(true)
+      expect(data.genres.some((g) => g.value === "Adventure")).toBe(true)
+      expect(data.years.some((y) => y.value === 2023)).toBe(true)
     })
 
     it("DELETE /borealis/lists/anime/:animeId removes anime from list", async () => {
@@ -631,7 +690,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
-      const checkData = (await checkRes.json()) as any
+      const checkData = (await checkRes.json()) as ListApiResponse
       expect(checkData.inList).toBe(false)
     })
   })
@@ -671,7 +730,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(incRes.status).toBe(200)
-      const incData = (await incRes.json()) as any
+      const incData = (await incRes.json()) as ListApiResponse
       expect(incData.entry.chaptersProgress).toBe(55)
 
       // Get stats
@@ -681,7 +740,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(statsRes.status).toBe(200)
-      const statsData = (await statsRes.json()) as any
+      const statsData = (await statsRes.json()) as ListApiResponse
       expect(statsData.stats.total).toBe(1)
       expect(statsData.stats.totalProgress).toBe(55)
 
@@ -700,7 +759,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(listRes.status).toBe(200)
-      const listData = (await listRes.json()) as any
+      const listData = (await listRes.json()) as ListApiResponse
       expect(listData.items.length).toBe(1)
       expect(listData.items[0].media.titlePrimary).toBe("Chainsaw Man")
 
@@ -748,7 +807,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(incRes.status).toBe(200)
-      const incData = (await incRes.json()) as any
+      const incData = (await incRes.json()) as ListApiResponse
       expect(incData.entry.rewatched).toBe(2)
 
       // Stats
@@ -811,7 +870,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(incRes.status).toBe(200)
-      const incData = (await incRes.json()) as any
+      const incData = (await incRes.json()) as ListApiResponse
       expect(incData.entry.progress).toBe(23)
 
       // Stats
@@ -866,7 +925,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(incRes.status).toBe(200)
-      const incData = (await incRes.json()) as any
+      const incData = (await incRes.json()) as ListApiResponse
       expect(incData.entry.progress).toBe(55)
 
       // Stats
@@ -921,7 +980,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(incRes.status).toBe(200)
-      const incData = (await incRes.json()) as any
+      const incData = (await incRes.json()) as ListApiResponse
       expect(incData.entry.progressPages).toBe(250)
 
       // Stats
@@ -976,7 +1035,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(incRes.status).toBe(200)
-      const incData = (await incRes.json()) as any
+      const incData = (await incRes.json()) as ListApiResponse
       expect(incData.entry.playCount).toBe(20)
 
       // Stats
@@ -1025,7 +1084,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(listRes.status).toBe(200)
-      const listData = (await listRes.json()) as any
+      const listData = (await listRes.json()) as ListApiResponse
       expect(listData.success).toBe(true)
       expect(Array.isArray(listData.items)).toBe(true)
       expect(listData.pagination.page).toBe(1)
@@ -1038,7 +1097,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(statsRes.status).toBe(200)
-      const statsData = (await statsRes.json()) as any
+      const statsData = (await statsRes.json()) as ListApiResponse
       expect(statsData.success).toBe(true)
       expect(statsData.stats.total).toBe(0)
 
@@ -1049,7 +1108,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(filtersRes.status).toBe(200)
-      const filtersData = (await filtersRes.json()) as any
+      const filtersData = (await filtersRes.json()) as ListApiResponse
       expect(filtersData.success).toBe(true)
       expect(Array.isArray(filtersData.statuses)).toBe(true)
 
@@ -1060,7 +1119,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(getSingleRes.status).toBe(200)
-      const singleData = (await getSingleRes.json()) as any
+      const singleData = (await getSingleRes.json()) as ListApiResponse
       expect(singleData.success).toBe(true)
       expect(singleData.inList).toBe(false)
 
@@ -1081,7 +1140,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(postRes.status).toBe(200)
-      const postData = (await postRes.json()) as any
+      const postData = (await postRes.json()) as ListApiResponse
       expect(postData.success).toBe(true)
       expect(postData.entry.otherId).toBe(42)
       expect(postData.entry.status).toBe("IN_PROGRESS")
@@ -1099,7 +1158,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(incRes.status).toBe(200)
-      const incData = (await incRes.json()) as any
+      const incData = (await incRes.json()) as ListApiResponse
       expect(incData.success).toBe(true)
       expect(incData.entry.progress).toBe(13)
 
@@ -1111,7 +1170,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(delRes.status).toBe(200)
-      const delData = (await delRes.json()) as any
+      const delData = (await delRes.json()) as ListApiResponse
       expect(delData.success).toBe(true)
     })
   })
@@ -1177,7 +1236,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as ListApiResponse
       expect(data.success).toBe(true)
       expect(data.imported).toBeGreaterThan(0)
     })
@@ -1189,7 +1248,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as ListApiResponse
       expect(data.success).toBe(true)
       expect(data.version).toBe("1.0")
       expect(data.source).toBe("IRIS")
@@ -1204,7 +1263,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as ListApiResponse
       expect(data.success).toBe(true)
       expect(data.data.overview).toBeDefined()
       expect(typeof data.data.overview.totalTitles).toBe("number")
@@ -1219,7 +1278,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
         })
       )
       expect(filteredRes.status).toBe(200)
-      const filteredData = (await filteredRes.json()) as any
+      const filteredData = (await filteredRes.json()) as ListApiResponse
       expect(filteredData.success).toBe(true)
       expect(filteredData.data.isPeriodFiltered).toBe(true)
       expect(filteredData.data.period.year).toBe(2026)

@@ -29,7 +29,8 @@ export class KiroshiHistoryServ extends BaseService {
     const dbUser = await prisma.orm.public.User.select("settings").first({
       id: userId,
     })
-    const userSettings = (dbUser?.settings as any) || {}
+    const userSettings =
+      (dbUser?.settings as { search?: { historyEnabled?: boolean } }) || {}
     const historyEnabled = userSettings?.search?.historyEnabled !== false
     if (!historyEnabled) {
       return { success: true, id: "" }
@@ -57,7 +58,9 @@ export class KiroshiHistoryServ extends BaseService {
       .where((s) => s.createdAt.lt(thirtyDaysAgo))
       .deleteAll()
       .toArray()
-      .catch(() => {})
+      .catch((err) => {
+        console.warn("Background operation failed:", err)
+      })
 
     return {
       success: true,

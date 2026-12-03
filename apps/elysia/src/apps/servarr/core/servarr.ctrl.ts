@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { ServarrModel } from "../_shared/servarr.model"
@@ -18,9 +19,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.blocklistResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.blocklistResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, session: userSession }) => {
@@ -38,9 +39,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.deleteBlocklistResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.deleteBlocklistResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, body, session: userSession }) => {
@@ -54,9 +55,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
         body: ServarrModel.commandBody,
         detail: { summary: `Run ${app} command`, tags: [`Servarr - ${app}`] },
         response: {
-          200: ServarrModel.commandResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.commandResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ body, session: userSession }) => {
@@ -64,6 +65,14 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
         return await ServarrServ.executeCommand(app, user.id, body)
       }
     )
+    .use(createServarrAppCoreFilesRouter(app))
+}
+
+function createServarrAppCoreFilesRouter<const T extends "sonarr" | "radarr">(
+  app: T
+) {
+  return new Elysia({ prefix: `/${app}` })
+    .use(session())
     .get(
       "/files",
       {
@@ -73,9 +82,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.filesResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.filesResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, session: userSession }) => {
@@ -93,9 +102,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.deleteFileResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.deleteFileResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, body, session: userSession }) => {
@@ -103,6 +112,14 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
         return await ServarrServ.deleteFile(app, user.id, query, body)
       }
     )
+    .use(createServarrAppCoreHistoryRouter(app))
+}
+
+function createServarrAppCoreHistoryRouter<const T extends "sonarr" | "radarr">(
+  app: T
+) {
+  return new Elysia({ prefix: `/${app}` })
+    .use(session())
     .get(
       "/history",
       {
@@ -112,9 +129,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.historyResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.historyResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, session: userSession }) => {
@@ -127,9 +144,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
       {
         detail: { summary: `List ${app} indexers`, tags: [`Servarr - ${app}`] },
         response: {
-          200: ServarrModel.indexerResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.indexerResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ session: userSession }) => {
@@ -145,9 +162,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.libraryResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.libraryResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ session: userSession }) => {
@@ -155,15 +172,23 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
         return await ServarrServ.getLibrary(app, user.id)
       }
     )
+    .use(createServarrAppCoreManageRouter(app))
+}
+
+function createServarrAppCoreManageRouter<const T extends "sonarr" | "radarr">(
+  app: T
+) {
+  return new Elysia({ prefix: `/${app}` })
+    .use(session())
     .get(
       "/lookup",
       {
         query: ServarrModel.lookupQuery,
         detail: { summary: `Lookup ${app} media`, tags: [`Servarr - ${app}`] },
         response: {
-          200: ServarrModel.lookupResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.lookupResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, session: userSession }) => {
@@ -180,9 +205,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.addLookupResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.addLookupResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ body, session: userSession }) => {
@@ -199,9 +224,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.managePutResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.managePutResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ body, session: userSession }) => {
@@ -218,9 +243,9 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.manageDeleteResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.manageDeleteResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ body, session: userSession }) => {
@@ -244,9 +269,9 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.manualImportResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.manualImportResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, session: userSession }) => {
@@ -263,9 +288,9 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.executeManualImportResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.executeManualImportResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ body, session: userSession }) => {
@@ -282,9 +307,9 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.queueResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.queueResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, session: userSession }) => {
@@ -302,9 +327,9 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.deleteQueueResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.deleteQueueResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, body, session: userSession }) => {
@@ -312,6 +337,14 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
         return await ServarrServ.deleteQueue(app, user.id, query, body)
       }
     )
+    .use(createServarrAppOpsReleaseRouter(app))
+}
+
+function createServarrAppOpsReleaseRouter<const T extends "sonarr" | "radarr">(
+  app: T
+) {
+  return new Elysia({ prefix: `/${app}` })
+    .use(session())
     .get(
       "/release",
       {
@@ -321,9 +354,9 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.releaseResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.releaseResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, session: userSession }) => {
@@ -331,6 +364,14 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
         return await ServarrServ.getReleases(app, user.id, query)
       }
     )
+    .use(createServarrAppOpsGrabRouter(app))
+}
+
+function createServarrAppOpsGrabRouter<const T extends "sonarr" | "radarr">(
+  app: T
+) {
+  return new Elysia({ prefix: `/${app}` })
+    .use(session())
     .post(
       "/release",
       {
@@ -340,9 +381,9 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.grabReleaseResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.grabReleaseResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ body, session: userSession }) => {
@@ -359,9 +400,9 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.renameResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.renameResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, session: userSession }) => {
@@ -378,9 +419,9 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.executeRenameResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.executeRenameResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ body, session: userSession }) => {
@@ -388,6 +429,14 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
         return await ServarrServ.executeRename(app, user.id, body)
       }
     )
+    .use(createServarrAppOpsWantedRouter(app))
+}
+
+function createServarrAppOpsWantedRouter<const T extends "sonarr" | "radarr">(
+  app: T
+) {
+  return new Elysia({ prefix: `/${app}` })
+    .use(session())
     .get(
       "/wanted/cutoff",
       {
@@ -397,9 +446,9 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.wantedResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.wantedResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, session: userSession }) => {
@@ -416,9 +465,9 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
           tags: [`Servarr - ${app}`],
         },
         response: {
-          200: ServarrModel.wantedResponse,
-          401: ServarrModel.unauthorizedError,
-          422: ServarrModel.validationError,
+          [HTTP_STATUS.OK]: ServarrModel.wantedResponse,
+          [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+          [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
         },
       },
       async ({ query, session: userSession }) => {
@@ -448,9 +497,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Blocklist"],
       },
       response: {
-        200: ServarrModel.blocklistResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.blocklistResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -473,9 +522,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Blocklist"],
       },
       response: {
-        200: ServarrModel.deleteBlocklistResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.deleteBlocklistResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, body, session: userSession }) => {
@@ -501,9 +550,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Command"],
       },
       response: {
-        200: ServarrModel.commandResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.commandResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, body, session: userSession }) => {
@@ -529,9 +578,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Files"],
       },
       response: {
-        200: ServarrModel.filesResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.filesResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -554,9 +603,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Files"],
       },
       response: {
-        200: ServarrModel.deleteFileResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.deleteFileResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, body, session: userSession }) => {
@@ -582,9 +631,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - History"],
       },
       response: {
-        200: ServarrModel.historyResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.historyResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -608,9 +657,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Indexer"],
       },
       response: {
-        200: ServarrModel.indexerResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.indexerResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -635,9 +684,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Library"],
       },
       response: {
-        200: ServarrModel.libraryResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.libraryResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -663,9 +712,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Lookup"],
       },
       response: {
-        200: ServarrModel.lookupResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.lookupResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -686,9 +735,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Lookup"],
       },
       response: {
-        200: ServarrModel.addLookupResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.addLookupResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, body, session: userSession }) => {
@@ -714,9 +763,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Manage"],
       },
       response: {
-        200: ServarrModel.managePutResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.managePutResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, body, session: userSession }) => {
@@ -737,9 +786,9 @@ const servarrGenericCoreRouter = new Elysia()
         tags: ["Servarr - Manage"],
       },
       response: {
-        200: ServarrModel.manageDeleteResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.manageDeleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, body, session: userSession }) => {
@@ -767,9 +816,9 @@ const servarrGenericOpsRouter = new Elysia()
         tags: ["Servarr - Manual Import"],
       },
       response: {
-        200: ServarrModel.manualImportResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.manualImportResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -790,9 +839,9 @@ const servarrGenericOpsRouter = new Elysia()
         tags: ["Servarr - Manual Import"],
       },
       response: {
-        200: ServarrModel.executeManualImportResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.executeManualImportResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, body, session: userSession }) => {
@@ -817,9 +866,9 @@ const servarrGenericOpsRouter = new Elysia()
         tags: ["Servarr - Queue"],
       },
       response: {
-        200: ServarrModel.queueResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.queueResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -841,9 +890,9 @@ const servarrGenericOpsRouter = new Elysia()
         tags: ["Servarr - Queue"],
       },
       response: {
-        200: ServarrModel.deleteQueueResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.deleteQueueResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, body, session: userSession }) => {
@@ -869,9 +918,9 @@ const servarrGenericOpsRouter = new Elysia()
         tags: ["Servarr - Release"],
       },
       response: {
-        200: ServarrModel.releaseResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.releaseResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -893,9 +942,9 @@ const servarrGenericOpsRouter = new Elysia()
         tags: ["Servarr - Release"],
       },
       response: {
-        200: ServarrModel.grabReleaseResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.grabReleaseResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, body, session: userSession }) => {
@@ -921,9 +970,9 @@ const servarrGenericOpsRouter = new Elysia()
         tags: ["Servarr - Rename"],
       },
       response: {
-        200: ServarrModel.renameResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.renameResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -944,9 +993,9 @@ const servarrGenericOpsRouter = new Elysia()
         tags: ["Servarr - Rename"],
       },
       response: {
-        200: ServarrModel.executeRenameResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.executeRenameResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, body, session: userSession }) => {
@@ -975,9 +1024,9 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Wanted"],
       },
       response: {
-        200: ServarrModel.wantedResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.wantedResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -998,9 +1047,9 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Wanted"],
       },
       response: {
-        200: ServarrModel.wantedResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.wantedResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -1024,8 +1073,8 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.radarrMoviesFeedResponse,
-        401: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.OK]: ServarrModel.radarrMoviesFeedResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -1045,8 +1094,8 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.radarrMoviesFeedResponse,
-        401: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.OK]: ServarrModel.radarrMoviesFeedResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -1066,8 +1115,8 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.radarrMoviesFeedResponse,
-        401: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.OK]: ServarrModel.radarrMoviesFeedResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -1087,7 +1136,7 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.qualityProfileResponse,
+        [HTTP_STATUS.OK]: ServarrModel.qualityProfileResponse,
       },
     },
     () => ServarrServ.getQualityProfiles()
@@ -1103,7 +1152,7 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.systemStatusResponse,
+        [HTTP_STATUS.OK]: ServarrModel.systemStatusResponse,
       },
     },
     () => ServarrServ.getSystemStatus()
@@ -1120,8 +1169,8 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.radarrMoviesFeedResponse,
-        401: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.OK]: ServarrModel.radarrMoviesFeedResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -1141,7 +1190,7 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.qualityProfileResponse,
+        [HTTP_STATUS.OK]: ServarrModel.qualityProfileResponse,
       },
     },
     () => ServarrServ.getQualityProfiles()
@@ -1157,7 +1206,7 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.systemStatusResponse,
+        [HTTP_STATUS.OK]: ServarrModel.systemStatusResponse,
       },
     },
     () => ServarrServ.getSystemStatus()
@@ -1174,9 +1223,9 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.radarrMovieDetailResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.radarrMovieDetailResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { id }, session: userSession }) => {
@@ -1198,9 +1247,9 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.radarrMovieUpdateResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.radarrMovieUpdateResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { id }, body, session: userSession }) => {
@@ -1222,9 +1271,9 @@ const servarrWantedRadarrRouter = new Elysia()
         tags: ["Servarr - Radarr"],
       },
       response: {
-        200: ServarrModel.deleteItemResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.deleteItemResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { id }, query, body, session: userSession }) => {
@@ -1263,8 +1312,8 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.sonarrSeriesFeedResponse,
-        401: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.OK]: ServarrModel.sonarrSeriesFeedResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -1284,8 +1333,8 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.sonarrSeriesFeedResponse,
-        401: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.OK]: ServarrModel.sonarrSeriesFeedResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -1305,7 +1354,7 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.qualityProfileResponse,
+        [HTTP_STATUS.OK]: ServarrModel.qualityProfileResponse,
       },
     },
     () => ServarrServ.getQualityProfiles()
@@ -1321,7 +1370,7 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.systemStatusResponse,
+        [HTTP_STATUS.OK]: ServarrModel.systemStatusResponse,
       },
     },
     () => ServarrServ.getSystemStatus()
@@ -1338,8 +1387,8 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.sonarrSeriesFeedResponse,
-        401: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.OK]: ServarrModel.sonarrSeriesFeedResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -1359,8 +1408,8 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.sonarrSeriesFeedResponse,
-        401: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.OK]: ServarrModel.sonarrSeriesFeedResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -1380,7 +1429,7 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.qualityProfileResponse,
+        [HTTP_STATUS.OK]: ServarrModel.qualityProfileResponse,
       },
     },
     () => ServarrServ.getQualityProfiles()
@@ -1396,7 +1445,7 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.systemStatusResponse,
+        [HTTP_STATUS.OK]: ServarrModel.systemStatusResponse,
       },
     },
     () => ServarrServ.getSystemStatus()
@@ -1414,9 +1463,9 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.sonarrSeriesDetailResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.sonarrSeriesDetailResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { id }, session: userSession }) => {
@@ -1438,9 +1487,9 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.sonarrSeriesUpdateResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.sonarrSeriesUpdateResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { id }, body, session: userSession }) => {
@@ -1462,9 +1511,9 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.deleteItemResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.deleteItemResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { id }, query, body, session: userSession }) => {
@@ -1497,9 +1546,9 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.episodeMonitorResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.episodeMonitorResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -1524,9 +1573,9 @@ const servarrSonarrRouter = new Elysia()
         tags: ["Servarr - Sonarr"],
       },
       response: {
-        200: ServarrModel.sonarrEpisodeUpdateResponse,
-        401: ServarrModel.unauthorizedError,
-        422: ServarrModel.validationError,
+        [HTTP_STATUS.OK]: ServarrModel.sonarrEpisodeUpdateResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
       },
     },
     async ({ params: { id }, body, session: userSession }) => {

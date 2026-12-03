@@ -15,7 +15,7 @@ interface MockUser {
   username: string
   email: string
   permissions: number[]
-  customization: any
+  customization: Record<string, string | number | boolean | null> | null
   passwordChangedAt: Date | null
 }
 
@@ -127,17 +127,33 @@ function setupPrismaMock() {
   mockFriends = []
 
   // Mock User findUnique
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock UserBlock findFirst
-  ;((prisma as any).userBlock.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).userBlock!.findFirst = async ({ where }) => {
     if (where.OR) {
       return (
         mockBlocks.find((b) =>
           where.OR.some(
-            (cond: any) =>
+            (cond) =>
               cond.blockerId === b.blockerId && cond.blockedId === b.blockedId
           )
         ) ?? null
@@ -147,13 +163,20 @@ function setupPrismaMock() {
   }
 
   // Mock Friend findFirst
-  ;((prisma as any).friend.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).friend!.findFirst = async ({ where }) => {
     if (where.OR) {
       return (
         mockFriends.find((f) =>
           where.OR.some(
-            (cond: any) =>
-              cond.userId === f.userId && cond.friendId === f.friendId
+            (cond) => cond.userId === f.userId && cond.friendId === f.friendId
           )
         ) ?? null
       )
@@ -166,16 +189,21 @@ function setupPrismaMock() {
   }
 
   // Mock ListComment findUnique
-  ;((prisma as any).listComment.findUnique as any) = async ({
-    where,
-    include,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).listComment!.findUnique = async ({ where, include }) => {
     const comment = mockComments.find((c) => c.id === where.id)
     if (!comment) return null
 
     const author = mockUsers.find((u) => u.id === comment.authorId)!
     const reply = mockReplies.find((r) => r.commentId === comment.id)
-    let replyWithAuthor: any = null
+    let replyWithAuthor: (MockReply & { author: MockUser }) | null = null
     if (reply && include?.reply) {
       const replyAuthor = mockUsers.find((u) => u.id === reply.authorId)!
       replyWithAuthor = { ...reply, author: replyAuthor }
@@ -189,12 +217,15 @@ function setupPrismaMock() {
   }
 
   // Mock ListComment findMany
-  ;((prisma as any).listComment.findMany as any) = async ({
-    where,
-    orderBy,
-    skip = 0,
-    take = 10,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).listComment!.findMany = async ({ where, orderBy, skip = 0, take = 10 }) => {
     let filtered = mockComments.filter((c) => {
       if (where.listOwnerId && c.listOwnerId !== where.listOwnerId) return false
       if (where.mediaType && c.mediaType !== where.mediaType) return false
@@ -210,7 +241,7 @@ function setupPrismaMock() {
     return filtered.slice(skip, skip + take).map((c) => {
       const author = mockUsers.find((u) => u.id === c.authorId)!
       const reply = mockReplies.find((r) => r.commentId === c.id)
-      let replyWithAuthor: any = null
+      let replyWithAuthor: (MockReply & { author: MockUser }) | null = null
       if (reply) {
         const replyAuthor = mockUsers.find((u) => u.id === reply.authorId)!
         replyWithAuthor = { ...reply, author: replyAuthor }
@@ -224,7 +255,15 @@ function setupPrismaMock() {
   }
 
   // Mock ListComment count
-  ;((prisma as any).listComment.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).listComment!.count = async ({ where }) => {
     return mockComments.filter((c) => {
       if (where.listOwnerId && c.listOwnerId !== where.listOwnerId) return false
       if (where.mediaType && c.mediaType !== where.mediaType) return false
@@ -233,7 +272,15 @@ function setupPrismaMock() {
   }
 
   // Mock ListComment create
-  ;((prisma as any).listComment.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).listComment!.create = async ({ data }) => {
     const item: MockListComment = {
       id: `comment-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       listOwnerId: data.listOwnerId,
@@ -255,7 +302,15 @@ function setupPrismaMock() {
   }
 
   // Mock ListComment delete
-  ;((prisma as any).listComment.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).listComment!.delete = async ({ where }) => {
     const idx = mockComments.findIndex((c) => c.id === where.id)
     if (idx === -1) throw new Error("Comment not found")
     const [deleted] = mockComments.splice(idx, 1)
@@ -265,15 +320,22 @@ function setupPrismaMock() {
   }
 
   // Mock ListCommentReply findUnique
-  ;((prisma as any).listCommentReply.findUnique as any) = async ({
-    where,
-    include,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).listCommentReply!.findUnique = async ({ where, include }) => {
     const reply = mockReplies.find((r) => r.id === where.id)
     if (!reply) return null
 
     const author = mockUsers.find((u) => u.id === reply.authorId)!
-    let commentWithData: any = null
+    let commentWithData:
+      | (MockComment & { author: MockUser; parentComment?: MockComment | null })
+      | null = null
     if (include?.comment) {
       commentWithData = mockComments.find((c) => c.id === reply.commentId)
     }
@@ -286,7 +348,15 @@ function setupPrismaMock() {
   }
 
   // Mock ListCommentReply create
-  ;((prisma as any).listCommentReply.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).listCommentReply!.create = async ({ data }) => {
     const item: MockListCommentReply = {
       id: `reply-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       commentId: data.commentId,
@@ -305,9 +375,15 @@ function setupPrismaMock() {
   }
 
   // Mock ListCommentReply delete
-  ;((prisma as any).listCommentReply.delete as any) = async ({
-    where,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).listCommentReply!.delete = async ({ where }) => {
     const idx = mockReplies.findIndex((r) => r.id === where.id)
     if (idx === -1) throw new Error("Reply not found")
     const [deleted] = mockReplies.splice(idx, 1)
@@ -417,7 +493,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
     it("returns paginated profile comments with author profile metadata", async () => {
       // Create 3 profile comments on Alice's profile
       for (let i = 1; i <= 3; i++) {
-        await (prisma as any).listComment.create({
+        await (
+          prisma as unknown as Record<
+            string,
+            Record<
+              string,
+              (
+                ...args: never[]
+              ) => Promise<object | null | number> | object | void
+            >
+          >
+        ).listComment!.create!({
           data: {
             listOwnerId: ALICE_ID,
             mediaType: "profile",
@@ -429,7 +515,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
       }
 
       // Also create 1 comment on Bob's profile to verify target isolation
-      await (prisma as any).listComment.create({
+      await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: BOB_ID,
           mediaType: "profile",
@@ -638,7 +734,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
 
     it("returns paginated comments for specific media list domain", async () => {
       // 2 comments on Alice's anime list
-      await (prisma as any).listComment.create({
+      await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "anime",
@@ -646,7 +752,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
           content: "Anime list comment 1",
         },
       })
-      await (prisma as any).listComment.create({
+      await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "anime",
@@ -656,7 +772,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
       })
 
       // 1 comment on Alice's manga list (should not appear in anime list)
-      await (prisma as any).listComment.create({
+      await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "manga",
@@ -821,7 +947,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
 
     it("fails (403) when user is not the list or profile owner (only owner can reply)", async () => {
       // Bob commented on Alice's profile
-      const comment = await (prisma as any).listComment.create({
+      const comment = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "profile",
@@ -847,7 +983,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
     })
 
     it("fails (400) when a reply already exists on the comment (max 1 reply)", async () => {
-      const comment = await (prisma as any).listComment.create({
+      const comment = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "profile",
@@ -856,7 +1002,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
         },
       })
       // Alice replies once
-      await (prisma as any).listCommentReply.create({
+      await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listCommentReply!.create!({
         data: {
           commentId: comment.id,
           authorId: ALICE_ID,
@@ -881,7 +1037,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
     })
 
     it("successfully posts an owner reply to the comment", async () => {
-      const comment = await (prisma as any).listComment.create({
+      const comment = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "profile",
@@ -938,7 +1104,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
     })
 
     it("fails (403) when user is not reply author, not list owner, and not admin", async () => {
-      const comment = await (prisma as any).listComment.create({
+      const comment = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "profile",
@@ -946,7 +1122,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
           content: "Comment",
         },
       })
-      const reply = await (prisma as any).listCommentReply.create({
+      const reply = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listCommentReply!.create!({
         data: {
           commentId: comment.id,
           authorId: ALICE_ID,
@@ -970,7 +1156,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
     })
 
     it("allows reply author (or list owner) to delete the reply", async () => {
-      const comment = await (prisma as any).listComment.create({
+      const comment = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "profile",
@@ -978,7 +1174,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
           content: "Comment",
         },
       })
-      const reply = await (prisma as any).listCommentReply.create({
+      const reply = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listCommentReply!.create!({
         data: {
           commentId: comment.id,
           authorId: ALICE_ID,
@@ -1003,7 +1209,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
     })
 
     it("allows system administrator to delete any reply", async () => {
-      const comment = await (prisma as any).listComment.create({
+      const comment = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "profile",
@@ -1011,7 +1227,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
           content: "Comment",
         },
       })
-      const reply = await (prisma as any).listCommentReply.create({
+      const reply = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listCommentReply!.create!({
         data: {
           commentId: comment.id,
           authorId: ALICE_ID,
@@ -1061,7 +1287,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
 
     it("fails (403) when user is not comment author, not list owner, and not admin", async () => {
       // Bob commented on Alice's profile
-      const comment = await (prisma as any).listComment.create({
+      const comment = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "profile",
@@ -1083,7 +1319,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
     })
 
     it("allows comment author to delete their own comment", async () => {
-      const comment = await (prisma as any).listComment.create({
+      const comment = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "profile",
@@ -1106,7 +1352,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
     })
 
     it("allows list or profile owner to delete any comment on their page", async () => {
-      const comment = await (prisma as any).listComment.create({
+      const comment = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "profile",
@@ -1129,7 +1385,17 @@ describe("Comprehensive Eleuthia Comments & Discussions Test Suite", () => {
     })
 
     it("allows system administrator to delete any comment", async () => {
-      const comment = await (prisma as any).listComment.create({
+      const comment = await (
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).listComment!.create!({
         data: {
           listOwnerId: ALICE_ID,
           mediaType: "profile",

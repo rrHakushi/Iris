@@ -37,69 +37,8 @@ export class KiroshiSearchServ extends BaseService {
    * Dispatches web search to upstream SearXNG core, normalizes results,
    * caches responses, and persists encrypted search history for the user.
    */
-  public static async search(userId: string, query: SearchOptions) {
-    const q = (query.q || "").trim()
-    if (!q) {
-      throw new BadRequest("Query string 'q' is required.")
-    }
-
-    const category = (query.category || "general").toLowerCase()
-    const pageno = Math.max(1, parseInt(query.pageno || "1", 10) || 1)
-    const timeRange = query.time_range || ""
-    const language = query.language || "auto"
-    const safeSearch = query.safesearch || "0"
-    const isPrivateWindow =
-      query.isPrivate === "true" || query.isPrivate === "1"
-
-    // 1. Immediate Query Cache check (60s TTL)
-    const cacheKey = `${category}:${language}:${safeSearch}:${timeRange}:${pageno}:${q.toLowerCase()}`
-    const cached = await searchCache.get<any>(cacheKey)
-    if (cached) {
-      if (!isPrivateWindow) {
-        KiroshiSearchServ.recordSearchHistoryAsync(userId, q, category).catch(
-          () => {}
-        )
-      }
-      return cached
-    }
-
-    // 2. Non-blocking asynchronous Search History persistence
-    if (!isPrivateWindow) {
-      KiroshiSearchServ.recordSearchHistoryAsync(userId, q, category).catch(
-        () => {}
-      )
-    }
-
-    // 4. Proxy to SearXNG core
-    const searxBase = Bun.env.SEARXNG_URL
-    if (!searxBase) {
-      throw new Error("Missing required environment variable: SEARXNG_URL")
-    }
-    const url = new URL("/search", searxBase)
-    url.searchParams.set("q", q)
-    url.searchParams.set("format", "json")
-
-    if (category && category !== "general") {
-      const searxCategory =
-        category === "social_media" ? "social media" : category
-      url.searchParams.set("categories", searxCategory)
-    }
-    if (pageno > 1) {
-      url.searchParams.set("pageno", String(pageno))
-    }
-    if (timeRange && timeRange !== "anytime") {
-      url.searchParams.set("time_range", timeRange)
-    }
-    if (language && language !== "auto") {
-      url.searchParams.set("language", language)
-    }
-    if (safeSearch) {
-      url.searchParams.set("safesearch", String(safeSearch))
-    }
-
-    const startTime = performance.now()
+  private static async fetchSearxJson(url: URL, searxBase: string) {
     let searxResponse: Response
-
     try {
       searxResponse = await fetch(url.toString(), {
         headers: {
@@ -108,9 +47,9 @@ export class KiroshiSearchServ extends BaseService {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 IRIS-Search/1.0",
         },
       })
-    } catch (fetchErr: any) {
+    } catch (fetchErr) {
       throw new BadGateway(
-        `Could not reach SearXNG instance at ${searxBase}: ${fetchErr?.message || "connection failed"}`
+        `Could not reach SearXNG instance at ${searxBase}: ${fetchErr instanceof Error ? fetchErr.message : "connection failed"}`
       )
     }
 
@@ -133,22 +72,44 @@ export class KiroshiSearchServ extends BaseService {
       )
     }
 
-    const json = (await searxResponse.json().catch(() => null)) as any
+    const json = (await searxResponse.json().catch(() => null)) as {
+      results?: Array<Record<string, unknown>>
+      query?: string
+      number_of_results?: number
+      suggestions?: Array<string | { suggestion?: string }>
+      infoboxes?: Array<{
+        infobox?: string
+        id?: string
+        content?: string
+        img_src?: string
+        urls?: Array<{ title?: string; url?: string }>
+        attributes?: unknown[]
+        engine?: string
+        engines?: string[]
+      }>
+      answers?: Array<string | { answer?: string }>
+      corrections?: unknown[]
+    } | null
     if (!json) {
       throw new BadGateway("Failed to parse SearXNG JSON response")
     }
+    return json
+  }
 
-    const durationMs = Math.round(performance.now() - startTime)
-
-    // 5. Normalize results
-    const rawResults = Array.isArray(json.results) ? json.results : []
-    const results = rawResults.map((item: any) => {
+  private static normalizeSearxResults(
+    rawResults: Array<Record<string, unknown>>
+  ) {
+    return rawResults.map((item) => {
       let contentStr =
-        typeof item.content === "string" ? item.content : item.snippet || ""
+        typeof item.content === "string"
+          ? item.content
+          : (item.snippet as string) || ""
       if (!contentStr && item.address && typeof item.address === "object") {
-        contentStr = Object.values(item.address).filter(Boolean).join(", ")
+        contentStr = Object.values(item.address as Record<string, string>)
+          .filter(Boolean)
+          .join(", ")
       }
-      let urlStr = item.url || ""
+      let urlStr = (item.url as string) || ""
       if (!urlStr && item.latitude && item.longitude) {
         urlStr = `https://www.openstreetmap.org/?mlat=${item.latitude}&mlon=${item.longitude}`
       }
@@ -164,23 +125,109 @@ export class KiroshiSearchServ extends BaseService {
           : item.engine
             ? [String(item.engine)]
             : [],
-        publishedDate: item.publishedDate || item.pubdate || null,
-        thumbnail: item.thumbnail || item.img_src || null,
-        img_src: item.img_src || item.thumbnail || null,
+        publishedDate: (item.publishedDate || item.pubdate || null) as
+          string | null,
+        thumbnail: (item.thumbnail || item.img_src || null) as string | null,
+        img_src: (item.img_src || item.thumbnail || null) as string | null,
         resolution: item.resolution ? String(item.resolution) : null,
         template: item.template ? String(item.template) : undefined,
         score: typeof item.score === "number" ? item.score : undefined,
       }
     })
+  }
+
+  private static buildSearxUrl(
+    q: string,
+    category: string,
+    pageno: number,
+    timeRange: string,
+    language: string,
+    safeSearch: string
+  ): { url: URL; searxBase: string } {
+    const searxBase = Bun.env.SEARXNG_URL
+    if (!searxBase) {
+      throw new Error("Missing required environment variable: SEARXNG_URL")
+    }
+    const url = new URL("/search", searxBase)
+    url.searchParams.set("q", q)
+    url.searchParams.set("format", "json")
+    if (category && category !== "general") {
+      url.searchParams.set(
+        "categories",
+        category === "social_media" ? "social media" : category
+      )
+    }
+    if (pageno > 1) url.searchParams.set("pageno", String(pageno))
+    if (timeRange && timeRange !== "anytime")
+      url.searchParams.set("time_range", timeRange)
+    if (language && language !== "auto")
+      url.searchParams.set("language", language)
+    if (safeSearch) url.searchParams.set("safesearch", String(safeSearch))
+    return { url, searxBase }
+  }
+
+  public static async search(userId: string, query: SearchOptions) {
+    const q = (query.q || "").trim()
+    if (!q) {
+      throw new BadRequest("Query string 'q' is required.")
+    }
+
+    const category = (query.category || "general").toLowerCase()
+    const pageno = Math.max(1, parseInt(query.pageno || "1", 10) || 1)
+    const timeRange = query.time_range || ""
+    const language = query.language || "auto"
+    const safeSearch = query.safesearch || "0"
+    const isPrivateWindow =
+      query.isPrivate === "true" || query.isPrivate === "1"
+
+    // 1. Immediate Query Cache check (60s TTL)
+    const cacheKey = `${category}:${language}:${safeSearch}:${timeRange}:${pageno}:${q.toLowerCase()}`
+    const cached = await searchCache.get<Record<string, unknown>>(cacheKey)
+    if (cached) {
+      if (!isPrivateWindow) {
+        KiroshiSearchServ.recordSearchHistoryAsync(userId, q, category).catch(
+          (err) => {
+            console.warn("Background search history failed:", err)
+          }
+        )
+      }
+      return cached
+    }
+
+    // 2. Non-blocking asynchronous Search History persistence
+    if (!isPrivateWindow) {
+      KiroshiSearchServ.recordSearchHistoryAsync(userId, q, category).catch(
+        (err) => {
+          console.warn("Background search history failed:", err)
+        }
+      )
+    }
+
+    const { url, searxBase } = this.buildSearxUrl(
+      q,
+      category,
+      pageno,
+      timeRange,
+      language,
+      safeSearch
+    )
+
+    const startTime = performance.now()
+    const json = await this.fetchSearxJson(url, searxBase)
+    const durationMs = Math.round(performance.now() - startTime)
+
+    // 5. Normalize results
+    const rawResults = Array.isArray(json.results) ? json.results : []
+    const results = this.normalizeSearxResults(rawResults)
 
     const rawInfoboxes = Array.isArray(json.infoboxes) ? json.infoboxes : []
-    const infoboxes = rawInfoboxes.map((ib: any) => ({
+    const infoboxes = rawInfoboxes.map((ib) => ({
       infobox: String(ib.infobox || "Information"),
       id: ib.id ? String(ib.id) : undefined,
       content: typeof ib.content === "string" ? ib.content : null,
       img_src: ib.img_src || null,
       urls: Array.isArray(ib.urls)
-        ? ib.urls.map((u: any) => ({
+        ? ib.urls.map((u) => ({
             title: u?.title ? String(u.title) : "",
             url: u?.url ? String(u.url) : "",
           }))
@@ -199,20 +246,18 @@ export class KiroshiSearchServ extends BaseService {
           : results.length,
       results,
       suggestions: Array.isArray(json.suggestions)
-        ? json.suggestions.map((s: any) =>
+        ? json.suggestions.map((s) =>
             typeof s === "string" ? s : s?.suggestion || String(s)
           )
         : [],
       answers: Array.isArray(json.answers)
-        ? json.answers.map((a: any) =>
+        ? json.answers.map((a) =>
             typeof a === "string" ? a : a?.answer || JSON.stringify(a)
           )
         : [],
       infoboxes,
       corrections: Array.isArray(json.corrections)
-        ? json.corrections.map((c: any) =>
-            typeof c === "string" ? c : String(c)
-          )
+        ? json.corrections.map((c) => (typeof c === "string" ? c : String(c)))
         : [],
       responseTimeMs: durationMs,
     }
@@ -265,7 +310,8 @@ export class KiroshiSearchServ extends BaseService {
         return query.format === "opensearch" ? [q, []] : { suggestions: [] }
       }
 
-      const data = (await res.json().catch(() => null)) as any
+      const data = (await res.json().catch(() => null)) as
+        unknown[] | { suggestions?: string[] } | null
       let suggestions: string[] = []
 
       if (Array.isArray(data)) {
@@ -307,7 +353,8 @@ export class KiroshiSearchServ extends BaseService {
       const dbUser = await prisma.orm.public.User.select("settings").first({
         id: userId,
       })
-      const userSettings = (dbUser?.settings as any) || {}
+      const userSettings =
+        (dbUser?.settings as { search?: { historyEnabled?: boolean } }) || {}
       const historyEnabled = userSettings?.search?.historyEnabled !== false
       if (!historyEnabled) return
 

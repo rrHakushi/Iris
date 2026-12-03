@@ -53,7 +53,9 @@ export class EmailWorker extends BaseBullMQWorker<
         text: data.text,
       })
     } else {
-      throw new Error(`Unknown email job type: ${(data as any)?.type}`)
+      throw new Error(
+        `Unknown email job type: ${(data as { type?: string })?.type}`
+      )
     }
 
     // Step 2: Return structured delivery confirmation

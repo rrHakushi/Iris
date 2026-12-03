@@ -1,4 +1,5 @@
-import { prisma, and, or } from "@NamelessLiberty/db"
+import { PAGINATION, BOREALIS_LIMITS } from "../constants"
+import { prisma, or } from "@NamelessLiberty/db"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { BaseService } from "../../../core/base/base.serv"
 
@@ -47,8 +48,8 @@ export abstract class BaseBorealisMediaService extends BaseService {
    */
   protected resolveCatalogPagination(
     query?: { cursor?: number; page?: number; limit?: number },
-    defaultLimit = 50,
-    maxLimit = 100
+    defaultLimit = BOREALIS_LIMITS.DEFAULT_LIST,
+    maxLimit = PAGINATION.MAX_LIMIT
   ) {
     // Step 1: Normalize page and clamp limit
     const { page, limit } = this.clampPagination(

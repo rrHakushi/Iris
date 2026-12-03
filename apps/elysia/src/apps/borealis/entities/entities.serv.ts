@@ -1,5 +1,6 @@
+import { PAGINATION, BOREALIS_LIMITS, CACHE_TTL } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
-import { prisma, and, or, countOf } from "@NamelessLiberty/db"
+import { prisma, or, and, countOf } from "@NamelessLiberty/db"
 import { NotFound } from "../../../core/errors/http-errors"
 import { resolveSingleCharacterDescription } from "../_shared/character-description.helper"
 import { cache } from "../../../core/utils/cache"
@@ -40,7 +41,13 @@ export class BorealisEntitiesServ extends BaseService {
 
   public static async getCharacterCatalog(query?: CharacterCatalogQuery) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 40)))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
+      )
+    )
     const skip = (page - 1) * limit
 
     const search = query?.search?.trim()
@@ -141,145 +148,173 @@ export class BorealisEntitiesServ extends BaseService {
           total,
         }
       },
-      600
+      CACHE_TTL.TEN_MINUTES_SECONDS
     )
   }
 
-  public static async getCharacterById(id: number) {
-    const character = await prisma.orm.public.Character.where({ id })
-      .include("mediaCharacters", (mc) =>
-        mc
-          .include("actor")
-          .include("anime", (a) =>
-            a
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "format",
-                "status",
-                "seasonYear",
-                "startDateYear",
-                "episodeCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("manga", (m) =>
-            m
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "format",
-                "status",
-                "startDateYear",
-                "chapterCount",
-                "volumeCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("movie", (m) =>
-            m
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "status",
-                "releaseDateYear",
-                "runtime",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("tv", (t) =>
-            t
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "showType",
-                "status",
-                "firstAiredYear",
-                "episodeCount",
-                "seasonCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("book", (b) =>
-            b
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "format",
-                "status",
-                "releaseDateYear",
-                "pageCount",
-                "chapterCount",
-                "volumeCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .orderBy((m) => m.order.asc())
+  private static async fetchCharacterScreenMedia(characterId: number) {
+    return await prisma.orm.public.MediaCharacter.where((mc) =>
+      and(
+        mc.characterId.eq(characterId),
+        mc.mediaType.in(["ANIME", "MANGA", "MOVIE"])
       )
-      .first()
+    )
+      .include("actor")
+      .include("anime", (a) =>
+        a
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "format",
+            "status",
+            "seasonYear",
+            "startDateYear",
+            "episodeCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .include("manga", (m) =>
+        m
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "format",
+            "status",
+            "startDateYear",
+            "chapterCount",
+            "volumeCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .include("movie", (m) =>
+        m
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "status",
+            "releaseDateYear",
+            "runtime",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .orderBy((m) => m.order.asc())
+      .all()
+  }
+
+  private static async fetchCharacterTvAndBookMedia(characterId: number) {
+    return await prisma.orm.public.MediaCharacter.where((mc) =>
+      and(mc.characterId.eq(characterId), mc.mediaType.in(["TV", "BOOK"]))
+    )
+      .include("actor")
+      .include("tv", (t) =>
+        t
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "showType",
+            "status",
+            "firstAiredYear",
+            "episodeCount",
+            "seasonCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .include("book", (b) =>
+        b
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "format",
+            "status",
+            "releaseDateYear",
+            "pageCount",
+            "chapterCount",
+            "volumeCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .orderBy((m) => m.order.asc())
+      .all()
+  }
+
+  private static async fetchCharacterMedia(characterId: number) {
+    const [screen, tvBook] = await Promise.all([
+      this.fetchCharacterScreenMedia(characterId),
+      this.fetchCharacterTvAndBookMedia(characterId),
+    ])
+    return [...screen, ...tvBook].sort(
+      (a, b) => (a.order ?? 0) - (b.order ?? 0)
+    )
+  }
+  public static async getCharacterById(id: number) {
+    const [character, mediaCharacters] = await Promise.all([
+      prisma.orm.public.Character.where({ id }).first(),
+      this.fetchCharacterMedia(id),
+    ])
 
     if (!character) {
       throw new NotFound(`Character with ID ${id} not found`)
     }
 
+    const fullCharacter = { ...character, mediaCharacters }
     const resolvedDescription =
-      await resolveSingleCharacterDescription(character)
+      await resolveSingleCharacterDescription(fullCharacter)
 
     return {
       success: true,
       character:
-        resolvedDescription !== character.description
-          ? { ...character, description: resolvedDescription }
-          : character,
+        resolvedDescription !== fullCharacter.description
+          ? { ...fullCharacter, description: resolvedDescription }
+          : fullCharacter,
     }
   }
 
@@ -287,11 +322,7 @@ export class BorealisEntitiesServ extends BaseService {
   // 2. People
   // ===========================================================================
 
-  public static async getPeopleCatalog(query?: PersonCatalogQuery) {
-    const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 40)))
-    const skip = (page - 1) * limit
-
+  private static buildPeopleCatalogQuery(query?: PersonCatalogQuery) {
     const search = query?.search?.trim()
     const occupation = query?.occupation?.trim()
     const language = query?.language?.trim()
@@ -320,19 +351,32 @@ export class BorealisEntitiesServ extends BaseService {
       q = q.where((p) => p.gender.ilike(gender))
     }
 
-    let itemsQ = q
-    if (sortBy === "name") {
-      itemsQ = itemsQ.orderBy([
-        (p) =>
-          sortOrder === "desc" ? p.namePrimary.desc() : p.namePrimary.asc(),
-        (p) => p.id.asc(),
-      ])
-    } else {
-      itemsQ = itemsQ.orderBy([
-        (p) => (sortOrder === "asc" ? p.favorites.asc() : p.favorites.desc()),
-        (p) => p.id.asc(),
-      ])
-    }
+    const itemsQ =
+      sortBy === "name"
+        ? q.orderBy([
+            (p) =>
+              sortOrder === "desc" ? p.namePrimary.desc() : p.namePrimary.asc(),
+            (p) => p.id.asc(),
+          ])
+        : q.orderBy([
+            (p) =>
+              sortOrder === "asc" ? p.favorites.asc() : p.favorites.desc(),
+            (p) => p.id.asc(),
+          ])
+    return { q, itemsQ }
+  }
+
+  public static async getPeopleCatalog(query?: PersonCatalogQuery) {
+    const page = Math.max(1, Number(query?.page ?? 1))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
+      )
+    )
+    const skip = (page - 1) * limit
+    const { q, itemsQ } = this.buildPeopleCatalogQuery(query)
 
     const [total, items] = await Promise.all([
       countOf(q),
@@ -428,270 +472,267 @@ export class BorealisEntitiesServ extends BaseService {
           total,
         }
       },
-      600
+      CACHE_TTL.TEN_MINUTES_SECONDS
     )
   }
 
-  public static async getPersonById(id: number) {
-    const person = await prisma.orm.public.Person.where({ id })
-      .include("voicedCharacters", (vc) =>
-        vc
-          .include("character")
-          .include("anime", (a) =>
-            a
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "format",
-                "status",
-                "seasonYear",
-                "startDateYear",
-                "episodeCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("movie", (m) =>
-            m
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "status",
-                "releaseDateYear",
-                "runtime",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("tv", (t) =>
-            t
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "showType",
-                "status",
-                "firstAiredYear",
-                "episodeCount",
-                "seasonCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("book", (b) =>
-            b
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "format",
-                "status",
-                "releaseDateYear",
-                "pageCount",
-                "chapterCount",
-                "volumeCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .orderBy((v) => v.order.asc())
-      )
-      .include("mediaStaff", (ms) =>
-        ms
-          .include("anime", (a) =>
-            a
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "format",
-                "status",
-                "seasonYear",
-                "startDateYear",
-                "episodeCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("manga", (m) =>
-            m
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "format",
-                "status",
-                "startDateYear",
-                "chapterCount",
-                "volumeCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("movie", (m) =>
-            m
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "status",
-                "releaseDateYear",
-                "runtime",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("tv", (t) =>
-            t
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "showType",
-                "status",
-                "firstAiredYear",
-                "episodeCount",
-                "seasonCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("book", (b) =>
-            b
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "coverImage",
-                "bannerImage",
-                "description",
-                "format",
-                "status",
-                "releaseDateYear",
-                "pageCount",
-                "chapterCount",
-                "volumeCount",
-                "averageScore",
-                "popularity",
-                "favorites"
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-          .include("music", (mu) =>
-            mu
-              .select(
-                "id",
-                "titlePrimary",
-                "titleSecondary",
-                "titleNative",
-                "coverImage",
-                "description",
-                "status",
-                "type",
-                "recordType",
-                "duration",
-                "listeners",
-                "playCount",
-                "popularity",
-                "favorites",
-                "releaseDateYear",
-                "albumId",
-                "trackPosition",
-                "artistName"
-              )
-              .include("album", (al) =>
-                al.select("id", "titlePrimary", "coverImage")
-              )
-              .include("genres", (g) =>
-                g.include("genre", (ge) => ge.select("id", "name"))
-              )
-          )
-      )
-      .include("musicTracks", (mt) =>
-        mt
+  private static async fetchPersonVoicedAnimeMovie(actorId: number) {
+    return await prisma.orm.public.MediaCharacter.where((v) =>
+      and(v.actorId.eq(actorId), v.mediaType.in(["ANIME", "MOVIE"]))
+    )
+      .include("character")
+      .include("anime", (a) =>
+        a
           .select(
             "id",
             "titlePrimary",
             "titleSecondary",
             "titleNative",
-            "type",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "format",
+            "status",
+            "seasonYear",
+            "startDateYear",
+            "episodeCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .include("movie", (m) =>
+        m
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "status",
+            "releaseDateYear",
+            "runtime",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .orderBy((v) => v.order.asc())
+      .all()
+  }
+
+  private static async fetchPersonVoicedTvBook(actorId: number) {
+    return await prisma.orm.public.MediaCharacter.where((v) =>
+      and(v.actorId.eq(actorId), v.mediaType.in(["TV", "BOOK"]))
+    )
+      .include("character")
+      .include("tv", (t) =>
+        t
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "showType",
+            "status",
+            "firstAiredYear",
+            "episodeCount",
+            "seasonCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .include("book", (b) =>
+        b
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "format",
+            "status",
+            "releaseDateYear",
+            "pageCount",
+            "chapterCount",
+            "volumeCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .orderBy((v) => v.order.asc())
+      .all()
+  }
+
+  private static async fetchPersonVoicedCharacters(actorId: number) {
+    const [am, tb] = await Promise.all([
+      this.fetchPersonVoicedAnimeMovie(actorId),
+      this.fetchPersonVoicedTvBook(actorId),
+    ])
+    return [...am, ...tb].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  }
+  private static async fetchPersonPrintAndAnimeStaff(personId: number) {
+    return await prisma.orm.public.MediaStaff.where((ms) =>
+      and(ms.personId.eq(personId), ms.mediaType.in(["ANIME", "MANGA", "BOOK"]))
+    )
+      .include("anime", (a) =>
+        a
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "format",
+            "status",
+            "seasonYear",
+            "startDateYear",
+            "episodeCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .include("manga", (m) =>
+        m
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "format",
+            "status",
+            "startDateYear",
+            "chapterCount",
+            "volumeCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .include("book", (b) =>
+        b
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "format",
+            "status",
+            "releaseDateYear",
+            "pageCount",
+            "chapterCount",
+            "volumeCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .all()
+  }
+
+  private static async fetchPersonScreenAndMusicStaff(personId: number) {
+    return await prisma.orm.public.MediaStaff.where((ms) =>
+      and(ms.personId.eq(personId), ms.mediaType.in(["MOVIE", "TV", "MUSIC"]))
+    )
+      .include("movie", (m) =>
+        m
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "status",
+            "releaseDateYear",
+            "runtime",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .include("tv", (t) =>
+        t
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "description",
+            "showType",
+            "status",
+            "firstAiredYear",
+            "episodeCount",
+            "seasonCount",
+            "averageScore",
+            "popularity",
+            "favorites"
+          )
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
+          )
+      )
+      .include("music", (mu) =>
+        mu
+          .select(
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
             "coverImage",
             "description",
             "status",
+            "type",
+            "recordType",
             "duration",
             "listeners",
             "playCount",
             "popularity",
             "favorites",
             "releaseDateYear",
-            "recordType",
             "albumId",
             "trackPosition",
             "artistName"
@@ -702,54 +743,106 @@ export class BorealisEntitiesServ extends BaseService {
           .include("genres", (g) =>
             g.include("genre", (ge) => ge.select("id", "name"))
           )
-          .orderBy((m) => m.popularity.desc())
-          .limit(50)
       )
-      .first()
+      .all()
+  }
+
+  private static async fetchPersonMediaStaff(personId: number) {
+    const [pa, sm] = await Promise.all([
+      this.fetchPersonPrintAndAnimeStaff(personId),
+      this.fetchPersonScreenAndMusicStaff(personId),
+    ])
+    return [...pa, ...sm]
+  }
+  private static async fetchPersonMusicTracks(
+    artistId: number,
+    namePrimary?: string | null
+  ) {
+    const linked = await prisma.orm.public.Music.where({ artistId })
+      .select(
+        "id",
+        "titlePrimary",
+        "titleSecondary",
+        "titleNative",
+        "type",
+        "coverImage",
+        "description",
+        "status",
+        "duration",
+        "listeners",
+        "playCount",
+        "popularity",
+        "favorites",
+        "releaseDateYear",
+        "recordType",
+        "albumId",
+        "trackPosition",
+        "artistName"
+      )
+      .include("album", (al) => al.select("id", "titlePrimary", "coverImage"))
+      .include("genres", (g) =>
+        g.include("genre", (ge) => ge.select("id", "name"))
+      )
+      .orderBy((m) => m.popularity.desc())
+      .limit(BOREALIS_LIMITS.DEFAULT_LIST)
+      .all()
+
+    if (linked.length > 0 || !namePrimary) return linked
+
+    return await prisma.orm.public.Music.where((m) =>
+      m.artistName.ilike(namePrimary)
+    )
+      .select(
+        "id",
+        "titlePrimary",
+        "titleSecondary",
+        "titleNative",
+        "type",
+        "coverImage",
+        "description",
+        "status",
+        "duration",
+        "listeners",
+        "playCount",
+        "popularity",
+        "favorites",
+        "releaseDateYear",
+        "recordType",
+        "albumId",
+        "trackPosition",
+        "artistName"
+      )
+      .include("album", (al) => al.select("id", "titlePrimary", "coverImage"))
+      .include("genres", (g) =>
+        g.include("genre", (ge) => ge.select("id", "name"))
+      )
+      .orderBy((m) => m.popularity.desc())
+      .limit(BOREALIS_LIMITS.DEFAULT_LIST)
+      .all()
+  }
+
+  public static async getPersonById(id: number) {
+    const [person, voicedCharacters, mediaStaff] = await Promise.all([
+      prisma.orm.public.Person.where({ id }).first(),
+      this.fetchPersonVoicedCharacters(id),
+      this.fetchPersonMediaStaff(id),
+    ])
 
     if (!person) {
       throw new NotFound(`Person with ID ${id} not found`)
     }
 
-    // Automatically aggregate artist music if present and not already linked
-    let musicTracks = person.musicTracks
-    if (musicTracks.length === 0 && person.namePrimary) {
-      musicTracks = await prisma.orm.public.Music.where((m) =>
-        m.artistName.ilike(person.namePrimary!)
-      )
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "type",
-          "coverImage",
-          "description",
-          "status",
-          "duration",
-          "listeners",
-          "playCount",
-          "popularity",
-          "favorites",
-          "releaseDateYear",
-          "recordType",
-          "albumId",
-          "trackPosition",
-          "artistName"
-        )
-        .include("album", (al) => al.select("id", "titlePrimary", "coverImage"))
-        .include("genres", (g) =>
-          g.include("genre", (ge) => ge.select("id", "name"))
-        )
-        .orderBy((m) => m.popularity.desc())
-        .limit(50)
-        .all()
-    }
+    const musicTracks = await this.fetchPersonMusicTracks(
+      id,
+      person.namePrimary
+    )
 
     return {
       success: true,
       person: {
         ...person,
+        voicedCharacters,
+        mediaStaff,
         musicTracks,
       },
     }
@@ -761,7 +854,13 @@ export class BorealisEntitiesServ extends BaseService {
 
   public static async getStudioCatalog(query?: StudioCatalogQuery) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 40)))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
+      )
+    )
     const skip = (page - 1) * limit
 
     const search = query?.search?.trim()
@@ -836,6 +935,183 @@ export class BorealisEntitiesServ extends BaseService {
     }
   }
 
+  private static async fetchStudioMediaRecords(studioId: number) {
+    return await prisma.orm.public.MediaStudio.where({ studioId })
+      .include("anime", (a) =>
+        a.select(
+          "id",
+          "titlePrimary",
+          "titleSecondary",
+          "titleNative",
+          "coverImage",
+          "bannerImage",
+          "format",
+          "seasonYear",
+          "startDateYear",
+          "averageScore",
+          "popularity",
+          "favorites",
+          "status"
+        )
+      )
+      .include("movie", (m) =>
+        m.select(
+          "id",
+          "titlePrimary",
+          "titleSecondary",
+          "titleNative",
+          "coverImage",
+          "bannerImage",
+          "releaseDateYear",
+          "averageScore",
+          "popularity",
+          "favorites",
+          "status"
+        )
+      )
+      .include("tv", (t) =>
+        t.select(
+          "id",
+          "titlePrimary",
+          "titleSecondary",
+          "titleNative",
+          "coverImage",
+          "bannerImage",
+          "firstAiredYear",
+          "averageScore",
+          "popularity",
+          "favorites",
+          "status"
+        )
+      )
+      .include("game", (g) =>
+        g.select(
+          "id",
+          "titlePrimary",
+          "titleSecondary",
+          "titleNative",
+          "coverImage",
+          "bannerImage",
+          "backgroundImage",
+          "releaseDateYear",
+          "averageScore",
+          "popularity",
+          "favorites",
+          "status"
+        )
+      )
+      .include("book", (b) =>
+        b.select(
+          "id",
+          "titlePrimary",
+          "titleSecondary",
+          "coverImage",
+          "bannerImage",
+          "releaseDateYear",
+          "averageScore",
+          "popularity",
+          "favorites",
+          "status"
+        )
+      )
+      .orderBy((ms) => ms.id.desc())
+      .limit(BOREALIS_LIMITS.DEFAULT_LIST)
+      .all()
+  }
+
+  private static formatStudioCreation(
+    record: Awaited<
+      ReturnType<typeof BorealisEntitiesServ.fetchStudioMediaRecords>
+    >[number]
+  ) {
+    if (record.anime) {
+      return {
+        id: record.id,
+        mediaType: "anime",
+        mediaId: record.anime.id,
+        titlePrimary: record.anime.titlePrimary,
+        titleSecondary: record.anime.titleSecondary,
+        titleNative: record.anime.titleNative,
+        coverImage: record.anime.coverImage,
+        bannerImage: record.anime.bannerImage,
+        format: String(record.anime.format),
+        year: record.anime.seasonYear ?? record.anime.startDateYear,
+        averageScore: record.anime.averageScore,
+        popularity: record.anime.popularity,
+        status: String(record.anime.status),
+      }
+    }
+    if (record.movie) {
+      return {
+        id: record.id,
+        mediaType: "movie",
+        mediaId: record.movie.id,
+        titlePrimary: record.movie.titlePrimary,
+        titleSecondary: record.movie.titleSecondary,
+        titleNative: record.movie.titleNative,
+        coverImage: record.movie.coverImage,
+        bannerImage: record.movie.bannerImage,
+        format: "MOVIE",
+        year: record.movie.releaseDateYear,
+        averageScore: record.movie.averageScore,
+        popularity: record.movie.popularity,
+        status: String(record.movie.status),
+      }
+    }
+    if (record.tv) {
+      return {
+        id: record.id,
+        mediaType: "tv",
+        mediaId: record.tv.id,
+        titlePrimary: record.tv.titlePrimary,
+        titleSecondary: record.tv.titleSecondary,
+        titleNative: record.tv.titleNative,
+        coverImage: record.tv.coverImage,
+        bannerImage: record.tv.bannerImage,
+        format: "TV",
+        year: record.tv.firstAiredYear,
+        averageScore: record.tv.averageScore,
+        popularity: record.tv.popularity,
+        status: String(record.tv.status),
+      }
+    }
+    if (record.game) {
+      return {
+        id: record.id,
+        mediaType: "game",
+        mediaId: record.game.id,
+        titlePrimary: record.game.titlePrimary,
+        titleSecondary: record.game.titleSecondary,
+        titleNative: record.game.titleNative,
+        coverImage: record.game.coverImage,
+        bannerImage: record.game.bannerImage || record.game.backgroundImage,
+        format: "GAME",
+        year: record.game.releaseDateYear,
+        averageScore: record.game.averageScore,
+        popularity: record.game.popularity,
+        status: String(record.game.status),
+      }
+    }
+    if (record.book) {
+      return {
+        id: record.id,
+        mediaType: "book",
+        mediaId: record.book.id,
+        titlePrimary: record.book.titlePrimary,
+        titleSecondary: record.book.titleSecondary,
+        titleNative: null,
+        coverImage: record.book.coverImage,
+        bannerImage: record.book.bannerImage,
+        format: "BOOK",
+        year: record.book.releaseDateYear,
+        averageScore: record.book.averageScore,
+        popularity: record.book.popularity,
+        status: String(record.book.status),
+      }
+    }
+    return null
+  }
+
   public static async getStudioById(id: number) {
     const studio = await prisma.orm.public.Studio.where({ id }).first()
 
@@ -844,179 +1120,12 @@ export class BorealisEntitiesServ extends BaseService {
     }
 
     const [mediaStudioRecords, totalCreations] = await Promise.all([
-      prisma.orm.public.MediaStudio.where({ studioId: id })
-        .include("anime", (a) =>
-          a.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "format",
-            "seasonYear",
-            "startDateYear",
-            "averageScore",
-            "popularity",
-            "favorites",
-            "status"
-          )
-        )
-        .include("movie", (m) =>
-          m.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "releaseDateYear",
-            "averageScore",
-            "popularity",
-            "favorites",
-            "status"
-          )
-        )
-        .include("tv", (t) =>
-          t.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "firstAiredYear",
-            "averageScore",
-            "popularity",
-            "favorites",
-            "status"
-          )
-        )
-        .include("game", (g) =>
-          g.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "backgroundImage",
-            "releaseDateYear",
-            "averageScore",
-            "popularity",
-            "favorites",
-            "status"
-          )
-        )
-        .include("book", (b) =>
-          b.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "releaseDateYear",
-            "averageScore",
-            "popularity",
-            "favorites",
-            "status"
-          )
-        )
-        .orderBy((ms) => ms.id.desc())
-        .limit(50)
-        .all(),
+      this.fetchStudioMediaRecords(id),
       countOf(prisma.orm.public.MediaStudio.where({ studioId: id })),
     ])
 
     const creations = mediaStudioRecords
-      .map((record) => {
-        if (record.anime) {
-          return {
-            id: record.id,
-            mediaType: "anime",
-            mediaId: record.anime.id,
-            titlePrimary: record.anime.titlePrimary,
-            titleSecondary: record.anime.titleSecondary,
-            titleNative: record.anime.titleNative,
-            coverImage: record.anime.coverImage,
-            bannerImage: record.anime.bannerImage,
-            format: String(record.anime.format),
-            year: record.anime.seasonYear ?? record.anime.startDateYear,
-            averageScore: record.anime.averageScore,
-            popularity: record.anime.popularity,
-            status: String(record.anime.status),
-          }
-        }
-        if (record.movie) {
-          return {
-            id: record.id,
-            mediaType: "movie",
-            mediaId: record.movie.id,
-            titlePrimary: record.movie.titlePrimary,
-            titleSecondary: record.movie.titleSecondary,
-            titleNative: record.movie.titleNative,
-            coverImage: record.movie.coverImage,
-            bannerImage: record.movie.bannerImage,
-            format: "MOVIE",
-            year: record.movie.releaseDateYear,
-            averageScore: record.movie.averageScore,
-            popularity: record.movie.popularity,
-            status: String(record.movie.status),
-          }
-        }
-        if (record.tv) {
-          return {
-            id: record.id,
-            mediaType: "tv",
-            mediaId: record.tv.id,
-            titlePrimary: record.tv.titlePrimary,
-            titleSecondary: record.tv.titleSecondary,
-            titleNative: record.tv.titleNative,
-            coverImage: record.tv.coverImage,
-            bannerImage: record.tv.bannerImage,
-            format: "TV",
-            year: record.tv.firstAiredYear,
-            averageScore: record.tv.averageScore,
-            popularity: record.tv.popularity,
-            status: String(record.tv.status),
-          }
-        }
-        if (record.game) {
-          return {
-            id: record.id,
-            mediaType: "game",
-            mediaId: record.game.id,
-            titlePrimary: record.game.titlePrimary,
-            titleSecondary: record.game.titleSecondary,
-            titleNative: record.game.titleNative,
-            coverImage: record.game.coverImage,
-            bannerImage: record.game.bannerImage || record.game.backgroundImage,
-            format: "GAME",
-            year: record.game.releaseDateYear,
-            averageScore: record.game.averageScore,
-            popularity: record.game.popularity,
-            status: String(record.game.status),
-          }
-        }
-        if (record.book) {
-          return {
-            id: record.id,
-            mediaType: "book",
-            mediaId: record.book.id,
-            titlePrimary: record.book.titlePrimary,
-            titleSecondary: record.book.titleSecondary,
-            titleNative: null,
-            coverImage: record.book.coverImage,
-            bannerImage: record.book.bannerImage,
-            format: "BOOK",
-            year: record.book.releaseDateYear,
-            averageScore: record.book.averageScore,
-            popularity: record.book.popularity,
-            status: String(record.book.status),
-          }
-        }
-        return null
-      })
+      .map((record) => this.formatStudioCreation(record))
       .filter(Boolean)
 
     return {

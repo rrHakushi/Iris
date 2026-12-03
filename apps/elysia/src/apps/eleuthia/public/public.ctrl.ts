@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { PublicAssetsModel } from "./public.model"
 import { PublicAssetsServ } from "./public.serv"
@@ -13,9 +14,9 @@ export const eleuthiaPublic = new Elysia()
         tags: ["Public Assets"],
       },
       response: {
-        400: PublicAssetsModel.badRequestError,
-        404: PublicAssetsModel.notFoundError,
-        422: PublicAssetsModel.validationError,
+        [HTTP_STATUS.BAD_REQUEST]: PublicAssetsModel.badRequestError,
+        [HTTP_STATUS.NOT_FOUND]: PublicAssetsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: PublicAssetsModel.validationError,
       },
     },
     async ({ params }) => {
@@ -35,9 +36,9 @@ export const eleuthiaPublic = new Elysia()
         tags: ["Public Assets"],
       },
       response: {
-        400: PublicAssetsModel.badRequestError,
-        404: PublicAssetsModel.notFoundError,
-        422: PublicAssetsModel.validationError,
+        [HTTP_STATUS.BAD_REQUEST]: PublicAssetsModel.badRequestError,
+        [HTTP_STATUS.NOT_FOUND]: PublicAssetsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: PublicAssetsModel.validationError,
       },
     },
     async ({ params }) => {

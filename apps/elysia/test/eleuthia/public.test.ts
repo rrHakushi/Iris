@@ -43,7 +43,11 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
   })
 
   afterEach(() => {
-    ;(s3Client.send as any) = originalSend
+    ;(
+      s3Client as {
+        send: (command: { input?: { Key?: string } }) => Promise<object>
+      }
+    ).send = originalSend
   })
 
   afterAll(() => {
@@ -78,8 +82,15 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
     })
 
     it("fails (404) when requested asset does not exist in RustFS", async () => {
-      ;(s3Client.send as any) = async () => {
-        const err: any = new Error("NoSuchKey")
+      ;(
+        s3Client as {
+          send: (command: { input?: { Key?: string } }) => Promise<object>
+        }
+      ).send = async () => {
+        const err: Error & {
+          Code?: string
+          $metadata?: { httpStatusCode?: number }
+        } = new Error("NoSuchKey")
         err.name = "NoSuchKey"
         err.$metadata = { httpStatusCode: 404 }
         throw err
@@ -96,8 +107,15 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
     })
 
     it("does NOT fallback to local filesystem even when file exists on disk (strict RustFS)", async () => {
-      ;(s3Client.send as any) = async () => {
-        const err: any = new Error("NoSuchKey")
+      ;(
+        s3Client as {
+          send: (command: { input?: { Key?: string } }) => Promise<object>
+        }
+      ).send = async () => {
+        const err: Error & {
+          Code?: string
+          $metadata?: { httpStatusCode?: number }
+        } = new Error("NoSuchKey")
         err.name = "NoSuchKey"
         err.$metadata = { httpStatusCode: 404 }
         throw err
@@ -115,7 +133,11 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
     })
 
     it("successfully serves asset strictly from RustFS storage with proper headers", async () => {
-      ;(s3Client.send as any) = async (command: any) => {
+      ;(
+        s3Client as {
+          send: (command: { input?: { Key?: string } }) => Promise<object>
+        }
+      ).send = async (command) => {
         if (command?.input?.Key === "test-asset.txt") {
           return {
             Body: new ReadableStream({
@@ -149,7 +171,11 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
     })
 
     it("serves image files from RustFS with correct MIME type detection", async () => {
-      ;(s3Client.send as any) = async (command: any) => {
+      ;(
+        s3Client as {
+          send: (command: { input?: { Key?: string } }) => Promise<object>
+        }
+      ).send = async (command) => {
         if (command?.input?.Key === "avatar.png") {
           return {
             Body: new ReadableStream({
@@ -179,7 +205,11 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
     })
 
     it("serves S3 asset when present in S3 storage", async () => {
-      ;(s3Client.send as any) = async (command: any) => {
+      ;(
+        s3Client as {
+          send: (command: { input?: { Key?: string } }) => Promise<object>
+        }
+      ).send = async (command) => {
         if (command?.input?.Key === "users/1/avatar.webp") {
           return {
             Body: new ReadableStream({
@@ -218,7 +248,11 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
   // ===========================================================================
   describe("GET /eleuthia/public/*", () => {
     it("serves the same asset under /eleuthia/public/* from RustFS", async () => {
-      ;(s3Client.send as any) = async (command: any) => {
+      ;(
+        s3Client as {
+          send: (command: { input?: { Key?: string } }) => Promise<object>
+        }
+      ).send = async (command) => {
         if (command?.input?.Key === "test-asset.txt") {
           return {
             Body: new ReadableStream({
@@ -247,8 +281,15 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
     })
 
     it("fails (404) on non-existent file under /eleuthia/public/*", async () => {
-      ;(s3Client.send as any) = async () => {
-        const err: any = new Error("NoSuchKey")
+      ;(
+        s3Client as {
+          send: (command: { input?: { Key?: string } }) => Promise<object>
+        }
+      ).send = async () => {
+        const err: Error & {
+          Code?: string
+          $metadata?: { httpStatusCode?: number }
+        } = new Error("NoSuchKey")
         err.name = "NoSuchKey"
         err.$metadata = { httpStatusCode: 404 }
         throw err

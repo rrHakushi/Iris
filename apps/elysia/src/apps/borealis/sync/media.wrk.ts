@@ -1,3 +1,4 @@
+import { TIME } from "../constants"
 import type { Worker, Job } from "bullmq"
 import { prisma } from "@NamelessLiberty/db"
 import { LogFactory, c } from "@NamelessLiberty/logger"
@@ -16,6 +17,64 @@ const logger = new LogFactory("Worker:Media")
  * Updates a single media item record in the database.
  * For weekly updates, depth is strictly 0 so only this specific item is updated without cascading to relations.
  */
+async function enqueueDiscoveredRelations(params: {
+  mediaType: MediaType
+  mediaId: number
+  depth: number
+  maxDepth?: number
+  lineage: string[]
+  discoveredRelations: Array<{
+    type: string
+    targetType: MediaType
+    targetLocalId: number
+    targetExternalId: number | string | null
+  }>
+}) {
+  const { mediaType, mediaId, depth, maxDepth, lineage, discoveredRelations } =
+    params
+  const effectiveMaxDepth = maxDepth ?? Infinity
+  if (discoveredRelations.length === 0 || depth >= effectiveMaxDepth) return
+
+  const currentJobId = `media-update-${mediaType}-${mediaId}`
+  const updatedLineage = [...lineage, currentJobId]
+
+  logger.info(
+    `${c.magenta(c.bold("[Worker:Media]"))} ${c.yellow(`⚡ Discovered ${discoveredRelations.length} relations for ${mediaType} #${mediaId}:`)} queueing connected nodes (depth=${depth + 1})...`
+  )
+
+  for (const rel of discoveredRelations) {
+    const targetJobId = `media-update-${rel.targetType}-${rel.targetLocalId}`
+    if (updatedLineage.includes(targetJobId)) {
+      logger.info(
+        `  ↳ ${c.cyan(`[${rel.type}]`)} ${c.yellow(`${rel.targetType} #${rel.targetLocalId}`)} (Ext ID: ${rel.targetExternalId}) ${c.dim("⏩ Skipped (Cycle detected in lineage)")}`
+      )
+      continue
+    }
+
+    logger.info(
+      `  ↳ ${c.cyan(`[${rel.type}]`)} ${c.yellow(`${rel.targetType} #${rel.targetLocalId}`)} (Ext ID: ${rel.targetExternalId}) ${c.dim(`(depth=${depth + 1})`)}`
+    )
+
+    await MediaQueueManager.enqueueMediaUpdate(
+      rel.targetType,
+      rel.targetLocalId,
+      {
+        externalId: rel.targetExternalId,
+        priority: 3,
+        depth: depth + 1,
+        maxDepth,
+        lineage: updatedLineage,
+        triggeredBy: "sync",
+        jobId: targetJobId,
+      }
+    ).catch((err) => {
+      logger.warn(
+        `${c.red("⚠️ [Relation Enqueue Error]")}: Failed to enqueue relation ${rel.targetType} #${rel.targetLocalId}: ${err instanceof Error ? err.message : err}`
+      )
+    })
+  }
+}
+
 export async function executeMediaUpdate(
   mediaType: MediaType,
   mediaId: number,
@@ -42,59 +101,21 @@ export async function executeMediaUpdate(
         `${c.green("✅ [Sync Success]")} Synchronized ${c.bold(mediaType)} #${mediaId} in ${c.bold(`${elapsed}ms`)}`
       )
 
-      // Recursive relation crawling with deduplication and cycle prevention
-      const currentDepth = depth
-      const effectiveMaxDepth = maxDepth ?? Infinity
-      const currentJobId = `media-update-${mediaType}-${mediaId}`
-      const updatedLineage = [...lineage, currentJobId]
-
-      if (
-        syncResult.discoveredRelations.length > 0 &&
-        currentDepth < effectiveMaxDepth
-      ) {
-        logger.info(
-          `${c.magenta(c.bold("[Worker:Media]"))} ${c.yellow(`⚡ Discovered ${syncResult.discoveredRelations.length} relations for ${mediaType} #${mediaId}:`)} queueing connected nodes (depth=${currentDepth + 1})...`
-        )
-
-        for (const rel of syncResult.discoveredRelations) {
-          const targetJobId = `media-update-${rel.targetType}-${rel.targetLocalId}`
-          if (updatedLineage.includes(targetJobId)) {
-            logger.info(
-              `  ↳ ${c.cyan(`[${rel.type}]`)} ${c.yellow(`${rel.targetType} #${rel.targetLocalId}`)} (Ext ID: ${rel.targetExternalId}) ${c.dim("⏩ Skipped (Cycle detected in lineage)")}`
-            )
-            continue
-          }
-
-          logger.info(
-            `  ↳ ${c.cyan(`[${rel.type}]`)} ${c.yellow(`${rel.targetType} #${rel.targetLocalId}`)} (Ext ID: ${rel.targetExternalId}) ${c.dim(`(depth=${currentDepth + 1})`)}`
-          )
-
-          await MediaQueueManager.enqueueMediaUpdate(
-            rel.targetType,
-            rel.targetLocalId,
-            {
-              externalId: rel.targetExternalId,
-              priority: 3,
-              depth: currentDepth + 1,
-              maxDepth,
-              lineage: updatedLineage,
-              triggeredBy: "sync",
-              jobId: targetJobId,
-            }
-          ).catch((err) => {
-            logger.warn(
-              `${c.red("⚠️ [Relation Enqueue Error]")}: Failed to enqueue relation ${rel.targetType} #${rel.targetLocalId}: ${err?.message || err}`
-            )
-          })
-        }
-      }
+      await enqueueDiscoveredRelations({
+        mediaType,
+        mediaId,
+        depth,
+        maxDepth,
+        lineage,
+        discoveredRelations: syncResult.discoveredRelations,
+      })
 
       return true
     }
 
     // Fallback: update timestamp if external provider had no details or was unconfigured
     const now = new Date()
-    const nowUnixSeconds = Math.floor(now.getTime() / 1000)
+    const nowUnixSeconds = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
     switch (mediaType) {
       case "ANIME": {
         await prisma.orm.public.Anime.where((m) => m.id.eq(mediaId)).update({
@@ -159,9 +180,9 @@ export async function executeMediaUpdate(
       `${c.yellow("⏩ [Fallback Touch]")} External provider had no fresh payload for ${c.bold(mediaType)} #${mediaId}; touched updatedAt in ${elapsed}ms`
     )
     return true
-  } catch (err: any) {
+  } catch (err) {
     logger.error(
-      `${c.red("❌ [Sync Failed]")} Failed to execute update for ${mediaType} #${mediaId}: ${err?.message || err}`
+      `${c.red("❌ [Sync Failed]")} Failed to execute update for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`
     )
     throw err
   }
@@ -217,11 +238,11 @@ export async function processMediaJob(
     return result
   }
 
-  throw new Error(`Unknown job data type: ${(data as any).type}`)
+  throw new Error(`Unknown job data type: ${(data as { type?: string }).type}`)
 }
 
 export interface CreateMediaWorkerOptions {
-  connection?: any
+  connection?: Record<string, unknown>
 }
 
 export class MediaSyncWorker extends BaseBullMQWorker<MediaJobData, unknown> {

@@ -15,7 +15,7 @@ interface MockUser {
   username: string
   email: string
   permissions: number[]
-  customization: any
+  customization: Record<string, string | number | boolean | null> | null
   passwordChangedAt: Date | null
 }
 
@@ -72,17 +72,41 @@ function setupPrismaMock() {
   ]
 
   // Mock User findUnique
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock Bookmark findUnique
-  ;((prisma as any).bookmark.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).bookmark!.findUnique = async ({ where }) => {
     return mockBookmarks.find((b) => b.id === where.id) ?? null
   }
 
   // Mock Bookmark count
-  ;((prisma as any).bookmark.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).bookmark!.count = async ({ where }) => {
     return mockBookmarks.filter((b) => {
       if (where.userId && b.userId !== where.userId) return false
       if (where.group !== undefined && b.group !== where.group) return false
@@ -92,12 +116,15 @@ function setupPrismaMock() {
   }
 
   // Mock Bookmark findMany
-  ;((prisma as any).bookmark.findMany as any) = async ({
-    where,
-    skip = 0,
-    take = 10,
-    orderBy,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).bookmark!.findMany = async ({ where, skip = 0, take = 10, orderBy }) => {
     const filtered = mockBookmarks.filter((b) => {
       if (where.userId && b.userId !== where.userId) return false
       if (where.group !== undefined && b.group !== where.group) return false
@@ -136,7 +163,15 @@ function setupPrismaMock() {
   }
 
   // Mock Bookmark create
-  ;((prisma as any).bookmark.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).bookmark!.create = async ({ data }) => {
     const item: MockBookmark = {
       id: `bm-${nextBookmarkId++}`,
       userId: data.userId,
@@ -156,7 +191,15 @@ function setupPrismaMock() {
   }
 
   // Mock Bookmark update
-  ;((prisma as any).bookmark.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).bookmark!.update = async ({ where, data }) => {
     const idx = mockBookmarks.findIndex((b) => b.id === where.id)
     if (idx === -1) throw new Error("Bookmark not found")
     const current = mockBookmarks[idx]!
@@ -170,7 +213,15 @@ function setupPrismaMock() {
   }
 
   // Mock Bookmark delete
-  ;((prisma as any).bookmark.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).bookmark!.delete = async ({ where }) => {
     const idx = mockBookmarks.findIndex((b) => b.id === where.id)
     if (idx === -1) throw new Error("Bookmark not found")
     const [deleted] = mockBookmarks.splice(idx, 1)

@@ -1,5 +1,5 @@
 import { prisma, toDate } from "@NamelessLiberty/db"
-import { CACHE_TTL } from "../constants"
+import { CACHE_TTL, ELEUTHIA_MFA, TIME } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
 import { cache } from "../../../core/utils/cache"
 import {
@@ -131,7 +131,7 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
       if (matchedIndex === -1) {
         const attemptKey = `auth:mfa-ticket:attempts:${body.mfaTicket}`
         const attempts = (await cache.get<number>(attemptKey)) || 0
-        if (attempts >= 4) {
+        if (attempts >= ELEUTHIA_MFA.MAX_CODE_ATTEMPTS) {
           await cache.del(`auth:mfa-ticket:${body.mfaTicket}`)
           await cache.del(attemptKey)
           throw new Unauthorized(
@@ -144,7 +144,7 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
           CACHE_TTL.FIVE_MINUTES_SECONDS
         )
         throw new Unauthorized(
-          `Invalid or previously used backup recovery code. ${4 - attempts} attempt(s) remaining.`
+          `Invalid or previously used backup recovery code. ${ELEUTHIA_MFA.MAX_CODE_ATTEMPTS - attempts} attempt(s) remaining.`
         )
       }
 
@@ -180,7 +180,7 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
           username: user.username.trim(),
           email: user.email,
           passwordChangedAt: pwdChangedAt
-            ? Math.floor(pwdChangedAt.getTime() / 1000)
+            ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND)
             : null,
         },
       }

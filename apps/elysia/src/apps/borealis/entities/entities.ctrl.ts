@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { BorealisEntitiesModel } from "./entities.model"
 import { BorealisEntitiesServ } from "./entities.serv"
@@ -19,8 +20,9 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - Characters"],
       },
       response: {
-        200: BorealisEntitiesModel.characterCatalogResponse,
-        422: BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisEntitiesModel.characterCatalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisEntitiesModel.validationError,
       },
     },
     async ({ query }) => {
@@ -39,7 +41,7 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - Characters"],
       },
       response: {
-        200: BorealisEntitiesModel.characterFiltersResponse,
+        [HTTP_STATUS.OK]: BorealisEntitiesModel.characterFiltersResponse,
       },
     },
     async () => {
@@ -59,9 +61,10 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - Characters"],
       },
       response: {
-        200: BorealisEntitiesModel.characterDetailResponse,
-        404: BorealisEntitiesModel.notFoundError,
-        422: BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisEntitiesModel.characterDetailResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisEntitiesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisEntitiesModel.validationError,
       },
     },
     async ({ params: { id } }) => {
@@ -85,8 +88,9 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - People"],
       },
       response: {
-        200: BorealisEntitiesModel.personCatalogResponse,
-        422: BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisEntitiesModel.personCatalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisEntitiesModel.validationError,
       },
     },
     async ({ query }) => {
@@ -105,7 +109,7 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - People"],
       },
       response: {
-        200: BorealisEntitiesModel.personFiltersResponse,
+        [HTTP_STATUS.OK]: BorealisEntitiesModel.personFiltersResponse,
       },
     },
     async () => {
@@ -125,9 +129,10 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - People"],
       },
       response: {
-        200: BorealisEntitiesModel.personDetailResponse,
-        404: BorealisEntitiesModel.notFoundError,
-        422: BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisEntitiesModel.personDetailResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisEntitiesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisEntitiesModel.validationError,
       },
     },
     async ({ params: { id } }) => {
@@ -151,8 +156,9 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - Studios"],
       },
       response: {
-        200: BorealisEntitiesModel.studioCatalogResponse,
-        422: BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisEntitiesModel.studioCatalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisEntitiesModel.validationError,
       },
     },
     async ({ query }) => {
@@ -171,7 +177,7 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - Studios"],
       },
       response: {
-        200: BorealisEntitiesModel.studioFiltersResponse,
+        [HTTP_STATUS.OK]: BorealisEntitiesModel.studioFiltersResponse,
       },
     },
     async () => {
@@ -191,9 +197,10 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - Studios"],
       },
       response: {
-        200: BorealisEntitiesModel.studioDetailResponse,
-        404: BorealisEntitiesModel.notFoundError,
-        422: BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisEntitiesModel.studioDetailResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisEntitiesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisEntitiesModel.validationError,
       },
     },
     async ({ params: { id } }) => {

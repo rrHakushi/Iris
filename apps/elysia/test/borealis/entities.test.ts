@@ -5,10 +5,18 @@ import { isHttpError } from "../../src/core/errors/http-errors"
 import { prisma } from "@NamelessLiberty/db"
 
 // Mock Data
-let mockCharacters: any[] = []
-let mockPeople: any[] = []
-let mockStudios: any[] = []
-let mockMediaStudios: any[] = []
+let mockCharacters: Array<
+  Record<string, string | number | boolean | Date | object | null>
+> = []
+let mockPeople: Array<
+  Record<string, string | number | boolean | Date | object | null>
+> = []
+let mockStudios: Array<
+  Record<string, string | number | boolean | Date | object | null>
+> = []
+let mockMediaStudios: Array<
+  Record<string, string | number | boolean | Date | object | null>
+> = []
 
 function setupPrismaMock() {
   mockCharacters = [
@@ -151,31 +159,81 @@ function setupPrismaMock() {
 
   // Mock Prisma methods
   // Character
-  ;((prisma as any).character.count as any) = async () => mockCharacters.length
-  ;((prisma as any).character.findMany as any) = async ({
-    skip = 0,
-    take = 40,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).character!.count = async () => mockCharacters.length
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).character!.findMany = async ({ skip = 0, take = 40 }) => {
     return mockCharacters.slice(skip, skip + take)
   }
-  ;((prisma as any).character.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).character!.findUnique = async ({ where }) => {
     return mockCharacters.find((c) => c.id === where.id) ?? null
   }
 
   // Person
-  ;((prisma as any).person.count as any) = async () => mockPeople.length
-  ;((prisma as any).person.findMany as any) = async ({
-    skip = 0,
-    take = 40,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).person!.count = async () => mockPeople.length
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).person!.findMany = async ({ skip = 0, take = 40 }) => {
     return mockPeople.slice(skip, skip + take)
   }
-  ;((prisma as any).person.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).person!.findUnique = async ({ where }) => {
     return mockPeople.find((p) => p.id === where.id) ?? null
   }
 
   // Studio
-  ;((prisma as any).studio.count as any) = async (args?: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).studio!.count = async (args?: object) => {
     if (args?.where?.isAnimationStudio !== undefined) {
       return mockStudios.filter(
         (s) => s.isAnimationStudio === args.where.isAnimationStudio
@@ -183,20 +241,48 @@ function setupPrismaMock() {
     }
     return mockStudios.length
   }
-  ;((prisma as any).studio.findMany as any) = async ({
-    skip = 0,
-    take = 40,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).studio!.findMany = async ({ skip = 0, take = 40 }) => {
     return mockStudios.slice(skip, skip + take)
   }
-  ;((prisma as any).studio.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).studio!.findUnique = async ({ where }) => {
     return mockStudios.find((s) => s.id === where.id) ?? null
   }
 
   // MediaStudio
-  ;((prisma as any).mediaStudio.count as any) = async () =>
-    mockMediaStudios.length
-  ;((prisma as any).mediaStudio.findMany as any) = async () => mockMediaStudios
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).mediaStudio!.count = async () => mockMediaStudios.length
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).mediaStudio!.findMany = async () => mockMediaStudios
 }
 
 const app = new Elysia()
@@ -239,7 +325,22 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
         new Request("http://localhost/borealis/characters?page=1&limit=40")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        characters?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        people?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        studios?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        character?: Record<string, string | number | boolean | object | null>
+        person?: Record<string, string | number | boolean | object | null>
+        studio?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(Array.isArray(data.items)).toBe(true)
       expect(data.items.length).toBeGreaterThan(0)
@@ -252,7 +353,22 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
         new Request("http://localhost/borealis/characters/filters")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        characters?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        people?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        studios?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        character?: Record<string, string | number | boolean | object | null>
+        person?: Record<string, string | number | boolean | object | null>
+        studio?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(Array.isArray(data.genders)).toBe(true)
       expect(data.total).toBe(2)
@@ -263,7 +379,22 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
         new Request("http://localhost/borealis/characters/1")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        characters?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        people?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        studios?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        character?: Record<string, string | number | boolean | object | null>
+        person?: Record<string, string | number | boolean | object | null>
+        studio?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(data.character.id).toBe(1)
       expect(data.character.namePrimary).toBe("Frieren")
@@ -287,7 +418,22 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
         new Request("http://localhost/borealis/people?page=1&limit=40")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        characters?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        people?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        studios?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        character?: Record<string, string | number | boolean | object | null>
+        person?: Record<string, string | number | boolean | object | null>
+        studio?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(Array.isArray(data.items)).toBe(true)
       expect(data.items.length).toBeGreaterThan(0)
@@ -299,7 +445,22 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
         new Request("http://localhost/borealis/people/filters")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        characters?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        people?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        studios?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        character?: Record<string, string | number | boolean | object | null>
+        person?: Record<string, string | number | boolean | object | null>
+        studio?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(Array.isArray(data.occupations)).toBe(true)
       expect(Array.isArray(data.languages)).toBe(true)
@@ -311,7 +472,22 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
         new Request("http://localhost/borealis/people/1")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        characters?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        people?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        studios?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        character?: Record<string, string | number | boolean | object | null>
+        person?: Record<string, string | number | boolean | object | null>
+        studio?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(data.person.id).toBe(1)
       expect(data.person.namePrimary).toBe("Atsumi Tanezaki")
@@ -335,7 +511,22 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
         new Request("http://localhost/borealis/studios?page=1&limit=40")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        characters?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        people?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        studios?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        character?: Record<string, string | number | boolean | object | null>
+        person?: Record<string, string | number | boolean | object | null>
+        studio?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(Array.isArray(data.items)).toBe(true)
       expect(data.items.length).toBeGreaterThan(0)
@@ -347,7 +538,22 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
         new Request("http://localhost/borealis/studios/filters")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        characters?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        people?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        studios?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        character?: Record<string, string | number | boolean | object | null>
+        person?: Record<string, string | number | boolean | object | null>
+        studio?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(Array.isArray(data.types)).toBe(true)
       expect(data.total).toBe(2)
@@ -358,7 +564,22 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
         new Request("http://localhost/borealis/studios/1")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as {
+        success?: boolean
+        characters?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        people?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        studios?: Array<
+          Record<string, string | number | boolean | object | null>
+        >
+        character?: Record<string, string | number | boolean | object | null>
+        person?: Record<string, string | number | boolean | object | null>
+        studio?: Record<string, string | number | boolean | object | null>
+        error?: string
+      }
       expect(data.success).toBe(true)
       expect(data.studio.id).toBe(1)
       expect(data.studio.name).toBe("Madhouse")

@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "bun:test"
 import { Elysia, ValidationError } from "elysia"
 import { prisma } from "@NamelessLiberty/db"
-import { IRISFlags, IRISBitField } from "@NamelessLiberty/permissions"
+import { IRISFlags } from "@NamelessLiberty/permissions"
 import { isHttpError } from "../../src/core/errors/http-errors"
 import { signUserJwt } from "../../src/core/utils/auth-crypto"
 import { eleuthiaActivity } from "../../src/apps/eleuthia/activity/activity.ctrl"
@@ -19,35 +19,35 @@ import { EleuthiaUsersServ } from "../../src/apps/eleuthia/users/users.serv"
 // -----------------------------------------------------------------------------
 
 interface MockState {
-  User: any[]
-  ActivityLog: any[]
-  ActivityLike: any[]
-  ActivityReply: any[]
-  Anime: any[]
-  AnimeList: any[]
-  Manga: any[]
-  MangaList: any[]
-  Movie: any[]
-  MovieList: any[]
-  Tv: any[]
-  TvList: any[]
-  Game: any[]
-  GameList: any[]
-  Book: any[]
-  BookList: any[]
-  Music: any[]
-  MusicList: any[]
-  Other: any[]
-  OtherList: any[]
-  Favorite: any[]
-  Friend: any[]
-  FriendRequest: any[]
-  CustomList: any[]
-  CustomListCollaborator: any[]
-  CustomListEntry: any[]
-  MediaRecommendation: any[]
-  MediaReview: any[]
-  [key: string]: any[]
+  User: MockRow[]
+  ActivityLog: MockRow[]
+  ActivityLike: MockRow[]
+  ActivityReply: MockRow[]
+  Anime: MockRow[]
+  AnimeList: MockRow[]
+  Manga: MockRow[]
+  MangaList: MockRow[]
+  Movie: MockRow[]
+  MovieList: MockRow[]
+  Tv: MockRow[]
+  TvList: MockRow[]
+  Game: MockRow[]
+  GameList: MockRow[]
+  Book: MockRow[]
+  BookList: MockRow[]
+  Music: MockRow[]
+  MusicList: MockRow[]
+  Other: MockRow[]
+  OtherList: MockRow[]
+  Favorite: MockRow[]
+  Friend: MockRow[]
+  FriendRequest: MockRow[]
+  CustomList: MockRow[]
+  CustomListCollaborator: MockRow[]
+  CustomListEntry: MockRow[]
+  MediaRecommendation: MockRow[]
+  MediaReview: MockRow[]
+  [key: string]: MockRow[]
 }
 
 let mockDb: MockState
@@ -121,35 +121,36 @@ function makePred(value: boolean) {
   }
 }
 
-function createFieldProxy(row: any): any {
+function createFieldProxy(row: MockRow): Record<string, object> {
   return new Proxy(
     {},
     {
       get(_target, prop: string) {
         const val = row?.[prop]
         return {
-          eq: (rhs: any) => makePred(val === rhs),
-          neq: (rhs: any) => makePred(val !== rhs),
-          in: (arr: any[]) => makePred(Array.isArray(arr) && arr.includes(val)),
-          notIn: (arr: any[]) =>
+          eq: (rhs) => makePred(val === rhs),
+          neq: (rhs) => makePred(val !== rhs),
+          in: (arr: MockRow[]) =>
+            makePred(Array.isArray(arr) && arr.includes(val)),
+          notIn: (arr: MockRow[]) =>
             makePred(!Array.isArray(arr) || !arr.includes(val)),
-          lt: (rhs: any) => makePred(toComparable(val) < toComparable(rhs)),
-          lte: (rhs: any) => makePred(toComparable(val) <= toComparable(rhs)),
-          gt: (rhs: any) => makePred(toComparable(val) > toComparable(rhs)),
-          gte: (rhs: any) => makePred(toComparable(val) >= toComparable(rhs)),
-          ilike: (rhs: any) =>
+          lt: (rhs) => makePred(toComparable(val) < toComparable(rhs)),
+          lte: (rhs) => makePred(toComparable(val) <= toComparable(rhs)),
+          gt: (rhs) => makePred(toComparable(val) > toComparable(rhs)),
+          gte: (rhs) => makePred(toComparable(val) >= toComparable(rhs)),
+          ilike: (rhs) =>
             makePred(
               typeof val === "string" &&
                 typeof rhs === "string" &&
                 val.toLowerCase().includes(rhs.toLowerCase())
             ),
-          like: (rhs: any) =>
+          like: (rhs) =>
             makePred(
               typeof val === "string" &&
                 typeof rhs === "string" &&
                 val.includes(rhs)
             ),
-          contains: (rhs: any) =>
+          contains: (rhs) =>
             makePred(
               typeof val === "string" &&
                 typeof rhs === "string" &&
@@ -165,7 +166,7 @@ function createFieldProxy(row: any): any {
   )
 }
 
-function toComparable(v: any): number | string {
+function toComparable(v: MockValue): number | string {
   if (v instanceof Date) return v.getTime()
   if (
     typeof v === "string" &&
@@ -177,7 +178,7 @@ function toComparable(v: any): number | string {
   return v
 }
 
-function evalExpr(expr: any): boolean {
+function evalExpr(expr: MockExpr | boolean): boolean {
   if (expr === null || expr === undefined) return true
   if (typeof expr === "boolean") return expr
   if (typeof expr === "object") {
@@ -195,7 +196,7 @@ function evalExpr(expr: any): boolean {
   return true
 }
 
-function matchesWhere(row: any, whereClause: any): boolean {
+function matchesWhere(row: MockRow, whereClause: MockWhere): boolean {
   if (!whereClause) return true
   if (typeof whereClause === "function") {
     return evalExpr(whereClause(createFieldProxy(row)))
@@ -209,7 +210,11 @@ function matchesWhere(row: any, whereClause: any): boolean {
   return true
 }
 
-function hydrateRow(tableName: string, row: any, includes: string[]): any {
+function hydrateRow(
+  tableName: string,
+  row: MockRow,
+  includes: string[]
+): MockRow {
   const clone = { ...row }
   if (includes.includes("user") && clone.userId) {
     clone.user = mockDb.User.find((u) => u.id === clone.userId) ?? null
@@ -224,13 +229,13 @@ function hydrateRow(tableName: string, row: any, includes: string[]): any {
 
 function createOrmCollection(tableName: string) {
   const makeBuilder = (state: {
-    wheres: any[]
+    wheres: MockRow[]
     orders: Array<{ field: string; dir: "asc" | "desc" }>
     includes: string[]
     skipCount: number
     takeCount?: number
   }) => {
-    const getFiltered = (extraWhere?: any): any[] => {
+    const getFiltered = (extraWhere?: MockWhere): MockRow[] => {
       const store = mockDb[tableName] ?? []
       const conditions = extraWhere
         ? [...state.wheres, extraWhere]
@@ -240,7 +245,7 @@ function createOrmCollection(tableName: string) {
       )
     }
 
-    const applySortAndSlice = (rows: any[]) => {
+    const applySortAndSlice = (rows: MockRow[]) => {
       let result = rows.map((r) => hydrateRow(tableName, r, state.includes))
       if (state.orders.length > 0) {
         result = [...result].sort((a, b) => {
@@ -262,8 +267,13 @@ function createOrmCollection(tableName: string) {
       return result
     }
 
-    const builder: any = {
-      where(w: any) {
+    const builder: Record<
+      string,
+      (
+        ...args: never[]
+      ) => object | Promise<MockRow | MockRow[] | number | null>
+    > = {
+      where(w: MockWhere) {
         return makeBuilder({ ...state, wheres: [...state.wheres, w] })
       },
       select() {
@@ -272,7 +282,10 @@ function createOrmCollection(tableName: string) {
       include(rel: string) {
         return makeBuilder({ ...state, includes: [...state.includes, rel] })
       },
-      orderBy(fnOrObj: any) {
+      orderBy(
+        fnOrObj:
+          ((proxy: Record<string, object>) => object) | Record<string, string>
+      ) {
         let nextOrder: { field: string; dir: "asc" | "desc" }[] = []
         if (typeof fnOrObj === "function") {
           const spec = fnOrObj(createFieldProxy({}))
@@ -301,45 +314,45 @@ function createOrmCollection(tableName: string) {
       take(n: number) {
         return makeBuilder({ ...state, takeCount: n })
       },
-      async all(extraWhere?: any) {
+      async all(extraWhere?: MockWhere) {
         return applySortAndSlice(getFiltered(extraWhere))
       },
-      async first(extraWhere?: any) {
+      async first(extraWhere?: MockWhere) {
         const list = applySortAndSlice(getFiltered(extraWhere))
         return list[0] ?? null
       },
-      async aggregate(fn: any) {
+      async aggregate(fn: (rows: MockRow[]) => MockValue) {
         const count = getFiltered().length
         return fn({ count: () => count })
       },
-      async count(extraWhere?: any) {
+      async count(extraWhere?: MockWhere) {
         return getFiltered(extraWhere).length
       },
-      async create(data: any) {
+      async create(data: MockRow) {
         return createRow(tableName, data)
       },
-      async update(data: any) {
+      async update(data: MockRow) {
         const targets = getFiltered()
-        let updatedFirst: any = null
+        let updatedFirst: MockRow | null = null
         for (const t of targets) {
           Object.assign(t, data, { updatedAt: data.updatedAt ?? new Date() })
           if (!updatedFirst) updatedFirst = { ...t }
         }
         return updatedFirst
       },
-      async delete(extraWhere?: any) {
+      async delete(extraWhere?: MockWhere) {
         const conditions = extraWhere
           ? [...state.wheres, extraWhere]
           : state.wheres
         return deleteMatching(tableName, conditions)
       },
-      async deleteAll(extraWhere?: any) {
+      async deleteAll(extraWhere?: MockWhere) {
         const conditions = extraWhere
           ? [...state.wheres, extraWhere]
           : state.wheres
         return deleteMatching(tableName, conditions)
       },
-      async deleteAndCount(extraWhere?: any) {
+      async deleteAndCount(extraWhere?: MockWhere) {
         const conditions = extraWhere
           ? [...state.wheres, extraWhere]
           : state.wheres
@@ -357,7 +370,7 @@ function createOrmCollection(tableName: string) {
   })
 }
 
-function createRow(tableName: string, data: any) {
+function createRow(tableName: string, data: MockRow) {
   if (!mockDb[tableName]) mockDb[tableName] = []
   const now = new Date()
   const numericTables = new Set([
@@ -398,7 +411,7 @@ function createRow(tableName: string, data: any) {
   return { ...row }
 }
 
-function deleteMatching(tableName: string, wheres: any[]): number {
+function deleteMatching(tableName: string, wheres: MockRow[]): number {
   const store = mockDb[tableName] ?? []
   const before = store.length
   mockDb[tableName] = store.filter(
@@ -549,7 +562,9 @@ function resetMockDb() {
   }
 
   for (const tableName of MOCKED_TABLES) {
-    const collection = (prisma.orm.public as any)[tableName]
+    const collection = (prisma.orm.public as unknown as Record<string, object>)[
+      tableName
+    ]
     if (collection) {
       const mock = createOrmCollection(tableName)
       for (const method of ORM_MOCK_METHODS) {
@@ -561,7 +576,9 @@ function resetMockDb() {
 
 afterAll(() => {
   for (const tableName of MOCKED_TABLES) {
-    const collection = (prisma.orm.public as any)[tableName]
+    const collection = (prisma.orm.public as unknown as Record<string, object>)[
+      tableName
+    ]
     if (collection) {
       for (const method of ORM_MOCK_METHODS) {
         delete collection[method]
@@ -666,7 +683,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       )
 
       expect(okRes.status).toBe(200)
-      const json: any = await okRes.json()
+      const json: ActivityApiResponse = await okRes.json()
       expect(json.success).toBe(true)
       expect(json.activity.type).toBe("STATUS_POST")
       expect(json.activity.mediaType).toBe("ANIME")
@@ -733,7 +750,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         })
       )
       expect(likeRes.status).toBe(200)
-      const likedJson: any = await likeRes.json()
+      const likedJson: ActivityApiResponse = await likeRes.json()
       expect(likedJson.liked).toBe(true)
       expect(likedJson.likeCount).toBe(1)
 
@@ -744,7 +761,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         })
       )
       expect(feedRes.status).toBe(200)
-      const feedJson: any = await feedRes.json()
+      const feedJson: ActivityApiResponse = await feedRes.json()
       expect(feedJson.activities).toHaveLength(1) // private note excluded for Bob
       expect(feedJson.activities[0].isLiked).toBe(true)
       expect(feedJson.activities[0].likeCount).toBe(1)
@@ -757,7 +774,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         })
       )
       expect(unlikeRes.status).toBe(200)
-      const unlikeJson: any = await unlikeRes.json()
+      const unlikeJson: ActivityApiResponse = await unlikeRes.json()
       expect(unlikeJson.liked).toBe(false)
       expect(unlikeJson.likeCount).toBe(0)
     })
@@ -812,7 +829,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         )
       )
       expect(bobReply.status).toBe(200)
-      const bobReplyJson: any = await bobReply.json()
+      const bobReplyJson: ActivityApiResponse = await bobReply.json()
       expect(bobReplyJson.replyCount).toBe(1)
       expect(bobReplyJson.reply.content).toBe("Great list!")
       expect(bobReplyJson.reply.canDelete).toBe(true)
@@ -828,7 +845,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         )
       )
       expect(listReplies.status).toBe(200)
-      const listRepliesJson: any = await listReplies.json()
+      const listRepliesJson: ActivityApiResponse = await listReplies.json()
       expect(listRepliesJson.replies).toHaveLength(1)
       expect(listRepliesJson.replies[0].canDelete).toBe(true)
 
@@ -849,7 +866,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         )
       )
       expect(aliceDel.status).toBe(200)
-      const aliceDelJson: any = await aliceDel.json()
+      const aliceDelJson: ActivityApiResponse = await aliceDel.json()
       expect(aliceDelJson.replyCount).toBe(0)
     })
   })
@@ -891,7 +908,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity`)
       )
       expect(pubRes.status).toBe(200)
-      const pubJson: any = await pubRes.json()
+      const pubJson: ActivityApiResponse = await pubRes.json()
       expect(pubJson.activities).toHaveLength(3)
 
       // Bugfix test: overview category with explicit ?action=STATUS_POST works for owner
@@ -903,7 +920,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         )
       )
       expect(ovRes.status).toBe(200)
-      const ovJson: any = await ovRes.json()
+      const ovJson: ActivityApiResponse = await ovRes.json()
       expect(ovJson.activities).toHaveLength(1)
       expect(ovJson.activities[0].id).toBe(priv.id)
 
@@ -914,7 +931,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         )
       )
       expect(animeRes.status).toBe(200)
-      const animeJson: any = await animeRes.json()
+      const animeJson: ActivityApiResponse = await animeRes.json()
       expect(animeJson.activities.length).toBeGreaterThanOrEqual(2)
 
       // Social category includes RECOMMENDATION_POSTED
@@ -924,11 +941,9 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         )
       )
       expect(socialRes.status).toBe(200)
-      const socialJson: any = await socialRes.json()
+      const socialJson: ActivityApiResponse = await socialRes.json()
       expect(
-        socialJson.activities.some(
-          (a: any) => a.type === "RECOMMENDATION_POSTED"
-        )
+        socialJson.activities.some((a) => a.type === "RECOMMENDATION_POSTED")
       ).toBe(true)
 
       // Admin can delete any activity; Bob cannot delete Alice's
@@ -983,8 +998,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       expect(pageInc).toBeTruthy()
       expect(
         pageInc.metadata.changes.some(
-          (c: any) =>
-            c.field === "progressPages" && c.from === 40 && c.to === 50
+          (c) => c.field === "progressPages" && c.from === 40 && c.to === 50
         )
       ).toBe(true)
 
@@ -1007,7 +1021,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       expect(updatedLog.metadata.exactScore).toBe(9.5)
       expect(updatedLog.metadata.progressPages).toBe(688)
 
-      const changedFields = updatedLog.metadata.changes.map((c: any) => c.field)
+      const changedFields = updatedLog.metadata.changes.map((c) => c.field)
       expect(changedFields).toContain("status")
       expect(changedFields).toContain("progress")
       expect(changedFields).toContain("progressPages")
@@ -1203,10 +1217,10 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         )
       )
       expect(bobPlaylistActivity.status).toBe(200)
-      const bobPlJson: any = await bobPlaylistActivity.json()
-      expect(
-        bobPlJson.activity.every((a: any) => a.userId !== CHARLIE_ID)
-      ).toBe(true)
+      const bobPlJson: ActivityApiResponse = await bobPlaylistActivity.json()
+      expect(bobPlJson.activity.every((a) => a.userId !== CHARLIE_ID)).toBe(
+        true
+      )
 
       // Friend privacy sync
       createRow("Friend", {

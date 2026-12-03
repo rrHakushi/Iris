@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { verifyOAuthStateToken } from "@NamelessLiberty/connections"
 import { session } from "../../../core/plugins/session"
@@ -22,9 +23,10 @@ export const eleuthiaConnections = new Elysia({
         tags: ["Eleuthia Connections"],
       },
       response: {
-        200: EleuthiaConnectionsModel.listConnectionsResponse,
-        401: EleuthiaConnectionsModel.unauthorizedError,
-        422: EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaConnectionsModel.listConnectionsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -44,10 +46,11 @@ export const eleuthiaConnections = new Elysia({
         tags: ["Eleuthia Connections"],
       },
       response: {
-        200: EleuthiaConnectionsModel.createConnectionResponse,
-        400: EleuthiaConnectionsModel.badRequestError,
-        401: EleuthiaConnectionsModel.unauthorizedError,
-        422: EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaConnectionsModel.createConnectionResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaConnectionsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -66,7 +69,7 @@ export const eleuthiaConnections = new Elysia({
         tags: ["Eleuthia Connections"],
       },
       response: {
-        200: EleuthiaConnectionsModel.listProvidersResponse,
+        [HTTP_STATUS.OK]: EleuthiaConnectionsModel.listProvidersResponse,
       },
     },
     async () => {
@@ -85,10 +88,11 @@ export const eleuthiaConnections = new Elysia({
         tags: ["Eleuthia Connections"],
       },
       response: {
-        200: EleuthiaConnectionsModel.searchResponse,
-        400: EleuthiaConnectionsModel.badRequestError,
-        401: EleuthiaConnectionsModel.unauthorizedError,
-        422: EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaConnectionsModel.searchResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaConnectionsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -109,11 +113,12 @@ export const eleuthiaConnections = new Elysia({
         tags: ["Eleuthia Connections"],
       },
       response: {
-        200: EleuthiaConnectionsModel.getAuthUrlResponse,
-        400: EleuthiaConnectionsModel.badRequestError,
-        401: EleuthiaConnectionsModel.unauthorizedError,
-        404: EleuthiaConnectionsModel.notFoundError,
-        422: EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaConnectionsModel.getAuthUrlResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaConnectionsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, query, cookie, session: userSession }) => {
@@ -124,8 +129,17 @@ export const eleuthiaConnections = new Elysia({
         query
       )
 
-      if (authResult.state && (cookie as any)?.oauth_state) {
-        ;(cookie as any).oauth_state.set({
+      const stateCookie = (
+        cookie as {
+          oauth_state?: {
+            value?: string
+            set?: (opts: Record<string, unknown>) => void
+            remove?: () => void
+          }
+        }
+      )?.oauth_state
+      if (authResult.state && stateCookie) {
+        stateCookie.set?.({
           value: authResult.state,
           httpOnly: true,
           sameSite: "lax",
@@ -151,7 +165,15 @@ export const eleuthiaConnections = new Elysia({
       },
     },
     async ({ params, query, cookie, request, session: userSession }) => {
-      const cookieState = (cookie as any)?.oauth_state?.value
+      const stateCookie = (
+        cookie as {
+          oauth_state?: {
+            value?: string
+            remove?: () => void
+          }
+        }
+      )?.oauth_state
+      const cookieState = stateCookie?.value
       const rawState = query.state || cookieState
       const statePayload = rawState ? verifyOAuthStateToken(rawState) : null
 
@@ -167,7 +189,7 @@ export const eleuthiaConnections = new Elysia({
             "error",
             query.error_description || query.error
           )
-          return Response.redirect(redirectUrl.toString(), 302)
+          return Response.redirect(redirectUrl.toString(), HTTP_STATUS.FOUND)
         }
         throw new BadRequest(query.error_description || query.error)
       }
@@ -188,9 +210,9 @@ export const eleuthiaConnections = new Elysia({
         effectiveQuery
       )
 
-      if ((cookie as any)?.oauth_state) {
+      if (stateCookie) {
         try {
-          ;(cookie as any).oauth_state.remove()
+          stateCookie.remove?.()
         } catch {
           /* ignored */
         }
@@ -206,7 +228,7 @@ export const eleuthiaConnections = new Elysia({
           "connected",
           params.connectionId.toLowerCase()
         )
-        return Response.redirect(redirectUrl.toString(), 302)
+        return Response.redirect(redirectUrl.toString(), HTTP_STATUS.FOUND)
       }
 
       return result
@@ -225,7 +247,15 @@ export const eleuthiaConnections = new Elysia({
       },
     },
     async ({ query, cookie, request, session: userSession }) => {
-      const cookieState = (cookie as any)?.oauth_state?.value
+      const stateCookie = (
+        cookie as {
+          oauth_state?: {
+            value?: string
+            remove?: () => void
+          }
+        }
+      )?.oauth_state
+      const cookieState = stateCookie?.value
       const rawState = query.state || cookieState
       const statePayload = rawState ? verifyOAuthStateToken(rawState) : null
 
@@ -240,7 +270,7 @@ export const eleuthiaConnections = new Elysia({
             "error",
             query.error_description || query.error
           )
-          return Response.redirect(redirectUrl.toString(), 302)
+          return Response.redirect(redirectUrl.toString(), HTTP_STATUS.FOUND)
         }
         throw new BadRequest(query.error_description || query.error)
       }
@@ -262,9 +292,9 @@ export const eleuthiaConnections = new Elysia({
         effectiveQuery
       )
 
-      if ((cookie as any)?.oauth_state) {
+      if (stateCookie) {
         try {
-          ;(cookie as any).oauth_state.remove()
+          stateCookie.remove?.()
         } catch {
           /* ignored */
         }
@@ -277,7 +307,7 @@ export const eleuthiaConnections = new Elysia({
         )
         redirectUrl.searchParams.set("tab", "connections")
         redirectUrl.searchParams.set("connected", providerKey)
-        return Response.redirect(redirectUrl.toString(), 302)
+        return Response.redirect(redirectUrl.toString(), HTTP_STATUS.FOUND)
       }
 
       return result
@@ -295,10 +325,11 @@ export const eleuthiaConnections = new Elysia({
         tags: ["Eleuthia Connections"],
       },
       response: {
-        200: EleuthiaConnectionsModel.syncResponse,
-        401: EleuthiaConnectionsModel.unauthorizedError,
-        404: EleuthiaConnectionsModel.notFoundError,
-        422: EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaConnectionsModel.syncResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -321,10 +352,11 @@ export const eleuthiaConnections = new Elysia({
         tags: ["Eleuthia Connections"],
       },
       response: {
-        200: EleuthiaConnectionsModel.testConnectionResponse,
-        401: EleuthiaConnectionsModel.unauthorizedError,
-        404: EleuthiaConnectionsModel.notFoundError,
-        422: EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaConnectionsModel.testConnectionResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -347,10 +379,11 @@ export const eleuthiaConnections = new Elysia({
         tags: ["Eleuthia Connections"],
       },
       response: {
-        200: EleuthiaConnectionsModel.singleConnectionResponse,
-        401: EleuthiaConnectionsModel.unauthorizedError,
-        404: EleuthiaConnectionsModel.notFoundError,
-        422: EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaConnectionsModel.singleConnectionResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -374,10 +407,11 @@ export const eleuthiaConnections = new Elysia({
         tags: ["Eleuthia Connections"],
       },
       response: {
-        200: EleuthiaConnectionsModel.updateConnectionResponse,
-        401: EleuthiaConnectionsModel.unauthorizedError,
-        404: EleuthiaConnectionsModel.notFoundError,
-        422: EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaConnectionsModel.updateConnectionResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
@@ -401,10 +435,11 @@ export const eleuthiaConnections = new Elysia({
         tags: ["Eleuthia Connections"],
       },
       response: {
-        200: EleuthiaConnectionsModel.deleteConnectionResponse,
-        401: EleuthiaConnectionsModel.unauthorizedError,
-        404: EleuthiaConnectionsModel.notFoundError,
-        422: EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaConnectionsModel.deleteConnectionResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {

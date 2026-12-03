@@ -15,7 +15,7 @@ interface MockUser {
   username: string
   email: string
   permissions: number[]
-  customization: any
+  customization: Record<string, string | number | boolean | null> | null
   passwordChangedAt: Date | null
 }
 
@@ -57,12 +57,28 @@ function setupPrismaMock() {
   ]
 
   // Mock User findUnique
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock PassCipher findFirst
-  ;((prisma as any).passCipher.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passCipher!.findFirst = async ({ where }) => {
     return (
       mockCiphers.find(
         (c) =>
@@ -72,10 +88,15 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher findMany
-  ;((prisma as any).passCipher.findMany as any) = async ({
-    where,
-    orderBy,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passCipher!.findMany = async ({ where, orderBy }) => {
     const result = mockCiphers.filter((c) => {
       if (where.userId && c.userId !== where.userId) return false
       if (where.type && c.type !== where.type) return false
@@ -103,7 +124,15 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher create
-  ;((prisma as any).passCipher.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passCipher!.create = async ({ data }) => {
     const created: MockCipher = {
       id: `cipher-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       userId: data.userId,
@@ -121,10 +150,15 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher update
-  ;((prisma as any).passCipher.update as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passCipher!.update = async ({ where, data }) => {
     const cipher = mockCiphers.find((c) => c.id === where.id)
     if (!cipher) throw new Error("Cipher not found")
 
@@ -142,7 +176,15 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher delete
-  ;((prisma as any).passCipher.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passCipher!.delete = async ({ where }) => {
     const index = mockCiphers.findIndex((c) => c.id === where.id)
     if (index === -1) throw new Error("Cipher not found")
     const deleted = mockCiphers.splice(index, 1)[0]
@@ -150,7 +192,15 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher deleteMany
-  ;((prisma as any).passCipher.deleteMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passCipher!.deleteMany = async ({ where }) => {
     const initialCount = mockCiphers.length
     mockCiphers = mockCiphers.filter((c) => {
       if (where.userId && c.userId !== where.userId) return true
@@ -196,7 +246,7 @@ const app = new Elysia()
 
 describe("Comprehensive Akaromi Ciphers Test Suite", () => {
   let aliceToken: string
-  let bobToken: string
+  let _bobToken: string
 
   const ALICE_ID = "00000000-0000-0000-0000-000000000001"
   const BOB_ID = "00000000-0000-0000-0000-000000000002"
@@ -211,7 +261,7 @@ describe("Comprehensive Akaromi Ciphers Test Suite", () => {
       email: "alice@example.com",
     })
 
-    bobToken = await signUserJwt({
+    _bobToken = await signUserJwt({
       id: BOB_ID,
       username: "bob",
       email: "bob@example.com",
@@ -307,11 +357,9 @@ describe("Comprehensive Akaromi Ciphers Test Suite", () => {
       expect(resActive.status).toBe(200)
       const dataActive = await resActive.json()
       expect(dataActive.ciphers.length).toBe(2)
-      expect(dataActive.ciphers.find((c: any) => c.id === "c3")).toBeUndefined()
+      expect(dataActive.ciphers.find((c) => c.id === "c3")).toBeUndefined()
       // Bob's cipher is never returned
-      expect(
-        dataActive.ciphers.find((c: any) => c.id === "c_bob")
-      ).toBeUndefined()
+      expect(dataActive.ciphers.find((c) => c.id === "c_bob")).toBeUndefined()
 
       // 2. Filter by type
       const resType = await app.handle(

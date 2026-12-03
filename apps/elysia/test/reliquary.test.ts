@@ -79,7 +79,7 @@ interface MockVisit {
 const adminWord =
   Number(new IRISBitField().add(IRISFlags.ADMINISTRATOR).toArray()[0]) || 1
 
-function makeUserProxy(row: Record<string, any>) {
+function makeUserProxy(row: Record<string, unknown>) {
   return new Proxy(row, {
     get(target, prop) {
       return {
@@ -99,33 +99,46 @@ function makeUserProxy(row: Record<string, any>) {
   })
 }
 
-function evalWhereAst(expr: any): boolean {
+interface WhereAstNode {
+  op?: string
+  field?: string
+  value?: string | number | boolean | null
+  args?: WhereAstNode[]
+  left?: WhereAstNode
+  right?: WhereAstNode
+}
+
+function evalWhereAst(expr: WhereAstNode): boolean {
   if (typeof expr === "function") return Boolean(expr())
   if (expr && typeof expr === "object") {
     if (expr.kind === "and" && Array.isArray(expr.exprs)) {
-      return expr.exprs.every((sub: any) => evalWhereAst(sub))
+      return expr.exprs.every((sub) => evalWhereAst(sub))
     }
     if (expr.kind === "or" && Array.isArray(expr.exprs)) {
-      return expr.exprs.some((sub: any) => evalWhereAst(sub))
+      return expr.exprs.some((sub) => evalWhereAst(sub))
     }
   }
   return Boolean(expr)
 }
 
-function makeQuery<T extends Record<string, any>>(
+function makeQuery<T extends object>(
   rows: () => T[],
-  resolver: (row: T, rel: string) => any,
+  resolver: (row: T, rel: string) => unknown,
   predicates: Array<((row: T) => boolean) | Record<string, unknown>> = [],
   includes: string[] = []
 ) {
   const matches = (row: T) =>
     predicates.every((p) => {
       if (typeof p === "function") return p(row)
-      return Object.entries(p).every(([k, v]) => row[k] === v)
+      return Object.entries(p).every(
+        ([k, v]) => (row as Record<string, unknown>)[k] === v
+      )
     })
 
   const hydrate = (row: T) => {
-    const out: any = { ...row }
+    const out: Record<string, unknown> = {
+      ...(row as unknown as Record<string, unknown>),
+    }
     for (const rel of includes) {
       out[rel] = resolver(row, rel)
     }
@@ -134,11 +147,19 @@ function makeQuery<T extends Record<string, any>>(
 
   let limitVal: number | undefined
   let offsetVal = 0
-  const chain: any = {
-    where(arg: any) {
+  const chain: Record<
+    string,
+    (...args: never[]) => object | Promise<object | null>
+  > = {
+    where(
+      arg: WhereAstNode | Record<string, string | number | boolean | null>
+    ) {
       const nextPred =
         typeof arg === "function"
-          ? (row: T) => evalWhereAst(arg(makeUserProxy(row)))
+          ? (row: T) =>
+              evalWhereAst(
+                arg(makeUserProxy(row as unknown as Record<string, unknown>))
+              )
           : arg
       return makeQuery(rows, resolver, [...predicates, nextPred], includes)
     },
@@ -161,7 +182,12 @@ function makeQuery<T extends Record<string, any>>(
     },
     async all(arg?: Record<string, unknown>) {
       const extra = arg
-        ? [(r: T) => Object.entries(arg).every(([k, v]) => r[k] === v)]
+        ? [
+            (r: T) =>
+              Object.entries(arg).every(
+                ([k, v]) => (r as Record<string, unknown>)[k] === v
+              ),
+          ]
         : []
       const list = rows()
         .filter((r) => matches(r) && extra.every((fn) => fn(r)))
@@ -172,7 +198,12 @@ function makeQuery<T extends Record<string, any>>(
     },
     async first(arg?: Record<string, unknown>) {
       const extra = arg
-        ? [(r: T) => Object.entries(arg).every(([k, v]) => r[k] === v)]
+        ? [
+            (r: T) =>
+              Object.entries(arg).every(
+                ([k, v]) => (r as Record<string, unknown>)[k] === v
+              ),
+          ]
         : []
       const found = rows().find((r) => matches(r) && extra.every((fn) => fn(r)))
       return found ? hydrate(found) : null
@@ -201,10 +232,10 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
   let collabs: MockCollab[]
   let bookmarks: MockBookmark[]
   let visits: MockVisit[]
-  let originalOrm: any
-  let originalTx: any
+  let originalOrm: typeof prisma.orm
+  let originalTx: typeof prisma.transaction
   let broadcastSpy: ReturnType<typeof spyOn>
-  let app: any
+  let app: { handle: (req: Request) => Promise<Response> }
 
   const alice: MockUser = {
     id: "01950000-0000-7000-8000-000000000001",
@@ -246,9 +277,11 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
 
     originalOrm = prisma.orm
     originalTx = prisma.transaction
-    broadcastSpy = spyOn(wsHub, "broadcastChannel").mockImplementation(() => {})
+    broadcastSpy = spyOn(wsHub, "broadcastChannel").mockImplementation(
+      () => undefined
+    )
 
-    const publicMock: any = {
+    const publicMock: Record<string, object> = {
       User: Object.assign(
         makeQuery(
           () => users,
@@ -270,7 +303,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
           }
         ),
         {
-          create: async (data: any) => {
+          create: async (data) => {
             const now = new Date()
             const row: MockDoc = {
               description: null,
@@ -309,7 +342,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
           }
         ),
         {
-          create: async (data: any) => {
+          create: async (data) => {
             const now = new Date()
             const row: MockPage = {
               icon: null,
@@ -336,7 +369,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
               : null
         ),
         {
-          create: async (data: any) => {
+          create: async (data) => {
             const row: MockCollab = { createdAt: new Date(), ...data }
             collabs.push(row)
             return row
@@ -357,7 +390,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
           }
         ),
         {
-          create: async (data: any) => {
+          create: async (data) => {
             const row: MockBookmark = { createdAt: new Date(), ...data }
             bookmarks.push(row)
             return row
@@ -383,7 +416,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
           }
         ),
         {
-          create: async (data: any) => {
+          create: async (data) => {
             const row: MockVisit = { visitedAt: new Date(), ...data }
             visits.push(row)
             return row
@@ -392,9 +425,10 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
       ),
     }
 
-    ;(prisma as any).orm = { public: publicMock }
-    ;(prisma as any).transaction = async (fn: (tx: any) => Promise<any>) =>
-      fn({ orm: { public: publicMock } })
+    ;(prisma as unknown as Record<string, unknown>).orm = { public: publicMock }
+    ;(prisma as unknown as Record<string, unknown>).transaction = async (
+      fn: (tx: unknown) => Promise<unknown>
+    ) => fn({ orm: { public: publicMock } })
 
     app = new Elysia()
       .onError(({ error, set }) => {
@@ -414,8 +448,24 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
   })
 
   afterEach(() => {
-    ;(prisma as any).orm = originalOrm
-    ;(prisma as any).transaction = originalTx
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).orm = originalOrm
+    ;(
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).transaction = originalTx
     broadcastSpy?.mockRestore()
   })
 
@@ -633,7 +683,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
     const p1 = await ReliquaryServ.createPage(alice, doc.id, {
       title: "Level 1 Page",
     })
-    const p1NodeId = (p1.sidebarConfig[0] as any).id
+    const p1NodeId = (p1.sidebarConfig[0] as { id: string }).id
     const p2 = await ReliquaryServ.createPage(alice, doc.id, {
       title: "Level 2 Child",
       parentNodeId: p1NodeId,

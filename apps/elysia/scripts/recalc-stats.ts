@@ -1,5 +1,4 @@
 import { prisma } from "@NamelessLiberty/db"
-import type { FavoriteType } from "@NamelessLiberty/db"
 
 function initScoreDistribution(): Record<string, number> {
   const dist: Record<string, number> = {}
@@ -195,7 +194,9 @@ async function main() {
   }
   for (const [id, entries] of animeMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.anime.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.anime.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${animeMap.size} anime titles`)
 
@@ -211,7 +212,9 @@ async function main() {
   }
   for (const [id, entries] of mangaMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.manga.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.manga.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${mangaMap.size} manga titles`)
 
@@ -227,7 +230,9 @@ async function main() {
   }
   for (const [id, entries] of movieMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.movie.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.movie.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${movieMap.size} movie titles`)
 
@@ -243,7 +248,9 @@ async function main() {
   }
   for (const [id, entries] of tvMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.tv.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.tv.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${tvMap.size} TV series`)
 
@@ -259,7 +266,9 @@ async function main() {
   }
   for (const [id, entries] of gameMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.game.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.game.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${gameMap.size} games`)
 
@@ -275,7 +284,9 @@ async function main() {
   }
   for (const [id, entries] of bookMap.entries()) {
     const stats = computeStats(entries)
-    await prisma.book.update({ where: { id }, data: stats }).catch(() => {})
+    await prisma.book.update({ where: { id }, data: stats }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
   }
   console.log(`  • Updated stats for ${bookMap.size} books`)
 

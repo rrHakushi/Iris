@@ -109,7 +109,9 @@ export abstract class BaseBullMQWorker<TData = unknown, TResult = unknown> {
 
     try {
       // Step 2: Pause new job fetching and close cleanly
-      await worker.pause().catch(() => {})
+      await worker.pause().catch((err) => {
+        this.logger.warn("Background operation failed:", err)
+      })
       await worker.close()
       this.logger.info("Worker shut down cleanly")
     } catch (err) {

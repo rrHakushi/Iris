@@ -1,3 +1,4 @@
+import { PAGINATION, BOREALIS_LIMITS, CACHE_TTL } from "../constants"
 import { BaseBorealisMediaService } from "../_shared/base-media.serv"
 import { prisma, countOf, or, and, toDate } from "@NamelessLiberty/db"
 import type { MediaType } from "@NamelessLiberty/db"
@@ -46,11 +47,10 @@ function parseList(val?: unknown): string[] {
 }
 
 export class BorealisBooksServ extends BaseBorealisMediaService {
-  public static async getCatalog(query?: BookCatalogQuery) {
-    const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 50)))
-    const skip = query?.cursor ? 0 : (page - 1) * limit
-
+  private static buildCatalogFilterQuery(
+    query: BookCatalogQuery | undefined,
+    sortOrder: string
+  ) {
     const search = query?.search?.trim()
     const genres = parseList(query?.genres)
     const tags = parseList(query?.tags)
@@ -58,10 +58,8 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
     const years = parseList(query?.years)
       .map((y) => Number(y))
       .filter((y) => !isNaN(y))
-    const authors = parseList(query?.authors)
-    const publishers = parseList(query?.publishers)
-    const sortBy = query?.sortBy ?? "popularity"
-    const sortOrder = query?.sortOrder ?? (sortBy === "title" ? "asc" : "desc")
+    const _authors = parseList(query?.authors)
+    const _publishers = parseList(query?.publishers)
 
     let q = prisma.orm.public.Book
     if (search) {
@@ -84,7 +82,9 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
       )
     }
     if (statuses.length > 0) {
-      q = q.where((m) => m.status.in(statuses as any))
+      q = q.where((m) =>
+        m.status.in(statuses as Parameters<typeof m.status.in>[0])
+      )
     }
     if (years.length > 0) {
       q = q.where((m) => m.releaseDateYear.in(years))
@@ -94,6 +94,23 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
         sortOrder === "asc" ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)
       )
     }
+    return q
+  }
+
+  public static async getCatalog(query?: BookCatalogQuery) {
+    const page = Math.max(1, Number(query?.page ?? 1))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query?.limit ?? BOREALIS_LIMITS.DEFAULT_LIST)
+      )
+    )
+    const skip = query?.cursor ? 0 : (page - 1) * limit
+
+    const sortBy = query?.sortBy ?? "popularity"
+    const sortOrder = query?.sortOrder ?? (sortBy === "title" ? "asc" : "desc")
+    const q = this.buildCatalogFilterQuery(query, sortOrder)
 
     let itemsQ = q
     if (sortBy === "score") {
@@ -145,7 +162,7 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
         .all(),
     ])
 
-    const items = rawItems.map((m: any) => ({
+    const items = rawItems.map((m) => ({
       id: m.id,
       titlePrimary: m.titlePrimary,
       titleSecondary: m.titleSecondary ?? null,
@@ -210,7 +227,7 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
             .filter((r) => r.format !== null)
             .map((r) => ({ value: r.format as string, count: r.count })),
           genres: allGenres
-            .map((g: any) => ({ value: g.name, count: g.books ?? 0 }))
+            .map((g) => ({ value: g.name, count: g.books ?? 0 }))
             .filter((g) => g.count > 0),
           tags: [],
           years: years
@@ -219,7 +236,7 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
             .sort((a, b) => b.value - a.value),
         }
       },
-      600
+      CACHE_TTL.TEN_MINUTES_SECONDS
     )
   }
 
@@ -285,7 +302,7 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
         infoLink: raw.infoLink ?? null,
         buyLink: raw.buyLink ?? null,
       },
-      sources: (raw as any).sources ?? null,
+      sources: (raw as { sources?: unknown }).sources ?? null,
     }
 
     return { success: true, media }
@@ -322,7 +339,7 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
     if (!book) throw new NotFound(`Book with ID ${id} not found`)
 
     const genreIds = (book.genres || [])
-      .map((g: any) => g.genreId ?? g.genre?.id)
+      .map((g) => g.genreId ?? g.genre?.id)
       .filter(Boolean)
 
     let q = prisma.orm.public.Book.where((b) => b.id.neq(id))
@@ -332,12 +349,12 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
 
     const raw = await q
       .orderBy((b) => b.popularity.desc())
-      .limit(24)
+      .limit(BOREALIS_LIMITS.SIMILAR_DEFAULT)
       .include("genres", (g) => g.include("genre"))
       .include("tags", (t) => t.include("tag"))
       .all()
 
-    const similar = raw.map((m: any) => ({
+    const similar = raw.map((m) => ({
       id: m.id,
       titlePrimary: m.titlePrimary,
       titleSecondary: m.titleSecondary ?? null,
@@ -397,7 +414,7 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
 
     return {
       success: true,
-      characters: raw.map((c: any) => ({
+      characters: raw.map((c) => ({
         id: c.id,
         mediaId: c.mediaId,
         mediaType: c.mediaType,
@@ -429,7 +446,7 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
 
     return {
       success: true,
-      staff: raw.map((s: any) => ({
+      staff: raw.map((s) => ({
         id: s.id,
         mediaId: s.mediaId,
         mediaType: s.mediaType,
@@ -506,10 +523,10 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
     const rawEntries = await prisma.orm.public.BookList.where((l) =>
       and(l.bookId.eq(id), l.private.eq(false), l.userId.in(friendIds))
     )
-      .include("user", (u: any) => u.select("id", "username", "customization"))
+      .include("user", (u) => u.select("id", "username", "customization"))
       .all()
 
-    const friends = rawEntries.map((raw: any) => {
+    const friends = rawEntries.map((raw) => {
       const profile = getProfileCustomization(raw.user?.customization)
       return {
         id: raw.id,
@@ -541,26 +558,36 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
     query?: { page?: number; limit?: number; status?: string }
   ) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 40)))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
+      )
+    )
     const skip = (page - 1) * limit
     const filterStatus = query?.status?.toUpperCase()?.trim()
 
     let q = prisma.orm.public.BookList.where({ bookId: id, private: false })
-    if (filterStatus) q = q.where({ status: filterStatus as any })
+    if (filterStatus) {
+      q = q.where({
+        status: filterStatus as Parameters<
+          typeof prisma.orm.public.BookList.create
+        >[0]["status"],
+      })
+    }
 
     const [total, rawEntries] = await Promise.all([
       countOf(q),
       q
-        .orderBy((item: any) => item.updatedAt.desc())
+        .orderBy((item) => item.updatedAt.desc())
         .offset(skip)
         .limit(limit)
-        .include("user", (u: any) =>
-          u.select("id", "username", "customization")
-        )
+        .include("user", (u) => u.select("id", "username", "customization"))
         .all(),
     ])
 
-    const people = rawEntries.map((raw: any) => {
+    const people = rawEntries.map((raw) => {
       const profile = getProfileCustomization(raw.user?.customization)
       return {
         id: raw.id,

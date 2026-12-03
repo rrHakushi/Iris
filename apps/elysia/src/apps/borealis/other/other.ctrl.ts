@@ -1,3 +1,5 @@
+import { BOREALIS_LIMITS } from "../constants"
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
@@ -19,8 +21,8 @@ const routes1 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.catalogResponse,
-        422: BorealisOtherModel.validationError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.catalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisOtherModel.validationError,
       },
     },
     async ({ query }) => {
@@ -38,7 +40,7 @@ const routes1 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.filtersResponse,
+        [HTTP_STATUS.OK]: BorealisOtherModel.filtersResponse,
       },
     },
     async () => {
@@ -56,7 +58,7 @@ const routes1 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.taxonomyResponse,
+        [HTTP_STATUS.OK]: BorealisOtherModel.taxonomyResponse,
       },
     },
     async () => {
@@ -74,7 +76,7 @@ const routes1 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.myItemsResponse,
+        [HTTP_STATUS.OK]: BorealisOtherModel.myItemsResponse,
       },
     },
     async ({ session: userSession }) => {
@@ -92,8 +94,8 @@ const routes1 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.uploadResponse,
-        422: BorealisOtherModel.validationError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.uploadResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisOtherModel.validationError,
       },
     },
     async ({ session: userSession, body }) => {
@@ -114,9 +116,9 @@ const routes2 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.itemResponse,
-        403: BorealisOtherModel.forbiddenError,
-        422: BorealisOtherModel.validationError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.itemResponse,
+        [HTTP_STATUS.FORBIDDEN]: BorealisOtherModel.forbiddenError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisOtherModel.validationError,
       },
     },
     async ({ session: userSession, body }) => {
@@ -135,9 +137,9 @@ const routes2 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.itemResponse,
-        403: BorealisOtherModel.forbiddenError,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.itemResponse,
+        [HTTP_STATUS.FORBIDDEN]: BorealisOtherModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId }, session: userSession }) => {
@@ -159,10 +161,10 @@ const routes2 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.itemResponse,
-        403: BorealisOtherModel.forbiddenError,
-        404: BorealisOtherModel.notFoundError,
-        422: BorealisOtherModel.validationError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.itemResponse,
+        [HTTP_STATUS.FORBIDDEN]: BorealisOtherModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisOtherModel.validationError,
       },
     },
     async ({ session: userSession, params: { otherId }, body }) => {
@@ -182,10 +184,10 @@ const routes2 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.itemResponse,
-        403: BorealisOtherModel.forbiddenError,
-        404: BorealisOtherModel.notFoundError,
-        422: BorealisOtherModel.validationError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.itemResponse,
+        [HTTP_STATUS.FORBIDDEN]: BorealisOtherModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisOtherModel.validationError,
       },
     },
     async ({ session: userSession, params: { otherId }, body }) => {
@@ -204,10 +206,10 @@ const routes2 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.deleteResponse,
-        403: BorealisOtherModel.forbiddenError,
-        404: BorealisOtherModel.notFoundError,
-        409: BorealisOtherModel.conflictError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.deleteResponse,
+        [HTTP_STATUS.FORBIDDEN]: BorealisOtherModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.CONFLICT]: BorealisOtherModel.conflictError,
       },
     },
     async ({ session: userSession, params: { otherId } }) => {
@@ -226,9 +228,9 @@ const routes2 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.forkResponse,
-        403: BorealisOtherModel.forbiddenError,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.forkResponse,
+        [HTTP_STATUS.FORBIDDEN]: BorealisOtherModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ session: userSession, params: { otherId } }) => {
@@ -251,12 +253,15 @@ const routes3 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.similarResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.similarResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId }, query }) => {
-      return await BorealisOtherServ.getSimilar(otherId, query.limit ?? 24)
+      return await BorealisOtherServ.getSimilar(
+        otherId,
+        query.limit ?? BOREALIS_LIMITS.SIMILAR_DEFAULT
+      )
     }
   )
 
@@ -269,8 +274,8 @@ const routes3 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.relationsResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.relationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId } }) => {
@@ -284,8 +289,8 @@ const routes3 = new Elysia()
       params: BorealisOtherModel.otherParam,
       detail: { summary: "Get linked characters", tags: ["Borealis - Other"] },
       response: {
-        200: BorealisOtherModel.charactersResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.charactersResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId } }) => {
@@ -299,8 +304,8 @@ const routes3 = new Elysia()
       params: BorealisOtherModel.otherParam,
       detail: { summary: "Get linked staff", tags: ["Borealis - Other"] },
       response: {
-        200: BorealisOtherModel.staffResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.staffResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId } }) => {
@@ -317,8 +322,8 @@ const routes3 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.episodesResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.episodesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId } }) => {
@@ -335,8 +340,8 @@ const routes3 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.seasonsResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.seasonsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId } }) => {
@@ -350,8 +355,8 @@ const routes3 = new Elysia()
       params: BorealisOtherModel.otherParam,
       detail: { summary: "Get custom item images", tags: ["Borealis - Other"] },
       response: {
-        200: BorealisOtherModel.imagesResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.imagesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId } }) => {
@@ -371,8 +376,8 @@ const routes4 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.statsResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.statsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId } }) => {
@@ -390,8 +395,8 @@ const routes4 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.friendsResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.friendsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId }, session: userSession, query }) => {
@@ -410,8 +415,8 @@ const routes4 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.peopleResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.peopleResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId }, query }) => {
@@ -428,8 +433,8 @@ const routes4 = new Elysia()
         tags: ["Borealis - Other"],
       },
       response: {
-        200: BorealisOtherModel.recommendationsResponse,
-        404: BorealisOtherModel.notFoundError,
+        [HTTP_STATUS.OK]: BorealisOtherModel.recommendationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisOtherModel.notFoundError,
       },
     },
     async ({ params: { otherId } }) => {

@@ -1,3 +1,4 @@
+import { TIME, HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { isAccountCreationAllowed } from "../../../core/plugins/controllers"
@@ -19,9 +20,9 @@ export const eleuthiaAuth = new Elysia({ prefix: "/eleuthia/auth" })
         tags: ["Eleuthia Auth"],
       },
       response: {
-        200: EleuthiaAuthModel.loginResponse,
-        401: EleuthiaAuthModel.unauthorizedError,
-        422: EleuthiaAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaAuthModel.loginResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaAuthModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaAuthModel.validationError,
       },
     },
     async ({ body, cookie: { session: sessionCookie } }) => {
@@ -36,7 +37,7 @@ export const eleuthiaAuth = new Elysia({ prefix: "/eleuthia/auth" })
           sameSite: "lax",
           path: "/",
           secure: isSecure,
-          maxAge: 365 * 24 * 60 * 60,
+          maxAge: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
           ...(cookieDomain ? { domain: cookieDomain } : {}),
         })
       }
@@ -54,7 +55,7 @@ export const eleuthiaAuth = new Elysia({ prefix: "/eleuthia/auth" })
         tags: ["Eleuthia Auth"],
       },
       response: {
-        200: EleuthiaAuthModel.logoutResponse,
+        [HTTP_STATUS.OK]: EleuthiaAuthModel.logoutResponse,
       },
     },
     async ({ cookie: { session: sessionCookie } }) => {
@@ -76,10 +77,10 @@ export const eleuthiaAuth = new Elysia({ prefix: "/eleuthia/auth" })
         tags: ["Eleuthia Auth"],
       },
       response: {
-        200: EleuthiaAuthModel.registerResponse,
-        400: EleuthiaAuthModel.badRequestError,
-        409: EleuthiaAuthModel.conflictError,
-        422: EleuthiaAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaAuthModel.registerResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaAuthModel.badRequestError,
+        [HTTP_STATUS.CONFLICT]: EleuthiaAuthModel.conflictError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaAuthModel.validationError,
       },
     },
     async ({ body }) => {
@@ -100,11 +101,11 @@ export const eleuthiaAuth = new Elysia({ prefix: "/eleuthia/auth" })
         tags: ["Eleuthia Auth"],
       },
       response: {
-        200: EleuthiaAuthModel.changePasswordResponse,
-        400: EleuthiaAuthModel.badRequestError,
-        401: EleuthiaAuthModel.unauthorizedError,
-        404: EleuthiaAuthModel.notFoundError,
-        422: EleuthiaAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaAuthModel.changePasswordResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaAuthModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaAuthModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaAuthModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -123,8 +124,8 @@ export const eleuthiaAuth = new Elysia({ prefix: "/eleuthia/auth" })
         tags: ["Eleuthia Auth"],
       },
       response: {
-        200: EleuthiaAuthModel.forgotPasswordResponse,
-        422: EleuthiaAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaAuthModel.forgotPasswordResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaAuthModel.validationError,
       },
     },
     async ({ body }) => {
@@ -142,9 +143,9 @@ export const eleuthiaAuth = new Elysia({ prefix: "/eleuthia/auth" })
         tags: ["Eleuthia Auth"],
       },
       response: {
-        200: EleuthiaAuthModel.resetPasswordResponse,
-        400: EleuthiaAuthModel.badRequestError,
-        422: EleuthiaAuthModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaAuthModel.resetPasswordResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaAuthModel.badRequestError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaAuthModel.validationError,
       },
     },
     async ({ body }) => {

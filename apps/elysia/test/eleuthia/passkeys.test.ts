@@ -10,7 +10,11 @@ import { prisma } from "@NamelessLiberty/db"
 // Configurable WebAuthn Verification Mock
 // -----------------------------------------------------------------------------
 
-let mockVerifyResult: any = {
+let mockVerifyResult: {
+  verified: boolean
+  registrationInfo?: object
+  authenticationInfo?: object
+} = {
   verified: true,
   registrationInfo: {
     credential: {
@@ -24,7 +28,7 @@ let mockVerifyResult: any = {
 
 mock.module("@simplewebauthn/server", () => ({
   ...realWebAuthn,
-  verifyRegistrationResponse: async (args: any) => {
+  verifyRegistrationResponse: async (_args) => {
     if (mockVerifyResult instanceof Error) {
       throw mockVerifyResult
     }
@@ -90,10 +94,15 @@ function setupPrismaMock() {
 
   mockPasskeys = []
 
-  ;((prisma as any).user.findUnique as any) = async ({
-    where,
-    include,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where, include }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) return null
     if (include?.passkeys) {
@@ -105,29 +114,57 @@ function setupPrismaMock() {
     return { ...user }
   }
 
-  ;((prisma as any).user.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found")
     if (data.backupCodes !== undefined) user.backupCodes = data.backupCodes
     return { ...user }
   }
 
-  ;((prisma as any).passkey.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passkey!.count = async ({ where }) => {
     return mockPasskeys.filter((pk) => pk.userId === where.userId).length
   }
 
-  ;((prisma as any).passkey.findMany as any) = async ({
-    where,
-    skip = 0,
-    take = 10,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passkey!.findMany = async ({ where, skip = 0, take = 10 }) => {
     return mockPasskeys
       .filter((pk) => pk.userId === where.userId)
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .slice(skip, skip + take)
   }
 
-  ;((prisma as any).passkey.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passkey!.findFirst = async ({ where }) => {
     return (
       mockPasskeys.find((pk) => {
         if (where.id && pk.id !== where.id) return false
@@ -137,7 +174,15 @@ function setupPrismaMock() {
     )
   }
 
-  ;((prisma as any).passkey.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passkey!.create = async ({ data }) => {
     const newPk: MockPasskey = {
       id: data.id,
       publicKey: data.publicKey,
@@ -151,7 +196,15 @@ function setupPrismaMock() {
     return newPk
   }
 
-  ;((prisma as any).passkey.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).passkey!.delete = async ({ where }) => {
     const idx = mockPasskeys.findIndex((pk) => pk.id === where.id)
     if (idx === -1) throw new Error("Passkey not found")
     const [deleted] = mockPasskeys.splice(idx, 1)
@@ -394,9 +447,7 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
       const data = await res.json()
       expect(data.excludeCredentials).toBeDefined()
       expect(
-        data.excludeCredentials.some(
-          (c: any) => c.id === "existing-cred-id-abc"
-        )
+        data.excludeCredentials.some((c) => c.id === "existing-cred-id-abc")
       ).toBe(true)
     })
   })

@@ -10,7 +10,9 @@ import type { TesseractPeerTransport } from "../src/apps/tesseract/signaling/tes
 import { app } from "../src/server"
 
 function createMockTransport() {
-  const messages: any[] = []
+  const messages: Array<
+    Record<string, object | string | number | boolean | null>
+  > = []
   let closed: { code?: number; reason?: string } | null = null
   const transport: TesseractPeerTransport = {
     send(serialized: string) {
@@ -183,7 +185,11 @@ describe("Tesseract LAN Grouping, Ghost Prevention & Signaling", () => {
 
   it("stamps server-verified userId on Direct Send for authenticated users", async () => {
     const authSpy = spyOn(
-      serv as any,
+      serv as unknown as {
+        resolveAuthenticatedPeerUser: (
+          req: Request
+        ) => Promise<{ id: string } | null>
+      },
       "resolveAuthenticatedPeerUser"
     ).mockImplementation(async (req: Request) => {
       const mockUser = req.headers.get("x-test-user")

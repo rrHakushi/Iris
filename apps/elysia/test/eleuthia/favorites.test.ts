@@ -14,7 +14,7 @@ interface MockUser {
   username: string
   email: string
   permissions: number[]
-  customization: any
+  customization: Record<string, string | number | boolean | null> | null
   passwordChangedAt: Date | null
 }
 
@@ -51,12 +51,28 @@ function setupPrismaMock() {
   ]
 
   // Mock User findUnique
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock Favorite findUnique
-  ;((prisma as any).favorite.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).favorite!.findUnique = async ({ where }) => {
     if (where.userId_type_targetId) {
       const key = where.userId_type_targetId
       return (
@@ -75,10 +91,15 @@ function setupPrismaMock() {
   }
 
   // Mock Favorite upsert
-  ;((prisma as any).favorite.upsert as any) = async ({
-    where,
-    create,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).favorite!.upsert = async ({ where, create }) => {
     const key = where.userId_type_targetId
     const existing = mockFavorites.find(
       (f) =>
@@ -101,7 +122,15 @@ function setupPrismaMock() {
   }
 
   // Mock Favorite delete
-  ;((prisma as any).favorite.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).favorite!.delete = async ({ where }) => {
     const idx = mockFavorites.findIndex((f) => f.id === where.id)
     if (idx === -1) throw new Error("Favorite not found")
     const [deleted] = mockFavorites.splice(idx, 1)

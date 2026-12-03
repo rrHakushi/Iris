@@ -90,7 +90,11 @@ describe("AniList Image Resolution & Fallback Policy", () => {
       const adapter = new AniListAdapter()
       let executedQuery = ""
 
-      ;(adapter as any).executeGraphQL = async (query: string) => {
+      ;(
+        adapter as unknown as {
+          executeGraphQL: (query?: string) => Promise<object>
+        }
+      ).executeGraphQL = async (query: string) => {
         executedQuery = query
         return {
           Viewer: {
@@ -115,7 +119,11 @@ describe("AniList Image Resolution & Fallback Policy", () => {
     it("falls back to medium avatar in getProfile when large is absent", async () => {
       const adapter = new AniListAdapter()
 
-      ;(adapter as any).executeGraphQL = async () => ({
+      ;(
+        adapter as unknown as {
+          executeGraphQL: (query?: string) => Promise<object>
+        }
+      ).executeGraphQL = async () => ({
         Viewer: {
           id: 12345,
           name: "TestUser",
@@ -136,7 +144,11 @@ describe("AniList Image Resolution & Fallback Policy", () => {
       const adapter = new AniListAdapter()
       let executedQuery = ""
 
-      ;(adapter as any).executeGraphQL = async (query: string) => {
+      ;(
+        adapter as unknown as {
+          executeGraphQL: (query?: string) => Promise<object>
+        }
+      ).executeGraphQL = async (query: string) => {
         executedQuery = query
         return {
           Page: {
@@ -169,7 +181,11 @@ describe("AniList Image Resolution & Fallback Policy", () => {
   describe("AniList Provider (apps/elysia)", () => {
     it("exposes methods and executes GraphQL queries requesting extraLarge & large images", async () => {
       let executedQuery = ""
-      ;(anilistProvider as any).executeGraphQL = async (query: string) => {
+      ;(
+        anilistProvider as unknown as {
+          executeGraphQL: (query?: string) => Promise<object>
+        }
+      ).executeGraphQL = async (query: string) => {
         executedQuery = query
         return {
           Page: {
@@ -199,7 +215,11 @@ describe("AniList Image Resolution & Fallback Policy", () => {
 
     it("requests extraLarge & large images in searchManga query", async () => {
       let executedQuery = ""
-      ;(anilistProvider as any).executeGraphQL = async (query: string) => {
+      ;(
+        anilistProvider as unknown as {
+          executeGraphQL: (query?: string) => Promise<object>
+        }
+      ).executeGraphQL = async (query: string) => {
         executedQuery = query
         return {
           Page: {

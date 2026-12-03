@@ -27,6 +27,7 @@ import { resolveSessionFromRequest } from "./core/plugins/session"
 import { isHttpError } from "./core/errors/http-errors"
 import { LogFactory } from "@NamelessLiberty/logger"
 import { wsHub } from "./core/ws/ws.serv"
+import type { IrisWebSocket } from "./core/ws/ws.serv"
 import {
   isPrivateLanOrigin,
   tesseractServ,
@@ -45,10 +46,11 @@ declare global {
 }
 
 if (!("toJSON" in BigInt.prototype)) {
-  ;(BigInt.prototype as any).toJSON = function () {
-    const num = Number(this)
-    return Number.isSafeInteger(num) ? num : this.toString()
-  }
+  ;(BigInt.prototype as unknown as { toJSON?: () => number | string }).toJSON =
+    function toJSON() {
+      const num = Number(this)
+      return Number.isSafeInteger(num) ? num : this.toString()
+    }
 }
 
 const logger = new LogFactory("Elysia:Server")
@@ -61,9 +63,9 @@ const isDev = Bun.env.BUN_ENV !== "production"
 if (isDev && !isTest) {
   try {
     generateControllersManifest()
-  } catch (err: any) {
+  } catch (err) {
     logger.warn(
-      `Failed to auto-sync controllers manifest: ${err?.message || err}`
+      `Failed to auto-sync controllers manifest: ${err instanceof Error ? err.message : err}`
     )
   }
 }
@@ -196,9 +198,9 @@ if (!isTest) {
         run: async () => {
           try {
             await ActivityServ.purgeOldActivities(TIME.DAYS_PER_MONTH)
-          } catch (err: any) {
+          } catch (err) {
             logger.warn(
-              `Activity retention cron failed: ${err?.message || err}`
+              `Activity retention cron failed: ${err instanceof Error ? err.message : err}`
             )
           }
         },
@@ -214,9 +216,9 @@ if (!isTest) {
         run: async () => {
           try {
             await MediaQueueManager.triggerActiveMediaSync()
-          } catch (err: any) {
+          } catch (err) {
             logger.warn(
-              `Borealis weekly active sync cron failed: ${err?.message || err}`
+              `Borealis weekly active sync cron failed: ${err instanceof Error ? err.message : err}`
             )
           }
         },
@@ -233,9 +235,9 @@ export const app = baseApp
       slashIdx === -1 ? pathname.slice(1) : pathname.slice(1, slashIdx)
     ).toLowerCase()
     if (seg && ELYSIA_APP_PREFIXES.has(seg) && !isElysiaAppEnabled(seg)) {
-      set.status = 404
+      set.status = HTTP_STATUS.NOT_FOUND
       return new Response(JSON.stringify({ error: "App is disabled" }), {
-        status: 404,
+        status: HTTP_STATUS.NOT_FOUND,
         headers: { "Content-Type": "application/json" },
       })
     }
@@ -285,11 +287,11 @@ export const app = baseApp
     // 2. TypeBox / Schema Validation errors
     if (error instanceof ValidationError) {
       logger.warn(`${method} ${url} -> 422 [validation]: ${error.message}`)
-      set.status = 422
+      set.status = HTTP_STATUS.UNPROCESSABLE_ENTITY
       return {
         type: "validation",
         title: "Unprocessable Content",
-        status: 422,
+        status: HTTP_STATUS.UNPROCESSABLE_ENTITY,
         code: "validation",
         detail: error.message,
       }
@@ -303,11 +305,11 @@ export const app = baseApp
 
     // 4. Uncaught server exceptions
     logger.error(`${method} ${url} -> 500 [internal-error]:`, error)
-    set.status = 500
+    set.status = HTTP_STATUS.INTERNAL_SERVER_ERROR
     return {
       type: "internal-server-error",
       title: "Internal Server Error",
-      status: 500,
+      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       code: "internal-server-error",
       detail:
         Bun.env.BUN_ENV === "production"
@@ -317,7 +319,7 @@ export const app = baseApp
             : String(error),
     }
   })
-  .use(controllers as any)
+  .use(controllers as unknown as Elysia)
   .use(
     openapi({
       provider: "scalar",
@@ -336,9 +338,14 @@ export const app = baseApp
   )
   .use(websocket())
   .ws("/ws", {
-    async open(ws: any) {
-      const conn = ws.raw ?? ws
-      const request = ws.request
+    async open(ws) {
+      const wsObj = ws as unknown as {
+        raw?: IrisWebSocket
+        request?: Request
+        close?: (code?: number, reason?: string) => void
+      }
+      const conn = wsObj.raw ?? (wsObj as unknown as IrisWebSocket)
+      const request = wsObj.request
       let authenticatedUserId: string | null = null
 
       if (request) {
@@ -366,15 +373,15 @@ export const app = baseApp
       }
 
       if (authenticatedUserId) {
-        wsHub.register(conn as any, authenticatedUserId)
+        wsHub.register(conn, authenticatedUserId)
         if (isDev) {
           logger.info(`WebSocket connected: user ${authenticatedUserId}`)
         }
-        wsHub.send(conn as any, "auth:success", { userId: authenticatedUserId })
+        wsHub.send(conn, "auth:success", { userId: authenticatedUserId })
       } else {
         // Allow a 5-second grace period for client to authenticate via auth message frame
         const authTimeout = setTimeout(() => {
-          if (!wsHub.hasConnection(conn as any)) {
+          if (!wsHub.hasConnection(conn)) {
             try {
               ws.close?.(WS_CLOSE_CODE.UNAUTHORIZED, "Unauthorized")
             } catch {
@@ -385,27 +392,36 @@ export const app = baseApp
         authTimeouts.set(conn, authTimeout)
       }
     },
-    async message(ws: any, message: any) {
-      const conn = ws.raw ?? ws
-      await wsHub.handleMessage(conn as any, message)
+    async message(ws, message) {
+      const wsObj = ws as unknown as { raw?: IrisWebSocket }
+      const conn = wsObj.raw ?? (wsObj as unknown as IrisWebSocket)
+      await wsHub.handleMessage(conn, message)
     },
-    close(ws: any) {
-      const conn = ws.raw ?? ws
+    close(ws) {
+      const wsObj = ws as unknown as { raw?: IrisWebSocket }
+      const conn = wsObj.raw ?? (wsObj as unknown as IrisWebSocket)
       const authTimeout = authTimeouts.get(conn)
       if (authTimeout) {
         clearTimeout(authTimeout)
         authTimeouts.delete(conn)
       }
-      const hadUser = wsHub.hasConnection(conn as any)
-      wsHub.unregister(conn as any)
+      const hadUser = wsHub.hasConnection(conn)
+      wsHub.unregister(conn)
       if (hadUser && isDev) {
         logger.info("WebSocket disconnected")
       }
     },
   })
   .ws("/tesseract/ws", {
-    async open(ws: any) {
-      const conn = ws.raw ?? ws
+    async open(ws) {
+      const wsObj = ws as unknown as {
+        raw?: IrisWebSocket
+        request?: Request
+        remoteAddress?: string
+        send: (data: string) => void
+        close?: (code?: number, reason?: string) => void
+      }
+      const conn = wsObj.raw ?? wsObj
       const request = ws.request as Request | undefined
       if (!request) {
         ws.close?.(WS_CLOSE_CODE.BAD_REQUEST, "Missing request context")
@@ -437,14 +453,19 @@ export const app = baseApp
         requireShelfApproval: queryParams?.get("approval") === "true",
       })
     },
-    async message(ws: any, message: any) {
-      const conn = ws.raw ?? ws
+    async message(ws, message) {
+      const wsObj = ws as unknown as { raw?: IrisWebSocket }
+      const conn = wsObj.raw ?? wsObj
       const peerId = tesseractServ.getPeerIdByTransportKey(conn)
       if (!peerId) return
-      await tesseractServ.handleClientSignal(peerId, message)
+      await tesseractServ.handleClientSignal(
+        peerId,
+        message as Parameters<typeof tesseractServ.handleClientSignal>[1]
+      )
     },
-    async close(ws: any) {
-      const conn = ws.raw ?? ws
+    async close(ws) {
+      const wsObj = ws as unknown as { raw?: IrisWebSocket }
+      const conn = wsObj.raw ?? wsObj
       await tesseractServ.disconnectPeer(conn)
     },
   })

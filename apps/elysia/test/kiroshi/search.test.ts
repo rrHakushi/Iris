@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach, afterEach, mock } from "bun:test"
+import { describe, expect, it, beforeEach, afterEach } from "bun:test"
 import { createHash } from "node:crypto"
 import { Elysia, ValidationError } from "elysia"
 import { kiroshiSearch } from "../../src/apps/kiroshi/search/search.ctrl"
@@ -16,7 +16,7 @@ interface MockUser {
   id: string
   username: string
   email: string
-  settings: any
+  settings: Record<string, string | number | boolean | null> | null
   permissions: number[]
   passwordChangedAt: Date | null
 }
@@ -63,15 +63,39 @@ function setupPrismaMock() {
     },
   ]
 
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  ;((prisma as any).apiKey.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).apiKey!.findFirst = async ({ where }) => {
     return mockApiKeys.find((k) => k.hash === where.hash) ?? null
   }
 
-  ;((prisma as any).searchHistory.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).searchHistory!.create = async ({ data }) => {
     const created: MockSearchHistory = {
       id: `sh-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
       userId: data.userId,
@@ -83,7 +107,15 @@ function setupPrismaMock() {
     return created
   }
 
-  ;((prisma as any).searchHistory.deleteMany as any) = async () => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).searchHistory!.deleteMany = async () => {
     return { count: 0 }
   }
 }
@@ -184,7 +216,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
-      }) as any
+      }) as typeof fetch
 
       // First search request
       const res = await app.handle(
@@ -253,7 +285,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
-      }) as any
+      }) as typeof fetch
 
       const res = await app.handle(
         new Request("http://localhost/kiroshi/search?q=via%20api%20key", {
@@ -272,7 +304,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
           JSON.stringify({ query: "private query", results: [] }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
-      }) as any
+      }) as typeof fetch
 
       const res = await app.handle(
         new Request(
@@ -299,7 +331,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
           JSON.stringify({ query: "bob query", results: [] }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
-      }) as any
+      }) as typeof fetch
 
       const res = await app.handle(
         new Request("http://localhost/kiroshi/search?q=bob%20query", {
@@ -314,7 +346,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
     it("handles SearXNG upstream connection failure with 502 Bad Gateway", async () => {
       globalThis.fetch = (async () => {
         throw new Error("ECONNREFUSED 127.0.0.1:8888")
-      }) as any
+      }) as typeof fetch
 
       const res = await app.handle(
         new Request("http://localhost/kiroshi/search?q=failure%20test", {
@@ -330,7 +362,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
     it("handles SearXNG 429 rate limit with 429 Too Many Requests", async () => {
       globalThis.fetch = (async () => {
         return new Response("Rate limit reached", { status: 429 })
-      }) as any
+      }) as typeof fetch
 
       const res = await app.handle(
         new Request("http://localhost/kiroshi/search?q=ratelimit%20test", {
@@ -365,7 +397,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
           JSON.stringify(["bun", ["bun js", "bun test", "bun install"]]),
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
-      }) as any
+      }) as typeof fetch
 
       const res = await app.handle(
         new Request("http://localhost/kiroshi/suggestions?q=bun", {
@@ -383,7 +415,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
           JSON.stringify(["elysia", ["elysiajs", "elysia framework"]]),
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
-      }) as any
+      }) as typeof fetch
 
       const res = await app.handle(
         new Request(

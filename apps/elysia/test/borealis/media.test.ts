@@ -13,15 +13,39 @@ import { MediaQueueManager } from "../../src/apps/borealis/sync/media.queue"
 import { prisma } from "@NamelessLiberty/db"
 
 // Mock Data
-let mockAnime: any[] = []
-let mockManga: any[] = []
-let mockMovies: any[] = []
-let mockTv: any[] = []
-let mockBooks: any[] = []
-let mockGames: any[] = []
-let mockMusic: any[] = []
-let mockGenres: any[] = []
-let mockRelations: any[] = []
+type MockRow = Record<string, string | number | boolean | Date | object | null>
+interface MediaApiResponse {
+  success?: boolean
+  media?: MockRow
+  anime?: MockRow
+  manga?: MockRow
+  movie?: MockRow
+  tv?: MockRow
+  book?: MockRow
+  game?: MockRow
+  music?: MockRow
+  items?: MockRow[]
+  results?: MockRow[]
+  recommendations?: MockRow[]
+  relations?: MockRow[]
+  characters?: MockRow[]
+  staff?: MockRow[]
+  reviews?: MockRow[]
+  queued?: boolean
+  message?: string
+  error?: string
+  pagination?: { total?: number; hasMore?: boolean }
+}
+
+let mockAnime: MockRow[] = []
+let mockManga: MockRow[] = []
+let mockMovies: MockRow[] = []
+let mockTv: MockRow[] = []
+let mockBooks: MockRow[] = []
+let mockGames: MockRow[] = []
+let mockMusic: MockRow[] = []
+let mockGenres: MockRow[] = []
+let mockRelations: MockRow[] = []
 
 function setupPrismaMock() {
   mockGenres = [
@@ -530,23 +554,70 @@ function setupPrismaMock() {
   ]
 
   // Mock Prisma methods
-  ;((prisma as any).genre.findMany as any) = async () => mockGenres
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).genre!.findMany = async () => mockGenres
 
   // Anime
-  ;((prisma as any).anime.count as any) = async () => mockAnime.length
-  ;((prisma as any).anime.findMany as any) = async ({
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).anime!.count = async () => mockAnime.length
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).anime!.findMany = async ({
     where,
     skip = 0,
     take = 40,
-  }: any = {}) => {
+  }: {
+    where?: object
+    select?: object
+    include?: object
+    orderBy?: object
+    take?: number
+    skip?: number
+  } = {}) => {
     let items = mockAnime
     if (where?.id?.in) items = items.filter((a) => where.id.in.includes(a.id))
     if (where?.id?.not) items = items.filter((a) => a.id !== where.id.not)
     return items.slice(skip, skip + take)
   }
-  ;((prisma as any).anime.findUnique as any) = async ({ where }: any) =>
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).anime!.findUnique = async ({ where }) =>
     mockAnime.find((a) => a.id === where.id) ?? null
-  ;((prisma as any).anime.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).anime!.update = async ({ where, data }) => {
     const idx = mockAnime.findIndex((a) => a.id === where.id)
     if (idx !== -1) {
       mockAnime[idx] = { ...mockAnime[idx], ...data }
@@ -556,20 +627,59 @@ function setupPrismaMock() {
   }
 
   // Manga
-  ;((prisma as any).manga.count as any) = async () => mockManga.length
-  ;((prisma as any).manga.findMany as any) = async ({
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).manga!.count = async () => mockManga.length
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).manga!.findMany = async ({
     where,
     skip = 0,
     take = 40,
-  }: any = {}) => {
+  }: {
+    where?: object
+    select?: object
+    include?: object
+    orderBy?: object
+    take?: number
+    skip?: number
+  } = {}) => {
     let items = mockManga
     if (where?.id?.in) items = items.filter((m) => where.id.in.includes(m.id))
     if (where?.id?.not) items = items.filter((m) => m.id !== where.id.not)
     return items.slice(skip, skip + take)
   }
-  ;((prisma as any).manga.findUnique as any) = async ({ where }: any) =>
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).manga!.findUnique = async ({ where }) =>
     mockManga.find((m) => m.id === where.id) ?? null
-  ;((prisma as any).manga.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).manga!.update = async ({ where, data }) => {
     const idx = mockManga.findIndex((m) => m.id === where.id)
     if (idx !== -1) {
       mockManga[idx] = { ...mockManga[idx], ...data }
@@ -579,20 +689,59 @@ function setupPrismaMock() {
   }
 
   // Movies
-  ;((prisma as any).movie.count as any) = async () => mockMovies.length
-  ;((prisma as any).movie.findMany as any) = async ({
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).movie!.count = async () => mockMovies.length
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).movie!.findMany = async ({
     where,
     skip = 0,
     take = 40,
-  }: any = {}) => {
+  }: {
+    where?: object
+    select?: object
+    include?: object
+    orderBy?: object
+    take?: number
+    skip?: number
+  } = {}) => {
     let items = mockMovies
     if (where?.id?.in) items = items.filter((m) => where.id.in.includes(m.id))
     if (where?.id?.not) items = items.filter((m) => m.id !== where.id.not)
     return items.slice(skip, skip + take)
   }
-  ;((prisma as any).movie.findUnique as any) = async ({ where }: any) =>
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).movie!.findUnique = async ({ where }) =>
     mockMovies.find((m) => m.id === where.id) ?? null
-  ;((prisma as any).movie.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).movie!.update = async ({ where, data }) => {
     const idx = mockMovies.findIndex((m) => m.id === where.id)
     if (idx !== -1) {
       mockMovies[idx] = { ...mockMovies[idx], ...data }
@@ -602,20 +751,59 @@ function setupPrismaMock() {
   }
 
   // TV
-  ;((prisma as any).tv.count as any) = async () => mockTv.length
-  ;((prisma as any).tv.findMany as any) = async ({
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).tv!.count = async () => mockTv.length
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).tv!.findMany = async ({
     where,
     skip = 0,
     take = 40,
-  }: any = {}) => {
+  }: {
+    where?: object
+    select?: object
+    include?: object
+    orderBy?: object
+    take?: number
+    skip?: number
+  } = {}) => {
     let items = mockTv
     if (where?.id?.in) items = items.filter((t) => where.id.in.includes(t.id))
     if (where?.id?.not) items = items.filter((t) => t.id !== where.id.not)
     return items.slice(skip, skip + take)
   }
-  ;((prisma as any).tv.findUnique as any) = async ({ where }: any) =>
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).tv!.findUnique = async ({ where }) =>
     mockTv.find((t) => t.id === where.id) ?? null
-  ;((prisma as any).tv.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).tv!.update = async ({ where, data }) => {
     const idx = mockTv.findIndex((t) => t.id === where.id)
     if (idx !== -1) {
       mockTv[idx] = { ...mockTv[idx], ...data }
@@ -625,20 +813,59 @@ function setupPrismaMock() {
   }
 
   // Books
-  ;((prisma as any).book.count as any) = async () => mockBooks.length
-  ;((prisma as any).book.findMany as any) = async ({
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).book!.count = async () => mockBooks.length
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).book!.findMany = async ({
     where,
     skip = 0,
     take = 40,
-  }: any = {}) => {
+  }: {
+    where?: object
+    select?: object
+    include?: object
+    orderBy?: object
+    take?: number
+    skip?: number
+  } = {}) => {
     let items = mockBooks
     if (where?.id?.in) items = items.filter((b) => where.id.in.includes(b.id))
     if (where?.id?.not) items = items.filter((b) => b.id !== where.id.not)
     return items.slice(skip, skip + take)
   }
-  ;((prisma as any).book.findUnique as any) = async ({ where }: any) =>
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).book!.findUnique = async ({ where }) =>
     mockBooks.find((b) => b.id === where.id) ?? null
-  ;((prisma as any).book.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).book!.update = async ({ where, data }) => {
     const idx = mockBooks.findIndex((b) => b.id === where.id)
     if (idx !== -1) {
       mockBooks[idx] = { ...mockBooks[idx], ...data }
@@ -648,20 +875,59 @@ function setupPrismaMock() {
   }
 
   // Games
-  ;((prisma as any).game.count as any) = async () => mockGames.length
-  ;((prisma as any).game.findMany as any) = async ({
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).game!.count = async () => mockGames.length
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).game!.findMany = async ({
     where,
     skip = 0,
     take = 40,
-  }: any = {}) => {
+  }: {
+    where?: object
+    select?: object
+    include?: object
+    orderBy?: object
+    take?: number
+    skip?: number
+  } = {}) => {
     let items = mockGames
     if (where?.id?.in) items = items.filter((g) => where.id.in.includes(g.id))
     if (where?.id?.not) items = items.filter((g) => g.id !== where.id.not)
     return items.slice(skip, skip + take)
   }
-  ;((prisma as any).game.findUnique as any) = async ({ where }: any) =>
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).game!.findUnique = async ({ where }) =>
     mockGames.find((g) => g.id === where.id) ?? null
-  ;((prisma as any).game.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).game!.update = async ({ where, data }) => {
     const idx = mockGames.findIndex((g) => g.id === where.id)
     if (idx !== -1) {
       mockGames[idx] = { ...mockGames[idx], ...data }
@@ -671,20 +937,59 @@ function setupPrismaMock() {
   }
 
   // Music
-  ;((prisma as any).music.count as any) = async () => mockMusic.length
-  ;((prisma as any).music.findMany as any) = async ({
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).music!.count = async () => mockMusic.length
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).music!.findMany = async ({
     where,
     skip = 0,
     take = 40,
-  }: any = {}) => {
+  }: {
+    where?: object
+    select?: object
+    include?: object
+    orderBy?: object
+    take?: number
+    skip?: number
+  } = {}) => {
     let items = mockMusic
     if (where?.id?.in) items = items.filter((m) => where.id.in.includes(m.id))
     if (where?.id?.not) items = items.filter((m) => m.id !== where.id.not)
     return items.slice(skip, skip + take)
   }
-  ;((prisma as any).music.findUnique as any) = async ({ where }: any) =>
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).music!.findUnique = async ({ where }) =>
     mockMusic.find((m) => m.id === where.id) ?? null
-  ;((prisma as any).music.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).music!.update = async ({ where, data }) => {
     const idx = mockMusic.findIndex((m) => m.id === where.id)
     if (idx !== -1) {
       mockMusic[idx] = { ...mockMusic[idx], ...data }
@@ -694,13 +999,28 @@ function setupPrismaMock() {
   }
 
   // MediaRelation
-  ;((prisma as any).mediaRelation.findMany as any) = async ({
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).mediaRelation!.findMany = async ({
     where,
-  }: any = {}) => {
+  }: {
+    where?: object
+    select?: object
+    include?: object
+    orderBy?: object
+    take?: number
+    skip?: number
+  } = {}) => {
     if (where?.OR) {
       return mockRelations.filter((r) =>
         where.OR.some(
-          (cond: any) =>
+          (cond) =>
             (cond.sourceType === undefined ||
               r.sourceType === cond.sourceType) &&
             (cond.sourceId === undefined || r.sourceId === cond.sourceId) &&
@@ -764,7 +1084,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/anime?page=1&limit=40")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.items)).toBe(true)
       expect(data.items.length).toBeGreaterThan(0)
@@ -778,7 +1098,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/anime/filters")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.statuses)).toBe(true)
       expect(Array.isArray(data.formats)).toBe(true)
@@ -791,7 +1111,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/anime/1")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.media.id).toBe(1)
       expect(data.media.titlePrimary).toBe("Frieren: Beyond Journey's End")
@@ -806,12 +1126,20 @@ describe("Borealis Media Metadata Test Suite", () => {
     })
 
     it("GET /borealis/anime/:id queues background update when stale and skips when fresh", async () => {
-      const enqueued: any[] = []
+      const enqueued: MockRow[] = []
       const originalEnqueue = MediaQueueManager.enqueueMediaUpdate
-      ;(MediaQueueManager as any).enqueueMediaUpdate = async (
+      ;(
+        MediaQueueManager as unknown as {
+          enqueueMediaUpdate: (
+            mediaType: string,
+            mediaId: number,
+            options?: object
+          ) => Promise<void>
+        }
+      ).enqueueMediaUpdate = async (
         mediaType: string,
         mediaId: number,
-        options: any
+        options: Record<string, string | number | boolean | object>
       ) => {
         enqueued.push({ mediaType, mediaId, options })
         return null
@@ -843,7 +1171,15 @@ describe("Borealis Media Metadata Test Suite", () => {
         await new Promise((resolve) => setTimeout(resolve, 10))
         expect(enqueued.length).toBe(0)
       } finally {
-        ;(MediaQueueManager as any).enqueueMediaUpdate = originalEnqueue
+        ;(
+          MediaQueueManager as unknown as {
+            enqueueMediaUpdate: (
+              mediaType: string,
+              mediaId: number,
+              options?: object
+            ) => Promise<void>
+          }
+        ).enqueueMediaUpdate = originalEnqueue
       }
     })
 
@@ -854,7 +1190,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.message).toContain("Metadata refresh requested")
       expect(data.timestamp).toBeDefined()
@@ -865,7 +1201,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/anime/1/similar?limit=10")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.sourceId).toBe(1)
       expect(Array.isArray(data.items)).toBe(true)
@@ -891,7 +1227,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/manga?page=1&limit=40")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.items)).toBe(true)
       expect(data.items[0].mediaType).toBe("manga")
@@ -902,7 +1238,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/manga/filters")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.statuses)).toBe(true)
       expect(Array.isArray(data.formats)).toBe(true)
@@ -915,7 +1251,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/manga/1")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.media.id).toBe(1)
       expect(data.media.titlePrimary).toBe("Chainsaw Man")
@@ -935,7 +1271,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.message).toContain("Metadata refresh requested")
     })
@@ -945,7 +1281,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/manga/1/similar?limit=10")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.sourceId).toBe(1)
       expect(Array.isArray(data.items)).toBe(true)
@@ -972,7 +1308,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/movies?page=1&limit=40")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.items)).toBe(true)
       expect(data.items[0].mediaType).toBe("movie")
@@ -984,7 +1320,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/movies/filters")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.statuses)).toBe(true)
       expect(Array.isArray(data.genres)).toBe(true)
@@ -996,7 +1332,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/movies/1")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.media.id).toBe(1)
       expect(data.media.titlePrimary).toBe("Inception")
@@ -1016,7 +1352,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.message).toContain("Metadata refresh requested")
     })
@@ -1026,7 +1362,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/movies/1/similar?limit=10")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.sourceId).toBe(1)
       expect(Array.isArray(data.items)).toBe(true)
@@ -1053,7 +1389,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/tv?page=1&limit=40")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.items)).toBe(true)
       expect(data.items[0].mediaType).toBe("tv")
@@ -1064,7 +1400,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/tv/filters")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.statuses)).toBe(true)
       expect(Array.isArray(data.formats)).toBe(true)
@@ -1076,7 +1412,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/tv/1")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.media.id).toBe(1)
       expect(data.media.titlePrimary).toBe("Breaking Bad")
@@ -1096,7 +1432,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.message).toContain("Metadata refresh requested")
     })
@@ -1106,7 +1442,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/tv/1/similar?limit=10")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.sourceId).toBe(1)
       expect(Array.isArray(data.items)).toBe(true)
@@ -1133,7 +1469,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/books?page=1&limit=40")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.items)).toBe(true)
       expect(data.items[0].mediaType).toBe("book")
@@ -1144,7 +1480,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/books/filters")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.statuses)).toBe(true)
       expect(Array.isArray(data.formats)).toBe(true)
@@ -1156,7 +1492,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/books/1")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.media.id).toBe(1)
       expect(data.media.titlePrimary).toBe("The Hobbit")
@@ -1176,7 +1512,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.message).toContain("Metadata refresh requested")
     })
@@ -1186,7 +1522,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/books/1/similar?limit=10")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.sourceId).toBe(1)
       expect(Array.isArray(data.items)).toBe(true)
@@ -1211,7 +1547,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/games?page=1&limit=40")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.items)).toBe(true)
       expect(data.items[0].mediaType).toBe("game")
@@ -1222,7 +1558,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/games/filters")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.statuses)).toBe(true)
       expect(Array.isArray(data.genres)).toBe(true)
@@ -1233,7 +1569,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/games/1")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.media.id).toBe(1)
       expect(data.media.titlePrimary).toBe("Elden Ring")
@@ -1253,7 +1589,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.message).toContain("Metadata refresh requested")
     })
@@ -1263,7 +1599,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/games/1/similar?limit=10")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.sourceId).toBe(1)
       expect(Array.isArray(data.items)).toBe(true)
@@ -1288,7 +1624,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/music?page=1&limit=40")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.items)).toBe(true)
       expect(data.items[0].mediaType).toBe("music")
@@ -1299,7 +1635,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/music/filters")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(Array.isArray(data.statuses)).toBe(true)
       expect(Array.isArray(data.formats)).toBe(true)
@@ -1311,7 +1647,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/music/1")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.media.id).toBe(1)
       expect(data.media.titlePrimary).toBe("Bohemian Rhapsody")
@@ -1331,7 +1667,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         })
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.message).toContain("Metadata refresh requested")
     })
@@ -1341,7 +1677,7 @@ describe("Borealis Media Metadata Test Suite", () => {
         new Request("http://localhost/borealis/music/1/similar?limit=10")
       )
       expect(res.status).toBe(200)
-      const data = (await res.json()) as any
+      const data = (await res.json()) as MediaApiResponse
       expect(data.success).toBe(true)
       expect(data.sourceId).toBe(1)
       expect(Array.isArray(data.items)).toBe(true)

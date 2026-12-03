@@ -39,11 +39,21 @@ const app = new Elysia()
 const ALICE_ID = "00000000-0000-0000-0000-000000000001"
 const BOB_ID = "00000000-0000-0000-0000-000000000002"
 
-let mockUsers: any[] = []
-let mockConnections: any[] = []
-let mockMovieLists: any[] = []
-let mockTvLists: any[] = []
-let mockAnimeLists: any[] = []
+let mockUsers: Array<
+  Record<string, string | number | boolean | number[] | object | null>
+> = []
+let mockConnections: Array<
+  Record<string, string | number | boolean | number[] | object | null>
+> = []
+let mockMovieLists: Array<
+  Record<string, string | number | boolean | number[] | object | null>
+> = []
+let mockTvLists: Array<
+  Record<string, string | number | boolean | number[] | object | null>
+> = []
+let mockAnimeLists: Array<
+  Record<string, string | number | boolean | number[] | object | null>
+> = []
 
 function setupPrismaMock() {
   Bun.env.JWT_SECRET = "iris-default-secret-key-32-chars!!"
@@ -210,11 +220,27 @@ function setupPrismaMock() {
     },
   ]
 
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  ;((prisma as any).connection.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).connection!.findFirst = async ({ where }) => {
     return (
       mockConnections.find(
         (c) =>
@@ -225,7 +251,15 @@ function setupPrismaMock() {
     )
   }
 
-  ;((prisma as any).movieList.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).movieList!.findMany = async ({ where }) => {
     return mockMovieLists.filter((m) => {
       if (where.userId && m.userId !== where.userId) return false
       if (where.status?.in && !where.status.in.includes(m.status)) return false
@@ -238,7 +272,15 @@ function setupPrismaMock() {
     })
   }
 
-  ;((prisma as any).tvList.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).tvList!.findMany = async ({ where }) => {
     return mockTvLists.filter((t) => {
       if (where.userId && t.userId !== where.userId) return false
       if (where.status?.in && !where.status.in.includes(t.status)) return false
@@ -248,7 +290,15 @@ function setupPrismaMock() {
     })
   }
 
-  ;((prisma as any).animeList.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).animeList!.findMany = async ({ where }) => {
     return mockAnimeLists.filter((a) => {
       if (where.userId && a.userId !== where.userId) return false
       if (where.status?.in && !where.status.in.includes(a.status)) return false
@@ -272,8 +322,22 @@ function setupPrismaMock() {
 // -----------------------------------------------------------------------------
 
 function setupAdaptersMock() {
-  const radarrAdapter = getConnectionAdapter("RADARR") as any
-  const sonarrAdapter = getConnectionAdapter("SONARR") as any
+  const radarrAdapter = getConnectionAdapter("RADARR") as unknown as Record<
+    string,
+    (
+      ...args: Array<
+        Record<string, string | number | boolean | number[] | object | null>
+      >
+    ) => Promise<object>
+  >
+  const sonarrAdapter = getConnectionAdapter("SONARR") as unknown as Record<
+    string,
+    (
+      ...args: Array<
+        Record<string, string | number | boolean | number[] | object | null>
+      >
+    ) => Promise<object>
+  >
 
   // Radarr mocks
   radarrAdapter.getBlocklist = async () => ({
@@ -284,7 +348,13 @@ function setupAdaptersMock() {
   })
   radarrAdapter.deleteBlocklist = async () => ({})
   radarrAdapter.deleteBlocklistBulk = async () => ({})
-  radarrAdapter.executeCommand = async (_cred: any, payload: any) => ({
+  radarrAdapter.executeCommand = async (
+    _cred,
+    payload: Record<
+      string,
+      string | number | boolean | number[] | object | null
+    >
+  ) => ({
     id: 99,
     name: payload.name,
     state: "started",
@@ -340,13 +410,20 @@ function setupAdaptersMock() {
   radarrAdapter.lookupMovies = async () => [
     { id: 1, title: "Oppenheimer", tmdbId: 872585, year: 2023 },
   ]
-  radarrAdapter.addMovie = async (_cred: any, movie: any) => ({
+  radarrAdapter.addMovie = async (
+    _cred,
+    movie: Record<string, string | number | boolean | number[] | object | null>
+  ) => ({
     id: 1,
     ...movie,
   })
-  radarrAdapter.bulkUpdateMovies = async (_cred: any, payload: any) => [
-    { id: 1, ...payload },
-  ]
+  radarrAdapter.bulkUpdateMovies = async (
+    _cred,
+    payload: Record<
+      string,
+      string | number | boolean | number[] | object | null
+    >
+  ) => [{ id: 1, ...payload }]
   radarrAdapter.bulkDeleteMovies = async () => ({})
   radarrAdapter.getManualImport = async () => [
     {
@@ -384,13 +461,16 @@ function setupAdaptersMock() {
     totalRecords: 1,
     records: [{ id: 2, title: "Civil War" }],
   })
-  radarrAdapter.getMovieById = async (_cred: any, id: number) => ({
+  radarrAdapter.getMovieById = async (_cred, id: number) => ({
     id,
     title: "Oppenheimer",
     tmdbId: 872585,
     year: 2023,
   })
-  radarrAdapter.updateMovie = async (_cred: any, movie: any) => ({
+  radarrAdapter.updateMovie = async (
+    _cred,
+    movie: Record<string, string | number | boolean | number[] | object | null>
+  ) => ({
     ...movie,
     title: movie.title || "Oppenheimer",
     updated: true,
@@ -406,7 +486,13 @@ function setupAdaptersMock() {
   })
   sonarrAdapter.deleteBlocklist = async () => ({})
   sonarrAdapter.deleteBlocklistBulk = async () => ({})
-  sonarrAdapter.executeCommand = async (_cred: any, payload: any) => ({
+  sonarrAdapter.executeCommand = async (
+    _cred,
+    payload: Record<
+      string,
+      string | number | boolean | number[] | object | null
+    >
+  ) => ({
     id: 100,
     name: payload.name,
     state: "started",
@@ -467,13 +553,20 @@ function setupAdaptersMock() {
   sonarrAdapter.lookupSeries = async () => [
     { id: 10, title: "The Bear", tvdbId: 403294, year: 2022 },
   ]
-  sonarrAdapter.addSeries = async (_cred: any, series: any) => ({
+  sonarrAdapter.addSeries = async (
+    _cred,
+    series: Record<string, string | number | boolean | number[] | object | null>
+  ) => ({
     id: 10,
     ...series,
   })
-  sonarrAdapter.bulkUpdateSeries = async (_cred: any, payload: any) => [
-    { id: 10, ...payload },
-  ]
+  sonarrAdapter.bulkUpdateSeries = async (
+    _cred,
+    payload: Record<
+      string,
+      string | number | boolean | number[] | object | null
+    >
+  ) => [{ id: 10, ...payload }]
   sonarrAdapter.bulkDeleteSeries = async () => ({})
   sonarrAdapter.getManualImport = async () => [
     { id: 2, path: "/downloads/The.Bear.S02E01.mkv", seasonNumber: 2 },
@@ -516,22 +609,28 @@ function setupAdaptersMock() {
     totalRecords: 1,
     records: [{ id: 20, title: "Severance" }],
   })
-  sonarrAdapter.getSeriesById = async (_cred: any, id: number) => ({
+  sonarrAdapter.getSeriesById = async (_cred, id: number) => ({
     id,
     title: "The Bear",
     tvdbId: 403294,
     year: 2022,
   })
-  sonarrAdapter.getEpisodes = async (_cred: any, seriesId: number) => [
+  sonarrAdapter.getEpisodes = async (_cred, seriesId: number) => [
     { id: 101, seriesId, episodeNumber: 1, title: "System" },
   ]
-  sonarrAdapter.updateSeries = async (_cred: any, series: any) => ({
+  sonarrAdapter.updateSeries = async (
+    _cred,
+    series: Record<string, string | number | boolean | number[] | object | null>
+  ) => ({
     ...series,
     title: series.title || "The Bear",
     updated: true,
   })
   sonarrAdapter.deleteSeries = async () => ({})
-  sonarrAdapter.updateEpisode = async (_cred: any, ep: any) => ({
+  sonarrAdapter.updateEpisode = async (
+    _cred,
+    ep: Record<string, string | number | boolean | number[] | object | null>
+  ) => ({
     ...ep,
     monitored: false,
     updated: true,
@@ -796,7 +895,14 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
     })
 
     it("GET /servarr/radarr/library falls back to local database when live fetch fails", async () => {
-      const radarrAdapter = getConnectionAdapter("RADARR") as any
+      const radarrAdapter = getConnectionAdapter("RADARR") as unknown as Record<
+        string,
+        (
+          ...args: Array<
+            Record<string, string | number | boolean | number[] | object | null>
+          >
+        ) => Promise<object>
+      >
       radarrAdapter.getMovies = async () => {
         throw new Error("Connection refused")
       }

@@ -1,3 +1,4 @@
+import { ELEUTHIA_OAUTH, TIME } from "../constants"
 import { prisma, or, toDate } from "@NamelessLiberty/db"
 import { BaseService } from "../../../core/base/base.serv"
 import {
@@ -13,7 +14,6 @@ import {
 } from "../../../core/utils/oauth"
 import {
   BadRequest,
-  Forbidden,
   NotFound,
   Unauthorized,
 } from "../../../core/errors/http-errors"
@@ -93,26 +93,31 @@ export abstract class EleuthiaOAuthServ extends BaseService {
     query: EleuthiaOAuthModel["authorizeQuery"],
     sessionUser: SessionUser | null
   ) {
-    const { client_id, redirect_uri, scope, state } = query
+    const {
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      scope,
+      state,
+    } = query
 
     // Step 1: Reject non-http/https redirect URIs (e.g. javascript:, data:) before client lookup/rendering.
-    assertSafeOAuthRedirectUri(redirect_uri)
+    assertSafeOAuthRedirectUri(redirectUri)
 
     const client = await prisma.orm.public.OAuthClient.where({
-      clientId: client_id,
+      clientId,
     }).first()
 
     if (!client) {
-      throw new NotFound(`OAuth application '${client_id}' was not found.`)
+      throw new NotFound(`OAuth application '${clientId}' was not found.`)
     }
 
     // Validate redirect URI against registered list if configured
     if (
       client.redirectUris.length > 0 &&
-      !client.redirectUris.includes(redirect_uri)
+      !client.redirectUris.includes(redirectUri)
     ) {
       throw new BadRequest(
-        `The redirect URI '${redirect_uri}' is not registered for this client application.`
+        `The redirect URI '${redirectUri}' is not registered for this client application.`
       )
     }
 
@@ -131,7 +136,7 @@ export abstract class EleuthiaOAuthServ extends BaseService {
         isTrusted: client.isTrusted,
       },
       requestedScopes,
-      redirectUri: redirect_uri,
+      redirectUri,
       state: state || null,
       currentUser: sessionUser
         ? {
@@ -151,31 +156,31 @@ export abstract class EleuthiaOAuthServ extends BaseService {
     sessionUser: SessionUser
   ) {
     const {
-      client_id,
-      redirect_uri,
+      client_id: clientId,
+      redirect_uri: redirectUri,
       scope,
       state,
-      code_challenge,
-      code_challenge_method,
+      code_challenge: codeChallenge,
+      code_challenge_method: codeChallengeMethod,
     } = body
 
     // Step 1: Reject non-http/https redirect URIs before persisting code or building callback URL.
-    const parsedUrl = assertSafeOAuthRedirectUri(redirect_uri)
+    const parsedUrl = assertSafeOAuthRedirectUri(redirectUri)
 
     const client = await prisma.orm.public.OAuthClient.where({
-      clientId: client_id,
+      clientId,
     }).first()
 
     if (!client) {
-      throw new NotFound(`OAuth application '${client_id}' was not found.`)
+      throw new NotFound(`OAuth application '${clientId}' was not found.`)
     }
 
     if (
       client.redirectUris.length > 0 &&
-      !client.redirectUris.includes(redirect_uri)
+      !client.redirectUris.includes(redirectUri)
     ) {
       throw new BadRequest(
-        `The redirect URI '${redirect_uri}' is not registered for this client application.`
+        `The redirect URI '${redirectUri}' is not registered for this client application.`
       )
     }
 
@@ -202,17 +207,20 @@ export abstract class EleuthiaOAuthServ extends BaseService {
     }
 
     // Generate single-use authorization code (10 minutes TTL)
-    const authCode = generateSecureToken("iris_code_", 24)
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000)
+    const authCode = generateSecureToken(
+      "iris_code_",
+      ELEUTHIA_OAUTH.AUTH_CODE_BYTES
+    )
+    const expiresAt = new Date(Date.now() + ELEUTHIA_OAUTH.AUTH_CODE_TTL_MS)
 
     await prisma.orm.public.OAuthAuthorizationCode.create({
       code: authCode,
       clientId: client.id,
       userId: sessionUser.id,
-      redirectUri: redirect_uri,
+      redirectUri,
       scopes: requestedScopes,
-      codeChallenge: code_challenge || null,
-      codeChallengeMethod: code_challenge_method || "S256",
+      codeChallenge: codeChallenge || null,
+      codeChallengeMethod: codeChallengeMethod || "S256",
       expiresAt,
     })
 
@@ -234,212 +242,221 @@ export abstract class EleuthiaOAuthServ extends BaseService {
   /**
    * RFC 6749 Token Endpoint: Exchange authorization code or refresh token.
    */
+  private static async handleAuthorizationCodeGrant(
+    body: EleuthiaOAuthModel["tokenBody"],
+    effectiveClientSecret?: string
+  ) {
+    const {
+      code,
+      redirect_uri: redirectUri,
+      code_verifier: codeVerifier,
+    } = body
+    if (!code) {
+      throw new BadRequest("Missing required 'code' parameter.")
+    }
+
+    const authCode = await prisma.orm.public.OAuthAuthorizationCode.where({
+      code,
+    })
+      .include("client")
+      .include("user")
+      .first()
+
+    if (!authCode) {
+      throw new BadRequest("Invalid or expired authorization code.")
+    }
+    if (authCode.usedAt !== null) {
+      await prisma.orm.public.OAuthAccessToken.where({
+        clientId: authCode.clientId,
+        userId: authCode.userId,
+      }).updateAll({ revokedAt: new Date() })
+      throw new BadRequest(
+        "Authorization code already used. Potential replay detected."
+      )
+    }
+    if (toDate(authCode.expiresAt).getTime() < Date.now()) {
+      throw new BadRequest("Authorization code has expired.")
+    }
+    if (authCode.redirectUri && authCode.redirectUri !== redirectUri) {
+      throw new BadRequest(
+        "The redirect_uri provided does not match the authorization request."
+      )
+    }
+    if (authCode.codeChallenge) {
+      if (!codeVerifier) {
+        throw new BadRequest(
+          "Missing 'code_verifier' required for PKCE verification."
+        )
+      }
+      const method =
+        (authCode.codeChallengeMethod as "S256" | "plain") || "S256"
+      if (!verifyPkceChallenge(codeVerifier, authCode.codeChallenge, method)) {
+        throw new BadRequest(
+          "PKCE verification failed: code_verifier does not match challenge."
+        )
+      }
+    }
+    if (!authCode.client.isPublic && authCode.client.clientSecret) {
+      if (
+        !effectiveClientSecret ||
+        !verifyClientSecret(effectiveClientSecret, authCode.client.clientSecret)
+      ) {
+        throw new Unauthorized("Client authentication failed.")
+      }
+    }
+
+    await prisma.orm.public.OAuthAuthorizationCode.where({
+      id: authCode.id,
+    }).update({ usedAt: new Date() })
+
+    const accessToken = generateSecureToken(
+      "iris_at_",
+      ELEUTHIA_OAUTH.ACCESS_TOKEN_BYTES
+    )
+    const refreshToken = generateSecureToken(
+      "iris_rt_",
+      ELEUTHIA_OAUTH.REFRESH_TOKEN_BYTES
+    )
+    await Promise.all([
+      prisma.orm.public.OAuthAccessToken.create({
+        token: accessToken,
+        clientId: authCode.clientId,
+        userId: authCode.userId,
+        scopes: authCode.scopes,
+        expiresAt: new Date(Date.now() + ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_MS),
+      }),
+      prisma.orm.public.OAuthRefreshToken.create({
+        token: refreshToken,
+        clientId: authCode.clientId,
+        userId: authCode.userId,
+        scopes: authCode.scopes,
+        expiresAt: new Date(Date.now() + ELEUTHIA_OAUTH.REFRESH_TOKEN_TTL_MS),
+      }),
+    ])
+
+    return {
+      access_token: accessToken,
+      token_type: "Bearer" as const,
+      expires_in: ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_SECONDS,
+      refresh_token: refreshToken,
+      scope: authCode.scopes.join(" "),
+    }
+  }
+
+  private static parseBasicAuthHeader(authHeader?: string | null): {
+    clientId?: string
+    clientSecret?: string
+  } {
+    if (!authHeader || !authHeader.startsWith("Basic ")) return {}
+    try {
+      const decoded = Buffer.from(
+        authHeader.slice("Basic ".length).trim(),
+        "base64"
+      ).toString("utf-8")
+      const [u, p] = decoded.split(":")
+      return { clientId: u || undefined, clientSecret: p || undefined }
+    } catch {
+      return {}
+    }
+  }
+
+  private static async handleRefreshTokenGrant(
+    body: EleuthiaOAuthModel["tokenBody"]
+  ) {
+    const { refresh_token: refreshToken } = body
+    if (!refreshToken) {
+      throw new BadRequest("Missing 'refresh_token' parameter.")
+    }
+
+    const tokenRecord = await prisma.orm.public.OAuthRefreshToken.where({
+      token: refreshToken,
+    })
+      .include("client")
+      .first()
+
+    if (
+      !tokenRecord ||
+      tokenRecord.revokedAt ||
+      toDate(tokenRecord.expiresAt).getTime() < Date.now()
+    ) {
+      throw new BadRequest("Invalid, expired, or revoked refresh token.")
+    }
+
+    const newAccessToken = generateSecureToken(
+      "iris_at_",
+      ELEUTHIA_OAUTH.ACCESS_TOKEN_BYTES
+    )
+    const newRefreshToken = generateSecureToken(
+      "iris_rt_",
+      ELEUTHIA_OAUTH.REFRESH_TOKEN_BYTES
+    )
+    const accessExpiresAt = new Date(
+      Date.now() + ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_MS
+    )
+    const refreshExpiresAt = new Date(
+      Date.now() + ELEUTHIA_OAUTH.REFRESH_TOKEN_TTL_MS
+    )
+
+    // Rotate refresh token
+    await prisma.orm.public.OAuthRefreshToken.where({
+      id: tokenRecord.id,
+    }).update({
+      revokedAt: new Date(),
+    })
+
+    await Promise.all([
+      prisma.orm.public.OAuthAccessToken.create({
+        token: newAccessToken,
+        clientId: tokenRecord.clientId,
+        userId: tokenRecord.userId,
+        scopes: tokenRecord.scopes,
+        expiresAt: accessExpiresAt,
+      }),
+      prisma.orm.public.OAuthRefreshToken.create({
+        token: newRefreshToken,
+        clientId: tokenRecord.clientId,
+        userId: tokenRecord.userId,
+        scopes: tokenRecord.scopes,
+        expiresAt: refreshExpiresAt,
+      }),
+    ])
+
+    return {
+      access_token: newAccessToken,
+      token_type: "Bearer" as const,
+      expires_in: ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_SECONDS,
+      refresh_token: newRefreshToken,
+      scope: tokenRecord.scopes.join(" "),
+    }
+  }
+
   static async postToken(
     body: EleuthiaOAuthModel["tokenBody"],
     authHeader?: string | null
   ) {
-    let effectiveClientId = body.client_id
-    let effectiveClientSecret = body.client_secret
+    const basicAuth = this.parseBasicAuthHeader(authHeader)
+    const effectiveClientId = body.client_id || basicAuth.clientId
+    const effectiveClientSecret = body.client_secret || basicAuth.clientSecret
+    const { grant_type: grantType } = body
 
-    // Parse HTTP Basic Authentication (Authorization: Basic <base64>)
-    if (authHeader && authHeader.startsWith("Basic ")) {
-      try {
-        const decoded = Buffer.from(
-          authHeader.slice(6).trim(),
-          "base64"
-        ).toString("utf-8")
-        const [u, p] = decoded.split(":")
-        if (u && !effectiveClientId) effectiveClientId = u
-        if (p && !effectiveClientSecret) effectiveClientSecret = p
-      } catch {
-        /* ignored */
-      }
-    }
-
-    const { grant_type } = body
-
-    // -------------------------------------------------------------------------
-    // 1. Authorization Code Grant
-    // -------------------------------------------------------------------------
-    if (grant_type === "authorization_code") {
-      const { code, redirect_uri, code_verifier } = body
-
-      if (!code) {
-        throw new BadRequest("Missing required 'code' parameter.")
-      }
-
-      const authCode = await prisma.orm.public.OAuthAuthorizationCode.where({
-        code,
-      })
-        .include("client")
-        .include("user")
-        .first()
-
-      if (!authCode) {
-        throw new BadRequest("Invalid or expired authorization code.")
-      }
-
-      // Replay detection: Revoke all tokens if code is presented more than once
-      if (authCode.usedAt !== null) {
-        await prisma.orm.public.OAuthAccessToken.where({
-          clientId: authCode.clientId,
-          userId: authCode.userId,
-        }).updateAll({
-          revokedAt: new Date(),
-        })
-        throw new BadRequest(
-          "Authorization code already used. Potential replay detected."
-        )
-      }
-
-      if (toDate(authCode.expiresAt).getTime() < Date.now()) {
-        throw new BadRequest("Authorization code has expired.")
-      }
-
-      if (authCode.redirectUri && authCode.redirectUri !== redirect_uri) {
-        throw new BadRequest(
-          "The redirect_uri provided does not match the authorization request."
-        )
-      }
-
-      // Verify PKCE Challenge
-      if (authCode.codeChallenge) {
-        if (!code_verifier) {
-          throw new BadRequest(
-            "Missing 'code_verifier' required for PKCE verification."
-          )
-        }
-        const method =
-          (authCode.codeChallengeMethod as "S256" | "plain") || "S256"
-        const isPkceValid = verifyPkceChallenge(
-          code_verifier,
-          authCode.codeChallenge,
-          method
-        )
-        if (!isPkceValid) {
-          throw new BadRequest(
-            "PKCE verification failed: code_verifier does not match challenge."
-          )
-        }
-      }
-
-      // Verify Client Credentials for confidential clients
-      if (!authCode.client.isPublic && authCode.client.clientSecret) {
-        if (
-          !effectiveClientSecret ||
-          !verifyClientSecret(
-            effectiveClientSecret,
-            authCode.client.clientSecret
-          )
-        ) {
-          throw new Unauthorized("Client authentication failed.")
-        }
-      }
-
-      // Mark authorization code as used
-      await prisma.orm.public.OAuthAuthorizationCode.where({
-        id: authCode.id,
-      }).update({
-        usedAt: new Date(),
-      })
-
-      // Issue Bearer Access Token (30 days) and Refresh Token (90 days)
-      const accessToken = generateSecureToken("iris_at_", 32)
-      const refreshToken = generateSecureToken("iris_rt_", 32)
-      const accessExpiresAt = new Date(Date.now() + 30 * 86400 * 1000)
-      const refreshExpiresAt = new Date(Date.now() + 90 * 86400 * 1000)
-
-      await Promise.all([
-        prisma.orm.public.OAuthAccessToken.create({
-          token: accessToken,
-          clientId: authCode.clientId,
-          userId: authCode.userId,
-          scopes: authCode.scopes,
-          expiresAt: accessExpiresAt,
-        }),
-        prisma.orm.public.OAuthRefreshToken.create({
-          token: refreshToken,
-          clientId: authCode.clientId,
-          userId: authCode.userId,
-          scopes: authCode.scopes,
-          expiresAt: refreshExpiresAt,
-        }),
-      ])
-
-      return {
-        access_token: accessToken,
-        token_type: "Bearer" as const,
-        expires_in: 30 * 86400,
-        refresh_token: refreshToken,
-        scope: authCode.scopes.join(" "),
-      }
+    if (grantType === "authorization_code") {
+      return await this.handleAuthorizationCodeGrant(
+        body,
+        effectiveClientSecret
+      )
     }
 
     // -------------------------------------------------------------------------
     // 2. Refresh Token Grant
     // -------------------------------------------------------------------------
-    if (grant_type === "refresh_token") {
-      const { refresh_token } = body
-      if (!refresh_token) {
-        throw new BadRequest("Missing 'refresh_token' parameter.")
-      }
-
-      const tokenRecord = await prisma.orm.public.OAuthRefreshToken.where({
-        token: refresh_token,
-      })
-        .include("client")
-        .first()
-
-      if (
-        !tokenRecord ||
-        tokenRecord.revokedAt ||
-        toDate(tokenRecord.expiresAt).getTime() < Date.now()
-      ) {
-        throw new BadRequest("Invalid, expired, or revoked refresh token.")
-      }
-
-      const newAccessToken = generateSecureToken("iris_at_", 32)
-      const newRefreshToken = generateSecureToken("iris_rt_", 32)
-      const accessExpiresAt = new Date(Date.now() + 30 * 86400 * 1000)
-      const refreshExpiresAt = new Date(Date.now() + 90 * 86400 * 1000)
-
-      // Rotate refresh token
-      await prisma.orm.public.OAuthRefreshToken.where({
-        id: tokenRecord.id,
-      }).update({
-        revokedAt: new Date(),
-      })
-
-      await Promise.all([
-        prisma.orm.public.OAuthAccessToken.create({
-          token: newAccessToken,
-          clientId: tokenRecord.clientId,
-          userId: tokenRecord.userId,
-          scopes: tokenRecord.scopes,
-          expiresAt: accessExpiresAt,
-        }),
-        prisma.orm.public.OAuthRefreshToken.create({
-          token: newRefreshToken,
-          clientId: tokenRecord.clientId,
-          userId: tokenRecord.userId,
-          scopes: tokenRecord.scopes,
-          expiresAt: refreshExpiresAt,
-        }),
-      ])
-
-      return {
-        access_token: newAccessToken,
-        token_type: "Bearer" as const,
-        expires_in: 30 * 86400,
-        refresh_token: newRefreshToken,
-        scope: tokenRecord.scopes.join(" "),
-      }
+    if (grantType === "refresh_token") {
+      return await this.handleRefreshTokenGrant(body)
     }
 
     // -------------------------------------------------------------------------
     // 3. Client Credentials Grant
     // -------------------------------------------------------------------------
-    if (grant_type === "client_credentials") {
+    if (grantType === "client_credentials") {
       if (!effectiveClientId || !effectiveClientSecret) {
         throw new Unauthorized("Client ID and Client Secret are required.")
       }
@@ -456,8 +473,13 @@ export abstract class EleuthiaOAuthServ extends BaseService {
         throw new Unauthorized("Invalid client credentials.")
       }
 
-      const accessToken = generateSecureToken("iris_at_", 32)
-      const accessExpiresAt = new Date(Date.now() + 30 * 86400 * 1000)
+      const accessToken = generateSecureToken(
+        "iris_at_",
+        ELEUTHIA_OAUTH.ACCESS_TOKEN_BYTES
+      )
+      const accessExpiresAt = new Date(
+        Date.now() + ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_MS
+      )
       const scopes = parseScopes(body.scope)
 
       await prisma.orm.public.OAuthAccessToken.create({
@@ -471,12 +493,12 @@ export abstract class EleuthiaOAuthServ extends BaseService {
       return {
         access_token: accessToken,
         token_type: "Bearer" as const,
-        expires_in: 30 * 86400,
+        expires_in: ELEUTHIA_OAUTH.ACCESS_TOKEN_TTL_SECONDS,
         scope: scopes.join(" "),
       }
     }
 
-    throw new BadRequest(`Unsupported grant_type '${grant_type}'.`)
+    throw new BadRequest(`Unsupported grant_type '${grantType}'.`)
   }
 
   /**
@@ -550,7 +572,9 @@ export abstract class EleuthiaOAuthServ extends BaseService {
         client_id: accessToken.client.clientId,
         sub: accessToken.userId,
         scope: accessToken.scopes.join(" "),
-        exp: Math.floor(toDate(accessToken.expiresAt).getTime() / 1000),
+        exp: Math.floor(
+          toDate(accessToken.expiresAt).getTime() / TIME.MS_PER_SECOND
+        ),
       }
     }
 
@@ -571,7 +595,9 @@ export abstract class EleuthiaOAuthServ extends BaseService {
         client_id: refreshToken.client.clientId,
         sub: refreshToken.userId,
         scope: refreshToken.scopes.join(" "),
-        exp: Math.floor(toDate(refreshToken.expiresAt).getTime() / 1000),
+        exp: Math.floor(
+          toDate(refreshToken.expiresAt).getTime() / TIME.MS_PER_SECOND
+        ),
       }
     }
 

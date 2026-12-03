@@ -334,10 +334,10 @@ async function main() {
           )
           synced++
         }
-      } catch (err: any) {
+      } catch (err) {
         failed++
         logger.error(
-          `  ${c.red(`❌ ${progressTag}`)} Failed #${item.id} "${item.title}": ${err?.message || err}`
+          `  ${c.red(`❌ ${progressTag}`)} Failed #${item.id} "${item.title}": ${err instanceof Error ? err.message : err}`
         )
       }
 
@@ -379,7 +379,9 @@ async function main() {
   }
 
   if (useQueue) {
-    await MediaQueueManager.shutdown().catch(() => {})
+    await MediaQueueManager.shutdown().catch((err) => {
+      logger.warn("Background operation failed:", err)
+    })
   }
 }
 
@@ -389,7 +391,7 @@ main()
   })
   .catch((err) => {
     logger.error(
-      `Fatal error in update-all-media script: ${err?.message || err}`
+      `Fatal error in update-all-media script: ${err instanceof Error ? err.message : err}`
     )
     process.exit(1)
   })

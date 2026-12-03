@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import path from "node:path"
 import { BaseService } from "../../../core/base/base.serv"
 import { getPublicAsset } from "../../../core/utils/s3"
@@ -75,12 +76,12 @@ export class PublicAssetsServ extends BaseService {
       throw new NotFound(`File Not Found: ${sanitizedKey}`)
     }
 
-    const stream = asset.body.transformToWebStream
+    const stream = asset.body?.transformToWebStream
       ? asset.body.transformToWebStream()
-      : asset.body
+      : (asset.body as BodyInit)
 
     return new Response(stream, {
-      status: 200,
+      status: HTTP_STATUS.OK,
       headers: {
         "Content-Type": asset.contentType || this.getContentType(sanitizedKey),
         "Cache-Control": "public, max-age=31536000, immutable",

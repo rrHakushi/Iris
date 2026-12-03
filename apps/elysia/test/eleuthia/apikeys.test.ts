@@ -35,11 +35,19 @@ interface MockApiKey {
 
 let mockUsers: MockUser[] = []
 let mockApiKeys: MockApiKey[] = []
-let originalOrm: any = null
+let originalOrm: typeof prisma.orm | null = null
 
 function setupPrismaMock() {
   if (!originalOrm) {
-    originalOrm = (prisma as any).orm
+    originalOrm = (
+      prisma as unknown as Record<
+        string,
+        Record<
+          string,
+          (...args: never[]) => Promise<object | null | number> | object | void
+        >
+      >
+    ).orm
   }
   mockUsers = [
     {
@@ -66,8 +74,11 @@ function setupPrismaMock() {
     let skip = 0
     let take = 10
     let desc = false
-    const chain: any = {
-      where(where: any) {
+    const chain: Record<
+      string,
+      (...args: never[]) => object | Promise<object | null>
+    > = {
+      where(where: Record<string, string | number | boolean | null>) {
         const pred = (k: MockApiKey) => {
           if (where.id && k.id !== where.id) return false
           if (where.userId && k.userId !== where.userId) return false
@@ -103,7 +114,14 @@ function setupPrismaMock() {
       async first() {
         return matchAll()[0] ?? null
       },
-      async create(data: any) {
+      async create(
+        data: Partial<MockApiKey> & {
+          userId: string
+          name: string
+          keyHash: string
+          keyPrefix: string
+        }
+      ) {
         const newKey: MockApiKey = {
           id: `key-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           userId: data.userId,
@@ -118,7 +136,7 @@ function setupPrismaMock() {
         mockApiKeys.push(newKey)
         return newKey
       },
-      async update(data: any) {
+      async update(data: Partial<MockApiKey>) {
         const key = matchAll()[0]
         if (!key) return null
         if (data.name !== undefined) key.name = data.name
@@ -140,14 +158,14 @@ function setupPrismaMock() {
     return chain
   }
 
-  ;(prisma as any).orm = {
+  ;(prisma as unknown as Record<string, unknown>).orm = {
     public: {
       User: {
         select: () => ({
-          first: async (where: any) =>
+          first: async (where) =>
             mockUsers.find((u) => u.id === where?.id) ?? null,
         }),
-        where: (where: any) => ({
+        where: (where) => ({
           first: async () => mockUsers.find((u) => u.id === where?.id) ?? null,
         }),
       },
@@ -190,7 +208,17 @@ describe("Comprehensive Eleuthia API Keys Test Suite", () => {
 
   afterEach(() => {
     if (originalOrm) {
-      ;(prisma as any).orm = originalOrm
+      ;(
+        prisma as unknown as Record<
+          string,
+          Record<
+            string,
+            (
+              ...args: never[]
+            ) => Promise<object | null | number> | object | void
+          >
+        >
+      ).orm = originalOrm
     }
   })
 

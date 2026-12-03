@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { BorealisCalendarModel } from "./calendar.model"
@@ -17,8 +18,9 @@ export const borealisCalendar = new Elysia({ prefix: "/borealis" })
         tags: ["Borealis - Calendar"],
       },
       response: {
-        200: BorealisCalendarModel.calendarResponse,
-        422: BorealisCalendarModel.validationError,
+        [HTTP_STATUS.OK]: BorealisCalendarModel.calendarResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisCalendarModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {

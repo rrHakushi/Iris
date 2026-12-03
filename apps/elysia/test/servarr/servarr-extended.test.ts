@@ -31,7 +31,7 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
         getMovies: async () => {
           throw new Error("Radarr connection refused")
         },
-      } as any,
+      } as unknown as ReturnType<typeof getConnectionAdapter>,
     })
 
     const res = await ServarrServ.getLibrary("radarr", "user-1")
@@ -48,11 +48,11 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
       hostUrl: "http://localhost:8989",
       credentials: { hostUrl: "http://localhost:8989", apiKey: "sonarr-key" },
       adapter: {
-        getConfigSection: async (_creds: any, section: string) => {
+        getConfigSection: async (_creds, section: string) => {
           calledSection = section
           return { port: 8989, branch: "main" }
         },
-      } as any,
+      } as unknown as ReturnType<typeof getConnectionAdapter>,
     })
 
     const res = await ServarrExtendedServ.getConfigSection(
@@ -62,7 +62,7 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
     )
     expect(res.success).toBe(true)
     expect(calledSection).toBe("general")
-    expect((res.data as any).port).toBe(8989)
+    expect((res.data as { port?: number }).port).toBe(8989)
   })
 
   it("ServarrExtendedServ.getCollections rewrites cover URLs to IRIS proxy", async () => {
@@ -81,30 +81,36 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
             ],
           },
         ],
-      } as any,
+      } as unknown as ReturnType<typeof getConnectionAdapter>,
     })
 
     const res = await ServarrExtendedServ.getCollections("user-1")
     expect(res.success).toBe(true)
-    const first = (res.data as any[])[0]
+    const first = (res.data as Array<{ title?: string; id?: number }>)[0]
     expect(first.images[0].url).toBe(
       "/elysia/servarr/radarr/mediacover/42/poster.jpg"
     )
   })
 
   it("ServarrExtendedServ.runSeasonPass delegates to Sonarr v5 adapter", async () => {
-    let capturedPayload: any = null
+    let capturedPayload: Record<
+      string,
+      string | number | boolean | number[]
+    > | null = null
     getCtxSpy = spyOn(ServarrServ, "getConnectionContext").mockResolvedValue({
       connected: true,
       provider: "SONARR",
       hostUrl: "http://localhost:8989",
       credentials: { hostUrl: "http://localhost:8989", apiKey: "sonarr-key" },
       adapter: {
-        runSeasonPass: async (_creds: any, payload: any) => {
+        runSeasonPass: async (
+          _creds,
+          payload: Record<string, string | number | boolean | number[]>
+        ) => {
           capturedPayload = payload
           return { ok: true }
         },
-      } as any,
+      } as unknown as ReturnType<typeof getConnectionAdapter>,
     })
 
     const payload = {
@@ -120,7 +126,11 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
     const OriginalWebSocket = globalThis.WebSocket
     const OriginalFetch = globalThis.fetch
     const sentFrames: string[] = []
-    let createdWs: any = null
+    let createdWs: {
+      send: (data: string) => void
+      close: () => void
+      readyState: number
+    } | null = null
 
     class MockWebSocket {
       onopen: (() => void) | null = null
@@ -129,7 +139,14 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
       onerror: (() => void) | null = null
       readyState = 1
       constructor(_url: string) {
-        createdWs = this
+        const ws = {
+          send: (data: string) => this.send(data),
+          close: () => this.close(),
+          get readyState() {
+            return 1
+          },
+        }
+        createdWs = ws
         queueMicrotask(() => {
           this.onopen?.()
         })
@@ -142,8 +159,9 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
       }
     }
 
-    ;(globalThis as any).WebSocket = MockWebSocket
-    ;(globalThis as any).fetch = async () => ({
+    ;(globalThis as unknown as Record<string, unknown>).WebSocket =
+      MockWebSocket
+    ;(globalThis as unknown as Record<string, unknown>).fetch = async () => ({
       ok: true,
       json: async () => ({ connectionToken: "tok-1" }),
     })
@@ -205,8 +223,9 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
         resource: { id: 7 },
       })
     } finally {
-      ;(globalThis as any).WebSocket = OriginalWebSocket
-      ;(globalThis as any).fetch = OriginalFetch
+      ;(globalThis as unknown as Record<string, unknown>).WebSocket =
+        OriginalWebSocket
+      ;(globalThis as unknown as Record<string, unknown>).fetch = OriginalFetch
     }
   })
 })

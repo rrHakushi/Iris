@@ -1,3 +1,4 @@
+import { PAGINATION, BOREALIS_LIMITS } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { prisma, countOf, toDate, or } from "@NamelessLiberty/db"
 import type { MediaType } from "@NamelessLiberty/db"
@@ -30,7 +31,14 @@ export interface GetEntriesQuery {
 }
 
 function formatUser(
-  user: { id: string; username: string; customization?: any } | null | undefined
+  user:
+    | {
+        id: string
+        username: string
+        customization?: Parameters<typeof getProfileCustomization>[0]
+      }
+    | null
+    | undefined
 ) {
   if (!user) return null
   const profile = getProfileCustomization(user.customization)
@@ -44,12 +52,28 @@ function formatUser(
   }
 }
 
+interface PlaylistRecordInput {
+  id: string
+  userId: string
+  name: string
+  description?: string | null
+  isDefault: boolean
+  isPrivate: boolean
+  coverImage?: string | null
+  covers?: string[]
+  order: number
+  entries?: number | unknown[]
+  _count?: { entries?: number }
+  createdAt: Parameters<typeof toDate>[0]
+  updatedAt: Parameters<typeof toDate>[0]
+}
+
 function formatPlaylist(
-  p: any,
+  p: PlaylistRecordInput,
   entriesCount?: number,
   role?: string,
   isOwner?: boolean,
-  owner?: any,
+  owner?: ReturnType<typeof formatUser>,
   covers?: string[]
 ) {
   const count =
@@ -78,7 +102,18 @@ function formatPlaylist(
   }
 }
 
-function formatEntry(e: any, userId?: string) {
+function formatEntry(
+  e: {
+    id: string
+    listId: string
+    mediaType: MediaType | string
+    mediaId: number
+    order: number
+    customNotes?: string | null
+    addedAt: Parameters<typeof toDate>[0]
+  },
+  _userId?: string
+) {
   return {
     id: e.id,
     listId: e.listId,
@@ -113,9 +148,10 @@ export class BorealisPlaylistsServ extends BaseService {
     }
 
     const isOwner = playlist.userId === userId
-    const collab = (playlist.collaborators as any[])?.find(
-      (c: any) => c.userId === userId
-    )
+    const collab = (
+      playlist.collaborators as
+        Array<{ userId: string; role: string }> | undefined
+    )?.find((c) => c.userId === userId)
     const role: "OWNER" | "EDITOR" | "VIEWER" | null = isOwner
       ? "OWNER"
       : collab
@@ -137,21 +173,78 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * List custom playlists belonging to the user or where user is a collaborator.
    */
+  private static async fetchPlaylistCoversMap(playlistIds: string[]) {
+    const coversMap = new Map<string, string[]>()
+    if (playlistIds.length === 0) return coversMap
+    try {
+      const topEntries = await prisma.orm.public.CustomListEntry.where((cle) =>
+        cle.listId.in(playlistIds)
+      )
+        .orderBy((cle) => cle.order.asc())
+        .include("anime", (a) => a.select("coverImage"))
+        .include("manga", (m) => m.select("coverImage"))
+        .include("movie", (m) => m.select("coverImage"))
+        .include("tv", (t) => t.select("coverImage"))
+        .include("game", (g) => g.select("coverImage"))
+        .include("book", (b) => b.select("coverImage"))
+        .include("music", (mu) => mu.select("coverImage"))
+        .all()
+
+      for (const entry of topEntries) {
+        const e = entry as {
+          listId: string
+          anime?: { coverImage?: string | null } | null
+          manga?: { coverImage?: string | null } | null
+          movie?: { coverImage?: string | null } | null
+          tv?: { coverImage?: string | null } | null
+          game?: { coverImage?: string | null } | null
+          book?: { coverImage?: string | null } | null
+          music?: { coverImage?: string | null } | null
+        }
+        const cover =
+          e.anime?.coverImage ||
+          e.manga?.coverImage ||
+          e.movie?.coverImage ||
+          e.tv?.coverImage ||
+          e.game?.coverImage ||
+          e.book?.coverImage ||
+          e.music?.coverImage ||
+          null
+        if (cover) {
+          const list = coversMap.get(e.listId) ?? []
+          if (list.length < BOREALIS_LIMITS.PLAYLIST_MIN_DEFAULTS) {
+            list.push(cover)
+            coversMap.set(e.listId, list)
+          }
+        }
+      }
+    } catch {
+      /* ignored */
+    }
+    return coversMap
+  }
+
   public static async listPlaylists(
     userId: string,
     query?: ListPlaylistsQuery
   ) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 20)))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query?.limit ?? PAGINATION.DEFAULT_LIMIT)
+      )
+    )
     const skip = (page - 1) * limit
 
     // Find lists where user is a collaborator
     const collabRecords = await prisma.orm.public.CustomListCollaborator.where({
       userId,
     }).all()
-    const collabListIds = collabRecords.map((c: any) => c.listId)
+    const collabListIds = collabRecords.map((c) => c.listId)
     const collabRoleMap = new Map<string, string>(
-      collabRecords.map((c: any) => [c.listId, c.role])
+      collabRecords.map((c) => [c.listId, c.role])
     )
 
     let q = prisma.orm.public.CustomList
@@ -179,50 +272,8 @@ export class BorealisPlaylistsServ extends BaseService {
         .all(),
     ])
 
-    const playlistIds = playlists.map((p: any) => p.id)
-    const coversMap = new Map<string, string[]>()
-
-    if (playlistIds.length > 0) {
-      try {
-        const topEntries = await prisma.orm.public.CustomListEntry.where(
-          (cle) => cle.listId.in(playlistIds)
-        )
-          .orderBy((cle) => cle.order.asc())
-          .include("anime", (a) => a.select("coverImage"))
-          .include("manga", (m) => m.select("coverImage"))
-          .include("movie", (m) => m.select("coverImage"))
-          .include("tv", (t) => t.select("coverImage"))
-          .include("game", (g) => g.select("coverImage"))
-          .include("book", (b) => b.select("coverImage"))
-          .include("music", (mu) => mu.select("coverImage"))
-          .all()
-
-        for (const entry of topEntries) {
-          const cover =
-            (entry as any).anime?.coverImage ||
-            (entry as any).manga?.coverImage ||
-            (entry as any).movie?.coverImage ||
-            (entry as any).tv?.coverImage ||
-            (entry as any).game?.coverImage ||
-            (entry as any).book?.coverImage ||
-            (entry as any).music?.coverImage ||
-            null
-
-          if (cover) {
-            const list = coversMap.get((entry as any).listId) || []
-            if (list.length < 5) {
-              list.push(cover)
-              coversMap.set((entry as any).listId, list)
-            }
-          }
-        }
-      } catch (err) {
-        console.error(
-          "[PlaylistsServ] Failed to fetch top entries for covers:",
-          err
-        )
-      }
-    }
+    const playlistIds = playlists.map((p) => p.id)
+    const coversMap = await this.fetchPlaylistCoversMap(playlistIds)
 
     let containing = new Set<string>()
     if (query?.mediaType && query?.mediaId && playlists.length > 0) {
@@ -232,16 +283,16 @@ export class BorealisPlaylistsServ extends BaseService {
         mediaType: mType,
         mediaId: mId,
       }).all()
-      const ids = new Set(playlists.map((p: any) => p.id))
+      const ids = new Set(playlists.map((p) => p.id))
       containing = new Set(
-        entries.map((e: any) => e.listId).filter((id: string) => ids.has(id))
+        entries.map((e) => e.listId).filter((id: string) => ids.has(id))
       )
     }
     const checkMembership = Boolean(query?.mediaType && query?.mediaId)
 
     return {
       success: true,
-      playlists: playlists.map((p: any) => {
+      playlists: playlists.map((p) => {
         const isOwner = p.userId === userId
         const role = isOwner ? "OWNER" : collabRoleMap.get(p.id) || "VIEWER"
         const owner = formatUser(p.user)
@@ -307,7 +358,9 @@ export class BorealisPlaylistsServ extends BaseService {
         coverImage: created.coverImage ?? null,
         action: "LIST_CREATED",
       },
-    }).catch(() => {})
+    }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
 
     EleuthiaUsersServ.evaluateBadgesNonBlocking(userId)
 
@@ -340,7 +393,13 @@ export class BorealisPlaylistsServ extends BaseService {
       throw new Forbidden("You do not have permission to edit this playlist")
     }
 
-    const updateData: any = {}
+    const updateData: {
+      name?: string
+      description?: string | null
+      isPrivate?: boolean
+      coverImage?: string | null
+      order?: number
+    } = {}
     if (body.name !== undefined) {
       const trimmed = body.name.trim()
       if (!trimmed) throw new BadRequest("Playlist name cannot be empty")
@@ -371,22 +430,24 @@ export class BorealisPlaylistsServ extends BaseService {
         .select("userId")
         .all()
       const memberIds = Array.from(
-        new Set([access.playlist.userId, ...collabs.map((c: any) => c.userId)])
+        new Set([access.playlist.userId, ...collabs.map((c) => c.userId)])
       )
       setImmediate(async () => {
         try {
-          const logs = await prisma.orm.public.ActivityLog.where((a: any) =>
+          const logs = await prisma.orm.public.ActivityLog.where((a) =>
             a.userId.in(memberIds)
           )
             .select("id", "metadata")
             .all()
           const matchingIds = logs
             .filter(
-              (l: any) => (l.metadata as any)?.customListId === playlistId
+              (l) =>
+                (l.metadata as { customListId?: string } | null)
+                  ?.customListId === playlistId
             )
-            .map((l: any) => l.id)
+            .map((l) => l.id)
           if (matchingIds.length > 0) {
-            await prisma.orm.public.ActivityLog.where((a: any) =>
+            await prisma.orm.public.ActivityLog.where((a) =>
               a.id.in(matchingIds)
             ).update({ isPrivate: nextPrivate })
           }
@@ -395,6 +456,8 @@ export class BorealisPlaylistsServ extends BaseService {
         }
       })
     }
+
+    if (!updated) throw new NotFound("Playlist not found")
 
     const count = await prisma.orm.public.CustomListEntry.where({
       listId: playlistId,
@@ -439,6 +502,14 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * Get entries of a playlist with pagination and resolved media details.
    */
+  private static async fetchPopulatedEntries(
+    itemsQ: ReturnType<typeof prisma.orm.public.CustomListEntry.where>,
+    skip: number,
+    limit: number
+  ) {
+    return await this.fetchPopulatedEntries(itemsQ, skip, limit)
+  }
+
   public static async getPlaylistEntries(
     userId: string,
     playlistId: string,
@@ -455,7 +526,13 @@ export class BorealisPlaylistsServ extends BaseService {
     const playlist = access.playlist
 
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 40)))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
+      )
+    )
     const skip = (page - 1) * limit
     const order = query?.order === "desc" ? "desc" : "asc"
 
@@ -480,88 +557,7 @@ export class BorealisPlaylistsServ extends BaseService {
 
     const [total, entries] = await Promise.all([
       countOf(q),
-      itemsQ
-        .offset(skip)
-        .limit(limit)
-        .include("anime", (a) =>
-          a.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "format",
-            "status",
-            "averageScore"
-          )
-        )
-        .include("manga", (m) =>
-          m.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "format",
-            "status",
-            "averageScore"
-          )
-        )
-        .include("movie", (m) =>
-          m.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "status",
-            "averageScore"
-          )
-        )
-        .include("tv", (t) =>
-          t.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "status",
-            "averageScore"
-          )
-        )
-        .include("game", (g) =>
-          g.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "status",
-            "averageScore"
-          )
-        )
-        .include("book", (b) =>
-          b.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "status",
-            "averageScore"
-          )
-        )
-        .include("music", (mu) =>
-          mu.select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "status",
-            "artistName"
-          )
-        )
-        .all(),
+      this.fetchPopulatedEntries(itemsQ, skip, limit),
     ])
 
     return {
@@ -651,31 +647,31 @@ export class BorealisPlaylistsServ extends BaseService {
       mediaId,
     }).first()
 
-    let entry: any
-    if (existingEntry) {
-      entry = await prisma.orm.public.CustomListEntry.where({
-        id: existingEntry.id,
-      }).update({
-        order,
-        ...(body.customNotes !== undefined
-          ? { customNotes: body.customNotes }
-          : {}),
-      })
-    } else {
-      entry = await prisma.orm.public.CustomListEntry.create({
-        listId: playlistId,
-        mediaType,
-        mediaId,
-        order,
-        customNotes: body.customNotes ? body.customNotes : null,
-        animeId: mediaType === "ANIME" ? mediaId : null,
-        mangaId: mediaType === "MANGA" ? mediaId : null,
-        movieId: mediaType === "MOVIE" ? mediaId : null,
-        tvId: mediaType === "TV" ? mediaId : null,
-        gameId: mediaType === "GAME" ? mediaId : null,
-        bookId: mediaType === "BOOK" ? mediaId : null,
-        musicId: isMusic ? mediaId : null,
-      })
+    const entry = existingEntry
+      ? await prisma.orm.public.CustomListEntry.where({
+          id: existingEntry.id,
+        }).update({
+          order,
+          ...(body.customNotes !== undefined
+            ? { customNotes: body.customNotes }
+            : {}),
+        })
+      : await prisma.orm.public.CustomListEntry.create({
+          listId: playlistId,
+          mediaType,
+          mediaId,
+          order,
+          customNotes: body.customNotes ? body.customNotes : null,
+          animeId: mediaType === "ANIME" ? mediaId : null,
+          mangaId: mediaType === "MANGA" ? mediaId : null,
+          movieId: mediaType === "MOVIE" ? mediaId : null,
+          tvId: mediaType === "TV" ? mediaId : null,
+          gameId: mediaType === "GAME" ? mediaId : null,
+          bookId: mediaType === "BOOK" ? mediaId : null,
+          musicId: isMusic ? mediaId : null,
+        })
+    if (!entry) {
+      throw new NotFound("Failed to save playlist entry")
     }
 
     // Record activity (non-blocking media summary lookup + list privacy propagation)
@@ -757,25 +753,24 @@ export class BorealisPlaylistsServ extends BaseService {
     }
 
     // Single entry update
-    let entry: any = null
-    if (body.id) {
-      entry = await prisma.orm.public.CustomListEntry.where({
-        id: body.id,
-        listId: playlistId,
-      }).first()
-    } else if (body.mediaType && body.mediaId) {
-      entry = await prisma.orm.public.CustomListEntry.where({
-        listId: playlistId,
-        mediaType: body.mediaType.toUpperCase() as MediaType,
-        mediaId: Number(body.mediaId),
-      }).first()
-    }
+    const entry = body.id
+      ? await prisma.orm.public.CustomListEntry.where({
+          id: body.id,
+          listId: playlistId,
+        }).first()
+      : body.mediaType && body.mediaId
+        ? await prisma.orm.public.CustomListEntry.where({
+            listId: playlistId,
+            mediaType: body.mediaType.toUpperCase() as MediaType,
+            mediaId: Number(body.mediaId),
+          }).first()
+        : null
 
     if (!entry) {
       throw new NotFound("Playlist entry not found")
     }
 
-    const updateData: any = {}
+    const updateData: { order?: number; customNotes?: string | null } = {}
     if (body.order !== undefined) updateData.order = Number(body.order)
     if (body.customNotes !== undefined)
       updateData.customNotes = body.customNotes
@@ -783,6 +778,8 @@ export class BorealisPlaylistsServ extends BaseService {
     const updated = await prisma.orm.public.CustomListEntry.where({
       id: entry.id,
     }).update(updateData)
+
+    if (!updated) throw new NotFound("Playlist entry not found")
 
     return {
       success: true,
@@ -813,19 +810,18 @@ export class BorealisPlaylistsServ extends BaseService {
       )
     }
 
-    let entry: any = null
-    if (target.id) {
-      entry = await prisma.orm.public.CustomListEntry.where({
-        id: target.id,
-        listId: playlistId,
-      }).first()
-    } else if (target.mediaType && target.mediaId) {
-      entry = await prisma.orm.public.CustomListEntry.where({
-        listId: playlistId,
-        mediaType: target.mediaType.toUpperCase() as MediaType,
-        mediaId: Number(target.mediaId),
-      }).first()
-    }
+    const entry = target.id
+      ? await prisma.orm.public.CustomListEntry.where({
+          id: target.id,
+          listId: playlistId,
+        }).first()
+      : target.mediaType && target.mediaId
+        ? await prisma.orm.public.CustomListEntry.where({
+            listId: playlistId,
+            mediaType: target.mediaType.toUpperCase() as MediaType,
+            mediaId: Number(target.mediaId),
+          }).first()
+        : null
 
     if (!entry) {
       throw new NotFound("Playlist entry not found")
@@ -919,7 +915,7 @@ export class BorealisPlaylistsServ extends BaseService {
 
     return {
       success: true,
-      collaborators: collabs.map((c: any) => ({
+      collaborators: collabs.map((c) => ({
         id: c.id,
         userId: c.userId,
         role: c.role,
@@ -996,7 +992,9 @@ export class BorealisPlaylistsServ extends BaseService {
         targetUsername: target.username,
         role,
       },
-    }).catch(() => {})
+    }).catch((err) => {
+      console.warn("Background operation failed:", err)
+    })
 
     return {
       success: true,
@@ -1112,7 +1110,13 @@ export class BorealisPlaylistsServ extends BaseService {
     }
 
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(1, Math.min(50, Number(query?.limit ?? 20)))
+    const limit = Math.max(
+      1,
+      Math.min(
+        BOREALIS_LIMITS.DEFAULT_LIST,
+        Number(query?.limit ?? PAGINATION.DEFAULT_LIMIT)
+      )
+    )
     const skip = (page - 1) * limit
 
     const commentQ = prisma.orm.public.ListComment.where({
@@ -1134,7 +1138,7 @@ export class BorealisPlaylistsServ extends BaseService {
         .all(),
     ])
 
-    const comments = rawComments.map((c: any) => ({
+    const comments = rawComments.map((c) => ({
       id: c.id,
       listOwnerId: c.listOwnerId,
       customListId: c.customListId,
@@ -1217,7 +1221,13 @@ export class BorealisPlaylistsServ extends BaseService {
         isSpoiler: comment!.isSpoiler,
         createdAt: toDate(comment!.createdAt).toISOString(),
         updatedAt: toDate(comment!.updatedAt).toISOString(),
-        author: formatUser((comment as any).author),
+        author: formatUser(
+          (
+            comment as {
+              author?: Parameters<typeof formatUser>[0]
+            }
+          ).author
+        ),
         reply: null,
       },
     }
@@ -1281,12 +1291,18 @@ export class BorealisPlaylistsServ extends BaseService {
     }
 
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 15))
+    const limit = Math.max(
+      1,
+      Math.min(
+        BOREALIS_LIMITS.DEFAULT_LIST,
+        query?.limit ?? BOREALIS_LIMITS.PLAYLIST_DEFAULT_ITEMS
+      )
+    )
     const skip = (page - 1) * limit
 
     const collaboratorIds = (
-      (access.playlist.collaborators as any[]) || []
-    ).map((c: any) => c.userId)
+      (access.playlist.collaborators as Array<{ userId: string }>) || []
+    ).map((c) => c.userId)
     const memberIds = Array.from(
       new Set([access.playlist.userId, ...collaboratorIds])
     )
@@ -1299,7 +1315,9 @@ export class BorealisPlaylistsServ extends BaseService {
       .all()
 
     const matchingLogs = rawMemberLogs.filter(
-      (l: any) => l.metadata && (l.metadata as any).customListId === playlistId
+      (l) =>
+        l.metadata &&
+        (l.metadata as { customListId?: string }).customListId === playlistId
     )
 
     const isAdmin = new IRISBitField(permissions).has(IRISFlags.ADMINISTRATOR)

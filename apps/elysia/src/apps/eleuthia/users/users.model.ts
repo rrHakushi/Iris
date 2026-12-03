@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { t } from "elysia"
 import type { UnwrapSchema } from "elysia"
 import {
@@ -532,7 +533,9 @@ export const EleuthiaUsersModel = {
       title: t.String({
         description: 'Short human-readable summary ("Bad Request")',
       }),
-      status: t.Literal(400, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.BAD_REQUEST, {
+        description: "HTTP status code",
+      }),
       detail: t.String({ description: "Detailed failure explanation" }),
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
@@ -552,7 +555,9 @@ export const EleuthiaUsersModel = {
       title: t.String({
         description: 'Short human-readable summary ("Unauthorized")',
       }),
-      status: t.Literal(401, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.UNAUTHORIZED, {
+        description: "HTTP status code",
+      }),
       detail: t.String({ description: "Detailed unauthorized reason" }),
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
@@ -572,7 +577,9 @@ export const EleuthiaUsersModel = {
       title: t.String({
         description: 'Short human-readable summary ("Forbidden")',
       }),
-      status: t.Literal(403, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.FORBIDDEN, {
+        description: "HTTP status code",
+      }),
       detail: t.String({ description: "Detailed forbidden reason" }),
       code: t.String({
         description: 'Machine-readable error token ("forbidden")',
@@ -592,7 +599,9 @@ export const EleuthiaUsersModel = {
       title: t.String({
         description: 'Short human-readable summary ("Not Found")',
       }),
-      status: t.Literal(404, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.NOT_FOUND, {
+        description: "HTTP status code",
+      }),
       detail: t.String({
         description: "Detailed explanation of missing user or resource",
       }),
@@ -614,7 +623,9 @@ export const EleuthiaUsersModel = {
       title: t.String({
         description: 'Short human-readable summary ("Unprocessable Content")',
       }),
-      status: t.Literal(422, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY, {
+        description: "HTTP status code",
+      }),
       detail: t.String({
         description:
           "Field validation error details from TypeBox schema validator",

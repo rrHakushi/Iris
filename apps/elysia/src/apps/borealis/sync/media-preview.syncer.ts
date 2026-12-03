@@ -1,4 +1,11 @@
+import { BOREALIS_LIMITS, TIME, MATH } from "../constants"
 import { prisma, normalizeMediaStatus } from "@NamelessLiberty/db"
+import type {
+  AnimeFormat,
+  AnimeSeason,
+  MangaFormat,
+  MediaStatus,
+} from "@NamelessLiberty/db"
 import { LogFactory, c } from "@NamelessLiberty/logger"
 import { BaseMediaSyncer } from "../_shared/base-syncer"
 import { normalizeTvdbImageUrl } from "../providers/tvdb.provider"
@@ -32,11 +39,13 @@ export interface PreviewResult {
   averageScore?: number | null
   queuedForFetch?: boolean
   externalId?: number | string | null
-  [key: string]: any
+  itemType?: string
+  type?: string
+  artist?: string | null
 }
 
-export function mapAnimeFormat(fmt?: string): any {
-  const map: Record<string, string> = {
+export function mapAnimeFormat(fmt?: string): AnimeFormat {
+  const map: Record<string, AnimeFormat> = {
     TV: "TV",
     TV_SHORT: "TV_SHORT",
     MOVIE: "MOVIE",
@@ -48,8 +57,8 @@ export function mapAnimeFormat(fmt?: string): any {
   return (fmt && map[fmt.toUpperCase()]) || "UNKNOWN"
 }
 
-export function mapMangaFormat(fmt?: string): any {
-  const map: Record<string, string> = {
+export function mapMangaFormat(fmt?: string): MangaFormat {
+  const map: Record<string, MangaFormat> = {
     MANGA: "MANGA",
     NOVEL: "NOVEL",
     LIGHT_NOVEL: "LIGHT_NOVEL",
@@ -60,11 +69,11 @@ export function mapMangaFormat(fmt?: string): any {
   return (fmt && map[fmt.toUpperCase()]) || "UNKNOWN"
 }
 
-export function mapTvStatus(st?: string): any {
+export function mapTvStatus(st?: string): MediaStatus {
   return st ? normalizeMediaStatus(st) : "UNKNOWN"
 }
 
-export function mapMovieStatus(st?: string): any {
+export function mapMovieStatus(st?: string): MediaStatus {
   const mapped = st ? normalizeMediaStatus(st) : "UNKNOWN"
   return mapped === "UNKNOWN" ? "RELEASED" : mapped
 }
@@ -89,12 +98,11 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       item.coverImage?.medium ||
       null
     const format = mapAnimeFormat(item.format)
-    const seasonSeason = (
+    const seasonSeason: AnimeSeason =
       item.season &&
       ["WINTER", "SPRING", "SUMMER", "FALL"].includes(item.season)
-        ? item.season
+        ? (item.season as AnimeSeason)
         : "UNKNOWN"
-    ) as any
 
     const existing = await prisma.orm.public.Anime.where({ anilistId: item.id })
       .select(
@@ -252,7 +260,10 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
 
     const coverImage = normalizeTvdbImageUrl(item.image_url)
     const firstAiredYear = item.year
-      ? parseInt(String(item.year).slice(0, 4), 10)
+      ? parseInt(
+          String(item.year).slice(0, BOREALIS_LIMITS.ISO_YEAR_LENGTH),
+          MATH.DECIMAL_RADIX
+        )
       : undefined
     const status = mapTvStatus(item.status)
     const description = engOverview || item.overview || undefined
@@ -344,7 +355,10 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
 
     const coverImage = normalizeTvdbImageUrl(item.image_url)
     const releaseDateYear = item.year
-      ? parseInt(String(item.year).slice(0, 4), 10)
+      ? parseInt(
+          String(item.year).slice(0, BOREALIS_LIMITS.ISO_YEAR_LENGTH),
+          MATH.DECIMAL_RADIX
+        )
       : undefined
     const status = mapMovieStatus(item.status)
     const description = engOverview || item.overview || undefined
@@ -425,7 +439,10 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
     const authors = info.authors || []
     let releaseDateYear: number | undefined
     if (info.publishedDate) {
-      const yr = parseInt(info.publishedDate.slice(0, 4), 10)
+      const yr = parseInt(
+        info.publishedDate.slice(0, BOREALIS_LIMITS.ISO_YEAR_LENGTH),
+        MATH.DECIMAL_RADIX
+      )
       if (!isNaN(yr)) releaseDateYear = yr
     }
 
@@ -498,7 +515,7 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
     let releaseDateYear: number | undefined
     if (item.first_release_date) {
       releaseDateYear = new Date(
-        item.first_release_date * 1000
+        item.first_release_date * TIME.MS_PER_SECOND
       ).getUTCFullYear()
     }
 
@@ -528,7 +545,7 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       }
     }
 
-    const nowUnix = Math.floor(Date.now() / 1000)
+    const nowUnix = Math.floor(Date.now() / TIME.MS_PER_SECOND)
     const status =
       typeof item.first_release_date === "number" && item.first_release_date > 0
         ? item.first_release_date <= nowUnix
@@ -657,7 +674,10 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
     const coverImage = item.cover_big || item.cover_medium || item.cover || null
     let releaseDateYear: number | undefined
     if (item.release_date) {
-      const yr = parseInt(item.release_date.slice(0, 4), 10)
+      const yr = parseInt(
+        item.release_date.slice(0, BOREALIS_LIMITS.ISO_YEAR_LENGTH),
+        MATH.DECIMAL_RADIX
+      )
       if (!isNaN(yr)) releaseDateYear = yr
     }
 

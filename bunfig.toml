@@ -46,7 +46,7 @@ ignorePatterns = [
 [lint.rules]
 # Core ESLint rules
 "block-scoped-var" = "error"
-"camelcase" = "error"
+"camelcase" = ["error", { properties = "never" }]
 "default-case" = "error"
 "default-case-last" = "error"
 "default-param-last" = "error"
@@ -108,3 +108,20 @@ ignorePatterns = [
 "import/consistent-type-specifier-style" = ["error", "prefer-top-level"]
 "import/first" = "error"
 "import/no-duplicates" = "error"
+
+[[lint.overrides]]
+files = ["**/test/**", "**/*.test.ts", "**/*.spec.ts", "**/scripts/**"]
+[lint.overrides.rules]
+"no-magic-numbers" = "off"
+"max-lines-per-function" = "off"
+"max-classes-per-file" = "off"
+
+[[lint.overrides]]
+files = ["**/constants.ts"]
+[lint.overrides.rules]
+"no-magic-numbers" = "off"
+
+[[lint.overrides]]
+files = ["**/core/errors/http-errors.ts"]
+[lint.overrides.rules]
+"max-classes-per-file" = "off"

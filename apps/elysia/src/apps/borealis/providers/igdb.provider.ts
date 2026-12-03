@@ -1,3 +1,10 @@
+import {
+  BOREALIS_LIMITS,
+  BOREALIS_PROVIDERS,
+  TIME,
+  CACHE_TTL,
+} from "../constants"
+import { HTTP_STATUS } from "../../../constants"
 import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
 
@@ -53,7 +60,7 @@ export class IGDBProvider extends BaseMediaProvider {
   private accessToken: string | null = null
   private tokenExpiresAt = 0
   private lastRequestTime = 0
-  private readonly minDelayMs = 250 // 4 req/s
+  private readonly minDelayMs = BOREALIS_PROVIDERS.IGDB_DELAY_MS // 4 req/s
 
   private getClientId(): string {
     const id = Bun.env.IGDB_CLIENT_ID
@@ -86,7 +93,7 @@ export class IGDBProvider extends BaseMediaProvider {
 
   private async getValidToken(): Promise<string> {
     const now = Date.now()
-    if (this.accessToken && this.tokenExpiresAt > now + 60000) {
+    if (this.accessToken && this.tokenExpiresAt > now + TIME.MS_PER_MINUTE) {
       return this.accessToken
     }
 
@@ -114,7 +121,9 @@ export class IGDBProvider extends BaseMediaProvider {
       expires_in: number
     }
     this.accessToken = json.access_token
-    this.tokenExpiresAt = now + (json.expires_in - 300) * 1000
+    this.tokenExpiresAt =
+      now +
+      (json.expires_in - CACHE_TTL.FIVE_MINUTES_SECONDS) * TIME.MS_PER_SECOND
     return this.accessToken
   }
 
@@ -123,7 +132,7 @@ export class IGDBProvider extends BaseMediaProvider {
    */
   async searchGames(
     query: string,
-    limit: number = 25
+    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
   ): Promise<IgdbSearchPreview[]> {
     const clean = query.trim()
     if (!clean) return []
@@ -133,7 +142,10 @@ export class IGDBProvider extends BaseMediaProvider {
       const token = await this.getValidToken()
       const clientId = this.getClientId()
 
-      const maxResults = Math.min(Math.max(limit, 1), 50)
+      const maxResults = Math.min(
+        Math.max(limit, 1),
+        BOREALIS_LIMITS.PROVIDER_SEARCH_MAX
+      )
       const sanitized = clean.replace(/"/g, '\\"')
       const igdbQuery = `
         search "${sanitized}";
@@ -152,10 +164,12 @@ export class IGDBProvider extends BaseMediaProvider {
         body: igdbQuery,
       })
 
-      if (res.status === 429) {
-        const retryAfter = Number(res.headers.get("Retry-After")) || 5
+      if (res.status === HTTP_STATUS.TOO_MANY_REQUESTS) {
+        const retryAfter =
+          Number(res.headers.get("Retry-After")) ||
+          BOREALIS_PROVIDERS.DEFAULT_RETRY_AFTER_SECONDS
         logger.warn(`IGDB HTTP 429. Backing off for ${retryAfter}s...`)
-        await new Promise((r) => setTimeout(r, retryAfter * 1000))
+        await new Promise((r) => setTimeout(r, retryAfter * TIME.MS_PER_SECOND))
         return this.searchGames(query, limit)
       }
 
@@ -165,8 +179,10 @@ export class IGDBProvider extends BaseMediaProvider {
       if (!Array.isArray(items)) return []
 
       return items.filter((g) => Boolean(g && typeof g.id === "number"))
-    } catch (err: any) {
-      logger.error(`searchGames failed: ${err.message}`)
+    } catch (err) {
+      logger.error(
+        `searchGames failed: ${err instanceof Error ? err.message : String(err)}`
+      )
       return []
     }
   }

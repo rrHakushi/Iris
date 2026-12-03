@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { KiroshiHistoryModel } from "./history.model"
@@ -16,9 +17,9 @@ export const kiroshiHistory = new Elysia({ prefix: "/kiroshi/history" })
         tags: ["Kiroshi History"],
       },
       response: {
-        200: KiroshiHistoryModel.historyResponse,
-        401: KiroshiHistoryModel.unauthorizedError,
-        422: KiroshiHistoryModel.validationError,
+        [HTTP_STATUS.OK]: KiroshiHistoryModel.historyResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiHistoryModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiHistoryModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -37,9 +38,9 @@ export const kiroshiHistory = new Elysia({ prefix: "/kiroshi/history" })
         tags: ["Kiroshi History"],
       },
       response: {
-        200: KiroshiHistoryModel.trackClickResponse,
-        401: KiroshiHistoryModel.unauthorizedError,
-        422: KiroshiHistoryModel.validationError,
+        [HTTP_STATUS.OK]: KiroshiHistoryModel.trackClickResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiHistoryModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiHistoryModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -59,10 +60,10 @@ export const kiroshiHistory = new Elysia({ prefix: "/kiroshi/history" })
         tags: ["Kiroshi History"],
       },
       response: {
-        200: KiroshiHistoryModel.deleteHistoryResponse,
-        401: KiroshiHistoryModel.unauthorizedError,
-        404: KiroshiHistoryModel.notFoundError,
-        422: KiroshiHistoryModel.validationError,
+        [HTTP_STATUS.OK]: KiroshiHistoryModel.deleteHistoryResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiHistoryModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: KiroshiHistoryModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiHistoryModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -84,10 +85,10 @@ export const kiroshiHistory = new Elysia({ prefix: "/kiroshi/history" })
         tags: ["Kiroshi History"],
       },
       response: {
-        200: KiroshiHistoryModel.deleteHistoryResponse,
-        401: KiroshiHistoryModel.unauthorizedError,
-        404: KiroshiHistoryModel.notFoundError,
-        422: KiroshiHistoryModel.validationError,
+        [HTTP_STATUS.OK]: KiroshiHistoryModel.deleteHistoryResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: KiroshiHistoryModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: KiroshiHistoryModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiHistoryModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {

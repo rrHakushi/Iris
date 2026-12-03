@@ -24,12 +24,35 @@ export interface MangaMappingEntry {
   bangumiId?: number
 }
 
+interface FribbRawEntry {
+  anilist_id?: number
+  mal_id?: number
+  anidb_id?: number
+  thetvdb_id?: number
+  tvdb_id?: number | string
+  bangumi_id?: number
+  kitsu_id?: number
+  imdb_id?: string | string[]
+  themoviedb_id?: number | string | { tv?: number; movie?: number }
+  livechart_id?: number
+  "anime-planet_id"?: string
+}
+
+interface BangumiSiteEntry {
+  site?: string
+  id?: string
+}
+
+interface BangumiRawItem {
+  sites?: BangumiSiteEntry[]
+}
+
 export class AnimeMappingProvider extends BaseMediaProvider {
   constructor() {
     super("AnimeMapping")
   }
-  private anilistMap = new Map<number, any>()
-  private malMap = new Map<number, any>()
+  private anilistMap = new Map<number, FribbRawEntry>()
+  private malMap = new Map<number, FribbRawEntry>()
   private bangumiAnilistMap = new Map<number, number>()
   private bangumiMalMap = new Map<number, number>()
   private isLoaded = false
@@ -54,8 +77,8 @@ export class AnimeMappingProvider extends BaseMediaProvider {
       const CACHE_KEY_FRIBB = "media-mapping:anime:fribb:v1"
       const CACHE_KEY_BANGUMI = "media-mapping:anime:bangumi:v1"
 
-      let fribbData = await cache.get<any[]>(CACHE_KEY_FRIBB)
-      let bangumiItems = await cache.get<any[]>(CACHE_KEY_BANGUMI)
+      let fribbData = await cache.get<FribbRawEntry[]>(CACHE_KEY_FRIBB)
+      let bangumiItems = await cache.get<BangumiRawItem[]>(CACHE_KEY_BANGUMI)
 
       if (!fribbData) {
         logger.info(
@@ -65,7 +88,7 @@ export class AnimeMappingProvider extends BaseMediaProvider {
           "https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json"
         )
         if (res.ok) {
-          fribbData = (await res.json()) as any[]
+          fribbData = (await res.json()) as FribbRawEntry[]
           if (Array.isArray(fribbData)) {
             await cache.set(
               CACHE_KEY_FRIBB,
@@ -87,7 +110,7 @@ export class AnimeMappingProvider extends BaseMediaProvider {
           "https://raw.githubusercontent.com/bangumi-data/bangumi-data/master/dist/data.json"
         )
         if (res.ok) {
-          const bgmJson = (await res.json()) as { items?: any[] }
+          const bgmJson = (await res.json()) as { items?: BangumiRawItem[] }
           bangumiItems = bgmJson.items || []
           if (Array.isArray(bangumiItems)) {
             await cache.set(
@@ -105,30 +128,33 @@ export class AnimeMappingProvider extends BaseMediaProvider {
       // Populate fast in-memory lookup maps
       if (Array.isArray(fribbData)) {
         for (const item of fribbData) {
-          if (item.anilist_id) this.anilistMap.set(item.anilist_id, item)
-          if (item.mal_id) this.malMap.set(item.mal_id, item)
+          if (item.anilist_id)
+            this.anilistMap.set(Number(item.anilist_id), item)
+          if (item.mal_id) this.malMap.set(Number(item.mal_id), item)
         }
       }
 
       if (Array.isArray(bangumiItems)) {
         for (const item of bangumiItems) {
-          const bgmSite = item.sites?.find((s: any) => s.site === "bangumi")
+          const bgmSite = item.sites?.find((s) => s.site === "bangumi")
           const bgmId = bgmSite?.id ? parseInt(bgmSite.id, 10) : undefined
           if (!bgmId) continue
 
           const alSite = item.sites?.find(
-            (s: any) => s.site === "aniList" || s.site === "anilist"
+            (s) => s.site === "aniList" || s.site === "anilist"
           )
           if (alSite?.id)
             this.bangumiAnilistMap.set(parseInt(alSite.id, 10), bgmId)
 
-          const malSite = item.sites?.find((s: any) => s.site === "mal")
+          const malSite = item.sites?.find((s) => s.site === "mal")
           if (malSite?.id)
             this.bangumiMalMap.set(parseInt(malSite.id, 10), bgmId)
         }
       }
-    } catch (err: any) {
-      logger.warn(`Failed to load remote mappings: ${err?.message || err}`)
+    } catch (err) {
+      logger.warn(
+        `Failed to load remote mappings: ${err instanceof Error ? err.message : err}`
+      )
     }
   }
 
@@ -163,10 +189,9 @@ export class AnimeMappingProvider extends BaseMediaProvider {
 
     const anilistId =
       identifiers.anilistId ||
-      (entry?.anilist_id ? parseInt(entry.anilist_id, 10) : undefined)
+      (entry?.anilist_id ? Number(entry.anilist_id) : undefined)
     const malId =
-      identifiers.malId ||
-      (entry?.mal_id ? parseInt(entry.mal_id, 10) : undefined)
+      identifiers.malId || (entry?.mal_id ? Number(entry.mal_id) : undefined)
 
     return {
       anilistId,

@@ -1,3 +1,5 @@
+import { CRYPTO } from "../../../constants"
+import { ELEUTHIA_NOTIFICATIONS, ELEUTHIA_LIMITS } from "../constants"
 import crypto from "node:crypto"
 import { prisma, countOf, toDate } from "@NamelessLiberty/db"
 import type {
@@ -70,7 +72,9 @@ export interface SendNotificationParams {
   priority?: NotificationPriority
   content: NotificationContent
   actionHandler?: string
-  actionPayload?: any
+  actionPayload?: Parameters<
+    typeof prisma.orm.public.Notification.create
+  >[0]["actionPayload"]
   expiresAt?: Date | null
 }
 
@@ -84,7 +88,7 @@ export interface ListNotificationsQuery {
   type?: string
 }
 
-export type NotificationSendListener = (notification: any) => void
+export type NotificationSendListener = (notification) => void
 
 const sendListeners = new Set<NotificationSendListener>()
 
@@ -106,8 +110,8 @@ export class EleuthiaNotificationsServ extends BaseService {
     }
 
     // 1. Generate random 256-bit AES key and 12-byte IV for payload
-    const aesKey = crypto.randomBytes(32)
-    const iv = crypto.randomBytes(12)
+    const aesKey = crypto.randomBytes(ELEUTHIA_NOTIFICATIONS.ID_BYTES)
+    const iv = crypto.randomBytes(CRYPTO.AES_GCM_IV_BYTES)
     const cipher = crypto.createCipheriv("aes-256-gcm", aesKey, iv)
     const plaintext = JSON.stringify(content)
     const encrypted = Buffer.concat([
@@ -160,7 +164,7 @@ export class EleuthiaNotificationsServ extends BaseService {
     privateKeyPem: string
   ): NotificationContent {
     const parts = encryptedData.split(":")
-    if (parts.length !== 3) {
+    if (parts.length !== CRYPTO.CIPHER_V2_PARTS) {
       throw new Error(
         "Invalid encrypted notification format (expected iv:authTag:cipher)"
       )
@@ -203,7 +207,9 @@ export class EleuthiaNotificationsServ extends BaseService {
     priority?: NotificationPriority
     content: NotificationContent
     actionHandler?: string
-    actionPayload?: any
+    actionPayload?: Parameters<
+      typeof prisma.orm.public.Notification.create
+    >[0]["actionPayload"]
     expiresAt?: Date | null
   }) {
     const user = await prisma.orm.public.User.where({ id: params.userId })
@@ -264,7 +270,13 @@ export class EleuthiaNotificationsServ extends BaseService {
     query?: ListNotificationsQuery
   ) {
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
+    const limit = Math.max(
+      1,
+      Math.min(
+        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
+        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
+      )
+    )
     const skip = (page - 1) * limit
 
     let notifQuery = prisma.orm.public.Notification.where({ userId })
@@ -474,7 +486,12 @@ export class EleuthiaNotificationsServ extends BaseService {
   public static async executeNotificationAction(
     userId: string,
     notificationId: string,
-    body: { action: string; payload?: any }
+    body: {
+      action: string
+      payload?: Parameters<
+        typeof prisma.orm.public.Notification.create
+      >[0]["actionPayload"]
+    }
   ) {
     const notification = await prisma.orm.public.Notification.where({
       id: notificationId.trim(),
@@ -514,7 +531,9 @@ export class EleuthiaNotificationsServ extends BaseService {
       actionStatus === "CONFIRMED" &&
       notification.actionHandler === "borealis.other.fork"
     ) {
-      const otherId = (notification.actionPayload as any)?.otherId
+      const otherId = (
+        notification.actionPayload as { otherId?: string } | null
+      )?.otherId
       if (otherId) {
         try {
           const userRecord = await prisma.orm.public.User.where({ id: userId })

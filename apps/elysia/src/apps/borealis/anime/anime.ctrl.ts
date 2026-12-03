@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { BorealisAnimeModel } from "./anime.model"
@@ -12,8 +13,8 @@ const routes1 = new Elysia()
     {
       query: BorealisAnimeModel.catalogQuery,
       response: {
-        200: BorealisAnimeModel.catalogResponse,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.catalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get anime catalog",
@@ -31,7 +32,7 @@ const routes1 = new Elysia()
     "/filters",
     {
       response: {
-        200: BorealisAnimeModel.filtersResponse,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.filtersResponse,
       },
       detail: {
         summary: "Get anime catalog filters",
@@ -50,9 +51,9 @@ const routes1 = new Elysia()
     {
       params: BorealisAnimeModel.param,
       response: {
-        200: BorealisAnimeModel.detailResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.detailResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get anime overview",
@@ -71,10 +72,10 @@ const routes1 = new Elysia()
     {
       params: BorealisAnimeModel.param,
       response: {
-        200: BorealisAnimeModel.refreshResponse,
-        401: BorealisAnimeModel.unauthorizedError,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.refreshResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisAnimeModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Refresh anime metadata",
@@ -98,9 +99,9 @@ const routes2 = new Elysia()
       params: BorealisAnimeModel.param,
       query: BorealisAnimeModel.similarQuery,
       response: {
-        200: BorealisAnimeModel.similarResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.similarResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get similar anime",
@@ -119,9 +120,9 @@ const routes2 = new Elysia()
     {
       params: BorealisAnimeModel.param,
       response: {
-        200: BorealisAnimeModel.relationsResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.relationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get anime relations",
@@ -140,9 +141,9 @@ const routes2 = new Elysia()
     {
       params: BorealisAnimeModel.param,
       response: {
-        200: BorealisAnimeModel.charactersResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.charactersResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get anime characters",
@@ -160,9 +161,9 @@ const routes2 = new Elysia()
     {
       params: BorealisAnimeModel.param,
       response: {
-        200: BorealisAnimeModel.staffResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.staffResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get anime staff",
@@ -183,9 +184,9 @@ const routes3 = new Elysia()
     {
       params: BorealisAnimeModel.param,
       response: {
-        200: BorealisAnimeModel.episodesResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.episodesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get anime episodes",
@@ -203,9 +204,9 @@ const routes3 = new Elysia()
     {
       params: BorealisAnimeModel.param,
       response: {
-        200: BorealisAnimeModel.imagesResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.imagesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get anime images",
@@ -223,9 +224,9 @@ const routes3 = new Elysia()
     {
       params: BorealisAnimeModel.param,
       response: {
-        200: BorealisAnimeModel.statsResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.statsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get anime statistics",
@@ -244,9 +245,9 @@ const routes3 = new Elysia()
     {
       params: BorealisAnimeModel.param,
       response: {
-        200: BorealisAnimeModel.friendsResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.friendsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get friends tracking anime",
@@ -270,9 +271,9 @@ const routes4 = new Elysia()
       params: BorealisAnimeModel.param,
       query: BorealisAnimeModel.peopleQuery,
       response: {
-        200: BorealisAnimeModel.peopleResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.peopleResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get public people tracking anime",
@@ -291,9 +292,9 @@ const routes4 = new Elysia()
     {
       params: BorealisAnimeModel.param,
       response: {
-        200: BorealisAnimeModel.recommendationsResponse,
-        404: BorealisAnimeModel.notFoundError,
-        422: BorealisAnimeModel.validationError,
+        [HTTP_STATUS.OK]: BorealisAnimeModel.recommendationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisAnimeModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisAnimeModel.validationError,
       },
       detail: {
         summary: "Get anime recommendations",

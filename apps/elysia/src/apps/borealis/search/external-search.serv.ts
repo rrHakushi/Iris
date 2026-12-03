@@ -1,3 +1,4 @@
+import { PAGINATION } from "../constants"
 import { CACHE_TTL } from "../../../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { prisma } from "@NamelessLiberty/db"
@@ -27,7 +28,7 @@ export class BorealisExternalSearchServ extends BaseService {
   static async enqueueSearchFetch(
     category: string,
     query: string,
-    limit: number = 20,
+    limit: number = PAGINATION.DEFAULT_LIMIT,
     forceRefresh = false
   ): Promise<PreviewResult[]> {
     const cleanQuery = query.trim()
@@ -49,13 +50,49 @@ export class BorealisExternalSearchServ extends BaseService {
     // Set 5-minute throttle key
     await cache
       .set(throttleKey, true, CACHE_TTL.FIVE_MINUTES_SECONDS)
-      .catch(() => {})
+      .catch((err) => {
+        logger.warn("Background operation failed:", err)
+      })
 
     logger.info(
       `${c.cyan("🔍 [External Search]")} Querying providers for ${c.bold(normalizedCategory)}: "${c.yellow(cleanQuery)}" (limit=${limit})...`
     )
     const results: PreviewResult[] = []
 
+    if (
+      ["anime", "manga", "tv", "movies", "games", "books"].includes(
+        normalizedCategory
+      )
+    ) {
+      await this.fetchMediaCategoryPreviews(
+        normalizedCategory,
+        cleanQuery,
+        limit,
+        results
+      )
+    } else if (normalizedCategory === "music") {
+      await this.fetchMusicCategoryPreviews(cleanQuery, limit, results)
+    } else if (["characters", "people", "staff"].includes(normalizedCategory)) {
+      await this.fetchEntityCategoryPreviews(
+        normalizedCategory,
+        cleanQuery,
+        limit,
+        results
+      )
+    }
+
+    logger.info(
+      `${c.green(c.bold("✨ [Search Enqueue Complete]"))}: Enqueued ${c.bold(String(results.length))} external items for ${c.cyan(normalizedCategory)}: "${c.yellow(cleanQuery)}"`
+    )
+    return results
+  }
+
+  private static async fetchMediaCategoryPreviews(
+    normalizedCategory: string,
+    cleanQuery: string,
+    limit: number,
+    results: PreviewResult[]
+  ): Promise<void> {
     switch (normalizedCategory) {
       case "anime": {
         const items = await anilistProvider.searchAnime(cleanQuery, limit)
@@ -74,9 +111,9 @@ export class BorealisExternalSearchServ extends BaseService {
                 jobId: `media-update-ANIME-${stub.id}`,
               })
             }
-          } catch (err: any) {
+          } catch (err) {
             logger.warn(
-              `${c.red("⚠️ [Anime Preview Error]")}: Failed for AniList #${item.id}: ${err?.message || err}`
+              `${c.red("⚠️ [Anime Preview Error]")}: Failed for AniList #${item.id}: ${err instanceof Error ? err.message : err}`
             )
           }
         }
@@ -100,9 +137,9 @@ export class BorealisExternalSearchServ extends BaseService {
                 jobId: `media-update-MANGA-${stub.id}`,
               })
             }
-          } catch (err: any) {
+          } catch (err) {
             logger.warn(
-              `${c.red("⚠️ [Manga Preview Error]")}: Failed for AniList #${item.id}: ${err?.message || err}`
+              `${c.red("⚠️ [Manga Preview Error]")}: Failed for AniList #${item.id}: ${err instanceof Error ? err.message : err}`
             )
           }
         }
@@ -126,15 +163,33 @@ export class BorealisExternalSearchServ extends BaseService {
                 jobId: `media-update-TV-${stub.id}`,
               })
             }
-          } catch (err: any) {
+          } catch (err) {
             logger.warn(
-              `${c.red("⚠️ [TV Preview Error]")}: Failed to upsert TV preview: ${err?.message || err}`
+              `${c.red("⚠️ [TV Preview Error]")}: Failed to upsert TV preview: ${err instanceof Error ? err.message : err}`
             )
           }
         }
         break
       }
 
+      default:
+        await this.fetchSecondaryMediaCategoryPreviews(
+          normalizedCategory,
+          cleanQuery,
+          limit,
+          results
+        )
+        break
+    }
+  }
+
+  private static async fetchSecondaryMediaCategoryPreviews(
+    normalizedCategory: string,
+    cleanQuery: string,
+    limit: number,
+    results: PreviewResult[]
+  ): Promise<void> {
+    switch (normalizedCategory) {
       case "movies": {
         const items = await tvdbProvider.searchMovies(cleanQuery, limit)
         logger.info(
@@ -152,9 +207,9 @@ export class BorealisExternalSearchServ extends BaseService {
                 jobId: `media-update-MOVIE-${stub.id}`,
               })
             }
-          } catch (err: any) {
+          } catch (err) {
             logger.warn(
-              `${c.red("⚠️ [Movie Preview Error]")}: Failed to upsert Movie preview: ${err?.message || err}`
+              `${c.red("⚠️ [Movie Preview Error]")}: Failed to upsert Movie preview: ${err instanceof Error ? err.message : err}`
             )
           }
         }
@@ -178,9 +233,9 @@ export class BorealisExternalSearchServ extends BaseService {
                 jobId: `media-update-GAME-${stub.id}`,
               })
             }
-          } catch (err: any) {
+          } catch (err) {
             logger.warn(
-              `${c.red("⚠️ [Game Preview Error]")}: Failed to upsert Game preview: ${err?.message || err}`
+              `${c.red("⚠️ [Game Preview Error]")}: Failed to upsert Game preview: ${err instanceof Error ? err.message : err}`
             )
           }
         }
@@ -204,157 +259,9 @@ export class BorealisExternalSearchServ extends BaseService {
                 jobId: `media-update-BOOK-${stub.id}`,
               })
             }
-          } catch (err: any) {
+          } catch (err) {
             logger.warn(
-              `${c.red("⚠️ [Book Preview Error]")}: Failed to upsert Book preview: ${err?.message || err}`
-            )
-          }
-        }
-        break
-      }
-
-      case "music": {
-        const [tracks, albums] = await Promise.all([
-          deezerProvider.searchTracks(cleanQuery, Math.ceil(limit / 2)),
-          deezerProvider.searchAlbums(cleanQuery, Math.ceil(limit / 2)),
-        ])
-
-        logger.info(
-          `${c.cyan("📡 [Deezer]")} Received ${c.bold(String(tracks.length))} tracks and ${c.bold(String(albums.length))} albums for "${c.yellow(cleanQuery)}"`
-        )
-
-        for (const track of tracks) {
-          try {
-            const stub =
-              await MediaPreviewSyncer.upsertMusicTrackSearchPreview(track)
-            results.push(stub)
-            if (stub.queuedForFetch !== false) {
-              await MediaQueueManager.enqueueMediaUpdate("MUSIC", stub.id, {
-                externalId: stub.externalId,
-                priority: 2,
-                depth: 0,
-                jobId: `media-update-MUSIC-${stub.id}`,
-              })
-            }
-          } catch (err: any) {
-            logger.warn(
-              `${c.red("⚠️ [Music Track Error]")}: Failed to upsert track preview: ${err?.message || err}`
-            )
-          }
-        }
-
-        for (const album of albums) {
-          try {
-            const stub =
-              await MediaPreviewSyncer.upsertMusicAlbumSearchPreview(album)
-            results.push(stub)
-            if (stub.queuedForFetch !== false) {
-              await MediaQueueManager.enqueueMediaUpdate("MUSIC", stub.id, {
-                externalId: stub.externalId,
-                priority: 2,
-                depth: 0,
-                jobId: `media-update-MUSIC-${stub.id}`,
-              })
-            }
-          } catch (err: any) {
-            logger.warn(
-              `${c.red("⚠️ [Music Album Error]")}: Failed to upsert album preview: ${err?.message || err}`
-            )
-          }
-        }
-        break
-      }
-
-      case "characters": {
-        const items = await anilistProvider.searchCharacters(cleanQuery, limit)
-        logger.info(
-          `${c.magenta("📡 [AniList]")} Received ${c.bold(String(items.length))} character search results for "${c.yellow(cleanQuery)}"`
-        )
-        const syncedCharacterIds: number[] = []
-        const knownAnilistToLocal = new Map<number, number>()
-        for (const item of items) {
-          try {
-            const charImage = item.image?.large || item.image?.medium || null
-            let existing = await prisma.orm.public.Character.where({
-              anilistId: item.id,
-            }).first()
-            if (!existing) {
-              existing = await prisma.orm.public.Character.create({
-                anilistId: item.id,
-                namePrimary: item.name.full,
-                nameNative: item.name.native || null,
-                nameAlternative: item.name.alternative || [],
-                nameAlternativeSpoiler: item.name.alternativeSpoiler || [],
-                image: charImage,
-                description: item.description || null,
-                gender: item.gender || null,
-                age: item.age || null,
-                height: (item.height ?? null) as any,
-                favorites: item.favourites || 0,
-              })
-            }
-            syncedCharacterIds.push(existing.id)
-            knownAnilistToLocal.set(item.id, existing.id)
-            results.push({
-              ...existing,
-              mediaType: "characters" as any,
-              externalId: item.id,
-              queuedForFetch: false,
-            } as any)
-          } catch (err: any) {
-            logger.warn(
-              `${c.red("⚠️ [Character Preview Error]")}: ${err?.message || err}`
-            )
-          }
-        }
-        if (syncedCharacterIds.length > 0) {
-          const updatedDescriptions = await resolveCharacterDescriptionLinks(
-            syncedCharacterIds,
-            knownAnilistToLocal
-          ).catch(() => new Map<number, string>())
-          for (const entry of results as any[]) {
-            const updatedDesc = updatedDescriptions.get(entry.id)
-            if (updatedDesc !== undefined) {
-              entry.description = updatedDesc
-            }
-          }
-        }
-        break
-      }
-
-      case "people":
-      case "staff": {
-        const items = await anilistProvider.searchStaff(cleanQuery, limit)
-        logger.info(
-          `${c.magenta("📡 [AniList]")} Received ${c.bold(String(items.length))} staff search results for "${c.yellow(cleanQuery)}"`
-        )
-        for (const item of items) {
-          try {
-            const staffImage = item.image?.large || item.image?.medium || null
-            let existing = await prisma.orm.public.Person.where({
-              anilistId: item.id,
-            }).first()
-            if (!existing) {
-              existing = await prisma.orm.public.Person.create({
-                anilistId: item.id,
-                namePrimary: item.name.full,
-                nameNative: item.name.native || null,
-                nameAlternative: item.name.alternative || [],
-                image: staffImage,
-                description: item.description || null,
-                height: (item.height ?? null) as any,
-                primaryOccupations: item.primaryOccupations || [],
-              })
-            }
-            results.push({
-              ...existing,
-              mediaType: "people" as any,
-              externalId: item.id,
-              queuedForFetch: false,
-            } as any)
-          } catch (err: any) {
-            logger.warn(
-              `${c.red("⚠️ [Staff Preview Error]")}: ${err?.message || err}`
+              `${c.red("⚠️ [Book Preview Error]")}: Failed to upsert Book preview: ${err instanceof Error ? err.message : err}`
             )
           }
         }
@@ -362,15 +269,159 @@ export class BorealisExternalSearchServ extends BaseService {
       }
 
       default:
-        logger.info(
-          `${c.yellow("⚠️ [External Search Skipped]")}: Category ${c.bold(category)} is not applicable for external provider search`
-        )
         break
     }
+  }
+
+  private static async fetchMusicCategoryPreviews(
+    cleanQuery: string,
+    limit: number,
+    results: PreviewResult[]
+  ): Promise<void> {
+    const [tracks, albums] = await Promise.all([
+      deezerProvider.searchTracks(cleanQuery, Math.ceil(limit / 2)),
+      deezerProvider.searchAlbums(cleanQuery, Math.ceil(limit / 2)),
+    ])
 
     logger.info(
-      `${c.green(c.bold("✨ [Search Enqueue Complete]"))}: Enqueued ${c.bold(String(results.length))} external items for ${c.cyan(normalizedCategory)}: "${c.yellow(cleanQuery)}"`
+      `${c.cyan("📡 [Deezer]")} Received ${c.bold(String(tracks.length))} tracks and ${c.bold(String(albums.length))} albums for "${c.yellow(cleanQuery)}"`
     )
-    return results
+
+    for (const track of tracks) {
+      try {
+        const stub =
+          await MediaPreviewSyncer.upsertMusicTrackSearchPreview(track)
+        results.push(stub)
+        if (stub.queuedForFetch !== false) {
+          await MediaQueueManager.enqueueMediaUpdate("MUSIC", stub.id, {
+            externalId: stub.externalId,
+            priority: 2,
+            depth: 0,
+            jobId: `media-update-MUSIC-${stub.id}`,
+          })
+        }
+      } catch (err) {
+        logger.warn(
+          `${c.red("⚠️ [Music Track Error]")}: Failed to upsert track preview: ${err instanceof Error ? err.message : err}`
+        )
+      }
+    }
+
+    for (const album of albums) {
+      try {
+        const stub =
+          await MediaPreviewSyncer.upsertMusicAlbumSearchPreview(album)
+        results.push(stub)
+        if (stub.queuedForFetch !== false) {
+          await MediaQueueManager.enqueueMediaUpdate("MUSIC", stub.id, {
+            externalId: stub.externalId,
+            priority: 2,
+            depth: 0,
+            jobId: `media-update-MUSIC-${stub.id}`,
+          })
+        }
+      } catch (err) {
+        logger.warn(
+          `${c.red("⚠️ [Music Album Error]")}: Failed to upsert album preview: ${err instanceof Error ? err.message : err}`
+        )
+      }
+    }
+  }
+
+  private static async fetchEntityCategoryPreviews(
+    normalizedCategory: string,
+    cleanQuery: string,
+    limit: number,
+    results: PreviewResult[]
+  ): Promise<void> {
+    if (normalizedCategory === "characters") {
+      const items = await anilistProvider.searchCharacters(cleanQuery, limit)
+      logger.info(
+        `${c.magenta("📡 [AniList]")} Received ${c.bold(String(items.length))} character search results for "${c.yellow(cleanQuery)}"`
+      )
+      const syncedCharacterIds: number[] = []
+      const knownAnilistToLocal = new Map<number, number>()
+      for (const item of items) {
+        try {
+          const charImage = item.image?.large || item.image?.medium || null
+          let existing = await prisma.orm.public.Character.where({
+            anilistId: item.id,
+          }).first()
+          if (!existing) {
+            existing = await prisma.orm.public.Character.create({
+              anilistId: item.id,
+              namePrimary: item.name.full,
+              nameNative: item.name.native || null,
+              nameAlternative: item.name.alternative || [],
+              nameAlternativeSpoiler: [],
+              image: charImage,
+              description: item.description || null,
+            })
+          }
+          syncedCharacterIds.push(existing.id)
+          knownAnilistToLocal.set(item.id, existing.id)
+          results.push({
+            ...existing,
+            mediaType: "characters" as unknown as PreviewResult["mediaType"],
+            externalId: item.id,
+            queuedForFetch: false,
+          } as unknown as PreviewResult)
+        } catch (err) {
+          logger.warn(
+            `${c.red("⚠️ [Character Preview Error]")}: ${err instanceof Error ? err.message : err}`
+          )
+        }
+      }
+      if (syncedCharacterIds.length > 0) {
+        const updatedDescriptions = await resolveCharacterDescriptionLinks(
+          syncedCharacterIds,
+          knownAnilistToLocal
+        ).catch(() => new Map<number, string>())
+        for (const entry of results as Array<
+          PreviewResult & { description?: string | null }
+        >) {
+          const updatedDesc = updatedDescriptions.get(entry.id)
+          if (updatedDesc !== undefined) entry.description = updatedDesc
+        }
+      }
+      return
+    }
+
+    const items = await anilistProvider.searchStaff(cleanQuery, limit)
+    logger.info(
+      `${c.magenta("📡 [AniList]")} Received ${c.bold(String(items.length))} staff search results for "${c.yellow(cleanQuery)}"`
+    )
+    for (const item of items) {
+      try {
+        const staffImage = item.image?.large || item.image?.medium || null
+        let existing = await prisma.orm.public.Person.where({
+          anilistId: item.id,
+        }).first()
+        if (!existing) {
+          existing = await prisma.orm.public.Person.create({
+            anilistId: item.id,
+            namePrimary: item.name.full,
+            nameNative: item.name.native || null,
+            nameAlternative: item.name.alternative || [],
+            image: staffImage,
+            description: item.description || null,
+            height: (item.height ?? null) as Parameters<
+              typeof prisma.orm.public.Person.create
+            >[0]["height"],
+            primaryOccupations: item.primaryOccupations || [],
+          })
+        }
+        results.push({
+          ...existing,
+          mediaType: "people" as unknown as PreviewResult["mediaType"],
+          externalId: item.id,
+          queuedForFetch: false,
+        } as unknown as PreviewResult)
+      } catch (err) {
+        logger.warn(
+          `${c.red("⚠️ [Staff Preview Error]")}: ${err instanceof Error ? err.message : err}`
+        )
+      }
+    }
   }
 }

@@ -24,7 +24,9 @@ export function getDomainConfig() {
   if (!isLocalhost) {
     const parts = hostname.split(".")
     cookieDomain =
-      parts.length >= 2 ? `.${parts.slice(-2).join(".")}` : `.${hostname}`
+      parts.length >= 2
+        ? `.${parts.slice(parts.length - 2).join(".")}`
+        : `.${hostname}`
   }
 
   const isSecure = Bun.env.BUN_ENV === "production" && !isLocalhost

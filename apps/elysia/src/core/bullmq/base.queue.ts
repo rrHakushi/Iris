@@ -79,7 +79,14 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
    */
   protected async enqueue(name: string, data: TData, opts?: JobsOptions) {
     // Step 1: Delegate to BullMQ Queue.add with queue-wide defaults
-    return await this.getQueue().add(name as any, data as any, {
+    const queue = this.getQueue() as unknown as {
+      add(
+        jobName: string,
+        jobData: TData,
+        jobOpts?: JobsOptions
+      ): ReturnType<Queue<TData, TResult>["add"]>
+    }
+    return await queue.add(name, data, {
       ...this.defaultJobOptions,
       ...opts,
     })
@@ -102,16 +109,19 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
     }
 
     // Step 2: Register repeatable job with deterministic jobId
-    return await this.getQueue().add(
-      name as any,
-      data as any,
-      {
-        ...this.defaultJobOptions,
-        ...opts,
-        jobId,
-        repeat: normalizedRepeat,
-      } as any
-    )
+    const queue = this.getQueue() as unknown as {
+      add(
+        jobName: string,
+        jobData: TData,
+        jobOpts?: JobsOptions & { repeat?: RepeatOptions }
+      ): ReturnType<Queue<TData, TResult>["add"]>
+    }
+    return await queue.add(name, data, {
+      ...this.defaultJobOptions,
+      ...opts,
+      jobId,
+      repeat: normalizedRepeat,
+    })
   }
 
   /**
@@ -120,11 +130,15 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
   public async close(): Promise<void> {
     // Step 1: Close QueueEvents first, then Queue
     if (this._events) {
-      await this._events.close().catch(() => {})
+      await this._events.close().catch((err) => {
+        this.logger.warn("Background operation failed:", err)
+      })
       this._events = null
     }
     if (this._queue) {
-      await this._queue.close().catch(() => {})
+      await this._queue.close().catch((err) => {
+        this.logger.warn("Background operation failed:", err)
+      })
       this._queue = null
     }
   }

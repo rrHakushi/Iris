@@ -1,5 +1,6 @@
+import { BOREALIS_TIME, TIME } from "../constants"
 import { prisma, toDate, normalizeMediaStatus } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
+import { LogFactory } from "@NamelessLiberty/logger"
 import type { MediaType } from "../sync/media.queue"
 
 const logger = new LogFactory("Borealis:Freshness")
@@ -126,7 +127,9 @@ export function evaluateRecordFreshness(
 
   if (isThreeMonthStatus) {
     const targetDate = new Date(lastUpdated)
-    targetDate.setMonth(targetDate.getMonth() + 3)
+    targetDate.setMonth(
+      targetDate.getMonth() + BOREALIS_TIME.MONTHS_PER_QUARTER
+    )
 
     const isFresh = today.getTime() < targetDate.getTime()
     return {
@@ -139,7 +142,7 @@ export function evaluateRecordFreshness(
     }
   } else {
     const targetDate = new Date(lastUpdated)
-    targetDate.setDate(targetDate.getDate() + 7)
+    targetDate.setDate(targetDate.getDate() + TIME.DAYS_PER_WEEK)
 
     const isFresh = today.getTime() < targetDate.getTime()
     return {
@@ -156,112 +159,112 @@ export function evaluateRecordFreshness(
 /**
  * Queries the database for a media item's timestamps and evaluates its freshness.
  */
+async function fetchFreshnessRecord(
+  mediaType: MediaType,
+  mediaId: number
+): Promise<FreshnessRecord | null> {
+  switch (mediaType) {
+    case "ANIME": {
+      const res = await prisma.orm.public.Anime.where({ id: mediaId })
+        .select("updatedAt", "status", "alUpdatedAt")
+        .first()
+      return res
+        ? {
+            updatedAt: toDate(res.updatedAt),
+            status: res.status,
+            alUpdatedAt: res.alUpdatedAt,
+          }
+        : null
+    }
+    case "MANGA": {
+      const res = await prisma.orm.public.Manga.where({ id: mediaId })
+        .select("updatedAt", "status", "alUpdatedAt")
+        .first()
+      return res
+        ? {
+            updatedAt: toDate(res.updatedAt),
+            status: res.status,
+            alUpdatedAt: res.alUpdatedAt,
+          }
+        : null
+    }
+    case "TV": {
+      const res = await prisma.orm.public.Tv.where({ id: mediaId })
+        .select("updatedAt", "status", "tvdbUpdatedAt")
+        .first()
+      return res
+        ? {
+            updatedAt: toDate(res.updatedAt),
+            status: res.status,
+            tvdbUpdatedAt: res.tvdbUpdatedAt,
+          }
+        : null
+    }
+    case "MOVIE": {
+      const res = await prisma.orm.public.Movie.where({ id: mediaId })
+        .select("updatedAt", "status", "tvdbUpdatedAt")
+        .first()
+      return res
+        ? {
+            updatedAt: toDate(res.updatedAt),
+            status: res.status,
+            tvdbUpdatedAt: res.tvdbUpdatedAt,
+          }
+        : null
+    }
+    case "BOOK": {
+      const res = await prisma.orm.public.Book.where({ id: mediaId })
+        .select("updatedAt", "status", "googleBooksUpdatedAt")
+        .first()
+      return res
+        ? {
+            updatedAt: toDate(res.updatedAt),
+            status: res.status,
+            googleBooksUpdatedAt: res.googleBooksUpdatedAt,
+          }
+        : null
+    }
+    case "GAME": {
+      const res = await prisma.orm.public.Game.where({ id: mediaId })
+        .select("updatedAt", "status", "igdbUpdatedAt")
+        .first()
+      return res
+        ? {
+            updatedAt: toDate(res.updatedAt),
+            status: res.status,
+            igdbUpdatedAt: res.igdbUpdatedAt,
+          }
+        : null
+    }
+    case "MUSIC": {
+      const res = await prisma.orm.public.Music.where({ id: mediaId })
+        .select("updatedAt", "status", "deezerUpdatedAt")
+        .first()
+      return res
+        ? {
+            updatedAt: toDate(res.updatedAt),
+            status: res.status,
+            deezerUpdatedAt: res.deezerUpdatedAt,
+          }
+        : null
+    }
+    default:
+      return null
+  }
+}
+
 export async function getEntityFreshness(
   mediaType: MediaType,
   mediaId: number,
   now: Date = new Date()
 ): Promise<FreshnessEvaluation> {
-  let record: FreshnessRecord | null = null
+  let record: FreshnessRecord | null
 
   try {
-    switch (mediaType) {
-      case "ANIME": {
-        const res = await prisma.orm.public.Anime.where({ id: mediaId })
-          .select("updatedAt", "status", "alUpdatedAt")
-          .first()
-        if (res) {
-          record = {
-            updatedAt: toDate(res.updatedAt),
-            status: res.status,
-            alUpdatedAt: res.alUpdatedAt,
-          }
-        }
-        break
-      }
-      case "MANGA": {
-        const res = await prisma.orm.public.Manga.where({ id: mediaId })
-          .select("updatedAt", "status", "alUpdatedAt")
-          .first()
-        if (res) {
-          record = {
-            updatedAt: toDate(res.updatedAt),
-            status: res.status,
-            alUpdatedAt: res.alUpdatedAt,
-          }
-        }
-        break
-      }
-      case "TV": {
-        const res = await prisma.orm.public.Tv.where({ id: mediaId })
-          .select("updatedAt", "status", "tvdbUpdatedAt")
-          .first()
-        if (res) {
-          record = {
-            updatedAt: toDate(res.updatedAt),
-            status: res.status,
-            tvdbUpdatedAt: res.tvdbUpdatedAt,
-          }
-        }
-        break
-      }
-      case "MOVIE": {
-        const res = await prisma.orm.public.Movie.where({ id: mediaId })
-          .select("updatedAt", "status", "tvdbUpdatedAt")
-          .first()
-        if (res) {
-          record = {
-            updatedAt: toDate(res.updatedAt),
-            status: res.status,
-            tvdbUpdatedAt: res.tvdbUpdatedAt,
-          }
-        }
-        break
-      }
-      case "BOOK": {
-        const res = await prisma.orm.public.Book.where({ id: mediaId })
-          .select("updatedAt", "status", "googleBooksUpdatedAt")
-          .first()
-        if (res) {
-          record = {
-            updatedAt: toDate(res.updatedAt),
-            status: res.status,
-            googleBooksUpdatedAt: res.googleBooksUpdatedAt,
-          }
-        }
-        break
-      }
-      case "GAME": {
-        const res = await prisma.orm.public.Game.where({ id: mediaId })
-          .select("updatedAt", "status", "igdbUpdatedAt")
-          .first()
-        if (res) {
-          record = {
-            updatedAt: toDate(res.updatedAt),
-            status: res.status,
-            igdbUpdatedAt: res.igdbUpdatedAt,
-          }
-        }
-        break
-      }
-      case "MUSIC": {
-        const res = await prisma.orm.public.Music.where({ id: mediaId })
-          .select("updatedAt", "status", "deezerUpdatedAt")
-          .first()
-        if (res) {
-          record = {
-            updatedAt: toDate(res.updatedAt),
-            status: res.status,
-            deezerUpdatedAt: res.deezerUpdatedAt,
-          }
-        }
-        break
-      }
-      default:
-        break
-    }
-  } catch (err: any) {
+    record = await fetchFreshnessRecord(mediaType, mediaId)
+  } catch (err) {
     logger.warn(
-      `Failed to query ${mediaType} #${mediaId} for freshness check: ${err?.message || err}`
+      `Failed to query ${mediaType} #${mediaId} for freshness check: ${err instanceof Error ? err.message : err}`
     )
     return {
       isFresh: false,

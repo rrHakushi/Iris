@@ -102,47 +102,30 @@ export async function fetchMediaRelations(
     return []
   }
 
-  const animeIds: number[] = []
-  const mangaIds: number[] = []
-  const movieIds: number[] = []
-  const tvIds: number[] = []
-  const gameIds: number[] = []
-  const bookIds: number[] = []
-  const musicIds: number[] = []
-
-  for (const r of relations) {
-    switch (r.targetType) {
-      case "ANIME":
-        animeIds.push(r.targetId)
-        break
-      case "MANGA":
-        mangaIds.push(r.targetId)
-        break
-      case "MOVIE":
-        movieIds.push(r.targetId)
-        break
-      case "TV":
-        tvIds.push(r.targetId)
-        break
-      case "GAME":
-        gameIds.push(r.targetId)
-        break
-      case "BOOK":
-        bookIds.push(r.targetId)
-        break
-      case "MUSIC":
-      case "MUSIC_TRACK":
-      case "MUSIC_ALBUM":
-        musicIds.push(r.targetId)
-        break
-      default:
-        break
-    }
-  }
+  const { animeIds, mangaIds, movieIds, tvIds, gameIds, bookIds, musicIds } =
+    groupRelationTargetIds(relations)
 
   const targetMap = new Map<string, HydratedMediaTarget>()
   const queries: PromiseLike<void>[] = []
 
+  appendAnimeAndMangaQueries(animeIds, mangaIds, targetMap, queries)
+  appendMovieAndTvQueries(movieIds, tvIds, targetMap, queries)
+  appendGameBookMusicQueries(gameIds, bookIds, musicIds, targetMap, queries)
+
+  await Promise.all(queries)
+
+  return relations.map((r) => ({
+    ...r,
+    target: targetMap.get(`${r.targetType}:${r.targetId}`) ?? null,
+  }))
+}
+
+function appendAnimeAndMangaQueries(
+  animeIds: number[],
+  mangaIds: number[],
+  targetMap: Map<string, HydratedMediaTarget>,
+  queries: PromiseLike<void>[]
+) {
   if (animeIds.length > 0) {
     queries.push(
       prisma.orm.public.Anime.where((a) =>
@@ -181,8 +164,8 @@ export async function fetchMediaRelations(
               averageScore: item.averageScore,
               seasonYear: item.seasonYear ?? item.startDateYear ?? null,
               genres: (item.genres || [])
-                .filter((g: any) => Boolean(g.genre))
-                .map((g: any) => g.genre!),
+                .filter((g) => Boolean(g.genre))
+                .map((g) => g.genre!),
             })
           }
         })
@@ -226,14 +209,21 @@ export async function fetchMediaRelations(
               averageScore: item.averageScore,
               seasonYear: item.startDateYear ?? null,
               genres: (item.genres || [])
-                .filter((g: any) => Boolean(g.genre))
-                .map((g: any) => g.genre!),
+                .filter((g) => Boolean(g.genre))
+                .map((g) => g.genre!),
             })
           }
         })
     )
   }
+}
 
+function appendMovieAndTvQueries(
+  movieIds: number[],
+  tvIds: number[],
+  targetMap: Map<string, HydratedMediaTarget>,
+  queries: PromiseLike<void>[]
+) {
   if (movieIds.length > 0) {
     queries.push(
       prisma.orm.public.Movie.where((m) =>
@@ -270,8 +260,8 @@ export async function fetchMediaRelations(
               averageScore: item.averageScore,
               seasonYear: item.releaseDateYear ?? null,
               genres: (item.genres || [])
-                .filter((g: any) => Boolean(g.genre))
-                .map((g: any) => g.genre!),
+                .filter((g) => Boolean(g.genre))
+                .map((g) => g.genre!),
             })
           }
         })
@@ -313,14 +303,22 @@ export async function fetchMediaRelations(
               averageScore: item.averageScore,
               seasonYear: item.firstAiredYear ?? null,
               genres: (item.genres || [])
-                .filter((g: any) => Boolean(g.genre))
-                .map((g: any) => g.genre!),
+                .filter((g) => Boolean(g.genre))
+                .map((g) => g.genre!),
             })
           }
         })
     )
   }
+}
 
+function appendGameBookMusicQueries(
+  gameIds: number[],
+  bookIds: number[],
+  musicIds: number[],
+  targetMap: Map<string, HydratedMediaTarget>,
+  queries: PromiseLike<void>[]
+) {
   if (gameIds.length > 0) {
     queries.push(
       prisma.orm.public.Game.where((g) => g.id.in(Array.from(new Set(gameIds))))
@@ -356,8 +354,8 @@ export async function fetchMediaRelations(
               averageScore: item.averageScore,
               seasonYear: item.releaseDateYear ?? null,
               genres: (item.genres || [])
-                .filter((g: any) => Boolean(g.genre))
-                .map((g: any) => g.genre!),
+                .filter((g) => Boolean(g.genre))
+                .map((g) => g.genre!),
             })
           }
         })
@@ -398,14 +396,45 @@ export async function fetchMediaRelations(
               averageScore: item.averageScore,
               seasonYear: item.releaseDateYear ?? null,
               genres: (item.genres || [])
-                .filter((g: any) => Boolean(g.genre))
-                .map((g: any) => g.genre!),
+                .filter((g) => Boolean(g.genre))
+                .map((g) => g.genre!),
             })
           }
         })
     )
   }
 
+  appendMusicQuery(musicIds, targetMap, queries)
+}
+
+function groupRelationTargetIds(
+  relations: Array<{ targetType: string; targetId: number }>
+) {
+  const animeIds: number[] = []
+  const mangaIds: number[] = []
+  const movieIds: number[] = []
+  const tvIds: number[] = []
+  const gameIds: number[] = []
+  const bookIds: number[] = []
+  const musicIds: number[] = []
+  for (const r of relations) {
+    if (r.targetType === "ANIME") animeIds.push(r.targetId)
+    else if (r.targetType === "MANGA") mangaIds.push(r.targetId)
+    else if (r.targetType === "MOVIE") movieIds.push(r.targetId)
+    else if (r.targetType === "TV") tvIds.push(r.targetId)
+    else if (r.targetType === "GAME") gameIds.push(r.targetId)
+    else if (r.targetType === "BOOK") bookIds.push(r.targetId)
+    else if (["MUSIC", "MUSIC_TRACK", "MUSIC_ALBUM"].includes(r.targetType))
+      musicIds.push(r.targetId)
+  }
+  return { animeIds, mangaIds, movieIds, tvIds, gameIds, bookIds, musicIds }
+}
+
+function appendMusicQuery(
+  musicIds: number[],
+  targetMap: Map<string, HydratedMediaTarget>,
+  queries: PromiseLike<void>[]
+) {
   if (musicIds.length > 0) {
     const uniqueMusicIds = Array.from(new Set(musicIds))
     queries.push(
@@ -440,8 +469,8 @@ export async function fetchMediaRelations(
               averageScore: null,
               seasonYear: item.releaseDateYear ?? null,
               genres: (item.genres || [])
-                .filter((g: any) => Boolean(g.genre))
-                .map((g: any) => g.genre!),
+                .filter((g) => Boolean(g.genre))
+                .map((g) => g.genre!),
             }
             targetMap.set(`MUSIC:${item.id}`, entry)
             targetMap.set(`MUSIC_TRACK:${item.id}`, entry)
@@ -450,11 +479,4 @@ export async function fetchMediaRelations(
         })
     )
   }
-
-  await Promise.all(queries)
-
-  return relations.map((r) => ({
-    ...r,
-    target: targetMap.get(`${r.targetType}:${r.targetId}`) ?? null,
-  }))
 }

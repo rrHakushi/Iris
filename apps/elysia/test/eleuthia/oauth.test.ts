@@ -103,44 +103,92 @@ function setupPrismaMock() {
   mockConsents = []
 
   // User queries
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return (
       mockUsers.find((u) => u.id === where.id || u.email === where.email) ||
       null
     )
   }
-  ;((prisma as any).user.findFirst as any) = async () => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findFirst = async () => {
     return mockUsers[0] || null
   }
 
   // OAuthClient queries
-  ;((prisma as any).oAuthClient.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthClient!.findUnique = async ({ where }) => {
     return (
       mockClients.find(
         (c) => c.id === where.id || c.clientId === where.clientId
       ) || null
     )
   }
-  ;((prisma as any).oAuthClient.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthClient!.findFirst = async ({ where }) => {
     return (
       mockClients.find((c) => {
         if (where.userId && c.userId !== where.userId) return false
         if (where.clientId && c.clientId !== where.clientId) return false
         if (where.OR) {
           return where.OR.some(
-            (cond: any) => cond.id === c.id || cond.clientId === c.clientId
+            (cond) => cond.id === c.id || cond.clientId === c.clientId
           )
         }
         return true
       }) || null
     )
   }
-  ;((prisma as any).oAuthClient.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthClient!.findMany = async ({ where }) => {
     return mockClients.filter((c) =>
       where?.userId ? c.userId === where.userId : true
     )
   }
-  ;((prisma as any).oAuthClient.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthClient!.create = async ({ data }) => {
     const newClient: MockOAuthClient = {
       id: `client-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       createdAt: new Date(),
@@ -156,34 +204,59 @@ function setupPrismaMock() {
     mockClients.push(newClient)
     return newClient
   }
-  ;((prisma as any).oAuthClient.update as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthClient!.update = async ({ where, data }) => {
     const client = mockClients.find((c) => c.id === where.id)
     if (!client) throw new Error("Client not found")
     Object.assign(client, data, { updatedAt: new Date() })
     return client
   }
-  ;((prisma as any).oAuthClient.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthClient!.delete = async ({ where }) => {
     const idx = mockClients.findIndex((c) => c.id === where.id)
     if (idx !== -1) mockClients.splice(idx, 1)
     return { success: true }
   }
 
   // OAuthAuthorizationCode queries
-  ;((prisma as any).oAuthAuthorizationCode.findUnique as any) = async ({
-    where,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthAuthorizationCode!.findUnique = async ({ where }) => {
     const code = mockCodes.find((c) => c.code === where.code)
     if (!code) return null
     const client = mockClients.find((c) => c.id === code.clientId)!
     const user = mockUsers.find((u) => u.id === code.userId)!
     return { ...code, client, user }
   }
-  ;((prisma as any).oAuthAuthorizationCode.create as any) = async ({
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthAuthorizationCode!.create = async ({ data }) => {
     const newCode: MockAuthCode = {
       id: `code-${Date.now()}`,
       usedAt: null,
@@ -192,10 +265,15 @@ function setupPrismaMock() {
     mockCodes.push(newCode)
     return newCode
   }
-  ;((prisma as any).oAuthAuthorizationCode.update as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthAuthorizationCode!.update = async ({ where, data }) => {
     const code = mockCodes.find((c) => c.id === where.id)
     if (!code) throw new Error("Code not found")
     Object.assign(code, data)
@@ -203,10 +281,15 @@ function setupPrismaMock() {
   }
 
   // OAuthAccessToken queries
-  ;((prisma as any).oAuthAccessToken.findUnique as any) = async ({
-    where,
-    include,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthAccessToken!.findUnique = async ({ where, include }) => {
     const token = mockAccessTokens.find((t) => t.token === where.token)
     if (!token) return null
     if (include?.client) {
@@ -219,7 +302,15 @@ function setupPrismaMock() {
     }
     return { ...token }
   }
-  ;((prisma as any).oAuthAccessToken.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthAccessToken!.create = async ({ data }) => {
     const newToken: MockToken = {
       id: `at-${Date.now()}`,
       revokedAt: null,
@@ -228,10 +319,15 @@ function setupPrismaMock() {
     mockAccessTokens.push(newToken)
     return newToken
   }
-  ;((prisma as any).oAuthAccessToken.updateMany as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthAccessToken!.updateMany = async ({ where, data }) => {
     let count = 0
     for (const t of mockAccessTokens) {
       if (where.token && t.token !== where.token) continue
@@ -244,10 +340,15 @@ function setupPrismaMock() {
   }
 
   // OAuthRefreshToken queries
-  ;((prisma as any).oAuthRefreshToken.findUnique as any) = async ({
-    where,
-    include,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthRefreshToken!.findUnique = async ({ where, include }) => {
     const token = mockRefreshTokens.find((t) => t.token === where.token)
     if (!token) return null
     if (include?.client) {
@@ -256,9 +357,15 @@ function setupPrismaMock() {
     }
     return { ...token }
   }
-  ;((prisma as any).oAuthRefreshToken.create as any) = async ({
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthRefreshToken!.create = async ({ data }) => {
     const newToken: MockToken = {
       id: `rt-${Date.now()}`,
       revokedAt: null,
@@ -267,19 +374,29 @@ function setupPrismaMock() {
     mockRefreshTokens.push(newToken)
     return newToken
   }
-  ;((prisma as any).oAuthRefreshToken.update as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthRefreshToken!.update = async ({ where, data }) => {
     const token = mockRefreshTokens.find((t) => t.id === where.id)
     if (!token) throw new Error("Token not found")
     Object.assign(token, data)
     return token
   }
-  ;((prisma as any).oAuthRefreshToken.updateMany as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthRefreshToken!.updateMany = async ({ where, data }) => {
     let count = 0
     for (const t of mockRefreshTokens) {
       if (where.token && t.token !== where.token) continue
@@ -292,11 +409,15 @@ function setupPrismaMock() {
   }
 
   // OAuthConsent queries
-  ;((prisma as any).oAuthConsent.upsert as any) = async ({
-    where,
-    create,
-    update,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthConsent!.upsert = async ({ where, create, update }) => {
     const existing = mockConsents.find(
       (c) =>
         c.userId === where.userId_clientId.userId &&
@@ -315,7 +436,15 @@ function setupPrismaMock() {
     mockConsents.push(newConsent)
     return newConsent
   }
-  ;((prisma as any).oAuthConsent.findMany as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthConsent!.findMany = async ({ where }) => {
     return mockConsents
       .filter((c) => (where.userId ? c.userId === where.userId : true))
       .map((c) => {
@@ -323,14 +452,22 @@ function setupPrismaMock() {
         return { ...c, client }
       })
   }
-  ;((prisma as any).oAuthConsent.findFirst as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthConsent!.findFirst = async ({ where }) => {
     return (
       mockConsents.find((c) => {
         if (where.userId && c.userId !== where.userId) return false
         if (where.OR) {
           const client = mockClients.find((cli) => cli.id === c.clientId)
           return where.OR.some(
-            (cond: any) =>
+            (cond) =>
               cond.id === c.id ||
               cond.clientId === c.clientId ||
               (client && cond.client?.clientId === client.clientId)
@@ -340,7 +477,15 @@ function setupPrismaMock() {
       }) || null
     )
   }
-  ;((prisma as any).oAuthConsent.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).oAuthConsent!.delete = async ({ where }) => {
     const idx = mockConsents.findIndex((c) => c.id === where.id)
     if (idx !== -1) mockConsents.splice(idx, 1)
     return { success: true }
@@ -363,7 +508,7 @@ const app = new Elysia()
 
 describe("Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite", () => {
   let aliceToken: string
-  let bobToken: string
+  let _bobToken: string
   const testPassword = "AliceSuperPassword123!"
 
   beforeEach(async () => {
@@ -378,7 +523,7 @@ describe("Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite", () => {
       email: "alice@example.com",
     })
 
-    bobToken = await signUserJwt({
+    _bobToken = await signUserJwt({
       id: "user-bob-456",
       username: "bob",
       email: "bob@example.com",
@@ -694,7 +839,7 @@ describe("Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite", () => {
   // 4. Developer Apps Management
   // ===========================================================================
   describe("Developer Apps Management (/eleuthia/oauth/apps)", () => {
-    let createdAppId: string
+    let _createdAppId: string
 
     it("POST /eleuthia/oauth/apps creates new application with plaintext secret returned once", async () => {
       const res = await app.handle(
@@ -716,7 +861,7 @@ describe("Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite", () => {
       expect(data.client.clientId).toMatch(/^iris_app_/)
       expect(data.client.clientSecret).toMatch(/^iris_sec_/)
       expect(data.client.name).toBe("Alice Dev App")
-      createdAppId = data.client.id
+      _createdAppId = data.client.id
     })
 
     it("GET /eleuthia/oauth/apps lists developer applications", async () => {
@@ -928,7 +1073,7 @@ describe("Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite", () => {
       const authsData = await authsRes.json()
       expect(authsData.authorizations.length).toBeGreaterThanOrEqual(1)
       const grant = authsData.authorizations.find(
-        (a: any) => a.clientId === regData.client_id
+        (a) => a.clientId === regData.client_id
       )
       expect(grant).toBeDefined()
       expect(grant.appName).toBe("Third-Party Reader")
@@ -953,9 +1098,7 @@ describe("Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite", () => {
       )
       const afterData = await afterRes.json()
       expect(
-        afterData.authorizations.find(
-          (a: any) => a.clientId === regData.client_id
-        )
+        afterData.authorizations.find((a) => a.clientId === regData.client_id)
       ).toBeUndefined()
     })
   })

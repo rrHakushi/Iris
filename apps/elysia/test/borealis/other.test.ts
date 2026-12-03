@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll } from "bun:test"
 import { Elysia, ValidationError } from "elysia"
 import { prisma } from "@NamelessLiberty/db"
-import { IRISFlags } from "@NamelessLiberty/permissions"
 import { isHttpError } from "../../src/core/errors/http-errors"
 import { BorealisAnimeServ } from "../../src/apps/borealis/anime/anime.serv"
 import { borealisOther } from "../../src/apps/borealis/other/other.ctrl"
@@ -9,7 +8,7 @@ import { borealisLists } from "../../src/apps/borealis/lists/lists.ctrl"
 import { signUserJwt } from "../../src/core/utils/auth-crypto"
 
 describe("Borealis Other & Custom Item System", () => {
-  let app: any
+  let app: { handle: (req: Request) => Promise<Response> }
   let aliceToken: string
   let bobToken: string
   let adminToken: string
@@ -159,7 +158,17 @@ describe("Borealis Other & Custom Item System", () => {
     )
 
     expect(res.status).toBe(200)
-    const data = (await res.json()) as any
+    const data = (await res.json()) as {
+      success?: boolean
+      media?: Record<string, string | number | boolean | object | null>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      entry?: Record<string, string | number | boolean | object | null>
+      filters?: Record<string, object>
+      stats?: Record<string, number | object>
+      genres?: Array<object>
+      formats?: Array<object>
+      error?: string
+    }
     expect(data.success).toBe(true)
     expect(data.media.titlePrimary).toBe("Learn TypeScript 6")
     expect(data.media.creatorId).toBe("00000000-0000-0000-0000-000000000001")
@@ -185,7 +194,19 @@ describe("Borealis Other & Custom Item System", () => {
         }),
       })
     )
-    const createdItem = ((await createRes.json()) as any).media
+    const createdItem = (
+      (await createRes.json()) as {
+        success?: boolean
+        media?: Record<string, string | number | boolean | object | null>
+        items?: Array<Record<string, string | number | boolean | object | null>>
+        entry?: Record<string, string | number | boolean | object | null>
+        filters?: Record<string, object>
+        stats?: Record<string, number | object>
+        genres?: Array<object>
+        formats?: Array<object>
+        error?: string
+      }
+    ).media
 
     // 2. Bob adds to his Other list
     const addRes = await app.handle(
@@ -202,7 +223,17 @@ describe("Borealis Other & Custom Item System", () => {
       })
     )
     expect(addRes.status).toBe(200)
-    const addData = (await addRes.json()) as any
+    const addData = (await addRes.json()) as {
+      success?: boolean
+      media?: Record<string, string | number | boolean | object | null>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      entry?: Record<string, string | number | boolean | object | null>
+      filters?: Record<string, object>
+      stats?: Record<string, number | object>
+      genres?: Array<object>
+      formats?: Array<object>
+      error?: string
+    }
     expect(addData.entry.progress).toBe(5)
 
     // 3. Bob increments
@@ -220,7 +251,17 @@ describe("Borealis Other & Custom Item System", () => {
       )
     )
     expect(incRes.status).toBe(200)
-    const incData = (await incRes.json()) as any
+    const incData = (await incRes.json()) as {
+      success?: boolean
+      media?: Record<string, string | number | boolean | object | null>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      entry?: Record<string, string | number | boolean | object | null>
+      filters?: Record<string, object>
+      stats?: Record<string, number | object>
+      genres?: Array<object>
+      formats?: Array<object>
+      error?: string
+    }
     expect(incData.entry.progress).toBe(7)
 
     // 4. Strict deletion protection: Alice attempts to delete the item while Bob is tracking it
@@ -260,7 +301,19 @@ describe("Borealis Other & Custom Item System", () => {
         }),
       })
     )
-    const item = ((await createRes.json()) as any).media
+    const item = (
+      (await createRes.json()) as {
+        success?: boolean
+        media?: Record<string, string | number | boolean | object | null>
+        items?: Array<Record<string, string | number | boolean | object | null>>
+        entry?: Record<string, string | number | boolean | object | null>
+        filters?: Record<string, object>
+        stats?: Record<string, number | object>
+        genres?: Array<object>
+        formats?: Array<object>
+        error?: string
+      }
+    ).media
 
     // 2. Bob adds it to his list
     await app.handle(
@@ -303,7 +356,17 @@ describe("Borealis Other & Custom Item System", () => {
       })
     )
     expect(forkRes.status).toBe(200)
-    const forkData = (await forkRes.json()) as any
+    const forkData = (await forkRes.json()) as {
+      success?: boolean
+      media?: Record<string, string | number | boolean | object | null>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      entry?: Record<string, string | number | boolean | object | null>
+      filters?: Record<string, object>
+      stats?: Record<string, number | object>
+      genres?: Array<object>
+      formats?: Array<object>
+      error?: string
+    }
     expect(forkData.success).toBe(true)
     expect(forkData.media.creatorId).toBe(
       "00000000-0000-0000-0000-000000000002"
@@ -329,7 +392,19 @@ describe("Borealis Other & Custom Item System", () => {
         }),
       })
     )
-    const item = ((await createRes.json()) as any).media
+    const item = (
+      (await createRes.json()) as {
+        success?: boolean
+        media?: Record<string, string | number | boolean | object | null>
+        items?: Array<Record<string, string | number | boolean | object | null>>
+        entry?: Record<string, string | number | boolean | object | null>
+        filters?: Record<string, object>
+        stats?: Record<string, number | object>
+        genres?: Array<object>
+        formats?: Array<object>
+        error?: string
+      }
+    ).media
 
     // 2. Alice adds to her list
     await app.handle(
@@ -380,7 +455,19 @@ describe("Borealis Other & Custom Item System", () => {
       })
     )
     expect(createRes.status).toBe(200)
-    const item = ((await createRes.json()) as any).media
+    const item = (
+      (await createRes.json()) as {
+        success?: boolean
+        media?: Record<string, string | number | boolean | object | null>
+        items?: Array<Record<string, string | number | boolean | object | null>>
+        entry?: Record<string, string | number | boolean | object | null>
+        filters?: Record<string, object>
+        stats?: Record<string, number | object>
+        genres?: Array<object>
+        formats?: Array<object>
+        error?: string
+      }
+    ).media
     expect(item.format).toBe("workout")
 
     // 2. Alice adds item to her list with TRACKING status
@@ -427,7 +514,17 @@ describe("Borealis Other & Custom Item System", () => {
       )
     )
     expect(filtersRes.status).toBe(200)
-    const filtersData = (await filtersRes.json()) as any
+    const filtersData = (await filtersRes.json()) as {
+      success?: boolean
+      media?: Record<string, string | number | boolean | object | null>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      entry?: Record<string, string | number | boolean | object | null>
+      filters?: Record<string, object>
+      stats?: Record<string, number | object>
+      genres?: Array<object>
+      formats?: Array<object>
+      error?: string
+    }
     expect(filtersData.success).toBe(true)
     expect(filtersData.formats).toEqual(
       expect.arrayContaining([expect.objectContaining({ value: "workout" })])
@@ -450,7 +547,17 @@ describe("Borealis Other & Custom Item System", () => {
       )
     )
     expect(listFilteredRes.status).toBe(200)
-    const listFilteredData = (await listFilteredRes.json()) as any
+    const listFilteredData = (await listFilteredRes.json()) as {
+      success?: boolean
+      media?: Record<string, string | number | boolean | object | null>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      entry?: Record<string, string | number | boolean | object | null>
+      filters?: Record<string, object>
+      stats?: Record<string, number | object>
+      genres?: Array<object>
+      formats?: Array<object>
+      error?: string
+    }
     expect(listFilteredData.success).toBe(true)
     expect(listFilteredData.items.length).toBeGreaterThanOrEqual(1)
     for (const entry of listFilteredData.items) {
@@ -469,7 +576,17 @@ describe("Borealis Other & Custom Item System", () => {
       )
     )
     expect(emptyListRes.status).toBe(200)
-    const emptyListData = (await emptyListRes.json()) as any
+    const emptyListData = (await emptyListRes.json()) as {
+      success?: boolean
+      media?: Record<string, string | number | boolean | object | null>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      entry?: Record<string, string | number | boolean | object | null>
+      filters?: Record<string, object>
+      stats?: Record<string, number | object>
+      genres?: Array<object>
+      formats?: Array<object>
+      error?: string
+    }
     expect(emptyListData.items.length).toBe(0)
   })
 
@@ -511,30 +628,48 @@ describe("Borealis Other & Custom Item System", () => {
       })
     )
     expect(createRes.status).toBe(200)
-    const created = ((await createRes.json()) as any).media
+    const created = (
+      (await createRes.json()) as {
+        success?: boolean
+        media?: Record<string, string | number | boolean | object | null>
+        items?: Array<Record<string, string | number | boolean | object | null>>
+        entry?: Record<string, string | number | boolean | object | null>
+        filters?: Record<string, object>
+        stats?: Record<string, number | object>
+        genres?: Array<object>
+        formats?: Array<object>
+        error?: string
+      }
+    ).media
     expect(created.status).toBe("RELEASING")
     expect(created.hasEpisodes).toBe(true)
     expect(created.hasTracks).toBe(true)
     expect(created.hasCharacters).toBe(false)
     expect(created.customFields).toHaveLength(2)
-    expect(created.genres.map((g: any) => g.name)).toContain(uniqueGenre)
+    expect(created.genres.map((g) => g.name)).toContain(uniqueGenre)
 
     // One-way isolation: Other-only genres with 0 anime count must not leak into Anime Discover filters
     const animeFilters = await BorealisAnimeServ.getFilters()
-    expect(animeFilters.genres.map((g: any) => g.value)).not.toContain(
-      uniqueGenre
-    )
+    expect(animeFilters.genres.map((g) => g.value)).not.toContain(uniqueGenre)
 
     // Other catalog filters expose RELEASING and the new genre
     const otherFiltersRes = await app.handle(
       new Request("http://localhost/borealis/other/filters")
     )
     expect(otherFiltersRes.status).toBe(200)
-    const otherFilters = (await otherFiltersRes.json()) as any
-    expect(otherFilters.statuses.map((s: any) => s.value)).toContain(
-      "RELEASING"
-    )
-    expect(otherFilters.genres.map((g: any) => g.value)).toContain(uniqueGenre)
+    const otherFilters = (await otherFiltersRes.json()) as {
+      success?: boolean
+      media?: Record<string, string | number | boolean | object | null>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      entry?: Record<string, string | number | boolean | object | null>
+      filters?: Record<string, object>
+      stats?: Record<string, number | object>
+      genres?: Array<object>
+      formats?: Array<object>
+      error?: string
+    }
+    expect(otherFilters.statuses.map((s) => s.value)).toContain("RELEASING")
+    expect(otherFilters.genres.map((g) => g.value)).toContain(uniqueGenre)
 
     // Add to OtherList with MAYBE status + rewatched count, then check full UserStats
     const listRes = await app.handle(
@@ -565,7 +700,17 @@ describe("Borealis Other & Custom Item System", () => {
       )
     )
     expect(statsRes.status).toBe(200)
-    const statsJson = (await statsRes.json()) as any
+    const statsJson = (await statsRes.json()) as {
+      success?: boolean
+      media?: Record<string, string | number | boolean | object | null>
+      items?: Array<Record<string, string | number | boolean | object | null>>
+      entry?: Record<string, string | number | boolean | object | null>
+      filters?: Record<string, object>
+      stats?: Record<string, number | object>
+      genres?: Array<object>
+      formats?: Array<object>
+      error?: string
+    }
     expect(statsJson.success).toBe(true)
     expect(statsJson.data?.mediaType).toBe("other")
   })

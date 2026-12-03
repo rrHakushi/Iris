@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto"
 import { prisma, toDate } from "@NamelessLiberty/db"
-import { CACHE_TTL } from "../constants"
+import { CACHE_TTL, ELEUTHIA_QC, TIME } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { cache } from "../../../core/utils/cache"
 import { signUserJwt } from "../../../core/utils/auth-crypto"
@@ -21,15 +21,17 @@ export abstract class EleuthiaQcServ extends BaseService {
    */
   static async generateSession(body?: EleuthiaQcModel["generateBody"] | null) {
     const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    const bytes = randomBytes(8)
+    const bytes = randomBytes(ELEUTHIA_QC.CODE_LENGTH)
     let rawCode = ""
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < ELEUTHIA_QC.CODE_LENGTH; i++) {
       rawCode += CHARS[bytes[i]! % CHARS.length]
     }
-    const code = `${rawCode.slice(0, 4)}-${rawCode.slice(4, 8)}`
+    const code = `${rawCode.slice(0, ELEUTHIA_QC.CODE_HALF_LENGTH)}-${rawCode.slice(ELEUTHIA_QC.CODE_HALF_LENGTH, ELEUTHIA_QC.CODE_LENGTH)}`
 
     // Generate private 256-bit unguessable polling session token
-    const sessionToken = randomBytes(32).toString("hex")
+    const sessionToken = randomBytes(ELEUTHIA_QC.SESSION_TOKEN_BYTES).toString(
+      "hex"
+    )
 
     const baseUrl = getDomainConfig().url
     const qrPayload = `${baseUrl.replace(/\/$/, "")}/qc?code=${code}`
@@ -73,8 +75,8 @@ export abstract class EleuthiaQcServ extends BaseService {
     const raw = (body.code || "").trim().toUpperCase()
     const cleanNoDash = raw.replaceAll("-", "")
     const formattedCode =
-      cleanNoDash.length === 8
-        ? `${cleanNoDash.slice(0, 4)}-${cleanNoDash.slice(4, 8)}`
+      cleanNoDash.length === ELEUTHIA_QC.CODE_LENGTH
+        ? `${cleanNoDash.slice(0, ELEUTHIA_QC.CODE_HALF_LENGTH)}-${cleanNoDash.slice(ELEUTHIA_QC.CODE_HALF_LENGTH, ELEUTHIA_QC.CODE_LENGTH)}`
         : raw
 
     // 1. Resolve sessionToken from code
@@ -183,7 +185,7 @@ export abstract class EleuthiaQcServ extends BaseService {
         username: user.username.trim(),
         email: user.email,
         passwordChangedAt: passwordChangedDate
-          ? Math.floor(passwordChangedDate.getTime() / 1000)
+          ? Math.floor(passwordChangedDate.getTime() / TIME.MS_PER_SECOND)
           : null,
       },
       token,

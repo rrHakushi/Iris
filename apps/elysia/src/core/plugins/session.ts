@@ -150,17 +150,19 @@ async function getCachedApiKeyRecord(
  * 3. Signed JWT API Key (`x-api-key`, `apikey`, `x-api`, `Authorization: ApiKey <jwt>`, or Bearer)
  * 4. OAuth 2.0 Access Token (`Authorization: Bearer <oauth_token>`)
  */
-export async function resolveSessionFromRequest(
+function extractRequestCredentials(
   request: Request,
-  prisma: DatabaseClient = defaultPrisma,
   injectedBearer?: string,
   injectedSessionCookie?: string
-): Promise<{ user: SessionUser | null; token: string | null }> {
+): {
+  rawToken: string | null
+  fromBearerOrCookie: boolean
+  candidateJwt: string | null
+} {
   const authHeader = request.headers.get("authorization")
   let rawToken: string | null = null
   let fromBearerOrCookie = false
 
-  // 1. Try Authorization header Bearer token (extracted via @elysia/bearer or raw header)
   if (injectedBearer && injectedBearer.trim().length > 0) {
     rawToken = injectedBearer.trim()
     fromBearerOrCookie = true
@@ -169,7 +171,6 @@ export async function resolveSessionFromRequest(
     fromBearerOrCookie = true
   }
 
-  // 2. Try session cookie if no Bearer header
   if (!rawToken) {
     if (injectedSessionCookie && injectedSessionCookie.trim().length > 0) {
       rawToken = injectedSessionCookie.trim()
@@ -183,7 +184,6 @@ export async function resolveSessionFromRequest(
     }
   }
 
-  // 3. Fallback to API Key headers if no Bearer/Cookie token
   const apiKeyHeader =
     request.headers.get("x-api-key") ||
     request.headers.get("apikey") ||
@@ -192,7 +192,21 @@ export async function resolveSessionFromRequest(
       ? authHeader.slice("ApiKey ".length).trim()
       : null)
 
-  const candidateJwt = rawToken || apiKeyHeader?.trim() || null
+  return {
+    rawToken,
+    fromBearerOrCookie,
+    candidateJwt: rawToken || apiKeyHeader?.trim() || null,
+  }
+}
+
+export async function resolveSessionFromRequest(
+  request: Request,
+  prisma: DatabaseClient = defaultPrisma,
+  injectedBearer?: string,
+  injectedSessionCookie?: string
+): Promise<{ user: SessionUser | null; token: string | null }> {
+  const { rawToken, fromBearerOrCookie, candidateJwt } =
+    extractRequestCredentials(request, injectedBearer, injectedSessionCookie)
 
   if (candidateJwt) {
     try {

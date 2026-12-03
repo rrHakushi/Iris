@@ -138,6 +138,46 @@ export class ServarrRealtimeServ extends BaseService {
     })
   }
 
+  private static handleSignalRFrame(
+    entry: ActiveHubEntry,
+    ws: WebSocket,
+    frame: string
+  ): void {
+    try {
+      const msg = JSON.parse(frame) as {
+        type?: number
+        target?: string
+        arguments?: Record<string, unknown>[]
+      }
+      if (msg.type === SIGNALR_PING_TYPE) {
+        ws.send(JSON.stringify({ type: SIGNALR_PING_TYPE }) + RECORD_SEPARATOR)
+        return
+      }
+      if (
+        msg.type === 1 &&
+        msg.target?.toLowerCase() === "receivemessage" &&
+        Array.isArray(msg.arguments) &&
+        msg.arguments[0]
+      ) {
+        const payload = msg.arguments[0] as {
+          name?: string
+          body?: { action?: string; resource?: unknown }
+        }
+        const name = payload.name?.toLowerCase()
+        if (!name || IGNORED_SIGNALR_TOPICS.has(name)) return
+        wsHub.sendToUser(entry.userId, "servarr:sync", {
+          provider: entry.provider,
+          app: entry.app,
+          name,
+          action: payload.body?.action ?? "updated",
+          resource: payload.body?.resource ?? null,
+        })
+      }
+    } catch {
+      // Ignore malformed SignalR frames
+    }
+  }
+
   private static async connectEntry(entry: ActiveHubEntry): Promise<void> {
     if (entry.stopped) return
     if (!wsHub.hasUserConnections(entry.userId)) {
@@ -176,7 +216,7 @@ export class ServarrRealtimeServ extends BaseService {
         headers: {
           "X-Api-Key": entry.apiKey,
         },
-      } as any)
+      } as unknown as string[])
       entry.ws = ws
 
       ws.onopen = () => {
@@ -192,44 +232,8 @@ export class ServarrRealtimeServ extends BaseService {
         if (entry.stopped || entry.ws !== ws) return
         const raw =
           typeof event.data === "string" ? event.data : String(event.data)
-        const frames = raw.split(RECORD_SEPARATOR).filter(Boolean)
-        for (const frame of frames) {
-          try {
-            const msg = JSON.parse(frame) as {
-              type?: number
-              target?: string
-              arguments?: any[]
-            }
-            if (msg.type === SIGNALR_PING_TYPE) {
-              // SignalR ping -> respond with ping
-              ws.send(
-                JSON.stringify({ type: SIGNALR_PING_TYPE }) + RECORD_SEPARATOR
-              )
-              continue
-            }
-            if (
-              msg.type === 1 &&
-              msg.target?.toLowerCase() === "receivemessage" &&
-              Array.isArray(msg.arguments) &&
-              msg.arguments[0]
-            ) {
-              const payload = msg.arguments[0] as {
-                name?: string
-                body?: { action?: string; resource?: unknown }
-              }
-              const name = payload.name?.toLowerCase()
-              if (!name || IGNORED_SIGNALR_TOPICS.has(name)) continue
-              wsHub.sendToUser(entry.userId, "servarr:sync", {
-                provider: entry.provider,
-                app: entry.app,
-                name,
-                action: payload.body?.action ?? "updated",
-                resource: payload.body?.resource ?? null,
-              })
-            }
-          } catch {
-            // Ignore malformed SignalR frames
-          }
+        for (const frame of raw.split(RECORD_SEPARATOR).filter(Boolean)) {
+          this.handleSignalRFrame(entry, ws, frame)
         }
       }
 
@@ -245,9 +249,9 @@ export class ServarrRealtimeServ extends BaseService {
       ws.onerror = () => {
         // onclose handles reconnect
       }
-    } catch (err: any) {
+    } catch (err) {
       logger.debug(
-        `SignalR connect failed for ${entry.provider} (${entry.userId}): ${err?.message || err}`
+        `SignalR connect failed for ${entry.provider} (${entry.userId}): ${err instanceof Error ? err.message : err}`
       )
       this.emitStatus(entry, "disconnected")
       if (!entry.stopped && wsHub.hasUserConnections(entry.userId)) {

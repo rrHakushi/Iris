@@ -47,7 +47,8 @@ export function getBullMQConnectionOptions(): ConnectionOptions {
  * Checks whether a Redis/BullMQ error is a transient socket reset that BullMQ reconnects automatically.
  */
 export function isTransientSocketError(err: unknown): boolean {
-  const message = (err as Error)?.message || String(err || "")
+  const message =
+    (err instanceof Error ? err.message : String(err)) || String(err || "")
   return (
     message.includes("ECONNRESET") ||
     message.includes("EPIPE") ||

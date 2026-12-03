@@ -1,3 +1,4 @@
+import { TIME, HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaEmail2faModel } from "./email-2fa.model"
@@ -20,11 +21,12 @@ export const eleuthiaEmail2fa = new Elysia({
         tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
-        200: EleuthiaEmail2faModel.setupResponse,
-        400: EleuthiaEmail2faModel.badRequestError,
-        401: EleuthiaEmail2faModel.unauthorizedError,
-        404: EleuthiaEmail2faModel.notFoundError,
-        429: EleuthiaEmail2faModel.tooManyRequestsError,
+        [HTTP_STATUS.OK]: EleuthiaEmail2faModel.setupResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaEmail2faModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaEmail2faModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaEmail2faModel.notFoundError,
+        [HTTP_STATUS.TOO_MANY_REQUESTS]:
+          EleuthiaEmail2faModel.tooManyRequestsError,
       },
     },
     async ({ session: userSession }) => {
@@ -45,12 +47,14 @@ export const eleuthiaEmail2fa = new Elysia({
         tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
-        200: EleuthiaEmail2faModel.sendResponse,
-        400: EleuthiaEmail2faModel.badRequestError,
-        401: EleuthiaEmail2faModel.unauthorizedError,
-        404: EleuthiaEmail2faModel.notFoundError,
-        422: EleuthiaEmail2faModel.validationError,
-        429: EleuthiaEmail2faModel.tooManyRequestsError,
+        [HTTP_STATUS.OK]: EleuthiaEmail2faModel.sendResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaEmail2faModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaEmail2faModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaEmail2faModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaEmail2faModel.validationError,
+        [HTTP_STATUS.TOO_MANY_REQUESTS]:
+          EleuthiaEmail2faModel.tooManyRequestsError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -71,11 +75,12 @@ export const eleuthiaEmail2fa = new Elysia({
         tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
-        200: EleuthiaEmail2faModel.verifyResponse,
-        400: EleuthiaEmail2faModel.badRequestError,
-        401: EleuthiaEmail2faModel.unauthorizedError,
-        404: EleuthiaEmail2faModel.notFoundError,
-        422: EleuthiaEmail2faModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaEmail2faModel.verifyResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaEmail2faModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaEmail2faModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaEmail2faModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaEmail2faModel.validationError,
       },
     },
     async ({
@@ -85,7 +90,7 @@ export const eleuthiaEmail2fa = new Elysia({
     }) => {
       const user = userSession.getUser()
       const res = await EleuthiaEmail2faServ.verifyEmail2fa(user?.id, body)
-      if (res.token && sessionCookie) {
+      if ("token" in res && res.token && sessionCookie) {
         const { isSecure, cookieDomain } = getDomainConfig()
         sessionCookie.set({
           value: res.token,
@@ -93,7 +98,7 @@ export const eleuthiaEmail2fa = new Elysia({
           sameSite: "lax",
           path: "/",
           secure: isSecure,
-          maxAge: 365 * 24 * 60 * 60,
+          maxAge: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
           ...(cookieDomain ? { domain: cookieDomain } : {}),
         })
       }
@@ -113,11 +118,12 @@ export const eleuthiaEmail2fa = new Elysia({
         tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
-        200: EleuthiaEmail2faModel.deleteResponse,
-        400: EleuthiaEmail2faModel.badRequestError,
-        401: EleuthiaEmail2faModel.unauthorizedError,
-        404: EleuthiaEmail2faModel.notFoundError,
-        422: EleuthiaEmail2faModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaEmail2faModel.deleteResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaEmail2faModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaEmail2faModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaEmail2faModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaEmail2faModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {

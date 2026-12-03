@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia, t } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { ServarrExtendedServ } from "./servarr-extended.serv"
@@ -58,8 +59,8 @@ const extendedEnvelope = t.Object({
 })
 
 const standardErrors = {
-  401: ServarrModel.unauthorizedError,
-  422: ServarrModel.validationError,
+  [HTTP_STATUS.UNAUTHORIZED]: ServarrModel.unauthorizedError,
+  [HTTP_STATUS.UNPROCESSABLE_ENTITY]: ServarrModel.validationError,
 } as const
 
 // Split into focused sub-routers to keep Elysia generic route inference fast and bounded
@@ -74,7 +75,7 @@ const servarrRealtimeAndProxyRouter = new Elysia({ prefix: "/:app" })
         tags: ["Servarr - Realtime"],
       },
       response: {
-        200: t.Object({
+        [HTTP_STATUS.OK]: t.Object({
           success: t.Boolean(),
           connected: t.Boolean(),
           provider: t.String(),
@@ -104,7 +105,7 @@ const servarrRealtimeAndProxyRouter = new Elysia({ prefix: "/:app" })
         tags: ["Servarr - Media"],
       },
       response: {
-        200: t.Object({ href: t.Nullable(t.String()) }),
+        [HTTP_STATUS.OK]: t.Object({ href: t.Nullable(t.String()) }),
         ...standardErrors,
       },
     },

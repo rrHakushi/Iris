@@ -1,3 +1,5 @@
+import { BOREALIS_LIMITS, BOREALIS_PROVIDERS, TIME } from "../constants"
+import { HTTP_STATUS } from "../../../constants"
 import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
 
@@ -30,7 +32,7 @@ export class GoogleBooksProvider extends BaseMediaProvider {
   }
   private readonly baseUrl = "https://www.googleapis.com/books/v1/volumes"
   private lastRequestTime = 0
-  private readonly minDelayMs = 500 // 2 req/s
+  private readonly minDelayMs = BOREALIS_PROVIDERS.GOOGLE_BOOKS_DELAY_MS // 2 req/s
 
   private getApiKey(): string {
     const key = Bun.env.GOOGLE_BOOKS_API_KEY
@@ -56,23 +58,28 @@ export class GoogleBooksProvider extends BaseMediaProvider {
    */
   async searchBooks(
     query: string,
-    limit: number = 25
+    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
   ): Promise<GoogleBookPayload[]> {
     const clean = query.trim()
     if (!clean) return []
 
     await this.waitForRateLimit()
     const apiKey = this.getApiKey()
-    const maxResults = Math.min(Math.max(limit, 1), 40)
+    const maxResults = Math.min(
+      Math.max(limit, 1),
+      BOREALIS_PROVIDERS.GOOGLE_BOOKS_MAX_RESULTS
+    )
     const url = `${this.baseUrl}?q=${encodeURIComponent(clean)}&maxResults=${maxResults}${apiKey ? `&key=${apiKey}` : ""}`
 
     try {
       const res = await fetch(url, { headers: { Accept: "application/json" } })
 
-      if (res.status === 429) {
-        const retryAfter = Number(res.headers.get("Retry-After")) || 5
+      if (res.status === HTTP_STATUS.TOO_MANY_REQUESTS) {
+        const retryAfter =
+          Number(res.headers.get("Retry-After")) ||
+          BOREALIS_PROVIDERS.DEFAULT_RETRY_AFTER_SECONDS
         logger.warn(`Google Books HTTP 429. Backing off for ${retryAfter}s...`)
-        await new Promise((r) => setTimeout(r, retryAfter * 1000))
+        await new Promise((r) => setTimeout(r, retryAfter * TIME.MS_PER_SECOND))
         return this.searchBooks(query, limit)
       }
 
@@ -82,8 +89,10 @@ export class GoogleBooksProvider extends BaseMediaProvider {
       if (!searchJson.items || !Array.isArray(searchJson.items)) return []
 
       return searchJson.items.filter((b) => Boolean(b && b.id))
-    } catch (err: any) {
-      logger.error(`searchBooks failed: ${err.message}`)
+    } catch (err) {
+      logger.error(
+        `searchBooks failed: ${err instanceof Error ? err.message : String(err)}`
+      )
       return []
     }
   }
@@ -100,8 +109,10 @@ export class GoogleBooksProvider extends BaseMediaProvider {
       const res = await fetch(url, { headers: { Accept: "application/json" } })
       if (!res.ok) return null
       return (await res.json()) as GoogleBookPayload
-    } catch (err: any) {
-      logger.error(`fetchBook failed: ${err.message}`)
+    } catch (err) {
+      logger.error(
+        `fetchBook failed: ${err instanceof Error ? err.message : String(err)}`
+      )
       return null
     }
   }

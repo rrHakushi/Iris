@@ -26,7 +26,12 @@ interface MockCharacterRow {
 function createInMemoryCharacterOrm(rows: MockCharacterRow[]) {
   let nextId = rows.reduce((max, r) => Math.max(max, r.id), 0) + 1
 
-  const matchRow = (row: MockCharacterRow, filter: any): boolean => {
+  const matchRow = (
+    row: MockCharacterRow,
+    filter:
+      | Record<string, string | number | boolean | null>
+      | ((proxy: Record<string, object>) => boolean)
+  ): boolean => {
     if (!filter) return true
     if (typeof filter === "function") {
       const proxy = {
@@ -41,15 +46,22 @@ function createInMemoryCharacterOrm(rows: MockCharacterRow[]) {
       }
       const cond = filter(proxy)
       if (!cond) return true
-      const value = (row as any)[cond.field]
+      const value = (
+        row as unknown as Record<string, string | number | boolean | null>
+      )[cond.field]
       return cond.vals.includes(value)
     }
 
-    return Object.entries(filter).every(([k, v]) => (row as any)[k] === v)
+    return Object.entries(filter).every(
+      ([k, v]) =>
+        (row as unknown as Record<string, string | number | boolean | null>)[
+          k
+        ] === v
+    )
   }
 
   return {
-    where: (filter: any) => {
+    where: (filter) => {
       const matched = () => rows.filter((r) => matchRow(r, filter))
       return {
         select: (..._fields: string[]) => ({
@@ -58,7 +70,7 @@ function createInMemoryCharacterOrm(rows: MockCharacterRow[]) {
         }),
         first: async () => matched()[0] ?? null,
         all: async () => matched().map((r) => ({ ...r })),
-        update: async (data: Record<string, any>) => {
+        update: async (data: Record<string, unknown>) => {
           const targets = matched()
           for (const t of targets) {
             Object.assign(t, data)
@@ -67,7 +79,7 @@ function createInMemoryCharacterOrm(rows: MockCharacterRow[]) {
         },
       }
     },
-    create: async (data: any) => {
+    create: async (data) => {
       const row: MockCharacterRow = {
         id: nextId++,
         anilistId: data.anilistId ?? null,
@@ -84,13 +96,19 @@ function createInMemoryCharacterOrm(rows: MockCharacterRow[]) {
   }
 }
 
-function patchCollection(collection: any, impl: Record<string, any>) {
+function patchCollection(
+  collection: object,
+  impl: Record<
+    string,
+    object | ((...args: never[]) => Promise<object | null> | object | void)
+  >
+) {
   for (const [k, v] of Object.entries(impl)) {
     collection[k] = v
   }
 }
 
-function restoreCollection(collection: any, methods: string[]) {
+function restoreCollection(collection: object, methods: string[]) {
   for (const m of methods) {
     delete collection[m]
   }
@@ -193,7 +211,7 @@ describe("Borealis Character Description URL Resolution", () => {
         fetchCharacterCalled = true
         return null
       }
-      animeMappingProvider.lookup = async () => ({}) as any
+      animeMappingProvider.lookup = async () => ({})
 
       patchCollection(prisma.orm.public.Anime, {
         where: () => ({
@@ -235,7 +253,7 @@ describe("Borealis Character Description URL Resolution", () => {
               },
             ],
           },
-        }) as any
+        }) as never
 
       const res = await MediaEntitySyncer.syncAnime(100, 98659)
       expect(res.synced).toBe(true)
@@ -251,7 +269,7 @@ describe("Borealis Character Description URL Resolution", () => {
     })
 
     it("resolves character description links when syncing manga", async () => {
-      animeMappingProvider.lookupManga = async () => ({}) as any
+      animeMappingProvider.lookupManga = async () => ({})
 
       patchCollection(prisma.orm.public.Manga, {
         where: () => ({
@@ -291,7 +309,7 @@ describe("Borealis Character Description URL Resolution", () => {
               },
             ],
           },
-        }) as any
+        }) as never
 
       const res = await MediaEntitySyncer.syncManga(200, 94970)
       expect(res.synced).toBe(true)

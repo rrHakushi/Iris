@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { BorealisListsModel } from "./lists.model"
@@ -18,9 +19,9 @@ const routes1 = new Elysia()
         tags: ["Borealis Lists - Anime"],
       },
       response: {
-        200: BorealisListsModel.listResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.listResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -40,8 +41,8 @@ const routes1 = new Elysia()
         tags: ["Borealis Lists - Anime"],
       },
       response: {
-        200: BorealisListsModel.statsResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.statsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -64,8 +65,8 @@ const routes1 = new Elysia()
         tags: ["Borealis Lists - Anime"],
       },
       response: {
-        200: BorealisListsModel.filtersResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.filtersResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -86,9 +87,9 @@ const routes1 = new Elysia()
         tags: ["Borealis Lists - Anime"],
       },
       response: {
-        200: BorealisListsModel.singleResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.singleResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { animeId }, session: userSession }) => {
@@ -109,10 +110,10 @@ const routes1 = new Elysia()
         tags: ["Borealis Lists - Anime"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { animeId }, body, session: userSession }) => {
@@ -136,10 +137,10 @@ const routes2 = new Elysia()
         tags: ["Borealis Lists - Anime"],
       },
       response: {
-        200: BorealisListsModel.deleteResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { animeId }, session: userSession }) => {
@@ -161,10 +162,10 @@ const routes2 = new Elysia()
         tags: ["Borealis Lists - Anime"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { animeId }, body, session: userSession }) => {
@@ -189,9 +190,9 @@ const routes2 = new Elysia()
         tags: ["Borealis Lists - Manga"],
       },
       response: {
-        200: BorealisListsModel.listResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.listResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -211,8 +212,8 @@ const routes2 = new Elysia()
         tags: ["Borealis Lists - Manga"],
       },
       response: {
-        200: BorealisListsModel.statsResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.statsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -235,8 +236,8 @@ const routes2 = new Elysia()
         tags: ["Borealis Lists - Manga"],
       },
       response: {
-        200: BorealisListsModel.filtersResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.filtersResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -261,9 +262,9 @@ const routes3 = new Elysia()
         tags: ["Borealis Lists - Manga"],
       },
       response: {
-        200: BorealisListsModel.singleResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.singleResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { mangaId }, session: userSession }) => {
@@ -284,10 +285,10 @@ const routes3 = new Elysia()
         tags: ["Borealis Lists - Manga"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { mangaId }, body, session: userSession }) => {
@@ -307,10 +308,10 @@ const routes3 = new Elysia()
         tags: ["Borealis Lists - Manga"],
       },
       response: {
-        200: BorealisListsModel.deleteResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { mangaId }, session: userSession }) => {
@@ -332,10 +333,10 @@ const routes3 = new Elysia()
         tags: ["Borealis Lists - Manga"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { mangaId }, body, session: userSession }) => {
@@ -360,9 +361,9 @@ const routes3 = new Elysia()
         tags: ["Borealis Lists - Movies"],
       },
       response: {
-        200: BorealisListsModel.listResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.listResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -386,8 +387,8 @@ const routes4 = new Elysia()
         tags: ["Borealis Lists - Movies"],
       },
       response: {
-        200: BorealisListsModel.statsResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.statsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -410,8 +411,8 @@ const routes4 = new Elysia()
         tags: ["Borealis Lists - Movies"],
       },
       response: {
-        200: BorealisListsModel.filtersResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.filtersResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -432,9 +433,9 @@ const routes4 = new Elysia()
         tags: ["Borealis Lists - Movies"],
       },
       response: {
-        200: BorealisListsModel.singleResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.singleResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { movieId }, session: userSession }) => {
@@ -455,10 +456,10 @@ const routes4 = new Elysia()
         tags: ["Borealis Lists - Movies"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { movieId }, body, session: userSession }) => {
@@ -478,10 +479,10 @@ const routes4 = new Elysia()
         tags: ["Borealis Lists - Movies"],
       },
       response: {
-        200: BorealisListsModel.deleteResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { movieId }, session: userSession }) => {
@@ -506,10 +507,10 @@ const routes5 = new Elysia()
         tags: ["Borealis Lists - Movies"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { movieId }, body, session: userSession }) => {
@@ -534,9 +535,9 @@ const routes5 = new Elysia()
         tags: ["Borealis Lists - TV"],
       },
       response: {
-        200: BorealisListsModel.listResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.listResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -556,8 +557,8 @@ const routes5 = new Elysia()
         tags: ["Borealis Lists - TV"],
       },
       response: {
-        200: BorealisListsModel.statsResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.statsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -579,8 +580,8 @@ const routes5 = new Elysia()
         tags: ["Borealis Lists - TV"],
       },
       response: {
-        200: BorealisListsModel.filtersResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.filtersResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -601,9 +602,9 @@ const routes5 = new Elysia()
         tags: ["Borealis Lists - TV"],
       },
       response: {
-        200: BorealisListsModel.singleResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.singleResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { tvId }, session: userSession }) => {
@@ -628,10 +629,10 @@ const routes6 = new Elysia()
         tags: ["Borealis Lists - TV"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { tvId }, body, session: userSession }) => {
@@ -651,10 +652,10 @@ const routes6 = new Elysia()
         tags: ["Borealis Lists - TV"],
       },
       response: {
-        200: BorealisListsModel.deleteResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { tvId }, session: userSession }) => {
@@ -676,10 +677,10 @@ const routes6 = new Elysia()
         tags: ["Borealis Lists - TV"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { tvId }, body, session: userSession }) => {
@@ -704,9 +705,9 @@ const routes6 = new Elysia()
         tags: ["Borealis Lists - Games"],
       },
       response: {
-        200: BorealisListsModel.listResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.listResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -726,8 +727,8 @@ const routes6 = new Elysia()
         tags: ["Borealis Lists - Games"],
       },
       response: {
-        200: BorealisListsModel.statsResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.statsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -753,8 +754,8 @@ const routes7 = new Elysia()
         tags: ["Borealis Lists - Games"],
       },
       response: {
-        200: BorealisListsModel.filtersResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.filtersResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -775,9 +776,9 @@ const routes7 = new Elysia()
         tags: ["Borealis Lists - Games"],
       },
       response: {
-        200: BorealisListsModel.singleResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.singleResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { gameId }, session: userSession }) => {
@@ -798,10 +799,10 @@ const routes7 = new Elysia()
         tags: ["Borealis Lists - Games"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { gameId }, body, session: userSession }) => {
@@ -821,10 +822,10 @@ const routes7 = new Elysia()
         tags: ["Borealis Lists - Games"],
       },
       response: {
-        200: BorealisListsModel.deleteResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { gameId }, session: userSession }) => {
@@ -845,10 +846,10 @@ const routes7 = new Elysia()
         tags: ["Borealis Lists - Games"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { gameId }, body, session: userSession }) => {
@@ -877,9 +878,9 @@ const routes8 = new Elysia()
         tags: ["Borealis Lists - Books"],
       },
       response: {
-        200: BorealisListsModel.listResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.listResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -899,8 +900,8 @@ const routes8 = new Elysia()
         tags: ["Borealis Lists - Books"],
       },
       response: {
-        200: BorealisListsModel.statsResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.statsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -922,8 +923,8 @@ const routes8 = new Elysia()
         tags: ["Borealis Lists - Books"],
       },
       response: {
-        200: BorealisListsModel.filtersResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.filtersResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -944,9 +945,9 @@ const routes8 = new Elysia()
         tags: ["Borealis Lists - Books"],
       },
       response: {
-        200: BorealisListsModel.singleResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.singleResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { bookId }, session: userSession }) => {
@@ -967,10 +968,10 @@ const routes8 = new Elysia()
         tags: ["Borealis Lists - Books"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { bookId }, body, session: userSession }) => {
@@ -994,10 +995,10 @@ const routes9 = new Elysia()
         tags: ["Borealis Lists - Books"],
       },
       response: {
-        200: BorealisListsModel.deleteResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { bookId }, session: userSession }) => {
@@ -1019,10 +1020,10 @@ const routes9 = new Elysia()
         tags: ["Borealis Lists - Books"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { bookId }, body, session: userSession }) => {
@@ -1047,9 +1048,9 @@ const routes9 = new Elysia()
         tags: ["Borealis Lists - Music"],
       },
       response: {
-        200: BorealisListsModel.listResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.listResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -1069,8 +1070,8 @@ const routes9 = new Elysia()
         tags: ["Borealis Lists - Music"],
       },
       response: {
-        200: BorealisListsModel.statsResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.statsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -1093,8 +1094,8 @@ const routes9 = new Elysia()
         tags: ["Borealis Lists - Music"],
       },
       response: {
-        200: BorealisListsModel.filtersResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.filtersResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -1119,9 +1120,9 @@ const routes10 = new Elysia()
         tags: ["Borealis Lists - Music"],
       },
       response: {
-        200: BorealisListsModel.singleResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.singleResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { musicId }, session: userSession }) => {
@@ -1142,10 +1143,10 @@ const routes10 = new Elysia()
         tags: ["Borealis Lists - Music"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { musicId }, body, session: userSession }) => {
@@ -1165,10 +1166,10 @@ const routes10 = new Elysia()
         tags: ["Borealis Lists - Music"],
       },
       response: {
-        200: BorealisListsModel.deleteResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { musicId }, session: userSession }) => {
@@ -1189,10 +1190,10 @@ const routes10 = new Elysia()
         tags: ["Borealis Lists - Music"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { musicId }, body, session: userSession }) => {
@@ -1215,9 +1216,9 @@ const routes10 = new Elysia()
         tags: ["Borealis Lists - Other"],
       },
       response: {
-        200: BorealisListsModel.listResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.listResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -1241,8 +1242,8 @@ const routes11 = new Elysia()
         tags: ["Borealis Lists - Other"],
       },
       response: {
-        200: BorealisListsModel.statsResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.statsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -1265,8 +1266,8 @@ const routes11 = new Elysia()
         tags: ["Borealis Lists - Other"],
       },
       response: {
-        200: BorealisListsModel.filtersResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.filtersResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -1286,9 +1287,9 @@ const routes11 = new Elysia()
         tags: ["Borealis Lists - Other"],
       },
       response: {
-        200: BorealisListsModel.singleResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.singleResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { otherId }, session: userSession }) => {
@@ -1309,10 +1310,10 @@ const routes11 = new Elysia()
         tags: ["Borealis Lists - Other"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { otherId }, body, session: userSession }) => {
@@ -1332,10 +1333,10 @@ const routes11 = new Elysia()
         tags: ["Borealis Lists - Other"],
       },
       response: {
-        200: BorealisListsModel.deleteResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { otherId }, session: userSession }) => {
@@ -1361,10 +1362,10 @@ const routes12 = new Elysia()
         tags: ["Borealis Lists - Other"],
       },
       response: {
-        200: BorealisListsModel.upsertResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.upsertResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { otherId }, body, session: userSession }) => {
@@ -1389,8 +1390,8 @@ const routes12 = new Elysia()
         tags: ["Borealis Lists - Global"],
       },
       response: {
-        200: BorealisListsModel.exportResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.exportResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -1408,8 +1409,8 @@ const routes12 = new Elysia()
         tags: ["Borealis Lists - Global"],
       },
       response: {
-        200: BorealisListsModel.listSharesResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.listSharesResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -1428,10 +1429,10 @@ const routes12 = new Elysia()
         tags: ["Borealis Lists - Global"],
       },
       response: {
-        200: BorealisListsModel.createShareResponse,
-        400: BorealisListsModel.badRequestError,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.createShareResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisListsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -1450,10 +1451,10 @@ const routes12 = new Elysia()
         tags: ["Borealis Lists - Global"],
       },
       response: {
-        200: BorealisListsModel.revokeShareResponse,
-        401: BorealisListsModel.unauthorizedError,
-        404: BorealisListsModel.notFoundError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.revokeShareResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisListsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ params: { shareId }, session: userSession }) => {
@@ -1478,9 +1479,9 @@ const routes13 = new Elysia()
         tags: ["Borealis Lists - Global"],
       },
       response: {
-        200: BorealisListsModel.importResponse,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.importResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -1499,10 +1500,10 @@ const routes13 = new Elysia()
         tags: ["Borealis Lists - Global"],
       },
       response: {
-        200: BorealisListsModel.fetchRemoteResponse,
-        400: BorealisListsModel.badRequestError,
-        401: BorealisListsModel.unauthorizedError,
-        422: BorealisListsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisListsModel.fetchRemoteResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisListsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisListsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -1523,8 +1524,8 @@ const routes13 = new Elysia()
         tags: ["Borealis Lists - Global"],
       },
       response: {
-        200: BorealisListsModel.globalStatsResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.globalStatsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -1545,8 +1546,8 @@ const routes13 = new Elysia()
         tags: ["Borealis Lists - Global"],
       },
       response: {
-        200: BorealisListsModel.watchingResponse,
-        401: BorealisListsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: BorealisListsModel.watchingResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisListsModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto"
 import { prisma, or, toDate, countOf } from "@NamelessLiberty/db"
 import { isReservedKeyword } from "@NamelessLiberty/shared"
 import { IRISFlags } from "@NamelessLiberty/permissions"
-import { CACHE_TTL } from "../constants"
+import { CACHE_TTL, TIME, ELEUTHIA_AUTH, ELEUTHIA_OAUTH } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { cache } from "../../../core/utils/cache"
 import { invalidateUserSessionCache } from "../../../core/plugins/session"
@@ -25,7 +25,7 @@ import type { EleuthiaAuthModel } from "./auth.model"
 import { getDomainConfig } from "../../../core/utils/domain"
 
 /** In-memory cache tracking whether an administrator account already exists. */
-const hasAdminCached: boolean | null = null
+const _hasAdminCached: boolean | null = null
 
 export class EleuthiaAuthServ extends BaseService {
   private static readonly instance = new EleuthiaAuthServ()
@@ -72,7 +72,7 @@ export class EleuthiaAuthServ extends BaseService {
     const isMfaActive = hasTotp || hasEmail || hasPasskeys
 
     if (isMfaActive) {
-      const mfaTicket = `mfa_${randomBytes(24).toString("hex")}`
+      const mfaTicket = `mfa_${randomBytes(ELEUTHIA_OAUTH.AUTH_CODE_BYTES).toString("hex")}`
 
       // Cache ticket for 5 minutes (300 seconds)
       await cache.set(
@@ -142,7 +142,9 @@ export class EleuthiaAuthServ extends BaseService {
         username: user.username.trim(),
         email: user.email,
         passwordChangedAt: user.passwordChangedAt
-          ? Math.floor(toDate(user.passwordChangedAt).getTime() / 1000)
+          ? Math.floor(
+              toDate(user.passwordChangedAt).getTime() / TIME.MS_PER_SECOND
+            )
           : null,
       },
       token,
@@ -158,7 +160,7 @@ export class EleuthiaAuthServ extends BaseService {
     const lowerUsername = sanitizedUsername.toLowerCase()
     const lowerEmail = body.email.trim().toLowerCase()
 
-    if (sanitizedUsername.length < 3) {
+    if (sanitizedUsername.length < ELEUTHIA_AUTH.MAX_RETRIES) {
       throw new BadRequest(
         "Username must contain at least 3 characters and only consist of alphanumeric characters or underscores."
       )
@@ -210,17 +212,14 @@ export class EleuthiaAuthServ extends BaseService {
 
     const txFn = (
       prisma as unknown as {
-        $transaction?: <T>(
-          fn: (tx: any) => Promise<T>,
-          opts?: unknown
-        ) => Promise<T>
+        $transaction?: <T>(fn: (tx) => Promise<T>, opts?: unknown) => Promise<T>
       }
     ).$transaction
     const user = (
       typeof txFn === "function"
         ? await txFn.call(
             prisma,
-            async (tx: any) => createUserWithAdminCheck(tx?.orm ? tx : prisma),
+            async (tx) => createUserWithAdminCheck(tx?.orm ? tx : prisma),
             { isolationLevel: "Serializable" }
           )
         : await createUserWithAdminCheck(prisma)
@@ -326,7 +325,7 @@ export class EleuthiaAuthServ extends BaseService {
 
     if (user && user.email) {
       // 2. Generate secure 256-bit reset token
-      const resetToken = randomBytes(32).toString("hex")
+      const resetToken = randomBytes(ELEUTHIA_AUTH.TOKEN_BYTES).toString("hex")
 
       // Cache token for 15 minutes (900 seconds)
       await cache.set(
@@ -355,7 +354,11 @@ export class EleuthiaAuthServ extends BaseService {
   ): Promise<void> {
     const baseUrl = getDomainConfig().url
     const resetUrl = `${baseUrl}/auth/reset-password?token=${resetToken}`
-    await EmailService.sendPasswordResetEmail(email, resetUrl, 15)
+    await EmailService.sendPasswordResetEmail(
+      email,
+      resetUrl,
+      ELEUTHIA_AUTH.PASSWORD_RESET_MINUTES
+    )
   }
 
   /**

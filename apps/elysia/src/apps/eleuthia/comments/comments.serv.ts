@@ -1,3 +1,4 @@
+import { ELEUTHIA_LIMITS } from "../constants"
 import { prisma, and, or, countOf, toDate } from "@NamelessLiberty/db"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
@@ -28,7 +29,7 @@ export class EleuthiaCommentsServ extends BaseService {
   public static formatAuthor(user: {
     id: string
     username: string
-    customization?: any
+    customization?: Parameters<typeof getProfileCustomization>[0]
   }) {
     const profile = getProfileCustomization(user.customization)
     const trimmedDisplayName =
@@ -54,24 +55,24 @@ export class EleuthiaCommentsServ extends BaseService {
     authorId: string
     content: string
     isSpoiler: boolean
-    createdAt: any
-    updatedAt: any
+    createdAt: Parameters<typeof toDate>[0]
+    updatedAt: Parameters<typeof toDate>[0]
     author: {
       id: string
       username: string
-      customization?: any
+      customization?: Parameters<typeof getProfileCustomization>[0]
     }
     reply?: {
       id: string
       commentId: string
       authorId: string
       content: string
-      createdAt: any
-      updatedAt: any
+      createdAt: Parameters<typeof toDate>[0]
+      updatedAt: Parameters<typeof toDate>[0]
       author: {
         id: string
         username: string
-        customization?: any
+        customization?: Parameters<typeof getProfileCustomization>[0]
       }
     } | null
   }) {
@@ -107,12 +108,12 @@ export class EleuthiaCommentsServ extends BaseService {
     commentId: string
     authorId: string
     content: string
-    createdAt: any
-    updatedAt: any
+    createdAt: Parameters<typeof toDate>[0]
+    updatedAt: Parameters<typeof toDate>[0]
     author: {
       id: string
       username: string
-      customization?: any
+      customization?: Parameters<typeof getProfileCustomization>[0]
     }
   }) {
     return {
@@ -134,7 +135,13 @@ export class EleuthiaCommentsServ extends BaseService {
     query?: { page?: number; limit?: number }
   ) {
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
+    const limit = Math.max(
+      1,
+      Math.min(
+        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
+        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
+      )
+    )
     const skip = (page - 1) * limit
 
     const profileOwner = await prisma.orm.public.User.where({
@@ -218,7 +225,11 @@ export class EleuthiaCommentsServ extends BaseService {
     const ownerCustom = getProfileCustomization(profileOwner.customization)
     const allowComments =
       ownerCustom.privacy?.allowComments ||
-      (profileOwner.customization as any)?.privacy?.allowComments ||
+      (
+        profileOwner.customization as {
+          privacy?: { allowComments?: string }
+        } | null
+      )?.privacy?.allowComments ||
       "public"
 
     if (allowComments === "disabled") {
@@ -278,7 +289,13 @@ export class EleuthiaCommentsServ extends BaseService {
     }
 
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
+    const limit = Math.max(
+      1,
+      Math.min(
+        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
+        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
+      )
+    )
     const skip = (page - 1) * limit
 
     const listOwner = await prisma.orm.public.User.where({

@@ -1,3 +1,9 @@
+import {
+  TIME,
+  ELEUTHIA_API_KEY,
+  ELEUTHIA_LIMITS,
+  PAGINATION,
+} from "../constants"
 import { randomBytes } from "node:crypto"
 import { prisma, countOf, toDate } from "@NamelessLiberty/db"
 import { BaseService } from "../../../core/base/base.serv"
@@ -10,10 +16,10 @@ function serializeApiKey(k: {
   id: string
   name: string
   prefix: string
-  createdAt: any
-  updatedAt: any
-  lastUsedAt: any | null
-  expiresAt: any | null
+  createdAt: Parameters<typeof toDate>[0]
+  updatedAt: Parameters<typeof toDate>[0]
+  lastUsedAt: Parameters<typeof toDate>[0] | null
+  expiresAt: Parameters<typeof toDate>[0] | null
 }) {
   return {
     id: k.id,
@@ -35,7 +41,13 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
     query: { page?: number; limit?: number } = {}
   ) {
     const page = Math.max(1, Number(query.page) || 1)
-    const limit = Math.max(1, Math.min(100, Number(query.limit) || 10))
+    const limit = Math.max(
+      1,
+      Math.min(
+        PAGINATION.MAX_LIMIT,
+        Number(query.limit) || ELEUTHIA_LIMITS.MIN_LIST_LIMIT
+      )
+    )
     const skip = (page - 1) * limit
 
     const [total, keys] = await Promise.all([
@@ -84,15 +96,15 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
 
     let expiresAt: Date | null = null
     if (typeof body.expirationDays === "number" && body.expirationDays > 0) {
-      expiresAt = new Date(
-        Date.now() + body.expirationDays * 24 * 60 * 60 * 1000
-      )
+      expiresAt = new Date(Date.now() + body.expirationDays * TIME.MS_PER_DAY)
     }
 
-    const placeholderHash = randomBytes(16).toString("hex")
+    const placeholderHash = randomBytes(ELEUTHIA_API_KEY.SECRET_BYTES).toString(
+      "hex"
+    )
     const created = await prisma.orm.public.ApiKey.create({
       userId,
-      name: rawName.slice(0, 64),
+      name: rawName.slice(0, ELEUTHIA_API_KEY.KEY_LENGTH),
       prefix: "iris-jwt",
       hash: placeholderHash,
       expiresAt,
@@ -106,7 +118,7 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
       permissions: [...user.permissions],
       expiresAt,
     })
-    const prefix = rawKey.slice(0, 17)
+    const prefix = rawKey.slice(0, ELEUTHIA_API_KEY.PREFIX_LENGTH)
     const hash = hashApiKey(rawKey)
 
     const updated = await prisma.orm.public.ApiKey.where({
@@ -146,7 +158,7 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
 
     const updated = await prisma.orm.public.ApiKey.where({
       id: existing.id,
-    }).update({ name: rawName.slice(0, 64) })
+    }).update({ name: rawName.slice(0, ELEUTHIA_API_KEY.KEY_LENGTH) })
 
     if (!updated) {
       throw new NotFound(`API key with ID '${keyId}' was not found.`)
@@ -214,7 +226,7 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
       permissions: [...user.permissions],
       expiresAt: existing.expiresAt ? toDate(existing.expiresAt) : null,
     })
-    const prefix = rawKey.slice(0, 17)
+    const prefix = rawKey.slice(0, ELEUTHIA_API_KEY.PREFIX_LENGTH)
     const hash = hashApiKey(rawKey)
 
     const updated = await prisma.orm.public.ApiKey.where({

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaRecommendationsModel } from "./recommendations.model"
@@ -18,10 +19,12 @@ export const eleuthiaRecommendations = new Elysia({
         tags: ["Eleuthia Recommendations"],
       },
       response: {
-        200: EleuthiaRecommendationsModel.submitResponse,
-        400: EleuthiaRecommendationsModel.badRequestError,
-        401: EleuthiaRecommendationsModel.unauthorizedError,
-        422: EleuthiaRecommendationsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaRecommendationsModel.submitResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaRecommendationsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]:
+          EleuthiaRecommendationsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaRecommendationsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -45,9 +48,11 @@ export const eleuthiaRecommendations = new Elysia({
         tags: ["Eleuthia Recommendations"],
       },
       response: {
-        200: EleuthiaRecommendationsModel.listRecommendationsResponse,
-        400: EleuthiaRecommendationsModel.badRequestError,
-        422: EleuthiaRecommendationsModel.validationError,
+        [HTTP_STATUS.OK]:
+          EleuthiaRecommendationsModel.listRecommendationsResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaRecommendationsModel.badRequestError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaRecommendationsModel.validationError,
       },
     },
     async ({ params, query, session: userSession }) => {
@@ -72,11 +77,13 @@ export const eleuthiaRecommendations = new Elysia({
         tags: ["Eleuthia Recommendations"],
       },
       response: {
-        200: EleuthiaRecommendationsModel.deleteResponse,
-        401: EleuthiaRecommendationsModel.unauthorizedError,
-        403: EleuthiaRecommendationsModel.forbiddenError,
-        404: EleuthiaRecommendationsModel.notFoundError,
-        422: EleuthiaRecommendationsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaRecommendationsModel.deleteResponse,
+        [HTTP_STATUS.UNAUTHORIZED]:
+          EleuthiaRecommendationsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: EleuthiaRecommendationsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaRecommendationsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaRecommendationsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -99,11 +106,13 @@ export const eleuthiaRecommendations = new Elysia({
         tags: ["Eleuthia Recommendations"],
       },
       response: {
-        200: EleuthiaRecommendationsModel.voteResponse,
-        400: EleuthiaRecommendationsModel.badRequestError,
-        401: EleuthiaRecommendationsModel.unauthorizedError,
-        404: EleuthiaRecommendationsModel.notFoundError,
-        422: EleuthiaRecommendationsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaRecommendationsModel.voteResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaRecommendationsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]:
+          EleuthiaRecommendationsModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaRecommendationsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaRecommendationsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {

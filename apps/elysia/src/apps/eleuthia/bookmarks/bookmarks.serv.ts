@@ -1,3 +1,4 @@
+import { ELEUTHIA_LIMITS } from "../constants"
 import { prisma, countOf, toDate } from "@NamelessLiberty/db"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
 import { BaseService } from "../../../core/base/base.serv"
@@ -22,8 +23,8 @@ export class EleuthiaBookmarksServ extends BaseService {
     appId: string | null
     group: string | null
     order: number
-    createdAt: any
-    updatedAt: any
+    createdAt: Parameters<typeof toDate>[0]
+    updatedAt: Parameters<typeof toDate>[0]
   }) {
     return {
       id: b.id,
@@ -54,7 +55,13 @@ export class EleuthiaBookmarksServ extends BaseService {
     }
   ) {
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
+    const limit = Math.max(
+      1,
+      Math.min(
+        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
+        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
+      )
+    )
     const skip = (page - 1) * limit
 
     let bmQuery = prisma.orm.public.Bookmark.where({ userId })
@@ -226,7 +233,16 @@ export class EleuthiaBookmarksServ extends BaseService {
       throw new Forbidden("You do not have permission to update this bookmark")
     }
 
-    const data: any = {}
+    const data: {
+      title?: string
+      url?: string
+      icon?: string | null
+      color?: string | null
+      pinned?: boolean
+      appId?: string | null
+      group?: string | null
+      order?: number
+    } = {}
     if (body.title !== undefined) {
       const trimmedTitle = body.title.trim()
       if (!trimmedTitle) throw new BadRequest("Bookmark title cannot be empty")

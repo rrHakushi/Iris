@@ -129,7 +129,9 @@ export async function resolveCharacterDescriptionLinks(
     if (updatedDesc !== candidate.description) {
       await prisma.orm.public.Character.where({ id: candidate.id })
         .update({ description: updatedDesc })
-        .catch(() => {})
+        .catch((err) => {
+          console.warn("Background operation failed:", err)
+        })
       updatedDescriptions.set(candidate.id, updatedDesc)
     }
   }
@@ -172,7 +174,9 @@ export async function resolveSingleCharacterDescription(character: {
   if (updatedDesc !== description) {
     await prisma.orm.public.Character.where({ id: character.id })
       .update({ description: updatedDesc })
-      .catch(() => {})
+      .catch((err) => {
+        console.warn("Background operation failed:", err)
+      })
   }
 
   return updatedDesc

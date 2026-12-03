@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { EleuthiaFavoritesModel } from "./favorites.model"
@@ -18,8 +19,8 @@ export const eleuthiaFavorites = new Elysia({ prefix: "/eleuthia/favorites" })
         tags: ["Eleuthia Favorites"],
       },
       response: {
-        200: EleuthiaUsersModel.allFavoritesResponse,
-        401: EleuthiaFavoritesModel.unauthorizedError,
+        [HTTP_STATUS.OK]: EleuthiaUsersModel.allFavoritesResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFavoritesModel.unauthorizedError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -38,10 +39,11 @@ export const eleuthiaFavorites = new Elysia({ prefix: "/eleuthia/favorites" })
         tags: ["Eleuthia Favorites"],
       },
       response: {
-        200: EleuthiaFavoritesModel.addFavoriteResponse,
-        400: EleuthiaFavoritesModel.badRequestError,
-        401: EleuthiaFavoritesModel.unauthorizedError,
-        422: EleuthiaFavoritesModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFavoritesModel.addFavoriteResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaFavoritesModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFavoritesModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFavoritesModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -61,10 +63,11 @@ export const eleuthiaFavorites = new Elysia({ prefix: "/eleuthia/favorites" })
         tags: ["Eleuthia Favorites"],
       },
       response: {
-        200: EleuthiaFavoritesModel.checkFavoriteResponse,
-        400: EleuthiaFavoritesModel.badRequestError,
-        401: EleuthiaFavoritesModel.unauthorizedError,
-        422: EleuthiaFavoritesModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFavoritesModel.checkFavoriteResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaFavoritesModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFavoritesModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFavoritesModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -88,11 +91,12 @@ export const eleuthiaFavorites = new Elysia({ prefix: "/eleuthia/favorites" })
         tags: ["Eleuthia Favorites"],
       },
       response: {
-        200: EleuthiaFavoritesModel.removeFavoriteResponse,
-        400: EleuthiaFavoritesModel.badRequestError,
-        401: EleuthiaFavoritesModel.unauthorizedError,
-        404: EleuthiaFavoritesModel.notFoundError,
-        422: EleuthiaFavoritesModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaFavoritesModel.removeFavoriteResponse,
+        [HTTP_STATUS.BAD_REQUEST]: EleuthiaFavoritesModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFavoritesModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaFavoritesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          EleuthiaFavoritesModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {

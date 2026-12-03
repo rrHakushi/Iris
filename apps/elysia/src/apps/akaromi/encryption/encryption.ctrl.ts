@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { AkaromiEncryptionModel } from "./encryption.model"
@@ -15,11 +16,12 @@ export const akaromiEncryption = new Elysia({ prefix: "/akaromi/encryption" })
         tags: ["Akaromi Encryption"],
       },
       response: {
-        200: AkaromiEncryptionModel.encryptionKeysResponse,
-        400: AkaromiEncryptionModel.badRequestError,
-        401: AkaromiEncryptionModel.unauthorizedError,
-        404: AkaromiEncryptionModel.notFoundError,
-        422: AkaromiEncryptionModel.validationError,
+        [HTTP_STATUS.OK]: AkaromiEncryptionModel.encryptionKeysResponse,
+        [HTTP_STATUS.BAD_REQUEST]: AkaromiEncryptionModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: AkaromiEncryptionModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: AkaromiEncryptionModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          AkaromiEncryptionModel.validationError,
       },
     },
     async ({ session: userSession }) => {

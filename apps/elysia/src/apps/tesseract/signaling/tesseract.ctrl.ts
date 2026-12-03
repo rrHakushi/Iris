@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { TESSERACT } from "../constants"
 import { session } from "../../../core/plugins/session"
@@ -18,11 +19,16 @@ export const tesseractController = new Elysia({ prefix: "/tesseract" })
         tags: ["Tesseract"],
       },
       response: {
-        200: TesseractModel.identityResponse,
+        [HTTP_STATUS.OK]: TesseractModel.identityResponse,
       },
     },
     async ({ request, server }) => {
-      const remoteAddr = (server as any)?.requestIP?.(request)?.address ?? null
+      const remoteAddr =
+        (
+          server as {
+            requestIP?: (req: Request) => { address?: string } | null
+          } | null
+        )?.requestIP?.(request)?.address ?? null
       return await tesseractServ.getIdentity(request, remoteAddr)
     }
   )
@@ -70,7 +76,12 @@ export const tesseractController = new Elysia({ prefix: "/tesseract" })
       },
     },
     async ({ query, request, server }) => {
-      const remoteAddr = (server as any)?.requestIP?.(request)?.address ?? null
+      const remoteAddr =
+        (
+          server as {
+            requestIP?: (req: Request) => { address?: string } | null
+          } | null
+        )?.requestIP?.(request)?.address ?? null
       const encoder = new TextEncoder()
       let peerId: string | null = null
       let closed = false
@@ -176,9 +187,9 @@ export const tesseractController = new Elysia({ prefix: "/tesseract" })
         tags: ["Tesseract"],
       },
       response: {
-        200: TesseractModel.signalResponse,
-        401: TesseractModel.unauthorizedError,
-        422: TesseractModel.validationError,
+        [HTTP_STATUS.OK]: TesseractModel.signalResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: TesseractModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: TesseractModel.validationError,
       },
     },
     async ({ body }) => {

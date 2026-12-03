@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { t } from "elysia"
 import type { UnwrapSchema } from "elysia"
 
@@ -214,7 +215,9 @@ export const EleuthiaBookmarksModel = {
         description: 'Slug identifying problem type ("bad-request")',
       }),
       title: t.String({ description: 'Short summary ("Bad Request")' }),
-      status: t.Literal(400, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.BAD_REQUEST, {
+        description: "HTTP status code",
+      }),
       detail: t.String({ description: "Detailed failure explanation" }),
       code: t.String({ description: 'Machine-readable token ("bad-request")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -228,7 +231,9 @@ export const EleuthiaBookmarksModel = {
         description: 'Slug identifying problem type ("unauthorized")',
       }),
       title: t.String({ description: 'Short summary ("Unauthorized")' }),
-      status: t.Literal(401, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.UNAUTHORIZED, {
+        description: "HTTP status code",
+      }),
       detail: t.String({ description: "Detailed unauthorized explanation" }),
       code: t.String({
         description: 'Machine-readable token ("unauthorized")',
@@ -246,7 +251,9 @@ export const EleuthiaBookmarksModel = {
         description: 'Slug identifying problem type ("forbidden")',
       }),
       title: t.String({ description: 'Short summary ("Forbidden")' }),
-      status: t.Literal(403, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.FORBIDDEN, {
+        description: "HTTP status code",
+      }),
       detail: t.String({ description: "Detailed forbidden explanation" }),
       code: t.String({ description: 'Machine-readable token ("forbidden")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -260,7 +267,9 @@ export const EleuthiaBookmarksModel = {
         description: 'Slug identifying problem type ("not-found")',
       }),
       title: t.String({ description: 'Short summary ("Not Found")' }),
-      status: t.Literal(404, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.NOT_FOUND, {
+        description: "HTTP status code",
+      }),
       detail: t.String({
         description: "Detailed missing bookmark explanation",
       }),
@@ -278,7 +287,9 @@ export const EleuthiaBookmarksModel = {
       title: t.String({
         description: 'Short summary ("Unprocessable Content")',
       }),
-      status: t.Literal(422, { description: "HTTP status code" }),
+      status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY, {
+        description: "HTTP status code",
+      }),
       detail: t.String({
         description:
           "Field validation error details from TypeBox schema validator",

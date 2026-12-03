@@ -30,7 +30,7 @@ interface MockNotification {
   readAt: Date | null
   actionStatus:
     "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED" | null
-  actionPayload: any | null
+  actionPayload: Record<string, string | number | boolean | null> | null
   actionHandler: string | null
   encryptedKey: string
   encryptedData: string
@@ -70,24 +70,46 @@ function setupPrismaMock() {
   mockNotifications = []
 
   // Mock User findUnique
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock Notification findUnique
-  ;((prisma as any).notification.findUnique as any) = async ({
-    where,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).notification!.findUnique = async ({ where }) => {
     return mockNotifications.find((n) => n.id === where.id) ?? null
   }
 
   // Mock Notification findMany
-  ;((prisma as any).notification.findMany as any) = async ({
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).notification!.findMany = async ({
     where,
     orderBy,
     skip = 0,
     take = 10,
-  }: any) => {
+  }) => {
     let filtered = mockNotifications.filter((n) => {
       if (where.userId && n.userId !== where.userId) return false
       if (where.isRead !== undefined && n.isRead !== where.isRead) return false
@@ -112,7 +134,15 @@ function setupPrismaMock() {
   }
 
   // Mock Notification count
-  ;((prisma as any).notification.count as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).notification!.count = async ({ where }) => {
     return mockNotifications.filter((n) => {
       if (where.userId && n.userId !== where.userId) return false
       if (where.isRead !== undefined && n.isRead !== where.isRead) return false
@@ -125,7 +155,15 @@ function setupPrismaMock() {
   }
 
   // Mock Notification create
-  ;((prisma as any).notification.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).notification!.create = async ({ data }) => {
     const item: MockNotification = {
       id: `notif-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       userId: data.userId,
@@ -149,10 +187,15 @@ function setupPrismaMock() {
   }
 
   // Mock Notification update
-  ;((prisma as any).notification.update as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).notification!.update = async ({ where, data }) => {
     const item = mockNotifications.find((n) => n.id === where.id)
     if (!item) throw new Error("Notification not found")
 
@@ -167,10 +210,15 @@ function setupPrismaMock() {
   }
 
   // Mock Notification updateMany
-  ;((prisma as any).notification.updateMany as any) = async ({
-    where,
-    data,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).notification!.updateMany = async ({ where, data }) => {
     let count = 0
     for (const item of mockNotifications) {
       if (where.userId && item.userId !== where.userId) continue
@@ -185,7 +233,15 @@ function setupPrismaMock() {
   }
 
   // Mock Notification delete
-  ;((prisma as any).notification.delete as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).notification!.delete = async ({ where }) => {
     const idx = mockNotifications.findIndex((n) => n.id === where.id)
     if (idx === -1) throw new Error("Notification not found")
     const [deleted] = mockNotifications.splice(idx, 1)
@@ -193,9 +249,15 @@ function setupPrismaMock() {
   }
 
   // Mock Notification deleteMany
-  ;((prisma as any).notification.deleteMany as any) = async ({
-    where,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).notification!.deleteMany = async ({ where }) => {
     let count = 0
     mockNotifications = mockNotifications.filter((n) => {
       if (where.userId && n.userId !== where.userId) return true
@@ -237,7 +299,7 @@ const app = new Elysia()
 describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
   let aliceToken: string
   let bobToken: string
-  let charlieToken: string
+  let _charlieToken: string
 
   const ALICE_ID = "00000000-0000-0000-0000-000000000001"
   const BOB_ID = "00000000-0000-0000-0000-000000000002"
@@ -266,7 +328,7 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       username: "bob",
       email: "bob@example.com",
     })
-    charlieToken = await signUserJwt({
+    _charlieToken = await signUserJwt({
       id: CHARLIE_ID,
       username: "charlie",
       email: "charlie@example.com",

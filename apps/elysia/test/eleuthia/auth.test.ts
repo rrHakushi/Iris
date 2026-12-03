@@ -3,17 +3,11 @@ import { Elysia } from "elysia"
 import { eleuthiaAuth } from "../../src/apps/eleuthia/auth/auth.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
 import { cache } from "../../src/core/utils/cache"
-import {
-  hashPassword,
-  verifyPassword,
-  signUserJwt,
-  generateUserKeypair,
-} from "../../src/core/utils/auth-crypto"
 import { prisma } from "@NamelessLiberty/db"
 import { IRISFlags } from "@NamelessLiberty/permissions"
 
 // -----------------------------------------------------------------------------
-// In-Memory Database Mock for (prisma as any).user
+// In-Memory Database Mock for (prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user
 // -----------------------------------------------------------------------------
 
 interface MockUser {
@@ -36,14 +30,19 @@ let mockUsers: MockUser[] = []
 function setupPrismaMock() {
   mockUsers = []
 
-  ;((prisma as any).user.findFirst as any) = async ({
-    where,
-    include,
-  }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findFirst = async ({ where, include: _include }) => {
     return (
       mockUsers.find((u) => {
         if (where.OR) {
-          return where.OR.some((condition: any) => {
+          return where.OR.some((condition) => {
             if (
               condition.email !== undefined &&
               u.email.toLowerCase() === condition.email.toLowerCase()
@@ -62,7 +61,15 @@ function setupPrismaMock() {
     )
   }
 
-  ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findUnique = async ({ where }) => {
     return (
       mockUsers.find((u) => {
         if (where.id && u.id === where.id) return true
@@ -73,11 +80,19 @@ function setupPrismaMock() {
     )
   }
 
-  ;((prisma as any).user.findMany as any) = async ({ where, select }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.findMany = async ({ where, select }) => {
     return mockUsers
       .filter((u) => {
         if (where.OR) {
-          return where.OR.some((c: any) => {
+          return where.OR.some((c) => {
             if (
               c.email !== undefined &&
               u.email.toLowerCase() === c.email.toLowerCase()
@@ -95,9 +110,33 @@ function setupPrismaMock() {
       })
       .map((u) => {
         if (select) {
-          const res: any = {}
+          const res: Record<
+            string,
+            | string
+            | number
+            | boolean
+            | Date
+            | string[]
+            | number[]
+            | object
+            | null
+            | undefined
+          > = {}
           for (const key of Object.keys(select)) {
-            res[key] = (u as any)[key]
+            res[key] = (
+              u as unknown as Record<
+                string,
+                | string
+                | number
+                | boolean
+                | Date
+                | string[]
+                | number[]
+                | object
+                | null
+                | undefined
+              >
+            )[key]
           }
           return res
         }
@@ -105,11 +144,27 @@ function setupPrismaMock() {
       })
   }
 
-  ;((prisma as any).user.count as any) = async () => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.count = async () => {
     return mockUsers.length
   }
 
-  ;((prisma as any).user.create as any) = async ({ data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.create = async ({ data }) => {
     const newUser: MockUser = {
       id: `usr_${Math.random().toString(36).slice(2, 10)}`,
       username: data.username,
@@ -128,7 +183,15 @@ function setupPrismaMock() {
     return newUser
   }
 
-  ;((prisma as any).user.update as any) = async ({ where, data }: any) => {
+  ;(
+    prisma as unknown as Record<
+      string,
+      Record<
+        string,
+        (...args: never[]) => Promise<object | null | number> | object | void
+      >
+    >
+  ).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found in mock")
     Object.assign(user, data)
@@ -507,7 +570,9 @@ describe("Comprehensive Eleuthia Auth Test Suite", () => {
       expect(data.user).toBeNull()
 
       // Check ticket was cached in cache
-      const cached = await cache.get<any>(`auth:mfa-ticket:${data.mfaTicket}`)
+      const cached = await cache.get<{ userId: string }>(
+        `auth:mfa-ticket:${data.mfaTicket}`
+      )
       expect(cached?.userId).toBe(user.id)
     })
   })

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { BorealisMoviesModel } from "./movies.model"
@@ -12,8 +13,8 @@ const routes1 = new Elysia()
     {
       query: BorealisMoviesModel.catalogQuery,
       response: {
-        200: BorealisMoviesModel.catalogResponse,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.catalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Get movie catalog",
@@ -31,7 +32,7 @@ const routes1 = new Elysia()
     "/filters",
     {
       response: {
-        200: BorealisMoviesModel.filtersResponse,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.filtersResponse,
       },
       detail: {
         summary: "Get movie catalog filters",
@@ -50,9 +51,9 @@ const routes1 = new Elysia()
     {
       params: BorealisMoviesModel.param,
       response: {
-        200: BorealisMoviesModel.detailResponse,
-        404: BorealisMoviesModel.notFoundError,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.detailResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMoviesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Get movie overview",
@@ -70,10 +71,10 @@ const routes1 = new Elysia()
     {
       params: BorealisMoviesModel.param,
       response: {
-        200: BorealisMoviesModel.refreshResponse,
-        401: BorealisMoviesModel.unauthorizedError,
-        404: BorealisMoviesModel.notFoundError,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.refreshResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisMoviesModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMoviesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Refresh movie metadata",
@@ -97,9 +98,9 @@ const routes2 = new Elysia()
       params: BorealisMoviesModel.param,
       query: BorealisMoviesModel.similarQuery,
       response: {
-        200: BorealisMoviesModel.similarResponse,
-        404: BorealisMoviesModel.notFoundError,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.similarResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMoviesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Get similar movies",
@@ -118,9 +119,9 @@ const routes2 = new Elysia()
     {
       params: BorealisMoviesModel.param,
       response: {
-        200: BorealisMoviesModel.charactersResponse,
-        404: BorealisMoviesModel.notFoundError,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.charactersResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMoviesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Get movie characters",
@@ -138,9 +139,9 @@ const routes2 = new Elysia()
     {
       params: BorealisMoviesModel.param,
       response: {
-        200: BorealisMoviesModel.staffResponse,
-        404: BorealisMoviesModel.notFoundError,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.staffResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMoviesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Get movie staff",
@@ -161,9 +162,9 @@ const routes3 = new Elysia()
     {
       params: BorealisMoviesModel.param,
       response: {
-        200: BorealisMoviesModel.imagesResponse,
-        404: BorealisMoviesModel.notFoundError,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.imagesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMoviesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Get movie images",
@@ -181,9 +182,9 @@ const routes3 = new Elysia()
     {
       params: BorealisMoviesModel.param,
       response: {
-        200: BorealisMoviesModel.statsResponse,
-        404: BorealisMoviesModel.notFoundError,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.statsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMoviesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Get movie statistics",
@@ -202,9 +203,9 @@ const routes3 = new Elysia()
     {
       params: BorealisMoviesModel.param,
       response: {
-        200: BorealisMoviesModel.friendsResponse,
-        404: BorealisMoviesModel.notFoundError,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.friendsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMoviesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Get friends tracking movie",
@@ -225,9 +226,9 @@ const routes3 = new Elysia()
       params: BorealisMoviesModel.param,
       query: BorealisMoviesModel.peopleQuery,
       response: {
-        200: BorealisMoviesModel.peopleResponse,
-        404: BorealisMoviesModel.notFoundError,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.peopleResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMoviesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Get public people tracking movie",
@@ -249,9 +250,9 @@ const routes4 = new Elysia()
     {
       params: BorealisMoviesModel.param,
       response: {
-        200: BorealisMoviesModel.recommendationsResponse,
-        404: BorealisMoviesModel.notFoundError,
-        422: BorealisMoviesModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMoviesModel.recommendationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMoviesModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMoviesModel.validationError,
       },
       detail: {
         summary: "Get movie recommendations",

@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { BorealisTvModel } from "./tv.model"
@@ -12,8 +13,8 @@ const routes1 = new Elysia()
     {
       query: BorealisTvModel.catalogQuery,
       response: {
-        200: BorealisTvModel.catalogResponse,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.catalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get TV show catalog",
@@ -31,7 +32,7 @@ const routes1 = new Elysia()
     "/filters",
     {
       response: {
-        200: BorealisTvModel.filtersResponse,
+        [HTTP_STATUS.OK]: BorealisTvModel.filtersResponse,
       },
       detail: {
         summary: "Get TV catalog filters",
@@ -50,9 +51,9 @@ const routes1 = new Elysia()
     {
       params: BorealisTvModel.param,
       response: {
-        200: BorealisTvModel.detailResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.detailResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get TV show overview",
@@ -71,10 +72,10 @@ const routes1 = new Elysia()
     {
       params: BorealisTvModel.param,
       response: {
-        200: BorealisTvModel.refreshResponse,
-        401: BorealisTvModel.unauthorizedError,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.refreshResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisTvModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Refresh TV show metadata",
@@ -98,9 +99,9 @@ const routes2 = new Elysia()
       params: BorealisTvModel.param,
       query: BorealisTvModel.similarQuery,
       response: {
-        200: BorealisTvModel.similarResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.similarResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get similar TV shows",
@@ -119,9 +120,9 @@ const routes2 = new Elysia()
     {
       params: BorealisTvModel.param,
       response: {
-        200: BorealisTvModel.charactersResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.charactersResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get TV show characters",
@@ -139,9 +140,9 @@ const routes2 = new Elysia()
     {
       params: BorealisTvModel.param,
       response: {
-        200: BorealisTvModel.staffResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.staffResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get TV show staff",
@@ -162,9 +163,9 @@ const routes3 = new Elysia()
     {
       params: BorealisTvModel.param,
       response: {
-        200: BorealisTvModel.seasonsResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.seasonsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get TV show seasons",
@@ -182,9 +183,9 @@ const routes3 = new Elysia()
     {
       params: BorealisTvModel.param,
       response: {
-        200: BorealisTvModel.episodesResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.episodesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get TV show episodes",
@@ -202,9 +203,9 @@ const routes3 = new Elysia()
     {
       params: BorealisTvModel.param,
       response: {
-        200: BorealisTvModel.imagesResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.imagesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get TV show images",
@@ -222,9 +223,9 @@ const routes3 = new Elysia()
     {
       params: BorealisTvModel.param,
       response: {
-        200: BorealisTvModel.statsResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.statsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get TV show statistics",
@@ -246,9 +247,9 @@ const routes4 = new Elysia()
     {
       params: BorealisTvModel.param,
       response: {
-        200: BorealisTvModel.friendsResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.friendsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get friends tracking TV show",
@@ -269,9 +270,9 @@ const routes4 = new Elysia()
       params: BorealisTvModel.param,
       query: BorealisTvModel.peopleQuery,
       response: {
-        200: BorealisTvModel.peopleResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.peopleResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get public people tracking TV show",
@@ -290,9 +291,9 @@ const routes4 = new Elysia()
     {
       params: BorealisTvModel.param,
       response: {
-        200: BorealisTvModel.recommendationsResponse,
-        404: BorealisTvModel.notFoundError,
-        422: BorealisTvModel.validationError,
+        [HTTP_STATUS.OK]: BorealisTvModel.recommendationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisTvModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisTvModel.validationError,
       },
       detail: {
         summary: "Get TV show recommendations",

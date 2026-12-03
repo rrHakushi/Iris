@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { BorealisBooksModel } from "./books.model"
@@ -18,8 +19,8 @@ const routes1 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.catalogResponse,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.catalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ query }) => {
@@ -37,7 +38,7 @@ const routes1 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.filtersResponse,
+        [HTTP_STATUS.OK]: BorealisBooksModel.filtersResponse,
       },
     },
     async () => {
@@ -56,9 +57,9 @@ const routes1 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.detailResponse,
-        404: BorealisBooksModel.notFoundError,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.detailResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisBooksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ params: { bookId } }) => {
@@ -77,9 +78,9 @@ const routes1 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.refreshResponse,
-        404: BorealisBooksModel.notFoundError,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.refreshResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisBooksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ params: { bookId } }) => {
@@ -102,9 +103,9 @@ const routes2 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.similarResponse,
-        404: BorealisBooksModel.notFoundError,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.similarResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisBooksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ params: { bookId } }) => {
@@ -123,9 +124,9 @@ const routes2 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.charactersResponse,
-        404: BorealisBooksModel.notFoundError,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.charactersResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisBooksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ params: { bookId } }) => {
@@ -144,9 +145,9 @@ const routes2 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.staffResponse,
-        404: BorealisBooksModel.notFoundError,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.staffResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisBooksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ params: { bookId } }) => {
@@ -169,9 +170,9 @@ const routes3 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.imagesResponse,
-        404: BorealisBooksModel.notFoundError,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.imagesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisBooksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ params: { bookId } }) => {
@@ -191,9 +192,9 @@ const routes3 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.statsResponse,
-        404: BorealisBooksModel.notFoundError,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.statsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisBooksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ params: { bookId } }) => {
@@ -213,9 +214,9 @@ const routes3 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.friendsResponse,
-        404: BorealisBooksModel.notFoundError,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.friendsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisBooksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ params: { bookId }, session: userSession }) => {
@@ -237,9 +238,9 @@ const routes3 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.peopleResponse,
-        404: BorealisBooksModel.notFoundError,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.peopleResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisBooksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ params: { bookId }, query }) => {
@@ -262,9 +263,9 @@ const routes4 = new Elysia()
         tags: ["Borealis - Books"],
       },
       response: {
-        200: BorealisBooksModel.recommendationsResponse,
-        404: BorealisBooksModel.notFoundError,
-        422: BorealisBooksModel.validationError,
+        [HTTP_STATUS.OK]: BorealisBooksModel.recommendationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisBooksModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisBooksModel.validationError,
       },
     },
     async ({ params: { bookId } }) => {

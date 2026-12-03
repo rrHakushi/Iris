@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { BorealisMangaModel } from "./manga.model"
@@ -12,8 +13,8 @@ const routes1 = new Elysia()
     {
       query: BorealisMangaModel.catalogQuery,
       response: {
-        200: BorealisMangaModel.catalogResponse,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.catalogResponse,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get manga catalog",
@@ -31,7 +32,7 @@ const routes1 = new Elysia()
     "/filters",
     {
       response: {
-        200: BorealisMangaModel.filtersResponse,
+        [HTTP_STATUS.OK]: BorealisMangaModel.filtersResponse,
       },
       detail: {
         summary: "Get manga catalog filters",
@@ -50,9 +51,9 @@ const routes1 = new Elysia()
     {
       params: BorealisMangaModel.param,
       response: {
-        200: BorealisMangaModel.detailResponse,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.detailResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get manga overview",
@@ -71,10 +72,10 @@ const routes1 = new Elysia()
     {
       params: BorealisMangaModel.param,
       response: {
-        200: BorealisMangaModel.refreshResponse,
-        401: BorealisMangaModel.unauthorizedError,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.refreshResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisMangaModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Refresh manga metadata",
@@ -98,9 +99,9 @@ const routes2 = new Elysia()
       params: BorealisMangaModel.param,
       query: BorealisMangaModel.similarQuery,
       response: {
-        200: BorealisMangaModel.similarResponse,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.similarResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get similar manga",
@@ -119,9 +120,9 @@ const routes2 = new Elysia()
     {
       params: BorealisMangaModel.param,
       response: {
-        200: BorealisMangaModel.relationsResponse,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.relationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get manga relations",
@@ -140,9 +141,9 @@ const routes2 = new Elysia()
     {
       params: BorealisMangaModel.param,
       response: {
-        200: BorealisMangaModel.charactersResponse,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.charactersResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get manga characters",
@@ -160,9 +161,9 @@ const routes2 = new Elysia()
     {
       params: BorealisMangaModel.param,
       response: {
-        200: BorealisMangaModel.staffResponse,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.staffResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get manga staff",
@@ -184,9 +185,9 @@ const routes3 = new Elysia()
     {
       params: BorealisMangaModel.param,
       response: {
-        200: BorealisMangaModel.imagesResponse,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.imagesResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get manga images",
@@ -204,9 +205,9 @@ const routes3 = new Elysia()
     {
       params: BorealisMangaModel.param,
       response: {
-        200: BorealisMangaModel.statsResponse,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.statsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get manga statistics",
@@ -225,9 +226,9 @@ const routes3 = new Elysia()
     {
       params: BorealisMangaModel.param,
       response: {
-        200: BorealisMangaModel.friendsResponse,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.friendsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get friends tracking manga",
@@ -248,9 +249,9 @@ const routes3 = new Elysia()
       params: BorealisMangaModel.param,
       query: BorealisMangaModel.peopleQuery,
       response: {
-        200: BorealisMangaModel.peopleResponse,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.peopleResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get public people tracking manga",
@@ -272,9 +273,9 @@ const routes4 = new Elysia()
     {
       params: BorealisMangaModel.param,
       response: {
-        200: BorealisMangaModel.recommendationsResponse,
-        404: BorealisMangaModel.notFoundError,
-        422: BorealisMangaModel.validationError,
+        [HTTP_STATUS.OK]: BorealisMangaModel.recommendationsResponse,
+        [HTTP_STATUS.NOT_FOUND]: BorealisMangaModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisMangaModel.validationError,
       },
       detail: {
         summary: "Get manga recommendations",

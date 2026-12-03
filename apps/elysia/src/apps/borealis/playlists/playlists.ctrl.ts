@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
 import { BorealisPlaylistsModel } from "./playlists.model"
@@ -19,9 +20,10 @@ const routes1 = new Elysia()
         tags: ["Borealis Playlists"],
       },
       response: {
-        200: BorealisPlaylistsModel.listPlaylistsResponse,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.listPlaylistsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -41,10 +43,11 @@ const routes1 = new Elysia()
         tags: ["Borealis Playlists"],
       },
       response: {
-        200: BorealisPlaylistsModel.createPlaylistResponse,
-        400: BorealisPlaylistsModel.badRequestError,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.createPlaylistResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisPlaylistsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -70,11 +73,12 @@ const routes1 = new Elysia()
         tags: ["Borealis Playlist Entries"],
       },
       response: {
-        200: BorealisPlaylistsModel.getEntriesResponse,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.getEntriesResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, query, session: userSession }) => {
@@ -99,12 +103,13 @@ const routes1 = new Elysia()
         tags: ["Borealis Playlist Entries"],
       },
       response: {
-        200: BorealisPlaylistsModel.addEntryResponse,
-        400: BorealisPlaylistsModel.badRequestError,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.addEntryResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisPlaylistsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, body, session: userSession }) => {
@@ -130,12 +135,13 @@ const routes1 = new Elysia()
         tags: ["Borealis Playlist Entries"],
       },
       response: {
-        200: BorealisPlaylistsModel.updateEntryResponse,
-        400: BorealisPlaylistsModel.badRequestError,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.updateEntryResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisPlaylistsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, body, session: userSession }) => {
@@ -165,12 +171,13 @@ const routes2 = new Elysia()
         tags: ["Borealis Playlist Entries"],
       },
       response: {
-        200: BorealisPlaylistsModel.removeEntryResponse,
-        400: BorealisPlaylistsModel.badRequestError,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.removeEntryResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisPlaylistsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, body, query, session: userSession }) => {
@@ -213,12 +220,13 @@ const routes2 = new Elysia()
         tags: ["Borealis Playlist Entries"],
       },
       response: {
-        200: BorealisPlaylistsModel.reorderEntriesResponse,
-        400: BorealisPlaylistsModel.badRequestError,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.reorderEntriesResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisPlaylistsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, body, session: userSession }) => {
@@ -247,11 +255,12 @@ const routes2 = new Elysia()
         tags: ["Borealis Playlist Collaborators"],
       },
       response: {
-        200: BorealisPlaylistsModel.listCollaboratorsResponse,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.listCollaboratorsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, session: userSession }) => {
@@ -273,12 +282,13 @@ const routes2 = new Elysia()
         tags: ["Borealis Playlist Collaborators"],
       },
       response: {
-        200: BorealisPlaylistsModel.addCollaboratorResponse,
-        400: BorealisPlaylistsModel.badRequestError,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.addCollaboratorResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisPlaylistsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, body, session: userSession }) => {
@@ -303,12 +313,13 @@ const routes2 = new Elysia()
         tags: ["Borealis Playlist Collaborators"],
       },
       response: {
-        200: BorealisPlaylistsModel.updateCollaboratorResponse,
-        400: BorealisPlaylistsModel.badRequestError,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.updateCollaboratorResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisPlaylistsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({
@@ -341,11 +352,12 @@ const routes3 = new Elysia()
         tags: ["Borealis Playlist Collaborators"],
       },
       response: {
-        200: BorealisPlaylistsModel.removeCollaboratorResponse,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.removeCollaboratorResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({
@@ -378,11 +390,12 @@ const routes3 = new Elysia()
         tags: ["Borealis Playlist Comments"],
       },
       response: {
-        200: BorealisPlaylistsModel.listCommentsResponse,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.listCommentsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, query, session: userSession }) => {
@@ -408,12 +421,13 @@ const routes3 = new Elysia()
         tags: ["Borealis Playlist Comments"],
       },
       response: {
-        200: BorealisPlaylistsModel.createCommentResponse,
-        400: BorealisPlaylistsModel.badRequestError,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.createCommentResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisPlaylistsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, body, session: userSession }) => {
@@ -438,11 +452,12 @@ const routes3 = new Elysia()
         tags: ["Borealis Playlist Comments"],
       },
       response: {
-        200: BorealisPlaylistsModel.deleteCommentResponse,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.deleteCommentResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId, commentId }, session: userSession }) => {
@@ -471,11 +486,12 @@ const routes3 = new Elysia()
         tags: ["Borealis Playlists"],
       },
       response: {
-        200: BorealisPlaylistsModel.activityResponse,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.activityResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, query, session: userSession }) => {
@@ -510,12 +526,13 @@ const routes4 = new Elysia()
         tags: ["Borealis Playlists"],
       },
       response: {
-        200: BorealisPlaylistsModel.updatePlaylistResponse,
-        400: BorealisPlaylistsModel.badRequestError,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.updatePlaylistResponse,
+        [HTTP_STATUS.BAD_REQUEST]: BorealisPlaylistsModel.badRequestError,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, body, session: userSession }) => {
@@ -540,11 +557,12 @@ const routes4 = new Elysia()
         tags: ["Borealis Playlists"],
       },
       response: {
-        200: BorealisPlaylistsModel.deletePlaylistResponse,
-        401: BorealisPlaylistsModel.unauthorizedError,
-        403: BorealisPlaylistsModel.forbiddenError,
-        404: BorealisPlaylistsModel.notFoundError,
-        422: BorealisPlaylistsModel.validationError,
+        [HTTP_STATUS.OK]: BorealisPlaylistsModel.deletePlaylistResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: BorealisPlaylistsModel.unauthorizedError,
+        [HTTP_STATUS.FORBIDDEN]: BorealisPlaylistsModel.forbiddenError,
+        [HTTP_STATUS.NOT_FOUND]: BorealisPlaylistsModel.notFoundError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
+          BorealisPlaylistsModel.validationError,
       },
     },
     async ({ params: { playlistId }, session: userSession }) => {
