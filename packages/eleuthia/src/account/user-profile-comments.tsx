@@ -198,12 +198,14 @@ export function UserProfileComments({
         const targetId = await getTargetUserId()
         if (!targetId) return
 
-        const res = await elysia.eleuthia.comments.user({ userId: targetId }).get({
-          query: {
-            page: pageToFetch,
-            limit: pageSize,
-          },
-        })
+        const res = await elysia.eleuthia.comments
+          .user({ userId: targetId })
+          .get({
+            query: {
+              page: pageToFetch,
+              limit: pageSize,
+            },
+          })
 
         if (
           !res.error &&
@@ -276,10 +278,12 @@ export function UserProfileComments({
       const targetId = await getTargetUserId()
       if (!targetId) return
 
-      const res = await elysia.eleuthia.comments.user({ userId: targetId }).post({
-        content: commentText.trim(),
-        isSpoiler,
-      })
+      const res = await elysia.eleuthia.comments
+        .user({ userId: targetId })
+        .post({
+          content: commentText.trim(),
+          isSpoiler,
+        })
 
       if (res.status === 429) {
         startRateLimitCountdown(60)

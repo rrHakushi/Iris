@@ -1,12 +1,24 @@
-import { BaseBorealisMediaService } from '../_shared/base-media.serv'
-import { prisma, countOf, or, and, toDate, type MediaType } from '@NamelessLiberty/db'
-import { NotFound } from '../../../core/errors/http-errors'
-import { getProfileCustomization } from '@NamelessLiberty/shared'
-import { MediaQueueManager } from '../sync/media.queue'
-import { fetchMediaRelations } from '../_shared/media-relations.helper'
-import { MediaEntitySyncer } from '../sync/media-entity.syncer'
-import { fetchTopCharacters, flattenGenres, flattenTags, imageSource } from '../_shared/media-overview.helper'
-import { cache } from '../../../core/utils/cache'
+import { BaseBorealisMediaService } from "../_shared/base-media.serv"
+import {
+  prisma,
+  countOf,
+  or,
+  and,
+  toDate,
+  type MediaType,
+} from "@NamelessLiberty/db"
+import { NotFound } from "../../../core/errors/http-errors"
+import { getProfileCustomization } from "@NamelessLiberty/shared"
+import { MediaQueueManager } from "../sync/media.queue"
+import { fetchMediaRelations } from "../_shared/media-relations.helper"
+import { MediaEntitySyncer } from "../sync/media-entity.syncer"
+import {
+  fetchTopCharacters,
+  flattenGenres,
+  flattenTags,
+  imageSource,
+} from "../_shared/media-overview.helper"
+import { cache } from "../../../core/utils/cache"
 
 export interface BookCatalogQuery {
   cursor?: number
@@ -21,20 +33,20 @@ export interface BookCatalogQuery {
   authors?: string
   publishers?: string
   sortBy?:
-    | 'popularity'
-    | 'score'
-    | 'title'
-    | 'releaseDate'
-    | 'trending'
-    | 'favorites'
-    | 'updatedAt'
-  sortOrder?: 'asc' | 'desc'
+    | "popularity"
+    | "score"
+    | "title"
+    | "releaseDate"
+    | "trending"
+    | "favorites"
+    | "updatedAt"
+  sortOrder?: "asc" | "desc"
 }
 
 function parseList(val?: unknown): string[] {
-  if (!val || typeof val !== 'string') return []
+  if (!val || typeof val !== "string") return []
   return val
-    .split(',')
+    .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
 }
@@ -49,11 +61,13 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
     const genres = parseList(query?.genres)
     const tags = parseList(query?.tags)
     const statuses = parseList(query?.statuses)
-    const years = parseList(query?.years).map((y) => Number(y)).filter((y) => !isNaN(y))
+    const years = parseList(query?.years)
+      .map((y) => Number(y))
+      .filter((y) => !isNaN(y))
     const authors = parseList(query?.authors)
     const publishers = parseList(query?.publishers)
-    const sortBy = query?.sortBy ?? 'popularity'
-    const sortOrder = query?.sortOrder ?? (sortBy === 'title' ? 'asc' : 'desc')
+    const sortBy = query?.sortBy ?? "popularity"
+    const sortOrder = query?.sortOrder ?? (sortBy === "title" ? "asc" : "desc")
 
     let q = prisma.orm.public.Book
     if (search) {
@@ -83,39 +97,46 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
     }
     if (query?.cursor) {
       q = q.where((m) =>
-        sortOrder === 'asc' ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)
+        sortOrder === "asc" ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)
       )
     }
 
     let itemsQ = q
-    if (sortBy === 'score') {
+    if (sortBy === "score") {
       itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.averageScore.asc({ nulls: 'last' }) : x.averageScore.desc({ nulls: 'last' }),
+        (x) =>
+          sortOrder === "asc"
+            ? x.averageScore.asc({ nulls: "last" })
+            : x.averageScore.desc({ nulls: "last" }),
         (x) => x.id.asc(),
       ])
-    } else if (sortBy === 'title') {
+    } else if (sortBy === "title") {
       itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.titlePrimary.asc() : x.titlePrimary.desc(),
+        (x) =>
+          sortOrder === "asc" ? x.titlePrimary.asc() : x.titlePrimary.desc(),
         (x) => x.id.asc(),
       ])
-    } else if (sortBy === 'releaseDate') {
+    } else if (sortBy === "releaseDate") {
       itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.releaseDateYear.asc({ nulls: 'last' }) : x.releaseDateYear.desc({ nulls: 'last' }),
+        (x) =>
+          sortOrder === "asc"
+            ? x.releaseDateYear.asc({ nulls: "last" })
+            : x.releaseDateYear.desc({ nulls: "last" }),
         (x) => x.id.asc(),
       ])
-    } else if (sortBy === 'favorites') {
+    } else if (sortBy === "favorites") {
       itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.favorites.asc() : x.favorites.desc(),
+        (x) => (sortOrder === "asc" ? x.favorites.asc() : x.favorites.desc()),
         (x) => x.id.asc(),
       ])
-    } else if (sortBy === 'updatedAt') {
+    } else if (sortBy === "updatedAt") {
       itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.updatedAt.asc() : x.updatedAt.desc(),
+        (x) => (sortOrder === "asc" ? x.updatedAt.asc() : x.updatedAt.desc()),
         (x) => x.id.asc(),
       ])
     } else {
       itemsQ = itemsQ.orderBy([
-        (x) => sortOrder === 'asc' ? x.popularity.asc() : x.popularity.desc(),
+        (x) => (sortOrder === "asc" ? x.popularity.asc() : x.popularity.desc()),
         (x) => x.id.asc(),
       ])
     }
@@ -125,8 +146,8 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
       itemsQ
         .offset(skip)
         .limit(limit)
-        .include('genres', (g) => g.include('genre'))
-        .include('tags', (t) => t.include('tag'))
+        .include("genres", (g) => g.include("genre"))
+        .include("tags", (t) => t.include("tag"))
         .all(),
     ])
 
@@ -146,7 +167,8 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
       tags: flattenTags(m.tags),
     }))
 
-    const nextCursor = items.length === limit ? items[items.length - 1]!.id : null
+    const nextCursor =
+      items.length === limit ? items[items.length - 1]!.id : null
     const hasMore = query?.cursor ? nextCursor !== null : skip + limit < total
 
     return {
@@ -167,14 +189,20 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
 
   public static async getFilters() {
     return cache.getOrSet(
-      'borealis:filters:books',
+      "borealis:filters:books",
       async () => {
         const [statuses, formats, years, allGenres] = await Promise.all([
-          prisma.orm.public.Book.groupBy('status').aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Book.groupBy('format').aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Book.groupBy('releaseDateYear').aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Genre.select('id', 'name')
-            .include('books', (b) => b.count())
+          prisma.orm.public.Book.groupBy("status").aggregate((a) => ({
+            count: a.count(),
+          })),
+          prisma.orm.public.Book.groupBy("format").aggregate((a) => ({
+            count: a.count(),
+          })),
+          prisma.orm.public.Book.groupBy("releaseDateYear").aggregate((a) => ({
+            count: a.count(),
+          })),
+          prisma.orm.public.Genre.select("id", "name")
+            .include("books", (b) => b.count())
             .orderBy((g) => g.name.asc())
             .all(),
         ])
@@ -202,19 +230,18 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
   }
 
   public static async getById(id: number) {
-    const raw = await prisma.orm.public.Book
-      .where({ id })
-      .include('genres', (g) => g.include('genre'))
-      .include('tags', (t) => t.include('tag'))
+    const raw = await prisma.orm.public.Book.where({ id })
+      .include("genres", (g) => g.include("genre"))
+      .include("tags", (t) => t.include("tag"))
       .first()
 
     if (!raw) {
       throw new NotFound(`Book with ID ${id} not found`)
     }
 
-    MediaQueueManager.queueIfStale('BOOK', id, raw, raw.googleBookId)
+    MediaQueueManager.queueIfStale("BOOK", id, raw, raw.googleBookId)
 
-    const characters = await fetchTopCharacters('BOOK', id)
+    const characters = await fetchTopCharacters("BOOK", id)
 
     const media = {
       id: raw.id,
@@ -271,30 +298,32 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
   }
 
   public static async refresh(id: number) {
-    const book = await prisma.orm.public.Book.where({ id }).select('id', 'googleBookId').first()
+    const book = await prisma.orm.public.Book.where({ id })
+      .select("id", "googleBookId")
+      .first()
     if (!book) throw new NotFound(`Book with ID ${id} not found`)
 
     try {
       const synced = await MediaEntitySyncer.syncBook(id, book.googleBookId)
       if (synced) {
-        return { success: true, message: 'Book refreshed successfully' }
+        return { success: true, message: "Book refreshed successfully" }
       }
     } catch {
       // Fallback to queue
     }
 
-    await MediaQueueManager.enqueueMediaUpdate('BOOK', id, {
+    await MediaQueueManager.enqueueMediaUpdate("BOOK", id, {
       externalId: book.googleBookId,
       priority: 1,
       depth: 0,
       maxDepth: 0,
     })
-    return { success: true, message: 'Book refresh enqueued' }
+    return { success: true, message: "Book refresh enqueued" }
   }
 
   public static async getSimilar(id: number) {
     const book = await prisma.orm.public.Book.where({ id })
-      .include('genres', (g) => g.include('genre'))
+      .include("genres", (g) => g.include("genre"))
       .first()
     if (!book) throw new NotFound(`Book with ID ${id} not found`)
 
@@ -304,16 +333,14 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
 
     let q = prisma.orm.public.Book.where((b) => b.id.neq(id))
     if (genreIds.length > 0) {
-      q = q.where((b) =>
-        b.genres.some((bg) => bg.genreId.in(genreIds))
-      )
+      q = q.where((b) => b.genres.some((bg) => bg.genreId.in(genreIds)))
     }
 
     const raw = await q
       .orderBy((b) => b.popularity.desc())
       .limit(24)
-      .include('genres', (g) => g.include('genre'))
-      .include('tags', (t) => t.include('tag'))
+      .include("genres", (g) => g.include("genre"))
+      .include("tags", (t) => t.include("tag"))
       .all()
 
     const similar = raw.map((m: any) => ({
@@ -336,7 +363,7 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
   }
 
   public static async getRelations(id: number) {
-    const raw = await fetchMediaRelations('BOOK' as MediaType, id)
+    const raw = await fetchMediaRelations("BOOK" as MediaType, id)
     return {
       success: true,
       relations: raw.map((r) => ({
@@ -368,9 +395,10 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
   }
 
   public static async getCharacters(id: number) {
-    const raw = await prisma.orm.public.MediaCharacter
-      .where((mc) => and(mc.mediaType.eq('BOOK' as MediaType), mc.mediaId.eq(id)))
-      .include('character')
+    const raw = await prisma.orm.public.MediaCharacter.where((mc) =>
+      and(mc.mediaType.eq("BOOK" as MediaType), mc.mediaId.eq(id))
+    )
+      .include("character")
       .all()
 
     return {
@@ -399,9 +427,10 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
   }
 
   public static async getStaff(id: number) {
-    const raw = await prisma.orm.public.MediaStaff
-      .where((ms) => and(ms.mediaType.eq('BOOK' as MediaType), ms.mediaId.eq(id)))
-      .include('person')
+    const raw = await prisma.orm.public.MediaStaff.where((ms) =>
+      and(ms.mediaType.eq("BOOK" as MediaType), ms.mediaId.eq(id))
+    )
+      .include("person")
       .all()
 
     return {
@@ -429,27 +458,27 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
 
   public static async getImages(id: number) {
     const book = await prisma.orm.public.Book.where({ id })
-      .select('images')
+      .select("images")
       .first()
     if (!book) throw new NotFound(`Book with ID ${id} not found`)
     return {
       success: true,
       images: {
-        googlebooks: imageSource(book.images, 'googlebooks'),
-        openlibrary: imageSource(book.images, 'openlibrary'),
+        googlebooks: imageSource(book.images, "googlebooks"),
+        openlibrary: imageSource(book.images, "openlibrary"),
       },
     }
   }
   public static async getStats(id: number) {
     const book = await prisma.orm.public.Book.where({ id })
       .select(
-        'averageScore',
-        'favorites',
-        'popularity',
-        'scoreDistribution',
-        'statusDistribution',
-        'googleBooksRating',
-        'googleBooksRatingsCount'
+        "averageScore",
+        "favorites",
+        "popularity",
+        "scoreDistribution",
+        "statusDistribution",
+        "googleBooksRating",
+        "googleBooksRatingsCount"
       )
       .first()
     if (!book) throw new NotFound(`Book with ID ${id} not found`)
@@ -471,17 +500,19 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
   public static async getFriends(id: number, currentUserId?: string) {
     if (!currentUserId) return { success: true, friends: [] }
 
-    const userFriends = await prisma.orm.public.Friend
-      .where({ userId: currentUserId })
-      .select('friendId')
+    const userFriends = await prisma.orm.public.Friend.where({
+      userId: currentUserId,
+    })
+      .select("friendId")
       .all()
 
     const friendIds = userFriends.map((f) => f.friendId)
     if (friendIds.length === 0) return { success: true, friends: [] }
 
-    const rawEntries = await prisma.orm.public.BookList
-      .where((l) => and(l.bookId.eq(id), l.private.eq(false), l.userId.in(friendIds)))
-      .include('user', (u: any) => u.select('id', 'username', 'customization'))
+    const rawEntries = await prisma.orm.public.BookList.where((l) =>
+      and(l.bookId.eq(id), l.private.eq(false), l.userId.in(friendIds))
+    )
+      .include("user", (u: any) => u.select("id", "username", "customization"))
       .all()
 
     const friends = rawEntries.map((raw: any) => {
@@ -498,9 +529,9 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
         updatedAt: toDate(raw.updatedAt).toISOString(),
         user: {
           id: raw.user?.id || raw.userId,
-          username: raw.user?.username || 'Unknown',
+          username: raw.user?.username || "Unknown",
           customization: raw.user?.customization || null,
-          displayName: profile.displayName || raw.user?.username || 'Unknown',
+          displayName: profile.displayName || raw.user?.username || "Unknown",
           avatarUrl: profile.avatarUrl || null,
           avatarFrame: profile.avatarFrame || null,
           displayNameStyle: profile.displayNameStyle || null,
@@ -511,7 +542,10 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
     return { success: true, friends }
   }
 
-  public static async getPeople(id: number, query?: { page?: number; limit?: number; status?: string }) {
+  public static async getPeople(
+    id: number,
+    query?: { page?: number; limit?: number; status?: string }
+  ) {
     const page = Math.max(1, Number(query?.page ?? 1))
     const limit = Math.max(1, Math.min(100, Number(query?.limit ?? 40)))
     const skip = (page - 1) * limit
@@ -526,7 +560,9 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
         .orderBy((item: any) => item.updatedAt.desc())
         .offset(skip)
         .limit(limit)
-        .include('user', (u: any) => u.select('id', 'username', 'customization'))
+        .include("user", (u: any) =>
+          u.select("id", "username", "customization")
+        )
         .all(),
     ])
 
@@ -544,9 +580,9 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
         updatedAt: toDate(raw.updatedAt).toISOString(),
         user: {
           id: raw.user?.id || raw.userId,
-          username: raw.user?.username || 'Unknown',
+          username: raw.user?.username || "Unknown",
           customization: raw.user?.customization || null,
-          displayName: profile.displayName || raw.user?.username || 'Unknown',
+          displayName: profile.displayName || raw.user?.username || "Unknown",
           avatarUrl: profile.avatarUrl || null,
           avatarFrame: profile.avatarFrame || null,
           displayNameStyle: profile.displayNameStyle || null,
@@ -556,7 +592,7 @@ export class BorealisBooksServ extends BaseBorealisMediaService {
 
     return {
       success: true,
-      mediaType: 'book',
+      mediaType: "book",
       mediaId: id,
       total,
       page,

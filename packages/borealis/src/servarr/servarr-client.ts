@@ -56,7 +56,10 @@ export function providerFromApp(app: ServarrApp): ServarrProvider {
 export function formatBytes(bytes?: number | null): string {
   if (!bytes || bytes <= 0) return "0 B"
   const units = ["B", "KB", "MB", "GB", "TB", "PB"]
-  const idx = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
+  const idx = Math.min(
+    Math.floor(Math.log(bytes) / Math.log(1024)),
+    units.length - 1
+  )
   const val = bytes / 1024 ** idx
   return `${val.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`
 }
@@ -74,7 +77,9 @@ export async function servarrRequest<T = any>(
     credentials: "include",
     ...options,
     headers: {
-      ...(!isFormData && options.body ? { "Content-Type": "application/json" } : {}),
+      ...(!isFormData && options.body
+        ? { "Content-Type": "application/json" }
+        : {}),
       ...(options.headers as Record<string, string>),
     },
   })

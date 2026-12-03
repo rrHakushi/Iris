@@ -1,6 +1,13 @@
 "use client"
 
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import Link from "next/link"
 import { createPortal } from "react-dom"
 
@@ -48,7 +55,10 @@ import { FavoriteButton, type FavoriteType } from "../media/favorite-button"
 import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
 
 import { normalizeListStatus, type ListStatus } from "../media-list-status-text"
-import type { BorealisCardHoverContentProps, BorealisCardSavePayload } from "../types"
+import type {
+  BorealisCardHoverContentProps,
+  BorealisCardSavePayload,
+} from "../types"
 
 import { formatDateToYmd, synthesizeWatchedEpisodes } from "./shared"
 
@@ -76,7 +86,12 @@ export function BorealisCardHoverContent({
   } = useBorealisCard()
 
   const [activeTab, setActiveTab] = useState<
-    "general" | "episodes" | "repeats" | "connections" | "watchlists" | "tracking"
+    | "general"
+    | "episodes"
+    | "repeats"
+    | "connections"
+    | "watchlists"
+    | "tracking"
   >("general")
   const [isDesktopTauri, setIsDesktopTauri] = useState(false)
 
@@ -95,7 +110,10 @@ export function BorealisCardHoverContent({
 
   // Central Draft State shared across General, Episodes, and Rewatches tabs
   const [draftStatus, setDraftStatus] = useState<ListStatus>(() => {
-    return normalizeListStatus(rawEntry?.status ?? data.hoverDetails?.listStatus) ?? "IN_PROGRESS"
+    return (
+      normalizeListStatus(rawEntry?.status ?? data.hoverDetails?.listStatus) ??
+      "IN_PROGRESS"
+    )
   })
 
   const [draftScore, setDraftScore] = useState<number | null>(() => {
@@ -106,21 +124,25 @@ export function BorealisCardHoverContent({
   const maxUnits =
     typeof data.progress?.max === "number" && data.progress.max > 0
       ? data.progress.max
-      : typeof data.hoverDetails?.episodeCount === "number" && data.hoverDetails.episodeCount > 0
+      : typeof data.hoverDetails?.episodeCount === "number" &&
+          data.hoverDetails.episodeCount > 0
         ? data.hoverDetails.episodeCount
         : null
 
   const maxChapters =
-    typeof data.progress?.chapterMax === "number" && data.progress.chapterMax > 0
+    typeof data.progress?.chapterMax === "number" &&
+    data.progress.chapterMax > 0
       ? data.progress.chapterMax
-      : typeof data.hoverDetails?.chapterCount === "number" && data.hoverDetails.chapterCount > 0
+      : typeof data.hoverDetails?.chapterCount === "number" &&
+          data.hoverDetails.chapterCount > 0
         ? data.hoverDetails.chapterCount
         : null
 
   const maxVolumes =
     typeof data.progress?.volumeMax === "number" && data.progress.volumeMax > 0
       ? data.progress.volumeMax
-      : typeof data.hoverDetails?.volumeCount === "number" && data.hoverDetails.volumeCount > 0
+      : typeof data.hoverDetails?.volumeCount === "number" &&
+          data.hoverDetails.volumeCount > 0
         ? data.hoverDetails.volumeCount
         : null
 
@@ -129,15 +151,27 @@ export function BorealisCardHoverContent({
     return maxUnits ? Math.min(maxUnits, p) : p
   })
 
-  const [draftChaptersProgress, setDraftChaptersProgress] = useState<number>(() => {
-    const cp = data.progress?.chapterCurrent ?? rawEntry?.chaptersProgress ?? rawEntry?.progressChapters ?? 0
-    return maxChapters ? Math.min(maxChapters, cp) : cp
-  })
+  const [draftChaptersProgress, setDraftChaptersProgress] = useState<number>(
+    () => {
+      const cp =
+        data.progress?.chapterCurrent ??
+        rawEntry?.chaptersProgress ??
+        rawEntry?.progressChapters ??
+        0
+      return maxChapters ? Math.min(maxChapters, cp) : cp
+    }
+  )
 
-  const [draftVolumesProgress, setDraftVolumesProgress] = useState<number>(() => {
-    const vp = data.progress?.volumeCurrent ?? rawEntry?.volumesProgress ?? rawEntry?.progressVolumes ?? 0
-    return maxVolumes ? Math.min(maxVolumes, vp) : vp
-  })
+  const [draftVolumesProgress, setDraftVolumesProgress] = useState<number>(
+    () => {
+      const vp =
+        data.progress?.volumeCurrent ??
+        rawEntry?.volumesProgress ??
+        rawEntry?.progressVolumes ??
+        0
+      return maxVolumes ? Math.min(maxVolumes, vp) : vp
+    }
+  )
 
   const initialHistory = useMemo(() => {
     const raw =
@@ -154,10 +188,10 @@ export function BorealisCardHoverContent({
         if (typeof parsed === "string") {
           try {
             parsed = JSON.parse(parsed)
-          } catch { }
+          } catch {}
         }
         if (Array.isArray(parsed)) list = parsed
-      } catch { }
+      } catch {}
     }
     return list.map((item: any) => ({
       ...item,
@@ -169,7 +203,12 @@ export function BorealisCardHoverContent({
   const [draftHistory, setDraftHistory] = useState<any[]>(() => initialHistory)
 
   const [draftRewatched, setDraftRewatched] = useState<number>(() => {
-    const r = rawEntry?.rewatched ?? rawEntry?.reread ?? rawEntry?.replayed ?? rawEntry?.playCount ?? 0
+    const r =
+      rawEntry?.rewatched ??
+      rawEntry?.reread ??
+      rawEntry?.replayed ??
+      rawEntry?.playCount ??
+      0
     return Math.max(Number(r) || 0, initialHistory.length)
   })
 
@@ -193,28 +232,37 @@ export function BorealisCardHoverContent({
     return rawEntry?.notes ?? ""
   })
 
-  const [draftWatchedEpisodes, setDraftWatchedEpisodes] = useState<any[]>(() => {
-    if (Array.isArray(rawEntry?.watchedEpisodes) && rawEntry.watchedEpisodes.length > 0) {
-      return rawEntry.watchedEpisodes
+  const [draftWatchedEpisodes, setDraftWatchedEpisodes] = useState<any[]>(
+    () => {
+      if (
+        Array.isArray(rawEntry?.watchedEpisodes) &&
+        rawEntry.watchedEpisodes.length > 0
+      ) {
+        return rawEntry.watchedEpisodes
+      }
+      const seasonsList: any[] = Array.isArray(rawMedia?.seasons)
+        ? rawMedia.seasons
+        : Array.isArray(data.hoverDetails?.seasons)
+          ? data.hoverDetails.seasons
+          : []
+      const curProg = Number(data.progress?.current ?? rawEntry?.progress ?? 0)
+      return synthesizeWatchedEpisodes(seasonsList, curProg)
     }
-    const seasonsList: any[] = Array.isArray(rawMedia?.seasons)
-      ? rawMedia.seasons
-      : Array.isArray(data.hoverDetails?.seasons)
-        ? data.hoverDetails.seasons
-        : []
-    const curProg = Number(data.progress?.current ?? rawEntry?.progress ?? 0)
-    return synthesizeWatchedEpisodes(seasonsList, curProg)
-  })
+  )
 
-  const [draftConnections, setDraftConnections] = useState<Record<string, any>>(() => {
-    const c = rawEntry?.connections ?? data.hoverDetails?.connections
-    if (c && typeof c === "object" && !Array.isArray(c)) {
-      return { ...c }
+  const [draftConnections, setDraftConnections] = useState<Record<string, any>>(
+    () => {
+      const c = rawEntry?.connections ?? data.hoverDetails?.connections
+      if (c && typeof c === "object" && !Array.isArray(c)) {
+        return { ...c }
+      }
+      return {}
     }
-    return {}
-  })
+  )
 
-  const [draftListChanges, setDraftListChanges] = useState<Record<string, boolean>>({})
+  const [draftListChanges, setDraftListChanges] = useState<
+    Record<string, boolean>
+  >({})
   const [draftNewLists, setDraftNewLists] = useState<string[]>([])
   const [playlistRefreshKey, setPlaylistRefreshKey] = useState<number>(0)
 
@@ -224,11 +272,18 @@ export function BorealisCardHoverContent({
     String(rawMedia?.status ?? "").toUpperCase() === "RELEASING"
 
   // Only auto-complete when progress is actively increased by the user to reach or exceed maxCount
-  const prevProgRef = useRef({ progress: draftProgress, chapters: draftChaptersProgress })
+  const prevProgRef = useRef({
+    progress: draftProgress,
+    chapters: draftChaptersProgress,
+  })
   useEffect(() => {
     const prev = prevProgRef.current
-    const progIncreased = draftProgress > prev.progress || draftChaptersProgress > prev.chapters
-    prevProgRef.current = { progress: draftProgress, chapters: draftChaptersProgress }
+    const progIncreased =
+      draftProgress > prev.progress || draftChaptersProgress > prev.chapters
+    prevProgRef.current = {
+      progress: draftProgress,
+      chapters: draftChaptersProgress,
+    }
 
     if (progIncreased && !isReleasingMedia) {
       if (
@@ -242,14 +297,24 @@ export function BorealisCardHoverContent({
         if (!draftStartedAt) setDraftStartedAt(today)
       }
     }
-  }, [draftProgress, draftChaptersProgress, maxUnits, maxChapters, draftStatus, draftCompletedAt, draftStartedAt])
+  }, [
+    draftProgress,
+    draftChaptersProgress,
+    maxUnits,
+    maxChapters,
+    draftStatus,
+    draftCompletedAt,
+    draftStartedAt,
+  ])
 
   useEffect(() => {
     if (!isHoverCardEditing) {
       setDraftNotes(rawEntry?.notes ?? "")
       setDraftStartedAt(formatDateToYmd(rawEntry?.startedAt))
       setDraftCompletedAt(formatDateToYmd(rawEntry?.completedAt))
-      setDraftIsPrivate(Boolean(rawEntry?.private ?? rawEntry?.isPrivate ?? false))
+      setDraftIsPrivate(
+        Boolean(rawEntry?.private ?? rawEntry?.isPrivate ?? false)
+      )
       setDraftPriority((rawEntry?.priority ?? "LOW").toUpperCase())
     }
   }, [
@@ -269,7 +334,10 @@ export function BorealisCardHoverContent({
       const payload: BorealisCardSavePayload = {
         status: draftStatus,
         priority: draftPriority,
-        score: draftScore !== null && draftScore > 0 ? Math.round(Number(draftScore) * 10) / 10 : null,
+        score:
+          draftScore !== null && draftScore > 0
+            ? Math.round(Number(draftScore) * 10) / 10
+            : null,
         progress: draftProgress,
         chaptersProgress: draftChaptersProgress,
         volumesProgress: draftVolumesProgress,
@@ -281,7 +349,8 @@ export function BorealisCardHoverContent({
         watchedEpisodes: draftWatchedEpisodes,
         rewatchHistory: draftHistory,
         rereadHistory: draftHistory,
-        connections: Object.keys(draftConnections).length > 0 ? draftConnections : null,
+        connections:
+          Object.keys(draftConnections).length > 0 ? draftConnections : null,
       }
 
       if (config.onSaveEntry) {
@@ -291,7 +360,6 @@ export function BorealisCardHoverContent({
       setDraftListChanges({})
       setDraftNewLists([])
       setPlaylistRefreshKey((k) => k + 1)
-
 
       setLocalScore?.(payload.score)
       setLocalStatus?.(payload.status)
@@ -305,21 +373,47 @@ export function BorealisCardHoverContent({
   }
 
   const handleCancel = () => {
-    setDraftStatus(normalizeListStatus(rawEntry?.status ?? data.hoverDetails?.listStatus) ?? "IN_PROGRESS")
+    setDraftStatus(
+      normalizeListStatus(rawEntry?.status ?? data.hoverDetails?.listStatus) ??
+        "IN_PROGRESS"
+    )
     const s = rawEntry?.score ?? data.hoverDetails?.userScore
     setDraftScore(typeof s === "number" && s > 0 ? (s > 10 ? s / 10 : s) : null)
     setDraftProgress(data.progress?.current ?? rawEntry?.progress ?? 0)
-    setDraftChaptersProgress(data.progress?.chapterCurrent ?? rawEntry?.chaptersProgress ?? rawEntry?.progressChapters ?? 0)
-    setDraftVolumesProgress(data.progress?.volumeCurrent ?? rawEntry?.volumesProgress ?? rawEntry?.progressVolumes ?? 0)
+    setDraftChaptersProgress(
+      data.progress?.chapterCurrent ??
+        rawEntry?.chaptersProgress ??
+        rawEntry?.progressChapters ??
+        0
+    )
+    setDraftVolumesProgress(
+      data.progress?.volumeCurrent ??
+        rawEntry?.volumesProgress ??
+        rawEntry?.progressVolumes ??
+        0
+    )
     setDraftHistory(initialHistory)
-    setDraftRewatched(Math.max(Number(rawEntry?.rewatched ?? rawEntry?.reread ?? rawEntry?.replayed ?? 0), initialHistory.length))
+    setDraftRewatched(
+      Math.max(
+        Number(
+          rawEntry?.rewatched ?? rawEntry?.reread ?? rawEntry?.replayed ?? 0
+        ),
+        initialHistory.length
+      )
+    )
     setDraftStartedAt(formatDateToYmd(rawEntry?.startedAt))
     setDraftCompletedAt(formatDateToYmd(rawEntry?.completedAt))
-    setDraftIsPrivate(Boolean(rawEntry?.private ?? rawEntry?.isPrivate ?? false))
+    setDraftIsPrivate(
+      Boolean(rawEntry?.private ?? rawEntry?.isPrivate ?? false)
+    )
     setDraftNotes(rawEntry?.notes ?? "")
-    setDraftWatchedEpisodes(Array.isArray(rawEntry?.watchedEpisodes) ? rawEntry.watchedEpisodes : [])
+    setDraftWatchedEpisodes(
+      Array.isArray(rawEntry?.watchedEpisodes) ? rawEntry.watchedEpisodes : []
+    )
     const c = rawEntry?.connections ?? data.hoverDetails?.connections
-    setDraftConnections(c && typeof c === "object" && !Array.isArray(c) ? { ...c } : {})
+    setDraftConnections(
+      c && typeof c === "object" && !Array.isArray(c) ? { ...c } : {}
+    )
     setDraftListChanges({})
     setDraftNewLists([])
     setIsHoverCardEditing?.(false)
@@ -327,21 +421,27 @@ export function BorealisCardHoverContent({
 
   const mediaId = Number(
     rawMedia?.id ||
-    data.id ||
-    (rawEntry as any)?.animeId ||
-    (rawEntry as any)?.mangaId ||
-    (rawEntry as any)?.movieId ||
-    (rawEntry as any)?.tvId ||
-    (rawEntry as any)?.gameId ||
-    (rawEntry as any)?.bookId ||
-    (rawEntry as any)?.musicId ||
-    (rawEntry as any)?.otherId
+      data.id ||
+      (rawEntry as any)?.animeId ||
+      (rawEntry as any)?.mangaId ||
+      (rawEntry as any)?.movieId ||
+      (rawEntry as any)?.tvId ||
+      (rawEntry as any)?.gameId ||
+      (rawEntry as any)?.bookId ||
+      (rawEntry as any)?.musicId ||
+      (rawEntry as any)?.otherId
   )
 
   const effectiveDescription =
-    data.hoverDetails?.description || rawMedia?.description || data.description || null
+    data.hoverDetails?.description ||
+    rawMedia?.description ||
+    data.description ||
+    null
   const effectiveGender =
-    data.hoverDetails?.gender || (data as any)?.gender || rawMedia?.gender || null
+    data.hoverDetails?.gender ||
+    (data as any)?.gender ||
+    rawMedia?.gender ||
+    null
   const effectiveAge =
     data.hoverDetails?.age || (data as any)?.age || rawMedia?.age || null
 
@@ -360,7 +460,11 @@ export function BorealisCardHoverContent({
   }, [])
 
   useEffect(() => {
-    if ((!isHovered && !isHoverCardEditing) || !containerRef?.current || typeof window === "undefined") {
+    if (
+      (!isHovered && !isHoverCardEditing) ||
+      !containerRef?.current ||
+      typeof window === "undefined"
+    ) {
       if (!isHoverCardEditing) {
         setCoords(null)
       }
@@ -445,7 +549,12 @@ export function BorealisCardHoverContent({
 
   // Synchronously adjust coords if popover DOM height shifts after render
   useEffect(() => {
-    if ((isHovered || isHoverCardEditing) && popoverRef.current && containerRef?.current && typeof window !== "undefined") {
+    if (
+      (isHovered || isHoverCardEditing) &&
+      popoverRef.current &&
+      containerRef?.current &&
+      typeof window !== "undefined"
+    ) {
       const rect = containerRef.current.getBoundingClientRect()
       const viewportHeight = window.innerHeight
       const measuredHeight = popoverRef.current.offsetHeight
@@ -461,7 +570,10 @@ export function BorealisCardHoverContent({
 
       setCoords((prev) => {
         if (!prev) return null
-        if (Math.abs(prev.top - top) < 1 && Math.abs(prev.maxHeight - maxHeight) < 1) {
+        if (
+          Math.abs(prev.top - top) < 1 &&
+          Math.abs(prev.maxHeight - maxHeight) < 1
+        ) {
           return prev
         }
         return { ...prev, top, maxHeight }
@@ -469,7 +581,12 @@ export function BorealisCardHoverContent({
     }
   })
 
-  if (!config.showHoverCard || (!isHovered && !isHoverCardEditing) || !mounted || !coords) {
+  if (
+    !config.showHoverCard ||
+    (!isHovered && !isHoverCardEditing) ||
+    !mounted ||
+    !coords
+  ) {
     return null
   }
 
@@ -497,7 +614,10 @@ export function BorealisCardHoverContent({
       : []
   const watchlistsCount = watchlists.length
 
-  const totalEpisodeCount = data.hoverDetails?.episodeCount ?? rawMedia?.episodeCount ?? data.progress?.max
+  const totalEpisodeCount =
+    data.hoverDetails?.episodeCount ??
+    rawMedia?.episodeCount ??
+    data.progress?.max
 
   const editActions = (
     <div className="flex items-center gap-1.5">
@@ -509,7 +629,7 @@ export function BorealisCardHoverContent({
           e.stopPropagation()
           handleSave()
         }}
-        className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold hover:bg-primary/90 transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+        className="flex size-7 cursor-pointer items-center justify-center rounded-lg bg-primary font-bold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 disabled:opacity-50"
         aria-label="Save"
         title="Save"
       >
@@ -527,7 +647,7 @@ export function BorealisCardHoverContent({
           e.stopPropagation()
           handleCancel()
         }}
-        className="flex size-7 items-center justify-center rounded-lg border border-frost bg-frost/80 text-primary/80 hover:border-primary/50 hover:bg-zinc-800 hover:text-primary transition-colors cursor-pointer disabled:opacity-50 backdrop-blur-md"
+        className="border-frost bg-frost/80 flex size-7 cursor-pointer items-center justify-center rounded-lg border text-primary/80 backdrop-blur-md transition-colors hover:border-primary/50 hover:bg-zinc-800 hover:text-primary disabled:opacity-50"
         aria-label="Cancel"
         title="Cancel"
       >
@@ -557,15 +677,17 @@ export function BorealisCardHoverContent({
         zIndex: 9999,
       }}
       className={cn(
-        "flex w-80 max-w-[calc(100vw-24px)] sm:w-96 h-auto min-h-0 flex-col overflow-y-auto overscroll-contain rounded-2xl border border-frost bg-frost text-primary shadow-2xl backdrop-blur-2xl animate-in fade-in-0 zoom-in-95 duration-150 select-text cursor-auto pointer-events-auto [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent]",
+        "border-frost bg-frost pointer-events-auto flex h-auto min-h-0 w-80 max-w-[calc(100vw-24px)] animate-in cursor-auto [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent] flex-col overflow-y-auto overscroll-contain rounded-2xl border text-primary shadow-2xl backdrop-blur-2xl duration-150 fade-in-0 select-text zoom-in-95 sm:w-96",
         className
       )}
     >
       {/* Invisible Hover Bridge spanning the 14px gap between card & popover - strictly outside popover */}
       <div
         className={cn(
-          "absolute top-0 bottom-0 pointer-events-auto bg-transparent z-0",
-          coords.placement === "right" ? "-left-[14px] w-[14px]" : "-right-[14px] w-[14px]"
+          "pointer-events-auto absolute top-0 bottom-0 z-0 bg-transparent",
+          coords.placement === "right"
+            ? "-left-[14px] w-[14px]"
+            : "-right-[14px] w-[14px]"
         )}
         aria-hidden="true"
       />
@@ -590,7 +712,7 @@ export function BorealisCardHoverContent({
         if (!activeHero) return null
 
         return (
-          <div className="relative h-28 w-full shrink-0 overflow-hidden bg-muted rounded-t-2xl">
+          <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-t-2xl bg-muted">
             <img
               src={activeHero}
               alt=""
@@ -606,22 +728,24 @@ export function BorealisCardHoverContent({
 
       {/* Tabs Icon Navigation Bar - Active tab expands icon with text label (only visible when showTabNav is true) */}
       {config.showTabNav && (
-        <div className="relative z-20 flex items-center justify-between gap-1 border-b border-frost bg-frost/80 px-2.5 py-1.5 shrink-0 backdrop-blur-md">
-          <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] min-w-0">
+        <div className="border-frost bg-frost/80 relative z-20 flex shrink-0 items-center justify-between gap-1 border-b px-2.5 py-1.5 backdrop-blur-md">
+          <div className="flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveTab("general")}
               title="General"
               aria-label="General"
               className={cn(
-                "relative z-20 flex h-7 items-center gap-1.5 rounded-lg text-xs font-semibold transition-all duration-150 shrink-0 cursor-pointer border select-none backdrop-blur-md",
+                "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                 activeTab === "general"
-                  ? "border-primary/50 bg-primary/15 text-foreground shadow-xs px-2.5 [&_svg]:text-primary"
-                  : "border-transparent text-foreground/80 hover:bg-muted/70 hover:text-primary px-2 dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                  ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
+                  : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
               )}
             >
               <IconLayoutGrid className="size-4 shrink-0" />
-              {activeTab === "general" && <span className="whitespace-nowrap">General</span>}
+              {activeTab === "general" && (
+                <span className="whitespace-nowrap">General</span>
+              )}
             </button>
             {showEpisodesTab && (
               <button
@@ -630,14 +754,16 @@ export function BorealisCardHoverContent({
                 title="Episodes"
                 aria-label="Episodes"
                 className={cn(
-                  "relative z-20 flex h-7 items-center gap-1.5 rounded-lg text-xs font-semibold transition-all duration-150 shrink-0 cursor-pointer border select-none backdrop-blur-md",
+                  "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "episodes"
-                    ? "border-primary/50 bg-primary/15 text-foreground shadow-xs px-2.5 [&_svg]:text-primary"
-                    : "border-transparent text-foreground/80 hover:bg-muted/70 hover:text-primary px-2 dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                    ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
+                    : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
                 )}
               >
                 <IconDeviceTv className="size-4 shrink-0" />
-                {activeTab === "episodes" && <span className="whitespace-nowrap">Episodes</span>}
+                {activeTab === "episodes" && (
+                  <span className="whitespace-nowrap">Episodes</span>
+                )}
               </button>
             )}
             {showRepeatsTab && (
@@ -647,14 +773,18 @@ export function BorealisCardHoverContent({
                 title={repeatLabel.plural}
                 aria-label={repeatLabel.plural}
                 className={cn(
-                  "relative z-20 flex h-7 items-center gap-1.5 rounded-lg text-xs font-semibold transition-all duration-150 shrink-0 cursor-pointer border select-none backdrop-blur-md",
+                  "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "repeats"
-                    ? "border-primary/50 bg-primary/15 text-foreground shadow-xs px-2.5 [&_svg]:text-primary"
-                    : "border-transparent text-foreground/80 hover:bg-muted/70 hover:text-primary px-2 dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                    ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
+                    : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
                 )}
               >
                 <IconRotate2 className="size-4 shrink-0" />
-                {activeTab === "repeats" && <span className="whitespace-nowrap">{repeatLabel.plural}</span>}
+                {activeTab === "repeats" && (
+                  <span className="whitespace-nowrap">
+                    {repeatLabel.plural}
+                  </span>
+                )}
               </button>
             )}
             {showConnectionsTab && (
@@ -664,14 +794,16 @@ export function BorealisCardHoverContent({
                 title="Connections"
                 aria-label="Connections"
                 className={cn(
-                  "relative z-20 flex h-7 items-center gap-1.5 rounded-lg text-xs font-semibold transition-all duration-150 shrink-0 cursor-pointer border select-none backdrop-blur-md",
+                  "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "connections"
-                    ? "border-primary/50 bg-primary/15 text-foreground shadow-xs px-2.5 [&_svg]:text-primary"
-                    : "border-transparent text-foreground/80 hover:bg-muted/70 hover:text-primary px-2 dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                    ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
+                    : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
                 )}
               >
                 <IconLink className="size-4 shrink-0" />
-                {activeTab === "connections" && <span className="whitespace-nowrap">Connections</span>}
+                {activeTab === "connections" && (
+                  <span className="whitespace-nowrap">Connections</span>
+                )}
               </button>
             )}
             <button
@@ -680,14 +812,16 @@ export function BorealisCardHoverContent({
               title="Custom Lists"
               aria-label="Custom Lists"
               className={cn(
-                "relative z-20 flex h-7 items-center gap-1.5 rounded-lg text-xs font-semibold transition-all duration-150 shrink-0 cursor-pointer border select-none backdrop-blur-md",
+                "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                 activeTab === "watchlists"
-                  ? "border-primary/50 bg-primary/15 text-foreground shadow-xs px-2.5 [&_svg]:text-primary"
-                  : "border-transparent text-foreground/80 hover:bg-muted/70 hover:text-primary px-2 dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                  ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
+                  : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
               )}
             >
               <IconFolder className="size-4 shrink-0" />
-              {activeTab === "watchlists" && <span className="whitespace-nowrap">Custom Lists</span>}
+              {activeTab === "watchlists" && (
+                <span className="whitespace-nowrap">Custom Lists</span>
+              )}
             </button>
             {showTrackingTab && (
               <button
@@ -696,14 +830,16 @@ export function BorealisCardHoverContent({
                 title="Tracking"
                 aria-label="Tracking"
                 className={cn(
-                  "relative z-20 flex h-7 items-center gap-1.5 rounded-lg text-xs font-semibold transition-all duration-150 shrink-0 cursor-pointer border select-none backdrop-blur-md",
+                  "relative z-20 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border text-xs font-semibold backdrop-blur-md transition-all duration-150 select-none",
                   activeTab === "tracking"
-                    ? "border-primary/50 bg-primary/15 text-foreground shadow-xs px-2.5 [&_svg]:text-primary"
-                    : "border-transparent text-foreground/80 hover:bg-muted/70 hover:text-primary px-2 dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
+                    ? "border-primary/50 bg-primary/15 px-2.5 text-foreground shadow-xs [&_svg]:text-primary"
+                    : "border-transparent px-2 text-foreground/80 hover:bg-muted/70 hover:text-primary dark:text-foreground/80 dark:hover:bg-zinc-800/60 dark:hover:text-primary"
                 )}
               >
                 <IconActivity className="size-4 shrink-0" />
-                {activeTab === "tracking" && <span className="whitespace-nowrap">Tracking</span>}
+                {activeTab === "tracking" && (
+                  <span className="whitespace-nowrap">Tracking</span>
+                )}
               </button>
             )}
           </div>
@@ -717,7 +853,7 @@ export function BorealisCardHoverContent({
                 e.stopPropagation()
                 setIsHoverCardEditing?.(true)
               }}
-              className="relative z-20 ms-auto flex size-7 items-center justify-center rounded-lg border border-frost bg-frost/80 text-foreground/80 hover:border-primary/50 hover:bg-muted hover:text-primary dark:text-foreground/80 dark:hover:border-primary/50 dark:hover:bg-zinc-800 dark:hover:text-primary transition-colors cursor-pointer shrink-0 backdrop-blur-md"
+              className="border-frost bg-frost/80 relative z-20 ms-auto flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border text-foreground/80 backdrop-blur-md transition-colors hover:border-primary/50 hover:bg-muted hover:text-primary dark:text-foreground/80 dark:hover:border-primary/50 dark:hover:bg-zinc-800 dark:hover:text-primary"
               aria-label="Edit list entry"
               title="Edit list entry"
             >
@@ -731,8 +867,8 @@ export function BorealisCardHoverContent({
       )}
 
       {/* Tab 1: General */}
-      {activeTab === "general" && (
-        isHoverCardEditing ? (
+      {activeTab === "general" &&
+        (isHoverCardEditing ? (
           <BorealisCardHoverEditForm
             data={data}
             config={config}
@@ -760,15 +896,15 @@ export function BorealisCardHoverContent({
             setDraftNotes={setDraftNotes}
           />
         ) : (
-          <div className="flex flex-col gap-3 p-4 shrink-0">
+          <div className="flex shrink-0 flex-col gap-3 p-4">
             {/* Title Header */}
             <div className="flex flex-col gap-0.5">
               <div className="flex items-start justify-between gap-2">
-                <h4 className="line-clamp-2 text-sm sm:text-base font-extrabold text-foreground font-mono">
+                <h4 className="line-clamp-2 font-mono text-sm font-extrabold text-foreground sm:text-base">
                   {data.href && data.href !== "#" ? (
                     <Link
                       href={data.href}
-                      className="text-foreground hover:text-primary transition-colors hover:underline"
+                      className="text-foreground transition-colors hover:text-primary hover:underline"
                     >
                       {data.title}
                     </Link>
@@ -778,7 +914,8 @@ export function BorealisCardHoverContent({
                 </h4>
                 <div className="flex shrink-0 items-center gap-1.5">
                   {(() => {
-                    const isEpisodeType = data.type === "episode" || data.type === "episodes"
+                    const isEpisodeType =
+                      data.type === "episode" || data.type === "episodes"
                     const favId = getBackendMediaId(data)
                     if (isEpisodeType || !favId) return null
                     const favType: FavoriteType =
@@ -796,7 +933,7 @@ export function BorealisCardHoverContent({
                         title={data.title}
                         size="icon-sm"
                         variant="secondary"
-                        className="size-7 rounded-lg border border-frost backdrop-blur-md"
+                        className="border-frost size-7 rounded-lg border backdrop-blur-md"
                       />
                     )
                   })()}
@@ -808,7 +945,7 @@ export function BorealisCardHoverContent({
                         e.stopPropagation()
                         setIsHoverCardEditing?.(true)
                       }}
-                      className="flex size-7 items-center justify-center rounded-lg border border-frost bg-frost/80 text-foreground/80 hover:border-primary/50 hover:bg-muted hover:text-primary dark:text-foreground/80 dark:hover:border-primary/50 dark:hover:bg-zinc-800 dark:hover:text-primary transition-colors cursor-pointer shrink-0 backdrop-blur-md"
+                      className="border-frost bg-frost/80 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border text-foreground/80 backdrop-blur-md transition-colors hover:border-primary/50 hover:bg-muted hover:text-primary dark:text-foreground/80 dark:hover:border-primary/50 dark:hover:bg-zinc-800 dark:hover:text-primary"
                       aria-label="Edit list entry"
                       title="Edit list entry"
                     >
@@ -818,36 +955,43 @@ export function BorealisCardHoverContent({
                 </div>
               </div>
 
-              {shouldShowSubtitle && (data.titleNative || data.titleSecondary) && (
-                <span className="font-mono text-xs text-muted-foreground font-medium">
-                  {data.titleNative ?? data.titleSecondary}
-                </span>
-              )}
+              {shouldShowSubtitle &&
+                (data.titleNative || data.titleSecondary) && (
+                  <span className="font-mono text-xs font-medium text-muted-foreground">
+                    {data.titleNative ?? data.titleSecondary}
+                  </span>
+                )}
 
-              {Boolean((rawMedia as any)?.episodeTitle || (data.raw as any)?.episodeTitle) && (
-                <p className="text-xs text-muted-foreground italic line-clamp-2 mt-0.5 text-start">
-                  &ldquo;{(rawMedia as any)?.episodeTitle || (data.raw as any)?.episodeTitle}&rdquo;
+              {Boolean(
+                (rawMedia as any)?.episodeTitle ||
+                (data.raw as any)?.episodeTitle
+              ) && (
+                <p className="mt-0.5 line-clamp-2 text-start text-xs text-muted-foreground italic">
+                  &ldquo;
+                  {(rawMedia as any)?.episodeTitle ||
+                    (data.raw as any)?.episodeTitle}
+                  &rdquo;
                 </p>
               )}
             </div>
 
             {/* Quick Meta Stats Row */}
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
               {details?.format && (
-                <span className="inline-flex items-center rounded-md border border-frost bg-frost px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground uppercase">
+                <span className="border-frost bg-frost inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground uppercase">
                   {details.format}
                 </span>
               )}
 
               {details?.isQueued && (
-                <span className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-600 dark:text-amber-300 uppercase shadow-xs">
+                <span className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-600 uppercase shadow-xs dark:text-amber-300">
                   Queued
                 </span>
               )}
 
               {/* Score next to format badge */}
               {details?.scoreFormatted && (
-                <div className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-frost px-1.5 py-0.5 font-mono text-[10px] font-black text-foreground hover:border-primary hover:bg-black/60 shadow-md backdrop-blur-md transition-colors">
+                <div className="bg-frost inline-flex items-center gap-1 rounded-md border border-primary/40 px-1.5 py-0.5 font-mono text-[10px] font-black text-foreground shadow-md backdrop-blur-md transition-colors hover:border-primary hover:bg-black/60">
                   <IconStar className="size-3 text-primary" />
                   <span>{details.scoreFormatted}</span>
                 </div>
@@ -855,10 +999,7 @@ export function BorealisCardHoverContent({
 
               {/* Media Release Status Badge */}
               {details?.status && (
-                <MediaStatusBadge
-                  status={details.status}
-                  showIcon
-                />
+                <MediaStatusBadge status={details.status} showIcon />
               )}
 
               {/* User Personal List Status Badge */}
@@ -872,7 +1013,7 @@ export function BorealisCardHoverContent({
 
               {/* Air Date / Year or Release Period */}
               {(details?.airDate || details?.year) && (
-                <div className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground hover:text-primary transition-colors">
+                <div className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground transition-colors hover:text-primary">
                   <IconCalendar className="size-3 text-primary" />
                   <span>{details.airDate ?? details.year}</span>
                 </div>
@@ -880,83 +1021,104 @@ export function BorealisCardHoverContent({
 
               {/* Duration */}
               {details?.duration && (
-                <div className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground hover:text-primary transition-colors">
+                <div className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground transition-colors hover:text-primary">
                   <IconClock className="size-3 text-primary" />
-                  <span>{typeof details.duration === "number" ? `${details.duration}m` : details.duration}</span>
+                  <span>
+                    {typeof details.duration === "number"
+                      ? `${details.duration}m`
+                      : details.duration}
+                  </span>
                 </div>
               )}
 
               {/* Gender badge for characters/people */}
               {effectiveGender && (
-                <span className="inline-flex items-center rounded-md border border-frost bg-frost px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground hover:text-primary transition-colors uppercase">
+                <span className="border-frost bg-frost inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground uppercase transition-colors hover:text-primary">
                   {effectiveGender}
                 </span>
               )}
 
               {/* Age badge for characters/people */}
               {effectiveAge && (
-                <span className="inline-flex items-center rounded-md border border-frost bg-frost px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground hover:text-primary transition-colors">
-                  {effectiveAge.toLowerCase().includes("age") ? effectiveAge : `Age: ${effectiveAge}`}
+                <span className="border-frost bg-frost inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground transition-colors hover:text-primary">
+                  {effectiveAge.toLowerCase().includes("age")
+                    ? effectiveAge
+                    : `Age: ${effectiveAge}`}
                 </span>
               )}
             </div>
 
             {/* User List Entry Details: Dates, Private, Notes (Owner only) */}
-            {config.canEdit && (draftStartedAt || draftCompletedAt || draftIsPrivate || draftNotes) && (
-              <div className="flex flex-col gap-2 rounded-xl border border-frost bg-frost/70 p-2.5 text-xs backdrop-blur-md">
-                <div className="flex items-center justify-between gap-2">
-                  {(draftStartedAt || draftCompletedAt) ? (
-                    <div className="flex items-center gap-1.5 font-mono text-[11px] text-foreground hover:text-primary transition-colors">
-                      <IconCalendar className="size-3.5 text-primary shrink-0" />
-                      <span>
-                        {draftStartedAt || "—"} {draftCompletedAt ? `→ ${draftCompletedAt}` : ""}
-                      </span>
+            {config.canEdit &&
+              (draftStartedAt ||
+                draftCompletedAt ||
+                draftIsPrivate ||
+                draftNotes) && (
+                <div className="border-frost bg-frost/70 flex flex-col gap-2 rounded-xl border p-2.5 text-xs backdrop-blur-md">
+                  <div className="flex items-center justify-between gap-2">
+                    {draftStartedAt || draftCompletedAt ? (
+                      <div className="flex items-center gap-1.5 font-mono text-[11px] text-foreground transition-colors hover:text-primary">
+                        <IconCalendar className="size-3.5 shrink-0 text-primary" />
+                        <span>
+                          {draftStartedAt || "—"}{" "}
+                          {draftCompletedAt ? `→ ${draftCompletedAt}` : ""}
+                        </span>
+                      </div>
+                    ) : (
+                      <span />
+                    )}
+
+                    <div className="flex items-center gap-1.5">
+                      {draftPriority && draftPriority !== "LOW" && (
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md",
+                            draftPriority === "ULTRA" &&
+                              "border-purple-500/50 bg-purple-500/15 text-purple-600 dark:text-purple-300",
+                            draftPriority === "HIGH" &&
+                              "border-rose-500/50 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+                            draftPriority === "MEDIUM" &&
+                              "border-amber-500/50 bg-amber-500/15 text-amber-600 dark:text-amber-300"
+                          )}
+                        >
+                          <IconFlag className="size-3" />
+                          <span>
+                            {draftPriority === "MEDIUM"
+                              ? "Med"
+                              : draftPriority.charAt(0) +
+                                draftPriority.slice(1).toLowerCase()}
+                          </span>
+                        </span>
+                      )}
+
+                      {draftIsPrivate && (
+                        <span className="border-frost bg-frost/80 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground backdrop-blur-md transition-colors hover:text-primary">
+                          <IconLock className="size-3 text-primary" />
+                          Private
+                        </span>
+                      )}
                     </div>
-                  ) : <span />}
-
-                  <div className="flex items-center gap-1.5">
-                    {draftPriority && draftPriority !== "LOW" && (
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md",
-                          draftPriority === "ULTRA" && "border-purple-500/50 bg-purple-500/15 text-purple-600 dark:text-purple-300",
-                          draftPriority === "HIGH" && "border-rose-500/50 bg-rose-500/15 text-rose-600 dark:text-rose-300",
-                          draftPriority === "MEDIUM" && "border-amber-500/50 bg-amber-500/15 text-amber-600 dark:text-amber-300"
-                        )}
-                      >
-                        <IconFlag className="size-3" />
-                        <span>{draftPriority === "MEDIUM" ? "Med" : draftPriority.charAt(0) + draftPriority.slice(1).toLowerCase()}</span>
-                      </span>
-                    )}
-
-                    {draftIsPrivate && (
-                      <span className="inline-flex items-center gap-1 rounded-md border border-frost bg-frost/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground hover:text-primary transition-colors backdrop-blur-md">
-                        <IconLock className="size-3 text-primary" />
-                        Private
-                      </span>
-                    )}
                   </div>
+
+                  {draftNotes && (
+                    <div className="flex flex-col gap-0.5 border-t border-border/60 pt-1.5">
+                      <span className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-foreground uppercase">
+                        <IconFileText className="size-3 text-primary" />
+                        Notes
+                      </span>
+                      <p className="line-clamp-3 font-sans text-xs whitespace-pre-wrap text-foreground/90 select-text">
+                        {draftNotes}
+                      </p>
+                    </div>
+                  )}
                 </div>
-
-                {draftNotes && (
-                  <div className="flex flex-col gap-0.5 border-t border-border/60 pt-1.5">
-                    <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-foreground">
-                      <IconFileText className="size-3 text-primary" />
-                      Notes
-                    </span>
-                    <p className="whitespace-pre-wrap font-sans text-xs text-foreground/90 line-clamp-3 select-text">
-                      {draftNotes}
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
+              )}
 
             {/* Formatted Description (only render if user is not the owner) */}
             {!config.canEdit && effectiveDescription ? (
               <BorealisFormattedText
                 text={effectiveDescription}
-                className="select-text font-mono text-xs text-foreground/90 leading-relaxed"
+                className="font-mono text-xs leading-relaxed text-foreground/90 select-text"
               />
             ) : null}
 
@@ -975,7 +1137,7 @@ export function BorealisCardHoverContent({
                   </div>
                 )}
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">
+                  <span className="text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
                     Voice Actor ({details.actor.language ?? "VA"})
                   </span>
                   <a
@@ -983,12 +1145,12 @@ export function BorealisCardHoverContent({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="truncate text-xs font-bold text-cyan-600 hover:text-cyan-500 dark:text-cyan-400 dark:hover:text-cyan-300 hover:underline cursor-pointer"
+                    className="cursor-pointer truncate text-xs font-bold text-cyan-600 hover:text-cyan-500 hover:underline dark:text-cyan-400 dark:hover:text-cyan-300"
                   >
                     {details.actor.namePrimary}
                   </a>
                   {details.actor.nameNative && (
-                    <span className="font-mono truncate text-[10px] text-muted-foreground">
+                    <span className="truncate font-mono text-[10px] text-muted-foreground">
                       {details.actor.nameNative}
                     </span>
                   )}
@@ -1014,7 +1176,7 @@ export function BorealisCardHoverContent({
                         ? "Appearance"
                         : `Appearances (${appearances.length})`}
                     </span>
-                    <div className="flex max-h-48 flex-col gap-2 overflow-y-auto pe-1 [scrollbar-width:thin]">
+                    <div className="flex max-h-48 [scrollbar-width:thin] flex-col gap-2 overflow-y-auto pe-1">
                       {appearances.map((app) => {
                         const meta = [app.format, app.year]
                           .filter(Boolean)
@@ -1042,7 +1204,7 @@ export function BorealisCardHoverContent({
                                 {app.titlePrimary}
                               </span>
                               {meta && (
-                                <span className="font-mono truncate text-[10px] text-muted-foreground">
+                                <span className="truncate font-mono text-[10px] text-muted-foreground">
                                   {meta}
                                 </span>
                               )}
@@ -1061,7 +1223,7 @@ export function BorealisCardHoverContent({
                 {details.genres.map((genre, idx) => (
                   <span
                     key={idx}
-                    className="rounded-md border border-border/60 bg-muted/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-foreground hover:text-primary hover:border-primary/40 transition-colors shadow-xs"
+                    className="rounded-md border border-border/60 bg-muted/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:text-primary"
                   >
                     {genre}
                   </span>
@@ -1069,8 +1231,7 @@ export function BorealisCardHoverContent({
               </div>
             )}
           </div>
-        )
-      )}
+        ))}
 
       {/* Tab 2: Episodes */}
       {activeTab === "episodes" && (
@@ -1138,7 +1299,7 @@ export function BorealisCardHoverContent({
 
       {/* Edit mode actions: replace pencil with save (check) + cancel (x) */}
       {isHoverCardEditing && !config.showTabNav && (
-        <div className="flex items-center justify-end border-b border-frost/60 bg-frost/60 px-3 py-2 backdrop-blur-md">
+        <div className="border-frost/60 bg-frost/60 flex items-center justify-end border-b px-3 py-2 backdrop-blur-md">
           {editActions}
         </div>
       )}

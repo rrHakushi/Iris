@@ -1,9 +1,9 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
-import { Elysia, ValidationError } from 'elysia'
-import { eleuthiaFavorites } from '../../src/apps/eleuthia/favorites/favorites.ctrl'
-import { isHttpError } from '../../src/core/errors/http-errors'
-import { signUserJwt } from '../../src/core/utils/auth-crypto'
-import { prisma } from '@NamelessLiberty/db'
+import { describe, expect, it, beforeEach } from "bun:test"
+import { Elysia, ValidationError } from "elysia"
+import { eleuthiaFavorites } from "../../src/apps/eleuthia/favorites/favorites.ctrl"
+import { isHttpError } from "../../src/core/errors/http-errors"
+import { signUserJwt } from "../../src/core/utils/auth-crypto"
+import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for Favorites and Users
@@ -33,17 +33,17 @@ function setupPrismaMock() {
   mockFavorites = []
   mockUsers = [
     {
-      id: '00000000-0000-0000-0000-000000000001',
-      username: 'alice',
-      email: 'alice@example.com',
+      id: "00000000-0000-0000-0000-000000000001",
+      username: "alice",
+      email: "alice@example.com",
       permissions: [],
       customization: {},
       passwordChangedAt: null,
     },
     {
-      id: '00000000-0000-0000-0000-000000000002',
-      username: 'bob',
-      email: 'bob@example.com',
+      id: "00000000-0000-0000-0000-000000000002",
+      username: "bob",
+      email: "bob@example.com",
       permissions: [],
       customization: {},
       passwordChangedAt: null,
@@ -75,7 +75,10 @@ function setupPrismaMock() {
   }
 
   // Mock Favorite upsert
-  ;((prisma as any).favorite.upsert as any) = async ({ where, create }: any) => {
+  ;((prisma as any).favorite.upsert as any) = async ({
+    where,
+    create,
+  }: any) => {
     const key = where.userId_type_targetId
     const existing = mockFavorites.find(
       (f) =>
@@ -100,7 +103,7 @@ function setupPrismaMock() {
   // Mock Favorite delete
   ;((prisma as any).favorite.delete as any) = async ({ where }: any) => {
     const idx = mockFavorites.findIndex((f) => f.id === where.id)
-    if (idx === -1) throw new Error('Favorite not found')
+    if (idx === -1) throw new Error("Favorite not found")
     const [deleted] = mockFavorites.splice(idx, 1)
     return deleted
   }
@@ -119,10 +122,10 @@ const app = new Elysia()
     if (error instanceof ValidationError) {
       set.status = 422
       return {
-        type: 'validation',
-        title: 'Unprocessable Content',
+        type: "validation",
+        title: "Unprocessable Content",
         status: 422,
-        code: 'validation',
+        code: "validation",
         detail: error.message,
       }
     }
@@ -133,52 +136,52 @@ const app = new Elysia()
 // Test Suite
 // -----------------------------------------------------------------------------
 
-describe('Comprehensive Eleuthia Favorites Test Suite', () => {
+describe("Comprehensive Eleuthia Favorites Test Suite", () => {
   let aliceToken: string
   let bobToken: string
 
-  const ALICE_ID = '00000000-0000-0000-0000-000000000001'
-  const BOB_ID = '00000000-0000-0000-0000-000000000002'
+  const ALICE_ID = "00000000-0000-0000-0000-000000000001"
+  const BOB_ID = "00000000-0000-0000-0000-000000000002"
 
   beforeEach(async () => {
     setupPrismaMock()
 
     aliceToken = await signUserJwt({
       id: ALICE_ID,
-      username: 'alice',
-      email: 'alice@example.com',
+      username: "alice",
+      email: "alice@example.com",
     })
 
     bobToken = await signUserJwt({
       id: BOB_ID,
-      username: 'bob',
-      email: 'bob@example.com',
+      username: "bob",
+      email: "bob@example.com",
     })
   })
 
   // ===========================================================================
   // 1. POST /eleuthia/favorites (Add media to user favorites)
   // ===========================================================================
-  describe('POST /eleuthia/favorites', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("POST /eleuthia/favorites", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ category: 'anime', targetId: 101 }),
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ category: "anime", targetId: 101 }),
         })
       )
       expect(res.status).toBe(401)
       const json = await res.json()
-      expect(json.code).toBe('unauthorized')
+      expect(json.code).toBe("unauthorized")
     })
 
-    it('fails (400) when category and type are missing', async () => {
+    it("fails (400) when category and type are missing", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({ targetId: 101 }),
@@ -186,102 +189,104 @@ describe('Comprehensive Eleuthia Favorites Test Suite', () => {
       )
       expect(res.status).toBe(400)
       const json = await res.json()
-      expect(json.code).toBe('bad-request')
-      expect(json.detail).toBe('Category or type is required.')
+      expect(json.code).toBe("bad-request")
+      expect(json.detail).toBe("Category or type is required.")
     })
 
-    it('fails (400) when given an invalid category', async () => {
+    it("fails (400) when given an invalid category", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ category: 'invalid_domain', targetId: 101 }),
+          body: JSON.stringify({ category: "invalid_domain", targetId: 101 }),
         })
       )
       expect(res.status).toBe(400)
       const json = await res.json()
-      expect(json.code).toBe('bad-request')
-      expect(json.detail).toContain("Invalid favorite category: 'invalid_domain'")
+      expect(json.code).toBe("bad-request")
+      expect(json.detail).toContain(
+        "Invalid favorite category: 'invalid_domain'"
+      )
     })
 
-    it('fails (422) when targetId is missing or invalid', async () => {
+    it("fails (422) when targetId is missing or invalid", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ category: 'anime' }),
+          body: JSON.stringify({ category: "anime" }),
         })
       )
       expect(res.status).toBe(422)
     })
 
-    it('successfully adds media to user favorites strictly by IDs', async () => {
+    it("successfully adds media to user favorites strictly by IDs", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ category: 'anime', targetId: 101 }),
+          body: JSON.stringify({ category: "anime", targetId: 101 }),
         })
       )
       expect(res.status).toBe(200)
       const json = await res.json()
       expect(json.success).toBe(true)
       expect(json.favorite.userId).toBe(ALICE_ID)
-      expect(json.favorite.type).toBe('ANIME')
+      expect(json.favorite.type).toBe("ANIME")
       expect(json.favorite.targetId).toBe(101)
       expect(json.favorite.id).toBeDefined()
       expect(mockFavorites.length).toBe(1)
     })
 
-    it('supports alias `type` and handles hyphenated domains (e.g. music-album)', async () => {
+    it("supports alias `type` and handles hyphenated domains (e.g. music-album)", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ type: 'music-album', targetId: 202 }),
+          body: JSON.stringify({ type: "music-album", targetId: 202 }),
         })
       )
       expect(res.status).toBe(200)
       const json = await res.json()
       expect(json.success).toBe(true)
-      expect(json.favorite.type).toBe('MUSIC_ALBUM')
+      expect(json.favorite.type).toBe("MUSIC_ALBUM")
       expect(json.favorite.targetId).toBe(202)
     })
 
-    it('is idempotent when user adds the same favorite multiple times', async () => {
+    it("is idempotent when user adds the same favorite multiple times", async () => {
       // First add
       await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ category: 'manga', targetId: 303 }),
+          body: JSON.stringify({ category: "manga", targetId: 303 }),
         })
       )
 
       // Duplicate add
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ category: 'manga', targetId: 303 }),
+          body: JSON.stringify({ category: "manga", targetId: 303 }),
         })
       )
       expect(res.status).toBe(200)
@@ -295,34 +300,34 @@ describe('Comprehensive Eleuthia Favorites Test Suite', () => {
   // ===========================================================================
   // 2. GET /eleuthia/favorites/:category/:targetId (Check if target is in favorites)
   // ===========================================================================
-  describe('GET /eleuthia/favorites/:category/:targetId', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("GET /eleuthia/favorites/:category/:targetId", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites/anime/101', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/favorites/anime/101", {
+          method: "GET",
         })
       )
       expect(res.status).toBe(401)
       const json = await res.json()
-      expect(json.code).toBe('unauthorized')
+      expect(json.code).toBe("unauthorized")
     })
 
-    it('fails (400) when given an invalid category in URL', async () => {
+    it("fails (400) when given an invalid category in URL", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites/unknown_cat/101', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/favorites/unknown_cat/101", {
+          method: "GET",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(400)
       const json = await res.json()
-      expect(json.code).toBe('bad-request')
+      expect(json.code).toBe("bad-request")
     })
 
-    it('returns isFavorite: false when item is not in favorites', async () => {
+    it("returns isFavorite: false when item is not in favorites", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites/anime/999', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/favorites/anime/999", {
+          method: "GET",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -333,23 +338,23 @@ describe('Comprehensive Eleuthia Favorites Test Suite', () => {
       expect(json.favorite).toBeNull()
     })
 
-    it('returns isFavorite: true with details when item is favorited', async () => {
+    it("returns isFavorite: true with details when item is favorited", async () => {
       // Add favorite
       await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ category: 'game', targetId: 404 }),
+          body: JSON.stringify({ category: "game", targetId: 404 }),
         })
       )
 
       // Check favorite
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites/game/404', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/favorites/game/404", {
+          method: "GET",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -359,27 +364,27 @@ describe('Comprehensive Eleuthia Favorites Test Suite', () => {
       expect(json.isFavorite).toBe(true)
       expect(json.favorite).toBeDefined()
       expect(json.favorite.userId).toBe(ALICE_ID)
-      expect(json.favorite.type).toBe('GAME')
+      expect(json.favorite.type).toBe("GAME")
       expect(json.favorite.targetId).toBe(404)
     })
 
-    it('isolates favorites between different users', async () => {
+    it("isolates favorites between different users", async () => {
       // Alice favorites anime 101
       await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ category: 'anime', targetId: 101 }),
+          body: JSON.stringify({ category: "anime", targetId: 101 }),
         })
       )
 
       // Bob checks if anime 101 is in his favorites -> false
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites/anime/101', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/favorites/anime/101", {
+          method: "GET",
           headers: { authorization: `Bearer ${bobToken}` },
         })
       )
@@ -393,60 +398,60 @@ describe('Comprehensive Eleuthia Favorites Test Suite', () => {
   // ===========================================================================
   // 3. DELETE /eleuthia/favorites/:category/:targetId (Remove target from favorites)
   // ===========================================================================
-  describe('DELETE /eleuthia/favorites/:category/:targetId', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("DELETE /eleuthia/favorites/:category/:targetId", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites/anime/101', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/favorites/anime/101", {
+          method: "DELETE",
         })
       )
       expect(res.status).toBe(401)
       const json = await res.json()
-      expect(json.code).toBe('unauthorized')
+      expect(json.code).toBe("unauthorized")
     })
 
-    it('fails (400) when given an invalid category', async () => {
+    it("fails (400) when given an invalid category", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites/invalid/101', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/favorites/invalid/101", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(400)
       const json = await res.json()
-      expect(json.code).toBe('bad-request')
+      expect(json.code).toBe("bad-request")
     })
 
-    it('fails (404) when attempting to remove an item not in favorites', async () => {
+    it("fails (404) when attempting to remove an item not in favorites", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/favorites/anime/999', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/favorites/anime/999", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(404)
       const json = await res.json()
-      expect(json.code).toBe('not-found')
+      expect(json.code).toBe("not-found")
     })
 
-    it('successfully removes media from favorites', async () => {
+    it("successfully removes media from favorites", async () => {
       // Add favorite
       await app.handle(
-        new Request('http://localhost/eleuthia/favorites', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/favorites", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ category: 'movie', targetId: 505 }),
+          body: JSON.stringify({ category: "movie", targetId: 505 }),
         })
       )
       expect(mockFavorites.length).toBe(1)
 
       // Remove favorite
       const delRes = await app.handle(
-        new Request('http://localhost/eleuthia/favorites/movie/505', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/favorites/movie/505", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -454,13 +459,13 @@ describe('Comprehensive Eleuthia Favorites Test Suite', () => {
       const delJson = await delRes.json()
       expect(delJson.success).toBe(true)
       expect(delJson.targetId).toBe(505)
-      expect(delJson.category).toBe('MOVIE')
+      expect(delJson.category).toBe("MOVIE")
       expect(mockFavorites.length).toBe(0)
 
       // Subsequent check confirms it is gone
       const checkRes = await app.handle(
-        new Request('http://localhost/eleuthia/favorites/movie/505', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/favorites/movie/505", {
+          method: "GET",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )

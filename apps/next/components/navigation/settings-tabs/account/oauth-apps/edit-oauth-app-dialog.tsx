@@ -190,8 +190,6 @@ export function EditOAuthAppDialog({
           </label>
         </div>
 
-
-
         <DialogFooter className="mt-6 flex items-center justify-end gap-2">
           <Button
             type="button"

@@ -1,6 +1,13 @@
 "use client"
 
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import Link from "next/link"
 
 import { IconCalendar, IconClock } from "@tabler/icons-react"
@@ -40,10 +47,10 @@ export function BorealisCardExpandedContent({
       {/* 1. Thumbnail Image on Left or Right */}
       <div
         className={cn(
-          "relative overflow-hidden rounded-xl bg-muted shrink-0 select-none",
-          effectiveRatio === "video" && "w-32 sm:w-44 md:w-52 aspect-video",
-          effectiveRatio === "poster" && "w-20 sm:w-28 aspect-2/3",
-          effectiveRatio === "square" && "w-20 sm:w-28 aspect-square",
+          "relative shrink-0 overflow-hidden rounded-xl bg-muted select-none",
+          effectiveRatio === "video" && "aspect-video w-32 sm:w-44 md:w-52",
+          effectiveRatio === "poster" && "aspect-2/3 w-20 sm:w-28",
+          effectiveRatio === "square" && "aspect-square w-20 sm:w-28",
           className
         )}
       >
@@ -96,19 +103,19 @@ export function BorealisCardExpandedContent({
       {/* 2. Header Content next to Image (matching hoverCard header) */}
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 pe-1">
         {/* Title */}
-        <div className="flex flex-col gap-0.5 min-w-0">
+        <div className="flex min-w-0 flex-col gap-0.5">
           {data.href && data.href !== "#" ? (
             <Link
               href={data.href}
               title={data.title}
-              className="line-clamp-2 font-mono text-sm sm:text-base font-bold tracking-tight text-primary transition-colors group-hover/bcard:underline"
+              className="line-clamp-2 font-mono text-sm font-bold tracking-tight text-primary transition-colors group-hover/bcard:underline sm:text-base"
             >
               {data.title}
             </Link>
           ) : (
             <span
               title={data.title}
-              className="line-clamp-2 font-mono text-sm sm:text-base font-bold tracking-tight text-primary"
+              className="line-clamp-2 font-mono text-sm font-bold tracking-tight text-primary sm:text-base"
             >
               {data.title}
             </span>
@@ -117,7 +124,7 @@ export function BorealisCardExpandedContent({
           {shouldShowSubtitle && (data.titleNative || data.titleSecondary) && (
             <span
               title={data.titleNative ?? data.titleSecondary ?? ""}
-              className="line-clamp-1 font-mono text-xs text-muted-foreground/80 tracking-tight"
+              className="line-clamp-1 font-mono text-xs tracking-tight text-muted-foreground/80"
             >
               {data.titleNative ?? data.titleSecondary}
             </span>
@@ -134,7 +141,8 @@ export function BorealisCardExpandedContent({
                   key={idx}
                   className={cn(
                     "inline-flex items-center justify-center rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase shadow-xs select-none",
-                    b.className || "border border-border/60 bg-muted/50 text-foreground"
+                    b.className ||
+                      "border border-border/60 bg-muted/50 text-foreground"
                   )}
                 >
                   {b.label}
@@ -145,16 +153,22 @@ export function BorealisCardExpandedContent({
 
           {/* Air Date / Year with Calendar Icon */}
           {(details?.airDate || details?.year) && (
-            <span className="inline-flex items-center gap-1 select-none text-muted-foreground">
-              <IconCalendar className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-muted-foreground select-none">
+              <IconCalendar
+                className="size-3.5 shrink-0 text-muted-foreground/80"
+                aria-hidden="true"
+              />
               <span>{details.airDate ?? details.year}</span>
             </span>
           )}
 
           {/* Duration with Clock Icon */}
           {details?.duration && (
-            <span className="inline-flex items-center gap-1 select-none text-muted-foreground">
-              <IconClock className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-muted-foreground select-none">
+              <IconClock
+                className="size-3.5 shrink-0 text-muted-foreground/80"
+                aria-hidden="true"
+              />
               <span>
                 {typeof details.duration === "number"
                   ? `${details.duration}m`
@@ -168,7 +182,7 @@ export function BorealisCardExpandedContent({
         {shouldShowDescription && descriptionText && (
           <p
             title={descriptionText}
-            className="line-clamp-2 text-xs text-muted-foreground/80 leading-relaxed mt-0.5 select-none"
+            className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground/80 select-none"
           >
             {descriptionText}
           </p>

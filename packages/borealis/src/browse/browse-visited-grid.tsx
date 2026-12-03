@@ -6,8 +6,15 @@ import { IconHistory, IconMusic, IconDisc, IconX } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
-import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
-import type { BrowseCategory, VisitedMediaItem } from "@NamelessLiberty/borealis/lib/browse-history"
+import {
+  BorealisCard,
+  BorealisCardGroup,
+  type BorealisEntityType,
+} from "@NamelessLiberty/borealis"
+import type {
+  BrowseCategory,
+  VisitedMediaItem,
+} from "@NamelessLiberty/borealis/lib/browse-history"
 
 interface BrowseVisitedGridProps {
   items: VisitedMediaItem[]
@@ -81,7 +88,7 @@ export function BrowseVisitedGrid({
     return (
       <div
         key={`${item.id}-${item.visitedAt}`}
-        className="group relative flex flex-col w-full"
+        className="group relative flex w-full flex-col"
         onClick={() => onVisit(item)}
       >
         <BorealisCard

@@ -1,19 +1,21 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaTotpModel } from './totp.model'
-import { EleuthiaTotpServ } from './totp.serv'
-import { getDomainConfig } from '../../../core/utils/domain'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { EleuthiaTotpModel } from "./totp.model"
+import { EleuthiaTotpServ } from "./totp.serv"
+import { getDomainConfig } from "../../../core/utils/domain"
 
-export const eleuthiaTotp = new Elysia({ prefix: '/eleuthia/auth/twofactor/totp' })
+export const eleuthiaTotp = new Elysia({
+  prefix: "/eleuthia/auth/twofactor/totp",
+})
   .use(session())
 
   // POST /eleuthia/auth/twofactor/totp/setup
   .post(
-    '/setup',
+    "/setup",
     {
       detail: {
-        summary: 'Setup TOTP authenticator app',
-        tags: ['Eleuthia Two-Factor TOTP'],
+        summary: "Setup TOTP authenticator app",
+        tags: ["Eleuthia Two-Factor TOTP"],
       },
       response: {
         200: EleuthiaTotpModel.setupResponse,
@@ -29,12 +31,12 @@ export const eleuthiaTotp = new Elysia({ prefix: '/eleuthia/auth/twofactor/totp'
 
   // POST /eleuthia/auth/twofactor/totp/verify
   .post(
-    '/verify',
+    "/verify",
     {
       body: EleuthiaTotpModel.verifyBody,
       detail: {
-        summary: 'Verify TOTP token',
-        tags: ['Eleuthia Two-Factor TOTP'],
+        summary: "Verify TOTP token",
+        tags: ["Eleuthia Two-Factor TOTP"],
       },
       response: {
         200: EleuthiaTotpModel.verifyResponse,
@@ -44,15 +46,19 @@ export const eleuthiaTotp = new Elysia({ prefix: '/eleuthia/auth/twofactor/totp'
         422: EleuthiaTotpModel.validationError,
       },
     },
-    async ({ body, session: userSession, cookie: { session: sessionCookie } }) => {
+    async ({
+      body,
+      session: userSession,
+      cookie: { session: sessionCookie },
+    }) => {
       const res = await EleuthiaTotpServ.verifyTotp(userSession.user?.id, body)
       if (res.token && sessionCookie) {
         const { isSecure, cookieDomain } = getDomainConfig()
         sessionCookie.set({
           value: res.token,
           httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
+          sameSite: "lax",
+          path: "/",
           secure: isSecure,
           maxAge: 365 * 24 * 60 * 60,
           ...(cookieDomain ? { domain: cookieDomain } : {}),
@@ -64,12 +70,12 @@ export const eleuthiaTotp = new Elysia({ prefix: '/eleuthia/auth/twofactor/totp'
 
   // DELETE /eleuthia/auth/twofactor/totp
   .delete(
-    '',
+    "",
     {
       body: EleuthiaTotpModel.deleteBody,
       detail: {
-        summary: 'Remove TOTP authenticator',
-        tags: ['Eleuthia Two-Factor TOTP'],
+        summary: "Remove TOTP authenticator",
+        tags: ["Eleuthia Two-Factor TOTP"],
       },
       response: {
         200: EleuthiaTotpModel.deleteResponse,

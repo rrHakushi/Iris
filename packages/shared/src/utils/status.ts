@@ -2,23 +2,13 @@
  * Media release status enum matching database schema
  */
 export type MediaStatus =
-  | "RELEASED"
-  | "RELEASING"
-  | "UPCOMING"
-  | "CANCELLED"
-  | "HIATUS"
-  | "UNKNOWN"
+  "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
 
 /**
  * User personal list status enum matching database schema
  */
 export type ListStatus =
-  | "IN_PROGRESS"
-  | "ON_HOLD"
-  | "DROPPED"
-  | "COMPLETED"
-  | "PLANNED"
-  | "MAYBE"
+  "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
 
 /**
  * Returns Tailwind text color class for a given MediaStatus
@@ -29,7 +19,9 @@ export type ListStatus =
 export function getMediaStatusColor(
   status?: MediaStatus | string | null
 ): string {
-  const norm = String(status || "").toUpperCase().replace(/\s+/g, "_")
+  const norm = String(status || "")
+    .toUpperCase()
+    .replace(/\s+/g, "_")
   switch (norm) {
     case "RELEASED":
       return "text-emerald-400"
@@ -58,7 +50,9 @@ export function getMediaStatusColor(
 export function getMediaListStatusColor(
   status?: ListStatus | string | null
 ): string {
-  const norm = String(status || "").toUpperCase().replace(/\s+/g, "_")
+  const norm = String(status || "")
+    .toUpperCase()
+    .replace(/\s+/g, "_")
   switch (norm) {
     case "IN_PROGRESS":
       return "text-cyan-400"
@@ -83,7 +77,9 @@ export function getMediaListStatusColor(
 export function getMediaListStatusDotBg(
   status?: ListStatus | string | null
 ): string {
-  const norm = String(status || "").toUpperCase().replace(/\s+/g, "_")
+  const norm = String(status || "")
+    .toUpperCase()
+    .replace(/\s+/g, "_")
   switch (norm) {
     case "IN_PROGRESS":
       return "bg-cyan-400"
@@ -150,4 +146,3 @@ export function getMediaListStatusText(
     MAYBE: "Considering",
   }
 }
-

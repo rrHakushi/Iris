@@ -1,10 +1,10 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
-import { Elysia, ValidationError } from 'elysia'
-import { eleuthiaRecommendations } from '../../src/apps/eleuthia/recommendations/recommendations.ctrl'
-import { isHttpError } from '../../src/core/errors/http-errors'
-import { signUserJwt } from '../../src/core/utils/auth-crypto'
-import { IRISBitField, IRISFlags } from '@NamelessLiberty/permissions'
-import { prisma } from '@NamelessLiberty/db'
+import { describe, expect, it, beforeEach } from "bun:test"
+import { Elysia, ValidationError } from "elysia"
+import { eleuthiaRecommendations } from "../../src/apps/eleuthia/recommendations/recommendations.ctrl"
+import { isHttpError } from "../../src/core/errors/http-errors"
+import { signUserJwt } from "../../src/core/utils/auth-crypto"
+import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
+import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for Recommendations, Votes, and Users
@@ -38,7 +38,7 @@ interface MockMediaRecommendationVote {
   id: number
   recommendationId: number
   userId: string
-  voteType: 'UPVOTE' | 'DOWNVOTE'
+  voteType: "UPVOTE" | "DOWNVOTE"
   createdAt: Date
   updatedAt: Date
 }
@@ -49,7 +49,8 @@ let mockRecommendationVotes: MockMediaRecommendationVote[] = []
 let nextRecommendationId = 1
 let nextVoteId = 1
 
-const adminWord: number = Number(new IRISBitField().add(IRISFlags.ADMINISTRATOR).toArray()[0]) || 1
+const adminWord: number =
+  Number(new IRISBitField().add(IRISFlags.ADMINISTRATOR).toArray()[0]) || 1
 
 function setupPrismaMock() {
   nextRecommendationId = 1
@@ -59,35 +60,35 @@ function setupPrismaMock() {
 
   mockUsers = [
     {
-      id: '00000000-0000-0000-0000-000000000001',
-      username: 'alice',
-      email: 'alice@example.com',
+      id: "00000000-0000-0000-0000-000000000001",
+      username: "alice",
+      email: "alice@example.com",
       permissions: [],
       customization: {
         profile: {
-          displayName: 'Alice Wonderland',
-          avatarUrl: 'https://example.com/alice.png',
+          displayName: "Alice Wonderland",
+          avatarUrl: "https://example.com/alice.png",
         },
       },
       passwordChangedAt: null,
     },
     {
-      id: '00000000-0000-0000-0000-000000000002',
-      username: 'bob',
-      email: 'bob@example.com',
+      id: "00000000-0000-0000-0000-000000000002",
+      username: "bob",
+      email: "bob@example.com",
       permissions: [],
       customization: {
         profile: {
-          displayName: 'Bob Builder',
-          avatarUrl: 'https://example.com/bob.png',
+          displayName: "Bob Builder",
+          avatarUrl: "https://example.com/bob.png",
         },
       },
       passwordChangedAt: null,
     },
     {
-      id: '00000000-0000-0000-0000-000000000003',
-      username: 'charlie',
-      email: 'charlie@example.com',
+      id: "00000000-0000-0000-0000-000000000003",
+      username: "charlie",
+      email: "charlie@example.com",
       permissions: [],
       customization: {
         profile: {
@@ -98,9 +99,9 @@ function setupPrismaMock() {
       passwordChangedAt: null,
     },
     {
-      id: '00000000-0000-0000-0000-000000000004',
-      username: 'admin',
-      email: 'admin@example.com',
+      id: "00000000-0000-0000-0000-000000000004",
+      username: "admin",
+      email: "admin@example.com",
       permissions: [adminWord],
       customization: {},
       passwordChangedAt: null,
@@ -113,12 +114,16 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendation findUnique
-  ;((prisma as any).mediaRecommendation.findUnique as any) = async ({ where }: any) => {
+  ;((prisma as any).mediaRecommendation.findUnique as any) = async ({
+    where,
+  }: any) => {
     return mockRecommendations.find((r) => r.id === where.id) ?? null
   }
 
   // Mock MediaRecommendation findFirst
-  ;((prisma as any).mediaRecommendation.findFirst as any) = async ({ where }: any) => {
+  ;((prisma as any).mediaRecommendation.findFirst as any) = async ({
+    where,
+  }: any) => {
     return (
       mockRecommendations.find((r) => {
         if (where.id !== undefined && r.id !== where.id) return false
@@ -129,14 +134,22 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendation count
-  ;((prisma as any).mediaRecommendation.count as any) = async ({ where }: any) => {
+  ;((prisma as any).mediaRecommendation.count as any) = async ({
+    where,
+  }: any) => {
     if (where?.OR && Array.isArray(where.OR)) {
       return mockRecommendations.filter((r) => {
         return where.OR.some((cond: any) => {
-          if (cond.sourceType && (r.sourceType !== cond.sourceType || r.sourceId !== cond.sourceId)) {
+          if (
+            cond.sourceType &&
+            (r.sourceType !== cond.sourceType || r.sourceId !== cond.sourceId)
+          ) {
             return false
           }
-          if (cond.targetType && (r.targetType !== cond.targetType || r.targetId !== cond.targetId)) {
+          if (
+            cond.targetType &&
+            (r.targetType !== cond.targetType || r.targetId !== cond.targetId)
+          ) {
             return false
           }
           return true
@@ -158,10 +171,16 @@ function setupPrismaMock() {
     if (where?.OR && Array.isArray(where.OR)) {
       filtered = filtered.filter((r) => {
         return where.OR.some((cond: any) => {
-          if (cond.sourceType && (r.sourceType !== cond.sourceType || r.sourceId !== cond.sourceId)) {
+          if (
+            cond.sourceType &&
+            (r.sourceType !== cond.sourceType || r.sourceId !== cond.sourceId)
+          ) {
             return false
           }
-          if (cond.targetType && (r.targetType !== cond.targetType || r.targetId !== cond.targetId)) {
+          if (
+            cond.targetType &&
+            (r.targetType !== cond.targetType || r.targetId !== cond.targetId)
+          ) {
             return false
           }
           return true
@@ -173,12 +192,13 @@ function setupPrismaMock() {
       filtered.sort((a, b) => {
         for (const order of orderBy) {
           if (order.score) {
-            const diff = order.score === 'desc' ? b.score - a.score : a.score - b.score
+            const diff =
+              order.score === "desc" ? b.score - a.score : a.score - b.score
             if (diff !== 0) return diff
           }
           if (order.createdAt) {
             const diff =
-              order.createdAt === 'desc'
+              order.createdAt === "desc"
                 ? b.createdAt.getTime() - a.createdAt.getTime()
                 : a.createdAt.getTime() - b.createdAt.getTime()
             if (diff !== 0) return diff
@@ -245,9 +265,12 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendation update
-  ;((prisma as any).mediaRecommendation.update as any) = async ({ where, data }: any) => {
+  ;((prisma as any).mediaRecommendation.update as any) = async ({
+    where,
+    data,
+  }: any) => {
     const idx = mockRecommendations.findIndex((r) => r.id === where.id)
-    if (idx === -1) throw new Error('Recommendation not found')
+    if (idx === -1) throw new Error("Recommendation not found")
     const rec = mockRecommendations[idx]!
     const updated = {
       ...rec,
@@ -260,9 +283,11 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendation delete
-  ;((prisma as any).mediaRecommendation.delete as any) = async ({ where }: any) => {
+  ;((prisma as any).mediaRecommendation.delete as any) = async ({
+    where,
+  }: any) => {
     const idx = mockRecommendations.findIndex((r) => r.id === where.id)
-    if (idx === -1) throw new Error('Recommendation not found')
+    if (idx === -1) throw new Error("Recommendation not found")
     const [deleted] = mockRecommendations.splice(idx, 1)
     // Cascade delete votes
     mockRecommendationVotes = mockRecommendationVotes.filter(
@@ -272,9 +297,14 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendationVote findMany
-  ;((prisma as any).mediaRecommendationVote.findMany as any) = async ({ where }: any) => {
+  ;((prisma as any).mediaRecommendationVote.findMany as any) = async ({
+    where,
+  }: any) => {
     return mockRecommendationVotes.filter((v) => {
-      if (where.recommendationId?.in && !where.recommendationId.in.includes(v.recommendationId)) {
+      if (
+        where.recommendationId?.in &&
+        !where.recommendationId.in.includes(v.recommendationId)
+      ) {
         return false
       }
       if (where.userId && v.userId !== where.userId) return false
@@ -283,9 +313,14 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendationVote count
-  ;((prisma as any).mediaRecommendationVote.count as any) = async ({ where }: any) => {
+  ;((prisma as any).mediaRecommendationVote.count as any) = async ({
+    where,
+  }: any) => {
     return mockRecommendationVotes.filter((v) => {
-      if (where.recommendationId && v.recommendationId !== where.recommendationId) {
+      if (
+        where.recommendationId &&
+        v.recommendationId !== where.recommendationId
+      ) {
         return false
       }
       if (where.voteType && v.voteType !== where.voteType) return false
@@ -301,7 +336,8 @@ function setupPrismaMock() {
   }: any) => {
     const key = where.recommendationId_userId
     const idx = mockRecommendationVotes.findIndex(
-      (v) => v.recommendationId === key.recommendationId && v.userId === key.userId
+      (v) =>
+        v.recommendationId === key.recommendationId && v.userId === key.userId
     )
     if (idx >= 0) {
       const existing = mockRecommendationVotes[idx]!
@@ -327,10 +363,15 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendationVote deleteMany
-  ;((prisma as any).mediaRecommendationVote.deleteMany as any) = async ({ where }: any) => {
+  ;((prisma as any).mediaRecommendationVote.deleteMany as any) = async ({
+    where,
+  }: any) => {
     const initialCount = mockRecommendationVotes.length
     mockRecommendationVotes = mockRecommendationVotes.filter((v) => {
-      if (where.recommendationId && v.recommendationId !== where.recommendationId) {
+      if (
+        where.recommendationId &&
+        v.recommendationId !== where.recommendationId
+      ) {
         return true
       }
       if (where.userId && v.userId !== where.userId) return true
@@ -353,10 +394,10 @@ const app = new Elysia()
     if (error instanceof ValidationError) {
       set.status = 422
       return {
-        type: 'validation',
-        title: 'Unprocessable Content',
+        type: "validation",
+        title: "Unprocessable Content",
         status: 422,
-        code: 'validation',
+        code: "validation",
         detail: error.message,
       }
     }
@@ -367,121 +408,121 @@ const app = new Elysia()
 // Test Suite
 // -----------------------------------------------------------------------------
 
-describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
+describe("Comprehensive Eleuthia Recommendations Test Suite", () => {
   let aliceToken: string
   let bobToken: string
   let charlieToken: string
   let adminToken: string
 
-  const ALICE_ID = '00000000-0000-0000-0000-000000000001'
-  const BOB_ID = '00000000-0000-0000-0000-000000000002'
-  const CHARLIE_ID = '00000000-0000-0000-0000-000000000003'
-  const ADMIN_ID = '00000000-0000-0000-0000-000000000004'
+  const ALICE_ID = "00000000-0000-0000-0000-000000000001"
+  const BOB_ID = "00000000-0000-0000-0000-000000000002"
+  const CHARLIE_ID = "00000000-0000-0000-0000-000000000003"
+  const ADMIN_ID = "00000000-0000-0000-0000-000000000004"
 
   beforeEach(async () => {
     setupPrismaMock()
 
     aliceToken = await signUserJwt({
       id: ALICE_ID,
-      username: 'alice',
-      email: 'alice@example.com',
+      username: "alice",
+      email: "alice@example.com",
     })
 
     bobToken = await signUserJwt({
       id: BOB_ID,
-      username: 'bob',
-      email: 'bob@example.com',
+      username: "bob",
+      email: "bob@example.com",
     })
 
     charlieToken = await signUserJwt({
       id: CHARLIE_ID,
-      username: 'charlie',
-      email: 'charlie@example.com',
+      username: "charlie",
+      email: "charlie@example.com",
     })
 
     adminToken = await signUserJwt({
       id: ADMIN_ID,
-      username: 'admin',
-      email: 'admin@example.com',
+      username: "admin",
+      email: "admin@example.com",
     })
   })
 
   // ===========================================================================
   // 1. POST /eleuthia/recommendations (Submit media recommendation)
   // ===========================================================================
-  describe('POST /eleuthia/recommendations', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("POST /eleuthia/recommendations", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            sourceType: 'anime',
+            sourceType: "anime",
             sourceId: 101,
-            targetType: 'manga',
+            targetType: "manga",
             targetId: 202,
           }),
         })
       )
       expect(res.status).toBe(401)
       const json = await res.json()
-      expect(json.code).toBe('unauthorized')
+      expect(json.code).toBe("unauthorized")
     })
 
-    it('fails (400) when given an invalid media type', async () => {
+    it("fails (400) when given an invalid media type", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            sourceType: 'invalid_type',
+            sourceType: "invalid_type",
             sourceId: 101,
-            targetType: 'anime',
+            targetType: "anime",
             targetId: 202,
           }),
         })
       )
       expect(res.status).toBe(400)
       const json = await res.json()
-      expect(json.code).toBe('bad-request')
+      expect(json.code).toBe("bad-request")
       expect(json.detail).toContain("Invalid media type: 'invalid_type'")
     })
 
-    it('fails (400) when attempting self-recommendation (same domain and same ID)', async () => {
+    it("fails (400) when attempting self-recommendation (same domain and same ID)", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            sourceType: 'anime',
+            sourceType: "anime",
             sourceId: 101,
-            targetType: 'anime',
+            targetType: "anime",
             targetId: 101,
           }),
         })
       )
       expect(res.status).toBe(400)
       const json = await res.json()
-      expect(json.code).toBe('bad-request')
-      expect(json.detail).toBe('Cannot recommend a media item to itself')
+      expect(json.code).toBe("bad-request")
+      expect(json.detail).toBe("Cannot recommend a media item to itself")
     })
 
-    it('fails (422) when payload is missing required fields', async () => {
+    it("fails (422) when payload is missing required fields", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            sourceType: 'anime',
+            sourceType: "anime",
             // Missing sourceId, targetType, targetId
           }),
         })
@@ -489,20 +530,20 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       expect(res.status).toBe(422)
     })
 
-    it('successfully submits a valid recommendation strictly by IDs', async () => {
+    it("successfully submits a valid recommendation strictly by IDs", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            sourceType: 'anime',
+            sourceType: "anime",
             sourceId: 101,
-            targetType: 'manga',
+            targetType: "manga",
             targetId: 202,
-            body: 'If you loved Steins;Gate anime, read the original manga or visual novel!',
+            body: "If you loved Steins;Gate anime, read the original manga or visual novel!",
           }),
         })
       )
@@ -511,55 +552,57 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       expect(json.success).toBe(true)
       expect(json.recommendation.id).toBe(1)
       expect(json.recommendation.userId).toBe(ALICE_ID)
-      expect(json.recommendation.sourceType).toBe('ANIME')
+      expect(json.recommendation.sourceType).toBe("ANIME")
       expect(json.recommendation.sourceId).toBe(101)
-      expect(json.recommendation.targetType).toBe('MANGA')
+      expect(json.recommendation.targetType).toBe("MANGA")
       expect(json.recommendation.targetId).toBe(202)
       expect(json.recommendation.body).toBe(
-        'If you loved Steins;Gate anime, read the original manga or visual novel!'
+        "If you loved Steins;Gate anime, read the original manga or visual novel!"
       )
       expect(json.recommendation.upvotes).toBe(0)
       expect(json.recommendation.downvotes).toBe(0)
       expect(json.recommendation.score).toBe(0)
       expect(json.recommendation.author.id).toBe(ALICE_ID)
-      expect(json.recommendation.author.username).toBe('alice')
-      expect(json.recommendation.author.displayName).toBe('Alice Wonderland')
-      expect(json.recommendation.author.avatarUrl).toBe('https://example.com/alice.png')
+      expect(json.recommendation.author.username).toBe("alice")
+      expect(json.recommendation.author.displayName).toBe("Alice Wonderland")
+      expect(json.recommendation.author.avatarUrl).toBe(
+        "https://example.com/alice.png"
+      )
     })
 
-    it('updates recommendation body if the user submits for the same media pair again (upsert)', async () => {
+    it("updates recommendation body if the user submits for the same media pair again (upsert)", async () => {
       // First submission
       await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            sourceType: 'anime',
+            sourceType: "anime",
             sourceId: 101,
-            targetType: 'manga',
+            targetType: "manga",
             targetId: 202,
-            body: 'Initial thoughts',
+            body: "Initial thoughts",
           }),
         })
       )
 
       // Updated submission
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            sourceType: 'anime',
+            sourceType: "anime",
             sourceId: 101,
-            targetType: 'manga',
+            targetType: "manga",
             targetId: 202,
-            body: 'Revised comprehensive explanation',
+            body: "Revised comprehensive explanation",
           }),
         })
       )
@@ -567,7 +610,7 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       expect(res.status).toBe(200)
       const json = await res.json()
       expect(json.recommendation.id).toBe(1)
-      expect(json.recommendation.body).toBe('Revised comprehensive explanation')
+      expect(json.recommendation.body).toBe("Revised comprehensive explanation")
       expect(mockRecommendations.length).toBe(1)
     })
   })
@@ -575,22 +618,25 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
   // ===========================================================================
   // 2. GET /eleuthia/recommendations/:type/:id (Get recommendations for media)
   // ===========================================================================
-  describe('GET /eleuthia/recommendations/:type/:id', () => {
-    it('fails (400) when given an invalid media type in URL', async () => {
+  describe("GET /eleuthia/recommendations/:type/:id", () => {
+    it("fails (400) when given an invalid media type in URL", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/not-a-media/101', {
-          method: 'GET',
-        })
+        new Request(
+          "http://localhost/eleuthia/recommendations/not-a-media/101",
+          {
+            method: "GET",
+          }
+        )
       )
       expect(res.status).toBe(400)
       const json = await res.json()
-      expect(json.code).toBe('bad-request')
+      expect(json.code).toBe("bad-request")
     })
 
-    it('returns empty list when media has no recommendations', async () => {
+    it("returns empty list when media has no recommendations", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/anime/999', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/recommendations/anime/999", {
+          method: "GET",
         })
       )
       expect(res.status).toBe(200)
@@ -603,63 +649,63 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       expect(json.pagination.hasMore).toBe(false)
     })
 
-    it('returns recommendations where media is either source or target', async () => {
+    it("returns recommendations where media is either source or target", async () => {
       // 1. Media is source: Anime 101 -> Manga 201
       await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            sourceType: 'anime',
+            sourceType: "anime",
             sourceId: 101,
-            targetType: 'manga',
+            targetType: "manga",
             targetId: 201,
-            body: 'Anime 101 fans will love Manga 201',
+            body: "Anime 101 fans will love Manga 201",
           }),
         })
       )
 
       // 2. Media is target: Movie 301 -> Anime 101
       await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${bobToken}`,
           },
           body: JSON.stringify({
-            sourceType: 'movie',
+            sourceType: "movie",
             sourceId: 301,
-            targetType: 'anime',
+            targetType: "anime",
             targetId: 101,
-            body: 'Movie 301 fans should check out Anime 101',
+            body: "Movie 301 fans should check out Anime 101",
           }),
         })
       )
 
       // 3. Unrelated recommendation: Manga 500 -> Manga 501
       await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${charlieToken}`,
           },
           body: JSON.stringify({
-            sourceType: 'manga',
+            sourceType: "manga",
             sourceId: 500,
-            targetType: 'manga',
+            targetType: "manga",
             targetId: 501,
           }),
         })
       )
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/anime/101', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/recommendations/anime/101", {
+          method: "GET",
         })
       )
 
@@ -671,19 +717,19 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       expect(json.recommendations[0].author.username).toBeDefined()
     })
 
-    it('populates userVote when caller is authenticated', async () => {
+    it("populates userVote when caller is authenticated", async () => {
       // Alice recommends Anime 101 -> Manga 201
       await app.handle(
-        new Request('http://localhost/eleuthia/recommendations', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            sourceType: 'anime',
+            sourceType: "anime",
             sourceId: 101,
-            targetType: 'manga',
+            targetType: "manga",
             targetId: 201,
           }),
         })
@@ -691,30 +737,30 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
 
       // Bob votes UPVOTE on recommendation #1
       await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1/vote', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations/1/vote", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${bobToken}`,
           },
-          body: JSON.stringify({ voteType: 'UPVOTE' }),
+          body: JSON.stringify({ voteType: "UPVOTE" }),
         })
       )
 
       // Bob queries recommendations -> userVote should be UPVOTE
       const bobRes = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/anime/101', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/recommendations/anime/101", {
+          method: "GET",
           headers: { authorization: `Bearer ${bobToken}` },
         })
       )
       const bobJson = await bobRes.json()
-      expect(bobJson.recommendations[0].userVote).toBe('UPVOTE')
+      expect(bobJson.recommendations[0].userVote).toBe("UPVOTE")
 
       // Charlie queries recommendations -> userVote should be null
       const charlieRes = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/anime/101', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/recommendations/anime/101", {
+          method: "GET",
           headers: { authorization: `Bearer ${charlieToken}` },
         })
       )
@@ -723,66 +769,69 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
 
       // Unauthenticated query -> userVote should be null or omitted
       const anonRes = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/anime/101', {
-          method: 'GET',
+        new Request("http://localhost/eleuthia/recommendations/anime/101", {
+          method: "GET",
         })
       )
       const anonJson = await anonRes.json()
       expect(anonJson.recommendations[0].userVote).toBeNull()
     })
 
-    it('paginates recommendations and sorts by highest score', async () => {
+    it("paginates recommendations and sorts by highest score", async () => {
       // Create 3 recommendations with varying scores
       mockRecommendations = [
         {
           id: 1,
           userId: ALICE_ID,
-          sourceType: 'ANIME',
+          sourceType: "ANIME",
           sourceId: 101,
-          targetType: 'MANGA',
+          targetType: "MANGA",
           targetId: 201,
-          body: 'Low score',
+          body: "Low score",
           upvotes: 1,
           downvotes: 0,
           score: 1,
-          createdAt: new Date('2026-01-01'),
-          updatedAt: new Date('2026-01-01'),
+          createdAt: new Date("2026-01-01"),
+          updatedAt: new Date("2026-01-01"),
         },
         {
           id: 2,
           userId: BOB_ID,
-          sourceType: 'ANIME',
+          sourceType: "ANIME",
           sourceId: 101,
-          targetType: 'MANGA',
+          targetType: "MANGA",
           targetId: 202,
-          body: 'High score',
+          body: "High score",
           upvotes: 10,
           downvotes: 1,
           score: 9,
-          createdAt: new Date('2026-01-02'),
-          updatedAt: new Date('2026-01-02'),
+          createdAt: new Date("2026-01-02"),
+          updatedAt: new Date("2026-01-02"),
         },
         {
           id: 3,
           userId: CHARLIE_ID,
-          sourceType: 'ANIME',
+          sourceType: "ANIME",
           sourceId: 101,
-          targetType: 'TV',
+          targetType: "TV",
           targetId: 203,
-          body: 'Medium score',
+          body: "Medium score",
           upvotes: 5,
           downvotes: 0,
           score: 5,
-          createdAt: new Date('2026-01-03'),
-          updatedAt: new Date('2026-01-03'),
+          createdAt: new Date("2026-01-03"),
+          updatedAt: new Date("2026-01-03"),
         },
       ]
 
       // Query page 1 with limit 2
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/anime/101?page=1&limit=2', {
-          method: 'GET',
-        })
+        new Request(
+          "http://localhost/eleuthia/recommendations/anime/101?page=1&limit=2",
+          {
+            method: "GET",
+          }
+        )
       )
       expect(res.status).toBe(200)
       const json = await res.json()
@@ -794,9 +843,12 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
 
       // Query page 2 with limit 2
       const res2 = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/anime/101?page=2&limit=2', {
-          method: 'GET',
-        })
+        new Request(
+          "http://localhost/eleuthia/recommendations/anime/101?page=2&limit=2",
+          {
+            method: "GET",
+          }
+        )
       )
       const json2 = await res2.json()
       expect(json2.recommendations.length).toBe(1)
@@ -804,11 +856,14 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       expect(json2.pagination.hasMore).toBe(false)
     })
 
-    it('fails (422) on invalid pagination limit (> 50)', async () => {
+    it("fails (422) on invalid pagination limit (> 50)", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/anime/101?limit=100', {
-          method: 'GET',
-        })
+        new Request(
+          "http://localhost/eleuthia/recommendations/anime/101?limit=100",
+          {
+            method: "GET",
+          }
+        )
       )
       expect(res.status).toBe(422)
     })
@@ -817,61 +872,61 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
   // ===========================================================================
   // 3. POST /eleuthia/recommendations/:id/vote (Vote on recommendation)
   // ===========================================================================
-  describe('POST /eleuthia/recommendations/:id/vote', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("POST /eleuthia/recommendations/:id/vote", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1/vote', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ voteType: 'UPVOTE' }),
+        new Request("http://localhost/eleuthia/recommendations/1/vote", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ voteType: "UPVOTE" }),
         })
       )
       expect(res.status).toBe(401)
       const json = await res.json()
-      expect(json.code).toBe('unauthorized')
+      expect(json.code).toBe("unauthorized")
     })
 
-    it('fails (404) when recommendation ID does not exist', async () => {
+    it("fails (404) when recommendation ID does not exist", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/999/vote', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations/999/vote", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ voteType: 'UPVOTE' }),
+          body: JSON.stringify({ voteType: "UPVOTE" }),
         })
       )
       expect(res.status).toBe(404)
       const json = await res.json()
-      expect(json.code).toBe('not-found')
+      expect(json.code).toBe("not-found")
     })
 
-    it('fails (422) on invalid voteType', async () => {
+    it("fails (422) on invalid voteType", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1/vote', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations/1/vote", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
-          body: JSON.stringify({ voteType: 'SUPER_LIKE' }),
+          body: JSON.stringify({ voteType: "SUPER_LIKE" }),
         })
       )
       expect(res.status).toBe(422)
     })
 
-    it('successfully votes UPVOTE, switches to DOWNVOTE, and clears vote with NONE', async () => {
+    it("successfully votes UPVOTE, switches to DOWNVOTE, and clears vote with NONE", async () => {
       // Create recommendation #1
       mockRecommendations = [
         {
           id: 1,
           userId: ALICE_ID,
-          sourceType: 'ANIME',
+          sourceType: "ANIME",
           sourceId: 101,
-          targetType: 'MANGA',
+          targetType: "MANGA",
           targetId: 201,
-          body: 'Great recommendation',
+          body: "Great recommendation",
           upvotes: 0,
           downvotes: 0,
           score: 0,
@@ -882,13 +937,13 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
 
       // 1. Bob votes UPVOTE
       const upRes = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1/vote', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations/1/vote", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${bobToken}`,
           },
-          body: JSON.stringify({ voteType: 'UPVOTE' }),
+          body: JSON.stringify({ voteType: "UPVOTE" }),
         })
       )
       expect(upRes.status).toBe(200)
@@ -897,17 +952,17 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       expect(upJson.upvotes).toBe(1)
       expect(upJson.downvotes).toBe(0)
       expect(upJson.score).toBe(1)
-      expect(upJson.userVote).toBe('UPVOTE')
+      expect(upJson.userVote).toBe("UPVOTE")
 
       // 2. Bob changes his vote to DOWNVOTE
       const downRes = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1/vote', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations/1/vote", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${bobToken}`,
           },
-          body: JSON.stringify({ voteType: 'DOWNVOTE' }),
+          body: JSON.stringify({ voteType: "DOWNVOTE" }),
         })
       )
       expect(downRes.status).toBe(200)
@@ -915,17 +970,17 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       expect(downJson.upvotes).toBe(0)
       expect(downJson.downvotes).toBe(1)
       expect(downJson.score).toBe(-1)
-      expect(downJson.userVote).toBe('DOWNVOTE')
+      expect(downJson.userVote).toBe("DOWNVOTE")
 
       // 3. Charlie also votes UPVOTE (net score becomes: 1 upvote, 1 downvote = score 0)
       const charlieRes = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1/vote', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations/1/vote", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${charlieToken}`,
           },
-          body: JSON.stringify({ voteType: 'UPVOTE' }),
+          body: JSON.stringify({ voteType: "UPVOTE" }),
         })
       )
       const charlieJson = await charlieRes.json()
@@ -935,13 +990,13 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
 
       // 4. Bob clears his vote with NONE
       const noneRes = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1/vote', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/recommendations/1/vote", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${bobToken}`,
           },
-          body: JSON.stringify({ voteType: 'NONE' }),
+          body: JSON.stringify({ voteType: "NONE" }),
         })
       )
       expect(noneRes.status).toBe(200)
@@ -950,48 +1005,48 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       expect(noneJson.downvotes).toBe(0)
       expect(noneJson.score).toBe(1)
       expect(noneJson.userVote).toBeNull()
-      expect(noneJson.message).toBe('Vote removed successfully')
+      expect(noneJson.message).toBe("Vote removed successfully")
     })
   })
 
   // ===========================================================================
   // 4. DELETE /eleuthia/recommendations/:id (Delete recommendation)
   // ===========================================================================
-  describe('DELETE /eleuthia/recommendations/:id', () => {
-    it('fails (401) when unauthenticated', async () => {
+  describe("DELETE /eleuthia/recommendations/:id", () => {
+    it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/recommendations/1", {
+          method: "DELETE",
         })
       )
       expect(res.status).toBe(401)
       const json = await res.json()
-      expect(json.code).toBe('unauthorized')
+      expect(json.code).toBe("unauthorized")
     })
 
-    it('fails (404) when recommendation ID does not exist', async () => {
+    it("fails (404) when recommendation ID does not exist", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/999', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/recommendations/999", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(404)
       const json = await res.json()
-      expect(json.code).toBe('not-found')
+      expect(json.code).toBe("not-found")
     })
 
-    it('fails (403) when user is not author and not administrator', async () => {
+    it("fails (403) when user is not author and not administrator", async () => {
       // Alice owns recommendation #1
       mockRecommendations = [
         {
           id: 1,
           userId: ALICE_ID,
-          sourceType: 'ANIME',
+          sourceType: "ANIME",
           sourceId: 101,
-          targetType: 'MANGA',
+          targetType: "MANGA",
           targetId: 201,
-          body: 'Alice recommendation',
+          body: "Alice recommendation",
           upvotes: 0,
           downvotes: 0,
           score: 0,
@@ -1002,29 +1057,29 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
 
       // Bob attempts to delete Alice's recommendation
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/recommendations/1", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${bobToken}` },
         })
       )
       expect(res.status).toBe(403)
       const json = await res.json()
-      expect(json.code).toBe('forbidden')
+      expect(json.code).toBe("forbidden")
       expect(json.detail).toBe(
-        'You do not have permission to delete this recommendation'
+        "You do not have permission to delete this recommendation"
       )
     })
 
-    it('allows author to delete their own recommendation', async () => {
+    it("allows author to delete their own recommendation", async () => {
       mockRecommendations = [
         {
           id: 1,
           userId: ALICE_ID,
-          sourceType: 'ANIME',
+          sourceType: "ANIME",
           sourceId: 101,
-          targetType: 'MANGA',
+          targetType: "MANGA",
           targetId: 201,
-          body: 'Alice recommendation',
+          body: "Alice recommendation",
           upvotes: 0,
           downvotes: 0,
           score: 0,
@@ -1034,8 +1089,8 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       ]
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/recommendations/1", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -1043,20 +1098,20 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       const json = await res.json()
       expect(json.success).toBe(true)
       expect(json.id).toBe(1)
-      expect(json.message).toBe('Recommendation deleted successfully')
+      expect(json.message).toBe("Recommendation deleted successfully")
       expect(mockRecommendations.length).toBe(0)
     })
 
-    it('allows system administrator to delete any recommendation', async () => {
+    it("allows system administrator to delete any recommendation", async () => {
       mockRecommendations = [
         {
           id: 1,
           userId: ALICE_ID,
-          sourceType: 'ANIME',
+          sourceType: "ANIME",
           sourceId: 101,
-          targetType: 'MANGA',
+          targetType: "MANGA",
           targetId: 201,
-          body: 'Alice recommendation',
+          body: "Alice recommendation",
           upvotes: 0,
           downvotes: 0,
           score: 0,
@@ -1066,8 +1121,8 @@ describe('Comprehensive Eleuthia Recommendations Test Suite', () => {
       ]
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/recommendations/1', {
-          method: 'DELETE',
+        new Request("http://localhost/eleuthia/recommendations/1", {
+          method: "DELETE",
           headers: { authorization: `Bearer ${adminToken}` },
         })
       )

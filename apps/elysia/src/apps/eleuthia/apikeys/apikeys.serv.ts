@@ -1,10 +1,10 @@
-import { randomBytes } from 'node:crypto'
-import { prisma, countOf, toDate } from '@NamelessLiberty/db'
-import { BaseService } from '../../../core/base/base.serv'
-import { hashApiKey, signApiKeyJwt } from '../../../core/utils/auth-crypto'
-import { invalidateApiKeyCache } from '../../../core/plugins/session'
-import { BadRequest, NotFound } from '../../../core/errors/http-errors'
-import type { EleuthiaApiKeysModel } from './apikeys.model'
+import { randomBytes } from "node:crypto"
+import { prisma, countOf, toDate } from "@NamelessLiberty/db"
+import { BaseService } from "../../../core/base/base.serv"
+import { hashApiKey, signApiKeyJwt } from "../../../core/utils/auth-crypto"
+import { invalidateApiKeyCache } from "../../../core/plugins/session"
+import { BadRequest, NotFound } from "../../../core/errors/http-errors"
+import type { EleuthiaApiKeysModel } from "./apikeys.model"
 
 function serializeApiKey(k: {
   id: string
@@ -40,8 +40,7 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
 
     const [total, keys] = await Promise.all([
       countOf(prisma.orm.public.ApiKey.where({ userId })),
-      prisma.orm.public.ApiKey
-        .where({ userId })
+      prisma.orm.public.ApiKey.where({ userId })
         .orderBy((k) => k.createdAt.desc())
         .offset(skip)
         .limit(limit)
@@ -63,33 +62,38 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
    */
   static async createKey(
     userId: string,
-    body: EleuthiaApiKeysModel['createBody']
+    body: EleuthiaApiKeysModel["createBody"]
   ) {
-    const rawName = (body.name || '').trim()
+    const rawName = (body.name || "").trim()
     if (!rawName) {
-      throw new BadRequest('API key name cannot be empty or contain only whitespace.')
+      throw new BadRequest(
+        "API key name cannot be empty or contain only whitespace."
+      )
     }
 
-    const user = await prisma.orm.public.User
-      .select('id', 'username', 'email', 'permissions')
-      .first({ id: userId })
+    const user = await prisma.orm.public.User.select(
+      "id",
+      "username",
+      "email",
+      "permissions"
+    ).first({ id: userId })
 
     if (!user) {
       throw new NotFound(`User account '${userId}' was not found.`)
     }
 
     let expiresAt: Date | null = null
-    if (typeof body.expirationDays === 'number' && body.expirationDays > 0) {
+    if (typeof body.expirationDays === "number" && body.expirationDays > 0) {
       expiresAt = new Date(
         Date.now() + body.expirationDays * 24 * 60 * 60 * 1000
       )
     }
 
-    const placeholderHash = randomBytes(16).toString('hex')
+    const placeholderHash = randomBytes(16).toString("hex")
     const created = await prisma.orm.public.ApiKey.create({
       userId,
       name: rawName.slice(0, 64),
-      prefix: 'iris-jwt',
+      prefix: "iris-jwt",
       hash: placeholderHash,
       expiresAt,
     })
@@ -105,9 +109,9 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
     const prefix = rawKey.slice(0, 17)
     const hash = hashApiKey(rawKey)
 
-    const updated = await prisma.orm.public.ApiKey
-      .where({ id: created.id })
-      .update({ prefix, hash })
+    const updated = await prisma.orm.public.ApiKey.where({
+      id: created.id,
+    }).update({ prefix, hash })
 
     return {
       success: true,
@@ -122,24 +126,27 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
   static async updateKey(
     userId: string,
     keyId: string,
-    body: EleuthiaApiKeysModel['updateBody']
+    body: EleuthiaApiKeysModel["updateBody"]
   ) {
-    const rawName = (body.name || '').trim()
+    const rawName = (body.name || "").trim()
     if (!rawName) {
-      throw new BadRequest('API key name cannot be empty or contain only whitespace.')
+      throw new BadRequest(
+        "API key name cannot be empty or contain only whitespace."
+      )
     }
 
-    const existing = await prisma.orm.public.ApiKey
-      .where({ id: keyId, userId })
-      .first()
+    const existing = await prisma.orm.public.ApiKey.where({
+      id: keyId,
+      userId,
+    }).first()
 
     if (!existing) {
       throw new NotFound(`API key with ID '${keyId}' was not found.`)
     }
 
-    const updated = await prisma.orm.public.ApiKey
-      .where({ id: existing.id })
-      .update({ name: rawName.slice(0, 64) })
+    const updated = await prisma.orm.public.ApiKey.where({
+      id: existing.id,
+    }).update({ name: rawName.slice(0, 64) })
 
     if (!updated) {
       throw new NotFound(`API key with ID '${keyId}' was not found.`)
@@ -155,17 +162,16 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
    * Delete an existing API key.
    */
   static async deleteKey(userId: string, keyId: string) {
-    const existing = await prisma.orm.public.ApiKey
-      .where({ id: keyId, userId })
-      .first()
+    const existing = await prisma.orm.public.ApiKey.where({
+      id: keyId,
+      userId,
+    }).first()
 
     if (!existing) {
       throw new NotFound(`API key with ID '${keyId}' was not found.`)
     }
 
-    await prisma.orm.public.ApiKey
-      .where({ id: existing.id })
-      .delete()
+    await prisma.orm.public.ApiKey.where({ id: existing.id }).delete()
 
     await invalidateApiKeyCache(existing.id)
 
@@ -180,17 +186,21 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
    * Signs a fresh JWT, updates database hash and prefix, clears lastUsedAt, and invalidates cache.
    */
   static async regenerateKey(userId: string, keyId: string) {
-    const existing = await prisma.orm.public.ApiKey
-      .where({ id: keyId, userId })
-      .first()
+    const existing = await prisma.orm.public.ApiKey.where({
+      id: keyId,
+      userId,
+    }).first()
 
     if (!existing) {
       throw new NotFound(`API key with ID '${keyId}' was not found.`)
     }
 
-    const user = await prisma.orm.public.User
-      .select('id', 'username', 'email', 'permissions')
-      .first({ id: userId })
+    const user = await prisma.orm.public.User.select(
+      "id",
+      "username",
+      "email",
+      "permissions"
+    ).first({ id: userId })
 
     if (!user) {
       throw new NotFound(`User account '${userId}' was not found.`)
@@ -207,13 +217,13 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
     const prefix = rawKey.slice(0, 17)
     const hash = hashApiKey(rawKey)
 
-    const updated = await prisma.orm.public.ApiKey
-      .where({ id: existing.id })
-      .update({
-        hash,
-        prefix,
-        lastUsedAt: null,
-      })
+    const updated = await prisma.orm.public.ApiKey.where({
+      id: existing.id,
+    }).update({
+      hash,
+      prefix,
+      lastUsedAt: null,
+    })
 
     if (!updated) {
       throw new NotFound(`API key with ID '${keyId}' was not found.`)

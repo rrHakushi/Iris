@@ -64,7 +64,9 @@ export async function fetchEleuthiaUser(
         )
       let userData: any = null
       if (isUuid) {
-        const res = await elysia.eleuthia.users({ userId: userIdOrUsername }).get()
+        const res = await elysia.eleuthia
+          .users({ userId: userIdOrUsername })
+          .get()
         if (!res.error && res.data?.user) {
           userData = res.data.user
         }
@@ -76,7 +78,9 @@ export async function fetchEleuthiaUser(
           (u) => u.username.toLowerCase() === userIdOrUsername.toLowerCase()
         )
         if (found) {
-          const profileRes = await elysia.eleuthia.users({ userId: found.id }).get()
+          const profileRes = await elysia.eleuthia
+            .users({ userId: found.id })
+            .get()
           if (!profileRes.error && profileRes.data?.user) {
             userData = profileRes.data.user
           }

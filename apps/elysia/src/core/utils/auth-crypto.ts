@@ -107,7 +107,13 @@ function getHkdfEncryptionKey(): Buffer {
     throw new Error("JWT_SECRET environment variable is required")
   }
   return Buffer.from(
-    hkdfSync("sha256", Buffer.from(secret, "utf8"), "iris-auth-crypto-salt-v2", "iris-totp-secret-v2", 32)
+    hkdfSync(
+      "sha256",
+      Buffer.from(secret, "utf8"),
+      "iris-auth-crypto-salt-v2",
+      "iris-totp-secret-v2",
+      32
+    )
   )
 }
 
@@ -179,8 +185,6 @@ export function decryptSecret(serialized: string): string {
   return decrypted.toString("utf8")
 }
 
-
-
 /**
  * Password verification utilizing native Bun.password.
  */
@@ -216,7 +220,9 @@ export interface ApiKeyTokenData {
   expiresAt?: Date | null
 }
 
-type JwtHelper = ReturnType<typeof createJwtPlugin>["~Singleton"]["decorator"]["jwt"]
+type JwtHelper = ReturnType<
+  typeof createJwtPlugin
+>["~Singleton"]["decorator"]["jwt"]
 
 function createJwtPlugin(secret: string) {
   return jwt({
@@ -333,10 +339,7 @@ export async function encryptPrivateKey(
     typeof secretKey === "string"
       ? Buffer.from(secretKey, "utf8")
       : Buffer.from(secretKey)
-  const encrypted = Buffer.concat([
-    cipher.update(secretBuffer),
-    cipher.final(),
-  ])
+  const encrypted = Buffer.concat([cipher.update(secretBuffer), cipher.final()])
   const authTag = cipher.getAuthTag()
 
   return `${salt.toString("hex")}:${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted.toString("hex")}`

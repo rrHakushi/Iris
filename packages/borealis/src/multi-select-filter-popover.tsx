@@ -71,7 +71,7 @@ export function MultiSelectFilterPopover({
     <DialogTrigger>
       <RACButton
         className={cn(
-          "inline-flex shrink-0 items-center justify-center font-medium transition-all outline-hidden select-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",
+          "inline-flex shrink-0 items-center justify-center font-medium outline-hidden transition-all select-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",
           "h-8 gap-1.5 rounded-2xl border px-3 text-xs backdrop-blur-md",
           hasSelection
             ? "border-primary/50 bg-primary/20 text-primary hover:bg-primary/25"
@@ -87,14 +87,17 @@ export function MultiSelectFilterPopover({
         placement="bottom start"
         offset={6}
         className={cn(
-          "z-50 w-64 overflow-hidden rounded-2xl border border-frost bg-frost p-0 text-zinc-100 shadow-2xl outline-hidden backdrop-blur-2xl duration-100",
+          "border-frost bg-frost z-50 w-64 overflow-hidden rounded-2xl border p-0 text-zinc-100 shadow-2xl outline-hidden backdrop-blur-2xl duration-100",
           "data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95"
         )}
       >
         <Dialog aria-label={label} className="flex flex-col outline-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-frost/50 px-3 py-2">
-            <Heading slot="title" className="text-xs font-semibold text-zinc-100">
+          <div className="border-frost/50 flex items-center justify-between border-b px-3 py-2">
+            <Heading
+              slot="title"
+              className="text-xs font-semibold text-zinc-100"
+            >
               {label}
             </Heading>
             {hasSelection && (
@@ -111,7 +114,7 @@ export function MultiSelectFilterPopover({
 
           {/* Search bar inside popover */}
           {searchable && options.length > 7 && (
-            <div className="relative border-b border-frost/40 p-2">
+            <div className="border-frost/40 relative border-b p-2">
               <IconSearch className="pointer-events-none absolute start-4 top-1/2 z-10 size-3.5 -translate-y-1/2 text-zinc-500" />
               <Input
                 type="text"
@@ -119,7 +122,7 @@ export function MultiSelectFilterPopover({
                 placeholder={`Filter ${label.toLowerCase()}...`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-7 w-full rounded-xl border border-frost bg-zinc-900/80 ps-7 pe-6 text-xs text-zinc-100 placeholder:text-zinc-500 focus-visible:bg-zinc-900 focus-visible:ring-1 focus-visible:ring-primary backdrop-blur-md"
+                className="border-frost h-7 w-full rounded-xl border bg-zinc-900/80 ps-7 pe-6 text-xs text-zinc-100 backdrop-blur-md placeholder:text-zinc-500 focus-visible:bg-zinc-900 focus-visible:ring-1 focus-visible:ring-primary"
               />
               {searchTerm && (
                 <Button
@@ -175,9 +178,7 @@ export function MultiSelectFilterPopover({
                       <span
                         className={cn(
                           "font-mono text-[11px]",
-                          isChecked
-                            ? "text-primary/80"
-                            : "text-zinc-500"
+                          isChecked ? "text-primary/80" : "text-zinc-500"
                         )}
                       >
                         {opt.count}
@@ -193,4 +194,3 @@ export function MultiSelectFilterPopover({
     </DialogTrigger>
   )
 }
-

@@ -1,10 +1,10 @@
-import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
-import { Reflector } from "@nestjs/core";
-import { IRISBitField, IRISBitFieldResolvable } from "../bitfield.js";
+import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common"
+import { Reflector } from "@nestjs/core"
+import { IRISBitField, IRISBitFieldResolvable } from "../bitfield.js"
 import {
   PERMISSIONS_KEY,
   PermissionsMetadata,
-} from "./permissions.decorator.js";
+} from "./permissions.decorator.js"
 
 /**
  * Interface representing a user payload containing raw 32-bit permission integers.
@@ -13,7 +13,7 @@ export interface AuthenticatedUserPayload {
   /**
    * Raw array of 32-bit integers stored in the database representing user permissions.
    */
-  readonly permissions: readonly number[] | null;
+  readonly permissions: readonly number[] | null
 }
 
 /**
@@ -23,7 +23,7 @@ export interface RequestWithUser {
   /**
    * Authenticated user object or null if unauthenticated.
    */
-  readonly user: AuthenticatedUserPayload | null;
+  readonly user: AuthenticatedUserPayload | null
 }
 
 /**
@@ -55,29 +55,34 @@ export class PermissionsGuard implements CanActivate {
    * @returns `true` if authorized or if no permission metadata is set, `false` otherwise.
    */
   public canActivate(context: ExecutionContext): boolean {
-    const metadata = this.reflector.getAllAndOverride<PermissionsMetadata | null>(
-      PERMISSIONS_KEY,
-      [context.getHandler(), context.getClass()],
-    );
+    const metadata =
+      this.reflector.getAllAndOverride<PermissionsMetadata | null>(
+        PERMISSIONS_KEY,
+        [context.getHandler(), context.getClass()]
+      )
 
     if (metadata === null || metadata === undefined) {
-      return true;
+      return true
     }
 
-    const request = context.switchToHttp().getRequest<RequestWithUser>();
-    const user = request.user ?? null;
-    const userPermissions = user?.permissions ?? null;
+    const request = context.switchToHttp().getRequest<RequestWithUser>()
+    const user = request.user ?? null
+    const userPermissions = user?.permissions ?? null
 
     if (userPermissions === null || userPermissions.length === 0) {
-      return false;
+      return false
     }
 
-    const bitfield = new IRISBitField(userPermissions);
+    const bitfield = new IRISBitField(userPermissions)
 
     if (metadata.operator === "any") {
-      return metadata.flags.some((flag: IRISBitFieldResolvable) => bitfield.any(flag));
+      return metadata.flags.some((flag: IRISBitFieldResolvable) =>
+        bitfield.any(flag)
+      )
     }
 
-    return metadata.flags.every((flag: IRISBitFieldResolvable) => bitfield.has(flag));
+    return metadata.flags.every((flag: IRISBitFieldResolvable) =>
+      bitfield.has(flag)
+    )
   }
 }

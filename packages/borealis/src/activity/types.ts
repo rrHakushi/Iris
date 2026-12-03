@@ -101,7 +101,9 @@ export function formatScoreDisplay(score: unknown): string | null {
   return `${formatScoreNumber(val)}/10`
 }
 
-export function normalizeListStatusValue(status?: string | null): string | null {
+export function normalizeListStatusValue(
+  status?: string | null
+): string | null {
   if (!status) return null
   const upper = status.trim().toUpperCase()
   switch (upper) {
@@ -132,7 +134,8 @@ export function formatStatusLabel(
     case "IN_PROGRESS":
       if (mt === "MANGA" || mt === "BOOK") return "Reading"
       if (mt === "GAME") return "Playing"
-      if (mt === "MUSIC" || mt === "MUSIC_ALBUM" || mt === "MUSIC_TRACK") return "Listening"
+      if (mt === "MUSIC" || mt === "MUSIC_ALBUM" || mt === "MUSIC_TRACK")
+        return "Listening"
       if (mt === "ANIME" || mt === "TV" || mt === "MOVIE") return "Watching"
       return "In Progress"
     case "COMPLETED":
@@ -144,19 +147,25 @@ export function formatStatusLabel(
     case "PLANNED":
       if (mt === "MANGA" || mt === "BOOK") return "Plan to Read"
       if (mt === "GAME") return "Plan to Play"
-      if (mt === "MUSIC" || mt === "MUSIC_ALBUM" || mt === "MUSIC_TRACK") return "Plan to Listen"
-      if (mt === "ANIME" || mt === "TV" || mt === "MOVIE") return "Plan to Watch"
+      if (mt === "MUSIC" || mt === "MUSIC_ALBUM" || mt === "MUSIC_TRACK")
+        return "Plan to Listen"
+      if (mt === "ANIME" || mt === "TV" || mt === "MOVIE")
+        return "Plan to Watch"
       return "Planned"
     case "MAYBE":
       return "Maybe"
     case "REPEATING":
       if (mt === "MANGA" || mt === "BOOK") return "Rereading"
       if (mt === "GAME") return "Replaying"
-      if (mt === "MUSIC" || mt === "MUSIC_ALBUM" || mt === "MUSIC_TRACK") return "Relistening"
+      if (mt === "MUSIC" || mt === "MUSIC_ALBUM" || mt === "MUSIC_TRACK")
+        return "Relistening"
       if (mt === "ANIME" || mt === "TV" || mt === "MOVIE") return "Rewatching"
       return "Re-experiencing"
     default:
-      return normalized.charAt(0) + normalized.slice(1).toLowerCase().replace(/_/g, " ")
+      return (
+        normalized.charAt(0) +
+        normalized.slice(1).toLowerCase().replace(/_/g, " ")
+      )
   }
 }
 
@@ -191,9 +200,7 @@ export function getProgressUnitInfo(
   }
 }
 
-function getStatusTone(
-  status?: string | null
-): ActivityDiffPill["tone"] {
+function getStatusTone(status?: string | null): ActivityDiffPill["tone"] {
   const norm = normalizeListStatusValue(status)
   if (norm === "COMPLETED") return "success"
   if (norm === "DROPPED") return "danger"
@@ -240,7 +247,9 @@ export function buildActivityDiffs(item: ActivityItem): ActivityDiffPill[] {
           const fromStatus = change.from ? String(change.from) : null
           const toStatus = change.to ? String(change.to) : null
           if (!toStatus) break
-          const fromLabel = fromStatus ? formatStatusLabel(fromStatus, mt) : null
+          const fromLabel = fromStatus
+            ? formatStatusLabel(fromStatus, mt)
+            : null
           const toLabel = formatStatusLabel(toStatus, mt)
           pills.push({
             key: `status-${idx}`,
@@ -393,7 +402,8 @@ export function buildActivityDiffs(item: ActivityItem): ActivityDiffPill[] {
     normalizedType !== "LIST_ITEM_REMOVED"
   ) {
     const prevVol =
-      meta?.prevProgressVolumes !== null && meta?.prevProgressVolumes !== undefined
+      meta?.prevProgressVolumes !== null &&
+      meta?.prevProgressVolumes !== undefined
         ? Number(meta.prevProgressVolumes)
         : null
     pills.push({
@@ -412,7 +422,9 @@ export function buildActivityDiffs(item: ActivityItem): ActivityDiffPill[] {
     normalizedType !== "LIST_SCORE_UPDATED"
   ) {
     const prevPages =
-      typeof meta?.prevProgressPages === "number" ? meta.prevProgressPages : null
+      typeof meta?.prevProgressPages === "number"
+        ? meta.prevProgressPages
+        : null
     pills.push({
       key: "legacy-pages",
       label:
@@ -553,4 +565,3 @@ export function formatMediaTypeBadge(mediaType?: string | null): string | null {
       return mediaType
   }
 }
-

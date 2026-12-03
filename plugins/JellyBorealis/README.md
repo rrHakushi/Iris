@@ -32,6 +32,7 @@ The **Jellyfin Server Plugin for Borealis (JellyBorealis)** integrates your Jell
 ## Building the Plugin
 
 ### Prerequisites
+
 - [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) or [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 ### Build & Package for Release
@@ -45,6 +46,7 @@ python3 plugins/JellyBorealis/package.py
 ```
 
 This generates:
+
 - `releases/JellyBorealis/JellyBorealis_v<version>.zip`
 - `releases/JellyBorealis/manifest.json`
 
@@ -53,6 +55,7 @@ This generates:
 When pushed to `main`, Drone CI automatically runs the release step. If the `github_token` secret is configured in Drone CI, it creates the GitHub release tag (`jellyborealis-v<version>`) and uploads the release asset automatically.
 
 You can also trigger release publication manually from your local terminal:
+
 ```bash
 GITHUB_TOKEN=ghp_xxx pnpm plugin:borealis:release
 ```

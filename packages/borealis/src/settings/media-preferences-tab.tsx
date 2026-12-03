@@ -5,7 +5,10 @@ import { useTranslations } from "next-intl"
 import { useUser } from "@/context/user-context"
 import { elysia } from "@/lib/elysia"
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
-import { type MediaTitleLanguage, getMediaPreferences } from "@NamelessLiberty/shared"
+import {
+  type MediaTitleLanguage,
+  getMediaPreferences,
+} from "@NamelessLiberty/shared"
 import {
   Card,
   CardHeader,
@@ -79,7 +82,10 @@ export function MediaPreferencesSettingsTab({
 
       if (error || !data?.user) {
         const errorMsg =
-          error && typeof error.value === "object" && error.value && "message" in error.value
+          error &&
+          typeof error.value === "object" &&
+          error.value &&
+          "message" in error.value
             ? String((error.value as { message?: unknown }).message)
             : "Failed to update media preferences"
         throw new Error(errorMsg)

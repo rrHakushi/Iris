@@ -28,7 +28,10 @@ import {
 } from "@workspace/ui/components/select"
 import { elysia } from "@/lib/elysia"
 import { ReliquaryIconPicker } from "./icon-picker"
-import { extractApiErrorMessage, type ReliquaryDocDetail } from "./reliquary-types"
+import {
+  extractApiErrorMessage,
+  type ReliquaryDocDetail,
+} from "./reliquary-types"
 
 export interface CreateDocDialogProps {
   open: boolean
@@ -105,17 +108,23 @@ export function CreateDocDialog({
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("docTitle")}</label>
+          <label className="text-xs font-medium text-foreground">
+            {t("docTitle")}
+          </label>
           <Input
             value={title}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setTitle(e.target.value)
+            }
             placeholder={t("docTitlePlaceholder")}
             required
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("description")}</label>
+          <label className="text-xs font-medium text-foreground">
+            {t("description")}
+          </label>
           <Input
             value={description}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -127,7 +136,9 @@ export function CreateDocDialog({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">{t("category")}</label>
+            <label className="text-xs font-medium text-foreground">
+              {t("category")}
+            </label>
             <Select
               selectedKey={category}
               onSelectionChange={(k) => setCategory(k as ReliquaryCategory)}
@@ -154,7 +165,9 @@ export function CreateDocDialog({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">{t("visibility")}</label>
+            <label className="text-xs font-medium text-foreground">
+              {t("visibility")}
+            </label>
             <Select
               selectedKey={visibility}
               onSelectionChange={(k) => setVisibility(k as ReliquaryVisibility)}
@@ -182,16 +195,22 @@ export function CreateDocDialog({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("tags")}</label>
+          <label className="text-xs font-medium text-foreground">
+            {t("tags")}
+          </label>
           <Input
             value={tagsRaw}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTagsRaw(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setTagsRaw(e.target.value)
+            }
             placeholder={t("tagsPlaceholder")}
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("icon")}</label>
+          <label className="text-xs font-medium text-foreground">
+            {t("icon")}
+          </label>
           <ReliquaryIconPicker value={icon} onChange={setIcon} />
         </div>
 

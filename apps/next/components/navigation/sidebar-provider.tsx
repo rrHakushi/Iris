@@ -378,7 +378,8 @@ function areConfigsEqual(a?: SidebarConfig, b?: SidebarConfig): boolean {
   for (let s = 0; s < a.length; s++) {
     const secA = a[s]!
     const secB = b[s]!
-    if (secA.section !== secB.section || secA.dataKey !== secB.dataKey) return false
+    if (secA.section !== secB.section || secA.dataKey !== secB.dataKey)
+      return false
     if (secA.items.length !== secB.items.length) return false
     for (let i = 0; i < secA.items.length; i++) {
       const itA = secA.items[i]!

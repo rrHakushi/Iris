@@ -37,7 +37,10 @@ const STATS_CATEGORIES: Array<{
   { id: "book", name: "Books", icon: IconBook },
 ]
 
-export function StatsTab({ username, userId }: StatsTabProps): React.JSX.Element {
+export function StatsTab({
+  username,
+  userId,
+}: StatsTabProps): React.JSX.Element {
   const [selectedType, setSelectedType] = useState<StatsCategoryType>("all")
 
   return (
@@ -68,7 +71,11 @@ export function StatsTab({ username, userId }: StatsTabProps): React.JSX.Element
 
       {/* Overarching Combined Stats vs Media-Specific Stats */}
       {selectedType === "all" ? (
-        <CombinedStatsView key={`${username}-combined`} username={username} userId={userId} />
+        <CombinedStatsView
+          key={`${username}-combined`}
+          username={username}
+          userId={userId}
+        />
       ) : (
         <MediaStatsTab
           key={`${username}-${selectedType}`}
@@ -80,4 +87,3 @@ export function StatsTab({ username, userId }: StatsTabProps): React.JSX.Element
     </div>
   )
 }
-

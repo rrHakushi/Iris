@@ -22,7 +22,8 @@ export function CipherIcon({
   size = "md",
   className = "",
 }: CipherIconProps) {
-  const subtype = item.data?.itemType || (item.type === "SSH_KEY" ? "ssh" : "login")
+  const subtype =
+    item.data?.itemType || (item.type === "SSH_KEY" ? "ssh" : "login")
 
   const containerSizes = {
     sm: "size-8 rounded-lg",
@@ -58,4 +59,3 @@ export function CipherIcon({
     </div>
   )
 }
-

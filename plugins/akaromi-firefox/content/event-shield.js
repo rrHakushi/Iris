@@ -46,7 +46,11 @@
           if (e.isTrusted) {
             if (evtName === "input" && activeInputHandler) {
               activeInputHandler()
-            } else if (evtName === "keydown" && e.key === "Enter" && activeEnterHandler) {
+            } else if (
+              evtName === "keydown" &&
+              e.key === "Enter" &&
+              activeEnterHandler
+            ) {
               activeEnterHandler()
             }
           }

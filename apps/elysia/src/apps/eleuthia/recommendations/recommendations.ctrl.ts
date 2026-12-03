@@ -1,19 +1,21 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaRecommendationsModel } from './recommendations.model'
-import { EleuthiaRecommendationsServ } from './recommendations.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { EleuthiaRecommendationsModel } from "./recommendations.model"
+import { EleuthiaRecommendationsServ } from "./recommendations.serv"
 
-export const eleuthiaRecommendations = new Elysia({ prefix: '/eleuthia/recommendations' })
+export const eleuthiaRecommendations = new Elysia({
+  prefix: "/eleuthia/recommendations",
+})
   .use(session())
 
   // --- 1. POST /eleuthia/recommendations (Submit media recommendation) ---
   .post(
-    '/',
+    "/",
     {
       body: EleuthiaRecommendationsModel.submitBody,
       detail: {
-        summary: 'Submit media recommendation strictly by media IDs',
-        tags: ['Eleuthia Recommendations'],
+        summary: "Submit media recommendation strictly by media IDs",
+        tags: ["Eleuthia Recommendations"],
       },
       response: {
         200: EleuthiaRecommendationsModel.submitResponse,
@@ -24,19 +26,23 @@ export const eleuthiaRecommendations = new Elysia({ prefix: '/eleuthia/recommend
     },
     async ({ body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaRecommendationsServ.submitRecommendation(user.id, body)
+      return await EleuthiaRecommendationsServ.submitRecommendation(
+        user.id,
+        body
+      )
     }
   )
 
   // --- 2. GET /eleuthia/recommendations/:type/:id (Get recommendations for media - 10 per page default) ---
   .get(
-    '/:type/:id',
+    "/:type/:id",
     {
       params: EleuthiaRecommendationsModel.mediaParam,
       query: EleuthiaRecommendationsModel.listRecommendationsQuery,
       detail: {
-        summary: 'Get recommendations for media strictly by media domain and ID (10 per page default)',
-        tags: ['Eleuthia Recommendations'],
+        summary:
+          "Get recommendations for media strictly by media domain and ID (10 per page default)",
+        tags: ["Eleuthia Recommendations"],
       },
       response: {
         200: EleuthiaRecommendationsModel.listRecommendationsResponse,
@@ -57,12 +63,13 @@ export const eleuthiaRecommendations = new Elysia({ prefix: '/eleuthia/recommend
 
   // --- 3. DELETE /eleuthia/recommendations/:id (Delete recommendation) ---
   .delete(
-    '/:id',
+    "/:id",
     {
       params: EleuthiaRecommendationsModel.recommendationParam,
       detail: {
-        summary: 'Delete recommendation strictly by numerical recommendation ID',
-        tags: ['Eleuthia Recommendations'],
+        summary:
+          "Delete recommendation strictly by numerical recommendation ID",
+        tags: ["Eleuthia Recommendations"],
       },
       response: {
         200: EleuthiaRecommendationsModel.deleteResponse,
@@ -83,13 +90,13 @@ export const eleuthiaRecommendations = new Elysia({ prefix: '/eleuthia/recommend
 
   // --- 4. POST /eleuthia/recommendations/:id/vote (Vote on recommendation) ---
   .post(
-    '/:id/vote',
+    "/:id/vote",
     {
       params: EleuthiaRecommendationsModel.recommendationParam,
       body: EleuthiaRecommendationsModel.voteBody,
       detail: {
-        summary: 'Vote on recommendation strictly by recommendation ID',
-        tags: ['Eleuthia Recommendations'],
+        summary: "Vote on recommendation strictly by recommendation ID",
+        tags: ["Eleuthia Recommendations"],
       },
       response: {
         200: EleuthiaRecommendationsModel.voteResponse,

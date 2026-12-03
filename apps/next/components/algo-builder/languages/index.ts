@@ -7,7 +7,12 @@ import { jsonConfig } from "./json"
 import { pythonConfig } from "./python"
 import { rustConfig } from "./rust"
 import { typescriptConfig } from "./typescript"
-import type { AlgoLanguageConfig, AlgoLanguageId, AlgoToken, SyntaxDiagnostic } from "./types"
+import type {
+  AlgoLanguageConfig,
+  AlgoLanguageId,
+  AlgoToken,
+  SyntaxDiagnostic,
+} from "./types"
 
 export const ALGO_LANGUAGE_CONFIGS: AlgoLanguageConfig[] = [
   typescriptConfig,
@@ -33,8 +38,17 @@ export function highlightAlgoLine(line: string, lang?: string): AlgoToken[] {
   return tokenizeAlgoLine(line, getAlgoLanguageConfig(lang))
 }
 
-export function checkAlgoSyntax(code: string, lang?: string): SyntaxDiagnostic[] {
+export function checkAlgoSyntax(
+  code: string,
+  lang?: string
+): SyntaxDiagnostic[] {
   return checkAlgoSyntaxWithConfig(code, getAlgoLanguageConfig(lang))
 }
 
-export type { AlgoLanguageConfig, AlgoLanguageId, AlgoToken, AlgoTokenKind, SyntaxDiagnostic } from "./types"
+export type {
+  AlgoLanguageConfig,
+  AlgoLanguageId,
+  AlgoToken,
+  AlgoTokenKind,
+  SyntaxDiagnostic,
+} from "./types"

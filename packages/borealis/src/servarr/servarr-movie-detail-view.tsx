@@ -27,7 +27,12 @@ import {
   IconEdit,
   IconDeviceTv,
 } from "@tabler/icons-react"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@workspace/ui/components/tabs"
 import {
   Dialog,
   DialogFooter,
@@ -108,7 +113,9 @@ export function ServarrMovieDetailView({
   const [extraFiles, setExtraFiles] = useState<any[]>([])
   const [altTitles, setAltTitles] = useState<any[]>([])
   const [movieHistory, setMovieHistory] = useState<any[]>([])
-  const [qualityProfiles, setQualityProfiles] = useState<{ id: number; name: string }[]>([])
+  const [qualityProfiles, setQualityProfiles] = useState<
+    { id: number; name: string }[]
+  >([])
   const [editForm, setEditForm] = useState<{
     monitored: boolean
     qualityProfileId: number
@@ -186,9 +193,11 @@ export function ServarrMovieDetailView({
 
       if (linkRes.ok && linkRes.data?.href) setBorealisHref(linkRes.data.href)
       if (credRes.ok && Array.isArray(credRes.data)) setCredits(credRes.data)
-      if (extraRes.ok && Array.isArray(extraRes.data)) setExtraFiles(extraRes.data)
+      if (extraRes.ok && Array.isArray(extraRes.data))
+        setExtraFiles(extraRes.data)
       if (altRes.ok && Array.isArray(altRes.data)) setAltTitles(altRes.data)
-      if (histRes.ok && Array.isArray(histRes.data)) setMovieHistory(histRes.data)
+      if (histRes.ok && Array.isArray(histRes.data))
+        setMovieHistory(histRes.data)
       if (qpRes.ok && Array.isArray(qpRes.data)) setQualityProfiles(qpRes.data)
     },
     [movieId]
@@ -702,7 +711,10 @@ export function ServarrMovieDetailView({
                         {c.character || c.job || c.type}
                       </p>
                     </div>
-                    <Badge variant="outline" className="ms-2 shrink-0 text-[10px]">
+                    <Badge
+                      variant="outline"
+                      className="ms-2 shrink-0 text-[10px]"
+                    >
                       {c.type || "cast"}
                     </Badge>
                   </div>
@@ -726,7 +738,10 @@ export function ServarrMovieDetailView({
                     <span className="truncate font-mono text-foreground">
                       {ef.relativePath}
                     </span>
-                    <Badge variant="outline" className="ms-2 shrink-0 text-[10px]">
+                    <Badge
+                      variant="outline"
+                      className="ms-2 shrink-0 text-[10px]"
+                    >
                       {ef.type || ef.extension}
                     </Badge>
                   </div>
@@ -743,7 +758,11 @@ export function ServarrMovieDetailView({
             ) : (
               <div className="flex flex-wrap gap-2 rounded-2xl border border-border/40 bg-card p-4">
                 {altTitles.map((at) => (
-                  <Badge key={at.id ?? at.title} variant="secondary" className="text-xs">
+                  <Badge
+                    key={at.id ?? at.title}
+                    variant="secondary"
+                    className="text-xs"
+                  >
                     {at.title}
                     {at.language?.name ? ` (${at.language.name})` : ""}
                   </Badge>
@@ -777,7 +796,9 @@ export function ServarrMovieDetailView({
                         <td className="max-w-xs truncate p-3 font-mono text-muted-foreground">
                           {h.sourceTitle}
                         </td>
-                        <td className="p-3">{h.quality?.quality?.name || "—"}</td>
+                        <td className="p-3">
+                          {h.quality?.quality?.name || "—"}
+                        </td>
                         <td className="p-3 text-muted-foreground">
                           {formatDate(h.date)}
                         </td>
@@ -844,7 +865,10 @@ export function ServarrMovieDetailView({
             <Select
               selectedKey={editForm.minimumAvailability}
               onSelectionChange={(v) =>
-                setEditForm((prev) => ({ ...prev, minimumAvailability: String(v) }))
+                setEditForm((prev) => ({
+                  ...prev,
+                  minimumAvailability: String(v),
+                }))
               }
             >
               <SelectTrigger className="h-9 text-xs">

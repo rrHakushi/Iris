@@ -88,7 +88,8 @@ export function UnlockVaultDialog({
                 Unlock Encryption Vault
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
-                Enter your account password to decrypt your zero-knowledge encryption keys.
+                Enter your account password to decrypt your zero-knowledge
+                encryption keys.
               </DialogDescription>
             </div>
           </div>
@@ -125,7 +126,7 @@ export function UnlockVaultDialog({
               tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute inset-y-0 end-0 flex items-center pe-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="absolute inset-y-0 end-0 flex cursor-pointer items-center pe-3 text-muted-foreground transition-colors hover:text-foreground"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? (

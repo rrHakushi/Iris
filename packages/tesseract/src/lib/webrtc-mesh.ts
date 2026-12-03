@@ -84,21 +84,21 @@ type ControlMessage =
 
 type XferFrameHeader =
   | {
-    type: "xfer:start"
-    transferId: string
-    mode: "pull" | "direct"
-    fileCount: number
-    totalBytes: number
-  }
+      type: "xfer:start"
+      transferId: string
+      mode: "pull" | "direct"
+      fileCount: number
+      totalBytes: number
+    }
   | {
-    type: "file:start"
-    index: number
-    fileId: string
-    name: string
-    relativePath: string
-    size: number
-    mimeType: string
-  }
+      type: "file:start"
+      index: number
+      fileId: string
+      name: string
+      relativePath: string
+      size: number
+      mimeType: string
+    }
   | { type: "file:end"; index: number }
   | { type: "xfer:end" }
   | { type: "xfer:cancel"; reason?: string }
@@ -141,7 +141,11 @@ export interface WebRtcMeshCallbacks {
     totalBytes: number
   ) => void
   onTransferCompleted: (transferId: string) => void
-  onTransferFailed: (transferId: string, reason: string, cancelled?: boolean) => void
+  onTransferFailed: (
+    transferId: string,
+    reason: string,
+    cancelled?: boolean
+  ) => void
 }
 
 interface OutgoingSendControl {
@@ -242,7 +246,9 @@ export class TesseractWebRtcMesh {
 
     const shouldInitiate = forceRestart || this.selfPeerId < peerId
     if (shouldInitiate) {
-      const ctrl = slot.pc.createDataChannel("tesseract-ctrl", { ordered: true })
+      const ctrl = slot.pc.createDataChannel("tesseract-ctrl", {
+        ordered: true,
+      })
       this.attachControlChannel(slot, ctrl)
       void this.initiateOffer(slot)
     }
@@ -313,7 +319,10 @@ export class TesseractWebRtcMesh {
     throw new Error("Peer P2P data channel did not open in time")
   }
 
-  public async handleOfferSignal(fromPeerId: string, sdp: unknown): Promise<void> {
+  public async handleOfferSignal(
+    fromPeerId: string,
+    sdp: unknown
+  ): Promise<void> {
     if (this.destroyed || !this.selfPeerId) return
 
     const incomingSessionId = extractSdpSessionId(sdp)
@@ -371,7 +380,10 @@ export class TesseractWebRtcMesh {
     }
   }
 
-  public async handleAnswerSignal(fromPeerId: string, sdp: unknown): Promise<void> {
+  public async handleAnswerSignal(
+    fromPeerId: string,
+    sdp: unknown
+  ): Promise<void> {
     const slot = this.peers.get(fromPeerId)
     if (!slot) return
 
@@ -428,7 +440,10 @@ export class TesseractWebRtcMesh {
       throw new Error("Target peer is no longer connected")
     }
 
-    if (slot.relayFallback && (!slot.ctrlChannel || slot.ctrlChannel.readyState !== "open")) {
+    if (
+      slot.relayFallback &&
+      (!slot.ctrlChannel || slot.ctrlChannel.readyState !== "open")
+    ) {
       return this.sendFilesOverRelay(slot, transferId, mode, files)
     }
 
@@ -527,7 +542,7 @@ export class TesseractWebRtcMesh {
               type: "xfer:cancel",
               reason: control.cancelReason || "Cancelled by sender",
             })
-          } catch { }
+          } catch {}
         }
         this.callbacks.onTransferFailed(
           transferId,
@@ -544,14 +559,21 @@ export class TesseractWebRtcMesh {
       if (control.ackTimeout) clearTimeout(control.ackTimeout)
       this.outgoing.delete(transferId)
       try {
-        if (channel.readyState === "open" || channel.readyState === "connecting") {
+        if (
+          channel.readyState === "open" ||
+          channel.readyState === "connecting"
+        ) {
           channel.close()
         }
-      } catch { }
+      } catch {}
     }
   }
 
-  public cancelTransfer(transferId: string, peerId?: string, reason?: string): void {
+  public cancelTransfer(
+    transferId: string,
+    peerId?: string,
+    reason?: string
+  ): void {
     const out = this.outgoing.get(transferId)
     if (out) {
       out.cancelled = true
@@ -565,7 +587,7 @@ export class TesseractWebRtcMesh {
           })
           out.channel.close()
         }
-      } catch { }
+      } catch {}
     }
 
     const inc = this.incoming.get(transferId)
@@ -573,7 +595,7 @@ export class TesseractWebRtcMesh {
       inc.cancelled = true
       try {
         inc.channel?.close()
-      } catch { }
+      } catch {}
       void this.abortIncomingState(inc, reason || "Cancelled by receiver", true)
     }
 
@@ -744,7 +766,10 @@ export class TesseractWebRtcMesh {
     }
   }
 
-  private handleRemoteTransferCancel(transferId: string, reason?: string): void {
+  private handleRemoteTransferCancel(
+    transferId: string,
+    reason?: string
+  ): void {
     const out = this.outgoing.get(transferId)
     if (out) {
       out.cancelled = true
@@ -752,7 +777,7 @@ export class TesseractWebRtcMesh {
       out.ackResolve?.()
       try {
         out.channel?.close()
-      } catch { }
+      } catch {}
     }
 
     const inc = this.incoming.get(transferId)
@@ -760,12 +785,8 @@ export class TesseractWebRtcMesh {
       inc.cancelled = true
       try {
         inc.channel?.close()
-      } catch { }
-      void this.abortIncomingState(
-        inc,
-        reason || "Cancelled by sender",
-        true
-      )
+      } catch {}
+      void this.abortIncomingState(inc, reason || "Cancelled by sender", true)
     }
   }
 
@@ -899,7 +920,7 @@ export class TesseractWebRtcMesh {
         this.callbacks.onTransferCompleted(state.transferId)
         try {
           state.channel?.close()
-        } catch { }
+        } catch {}
         return
       }
 
@@ -954,7 +975,7 @@ export class TesseractWebRtcMesh {
     try {
       if (state.singleSink) await state.singleSink.abort()
       if (state.multiSink) await state.multiSink.abort()
-    } catch { }
+    } catch {}
 
     this.callbacks.onTransferFailed(state.transferId, reason, cancelled)
   }
@@ -1226,7 +1247,9 @@ export class TesseractWebRtcMesh {
 
     const activeState = state
     const payload: string | ArrayBuffer =
-      frameType === "chunk" ? (base64ToUint8Array(data).buffer as ArrayBuffer) : data
+      frameType === "chunk"
+        ? (base64ToUint8Array(data).buffer as ArrayBuffer)
+        : data
 
     activeState.chain = activeState.chain.then(async () => {
       if (activeState.cancelled) return
@@ -1383,7 +1406,7 @@ export class TesseractWebRtcMesh {
         out.ackResolve?.()
         try {
           out.channel?.close()
-        } catch { }
+        } catch {}
       }
     }
 
@@ -1395,17 +1418,23 @@ export class TesseractWebRtcMesh {
 
     try {
       slot.ctrlChannel?.close()
-    } catch { }
+    } catch {}
     try {
       slot.pc.close()
-    } catch { }
+    } catch {}
   }
 }
 
 export function buildTransferItemMetaList(
   items: Array<
     | { id: string; kind: "file"; name: string; size: number; mimeType: string }
-    | { id: string; kind: "folder"; name: string; totalSize: number; fileCount: number }
+    | {
+        id: string
+        kind: "folder"
+        name: string
+        totalSize: number
+        fileCount: number
+      }
     | { id: string; kind: "text"; content: string }
   >
 ): TesseractTransferItemMeta[] {

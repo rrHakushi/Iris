@@ -41,7 +41,8 @@ export class SimklAdapter extends BaseConnectionAdapter {
 
   private getClientId(): string {
     const raw = Bun.env.SIMKL_CLIENT_ID
-    if (!raw) throw new Error("Missing required environment variable: SIMKL_CLIENT_ID");
+    if (!raw)
+      throw new Error("Missing required environment variable: SIMKL_CLIENT_ID")
     return raw
       .trim()
       .replace(/^["']|["']$/g, "")
@@ -50,7 +51,10 @@ export class SimklAdapter extends BaseConnectionAdapter {
 
   private getClientSecret(): string {
     const raw = Bun.env.SIMKL_CLIENT_SECRET
-    if (!raw) throw new Error("Missing required environment variable: SIMKL_CLIENT_SECRET");
+    if (!raw)
+      throw new Error(
+        "Missing required environment variable: SIMKL_CLIENT_SECRET"
+      )
     return raw
       .trim()
       .replace(/^["']|["']$/g, "")
@@ -144,9 +148,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async testConnection(
-    credentials: ConnectionCredentials
-  ): Promise<{
+  async testConnection(credentials: ConnectionCredentials): Promise<{
     ok: boolean
     message?: string
     profile?: ConnectionUserProfile
@@ -167,7 +169,11 @@ export class SimklAdapter extends BaseConnectionAdapter {
     credentials?: ConnectionCredentials,
     options?: SearchOptions
   ): Promise<MediaSearchResult[]> {
-    if (options?.type === "MANGA" || options?.type === "BOOK" || options?.type === "GAME") {
+    if (
+      options?.type === "MANGA" ||
+      options?.type === "BOOK" ||
+      options?.type === "GAME"
+    ) {
       return []
     }
 
@@ -315,7 +321,9 @@ export class SimklAdapter extends BaseConnectionAdapter {
       ])
 
       if (idResult) {
-        const deduped = textResults.filter((r) => r.externalId !== idResult.externalId)
+        const deduped = textResults.filter(
+          (r) => r.externalId !== idResult.externalId
+        )
         return [idResult, ...deduped]
       }
       return textResults
@@ -371,7 +379,11 @@ export class SimklAdapter extends BaseConnectionAdapter {
         }
 
         const item = await this.fetchJson<any>(url.toString(), { headers })
-        if (!item || item.error || (!item.title && !item.title_en && !item.ids)) {
+        if (
+          !item ||
+          item.error ||
+          (!item.title && !item.title_en && !item.ids)
+        ) {
           continue
         }
 
@@ -392,11 +404,7 @@ export class SimklAdapter extends BaseConnectionAdapter {
           externalId: String(simklId),
           provider: "SIMKL",
           mediaType:
-            catType === "movies"
-              ? "MOVIE"
-              : catType === "tv"
-                ? "TV"
-                : "ANIME",
+            catType === "movies" ? "MOVIE" : catType === "tv" ? "TV" : "ANIME",
           title: {
             userPreferred: primaryTitle,
             english: item.title_en,
@@ -489,7 +497,11 @@ export class SimklAdapter extends BaseConnectionAdapter {
       )
     }
 
-    if (payload.mediaType === "MANGA" || payload.mediaType === "BOOK" || payload.mediaType === "GAME") {
+    if (
+      payload.mediaType === "MANGA" ||
+      payload.mediaType === "BOOK" ||
+      payload.mediaType === "GAME"
+    ) {
       return false
     }
 

@@ -50,7 +50,10 @@ export function detectDeviceMetadata(): {
 
   let os = "Desktop"
   if (/iphone/.test(lower)) os = "iPhone"
-  else if (/ipad/.test(lower) || (/macintosh/.test(lower) && navigator.maxTouchPoints > 1)) {
+  else if (
+    /ipad/.test(lower) ||
+    (/macintosh/.test(lower) && navigator.maxTouchPoints > 1)
+  ) {
     os = "iPad"
   } else if (/android/.test(lower)) os = "Android"
   else if (/windows/.test(lower)) os = "Windows"
@@ -86,7 +89,10 @@ export function detectDeviceMetadata(): {
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B"
   const units = ["B", "KB", "MB", "GB", "TB"]
-  const exp = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
+  const exp = Math.min(
+    Math.floor(Math.log(bytes) / Math.log(1024)),
+    units.length - 1
+  )
   const val = bytes / 1024 ** exp
   return `${val >= 100 || exp === 0 ? val.toFixed(0) : val.toFixed(1)} ${units[exp]}`
 }
@@ -273,4 +279,3 @@ export function groupDirectoryInputFiles(
     files,
   }))
 }
-

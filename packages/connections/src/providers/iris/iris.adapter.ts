@@ -2,7 +2,7 @@ import {
   BaseConnectionAdapter,
   ConnectionAuthError,
   ConnectionError,
-} from "../base.adapter.js";
+} from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -18,31 +18,31 @@ import type {
   ProviderCapability,
   SearchOptions,
   UpdateMediaPayload,
-} from "../../types/index.js";
+} from "../../types/index.js"
 
 export interface IrisAuthUrlOptions extends AuthUrlOptions {
-  hostUrl?: string;
-  clientId?: string;
+  hostUrl?: string
+  clientId?: string
 }
 
 export interface IrisCredentials extends ConnectionCredentials {
-  accessToken?: string;
-  refreshToken?: string;
-  hostUrl?: string;
-  clientId?: string;
-  clientSecret?: string;
-  tokens?: OAuthTokens;
+  accessToken?: string
+  refreshToken?: string
+  hostUrl?: string
+  clientId?: string
+  clientSecret?: string
+  tokens?: OAuthTokens
 }
 
 export class IrisAdapter extends BaseConnectionAdapter {
-  readonly provider: ConnectionProvider = "IRIS";
-  readonly category: ConnectionCategory = "TRACKING";
-  readonly authType: ConnectionAuthType = "OAUTH2";
-  readonly iconUrl = "/android-chrome-512x512.png";
+  readonly provider: ConnectionProvider = "IRIS"
+  readonly category: ConnectionCategory = "TRACKING"
+  readonly authType: ConnectionAuthType = "OAUTH2"
+  readonly iconUrl = "/android-chrome-512x512.png"
 
   // IRIS instances can be configured dynamically per host or via environment variables
-  readonly requiredEnvVars = [] as const;
-  readonly optionalEnvVars = ["IRIS_CLIENT_ID", "IRIS_CLIENT_SECRET"] as const;
+  readonly requiredEnvVars = [] as const
+  readonly optionalEnvVars = ["IRIS_CLIENT_ID", "IRIS_CLIENT_SECRET"] as const
 
   readonly capabilities: ProviderCapability = {
     authType: "OAUTH2",
@@ -54,51 +54,54 @@ export class IrisAdapter extends BaseConnectionAdapter {
     supportsLibrarySync: true,
     supportsScrobble: true,
     supportsGamingLibrary: false,
-  };
+  }
 
   /**
    * Always considered configured because it supports dynamic client registration
    * and host URL inputs at runtime.
    */
   override isConfigured(): boolean {
-    return true;
+    return true
   }
 
   private normalizeHost(hostUrl?: string): string {
-    const raw = hostUrl || Bun.env.NEXT_PUBLIC_URL;
+    const raw = hostUrl || Bun.env.NEXT_PUBLIC_URL
     if (!raw) {
-      throw new Error("Missing required environment variable: NEXT_PUBLIC_URL");
+      throw new Error("Missing required environment variable: NEXT_PUBLIC_URL")
     }
-    return raw.replace(/\/+$/, "");
+    return raw.replace(/\/+$/, "")
   }
 
   /**
    * Generates authorization URL for a remote IRIS instance with PKCE.
    */
   async getAuthUrl(options: IrisAuthUrlOptions): Promise<AuthUrlResult> {
-    const host = this.normalizeHost(options.hostUrl);
-    const clientId = options.clientId || Bun.env.IRIS_CLIENT_ID || "iris_federation_client";
-    const state = options.state || Math.random().toString(36).substring(2);
-    const { codeVerifier, codeChallenge } = this.generatePkcePair(options.codeVerifier);
+    const host = this.normalizeHost(options.hostUrl)
+    const clientId =
+      options.clientId || Bun.env.IRIS_CLIENT_ID || "iris_federation_client"
+    const state = options.state || Math.random().toString(36).substring(2)
+    const { codeVerifier, codeChallenge } = this.generatePkcePair(
+      options.codeVerifier
+    )
 
     const scopes = options.scopes?.length
       ? options.scopes.join(" ")
-      : "identify profile email lists:read lists:write offline_access";
+      : "identify profile email lists:read lists:write offline_access"
 
-    const url = new URL(`${host}/oauth/authorize`);
-    url.searchParams.set("client_id", clientId);
-    url.searchParams.set("response_type", "code");
-    url.searchParams.set("redirect_uri", options.redirectUri);
-    url.searchParams.set("scope", scopes);
-    url.searchParams.set("state", state);
-    url.searchParams.set("code_challenge", codeChallenge);
-    url.searchParams.set("code_challenge_method", "S256");
+    const url = new URL(`${host}/oauth/authorize`)
+    url.searchParams.set("client_id", clientId)
+    url.searchParams.set("response_type", "code")
+    url.searchParams.set("redirect_uri", options.redirectUri)
+    url.searchParams.set("scope", scopes)
+    url.searchParams.set("state", state)
+    url.searchParams.set("code_challenge", codeChallenge)
+    url.searchParams.set("code_challenge_method", "S256")
 
     return {
       url: url.toString(),
       state,
       codeVerifier,
-    };
+    }
   }
 
   /**
@@ -110,40 +113,40 @@ export class IrisAdapter extends BaseConnectionAdapter {
     codeVerifier?: string,
     options?: { hostUrl?: string; [key: string]: unknown }
   ): Promise<OAuthTokens> {
-    const host = this.normalizeHost(options?.hostUrl);
-    const clientId = Bun.env.IRIS_CLIENT_ID || "iris_federation_client";
-    const clientSecret = Bun.env.IRIS_CLIENT_SECRET;
+    const host = this.normalizeHost(options?.hostUrl)
+    const clientId = Bun.env.IRIS_CLIENT_ID || "iris_federation_client"
+    const clientSecret = Bun.env.IRIS_CLIENT_SECRET
 
     const body: Record<string, string> = {
       grant_type: "authorization_code",
       code,
       redirect_uri: redirectUri,
       client_id: clientId,
-    };
+    }
 
     if (clientSecret) {
-      body.client_secret = clientSecret;
+      body.client_secret = clientSecret
     }
     if (codeVerifier) {
-      body.code_verifier = codeVerifier;
+      body.code_verifier = codeVerifier
     }
 
     const res = await this.fetchJson<{
-      access_token: string;
-      token_type?: string;
-      expires_in?: number;
-      refresh_token?: string;
-      scope?: string;
+      access_token: string
+      token_type?: string
+      expires_in?: number
+      refresh_token?: string
+      scope?: string
     }>(`${host}/oauth/token`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
-    });
+    })
 
-    const expiresIn = res.expires_in ?? 30 * 24 * 3600;
-    const expiresAt = new Date(Date.now() + expiresIn * 1000);
+    const expiresIn = res.expires_in ?? 30 * 24 * 3600
+    const expiresAt = new Date(Date.now() + expiresIn * 1000)
 
     return {
       accessToken: res.access_token,
@@ -152,7 +155,7 @@ export class IrisAdapter extends BaseConnectionAdapter {
       refreshToken: res.refresh_token,
       scope: res.scope,
       hostUrl: host,
-    };
+    }
   }
 
   /**
@@ -162,33 +165,34 @@ export class IrisAdapter extends BaseConnectionAdapter {
     refreshToken: string,
     credentials: IrisCredentials
   ): Promise<OAuthTokens> {
-    const host = this.normalizeHost(credentials.hostUrl);
-    const clientId = credentials.clientId || Bun.env.IRIS_CLIENT_ID || "iris_federation_client";
+    const host = this.normalizeHost(credentials.hostUrl)
+    const clientId =
+      credentials.clientId || Bun.env.IRIS_CLIENT_ID || "iris_federation_client"
 
     const body: Record<string, string> = {
       grant_type: "refresh_token",
       refresh_token: refreshToken,
       client_id: clientId,
-    };
+    }
     if (credentials.clientSecret) {
-      body.client_secret = credentials.clientSecret;
+      body.client_secret = credentials.clientSecret
     }
 
     const res = await this.fetchJson<{
-      access_token: string;
-      token_type?: string;
-      expires_in?: number;
-      refresh_token?: string;
-      scope?: string;
+      access_token: string
+      token_type?: string
+      expires_in?: number
+      refresh_token?: string
+      scope?: string
     }>(`${host}/oauth/token`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
-    });
+    })
 
-    const expiresIn = res.expires_in ?? 30 * 24 * 3600;
+    const expiresIn = res.expires_in ?? 30 * 24 * 3600
     return {
       accessToken: res.access_token,
       tokenType: res.token_type || "Bearer",
@@ -196,35 +200,40 @@ export class IrisAdapter extends BaseConnectionAdapter {
       refreshToken: res.refresh_token || refreshToken,
       scope: res.scope,
       hostUrl: host,
-    };
+    }
   }
 
   /**
    * Fetches user profile from the remote IRIS instance.
    */
-  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
-    const creds = credentials as IrisCredentials;
-    const token = creds.accessToken || creds.tokens?.accessToken;
+  async getProfile(
+    credentials: ConnectionCredentials
+  ): Promise<ConnectionUserProfile> {
+    const creds = credentials as IrisCredentials
+    const token = creds.accessToken || creds.tokens?.accessToken
     if (!token) {
-      throw new ConnectionAuthError("Missing access token for IRIS instance", this.provider);
+      throw new ConnectionAuthError(
+        "Missing access token for IRIS instance",
+        this.provider
+      )
     }
-    const host = this.normalizeHost(creds.hostUrl);
+    const host = this.normalizeHost(creds.hostUrl)
 
     const user = await this.fetchJson<{
-      sub?: string;
-      id?: string;
-      username: string;
-      name?: string;
-      email?: string;
-      picture?: string;
-      avatarUrl?: string;
+      sub?: string
+      id?: string
+      username: string
+      name?: string
+      email?: string
+      picture?: string
+      avatarUrl?: string
     }>(`${host}/oauth/userinfo`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    });
+    })
 
-    const id = user.id || user.sub || user.username;
+    const id = user.id || user.sub || user.username
     return {
       id,
       username: user.username,
@@ -232,20 +241,25 @@ export class IrisAdapter extends BaseConnectionAdapter {
       avatarUrl: user.avatarUrl || user.picture || undefined,
       profileUrl: `${host}/users/${user.username}`,
       email: user.email,
-    };
+    }
   }
 
   /**
    * Tests connection to remote IRIS instance using credentials.
    */
-  async testConnection(
-    credentials: ConnectionCredentials
-  ): Promise<{ ok: boolean; message?: string; profile?: ConnectionUserProfile }> {
+  async testConnection(credentials: ConnectionCredentials): Promise<{
+    ok: boolean
+    message?: string
+    profile?: ConnectionUserProfile
+  }> {
     try {
-      const profile = await this.getProfile(credentials);
-      return { ok: true, profile };
+      const profile = await this.getProfile(credentials)
+      return { ok: true, profile }
     } catch (err: any) {
-      return { ok: false, message: err.message || "Failed to reach remote IRIS instance" };
+      return {
+        ok: false,
+        message: err.message || "Failed to reach remote IRIS instance",
+      }
     }
   }
 
@@ -256,33 +270,36 @@ export class IrisAdapter extends BaseConnectionAdapter {
     credentials: IrisCredentials,
     mediaType?: MediaType
   ): Promise<LibraryItem[]> {
-    const token = credentials.accessToken || credentials.tokens?.accessToken;
+    const token = credentials.accessToken || credentials.tokens?.accessToken
     if (!token) {
-      throw new ConnectionAuthError("Missing access token for IRIS library sync", this.provider);
+      throw new ConnectionAuthError(
+        "Missing access token for IRIS library sync",
+        this.provider
+      )
     }
-    const host = this.normalizeHost(credentials.hostUrl);
+    const host = this.normalizeHost(credentials.hostUrl)
 
     try {
-      const typeQuery = mediaType ? `?type=${mediaType.toLowerCase()}` : "";
+      const typeQuery = mediaType ? `?type=${mediaType.toLowerCase()}` : ""
       const res = await this.fetchJson<{
-        success: boolean;
+        success: boolean
         items?: Array<{
-          id?: string;
-          mediaId: string;
-          title: string;
-          type: string;
-          status: string;
-          score?: number;
-          progress?: number;
-          totalCount?: number;
-        }>;
+          id?: string
+          mediaId: string
+          title: string
+          type: string
+          status: string
+          score?: number
+          progress?: number
+          totalCount?: number
+        }>
       }>(`${host}/lists${typeQuery}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      });
+      })
 
-      if (!res.items) return [];
+      if (!res.items) return []
 
       return res.items.map((item) => ({
         id: item.id || item.mediaId,
@@ -295,9 +312,9 @@ export class IrisAdapter extends BaseConnectionAdapter {
         progress: item.progress,
         totalProgress: item.totalCount,
         updatedAt: new Date(),
-      }));
+      }))
     } catch {
-      return [];
+      return []
     }
   }
 
@@ -306,23 +323,23 @@ export class IrisAdapter extends BaseConnectionAdapter {
     credentials: IrisCredentials,
     options?: SearchOptions
   ): Promise<MediaSearchResult[]> {
-    const host = this.normalizeHost(credentials.hostUrl);
-    const token = credentials.accessToken || credentials.tokens?.accessToken;
-    const type = options?.type?.toLowerCase() || "anime";
+    const host = this.normalizeHost(credentials.hostUrl)
+    const token = credentials.accessToken || credentials.tokens?.accessToken
+    const type = options?.type?.toLowerCase() || "anime"
 
     try {
       const res = await this.fetchJson<{
-        success: boolean;
+        success: boolean
         results?: Array<{
-          id: string;
-          title: string;
-          type: string;
-          coverImage?: string;
-          year?: number;
-        }>;
+          id: string
+          title: string
+          type: string
+          coverImage?: string
+          year?: number
+        }>
       }>(`${host}/search?q=${encodeURIComponent(query)}&type=${type}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      });
+      })
 
       return (res.results || []).map((r) => ({
         id: r.id,
@@ -334,9 +351,9 @@ export class IrisAdapter extends BaseConnectionAdapter {
         },
         coverImage: r.coverImage ? { large: r.coverImage } : undefined,
         releaseYear: r.year,
-      }));
+      }))
     } catch {
-      return [];
+      return []
     }
   }
 
@@ -344,9 +361,9 @@ export class IrisAdapter extends BaseConnectionAdapter {
     payload: UpdateMediaPayload,
     credentials: IrisCredentials
   ): Promise<boolean> {
-    const token = credentials.accessToken || credentials.tokens?.accessToken;
-    if (!token) return false;
-    const host = this.normalizeHost(credentials.hostUrl);
+    const token = credentials.accessToken || credentials.tokens?.accessToken
+    if (!token) return false
+    const host = this.normalizeHost(credentials.hostUrl)
 
     try {
       await this.fetchJson(`${host}/lists/items`, {
@@ -356,10 +373,10 @@ export class IrisAdapter extends BaseConnectionAdapter {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(payload),
-      });
-      return true;
+      })
+      return true
     } catch {
-      return false;
+      return false
     }
   }
 }

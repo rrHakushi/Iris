@@ -1,10 +1,5 @@
 export type MediaStatus =
-  | "RELEASED"
-  | "RELEASING"
-  | "UPCOMING"
-  | "CANCELLED"
-  | "HIATUS"
-  | "UNKNOWN"
+  "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
 
 /**
  * Direct canonical English mapping for media release status
@@ -21,11 +16,12 @@ export const MediaStatusText: Record<MediaStatus, string> = {
 /**
  * Normalizes any raw status string into a canonical MediaStatus key.
  */
-export function normalizeMediaStatus(
-  status?: string | null
-): MediaStatus {
+export function normalizeMediaStatus(status?: string | null): MediaStatus {
   if (!status) return "UNKNOWN"
-  const norm = String(status).toUpperCase().trim().replace(/[\s-]+/g, "_")
+  const norm = String(status)
+    .toUpperCase()
+    .trim()
+    .replace(/[\s-]+/g, "_")
 
   switch (norm) {
     case "RELEASED":
@@ -77,4 +73,3 @@ export function getMediaStatusText(
 
   return MediaStatusText[canonical] ?? "Unknown"
 }
-

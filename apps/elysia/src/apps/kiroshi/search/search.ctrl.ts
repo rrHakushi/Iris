@@ -1,22 +1,23 @@
-import { createHash } from 'node:crypto'
-import { Elysia } from 'elysia'
-import { prisma, toDate } from '@NamelessLiberty/db'
-import { session } from '../../../core/plugins/session'
-import { KiroshiSearchModel } from './search.model'
-import { KiroshiSearchServ } from './search.serv'
-import { Unauthorized } from '../../../core/errors/http-errors'
+import { createHash } from "node:crypto"
+import { Elysia } from "elysia"
+import { prisma, toDate } from "@NamelessLiberty/db"
+import { session } from "../../../core/plugins/session"
+import { KiroshiSearchModel } from "./search.model"
+import { KiroshiSearchServ } from "./search.serv"
+import { Unauthorized } from "../../../core/errors/http-errors"
 
-export const kiroshiSearch = new Elysia({ prefix: '/kiroshi' })
+export const kiroshiSearch = new Elysia({ prefix: "/kiroshi" })
   .use(session())
 
   // --- 1. GET /kiroshi/search (Web search via SearXNG backend) ---
   .get(
-    '/search',
+    "/search",
     {
       query: KiroshiSearchModel.searchQuery,
       detail: {
-        summary: 'Web search proxying upstream SearXNG with encrypted history and caching',
-        tags: ['Kiroshi Search'],
+        summary:
+          "Web search proxying upstream SearXNG with encrypted history and caching",
+        tags: ["Kiroshi Search"],
       },
       response: {
         200: KiroshiSearchModel.searchResponse,
@@ -34,19 +35,22 @@ export const kiroshiSearch = new Elysia({ prefix: '/kiroshi' })
       if (userSession.isAuthenticated && userSession.user) {
         authenticatedUserId = userSession.user.id
       } else {
-        const authHeader = request.headers.get('authorization') || ''
-        const xApiKey = request.headers.get('x-api-key') || request.headers.get('api-key')
+        const authHeader = request.headers.get("authorization") || ""
+        const xApiKey =
+          request.headers.get("x-api-key") || request.headers.get("api-key")
         const apiKey =
-          xApiKey || (authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null)
+          xApiKey ||
+          (authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : null)
 
         if (apiKey) {
-          const hash = createHash('sha256').update(apiKey).digest('hex')
-          const keyRecord = await prisma.orm.public.ApiKey
-            .where({ hash })
-            .first()
+          const hash = createHash("sha256").update(apiKey).digest("hex")
+          const keyRecord = await prisma.orm.public.ApiKey.where({
+            hash,
+          }).first()
           if (
             keyRecord &&
-            (!keyRecord.expiresAt || toDate(keyRecord.expiresAt).getTime() > Date.now())
+            (!keyRecord.expiresAt ||
+              toDate(keyRecord.expiresAt).getTime() > Date.now())
           ) {
             authenticatedUserId = keyRecord.userId
           }
@@ -55,7 +59,7 @@ export const kiroshiSearch = new Elysia({ prefix: '/kiroshi' })
 
       if (!authenticatedUserId) {
         throw new Unauthorized(
-          'Authentication required via IRIS session or header (x-api-key / Authorization).'
+          "Authentication required via IRIS session or header (x-api-key / Authorization)."
         )
       }
 
@@ -65,12 +69,12 @@ export const kiroshiSearch = new Elysia({ prefix: '/kiroshi' })
 
   // --- 2. GET /kiroshi/suggestions (Web search autocomplete suggestions) ---
   .get(
-    '/suggestions',
+    "/suggestions",
     {
       query: KiroshiSearchModel.suggestionsQuery,
       detail: {
-        summary: 'Get web search autocomplete suggestions from SearXNG',
-        tags: ['Kiroshi Search'],
+        summary: "Get web search autocomplete suggestions from SearXNG",
+        tags: ["Kiroshi Search"],
       },
       response: {
         200: KiroshiSearchModel.suggestionsResponse,

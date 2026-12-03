@@ -1,10 +1,10 @@
-import React from 'react'
-import nodemailer, { type Transporter } from 'nodemailer'
-import { render } from '@react-email/render'
-import { LogFactory, c } from '@NamelessLiberty/logger'
-import { MfaVerificationEmail, PasswordResetEmail } from './templates/index'
+import React from "react"
+import nodemailer, { type Transporter } from "nodemailer"
+import { render } from "@react-email/render"
+import { LogFactory, c } from "@NamelessLiberty/logger"
+import { MfaVerificationEmail, PasswordResetEmail } from "./templates/index"
 
-const logger = new LogFactory('Mailer')
+const logger = new LogFactory("Mailer")
 
 export interface SendMailParams {
   to: string
@@ -26,13 +26,15 @@ export function getTransporter(): Transporter | null {
   const pass = Bun.env.SMTP_PASS
 
   if (!host || !port || !user || !pass) {
-    throw new Error('Missing required SMTP environment variable(s): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS')
+    throw new Error(
+      "Missing required SMTP environment variable(s): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS"
+    )
   }
 
   transporter = nodemailer.createTransport({
     host,
     port: parseInt(port, 10),
-    secure: port === '465',
+    secure: port === "465",
     auth: { user, pass },
   })
   logger.info(`SMTP client configured for ${c.cyan(`${host}:${port}`)}`)
@@ -54,13 +56,13 @@ export async function sendDirectMail({
   html,
   text,
 }: SendMailParams): Promise<boolean> {
-  const isDev = Bun.env.BUN_ENV === 'development' || !Bun.env.BUN_ENV
-  const sendEmailInDev = Bun.env.SEND_EMAIL_IN_DEV === 'true'
+  const isDev = Bun.env.BUN_ENV === "development" || !Bun.env.BUN_ENV
+  const sendEmailInDev = Bun.env.SEND_EMAIL_IN_DEV === "true"
   const shouldSendRealMail = !isDev || sendEmailInDev
 
   const from = Bun.env.SMTP_FROM
   if (!from) {
-    throw new Error('Missing required environment variable: SMTP_FROM')
+    throw new Error("Missing required environment variable: SMTP_FROM")
   }
   const activeTransporter = shouldSendRealMail ? getTransporter() : null
 
@@ -76,21 +78,24 @@ export async function sendDirectMail({
       logger.info(`Email dispatched successfully to ${c.cyan(to)} (${subject})`)
       return true
     } catch (error: any) {
-      logger.error(`Failed to dispatch email to ${to}:`, error?.message || error)
+      logger.error(
+        `Failed to dispatch email to ${to}:`,
+        error?.message || error
+      )
       return false
     }
   }
 
   // Development Console Outbox Fallback
   console.log(`
-${c.yellow(c.bold('========================================='))}
-${c.yellow(c.bold('[DEV MAIL OUTBOX]'))}
-${c.bold('To:')}      ${c.cyan(to)}
-${c.bold('From:')}    ${c.dim(from)}
-${c.bold('Subject:')} ${c.green(subject)}
+${c.yellow(c.bold("========================================="))}
+${c.yellow(c.bold("[DEV MAIL OUTBOX]"))}
+${c.bold("To:")}      ${c.cyan(to)}
+${c.bold("From:")}    ${c.dim(from)}
+${c.bold("Subject:")} ${c.green(subject)}
 -----------------------------------------
 ${text.trim()}
-${c.yellow(c.bold('========================================='))}
+${c.yellow(c.bold("========================================="))}
 `)
 
   return true
@@ -103,7 +108,7 @@ export async function sendMfaVerificationEmailDirect({
   to,
   code,
   validityMinutes = 5,
-  appName = 'IRIS',
+  appName = "IRIS",
 }: {
   to: string
   code: string
@@ -136,7 +141,7 @@ export async function sendPasswordResetEmailDirect({
   to,
   resetUrl,
   validityMinutes = 15,
-  appName = 'IRIS',
+  appName = "IRIS",
 }: {
   to: string
   resetUrl: string

@@ -62,7 +62,9 @@ export function EpisodesTab({
   }
 
   // Format countdown string
-  const formatCountdown = (targetDate: string | Date | null | undefined): string | null => {
+  const formatCountdown = (
+    targetDate: string | Date | null | undefined
+  ): string | null => {
     if (!targetDate) return null
     const d = new Date(targetDate)
     const diff = d.getTime() - Date.now()
@@ -260,13 +262,18 @@ export function EpisodesTab({
       label: found?.title || `Season ${selectedSeason}`,
       count,
     }
-  }, [selectedSeason, mergedEpisodes.length, availableSeasons, episodesBySeason])
+  }, [
+    selectedSeason,
+    mergedEpisodes.length,
+    availableSeasons,
+    episodesBySeason,
+  ])
 
   return (
     <div className="flex flex-col gap-6">
       {/* Next Airing Banner (for ongoing / releasing series) */}
       {nextAiringInfo && nextAiringInfo.countdown && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-3.5 sm:px-5 backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-3.5 backdrop-blur-md sm:px-5">
           <div className="flex items-center gap-3">
             <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-primary">
               <IconClock className="size-4.5" aria-hidden="true" />
@@ -284,7 +291,7 @@ export function EpisodesTab({
           </div>
           <Badge
             variant="default"
-            className="font-mono text-xs font-bold tracking-wide uppercase px-2.5 py-1"
+            className="px-2.5 py-1 font-mono text-xs font-bold tracking-wide uppercase"
           >
             In {nextAiringInfo.countdown}
           </Badge>
@@ -298,14 +305,14 @@ export function EpisodesTab({
             <Button
               variant="outline"
               size="sm"
-              className="h-8 gap-2 rounded-xl border-border/60 bg-card/60 px-3 text-xs font-semibold backdrop-blur-md transition-colors hover:bg-muted cursor-pointer"
+              className="h-8 cursor-pointer gap-2 rounded-xl border-border/60 bg-card/60 px-3 text-xs font-semibold backdrop-blur-md transition-colors hover:bg-muted"
             >
               <span>{currentSeasonInfo.label}</span>
-              <span className="rounded-full bg-muted/80 px-1.5 py-0.2 font-mono text-[10px] font-bold text-muted-foreground">
+              <span className="py-0.2 rounded-full bg-muted/80 px-1.5 font-mono text-[10px] font-bold text-muted-foreground">
                 {currentSeasonInfo.count}
               </span>
               <IconChevronDown
-                className="size-3.5 text-muted-foreground shrink-0"
+                className="size-3.5 shrink-0 text-muted-foreground"
                 aria-hidden="true"
               />
             </Button>
@@ -315,12 +322,12 @@ export function EpisodesTab({
             >
               <DropdownMenuItem
                 onAction={() => setSelectedSeason("all")}
-                className="flex items-center justify-between gap-2 cursor-pointer rounded-xl px-2.5 py-1.5"
+                className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5"
               >
                 <div className="flex items-center gap-2">
                   {selectedSeason === "all" ? (
                     <IconCheck
-                      className="size-3.5 text-primary shrink-0"
+                      className="size-3.5 shrink-0 text-primary"
                       aria-hidden="true"
                     />
                   ) : (
@@ -337,7 +344,7 @@ export function EpisodesTab({
                     All Seasons
                   </span>
                 </div>
-                <span className="rounded-full bg-muted/80 px-1.5 py-0.2 font-mono text-[10px] font-bold text-muted-foreground">
+                <span className="py-0.2 rounded-full bg-muted/80 px-1.5 font-mono text-[10px] font-bold text-muted-foreground">
                   {mergedEpisodes.length}
                 </span>
               </DropdownMenuItem>
@@ -351,16 +358,19 @@ export function EpisodesTab({
                   <DropdownMenuItem
                     key={season.seasonNumber}
                     onAction={() => setSelectedSeason(season.seasonNumber)}
-                    className="flex items-center justify-between gap-2 cursor-pointer rounded-xl px-2.5 py-1.5"
+                    className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5"
                   >
                     <div className="flex items-center gap-2">
                       {isSelected ? (
                         <IconCheck
-                          className="size-3.5 text-primary shrink-0"
+                          className="size-3.5 shrink-0 text-primary"
                           aria-hidden="true"
                         />
                       ) : (
-                        <span className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span
+                          className="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
                       )}
                       <span
                         className={cn(
@@ -373,7 +383,7 @@ export function EpisodesTab({
                         {season.title}
                       </span>
                     </div>
-                    <span className="rounded-full bg-muted/80 px-1.5 py-0.2 font-mono text-[10px] font-bold text-muted-foreground">
+                    <span className="py-0.2 rounded-full bg-muted/80 px-1.5 font-mono text-[10px] font-bold text-muted-foreground">
                       {count}
                     </span>
                   </DropdownMenuItem>
@@ -384,84 +394,83 @@ export function EpisodesTab({
         </div>
       )}
 
-  {/* Episodes Grid Grouped by Season */ }
-{
-  totalDisplayEpisodes === 0 ? (
-    <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center text-sm text-muted-foreground">
-      No episode data available for this season.
-    </div>
-  ) : (
-  <div className="flex flex-col gap-8">
-    {seasonsToDisplay.map((season) => {
-      const seasonEpisodes =
-        episodesBySeason.get(season.seasonNumber) ?? []
-      if (seasonEpisodes.length === 0) return null
+      {/* Episodes Grid Grouped by Season */}
+      {totalDisplayEpisodes === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center text-sm text-muted-foreground">
+          No episode data available for this season.
+        </div>
+      ) : (
+        <div className="flex flex-col gap-8">
+          {seasonsToDisplay.map((season) => {
+            const seasonEpisodes =
+              episodesBySeason.get(season.seasonNumber) ?? []
+            if (seasonEpisodes.length === 0) return null
 
-      const groupTitle = hasMultipleSeasons
-        ? season.title
-        : (seasons?.[0]?.titlePrimary || "Episodes")
+            const groupTitle = hasMultipleSeasons
+              ? season.title
+              : seasons?.[0]?.titlePrimary || "Episodes"
 
-      return (
-        <BorealisCardGroup
-          key={season.seasonNumber}
-          title={groupTitle}
-          grid
-          variant="none"
-          gap="md"
-          contentClassName="grid-cols-1 md:grid-cols-2 2xl:grid-cols-3"
-          className="w-full"
-        >
-          {seasonEpisodes.map((ep) => {
-            const formattedDate = formatDateWithTime(ep.airDate)
-            const epBadge =
-              hasMultipleSeasons &&
-                typeof ep.seasonNumber === "number" &&
-                ep.seasonNumber > 0
-                ? `S${ep.seasonNumber} · E${ep.number}`
-                : `EP ${ep.number}`
+            return (
+              <BorealisCardGroup
+                key={season.seasonNumber}
+                title={groupTitle}
+                grid
+                variant="none"
+                gap="md"
+                contentClassName="grid-cols-1 md:grid-cols-2 2xl:grid-cols-3"
+                className="w-full"
+              >
+                {seasonEpisodes.map((ep) => {
+                  const formattedDate = formatDateWithTime(ep.airDate)
+                  const epBadge =
+                    hasMultipleSeasons &&
+                    typeof ep.seasonNumber === "number" &&
+                    ep.seasonNumber > 0
+                      ? `S${ep.seasonNumber} · E${ep.number}`
+                      : `EP ${ep.number}`
 
-            const badges: BorealisBadge[] = [
-              {
-                label: epBadge,
-                variant: "secondary",
-                className:
-                  "bg-frost border border-frost text-zinc-100 font-mono text-[10px] font-bold tracking-wider shadow-md backdrop-blur-md",
-              },
-            ]
+                  const badges: BorealisBadge[] = [
+                    {
+                      label: epBadge,
+                      variant: "secondary",
+                      className:
+                        "bg-frost border border-frost text-zinc-100 font-mono text-[10px] font-bold tracking-wider shadow-md backdrop-blur-md",
+                    },
+                  ]
 
-            if (ep.isAiringNow) {
-              badges.push({
-                label: "Airing Now",
-                variant: "default",
-                className:
-                  "bg-emerald-500/80 text-white font-mono text-[10px] font-bold backdrop-blur-md animate-pulse",
-              })
-            } else if (ep.isUpcoming) {
-              badges.push({
-                label: "Upcoming",
-                variant: "outline",
-                className:
-                  "border-cyan-500/50 bg-cyan-500/20 text-cyan-300 font-mono text-[10px] font-bold backdrop-blur-md",
-              })
-            }
+                  if (ep.isAiringNow) {
+                    badges.push({
+                      label: "Airing Now",
+                      variant: "default",
+                      className:
+                        "bg-emerald-500/80 text-white font-mono text-[10px] font-bold backdrop-blur-md animate-pulse",
+                    })
+                  } else if (ep.isUpcoming) {
+                    badges.push({
+                      label: "Upcoming",
+                      variant: "outline",
+                      className:
+                        "border-cyan-500/50 bg-cyan-500/20 text-cyan-300 font-mono text-[10px] font-bold backdrop-blur-md",
+                    })
+                  }
 
-            if (ep.isFiller) {
-              badges.push({
-                label: "Filler",
-                variant: "outline",
-                className:
-                  "border-amber-500/50 bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold backdrop-blur-md",
-              })
-            }
+                  if (ep.isFiller) {
+                    badges.push({
+                      label: "Filler",
+                      variant: "outline",
+                      className:
+                        "border-amber-500/50 bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold backdrop-blur-md",
+                    })
+                  }
 
-            if (ep.isRecap) {
-              badges.push({
-                label: "Recap",
-                variant: "outline",
-                className:
-                  "border-blue-500/50 bg-blue-500/20 text-blue-300 font-mono text-[10px] font-bold backdrop-blur-md",
-              })
-            }
+                  if (ep.isRecap) {
+                    badges.push({
+                      label: "Recap",
+                      variant: "outline",
+                      className:
+                        "border-blue-500/50 bg-blue-500/20 text-blue-300 font-mono text-[10px] font-bold backdrop-blur-md",
+                    })
+                  }
 
                   return (
                     <BorealisCard

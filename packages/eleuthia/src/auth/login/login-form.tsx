@@ -377,10 +377,9 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
     try {
       const targetIdent = (customIdentifier ?? identifier).trim() || undefined
-      const { data, error } =
-        await elysia.eleuthia.auth.qc.generate.post({
-          userIdentifier: targetIdent,
-        })
+      const { data, error } = await elysia.eleuthia.auth.qc.generate.post({
+        userIdentifier: targetIdent,
+      })
       if (error || !data) {
         throw new Error(t("failedGenerateCode"))
       }
@@ -400,12 +399,14 @@ export function LoginForm({ header, footer }: LoginFormProps) {
       {view === "credentials" &&
         sessionStatus === "authenticated" &&
         session?.user && (
-          <div className="rounded-xl border border-primary/30 bg-primary/10 p-3 flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/10 p-3">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-foreground truncate">
+              <p className="truncate text-xs font-medium text-foreground">
                 Already signed in as{" "}
                 <span className="font-semibold text-primary">
-                  {session.user.username || session.user.name || session.user.email}
+                  {session.user.username ||
+                    session.user.name ||
+                    session.user.email}
                 </span>
               </p>
               <p className="text-[11px] text-muted-foreground">
@@ -416,7 +417,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
               type="button"
               size="sm"
               onClick={handleContinueToLastApp}
-              className="shrink-0 gap-1.5 cursor-pointer"
+              className="shrink-0 cursor-pointer gap-1.5"
             >
               <span>Continue</span>
               <IconArrowRight className="size-3.5" />

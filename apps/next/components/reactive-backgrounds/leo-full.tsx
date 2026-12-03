@@ -22,4 +22,3 @@ export function LeoFullBackground(props: ReactiveBackgroundVariantProps) {
     />
   )
 }
-

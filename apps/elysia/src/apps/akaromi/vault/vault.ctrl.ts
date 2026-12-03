@@ -1,19 +1,19 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { AkaromiVaultModel } from './vault.model'
-import { AkaromiVaultServ } from './vault.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { AkaromiVaultModel } from "./vault.model"
+import { AkaromiVaultServ } from "./vault.serv"
 
-export const akaromiVault = new Elysia({ prefix: '/akaromi' })
+export const akaromiVault = new Elysia({ prefix: "/akaromi" })
   .use(session())
 
   // --- 1. GET /akaromi/sync (Full vault sync state) ---
   .get(
-    '/sync',
+    "/sync",
     {
       query: AkaromiVaultModel.syncQuery,
       detail: {
-        summary: 'Full or incremental vault synchronization state',
-        tags: ['Akaromi Vault'],
+        summary: "Full or incremental vault synchronization state",
+        tags: ["Akaromi Vault"],
       },
       response: {
         200: AkaromiVaultModel.syncResponse,
@@ -30,11 +30,11 @@ export const akaromiVault = new Elysia({ prefix: '/akaromi' })
 
   // --- 2. GET /akaromi/export (Export vault data) ---
   .get(
-    '/export',
+    "/export",
     {
       detail: {
-        summary: 'Export complete non-deleted vault data for backup',
-        tags: ['Akaromi Vault'],
+        summary: "Export complete non-deleted vault data for backup",
+        tags: ["Akaromi Vault"],
       },
       response: {
         200: AkaromiVaultModel.exportResponse,
@@ -49,12 +49,12 @@ export const akaromiVault = new Elysia({ prefix: '/akaromi' })
 
   // --- 3. POST /akaromi/import (Import vault data) ---
   .post(
-    '/import',
+    "/import",
     {
       body: AkaromiVaultModel.importBody,
       detail: {
-        summary: 'Import vault folders and ciphers with tempId remapping',
-        tags: ['Akaromi Vault'],
+        summary: "Import vault folders and ciphers with tempId remapping",
+        tags: ["Akaromi Vault"],
       },
       response: {
         200: AkaromiVaultModel.importResponse,

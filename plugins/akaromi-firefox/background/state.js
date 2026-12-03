@@ -4,10 +4,13 @@
 
 // Universal browser API shim (Firefox & Chromium compatible)
 const ext = typeof browser !== "undefined" ? browser : chrome
-const storage = typeof IrisStorage !== "undefined" ? IrisStorage : ext.storage.local
+const storage =
+  typeof IrisStorage !== "undefined" ? IrisStorage : ext.storage.local
 
 try {
-  ext.storage?.session?.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" })?.catch?.(() => {})
+  ext.storage?.session
+    ?.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" })
+    ?.catch?.(() => {})
 } catch {}
 
 // In-memory vault state (strictly zero-history, wiped on lock or restart)
@@ -46,7 +49,14 @@ async function clearVaultKeyFromSession() {
   pendingScannedTotpMemory = null
   if (ext.storage?.session) {
     await ext.storage.session
-      .remove(["vaultKeyHex", "encryptedVaultKey", "lastActive", "pendingScannedTotp", "pinUnlockData", "pinUnlockEnabled"])
+      .remove([
+        "vaultKeyHex",
+        "encryptedVaultKey",
+        "lastActive",
+        "pendingScannedTotp",
+        "pinUnlockData",
+        "pinUnlockEnabled",
+      ])
       .catch(() => {})
   }
 }
@@ -154,13 +164,10 @@ async function resetAutoLock(options = {}) {
       console.warn("[Akaromi] Could not create autoLock alarm:", e)
     }
 
-    autoLockTimer = setTimeout(
-      () => {
-        console.log("[Akaromi] Auto-locking vault due to inactivity")
-        lockVault()
-      },
-      remainingMs
-    )
+    autoLockTimer = setTimeout(() => {
+      console.log("[Akaromi] Auto-locking vault due to inactivity")
+      lockVault()
+    }, remainingMs)
   } else {
     try {
       ext.alarms?.clear("autoLock")
@@ -200,7 +207,12 @@ function lockVault() {
   } catch {}
   if (ext.storage?.session) {
     ext.storage.session
-      .remove(["vaultKeyHex", "encryptedVaultKey", "lastActive", "pendingScannedTotp"])
+      .remove([
+        "vaultKeyHex",
+        "encryptedVaultKey",
+        "lastActive",
+        "pendingScannedTotp",
+      ])
       .catch(() => {})
   }
   storage

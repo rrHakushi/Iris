@@ -1,14 +1,14 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { BorealisMangaModel } from './manga.model'
-import { BorealisMangaServ } from './manga.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { BorealisMangaModel } from "./manga.model"
+import { BorealisMangaServ } from "./manga.serv"
 
 // Split into small Elysia instances to avoid TS2589 (excessively deep type instantiation).
 const routes1 = new Elysia()
   .use(session())
 
   .get(
-    '',
+    "",
     {
       query: BorealisMangaModel.catalogQuery,
       response: {
@@ -16,9 +16,10 @@ const routes1 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get manga catalog',
-        description: 'Retrieves paginated manga catalog with cursor or page, supporting comprehensive multi-field filtering.',
-        tags: ['Borealis - Manga'],
+        summary: "Get manga catalog",
+        description:
+          "Retrieves paginated manga catalog with cursor or page, supporting comprehensive multi-field filtering.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ query }) => {
@@ -27,15 +28,16 @@ const routes1 = new Elysia()
   )
 
   .get(
-    '/filters',
+    "/filters",
     {
       response: {
         200: BorealisMangaModel.filtersResponse,
       },
       detail: {
-        summary: 'Get manga catalog filters',
-        description: 'Returns available filter facets and value counts for manga catalog.',
-        tags: ['Borealis - Manga'],
+        summary: "Get manga catalog filters",
+        description:
+          "Returns available filter facets and value counts for manga catalog.",
+        tags: ["Borealis - Manga"],
       },
     },
     async () => {
@@ -44,7 +46,7 @@ const routes1 = new Elysia()
   )
 
   .get(
-    '/:mangaId',
+    "/:mangaId",
     {
       params: BorealisMangaModel.param,
       response: {
@@ -53,9 +55,10 @@ const routes1 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get manga overview',
-        description: 'Retrieves complete metadata overview for a manga item by ID.',
-        tags: ['Borealis - Manga'],
+        summary: "Get manga overview",
+        description:
+          "Retrieves complete metadata overview for a manga item by ID.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId } }) => {
@@ -64,7 +67,7 @@ const routes1 = new Elysia()
   )
 
   .post(
-    '/:mangaId/refresh',
+    "/:mangaId/refresh",
     {
       params: BorealisMangaModel.param,
       response: {
@@ -74,9 +77,10 @@ const routes1 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Refresh manga metadata',
-        description: 'Enqueues background metadata refresh from external sources.',
-        tags: ['Borealis - Manga'],
+        summary: "Refresh manga metadata",
+        description:
+          "Enqueues background metadata refresh from external sources.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId }, session: userSession }) => {
@@ -89,7 +93,7 @@ const routes2 = new Elysia()
   .use(session())
 
   .get(
-    '/:mangaId/similar',
+    "/:mangaId/similar",
     {
       params: BorealisMangaModel.param,
       query: BorealisMangaModel.similarQuery,
@@ -99,9 +103,10 @@ const routes2 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get similar manga',
-        description: 'Retrieves algorithmic similarity recommendations (default 24 items).',
-        tags: ['Borealis - Manga'],
+        summary: "Get similar manga",
+        description:
+          "Retrieves algorithmic similarity recommendations (default 24 items).",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId }, query }) => {
@@ -110,7 +115,7 @@ const routes2 = new Elysia()
   )
 
   .get(
-    '/:mangaId/relations',
+    "/:mangaId/relations",
     {
       params: BorealisMangaModel.param,
       response: {
@@ -119,9 +124,10 @@ const routes2 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get manga relations',
-        description: 'Retrieves cross-media relations and franchise connections.',
-        tags: ['Borealis - Manga'],
+        summary: "Get manga relations",
+        description:
+          "Retrieves cross-media relations and franchise connections.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId } }) => {
@@ -130,7 +136,7 @@ const routes2 = new Elysia()
   )
 
   .get(
-    '/:mangaId/characters',
+    "/:mangaId/characters",
     {
       params: BorealisMangaModel.param,
       response: {
@@ -139,9 +145,9 @@ const routes2 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get manga characters',
-        description: 'Retrieves character cast members.',
-        tags: ['Borealis - Manga'],
+        summary: "Get manga characters",
+        description: "Retrieves character cast members.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId } }) => {
@@ -150,7 +156,7 @@ const routes2 = new Elysia()
   )
 
   .get(
-    '/:mangaId/staff',
+    "/:mangaId/staff",
     {
       params: BorealisMangaModel.param,
       response: {
@@ -159,9 +165,10 @@ const routes2 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get manga staff',
-        description: 'Retrieves author, illustrator, and publishing staff credits.',
-        tags: ['Borealis - Manga'],
+        summary: "Get manga staff",
+        description:
+          "Retrieves author, illustrator, and publishing staff credits.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId } }) => {
@@ -173,7 +180,7 @@ const routes3 = new Elysia()
   .use(session())
 
   .get(
-    '/:mangaId/images',
+    "/:mangaId/images",
     {
       params: BorealisMangaModel.param,
       response: {
@@ -182,9 +189,9 @@ const routes3 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get manga images',
-        description: 'Retrieves cover, banner, and image gallery.',
-        tags: ['Borealis - Manga'],
+        summary: "Get manga images",
+        description: "Retrieves cover, banner, and image gallery.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId } }) => {
@@ -193,7 +200,7 @@ const routes3 = new Elysia()
   )
 
   .get(
-    '/:mangaId/stats',
+    "/:mangaId/stats",
     {
       params: BorealisMangaModel.param,
       response: {
@@ -202,9 +209,10 @@ const routes3 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get manga statistics',
-        description: 'Retrieves score distribution, status counts, and aggregate metrics.',
-        tags: ['Borealis - Manga'],
+        summary: "Get manga statistics",
+        description:
+          "Retrieves score distribution, status counts, and aggregate metrics.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId } }) => {
@@ -213,7 +221,7 @@ const routes3 = new Elysia()
   )
 
   .get(
-    '/:mangaId/friends',
+    "/:mangaId/friends",
     {
       params: BorealisMangaModel.param,
       response: {
@@ -222,9 +230,10 @@ const routes3 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get friends tracking manga',
-        description: 'Retrieves friends tracking status and standardized primary (chapters) and secondary (volumes) progress.',
-        tags: ['Borealis - Manga'],
+        summary: "Get friends tracking manga",
+        description:
+          "Retrieves friends tracking status and standardized primary (chapters) and secondary (volumes) progress.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId }, session: userSession }) => {
@@ -234,7 +243,7 @@ const routes3 = new Elysia()
   )
 
   .get(
-    '/:mangaId/people',
+    "/:mangaId/people",
     {
       params: BorealisMangaModel.param,
       query: BorealisMangaModel.peopleQuery,
@@ -244,9 +253,10 @@ const routes3 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get public people tracking manga',
-        description: 'Retrieves paginated public user list entries for this manga item.',
-        tags: ['Borealis - Manga'],
+        summary: "Get public people tracking manga",
+        description:
+          "Retrieves paginated public user list entries for this manga item.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId }, query }) => {
@@ -258,7 +268,7 @@ const routes4 = new Elysia()
   .use(session())
 
   .get(
-    '/:mangaId/recommendations',
+    "/:mangaId/recommendations",
     {
       params: BorealisMangaModel.param,
       response: {
@@ -267,9 +277,9 @@ const routes4 = new Elysia()
         422: BorealisMangaModel.validationError,
       },
       detail: {
-        summary: 'Get manga recommendations',
-        description: 'Retrieves user community recommendations.',
-        tags: ['Borealis - Manga'],
+        summary: "Get manga recommendations",
+        description: "Retrieves user community recommendations.",
+        tags: ["Borealis - Manga"],
       },
     },
     async ({ params: { mangaId } }) => {
@@ -277,7 +287,7 @@ const routes4 = new Elysia()
     }
   )
 
-export const borealisManga = new Elysia({ prefix: '/borealis/manga' })
+export const borealisManga = new Elysia({ prefix: "/borealis/manga" })
   .use(routes1)
   .use(routes2)
   .use(routes3)

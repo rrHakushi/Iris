@@ -74,7 +74,9 @@ function MethodBadge({ method }: { method: string }) {
             : "text-zinc-400"
 
   return (
-    <span className={cn("w-11 shrink-0 font-mono text-[10px] font-bold", color)}>
+    <span
+      className={cn("w-11 shrink-0 font-mono text-[10px] font-bold", color)}
+    >
       {method}
     </span>
   )
@@ -212,7 +214,9 @@ export function NetworkPanel() {
                   </span>
                   <StatusBadge entry={entry} />
                   <span className="w-12 shrink-0 text-end font-mono text-[10px] text-muted-foreground">
-                    {entry.durationMs !== null ? `${entry.durationMs}ms` : "..."}
+                    {entry.durationMs !== null
+                      ? `${entry.durationMs}ms`
+                      : "..."}
                   </span>
                 </button>
               )

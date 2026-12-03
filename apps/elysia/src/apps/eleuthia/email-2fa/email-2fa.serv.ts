@@ -1,29 +1,29 @@
-import { randomInt } from 'node:crypto'
-import { verify as verifyTotpCode } from 'otplib'
-import { prisma, toDate } from '@NamelessLiberty/db'
-import { BaseMfaService } from '../_shared/base-mfa.serv'
-import { cache } from '../../../core/utils/cache'
+import { randomInt } from "node:crypto"
+import { verify as verifyTotpCode } from "otplib"
+import { prisma, toDate } from "@NamelessLiberty/db"
+import { BaseMfaService } from "../_shared/base-mfa.serv"
+import { cache } from "../../../core/utils/cache"
 import {
   verifyPassword,
   generateBackupCodes,
   decryptSecret,
   verifyBackupCode,
-} from '../../../core/utils/auth-crypto'
+} from "../../../core/utils/auth-crypto"
 import {
   BadRequest,
   NotFound,
   Unauthorized,
   TooManyRequests,
-} from '../../../core/errors/http-errors'
-import { EmailService } from '../../../core/email/email.serv'
-import type { EleuthiaEmail2faModel } from './email-2fa.model'
+} from "../../../core/errors/http-errors"
+import { EmailService } from "../../../core/email/email.serv"
+import type { EleuthiaEmail2faModel } from "./email-2fa.model"
 
 /**
  * Mask an email address for privacy in API responses (e.g. `al***e@example.com`).
  */
 export function maskEmail(email: string): string {
-  const [localPart, domain] = email.split('@')
-  if (!domain || !localPart) return '***@***'
+  const [localPart, domain] = email.split("@")
+  if (!domain || !localPart) return "***@***"
 
   if (localPart.length <= 2) {
     return `${localPart[0]}***@${domain}`
@@ -38,7 +38,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
   private static readonly instance = new EleuthiaEmail2faServ()
 
   private constructor() {
-    super('EleuthiaEmail2faServ')
+    super("EleuthiaEmail2faServ")
   }
   /**
    * Initiate Email 2FA setup for the authenticated user by generating
@@ -53,21 +53,23 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
     if (!user.email) {
       throw new BadRequest(
-        'An email address must be associated with your account before enabling Email 2FA.'
+        "An email address must be associated with your account before enabling Email 2FA."
       )
     }
 
     if (user.emailMfaEnabled) {
       throw new BadRequest(
-        'Email two-factor authentication is already enabled on this account.'
+        "Email two-factor authentication is already enabled on this account."
       )
     }
 
     // Cooldown check (60 seconds)
-    const cooldownActive = await cache.get<string>(`auth:email-2fa:cooldown:${user.id}`)
+    const cooldownActive = await cache.get<string>(
+      `auth:email-2fa:cooldown:${user.id}`
+    )
     if (cooldownActive) {
       throw new TooManyRequests(
-        'Please wait a moment before requesting another verification code.'
+        "Please wait a moment before requesting another verification code."
       )
     }
 
@@ -82,14 +84,14 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
     )
 
     // Set 60-second cooldown
-    await cache.set(`auth:email-2fa:cooldown:${user.id}`, '1', 60)
+    await cache.set(`auth:email-2fa:cooldown:${user.id}`, "1", 60)
 
     // Dispatch verification email via BullMQ / EmailService
     await EmailService.sendMfaVerificationEmail(user.email, code, 10)
 
     return {
       success: true,
-      message: 'Verification code sent to registered email',
+      message: "Verification code sent to registered email",
       email: maskEmail(user.email),
     }
   }
@@ -102,7 +104,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
    */
   static async sendEmail2fa(
     userId?: string | null,
-    body?: EleuthiaEmail2faModel['sendBody'] | null
+    body?: EleuthiaEmail2faModel["sendBody"] | null
   ) {
     // 1. Unauthenticated Login Challenge Flow via mfaTicket
     if (body?.mfaTicket) {
@@ -111,25 +113,27 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       )
 
       if (!ticketData || !ticketData.userId) {
-        throw new BadRequest('Invalid or expired MFA session ticket.')
+        throw new BadRequest("Invalid or expired MFA session ticket.")
       }
 
       const user = await prisma.orm.public.User.where({ id: ticketData.userId })
-        .select('id', 'email', 'emailMfaEnabled')
+        .select("id", "email", "emailMfaEnabled")
         .first()
 
       if (!user || !user.email) {
-        throw new NotFound('User account or email address not found.')
+        throw new NotFound("User account or email address not found.")
       }
 
       if (!user.emailMfaEnabled) {
-        throw new BadRequest('Email MFA is not enabled on this account.')
+        throw new BadRequest("Email MFA is not enabled on this account.")
       }
 
-      const cooldown = await cache.get<string>(`auth:email-2fa:cooldown:${user.id}`)
+      const cooldown = await cache.get<string>(
+        `auth:email-2fa:cooldown:${user.id}`
+      )
       if (cooldown) {
         throw new TooManyRequests(
-          'Please wait a moment before requesting another verification code.'
+          "Please wait a moment before requesting another verification code."
         )
       }
 
@@ -137,13 +141,13 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
       // Cache login code for 5 minutes (300 seconds)
       await cache.set(`auth:mfa-email-code:${user.id}`, code, 300)
-      await cache.set(`auth:email-2fa:cooldown:${user.id}`, '1', 60)
+      await cache.set(`auth:email-2fa:cooldown:${user.id}`, "1", 60)
 
       await EmailService.sendMfaVerificationEmail(user.email, code, 5)
 
       return {
         success: true,
-        message: 'Verification code sent to registered email',
+        message: "Verification code sent to registered email",
         email: maskEmail(user.email),
       }
     }
@@ -157,19 +161,21 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       }
 
       if (!user.email) {
-        throw new BadRequest('No email address registered for this account.')
+        throw new BadRequest("No email address registered for this account.")
       }
 
       if (user.emailMfaEnabled) {
         throw new BadRequest(
-          'Email two-factor authentication is already enabled on this account.'
+          "Email two-factor authentication is already enabled on this account."
         )
       }
 
-      const cooldown = await cache.get<string>(`auth:email-2fa:cooldown:${user.id}`)
+      const cooldown = await cache.get<string>(
+        `auth:email-2fa:cooldown:${user.id}`
+      )
       if (cooldown) {
         throw new TooManyRequests(
-          'Please wait a moment before requesting another verification code.'
+          "Please wait a moment before requesting another verification code."
         )
       }
 
@@ -180,18 +186,20 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
         { code, email: user.email },
         600
       )
-      await cache.set(`auth:email-2fa:cooldown:${user.id}`, '1', 60)
+      await cache.set(`auth:email-2fa:cooldown:${user.id}`, "1", 60)
 
       await EmailService.sendMfaVerificationEmail(user.email, code, 10)
 
       return {
         success: true,
-        message: 'Verification code sent to registered email',
+        message: "Verification code sent to registered email",
         email: maskEmail(user.email),
       }
     }
 
-    throw new Unauthorized('Authentication required or valid mfaTicket required.')
+    throw new Unauthorized(
+      "Authentication required or valid mfaTicket required."
+    )
   }
 
   /**
@@ -202,10 +210,10 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
    */
   static async verifyEmail2fa(
     userId?: string | null,
-    body?: EleuthiaEmail2faModel['verifyBody']
+    body?: EleuthiaEmail2faModel["verifyBody"]
   ) {
     if (!body || !body.code) {
-      throw new BadRequest('Verification code is required.')
+      throw new BadRequest("Verification code is required.")
     }
 
     const cleanCode = body.code.trim()
@@ -217,19 +225,23 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       )
 
       if (!ticketData || !ticketData.userId) {
-        throw new BadRequest('Invalid or expired MFA session ticket.')
+        throw new BadRequest("Invalid or expired MFA session ticket.")
       }
 
-      const user = await prisma.orm.public.User.where({ id: ticketData.userId }).first()
+      const user = await prisma.orm.public.User.where({
+        id: ticketData.userId,
+      }).first()
 
       if (!user) {
-        throw new NotFound('User account not found.')
+        throw new NotFound("User account not found.")
       }
 
       const hasMfaActive =
         user.emailMfaEnabled || user.TOTPEnabled || user.backupCodes.length > 0
       if (!hasMfaActive) {
-        throw new BadRequest('Multi-factor authentication is not active on this account.')
+        throw new BadRequest(
+          "Multi-factor authentication is not active on this account."
+        )
       }
 
       let isVerified = false
@@ -251,7 +263,9 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
       // Option B: Check cached Email OTP if not yet verified and email MFA is active
       if (!isVerified && user.emailMfaEnabled) {
-        const cachedCode = await cache.get<string>(`auth:mfa-email-code:${user.id}`)
+        const cachedCode = await cache.get<string>(
+          `auth:mfa-email-code:${user.id}`
+        )
         if (cachedCode && cachedCode === cleanCode) {
           isVerified = true
           await cache.del(`auth:mfa-email-code:${user.id}`)
@@ -277,10 +291,14 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
         if (attempts >= 4) {
           await cache.del(`auth:mfa-ticket:${body.mfaTicket}`)
           await cache.del(attemptKey)
-          throw new Unauthorized('Too many failed verification attempts. Please log in again.')
+          throw new Unauthorized(
+            "Too many failed verification attempts. Please log in again."
+          )
         }
         await cache.set(attemptKey, attempts + 1, 300)
-        throw new Unauthorized(`Invalid verification code. ${4 - attempts} attempt(s) remaining.`)
+        throw new Unauthorized(
+          `Invalid verification code. ${4 - attempts} attempt(s) remaining.`
+        )
       }
 
       // Cleanup single-use ticket and attempt counter via BaseMfaService
@@ -295,7 +313,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
       return {
         success: true,
-        message: 'Successfully verified and logged in',
+        message: "Successfully verified and logged in",
         token,
         user: {
           id: user.id,
@@ -311,7 +329,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
     // 2. Authenticated 2FA Setup Verification
     if (userId) {
       const user = await prisma.orm.public.User.where({ id: userId })
-        .include('passkeys')
+        .include("passkeys")
         .first()
 
       if (!user) {
@@ -324,12 +342,12 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
       if (!cachedSetup) {
         throw new BadRequest(
-          'Email 2FA setup session expired or was not initiated. Please request a new verification code.'
+          "Email 2FA setup session expired or was not initiated. Please request a new verification code."
         )
       }
 
       if (cachedSetup.code !== cleanCode) {
-        throw new BadRequest('Invalid verification code.')
+        throw new BadRequest("Invalid verification code.")
       }
 
       // Generate initial recovery backup codes if this is the first MFA method enabled
@@ -355,12 +373,14 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
       return {
         success: true,
-        message: 'Email two-factor authentication has been enabled',
+        message: "Email two-factor authentication has been enabled",
         backupCodes: plainBackupCodes,
       }
     }
 
-    throw new Unauthorized('Authentication required or valid mfaTicket required.')
+    throw new Unauthorized(
+      "Authentication required or valid mfaTicket required."
+    )
   }
 
   /**
@@ -369,10 +389,10 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
    */
   static async deleteEmail2fa(
     userId: string,
-    body?: EleuthiaEmail2faModel['deleteBody'] | null
+    body?: EleuthiaEmail2faModel["deleteBody"] | null
   ) {
     const user = await prisma.orm.public.User.where({ id: userId })
-      .include('passkeys')
+      .include("passkeys")
       .first()
 
     if (!user) {
@@ -381,18 +401,23 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
     if (!user.emailMfaEnabled) {
       throw new BadRequest(
-        'Email two-factor authentication is not currently enabled on this account.'
+        "Email two-factor authentication is not currently enabled on this account."
       )
     }
 
     // Enforce password confirmation to prevent unauthorized 2FA disablement
     if (user.passwordHash) {
       if (!body?.password) {
-        throw new BadRequest('Account password confirmation is required to disable Email 2FA.')
+        throw new BadRequest(
+          "Account password confirmation is required to disable Email 2FA."
+        )
       }
-      const isPasswordValid = await verifyPassword(body.password, user.passwordHash)
+      const isPasswordValid = await verifyPassword(
+        body.password,
+        user.passwordHash
+      )
       if (!isPasswordValid) {
-        throw new Unauthorized('Incorrect password confirmation.')
+        throw new Unauthorized("Incorrect password confirmation.")
       }
     }
 
@@ -409,7 +434,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
     return {
       success: true,
-      message: 'Email two-factor authentication has been disabled',
+      message: "Email two-factor authentication has been disabled",
     }
   }
 }

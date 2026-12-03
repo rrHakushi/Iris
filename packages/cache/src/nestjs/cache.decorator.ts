@@ -1,5 +1,5 @@
-import { Inject } from '@nestjs/common';
-import { CACHE_MANAGER } from './cache.constants.js';
+import { Inject } from "@nestjs/common"
+import { CACHE_MANAGER } from "./cache.constants.js"
 
 /**
  * Parameter decorator to inject the `CacheManager` instance into NestJS constructors.
@@ -14,4 +14,5 @@ import { CACHE_MANAGER } from './cache.constants.js';
  * }
  * ```
  */
-export const InjectCache = (): ReturnType<typeof Inject> => Inject(CACHE_MANAGER);
+export const InjectCache = (): ReturnType<typeof Inject> =>
+  Inject(CACHE_MANAGER)

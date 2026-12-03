@@ -69,7 +69,9 @@ export function ReliquaryDocView({
       if (!evt.lock) return
 
       const nextOwned = Boolean(
-        currentUserId && evt.lock.locked && evt.lock.lockedBy?.id === currentUserId
+        currentUserId &&
+        evt.lock.locked &&
+        evt.lock.lockedBy?.id === currentUserId
       )
       setLockState({
         ...evt.lock,
@@ -177,7 +179,8 @@ export function ReliquaryDocView({
             .docs({ docId: doc.id })
             .pages({ pageId })
             .put({
-              ...(typeof updatedSchema.title === "string" && updatedSchema.title.trim()
+              ...(typeof updatedSchema.title === "string" &&
+              updatedSchema.title.trim()
                 ? { title: updatedSchema.title.trim() }
                 : {}),
               schema: updatedSchema as unknown as Record<string, unknown>,
@@ -263,7 +266,7 @@ export function ReliquaryDocView({
               variant="outline"
               isDisabled={unlocking}
               onPress={handleForceUnlock}
-              className="gap-1.5 shrink-0"
+              className="shrink-0 gap-1.5"
             >
               <IconLockOpen className="size-3.5" />
               <span>{tLock("forceUnlock")}</span>
@@ -282,7 +285,9 @@ export function ReliquaryDocView({
         onSaveSchema={handleSaveSchema}
         editDisabled={lockedByOther}
         editDisabledReason={
-          lockedByOther ? tLock("editingLockedTooltip", { username: lockedUsername }) : undefined
+          lockedByOther
+            ? tLock("editingLockedTooltip", { username: lockedUsername })
+            : undefined
         }
       />
     </div>

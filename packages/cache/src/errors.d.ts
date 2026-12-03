@@ -13,13 +13,13 @@
  * ```
  */
 export declare class CacheError extends Error {
-    readonly cause?: (Error | string) | undefined;
-    /**
-     * Constructs a new CacheError.
-     * @param message - Descriptive error message
-     * @param cause - Optional root cause error or explanation
-     */
-    constructor(message: string, cause?: (Error | string) | undefined);
+  readonly cause?: (Error | string) | undefined
+  /**
+   * Constructs a new CacheError.
+   * @param message - Descriptive error message
+   * @param cause - Optional root cause error or explanation
+   */
+  constructor(message: string, cause?: (Error | string) | undefined)
 }
 /**
  * Thrown when required environment variables for Redis or cache are missing in auto-env mode.
@@ -36,13 +36,13 @@ export declare class CacheError extends Error {
  * ```
  */
 export declare class MissingEnvError extends CacheError {
-    readonly missingVariables: string[];
-    /**
-     * Constructs a new MissingEnvError.
-     * @param missingVariables - Array of missing environment variable names
-     * @param customMessage - Optional custom error message
-     */
-    constructor(missingVariables: string[], customMessage?: string);
+  readonly missingVariables: string[]
+  /**
+   * Constructs a new MissingEnvError.
+   * @param missingVariables - Array of missing environment variable names
+   * @param customMessage - Optional custom error message
+   */
+  constructor(missingVariables: string[], customMessage?: string)
 }
 /**
  * Thrown when Redis connection fails and fallback to in-memory caching is disabled.
@@ -53,12 +53,12 @@ export declare class MissingEnvError extends CacheError {
  * ```
  */
 export declare class RedisConnectionError extends CacheError {
-    /**
-     * Constructs a new RedisConnectionError.
-     * @param message - Descriptive error message
-     * @param cause - Optional root cause error or explanation
-     */
-    constructor(message: string, cause?: Error | string);
+  /**
+   * Constructs a new RedisConnectionError.
+   * @param message - Descriptive error message
+   * @param cause - Optional root cause error or explanation
+   */
+  constructor(message: string, cause?: Error | string)
 }
 /**
  * Thrown when serialization or deserialization of cached data fails.
@@ -75,10 +75,10 @@ export declare class RedisConnectionError extends CacheError {
  * ```
  */
 export declare class SerializationError extends CacheError {
-    /**
-     * Constructs a new SerializationError.
-     * @param message - Descriptive error message
-     * @param cause - Optional root cause error or explanation
-     */
-    constructor(message: string, cause?: Error | string);
+  /**
+   * Constructs a new SerializationError.
+   * @param message - Descriptive error message
+   * @param cause - Optional root cause error or explanation
+   */
+  constructor(message: string, cause?: Error | string)
 }

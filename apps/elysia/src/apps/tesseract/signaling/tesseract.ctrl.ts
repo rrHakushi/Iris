@@ -1,19 +1,20 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { Unauthorized } from '../../../core/errors/http-errors'
-import { TesseractModel } from './tesseract.model'
-import { tesseractServ } from './tesseract.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { Unauthorized } from "../../../core/errors/http-errors"
+import { TesseractModel } from "./tesseract.model"
+import { tesseractServ } from "./tesseract.serv"
 
-export const tesseractController = new Elysia({ prefix: '/tesseract' })
+export const tesseractController = new Elysia({ prefix: "/tesseract" })
   .use(session())
 
   // --- 1. GET /tesseract/identity ---
   .get(
-    '/identity',
+    "/identity",
     {
       detail: {
-        summary: 'Get Tesseract LAN lobby scope and optional authenticated user profile',
-        tags: ['Tesseract'],
+        summary:
+          "Get Tesseract LAN lobby scope and optional authenticated user profile",
+        tags: ["Tesseract"],
       },
       response: {
         200: TesseractModel.identityResponse,
@@ -27,19 +28,25 @@ export const tesseractController = new Elysia({ prefix: '/tesseract' })
 
   // --- 1b. GET /tesseract/rtc-config ---
   .get(
-    '/rtc-config',
+    "/rtc-config",
     {
       detail: {
-        summary: 'Get WebRTC ICE/STUN/TURN configuration for Tesseract',
+        summary: "Get WebRTC ICE/STUN/TURN configuration for Tesseract",
       },
     },
     () => {
-      const iceServers: Array<{ urls: string | string[]; username?: string; credential?: string }> = [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' },
+      const iceServers: Array<{
+        urls: string | string[]
+        username?: string
+        credential?: string
+      }> = [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun.cloudflare.com:3478" },
       ]
-      const turnUrls = Bun.env.TESSERACT_TURN_URLS?.split(',').map((u) => u.trim()).filter(Boolean)
+      const turnUrls = Bun.env.TESSERACT_TURN_URLS?.split(",")
+        .map((u) => u.trim())
+        .filter(Boolean)
       if (turnUrls && turnUrls.length > 0) {
         iceServers.push({
           urls: turnUrls,
@@ -53,12 +60,12 @@ export const tesseractController = new Elysia({ prefix: '/tesseract' })
 
   // --- 2. GET /tesseract/events (SSE fallback when WS upgrade is unavailable) ---
   .get(
-    '/events',
+    "/events",
     {
       query: TesseractModel.eventsQuery,
       detail: {
-        summary: 'Server-Sent Events signaling fallback stream for Tesseract',
-        tags: ['Tesseract'],
+        summary: "Server-Sent Events signaling fallback stream for Tesseract",
+        tags: ["Tesseract"],
       },
     },
     async ({ query, request, server }) => {
@@ -87,7 +94,7 @@ export const tesseractController = new Elysia({ prefix: '/tesseract' })
             } catch {}
           }
 
-          request.signal.addEventListener('abort', () => {
+          request.signal.addEventListener("abort", () => {
             void cleanup()
           })
 
@@ -111,7 +118,7 @@ export const tesseractController = new Elysia({ prefix: '/tesseract' })
             deviceType: query.deviceType,
             os: query.os,
             browser: query.browser,
-            requireShelfApproval: query.approval === 'true',
+            requireShelfApproval: query.approval === "true",
             issueSseSecret: true,
             isAborted: () => closed || request.signal.aborted,
           })
@@ -122,7 +129,7 @@ export const tesseractController = new Elysia({ prefix: '/tesseract' })
           keepAliveTimer = setInterval(() => {
             if (closed) return
             try {
-              controller.enqueue(encoder.encode(': keepalive\n\n'))
+              controller.enqueue(encoder.encode(": keepalive\n\n"))
             } catch {
               void cleanup()
             }
@@ -145,9 +152,9 @@ export const tesseractController = new Elysia({ prefix: '/tesseract' })
 
       return new Response(stream, {
         headers: {
-          'Content-Type': 'text/event-stream; charset=utf-8',
-          'Cache-Control': 'no-cache, no-transform',
-          Connection: 'keep-alive',
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
         },
       })
     }
@@ -155,12 +162,13 @@ export const tesseractController = new Elysia({ prefix: '/tesseract' })
 
   // --- 5. POST /tesseract/signal (HTTP signaling companion for SSE fallback) ---
   .post(
-    '/signal',
+    "/signal",
     {
       body: TesseractModel.signalBody,
       detail: {
-        summary: 'Send a Tesseract signaling frame when using SSE fallback transport',
-        tags: ['Tesseract'],
+        summary:
+          "Send a Tesseract signaling frame when using SSE fallback transport",
+        tags: ["Tesseract"],
       },
       response: {
         200: TesseractModel.signalResponse,
@@ -174,7 +182,7 @@ export const tesseractController = new Elysia({ prefix: '/tesseract' })
         body.sseSecret
       )
       if (!allowed) {
-        throw new Unauthorized('Invalid Tesseract peer credentials')
+        throw new Unauthorized("Invalid Tesseract peer credentials")
       }
       await tesseractServ.handleClientSignal(body.peerId, body.payload)
       return { ok: true }
@@ -182,4 +190,3 @@ export const tesseractController = new Elysia({ prefix: '/tesseract' })
   )
 
 export default tesseractController
-

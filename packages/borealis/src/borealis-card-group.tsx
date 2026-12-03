@@ -1,11 +1,6 @@
 "use client"
 
-import React, {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import {
   IconChevronDown,
   IconChevronLeft,
@@ -28,8 +23,10 @@ export type BorealisCardGroupVariant = "none" | "card" | "ghost"
 export type BorealisCardGroupTitlePosition = "start" | "end"
 export type BorealisCardGroupControlsPlacement = "header" | "floating" | "none"
 
-export interface BorealisCardGroupProps
-  extends Omit<React.ComponentProps<"div">, "title"> {
+export interface BorealisCardGroupProps extends Omit<
+  React.ComponentProps<"div">,
+  "title"
+> {
   /** Title for the group */
   title?: React.ReactNode
   /** Optional secondary subtitle or description */
@@ -108,14 +105,17 @@ function BorealisCardGroupControlsInner({
             onClick={scrollPrev}
             aria-label="Scroll previous"
             className={cn(
-              "absolute z-30 inline-flex size-9 items-center justify-center rounded-xl border border-frost bg-frost text-zinc-100 shadow-xl backdrop-blur-md transition-all hover:bg-zinc-800 hover:text-white cursor-pointer select-none",
+              "border-frost bg-frost absolute z-30 inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border text-zinc-100 shadow-xl backdrop-blur-md transition-all select-none hover:bg-zinc-800 hover:text-white",
               isHorizontal
                 ? "start-2 top-1/2 -translate-y-1/2"
-                : "top-2 start-1/2 -translate-x-1/2",
+                : "start-1/2 top-2 -translate-x-1/2",
               className
             )}
           >
-            <PrevIcon className="size-5 shrink-0 rtl:rotate-180" aria-hidden="true" />
+            <PrevIcon
+              className="size-5 shrink-0 rtl:rotate-180"
+              aria-hidden="true"
+            />
           </button>
         )}
 
@@ -126,14 +126,17 @@ function BorealisCardGroupControlsInner({
             onClick={scrollNext}
             aria-label="Scroll next"
             className={cn(
-              "absolute z-30 inline-flex size-9 items-center justify-center rounded-xl border border-frost bg-frost text-zinc-100 shadow-xl backdrop-blur-md transition-all hover:bg-zinc-800 hover:text-white cursor-pointer select-none",
+              "border-frost bg-frost absolute z-30 inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border text-zinc-100 shadow-xl backdrop-blur-md transition-all select-none hover:bg-zinc-800 hover:text-white",
               isHorizontal
                 ? "end-2 top-1/2 -translate-y-1/2"
-                : "bottom-2 start-1/2 -translate-x-1/2",
+                : "start-1/2 bottom-2 -translate-x-1/2",
               className
             )}
           >
-            <NextIcon className="size-5 shrink-0 rtl:rotate-180" aria-hidden="true" />
+            <NextIcon
+              className="size-5 shrink-0 rtl:rotate-180"
+              aria-hidden="true"
+            />
           </button>
         )}
       </>
@@ -143,7 +146,7 @@ function BorealisCardGroupControlsInner({
   return (
     <div
       className={cn(
-        "flex items-center gap-1.5 shrink-0 select-none",
+        "flex shrink-0 items-center gap-1.5 select-none",
         className
       )}
     >
@@ -153,13 +156,16 @@ function BorealisCardGroupControlsInner({
         onClick={scrollPrev}
         aria-label="Scroll previous"
         className={cn(
-          "inline-flex size-8 items-center justify-center rounded-xl border border-frost bg-frost text-zinc-200 backdrop-blur-md transition-all",
+          "border-frost bg-frost inline-flex size-8 items-center justify-center rounded-xl border text-zinc-200 backdrop-blur-md transition-all",
           "hover:border-zinc-600 hover:bg-zinc-800 hover:text-white",
-          "disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-frost disabled:hover:bg-frost disabled:hover:text-zinc-200",
+          "disabled:hover:border-frost disabled:hover:bg-frost disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:text-zinc-200",
           "cursor-pointer"
         )}
       >
-        <PrevIcon className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+        <PrevIcon
+          className="size-4 shrink-0 rtl:rotate-180"
+          aria-hidden="true"
+        />
       </button>
 
       <button
@@ -168,13 +174,16 @@ function BorealisCardGroupControlsInner({
         onClick={scrollNext}
         aria-label="Scroll next"
         className={cn(
-          "inline-flex size-8 items-center justify-center rounded-xl border border-frost bg-frost text-zinc-200 backdrop-blur-md transition-all",
+          "border-frost bg-frost inline-flex size-8 items-center justify-center rounded-xl border text-zinc-200 backdrop-blur-md transition-all",
           "hover:border-zinc-600 hover:bg-zinc-800 hover:text-white",
-          "disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-frost disabled:hover:bg-frost disabled:hover:text-zinc-200",
+          "disabled:hover:border-frost disabled:hover:bg-frost disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:text-zinc-200",
           "cursor-pointer"
         )}
       >
-        <NextIcon className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+        <NextIcon
+          className="size-4 shrink-0 rtl:rotate-180"
+          aria-hidden="true"
+        />
       </button>
     </div>
   )
@@ -220,26 +229,27 @@ function BorealisCardGroupHeader({
     <div
       className={cn(
         "flex min-w-0 flex-col gap-0.5",
-        titlePosition === "end" ? "text-end items-end" : "text-start items-start"
+        titlePosition === "end"
+          ? "items-end text-end"
+          : "items-start text-start"
       )}
     >
       {typeof title === "string" ? (
-        <h3 className="truncate font-sans text-base sm:text-lg font-bold tracking-tight text-foreground">
+        <h3 className="truncate font-sans text-base font-bold tracking-tight text-foreground sm:text-lg">
           {title}
         </h3>
       ) : (
         title
       )}
 
-      {subtitle && (
-        typeof subtitle === "string" ? (
+      {subtitle &&
+        (typeof subtitle === "string" ? (
           <p className="line-clamp-1 font-mono text-xs text-muted-foreground">
             {subtitle}
           </p>
         ) : (
           subtitle
-        )
-      )}
+        ))}
     </div>
   )
 
@@ -274,7 +284,7 @@ function BorealisCardGroupHeader({
 
   const rightNode =
     controlsNode || expandButtonNode ? (
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex shrink-0 items-center gap-2">
         {expandButtonNode}
         {controlsNode}
       </div>
@@ -416,7 +426,10 @@ export function BorealisCardGroup({
   // When grid is true, layout === "grid", columnCount is provided, or expanded via Show more,
   // BorealisCardGroup renders as a CSS Grid with rows flowing down naturally (everything visible, NO scroll).
   const isGrid =
-    Boolean(columnCount) || grid === true || layout === "grid" || (expandable && isExpanded)
+    Boolean(columnCount) ||
+    grid === true ||
+    layout === "grid" ||
+    (expandable && isExpanded)
 
   const childArray = useMemo(() => React.Children.toArray(children), [children])
 
@@ -434,8 +447,13 @@ export function BorealisCardGroup({
     controlsPlacement ?? "floating"
 
   const [api, setApi] = useState<CarouselApi>()
-  const [visibleSlideIndices, setVisibleSlideIndices] = useState<number[] | null>(null)
-  const [itemDimensions, setItemDimensions] = useState<{ width: number; height: number } | null>(null)
+  const [visibleSlideIndices, setVisibleSlideIndices] = useState<
+    number[] | null
+  >(null)
+  const [itemDimensions, setItemDimensions] = useState<{
+    width: number
+    height: number
+  } | null>(null)
 
   // Each slide chunk has rowCount items stacked vertically
   const chunkSize = Math.max(1, rowCount ?? 1)
@@ -564,16 +582,21 @@ export function BorealisCardGroup({
           style={{
             display: "grid",
             ...(columnCount
-              ? { gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }
+              ? {
+                  gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
+                }
               : contentClassName?.includes("grid-cols")
                 ? undefined
-                : { gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))" }),
+                : {
+                    gridTemplateColumns:
+                      "repeat(auto-fill, minmax(10rem, 1fr))",
+                  }),
           }}
           className={cn(
             "w-full",
             gapClass,
             contentClassName,
-            "[&>*]:w-full [&>*]:max-w-none [&_.bcard]:w-full [&_.bcard]:max-w-none"
+            "[&_.bcard]:w-full [&_.bcard]:max-w-none [&>*]:w-full [&>*]:max-w-none"
           )}
         >
           {effectiveChildren.map((child, idx) => (
@@ -589,7 +612,7 @@ export function BorealisCardGroup({
       return (
         <section
           className={cn(
-            "w-full rounded-2xl border border-border/60 bg-card p-4 sm:p-5 text-card-foreground shadow-xs transition-colors",
+            "w-full rounded-2xl border border-border/60 bg-card p-4 text-card-foreground shadow-xs transition-colors sm:p-5",
             className
           )}
           {...props}
@@ -647,10 +670,7 @@ export function BorealisCardGroup({
       {/* Viewport & Items */}
       <div className="relative w-full">
         <CarouselContent
-          className={cn(
-            isHorizontal ? "-ms-4" : "-mt-4",
-            contentClassName
-          )}
+          className={cn(isHorizontal ? "-ms-4" : "-mt-4", contentClassName)}
         >
           {slides.map((slideChunk, slideIdx) => {
             const isVisible = isSlideRendered(slideIdx)
@@ -659,7 +679,7 @@ export function BorealisCardGroup({
               <CarouselItem
                 key={slideIdx}
                 className={cn(
-                  "basis-auto shrink-0 grow-0",
+                  "shrink-0 grow-0 basis-auto",
                   isHorizontal ? "ps-4" : "pt-4"
                 )}
               >
@@ -686,7 +706,7 @@ export function BorealisCardGroup({
                           <div
                             key={itemIdx}
                             className={cn(
-                              "shrink-0 rounded-2xl border border-transparent bg-muted/5 pointer-events-none select-none",
+                              "pointer-events-none shrink-0 rounded-2xl border border-transparent bg-muted/5 select-none",
                               !itemDimensions && fallbackSize
                             )}
                             style={
@@ -744,7 +764,7 @@ export function BorealisCardGroup({
                         return (
                           <div
                             className={cn(
-                              "shrink-0 rounded-2xl border border-transparent bg-muted/5 pointer-events-none select-none",
+                              "pointer-events-none shrink-0 rounded-2xl border border-transparent bg-muted/5 select-none",
                               !itemDimensions && fallbackSize
                             )}
                             style={
@@ -804,7 +824,7 @@ export function BorealisCardGroup({
     return (
       <section
         className={cn(
-          "w-full rounded-2xl border border-border/60 bg-card p-4 sm:p-5 text-card-foreground shadow-xs transition-colors",
+          "w-full rounded-2xl border border-border/60 bg-card p-4 text-card-foreground shadow-xs transition-colors sm:p-5",
           className
         )}
         {...props}

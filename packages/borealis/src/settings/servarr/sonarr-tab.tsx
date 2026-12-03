@@ -11,9 +11,21 @@ import {
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
 
 const SONARR_LINKS = [
-  { href: "/borealis/servarr/sonarr/series", label: "Series", icon: IconDeviceTv },
-  { href: "/borealis/servarr/sonarr/queue", label: "Queue", icon: IconCloudDownload },
-  { href: "/borealis/servarr/sonarr/system", label: "System", icon: IconServer },
+  {
+    href: "/borealis/servarr/sonarr/series",
+    label: "Series",
+    icon: IconDeviceTv,
+  },
+  {
+    href: "/borealis/servarr/sonarr/queue",
+    label: "Queue",
+    icon: IconCloudDownload,
+  },
+  {
+    href: "/borealis/servarr/sonarr/system",
+    label: "System",
+    icon: IconServer,
+  },
 ]
 
 export function SonarrSettingsTab({}: SettingsTabProps): React.JSX.Element {

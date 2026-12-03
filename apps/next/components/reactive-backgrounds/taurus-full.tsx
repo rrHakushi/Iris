@@ -22,4 +22,3 @@ export function TaurusFullBackground(props: ReactiveBackgroundVariantProps) {
     />
   )
 }
-

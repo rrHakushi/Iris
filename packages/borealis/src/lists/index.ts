@@ -7,4 +7,3 @@ export * from "./list-comments-tab"
 export * from "./list-activity-tab"
 export * from "./other"
 export * from "./stats"
-

@@ -51,7 +51,10 @@ interface PersonMediaEntry {
 // In-flight request cache to deduplicate concurrent requests (e.g. React StrictMode)
 const inFlightPeopleRequests = new Map<string, Promise<any>>()
 
-export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX.Element {
+export function PeopleTab({
+  mediaCategory,
+  mediaId,
+}: PeopleTabProps): React.JSX.Element {
   const [people, setPeople] = useState<PersonMediaEntry[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [selectedStatus, setSelectedStatus] = useState<string>("ALL")
@@ -88,18 +91,23 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
 
       const rawCat = mediaCategory.toLowerCase()
       const targetCat =
-        rawCat === "movie" ? "movies" : rawCat === "game" ? "games" : rawCat === "book" ? "books" : rawCat
+        rawCat === "movie"
+          ? "movies"
+          : rawCat === "game"
+            ? "games"
+            : rawCat === "book"
+              ? "books"
+              : rawCat
 
       requestPromise = fetch(
         `${API_URL}/borealis/${encodeURIComponent(targetCat)}/${encodeURIComponent(mediaId)}/people?${queryParams.toString()}`,
         { credentials: "include" }
-      )
-        .then(async (res) => {
-          if (!res.ok) {
-            throw new Error(`Failed to load community members: ${res.statusText}`)
-          }
-          return await res.json()
-        })
+      ).then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load community members: ${res.statusText}`)
+        }
+        return await res.json()
+      })
 
       inFlightPeopleRequests.set(key, requestPromise)
     }
@@ -119,7 +127,10 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
       })
       .catch((err: any) => {
         if (cancelled) return
-        console.error("[PeopleTab] Error fetching media community members:", err)
+        console.error(
+          "[PeopleTab] Error fetching media community members:",
+          err
+        )
       })
       .finally(() => {
         if (cancelled) return
@@ -161,7 +172,10 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
       case "PLANNED":
       case "PLANNING":
         return (
-          <Badge variant="secondary" className="gap-1 rounded-lg text-[10px] font-semibold">
+          <Badge
+            variant="secondary"
+            className="gap-1 rounded-lg text-[10px] font-semibold"
+          >
             <IconClock className="size-3" />
             <span>Planning</span>
           </Badge>
@@ -176,14 +190,20 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
         )
       case "DROPPED":
         return (
-          <Badge variant="outline" className="gap-1 rounded-lg border-destructive/40 text-[10px] font-semibold text-destructive">
+          <Badge
+            variant="outline"
+            className="gap-1 rounded-lg border-destructive/40 text-[10px] font-semibold text-destructive"
+          >
             <IconX className="size-3" />
             <span>Dropped</span>
           </Badge>
         )
       default:
         return (
-          <Badge variant="outline" className="rounded-lg text-[10px] font-medium uppercase">
+          <Badge
+            variant="outline"
+            className="rounded-lg text-[10px] font-medium uppercase"
+          >
             {statusStr}
           </Badge>
         )
@@ -247,23 +267,23 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
           <span>Status:</span>
         </span>
         {statusOptions.map((opt) => {
-            const isActive = selectedStatus === opt.key
-            return (
-              <button
-                key={opt.key}
-                type="button"
-                onClick={() => handleStatusFilter(opt.key)}
-                className={`rounded-xl px-2.5 py-1 text-xs font-medium outline-none transition-colors select-none ${
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-xs font-semibold"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                }`}
-              >
-                {opt.label}
-              </button>
-            )
-          })}
-        </div>
+          const isActive = selectedStatus === opt.key
+          return (
+            <button
+              key={opt.key}
+              type="button"
+              onClick={() => handleStatusFilter(opt.key)}
+              className={`rounded-xl px-2.5 py-1 text-xs font-medium transition-colors outline-none select-none ${
+                isActive
+                  ? "bg-primary font-semibold text-primary-foreground shadow-xs"
+                  : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+              }`}
+            >
+              {opt.label}
+            </button>
+          )
+        })}
+      </div>
 
       {/* Main Grid Content */}
       {isLoading && people.length === 0 ? (
@@ -289,9 +309,9 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
         </div>
       ) : people.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border/60 p-12 text-center">
-          <IconUsers className="mx-auto size-8 text-muted-foreground/40 mb-2" />
+          <IconUsers className="mx-auto mb-2 size-8 text-muted-foreground/40" />
           <p className="text-sm font-medium text-foreground">No users found</p>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="mt-1 text-xs text-muted-foreground">
             {selectedStatus === "ALL"
               ? "No public list entries found for this media title yet."
               : `No users currently have this title marked as ${statusOptions.find((o) => o.key === selectedStatus)?.label}.`}
@@ -302,20 +322,27 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {people.map((person) => {
               const profile = getProfileCustomization(person.user.customization)
-              const nameToShow = profile.displayName || person.user.displayName || person.user.username
+              const nameToShow =
+                profile.displayName ||
+                person.user.displayName ||
+                person.user.username
               const initial = nameToShow.charAt(0).toUpperCase()
               const nameStyle = getDisplayNameStyleCss(
                 profile.displayNameStyle || person.user.displayNameStyle
               )
               const nameEffect = getDisplayNameEffectClasses(
-                (profile.displayNameStyle || person.user.displayNameStyle)?.effect
+                (profile.displayNameStyle || person.user.displayNameStyle)
+                  ?.effect
               )
 
-              const dateStr = new Date(person.updatedAt).toLocaleDateString(undefined, {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })
+              const dateStr = new Date(person.updatedAt).toLocaleDateString(
+                undefined,
+                {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                }
+              )
 
               return (
                 <div
@@ -350,7 +377,9 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
                           }}
                         >
                           <Image
-                            src={profile.avatarFrame || person.user.avatarFrame!}
+                            src={
+                              profile.avatarFrame || person.user.avatarFrame!
+                            }
                             alt="Frame"
                             fill
                             sizes="58px"
@@ -389,12 +418,14 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {person.score !== null && person.score !== undefined && person.score > 0 && (
-                        <Badge className="h-5 gap-1 bg-amber-500/15 px-1.5 text-[10px] font-bold text-amber-400">
-                          <IconStar className="size-3 fill-amber-400" />
-                          <span>{person.score}</span>
-                        </Badge>
-                      )}
+                      {person.score !== null &&
+                        person.score !== undefined &&
+                        person.score > 0 && (
+                          <Badge className="h-5 gap-1 bg-amber-500/15 px-1.5 text-[10px] font-bold text-amber-400">
+                            <IconStar className="size-3 fill-amber-400" />
+                            <span>{person.score}</span>
+                          </Badge>
+                        )}
                       <span className="text-[10px] text-muted-foreground">
                         {dateStr}
                       </span>
@@ -423,4 +454,3 @@ export function PeopleTab({ mediaCategory, mediaId }: PeopleTabProps): React.JSX
     </div>
   )
 }
-

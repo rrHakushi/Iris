@@ -1,6 +1,14 @@
 "use client"
 
-import React, { useState, useEffect, useRef, useCallback, useMemo, useDeferredValue, useTransition } from "react"
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+  useDeferredValue,
+  useTransition,
+} from "react"
 import { useSession } from "@/context/session-context"
 import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
@@ -49,11 +57,7 @@ const CreateOtherItemDialog = dynamic(
 import { IconPlus } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
 import { invalidateClientStats } from "./stats/media-stats-tab"
-import type {
-  MediaListType,
-  StatusKey,
-  ListEntryData,
-} from "./types"
+import type { MediaListType, StatusKey, ListEntryData } from "./types"
 
 export interface UserListViewProps {
   username: string
@@ -93,7 +97,9 @@ function matchesMediaSearch(
     media.artist,
     media.artistName,
     ...(Array.isArray(media.synonyms)
-      ? media.synonyms.filter((s: unknown): s is string => typeof s === "string")
+      ? media.synonyms.filter(
+          (s: unknown): s is string => typeof s === "string"
+        )
       : []),
   ])
 }
@@ -261,14 +267,12 @@ export function UserListView({
 
   const isOwner = Boolean(
     session?.user?.username &&
-      session.user.username.toLowerCase() === username.toLowerCase()
+    session.user.username.toLowerCase() === username.toLowerCase()
   )
 
   const resolvedUserId =
     userId ||
-    (isOwner
-      ? currentUser?.id || (session?.user as any)?.id
-      : undefined)
+    (isOwner ? currentUser?.id || (session?.user as any)?.id : undefined)
 
   const [targetUserId, setTargetUserId] = useState<string | undefined>(
     resolvedUserId
@@ -493,13 +497,9 @@ export function UserListView({
           ? filterState.mediaStatuses.join(",")
           : undefined
       const genresParam =
-        filterState.genres.length > 0
-          ? filterState.genres.join(",")
-          : undefined
+        filterState.genres.length > 0 ? filterState.genres.join(",") : undefined
       const yearsParam =
-        filterState.years.length > 0
-          ? filterState.years.join(",")
-          : undefined
+        filterState.years.length > 0 ? filterState.years.join(",") : undefined
       const prioritiesParam =
         filterState.priorities.length > 0
           ? filterState.priorities.join(",")
@@ -605,13 +605,9 @@ export function UserListView({
           ? filterState.mediaStatuses.join(",")
           : undefined
       const genresParam =
-        filterState.genres.length > 0
-          ? filterState.genres.join(",")
-          : undefined
+        filterState.genres.length > 0 ? filterState.genres.join(",") : undefined
       const yearsParam =
-        filterState.years.length > 0
-          ? filterState.years.join(",")
-          : undefined
+        filterState.years.length > 0 ? filterState.years.join(",") : undefined
       const prioritiesParam =
         filterState.priorities.length > 0
           ? filterState.priorities.join(",")
@@ -912,12 +908,12 @@ export function UserListView({
         }
 
         if (res?.error) {
-          throw new Error(
-            res.error.value?.message || "Failed to update score"
-          )
+          throw new Error(res.error.value?.message || "Failed to update score")
         }
         toast.success(
-          newScore !== null ? `Score updated to ${newScore}/10` : "Rating cleared"
+          newScore !== null
+            ? `Score updated to ${newScore}/10`
+            : "Rating cleared"
         )
         invalidateClientStats(username, mediaType)
       } catch (err) {
@@ -944,17 +940,25 @@ export function UserListView({
 
       const m: any = item.media ?? {}
       const epMax =
-        newStatus === "COMPLETED" && typeof m.episodeCount === "number" && m.episodeCount > 0
+        newStatus === "COMPLETED" &&
+        typeof m.episodeCount === "number" &&
+        m.episodeCount > 0
           ? m.episodeCount
           : undefined
       const chMax =
-        newStatus === "COMPLETED" && typeof m.chapterCount === "number" && m.chapterCount > 0
+        newStatus === "COMPLETED" &&
+        typeof m.chapterCount === "number" &&
+        m.chapterCount > 0
           ? m.chapterCount
-          : newStatus === "COMPLETED" && typeof m.pageCount === "number" && m.pageCount > 0
+          : newStatus === "COMPLETED" &&
+              typeof m.pageCount === "number" &&
+              m.pageCount > 0
             ? m.pageCount
             : undefined
       const volMax =
-        newStatus === "COMPLETED" && typeof m.volumeCount === "number" && m.volumeCount > 0
+        newStatus === "COMPLETED" &&
+        typeof m.volumeCount === "number" &&
+        m.volumeCount > 0
           ? m.volumeCount
           : undefined
 
@@ -962,8 +966,16 @@ export function UserListView({
         ...item.entry,
         status: newStatus,
         ...(epMax !== undefined ? { progress: epMax } : {}),
-        ...(chMax !== undefined ? { chaptersProgress: chMax, progressChapters: chMax, progress: chMax } : {}),
-        ...(volMax !== undefined ? { volumesProgress: volMax, progressVolumes: volMax } : {}),
+        ...(chMax !== undefined
+          ? {
+              chaptersProgress: chMax,
+              progressChapters: chMax,
+              progress: chMax,
+            }
+          : {}),
+        ...(volMax !== undefined
+          ? { volumesProgress: volMax, progressVolumes: volMax }
+          : {}),
       } as any)
 
       try {
@@ -972,7 +984,10 @@ export function UserListView({
           case "anime":
             res = await elysia.borealis.lists
               .anime({ animeId: numMediaId })
-              .post({ status: newStatus, ...(epMax !== undefined ? { progress: epMax } : {}) })
+              .post({
+                status: newStatus,
+                ...(epMax !== undefined ? { progress: epMax } : {}),
+              })
             break
           case "manga":
             res = await elysia.borealis.lists
@@ -989,9 +1004,10 @@ export function UserListView({
               .post({ status: newStatus })
             break
           case "tv":
-            res = await elysia.borealis.lists
-              .tv({ tvId: numMediaId })
-              .post({ status: newStatus, ...(epMax !== undefined ? { progress: epMax } : {}) })
+            res = await elysia.borealis.lists.tv({ tvId: numMediaId }).post({
+              status: newStatus,
+              ...(epMax !== undefined ? { progress: epMax } : {}),
+            })
             break
           case "game":
             res = await elysia.borealis.lists
@@ -1018,9 +1034,7 @@ export function UserListView({
         }
 
         if (res?.error) {
-          throw new Error(
-            res.error.value?.message || "Failed to update status"
-          )
+          throw new Error(res.error.value?.message || "Failed to update status")
         }
         toast.success(
           `Status changed to ${getMediaListStatusText(newStatus, mediaType)}`
@@ -1080,21 +1094,25 @@ export function UserListView({
 
     // 1. Statuses
     if (filterState.statuses.length > 0) {
-      const selected = new Set(
-        filterState.statuses.map((s) => s.toUpperCase())
-      )
+      const selected = new Set(filterState.statuses.map((s) => s.toUpperCase()))
       result = result.filter(({ entry }) =>
         selected.has((entry.status || "").toUpperCase())
       )
     }
 
     // 2. Progress Min / Max
-    if (filterState.progressMin !== null && filterState.progressMin !== undefined) {
+    if (
+      filterState.progressMin !== null &&
+      filterState.progressMin !== undefined
+    ) {
       result = result.filter(
         ({ entry }) => (entry.progress ?? 0) >= filterState.progressMin!
       )
     }
-    if (filterState.progressMax !== null && filterState.progressMax !== undefined) {
+    if (
+      filterState.progressMax !== null &&
+      filterState.progressMax !== undefined
+    ) {
       result = result.filter(
         ({ entry }) => (entry.progress ?? 0) <= filterState.progressMax!
       )
@@ -1123,7 +1141,10 @@ export function UserListView({
     }
 
     // 4. Rewatch / Reread / Replay Min / Max
-    if (filterState.rewatchMin !== null && filterState.rewatchMin !== undefined) {
+    if (
+      filterState.rewatchMin !== null &&
+      filterState.rewatchMin !== undefined
+    ) {
       result = result.filter(({ entry }) => {
         const count =
           entry.rewatched ??
@@ -1134,7 +1155,10 @@ export function UserListView({
         return count >= filterState.rewatchMin!
       })
     }
-    if (filterState.rewatchMax !== null && filterState.rewatchMax !== undefined) {
+    if (
+      filterState.rewatchMax !== null &&
+      filterState.rewatchMax !== undefined
+    ) {
       result = result.filter(({ entry }) => {
         const count =
           entry.rewatched ??
@@ -1207,13 +1231,11 @@ export function UserListView({
 
     // 9. Notes
     if (filterState.notes === "withNotes") {
-      result = result.filter(
-        ({ entry }) => Boolean(entry.notes && entry.notes.trim())
+      result = result.filter(({ entry }) =>
+        Boolean(entry.notes && entry.notes.trim())
       )
     } else if (filterState.notes === "withoutNotes") {
-      result = result.filter(
-        ({ entry }) => !entry.notes || !entry.notes.trim()
-      )
+      result = result.filter(({ entry }) => !entry.notes || !entry.notes.trim())
     }
 
     // 10. Connections (Has / Doesn't have)
@@ -1250,9 +1272,7 @@ export function UserListView({
 
     // 11. Formats
     if (filterState.formats.length > 0) {
-      const lower = new Set(
-        filterState.formats.map((f) => f.toLowerCase())
-      )
+      const lower = new Set(filterState.formats.map((f) => f.toLowerCase()))
       result = result.filter(({ media }) => {
         const fmt = (
           (media as any)?.format ||
@@ -1461,9 +1481,7 @@ export function UserListView({
 
     // 18. Seasons
     if (filterState.seasons.length > 0) {
-      const seasonSet = new Set(
-        filterState.seasons.map((s) => s.toUpperCase())
-      )
+      const seasonSet = new Set(filterState.seasons.map((s) => s.toUpperCase()))
       result = result.filter(({ media }) => {
         const season = (
           (media as any)?.season ?? (media as any)?.seasonSeason
@@ -1496,13 +1514,7 @@ export function UserListView({
 
     // 21. Sorting
     return sortListItems(result, sortBy, sortOrder)
-  }, [
-    items,
-    filterState,
-    normalizedSearch,
-    sortBy,
-    sortOrder,
-  ])
+  }, [items, filterState, normalizedSearch, sortBy, sortOrder])
 
   const [, startTransition] = useTransition()
 
@@ -1520,9 +1532,9 @@ export function UserListView({
 
   const isSearching = Boolean(
     searchQuery.trim() &&
-      (isLoading ||
-        isFetchingRef.current ||
-        searchQuery.trim() !== debouncedSearch)
+    (isLoading ||
+      isFetchingRef.current ||
+      searchQuery.trim() !== debouncedSearch)
   )
 
   const activeGridStatus = useMemo<StatusKey>(() => {
@@ -1544,7 +1556,7 @@ export function UserListView({
       />
 
       {/* 2. Main Content Area */}
-      <main className="relative z-20 -mt-16 sm:-mt-20 w-full flex-1 space-y-6 px-4 pb-6 pt-2 sm:px-6 lg:px-8">
+      <main className="relative z-20 -mt-16 w-full flex-1 space-y-6 px-4 pt-2 pb-6 sm:-mt-20 sm:px-6 lg:px-8">
         {/* Sleek Glassmorphic Toolbar */}
         <UserListToolbar
           className="sticky top-2 z-30"

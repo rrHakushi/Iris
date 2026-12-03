@@ -1,21 +1,23 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaEmail2faModel } from './email-2fa.model'
-import { EleuthiaEmail2faServ } from './email-2fa.serv'
-import { getDomainConfig } from '../../../core/utils/domain'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { EleuthiaEmail2faModel } from "./email-2fa.model"
+import { EleuthiaEmail2faServ } from "./email-2fa.serv"
+import { getDomainConfig } from "../../../core/utils/domain"
 
-export const eleuthiaEmail2fa = new Elysia({ prefix: '/eleuthia/auth/twofactor/email' })
+export const eleuthiaEmail2fa = new Elysia({
+  prefix: "/eleuthia/auth/twofactor/email",
+})
   .use(session())
 
   // POST /eleuthia/auth/twofactor/email/setup
   .post(
-    '/setup',
+    "/setup",
     {
       detail: {
-        summary: 'Setup 2FA email',
+        summary: "Setup 2FA email",
         description:
-          'Initiates two-factor email verification by sending a 6-digit confirmation code to the user registered email address.',
-        tags: ['Eleuthia Two-Factor Email'],
+          "Initiates two-factor email verification by sending a 6-digit confirmation code to the user registered email address.",
+        tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
         200: EleuthiaEmail2faModel.setupResponse,
@@ -33,14 +35,14 @@ export const eleuthiaEmail2fa = new Elysia({ prefix: '/eleuthia/auth/twofactor/e
 
   // POST /eleuthia/auth/twofactor/email/send
   .post(
-    '/send',
+    "/send",
     {
       body: EleuthiaEmail2faModel.sendBody,
       detail: {
-        summary: 'Send 2FA verification email',
+        summary: "Send 2FA verification email",
         description:
-          'Dispatches a 2FA verification email for either an active login challenge (via mfaTicket) or an authenticated setup resend.',
-        tags: ['Eleuthia Two-Factor Email'],
+          "Dispatches a 2FA verification email for either an active login challenge (via mfaTicket) or an authenticated setup resend.",
+        tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
         200: EleuthiaEmail2faModel.sendResponse,
@@ -59,14 +61,14 @@ export const eleuthiaEmail2fa = new Elysia({ prefix: '/eleuthia/auth/twofactor/e
 
   // POST /eleuthia/auth/twofactor/email/verify
   .post(
-    '/verify',
+    "/verify",
     {
       body: EleuthiaEmail2faModel.verifyBody,
       detail: {
-        summary: 'Verify 2FA email code',
+        summary: "Verify 2FA email code",
         description:
-          'Verifies a 6-digit email verification code to either complete Email 2FA setup or authenticate a login session.',
-        tags: ['Eleuthia Two-Factor Email'],
+          "Verifies a 6-digit email verification code to either complete Email 2FA setup or authenticate a login session.",
+        tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
         200: EleuthiaEmail2faModel.verifyResponse,
@@ -76,7 +78,11 @@ export const eleuthiaEmail2fa = new Elysia({ prefix: '/eleuthia/auth/twofactor/e
         422: EleuthiaEmail2faModel.validationError,
       },
     },
-    async ({ body, session: userSession, cookie: { session: sessionCookie } }) => {
+    async ({
+      body,
+      session: userSession,
+      cookie: { session: sessionCookie },
+    }) => {
       const user = userSession.getUser()
       const res = await EleuthiaEmail2faServ.verifyEmail2fa(user?.id, body)
       if (res.token && sessionCookie) {
@@ -84,8 +90,8 @@ export const eleuthiaEmail2fa = new Elysia({ prefix: '/eleuthia/auth/twofactor/e
         sessionCookie.set({
           value: res.token,
           httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
+          sameSite: "lax",
+          path: "/",
           secure: isSecure,
           maxAge: 365 * 24 * 60 * 60,
           ...(cookieDomain ? { domain: cookieDomain } : {}),
@@ -97,14 +103,14 @@ export const eleuthiaEmail2fa = new Elysia({ prefix: '/eleuthia/auth/twofactor/e
 
   // DELETE /eleuthia/auth/twofactor/email
   .delete(
-    '',
+    "",
     {
       body: EleuthiaEmail2faModel.deleteBody,
       detail: {
-        summary: 'Remove 2FA email',
+        summary: "Remove 2FA email",
         description:
-          'Disables Email two-factor authentication on the authenticated account.',
-        tags: ['Eleuthia Two-Factor Email'],
+          "Disables Email two-factor authentication on the authenticated account.",
+        tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
         200: EleuthiaEmail2faModel.deleteResponse,

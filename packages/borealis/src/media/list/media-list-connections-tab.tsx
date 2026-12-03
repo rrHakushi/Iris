@@ -181,7 +181,10 @@ async function fetchRemoteMediaDetails(
 
       const res = await elysia.eleuthia.connections.search.get({
         query: {
-          provider: (providerKey === "bgm" ? "BANGUMI" : providerKey).toUpperCase(),
+          provider: (providerKey === "bgm"
+            ? "BANGUMI"
+            : providerKey
+          ).toUpperCase(),
           id: strId,
           type: searchType,
         },
@@ -217,10 +220,10 @@ async function fetchRemoteMediaDetails(
                   : providerKey === "trakt"
                     ? `https://trakt.tv/${category === "tv" ? "shows" : "movies"}/${strId}`
                     : category === "movie"
-                        ? `https://simkl.com/movies/${strId}`
-                        : category === "tv"
-                          ? `https://simkl.com/tv/${strId}`
-                          : `https://simkl.com/anime/${strId}`
+                      ? `https://simkl.com/movies/${strId}`
+                      : category === "tv"
+                        ? `https://simkl.com/tv/${strId}`
+                        : `https://simkl.com/anime/${strId}`
 
         return {
           title: primaryTitle,
@@ -350,7 +353,8 @@ async function fetchRemoteMediaDetails(
   // 3. MAL: Query via server proxy with fallback to Jikan API
   if (providerKey === "mal") {
     try {
-      const searchType = category === "manga" || category === "book" ? "MANGA" : "ANIME"
+      const searchType =
+        category === "manga" || category === "book" ? "MANGA" : "ANIME"
       const res = await elysia.eleuthia.connections.search.get({
         query: {
           provider: "MAL",
@@ -393,7 +397,8 @@ async function fetchRemoteMediaDetails(
     }
 
     try {
-      const malType = category === "manga" || category === "book" ? "manga" : "anime"
+      const malType =
+        category === "manga" || category === "book" ? "manga" : "anime"
       const resp = await fetch(`https://api.jikan.moe/v4/${malType}/${numId}`)
       const json = await resp.json()
       const d = json?.data
@@ -854,7 +859,9 @@ export function MediaListConnectionsTab({
           /^(?:id:|anilist:|al:|mal:|simkl:|bgm:|bangumi:|hikka:|mu:|mangaupdates:|mb:|mangabaka:|trakt:|lastfm:|mbid:|#)\s*([^\s/#?]+)$/i
         )
         const urlIdMatch =
-          q.match(/(?:anilist\.co|myanimelist\.net|simkl\.com|hikka\.io|trakt\.tv)\/(?:anime|manga|tv|movies|shows)\/([^/?#\s]+)/i) ||
+          q.match(
+            /(?:anilist\.co|myanimelist\.net|simkl\.com|hikka\.io|trakt\.tv)\/(?:anime|manga|tv|movies|shows)\/([^/?#\s]+)/i
+          ) ||
           q.match(/(?:bgm|bangumi|chii)\.(?:tv|in)\/subject\/(\d+)/i) ||
           q.match(/(?:mangaupdates\.com|mangabaka\.org)\/series\/(\d+)/i)
         const isNumeric = /^\d+$/.test(q)
@@ -951,11 +958,14 @@ export function MediaListConnectionsTab({
 
         // 2. Client-side direct fallback for AniList
         if (provider.key === "anilist") {
-          const mediaType = category === "manga" || category === "book" ? "MANGA" : "ANIME"
-          const numAnilistId = explicitId && /^\d+$/.test(explicitId) ? Number(explicitId) : null
+          const mediaType =
+            category === "manga" || category === "book" ? "MANGA" : "ANIME"
+          const numAnilistId =
+            explicitId && /^\d+$/.test(explicitId) ? Number(explicitId) : null
 
-          const gqlQuery = isExplicitOnly && numAnilistId
-            ? `
+          const gqlQuery =
+            isExplicitOnly && numAnilistId
+              ? `
               query ($id: Int, $type: MediaType) {
                 Page(page: 1, perPage: 1) {
                   media(id: $id, type: $type) {
@@ -980,7 +990,7 @@ export function MediaListConnectionsTab({
                 }
               }
             `
-            : `
+              : `
               query ($search: String, $type: MediaType) {
                 Page(page: 1, perPage: 15) {
                   media(search: $search, type: $type, sort: POPULARITY_DESC) {
@@ -1050,7 +1060,8 @@ export function MediaListConnectionsTab({
 
         // 3. Client-side direct fallback for MyAnimeList (Jikan)
         if (provider.key === "mal") {
-          const malType = category === "manga" || category === "book" ? "manga" : "anime"
+          const malType =
+            category === "manga" || category === "book" ? "manga" : "anime"
           const cleanMalId =
             explicitId && /^\d+$/.test(explicitId) ? explicitId : null
 
@@ -1701,7 +1712,7 @@ export function MediaListConnectionsTab({
                     className="flex w-full min-w-0 items-center gap-2"
                   >
                     <div className="relative min-w-0 flex-1">
-                      <IconSearch className="absolute top-1/2 start-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                      <IconSearch className="absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
                       <Input
                         type="text"
                         placeholder={`Search ${searchModalProvider.name} by title, ID (e.g. id:123), or URL...`}
@@ -1797,7 +1808,8 @@ export function MediaListConnectionsTab({
                                 />
                               ) : (
                                 <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
-                                  {category === "manga" || category === "book" ? (
+                                  {category === "manga" ||
+                                  category === "book" ? (
                                     <IconBook className="size-4" />
                                   ) : (
                                     <IconDeviceTv className="size-4" />
@@ -1830,7 +1842,8 @@ export function MediaListConnectionsTab({
                                   {result.episodes && (
                                     <span>
                                       {result.episodes}{" "}
-                                      {category === "manga" || category === "book"
+                                      {category === "manga" ||
+                                      category === "book"
                                         ? "chapters"
                                         : "episodes"}
                                     </span>

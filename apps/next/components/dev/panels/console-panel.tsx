@@ -42,7 +42,9 @@ function LevelIcon({ level }: { level: ConsoleLevel }) {
     case "info":
       return <IconInfoCircle className="size-3.5 shrink-0 text-sky-400" />
     default:
-      return <IconTerminal className="size-3.5 shrink-0 text-muted-foreground" />
+      return (
+        <IconTerminal className="size-3.5 shrink-0 text-muted-foreground" />
+      )
   }
 }
 
@@ -53,7 +55,9 @@ function ConsoleRow({ entry }: { entry: ConsoleLogEntry }) {
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation()
-    const payload = [entry.args.join(" "), entry.stack].filter(Boolean).join("\n")
+    const payload = [entry.args.join(" "), entry.stack]
+      .filter(Boolean)
+      .join("\n")
     await navigator.clipboard.writeText(payload)
     setCopied(true)
     setTimeout(() => setCopied(false), 1200)
@@ -69,10 +73,7 @@ function ConsoleRow({ entry }: { entry: ConsoleLogEntry }) {
     >
       <div
         onClick={() => hasDetails && setExpanded((v) => !v)}
-        className={cn(
-          "flex items-start gap-2",
-          hasDetails && "cursor-pointer"
-        )}
+        className={cn("flex items-start gap-2", hasDetails && "cursor-pointer")}
       >
         <div className="mt-0.5">
           <LevelIcon level={entry.level} />

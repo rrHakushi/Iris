@@ -9,7 +9,8 @@ export function buildBorealisDetailMetadata({
   description: string
   image?: string | null
 }): Metadata {
-  const cleanImage = typeof image === "string" && image.trim() ? image.trim() : null
+  const cleanImage =
+    typeof image === "string" && image.trim() ? image.trim() : null
 
   return {
     title,

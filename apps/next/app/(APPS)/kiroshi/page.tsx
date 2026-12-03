@@ -169,11 +169,16 @@ function KiroshiSearchContent(): React.JSX.Element {
 
         if (res.error) {
           const errDetail =
-            typeof res.error === "object" && res.error !== null && "value" in res.error
-              ? (res.error as { value?: { message?: string; detail?: string } }).value?.detail ||
+            typeof res.error === "object" &&
+            res.error !== null &&
+            "value" in res.error
+              ? (res.error as { value?: { message?: string; detail?: string } })
+                  .value?.detail ||
                 (res.error as { value?: { message?: string } }).value?.message
               : "Failed to connect to search engine."
-          setSearchError(errDetail || "An error occurred while fetching search results.")
+          setSearchError(
+            errDetail || "An error occurred while fetching search results."
+          )
           setResults([])
           setIsLoading(false)
           return
@@ -223,7 +228,10 @@ function KiroshiSearchContent(): React.JSX.Element {
         }
       } catch (err: unknown) {
         if (!isMounted) return
-        const message = err instanceof Error ? err.message : "Failed to connect to search engine."
+        const message =
+          err instanceof Error
+            ? err.message
+            : "Failed to connect to search engine."
         setSearchError(message)
       } finally {
         if (isMounted) setIsLoading(false)
@@ -362,7 +370,9 @@ function KiroshiSearchContent(): React.JSX.Element {
   const handleSelectCategory = useCallback(
     (newCat: string) => {
       if (!qParam.trim()) {
-        router.push(newCat === "general" ? "/kiroshi" : `/kiroshi?category=${newCat}`)
+        router.push(
+          newCat === "general" ? "/kiroshi" : `/kiroshi?category=${newCat}`
+        )
         return
       }
       navigateToSearch(qParam, newCat)
@@ -381,13 +391,20 @@ function KiroshiSearchContent(): React.JSX.Element {
         key === "safeSearch" ? value : safeSearchParam
       )
     },
-    [qParam, categoryParam, timeRangeParam, languageParam, safeSearchParam, navigateToSearch]
+    [
+      qParam,
+      categoryParam,
+      timeRangeParam,
+      languageParam,
+      safeSearchParam,
+      navigateToSearch,
+    ]
   )
 
   // 1. Loading authentication
   if (status === "loading") {
     return (
-      <div className="flex size-full items-center justify-center bg-background min-h-[50vh]">
+      <div className="flex size-full min-h-[50vh] items-center justify-center bg-background">
         <Spinner className="size-8 text-primary" />
       </div>
     )
@@ -401,7 +418,11 @@ function KiroshiSearchContent(): React.JSX.Element {
           onSelectQuery={(histQuery, histCat) => {
             navigateToSearch(histQuery, histCat || "general")
           }}
-          onBackToSearch={() => router.push(qParam ? `/kiroshi?q=${encodeURIComponent(qParam)}` : "/kiroshi")}
+          onBackToSearch={() =>
+            router.push(
+              qParam ? `/kiroshi?q=${encodeURIComponent(qParam)}` : "/kiroshi"
+            )
+          }
         />
       </div>
     )
@@ -436,20 +457,23 @@ function KiroshiSearchContent(): React.JSX.Element {
       />
 
       {/* Main Results Container - uses full width */}
-      <main className="flex w-full flex-1 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 min-w-0">
-        <div className="flex flex-1 flex-col gap-6 lg:flex-row lg:items-start lg:gap-8 min-w-0 w-full">
+      <main className="flex w-full min-w-0 flex-1 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
           {/* Main Column */}
           <div
             className={cn(
-              "min-w-0 w-full space-y-4 sm:space-y-6",
-              isImages ? "w-full flex-1" : "flex-1 max-w-4xl"
+              "w-full min-w-0 space-y-4 sm:space-y-6",
+              isImages ? "w-full flex-1" : "max-w-4xl flex-1"
             )}
           >
             {isLoading ? (
               /* Loading Skeletons */
-              <div className="space-y-6 animate-pulse">
+              <div className="animate-pulse space-y-6">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="space-y-2 rounded-2xl border border-border/20 bg-muted/10 p-4">
+                  <div
+                    key={i}
+                    className="space-y-2 rounded-2xl border border-border/20 bg-muted/10 p-4"
+                  >
                     <div className="h-3 w-48 rounded bg-muted/60" />
                     <div className="h-5 w-4/5 rounded bg-muted/80" />
                     <div className="h-3.5 w-full rounded bg-muted/40" />
@@ -459,7 +483,7 @@ function KiroshiSearchContent(): React.JSX.Element {
               </div>
             ) : searchError ? (
               /* Error Notice */
-              <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-5 text-start space-y-2">
+              <div className="space-y-2 rounded-2xl border border-destructive/40 bg-destructive/10 p-5 text-start">
                 <div className="flex items-center gap-2 font-semibold text-destructive">
                   <IconInfoCircle className="size-5" />
                   <span>Search Notice</span>
@@ -480,7 +504,7 @@ function KiroshiSearchContent(): React.JSX.Element {
               <>
                 {/* Did you mean spell corrections */}
                 {corrections.length > 0 && (
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground p-1">
+                  <div className="flex items-center gap-2 p-1 text-xs text-muted-foreground">
                     <IconSparkles className="size-3.5 text-primary" />
                     <span>Did you mean:</span>
                     {corrections.map((corr) => (
@@ -488,7 +512,7 @@ function KiroshiSearchContent(): React.JSX.Element {
                         key={corr}
                         type="button"
                         onClick={() => navigateToSearch(corr, categoryParam)}
-                        className="font-semibold text-primary hover:underline italic"
+                        className="font-semibold text-primary italic hover:underline"
                       >
                         {corr}
                       </button>
@@ -501,15 +525,16 @@ function KiroshiSearchContent(): React.JSX.Element {
 
                 {/* Empty State */}
                 {results.length === 0 ? (
-                  <div className="py-20 text-center space-y-3">
-                    <div className="flex size-12 items-center justify-center rounded-2xl bg-muted/30 text-muted-foreground/60 mx-auto">
+                  <div className="space-y-3 py-20 text-center">
+                    <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-muted/30 text-muted-foreground/60">
                       <IconSearch className="size-6" />
                     </div>
                     <h3 className="text-base font-semibold">
                       No results found for &ldquo;{qParam}&rdquo;
                     </h3>
-                    <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                      Try different keywords, adjust SafeSearch filters, or switch categories.
+                    <p className="mx-auto max-w-sm text-xs text-muted-foreground">
+                      Try different keywords, adjust SafeSearch filters, or
+                      switch categories.
                     </p>
                   </div>
                 ) : isImages ? (
@@ -528,25 +553,30 @@ function KiroshiSearchContent(): React.JSX.Element {
 
                 {/* Loading indicator during infinite scroll */}
                 {isLoadingMore && (
-                  <div className="flex items-center justify-center py-6 gap-2">
+                  <div className="flex items-center justify-center gap-2 py-6">
                     <Spinner className="size-5 text-primary" />
-                    <span className="text-xs text-muted-foreground">Loading more results...</span>
+                    <span className="text-xs text-muted-foreground">
+                      Loading more results...
+                    </span>
                   </div>
                 )}
 
                 {/* Manual Load More button fallback */}
-                {!isLoading && !isLoadingMore && hasMore && results.length > 0 && (
-                  <div className="flex justify-center py-4">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={loadNextPage}
-                      className="text-xs"
-                    >
-                      Load more results
-                    </Button>
-                  </div>
-                )}
+                {!isLoading &&
+                  !isLoadingMore &&
+                  hasMore &&
+                  results.length > 0 && (
+                    <div className="flex justify-center py-4">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={loadNextPage}
+                        className="text-xs"
+                      >
+                        Load more results
+                      </Button>
+                    </div>
+                  )}
 
                 {/* End of results indicator */}
                 {!hasMore && results.length > 0 && (
@@ -572,7 +602,7 @@ export default function IrisSearchPage(): React.JSX.Element {
   return (
     <Suspense
       fallback={
-        <div className="flex size-full items-center justify-center bg-background min-h-[50vh]">
+        <div className="flex size-full min-h-[50vh] items-center justify-center bg-background">
           <Spinner className="size-8 text-primary" />
         </div>
       }

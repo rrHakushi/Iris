@@ -170,4 +170,3 @@ describe("Tesseract Client Utilities", () => {
     expect(extracted["Project/empty.txt"]!.byteLength).toBe(0)
   })
 })
-

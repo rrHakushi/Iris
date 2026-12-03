@@ -1,18 +1,18 @@
-import { afterAll, beforeEach, describe, expect, it } from 'bun:test'
-import { Elysia, ValidationError } from 'elysia'
-import { prisma } from '@NamelessLiberty/db'
-import { IRISFlags, IRISBitField } from '@NamelessLiberty/permissions'
-import { isHttpError } from '../../src/core/errors/http-errors'
-import { signUserJwt } from '../../src/core/utils/auth-crypto'
-import { eleuthiaActivity } from '../../src/apps/eleuthia/activity/activity.ctrl'
-import { eleuthiaUsers } from '../../src/apps/eleuthia/users/users.ctrl'
-import { borealisPlaylists } from '../../src/apps/borealis/playlists/playlists.ctrl'
-import { ActivityServ } from '../../src/apps/eleuthia/activity/activity.serv'
-import { BorealisListsServ } from '../../src/apps/borealis/lists/lists.serv'
-import { BorealisPlaylistsServ } from '../../src/apps/borealis/playlists/playlists.serv'
-import { EleuthiaFriendsServ } from '../../src/apps/eleuthia/friends/friends.serv'
-import { EleuthiaRecommendationsServ } from '../../src/apps/eleuthia/recommendations/recommendations.serv'
-import { EleuthiaUsersServ } from '../../src/apps/eleuthia/users/users.serv'
+import { afterAll, beforeEach, describe, expect, it } from "bun:test"
+import { Elysia, ValidationError } from "elysia"
+import { prisma } from "@NamelessLiberty/db"
+import { IRISFlags, IRISBitField } from "@NamelessLiberty/permissions"
+import { isHttpError } from "../../src/core/errors/http-errors"
+import { signUserJwt } from "../../src/core/utils/auth-crypto"
+import { eleuthiaActivity } from "../../src/apps/eleuthia/activity/activity.ctrl"
+import { eleuthiaUsers } from "../../src/apps/eleuthia/users/users.ctrl"
+import { borealisPlaylists } from "../../src/apps/borealis/playlists/playlists.ctrl"
+import { ActivityServ } from "../../src/apps/eleuthia/activity/activity.serv"
+import { BorealisListsServ } from "../../src/apps/borealis/lists/lists.serv"
+import { BorealisPlaylistsServ } from "../../src/apps/borealis/playlists/playlists.serv"
+import { EleuthiaFriendsServ } from "../../src/apps/eleuthia/friends/friends.serv"
+import { EleuthiaRecommendationsServ } from "../../src/apps/eleuthia/recommendations/recommendations.serv"
+import { EleuthiaUsersServ } from "../../src/apps/eleuthia/users/users.serv"
 
 // -----------------------------------------------------------------------------
 // In-Memory Prisma 8 ORM Mock Infrastructure
@@ -54,62 +54,62 @@ let mockDb: MockState
 let seqCounter = 1
 
 const MOCKED_TABLES = [
-  'User',
-  'ActivityLog',
-  'ActivityLike',
-  'ActivityReply',
-  'Anime',
-  'AnimeList',
-  'Manga',
-  'MangaList',
-  'Movie',
-  'MovieList',
-  'Tv',
-  'TvList',
-  'Game',
-  'GameList',
-  'Book',
-  'BookList',
-  'Music',
-  'MusicList',
-  'Other',
-  'OtherList',
-  'Favorite',
-  'Friend',
-  'FriendRequest',
-  'UserBlock',
-  'CustomList',
-  'CustomListCollaborator',
-  'CustomListEntry',
-  'CustomListComment',
-  'MediaRecommendation',
-  'MediaRecommendationVote',
-  'MediaReview',
-  'MediaReviewVote',
-  'Connection',
-  'Character',
-  'Person',
-  'Studio',
+  "User",
+  "ActivityLog",
+  "ActivityLike",
+  "ActivityReply",
+  "Anime",
+  "AnimeList",
+  "Manga",
+  "MangaList",
+  "Movie",
+  "MovieList",
+  "Tv",
+  "TvList",
+  "Game",
+  "GameList",
+  "Book",
+  "BookList",
+  "Music",
+  "MusicList",
+  "Other",
+  "OtherList",
+  "Favorite",
+  "Friend",
+  "FriendRequest",
+  "UserBlock",
+  "CustomList",
+  "CustomListCollaborator",
+  "CustomListEntry",
+  "CustomListComment",
+  "MediaRecommendation",
+  "MediaRecommendationVote",
+  "MediaReview",
+  "MediaReviewVote",
+  "Connection",
+  "Character",
+  "Person",
+  "Studio",
 ] as const
 
 const ORM_MOCK_METHODS = [
-  'where',
-  'select',
-  'include',
-  'orderBy',
-  'offset',
-  'skip',
-  'limit',
-  'take',
-  'all',
-  'first',
-  'aggregate',
-  'count',
-  'create',
-  'update',
-  'delete',
-  'deleteAll',
-  'deleteAndCount',
+  "where",
+  "select",
+  "include",
+  "orderBy",
+  "offset",
+  "skip",
+  "limit",
+  "take",
+  "all",
+  "first",
+  "aggregate",
+  "count",
+  "create",
+  "update",
+  "delete",
+  "deleteAll",
+  "deleteAndCount",
 ] as const
 
 function makePred(value: boolean) {
@@ -131,31 +131,34 @@ function createFieldProxy(row: any): any {
           eq: (rhs: any) => makePred(val === rhs),
           neq: (rhs: any) => makePred(val !== rhs),
           in: (arr: any[]) => makePred(Array.isArray(arr) && arr.includes(val)),
-          notIn: (arr: any[]) => makePred(!Array.isArray(arr) || !arr.includes(val)),
+          notIn: (arr: any[]) =>
+            makePred(!Array.isArray(arr) || !arr.includes(val)),
           lt: (rhs: any) => makePred(toComparable(val) < toComparable(rhs)),
           lte: (rhs: any) => makePred(toComparable(val) <= toComparable(rhs)),
           gt: (rhs: any) => makePred(toComparable(val) > toComparable(rhs)),
           gte: (rhs: any) => makePred(toComparable(val) >= toComparable(rhs)),
           ilike: (rhs: any) =>
             makePred(
-              typeof val === 'string' &&
-                typeof rhs === 'string' &&
+              typeof val === "string" &&
+                typeof rhs === "string" &&
                 val.toLowerCase().includes(rhs.toLowerCase())
             ),
           like: (rhs: any) =>
             makePred(
-              typeof val === 'string' && typeof rhs === 'string' && val.includes(rhs)
+              typeof val === "string" &&
+                typeof rhs === "string" &&
+                val.includes(rhs)
             ),
           contains: (rhs: any) =>
             makePred(
-              typeof val === 'string' &&
-                typeof rhs === 'string' &&
+              typeof val === "string" &&
+                typeof rhs === "string" &&
                 val.toLowerCase().includes(rhs.toLowerCase())
             ),
           isNull: () => makePred(val === null || val === undefined),
           isNotNull: () => makePred(val !== null && val !== undefined),
-          desc: () => ({ field: prop, dir: 'desc' as const }),
-          asc: () => ({ field: prop, dir: 'asc' as const }),
+          desc: () => ({ field: prop, dir: "desc" as const }),
+          asc: () => ({ field: prop, dir: "asc" as const }),
         }
       },
     }
@@ -164,7 +167,11 @@ function createFieldProxy(row: any): any {
 
 function toComparable(v: any): number | string {
   if (v instanceof Date) return v.getTime()
-  if (typeof v === 'string' && !Number.isNaN(Date.parse(v)) && /^\d{4}-\d{2}-\d{2}/.test(v)) {
+  if (
+    typeof v === "string" &&
+    !Number.isNaN(Date.parse(v)) &&
+    /^\d{4}-\d{2}-\d{2}/.test(v)
+  ) {
     return new Date(v).getTime()
   }
   return v
@@ -172,16 +179,16 @@ function toComparable(v: any): number | string {
 
 function evalExpr(expr: any): boolean {
   if (expr === null || expr === undefined) return true
-  if (typeof expr === 'boolean') return expr
-  if (typeof expr === 'object') {
-    if ('__mockPred' in expr) return Boolean(expr.__mockPred)
-    if (expr.kind === 'and' && Array.isArray(expr.exprs)) {
+  if (typeof expr === "boolean") return expr
+  if (typeof expr === "object") {
+    if ("__mockPred" in expr) return Boolean(expr.__mockPred)
+    if (expr.kind === "and" && Array.isArray(expr.exprs)) {
       return expr.exprs.every(evalExpr)
     }
-    if (expr.kind === 'or' && Array.isArray(expr.exprs)) {
+    if (expr.kind === "or" && Array.isArray(expr.exprs)) {
       return expr.exprs.some(evalExpr)
     }
-    if (expr.kind === 'not') {
+    if (expr.kind === "not") {
       return !evalExpr(expr.expr)
     }
   }
@@ -190,10 +197,10 @@ function evalExpr(expr: any): boolean {
 
 function matchesWhere(row: any, whereClause: any): boolean {
   if (!whereClause) return true
-  if (typeof whereClause === 'function') {
+  if (typeof whereClause === "function") {
     return evalExpr(whereClause(createFieldProxy(row)))
   }
-  if (typeof whereClause === 'object') {
+  if (typeof whereClause === "object") {
     for (const [k, v] of Object.entries(whereClause)) {
       if (v === undefined) continue
       if (row[k] !== v) return false
@@ -204,10 +211,10 @@ function matchesWhere(row: any, whereClause: any): boolean {
 
 function hydrateRow(tableName: string, row: any, includes: string[]): any {
   const clone = { ...row }
-  if (includes.includes('user') && clone.userId) {
+  if (includes.includes("user") && clone.userId) {
     clone.user = mockDb.User.find((u) => u.id === clone.userId) ?? null
   }
-  if (includes.includes('collaborators') && tableName === 'CustomList') {
+  if (includes.includes("collaborators") && tableName === "CustomList") {
     clone.collaborators = mockDb.CustomListCollaborator.filter(
       (c) => c.listId === clone.id
     )
@@ -218,14 +225,16 @@ function hydrateRow(tableName: string, row: any, includes: string[]): any {
 function createOrmCollection(tableName: string) {
   const makeBuilder = (state: {
     wheres: any[]
-    orders: Array<{ field: string; dir: 'asc' | 'desc' }>
+    orders: Array<{ field: string; dir: "asc" | "desc" }>
     includes: string[]
     skipCount: number
     takeCount?: number
   }) => {
     const getFiltered = (extraWhere?: any): any[] => {
       const store = mockDb[tableName] ?? []
-      const conditions = extraWhere ? [...state.wheres, extraWhere] : state.wheres
+      const conditions = extraWhere
+        ? [...state.wheres, extraWhere]
+        : state.wheres
       return store.filter((row) =>
         conditions.every((w) => matchesWhere(row, w))
       )
@@ -238,8 +247,8 @@ function createOrmCollection(tableName: string) {
           for (const ord of state.orders) {
             const av = toComparable(a[ord.field])
             const bv = toComparable(b[ord.field])
-            if (av < bv) return ord.dir === 'asc' ? -1 : 1
-            if (av > bv) return ord.dir === 'asc' ? 1 : -1
+            if (av < bv) return ord.dir === "asc" ? -1 : 1
+            if (av > bv) return ord.dir === "asc" ? 1 : -1
           }
           return 0
         })
@@ -264,18 +273,21 @@ function createOrmCollection(tableName: string) {
         return makeBuilder({ ...state, includes: [...state.includes, rel] })
       },
       orderBy(fnOrObj: any) {
-        let nextOrder: { field: string; dir: 'asc' | 'desc' }[] = []
-        if (typeof fnOrObj === 'function') {
+        let nextOrder: { field: string; dir: "asc" | "desc" }[] = []
+        if (typeof fnOrObj === "function") {
           const spec = fnOrObj(createFieldProxy({}))
           if (spec?.field) nextOrder = [spec]
           else if (Array.isArray(spec)) nextOrder = spec
-        } else if (fnOrObj && typeof fnOrObj === 'object') {
+        } else if (fnOrObj && typeof fnOrObj === "object") {
           nextOrder = Object.entries(fnOrObj).map(([field, dir]) => ({
             field,
-            dir: dir === 'asc' ? 'asc' : 'desc',
+            dir: dir === "asc" ? "asc" : "desc",
           }))
         }
-        return makeBuilder({ ...state, orders: [...state.orders, ...nextOrder] })
+        return makeBuilder({
+          ...state,
+          orders: [...state.orders, ...nextOrder],
+        })
       },
       offset(n: number) {
         return makeBuilder({ ...state, skipCount: n })
@@ -316,15 +328,21 @@ function createOrmCollection(tableName: string) {
         return updatedFirst
       },
       async delete(extraWhere?: any) {
-        const conditions = extraWhere ? [...state.wheres, extraWhere] : state.wheres
+        const conditions = extraWhere
+          ? [...state.wheres, extraWhere]
+          : state.wheres
         return deleteMatching(tableName, conditions)
       },
       async deleteAll(extraWhere?: any) {
-        const conditions = extraWhere ? [...state.wheres, extraWhere] : state.wheres
+        const conditions = extraWhere
+          ? [...state.wheres, extraWhere]
+          : state.wheres
         return deleteMatching(tableName, conditions)
       },
       async deleteAndCount(extraWhere?: any) {
-        const conditions = extraWhere ? [...state.wheres, extraWhere] : state.wheres
+        const conditions = extraWhere
+          ? [...state.wheres, extraWhere]
+          : state.wheres
         return deleteMatching(tableName, conditions)
       },
     }
@@ -343,22 +361,22 @@ function createRow(tableName: string, data: any) {
   if (!mockDb[tableName]) mockDb[tableName] = []
   const now = new Date()
   const numericTables = new Set([
-    'Anime',
-    'AnimeList',
-    'Manga',
-    'MangaList',
-    'Movie',
-    'MovieList',
-    'Tv',
-    'TvList',
-    'Game',
-    'GameList',
-    'Book',
-    'BookList',
-    'Music',
-    'MusicList',
-    'Other',
-    'OtherList',
+    "Anime",
+    "AnimeList",
+    "Manga",
+    "MangaList",
+    "Movie",
+    "MovieList",
+    "Tv",
+    "TvList",
+    "Game",
+    "GameList",
+    "Book",
+    "BookList",
+    "Music",
+    "MusicList",
+    "Other",
+    "OtherList",
   ])
   const id =
     data.id ??
@@ -393,10 +411,10 @@ const flushAsync = async (ms = 20) => {
   await new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-const ALICE_ID = '00000000-0000-0000-0000-000000000001'
-const BOB_ID = '00000000-0000-0000-0000-000000000002'
-const ADMIN_ID = '00000000-0000-0000-0000-000000000003'
-const CHARLIE_ID = '00000000-0000-0000-0000-000000000004'
+const ALICE_ID = "00000000-0000-0000-0000-000000000001"
+const BOB_ID = "00000000-0000-0000-0000-000000000002"
+const ADMIN_ID = "00000000-0000-0000-0000-000000000003"
+const CHARLIE_ID = "00000000-0000-0000-0000-000000000004"
 
 function resetMockDb() {
   seqCounter = 1
@@ -404,43 +422,47 @@ function resetMockDb() {
     User: [
       {
         id: ALICE_ID,
-        username: 'alice',
-        email: 'alice@example.com',
+        username: "alice",
+        email: "alice@example.com",
         permissions: [],
         badges: [],
         passwordChangedAt: null,
         customization: {
           profile: {
-            displayName: 'Alice W',
-            avatarUrl: 'https://cdn.example/alice-avatar.png',
-            avatarFrame: 'neon-blue',
-            bannerUrl: 'https://cdn.example/alice-banner.png',
-            nameplateUrl: 'https://cdn.example/alice-nameplate.png',
-            bio: 'Sci-fi & fantasy nerd',
-            statusText: 'Currently reading Dune',
-            pronouns: 'she/her',
-            displayNameStyle: { font: 'default', effect: 'gradient', color: '#3b82f6' },
+            displayName: "Alice W",
+            avatarUrl: "https://cdn.example/alice-avatar.png",
+            avatarFrame: "neon-blue",
+            bannerUrl: "https://cdn.example/alice-banner.png",
+            nameplateUrl: "https://cdn.example/alice-nameplate.png",
+            bio: "Sci-fi & fantasy nerd",
+            statusText: "Currently reading Dune",
+            pronouns: "she/her",
+            displayNameStyle: {
+              font: "default",
+              effect: "gradient",
+              color: "#3b82f6",
+            },
           },
         },
       },
       {
         id: BOB_ID,
-        username: 'bob',
-        email: 'bob@example.com',
+        username: "bob",
+        email: "bob@example.com",
         permissions: [],
         badges: [],
         passwordChangedAt: null,
         customization: {
           profile: {
-            displayName: 'Bob B',
-            avatarUrl: 'https://cdn.example/bob.png',
+            displayName: "Bob B",
+            avatarUrl: "https://cdn.example/bob.png",
           },
         },
       },
       {
         id: ADMIN_ID,
-        username: 'admin',
-        email: 'admin@example.com',
+        username: "admin",
+        email: "admin@example.com",
         permissions: [Number(IRISFlags.ADMINISTRATOR)],
         badges: [],
         passwordChangedAt: null,
@@ -448,8 +470,8 @@ function resetMockDb() {
       },
       {
         id: CHARLIE_ID,
-        username: 'charlie',
-        email: 'charlie@example.com',
+        username: "charlie",
+        email: "charlie@example.com",
         permissions: [],
         badges: [],
         passwordChangedAt: null,
@@ -462,23 +484,23 @@ function resetMockDb() {
     Anime: [
       {
         id: 101,
-        titlePrimary: 'Frieren: Beyond Journey’s End',
-        titleSecondary: 'Sousou no Frieren',
-        coverImage: 'https://cdn.example/frieren.jpg',
-        bannerImage: 'https://cdn.example/frieren-banner.jpg',
-        format: 'TV',
+        titlePrimary: "Frieren: Beyond Journey’s End",
+        titleSecondary: "Sousou no Frieren",
+        coverImage: "https://cdn.example/frieren.jpg",
+        bannerImage: "https://cdn.example/frieren-banner.jpg",
+        format: "TV",
         episodeCount: 28,
-        status: 'FINISHED',
+        status: "FINISHED",
       },
       {
         id: 102,
-        titlePrimary: 'Dungeon Meshi',
-        titleSecondary: 'Delicious in Dungeon',
-        coverImage: 'https://cdn.example/meshi.jpg',
+        titlePrimary: "Dungeon Meshi",
+        titleSecondary: "Delicious in Dungeon",
+        coverImage: "https://cdn.example/meshi.jpg",
         bannerImage: null,
-        format: 'TV',
+        format: "TV",
         episodeCount: 24,
-        status: 'FINISHED',
+        status: "FINISHED",
       },
     ],
     AnimeList: [],
@@ -493,11 +515,11 @@ function resetMockDb() {
     Book: [
       {
         id: 501,
-        titlePrimary: 'Dune',
+        titlePrimary: "Dune",
         titleSecondary: null,
-        coverImage: 'https://cdn.example/dune.jpg',
+        coverImage: "https://cdn.example/dune.jpg",
         bannerImage: null,
-        format: 'NOVEL',
+        format: "NOVEL",
         chapterCount: 48,
         volumeCount: 3,
         pageCount: 688,
@@ -557,10 +579,10 @@ const app = new Elysia()
     if (error instanceof ValidationError) {
       set.status = 422
       return {
-        type: 'validation',
-        title: 'Unprocessable Content',
+        type: "validation",
+        title: "Unprocessable Content",
         status: 422,
-        code: 'validation',
+        code: "validation",
         detail: error.message,
       }
     }
@@ -579,11 +601,11 @@ async function authHeaders(userId: string) {
   })
   return {
     Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   }
 }
 
-describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
+describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
   beforeEach(() => {
     resetMockDb()
   })
@@ -591,38 +613,38 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
   // ===========================================================================
   // 1. STATUS_POST & Rich Author Preview
   // ===========================================================================
-  describe('POST /eleuthia/activity (STATUS_POST)', () => {
-    it('rejects unauthenticated creation (401) and empty whitespace content (400)', async () => {
+  describe("POST /eleuthia/activity (STATUS_POST)", () => {
+    it("rejects unauthenticated creation (401) and empty whitespace content (400)", async () => {
       const unauth = await app.handle(
-        new Request('http://localhost/eleuthia/activity', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content: 'Hello world' }),
+        new Request("http://localhost/eleuthia/activity", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: "Hello world" }),
         })
       )
       expect(unauth.status).toBe(401)
 
       const headers = await authHeaders(ALICE_ID)
       const blank = await app.handle(
-        new Request('http://localhost/eleuthia/activity', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/activity", {
+          method: "POST",
           headers,
-          body: JSON.stringify({ content: '    ' }),
+          body: JSON.stringify({ content: "    " }),
         })
       )
       expect(blank.status).toBe(400)
     })
 
-    it('rejects missing tagged media (404) and creates STATUS_POST with rich profile fields', async () => {
+    it("rejects missing tagged media (404) and creates STATUS_POST with rich profile fields", async () => {
       const headers = await authHeaders(ALICE_ID)
 
       const notFound = await app.handle(
-        new Request('http://localhost/eleuthia/activity', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/activity", {
+          method: "POST",
           headers,
           body: JSON.stringify({
-            content: 'Watching missing anime',
-            mediaType: 'ANIME',
+            content: "Watching missing anime",
+            mediaType: "ANIME",
             mediaId: 999999,
           }),
         })
@@ -630,14 +652,14 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
       expect(notFound.status).toBe(404)
 
       const okRes = await app.handle(
-        new Request('http://localhost/eleuthia/activity', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/activity", {
+          method: "POST",
           headers,
           body: JSON.stringify({
-            content: 'Episode 26 finale destroyed me',
+            content: "Episode 26 finale destroyed me",
             isSpoiler: true,
             isPrivate: true,
-            mediaType: 'ANIME',
+            mediaType: "ANIME",
             mediaId: 101,
           }),
         })
@@ -646,23 +668,27 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
       expect(okRes.status).toBe(200)
       const json: any = await okRes.json()
       expect(json.success).toBe(true)
-      expect(json.activity.type).toBe('STATUS_POST')
-      expect(json.activity.mediaType).toBe('ANIME')
+      expect(json.activity.type).toBe("STATUS_POST")
+      expect(json.activity.mediaType).toBe("ANIME")
       expect(json.activity.mediaId).toBe(101)
-      expect(json.activity.title).toBe('Frieren: Beyond Journey’s End')
+      expect(json.activity.title).toBe("Frieren: Beyond Journey’s End")
       expect(json.activity.isSpoiler).toBe(true)
       expect(json.activity.isPrivate).toBe(true)
       expect(json.activity.canDelete).toBe(true)
       // Verify EleuthiaUsersModel no longer strips full profile customization
-      expect(json.activity.user.bannerUrl).toBe('https://cdn.example/alice-banner.png')
-      expect(json.activity.user.nameplateUrl).toBe('https://cdn.example/alice-nameplate.png')
-      expect(json.activity.user.bio).toBe('Sci-fi & fantasy nerd')
-      expect(json.activity.user.statusText).toBe('Currently reading Dune')
-      expect(json.activity.user.pronouns).toBe('she/her')
+      expect(json.activity.user.bannerUrl).toBe(
+        "https://cdn.example/alice-banner.png"
+      )
+      expect(json.activity.user.nameplateUrl).toBe(
+        "https://cdn.example/alice-nameplate.png"
+      )
+      expect(json.activity.user.bio).toBe("Sci-fi & fantasy nerd")
+      expect(json.activity.user.statusText).toBe("Currently reading Dune")
+      expect(json.activity.user.pronouns).toBe("she/her")
       expect(json.activity.user.displayNameStyle).toMatchObject({
-        font: 'default',
-        effect: 'gradient',
-        color: '#3b82f6',
+        font: "default",
+        effect: "gradient",
+        color: "#3b82f6",
       })
     })
   })
@@ -670,18 +696,18 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
   // ===========================================================================
   // 2. Likes, Replies & Privacy Gating
   // ===========================================================================
-  describe('ActivityLike & ActivityReply Endpoints', () => {
-    it('toggles likes, syncs likeCount & viewer isLiked flag, and blocks private engagement', async () => {
-      const aliceLog = createRow('ActivityLog', {
+  describe("ActivityLike & ActivityReply Endpoints", () => {
+    it("toggles likes, syncs likeCount & viewer isLiked flag, and blocks private engagement", async () => {
+      const aliceLog = createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'STATUS_POST',
-        content: 'Public thoughts',
+        type: "STATUS_POST",
+        content: "Public thoughts",
         isPrivate: false,
       })
-      const alicePrivateLog = createRow('ActivityLog', {
+      const alicePrivateLog = createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'STATUS_POST',
-        content: 'Secret note',
+        type: "STATUS_POST",
+        content: "Secret note",
         isPrivate: true,
       })
 
@@ -689,17 +715,20 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
 
       // Bob cannot like Alice's private status post
       const privRes = await app.handle(
-        new Request(`http://localhost/eleuthia/activity/${alicePrivateLog.id}/like`, {
-          method: 'POST',
-          headers: bobHeaders,
-        })
+        new Request(
+          `http://localhost/eleuthia/activity/${alicePrivateLog.id}/like`,
+          {
+            method: "POST",
+            headers: bobHeaders,
+          }
+        )
       )
       expect(privRes.status).toBe(403)
 
       // Bob likes Alice's public post
       const likeRes = await app.handle(
         new Request(`http://localhost/eleuthia/activity/${aliceLog.id}/like`, {
-          method: 'POST',
+          method: "POST",
           headers: bobHeaders,
         })
       )
@@ -723,7 +752,7 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
       // Bob toggles unlike
       const unlikeRes = await app.handle(
         new Request(`http://localhost/eleuthia/activity/${aliceLog.id}/like`, {
-          method: 'POST',
+          method: "POST",
           headers: bobHeaders,
         })
       )
@@ -733,24 +762,28 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
       expect(unlikeJson.likeCount).toBe(0)
     })
 
-    it('creates, lists, authorizes collaborator access, and deletes replies', async () => {
-      const list = createRow('CustomList', {
-        id: 'clist-1',
+    it("creates, lists, authorizes collaborator access, and deletes replies", async () => {
+      const list = createRow("CustomList", {
+        id: "clist-1",
         userId: ALICE_ID,
-        name: 'Top Picks',
+        name: "Top Picks",
         isPrivate: true,
       })
-      createRow('CustomListCollaborator', {
+      createRow("CustomListCollaborator", {
         listId: list.id,
         userId: BOB_ID,
-        role: 'VIEWER',
+        role: "VIEWER",
       })
-      const sharedAct = createRow('ActivityLog', {
+      const sharedAct = createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'CUSTOM_LIST_CREATED',
-        title: 'Top Picks',
+        type: "CUSTOM_LIST_CREATED",
+        title: "Top Picks",
         isPrivate: true,
-        metadata: { customListId: list.id, listName: 'Top Picks', action: 'LIST_CREATED' },
+        metadata: {
+          customListId: list.id,
+          listName: "Top Picks",
+          action: "LIST_CREATED",
+        },
       })
 
       const bobHeaders = await authHeaders(BOB_ID)
@@ -758,32 +791,41 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
 
       // Charlie (not collaborator) is forbidden from reading or replying
       const charlieGet = await app.handle(
-        new Request(`http://localhost/eleuthia/activity/${sharedAct.id}/replies`, {
-          headers: charlieHeaders,
-        })
+        new Request(
+          `http://localhost/eleuthia/activity/${sharedAct.id}/replies`,
+          {
+            headers: charlieHeaders,
+          }
+        )
       )
       expect(charlieGet.status).toBe(403)
 
       // Bob (collaborator on private custom list) CAN reply!
       const bobReply = await app.handle(
-        new Request(`http://localhost/eleuthia/activity/${sharedAct.id}/replies`, {
-          method: 'POST',
-          headers: bobHeaders,
-          body: JSON.stringify({ content: 'Great list!' }),
-        })
+        new Request(
+          `http://localhost/eleuthia/activity/${sharedAct.id}/replies`,
+          {
+            method: "POST",
+            headers: bobHeaders,
+            body: JSON.stringify({ content: "Great list!" }),
+          }
+        )
       )
       expect(bobReply.status).toBe(200)
       const bobReplyJson: any = await bobReply.json()
       expect(bobReplyJson.replyCount).toBe(1)
-      expect(bobReplyJson.reply.content).toBe('Great list!')
+      expect(bobReplyJson.reply.content).toBe("Great list!")
       expect(bobReplyJson.reply.canDelete).toBe(true)
 
       // Alice (activity owner) lists & deletes Bob's reply
       const aliceHeaders = await authHeaders(ALICE_ID)
       const listReplies = await app.handle(
-        new Request(`http://localhost/eleuthia/activity/${sharedAct.id}/replies`, {
-          headers: aliceHeaders,
-        })
+        new Request(
+          `http://localhost/eleuthia/activity/${sharedAct.id}/replies`,
+          {
+            headers: aliceHeaders,
+          }
+        )
       )
       expect(listReplies.status).toBe(200)
       const listRepliesJson: any = await listReplies.json()
@@ -794,7 +836,7 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
       const charlieDel = await app.handle(
         new Request(
           `http://localhost/eleuthia/activity/${sharedAct.id}/replies/${bobReplyJson.reply.id}`,
-          { method: 'DELETE', headers: charlieHeaders }
+          { method: "DELETE", headers: charlieHeaders }
         )
       )
       expect(charlieDel.status).toBe(403)
@@ -803,7 +845,7 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
       const aliceDel = await app.handle(
         new Request(
           `http://localhost/eleuthia/activity/${sharedAct.id}/replies/${bobReplyJson.reply.id}`,
-          { method: 'DELETE', headers: aliceHeaders }
+          { method: "DELETE", headers: aliceHeaders }
         )
       )
       expect(aliceDel.status).toBe(200)
@@ -815,32 +857,32 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
   // ===========================================================================
   // 3. Filtering, Category Mapping ('overview' + action bugfix), Privacy & Delete
   // ===========================================================================
-  describe('Eleuthia User Activity Queries & Deletion', () => {
-    it('supports domain categories, overview action query filter, privacy rules, and deletion', async () => {
-      createRow('ActivityLog', {
+  describe("Eleuthia User Activity Queries & Deletion", () => {
+    it("supports domain categories, overview action query filter, privacy rules, and deletion", async () => {
+      createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'LIST_ITEM_ADDED',
-        mediaType: 'ANIME',
+        type: "LIST_ITEM_ADDED",
+        mediaType: "ANIME",
         mediaId: 101,
-        title: 'Frieren',
+        title: "Frieren",
       })
-      createRow('ActivityLog', {
+      createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'RECOMMENDATION_POSTED',
-        mediaType: 'ANIME',
+        type: "RECOMMENDATION_POSTED",
+        mediaType: "ANIME",
         mediaId: 101,
-        title: 'Recommended Dungeon Meshi',
+        title: "Recommended Dungeon Meshi",
       })
-      createRow('ActivityLog', {
+      createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'USER_MILESTONE',
-        title: 'Completed 10 Anime',
-        mediaType: 'ANIME',
+        type: "USER_MILESTONE",
+        title: "Completed 10 Anime",
+        mediaType: "ANIME",
       })
-      const priv = createRow('ActivityLog', {
+      const priv = createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'STATUS_POST',
-        content: 'Private diary entry',
+        type: "STATUS_POST",
+        content: "Private diary entry",
         isPrivate: true,
       })
 
@@ -867,7 +909,9 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
 
       // Domain category includes media items + USER_MILESTONE
       const animeRes = await app.handle(
-        new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity/anime`)
+        new Request(
+          `http://localhost/eleuthia/users/${ALICE_ID}/activity/anime`
+        )
       )
       expect(animeRes.status).toBe(200)
       const animeJson: any = await animeRes.json()
@@ -875,16 +919,22 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
 
       // Social category includes RECOMMENDATION_POSTED
       const socialRes = await app.handle(
-        new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity/social`)
+        new Request(
+          `http://localhost/eleuthia/users/${ALICE_ID}/activity/social`
+        )
       )
       expect(socialRes.status).toBe(200)
       const socialJson: any = await socialRes.json()
-      expect(socialJson.activities.some((a: any) => a.type === 'RECOMMENDATION_POSTED')).toBe(true)
+      expect(
+        socialJson.activities.some(
+          (a: any) => a.type === "RECOMMENDATION_POSTED"
+        )
+      ).toBe(true)
 
       // Admin can delete any activity; Bob cannot delete Alice's
       const bobDel = await app.handle(
         new Request(`http://localhost/eleuthia/users/activity/${priv.id}`, {
-          method: 'DELETE',
+          method: "DELETE",
           headers: await authHeaders(BOB_ID),
         })
       )
@@ -892,7 +942,7 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
 
       const adminDel = await app.handle(
         new Request(`http://localhost/eleuthia/users/activity/${priv.id}`, {
-          method: 'DELETE',
+          method: "DELETE",
           headers: await authHeaders(ADMIN_ID),
         })
       )
@@ -903,44 +953,44 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
   // ===========================================================================
   // 4. Multi-field Diffs, BOOK Bugfix, Milestones, Imports & Social Emitters
   // ===========================================================================
-  describe('Service Emitters & Bug Fixes', () => {
-    it('records single consolidated multi-field diff card and fixes BOOK chapters vs pages', async () => {
+  describe("Service Emitters & Bug Fixes", () => {
+    it("records single consolidated multi-field diff card and fixes BOOK chapters vs pages", async () => {
       // Create book entry
       await BorealisListsServ.upsertBookEntry(ALICE_ID, 501, {
-        status: 'IN_PROGRESS',
+        status: "IN_PROGRESS",
         progressChapters: 2,
         progressPages: 40,
       })
       await flushAsync(40)
 
       const mediaLogsAfterAdd = mockDb.ActivityLog.filter(
-        (l) => l.type !== 'USER_MILESTONE'
+        (l) => l.type !== "USER_MILESTONE"
       )
       expect(mediaLogsAfterAdd).toHaveLength(1)
-      expect(mediaLogsAfterAdd[0].type).toBe('LIST_ITEM_ADDED')
+      expect(mediaLogsAfterAdd[0].type).toBe("LIST_ITEM_ADDED")
       expect(mediaLogsAfterAdd[0].progress).toBe(2)
       expect(mediaLogsAfterAdd[0].metadata.progressPages).toBe(40)
 
       // incrementBook pages works independently of chapters
       await BorealisListsServ.incrementBook(ALICE_ID, 501, {
         count: 10,
-        type: 'page',
+        type: "page",
       })
       await flushAsync(40)
       const pageInc = mockDb.ActivityLog.find(
-        (l) => l.type === 'LIST_PROGRESS_UPDATED'
+        (l) => l.type === "LIST_PROGRESS_UPDATED"
       )
       expect(pageInc).toBeTruthy()
       expect(
         pageInc.metadata.changes.some(
           (c: any) =>
-            c.field === 'progressPages' && c.from === 40 && c.to === 50
+            c.field === "progressPages" && c.from === 40 && c.to === 50
         )
       ).toBe(true)
 
       // Update status + chapters + pages + score in ONE save -> emits ONE card with ALL diffs!
       await BorealisListsServ.upsertBookEntry(ALICE_ID, 501, {
-        status: 'COMPLETED',
+        status: "COMPLETED",
         progressChapters: 48,
         progressPages: 688,
         score: 9.5,
@@ -948,40 +998,40 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
       await flushAsync(40)
 
       const mediaLogsAfterUpdate = mockDb.ActivityLog.filter(
-        (l) => l.type !== 'USER_MILESTONE'
+        (l) => l.type !== "USER_MILESTONE"
       )
       expect(mediaLogsAfterUpdate).toHaveLength(3)
       const updatedLog = mediaLogsAfterUpdate[2]
-      expect(updatedLog.type).toBe('LIST_COMPLETED')
+      expect(updatedLog.type).toBe("LIST_COMPLETED")
       expect(updatedLog.score).toBe(95)
       expect(updatedLog.metadata.exactScore).toBe(9.5)
       expect(updatedLog.metadata.progressPages).toBe(688)
 
       const changedFields = updatedLog.metadata.changes.map((c: any) => c.field)
-      expect(changedFields).toContain('status')
-      expect(changedFields).toContain('progress')
-      expect(changedFields).toContain('progressPages')
-      expect(changedFields).toContain('score')
+      expect(changedFields).toContain("status")
+      expect(changedFields).toContain("progress")
+      expect(changedFields).toContain("progressPages")
+      expect(changedFields).toContain("score")
     })
 
-    it('emits deduplicated COMPLETED milestone at 10 completed anime + badge milestone', async () => {
+    it("emits deduplicated COMPLETED milestone at 10 completed anime + badge milestone", async () => {
       for (let i = 1; i <= 9; i++) {
-        createRow('Anime', {
+        createRow("Anime", {
           id: 1000 + i,
           titlePrimary: `Show ${i}`,
           episodeCount: 12,
         })
-        createRow('AnimeList', {
+        createRow("AnimeList", {
           userId: ALICE_ID,
           animeId: 1000 + i,
-          status: 'COMPLETED',
+          status: "COMPLETED",
           private: false,
         })
       }
 
       // 10th completed anime triggers COMPLETED:ANIME:10 milestone!
       await BorealisListsServ.upsertAnimeEntry(ALICE_ID, 101, {
-        status: 'COMPLETED',
+        status: "COMPLETED",
         progress: 28,
         score: 9,
       })
@@ -989,56 +1039,59 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
 
       const milestones = mockDb.ActivityLog.filter(
         (l) =>
-          l.type === 'USER_MILESTONE' &&
-          l.metadata?.milestoneKey === 'COMPLETED:ANIME:10'
+          l.type === "USER_MILESTONE" &&
+          l.metadata?.milestoneKey === "COMPLETED:ANIME:10"
       )
       expect(milestones).toHaveLength(1)
-      expect(milestones[0].title).toBe('Completed 10 Anime')
+      expect(milestones[0].title).toBe("Completed 10 Anime")
 
       // Re-saving completed entry does NOT duplicate the milestone
       await BorealisListsServ.upsertAnimeEntry(ALICE_ID, 101, {
-        status: 'COMPLETED',
+        status: "COMPLETED",
         score: 10,
       })
       await flushAsync(40)
       const milestonesAfter = mockDb.ActivityLog.filter(
         (l) =>
-          l.type === 'USER_MILESTONE' &&
-          l.metadata?.milestoneKey === 'COMPLETED:ANIME:10'
+          l.type === "USER_MILESTONE" &&
+          l.metadata?.milestoneKey === "COMPLETED:ANIME:10"
       )
       expect(milestonesAfter).toHaveLength(1)
 
       // Unlocking a badge creates a deduplicated USER_MILESTONE
       await BorealisPlaylistsServ.createPlaylist(ALICE_ID, {
-        name: 'First List',
+        name: "First List",
         isPrivate: false,
       })
-      await EleuthiaUsersServ.evaluateBadges({ id: ALICE_ID, permissions: [] }, ALICE_ID)
+      await EleuthiaUsersServ.evaluateBadges(
+        { id: ALICE_ID, permissions: [] },
+        ALICE_ID
+      )
       await flushAsync(40)
 
       const badgeMilestones = mockDb.ActivityLog.filter(
         (l) =>
-          l.type === 'USER_MILESTONE' &&
-          l.metadata?.milestoneKind === 'BADGE' &&
+          l.type === "USER_MILESTONE" &&
+          l.metadata?.milestoneKind === "BADGE" &&
           l.metadata?.badgeId === 81
       )
       expect(badgeMilestones).toHaveLength(1)
     })
 
-    it('emits single summary entry on bulk import & connection sync (suppressing per-item spam)', async () => {
+    it("emits single summary entry on bulk import & connection sync (suppressing per-item spam)", async () => {
       await BorealisListsServ.importUserLists(ALICE_ID, {
         items: [
           {
-            mediaType: 'anime',
-            title: 'Frieren: Beyond Journey’s End',
-            status: 'COMPLETED',
+            mediaType: "anime",
+            title: "Frieren: Beyond Journey’s End",
+            status: "COMPLETED",
             progress: 28,
             score: 10,
           },
           {
-            mediaType: 'anime',
-            title: 'Dungeon Meshi',
-            status: 'IN_PROGRESS',
+            mediaType: "anime",
+            title: "Dungeon Meshi",
+            status: "IN_PROGRESS",
             progress: 12,
           },
         ],
@@ -1046,60 +1099,65 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
       await flushAsync(40)
 
       const summaries = mockDb.ActivityLog.filter(
-        (l) => l.metadata?.summaryKind === 'BULK_IMPORT'
+        (l) => l.metadata?.summaryKind === "BULK_IMPORT"
       )
       expect(summaries).toHaveLength(1)
-      expect(summaries[0].title).toBe('Imported 2 list items')
-      expect(mockDb.ActivityLog.filter((l) => l.type === 'LIST_ITEM_ADDED')).toHaveLength(1)
+      expect(summaries[0].title).toBe("Imported 2 list items")
+      expect(
+        mockDb.ActivityLog.filter((l) => l.type === "LIST_ITEM_ADDED")
+      ).toHaveLength(1)
 
       // Connection sync emits ONE CONNECTION_SYNC summary respecting connection privacy
       ActivityServ.recordImportOrSyncSummaryActivity({
         userId: ALICE_ID,
-        source: 'CONNECTION_SYNC',
-        provider: 'anilist',
+        source: "CONNECTION_SYNC",
+        provider: "anilist",
         importedCount: 3,
         updatedCount: 2,
-        mediaTypes: ['ANIME'],
+        mediaTypes: ["ANIME"],
         isPrivate: true,
       })
       await flushAsync()
 
       const syncSummary = mockDb.ActivityLog.find(
-        (l) => l.metadata?.summaryKind === 'CONNECTION_SYNC'
+        (l) => l.metadata?.summaryKind === "CONNECTION_SYNC"
       )
       expect(syncSummary).toBeTruthy()
-      expect(syncSummary.title).toBe('Synced 5 items from ANILIST')
+      expect(syncSummary.title).toBe("Synced 5 items from ANILIST")
       expect(syncSummary.isPrivate).toBe(true)
     })
 
-    it('records RECOMMENDATION_POSTED and fixes CustomList + Friend isPrivate sync and reorder noise', async () => {
+    it("records RECOMMENDATION_POSTED and fixes CustomList + Friend isPrivate sync and reorder noise", async () => {
       // Recommendation activity
       await EleuthiaRecommendationsServ.submitRecommendation(ALICE_ID, {
-        sourceType: 'ANIME',
+        sourceType: "ANIME",
         sourceId: 101,
-        targetType: 'ANIME',
+        targetType: "ANIME",
         targetId: 102,
-        body: 'Similar comfy fantasy party vibes!',
+        body: "Similar comfy fantasy party vibes!",
       })
       await flushAsync()
 
       const recLog = mockDb.ActivityLog.find(
-        (l) => l.type === 'RECOMMENDATION_POSTED'
+        (l) => l.type === "RECOMMENDATION_POSTED"
       )
       expect(recLog).toBeTruthy()
       expect(recLog.mediaId).toBe(101)
       expect(recLog.metadata.targetMediaId).toBe(102)
-      expect(recLog.metadata.targetTitle).toBe('Dungeon Meshi')
+      expect(recLog.metadata.targetTitle).toBe("Dungeon Meshi")
 
       // CustomList: create, add entry, reorder (MUST NOT log LIST_ITEM_ADDED), update privacy -> syncs logs
-      const { playlist } = await BorealisPlaylistsServ.createPlaylist(ALICE_ID, {
-        name: 'Cozy Watchlist',
-        isPrivate: false,
-      })
+      const { playlist } = await BorealisPlaylistsServ.createPlaylist(
+        ALICE_ID,
+        {
+          name: "Cozy Watchlist",
+          isPrivate: false,
+        }
+      )
       await flushAsync()
 
       await BorealisPlaylistsServ.addPlaylistEntry(ALICE_ID, playlist.id, {
-        mediaType: 'ANIME',
+        mediaType: "ANIME",
         mediaId: 101,
       })
       await flushAsync()
@@ -1124,69 +1182,76 @@ describe('Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)', () => {
       expect(listLogs.every((l) => l.isPrivate === true)).toBe(true)
 
       // Scope test on GET /borealis/playlists/:playlistId/activity
-      const strangerLogs = createRow('ActivityLog', {
+      const strangerLogs = createRow("ActivityLog", {
         userId: CHARLIE_ID,
-        type: 'LIST_ITEM_ADDED',
+        type: "LIST_ITEM_ADDED",
         metadata: { customListId: playlist.id },
       })
       expect(strangerLogs.id).toBeTruthy()
 
       await BorealisPlaylistsServ.addCollaborator(ALICE_ID, playlist.id, {
-        username: 'bob',
-        role: 'EDITOR',
+        username: "bob",
+        role: "EDITOR",
       })
 
       const bobPlaylistActivity = await app.handle(
-        new Request(`http://localhost/borealis/playlists/${playlist.id}/activity`, {
-          headers: await authHeaders(BOB_ID),
-        })
+        new Request(
+          `http://localhost/borealis/playlists/${playlist.id}/activity`,
+          {
+            headers: await authHeaders(BOB_ID),
+          }
+        )
       )
       expect(bobPlaylistActivity.status).toBe(200)
       const bobPlJson: any = await bobPlaylistActivity.json()
-      expect(bobPlJson.activity.every((a: any) => a.userId !== CHARLIE_ID)).toBe(true)
+      expect(
+        bobPlJson.activity.every((a: any) => a.userId !== CHARLIE_ID)
+      ).toBe(true)
 
       // Friend privacy sync
-      createRow('Friend', {
-        id: 'fr-1',
+      createRow("Friend", {
+        id: "fr-1",
         userId: ALICE_ID,
         friendId: BOB_ID,
         isPrivate: false,
       })
-      createRow('ActivityLog', {
+      createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'FRIEND_ADDED',
+        type: "FRIEND_ADDED",
         isPrivate: false,
         metadata: { friendId: BOB_ID },
       })
 
-      await EleuthiaFriendsServ.updateFriend(ALICE_ID, BOB_ID, { isPrivate: true })
+      await EleuthiaFriendsServ.updateFriend(ALICE_ID, BOB_ID, {
+        isPrivate: true,
+      })
       await flushAsync(40)
       const syncedFriendLog = mockDb.ActivityLog.find(
-        (l) => l.type === 'FRIEND_ADDED'
+        (l) => l.type === "FRIEND_ADDED"
       )
       expect(syncedFriendLog.isPrivate).toBe(true)
     })
 
-    it('purges all activity types older than 30 days while retaining recent rows', async () => {
+    it("purges all activity types older than 30 days while retaining recent rows", async () => {
       const oldDate = new Date(Date.now() - 35 * 24 * 60 * 60 * 1000)
       const recentDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
 
-      createRow('ActivityLog', {
+      createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'STATUS_POST',
-        content: 'Old status',
+        type: "STATUS_POST",
+        content: "Old status",
         createdAt: oldDate,
       })
-      createRow('ActivityLog', {
+      createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'USER_MILESTONE',
-        title: 'Old milestone',
+        type: "USER_MILESTONE",
+        title: "Old milestone",
         createdAt: oldDate,
       })
-      const recentPost = createRow('ActivityLog', {
+      const recentPost = createRow("ActivityLog", {
         userId: ALICE_ID,
-        type: 'STATUS_POST',
-        content: 'Fresh status',
+        type: "STATUS_POST",
+        content: "Fresh status",
         createdAt: recentDate,
       })
 

@@ -362,10 +362,7 @@ export class LogFactory implements ILogFactory {
     const entry: LogEntry = {
       level,
       module: this.fullModulePath,
-      message:
-        typeof args[0] === "string"
-          ? args[0]
-          : formattedMessage,
+      message: typeof args[0] === "string" ? args[0] : formattedMessage,
       args,
       formatted: formattedMessage,
       timestamp: now,

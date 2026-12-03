@@ -15,8 +15,14 @@ interface ImagesTabProps {
   coverImage: string | null
   bannerImage: string | null
   images: Record<string, string[] | string | null> | null
-  characters?: Array<{ image?: string | null; actor?: { image?: string | null } | null }>
-  staff?: Array<{ image?: string | null; person?: { image?: string | null } | null }>
+  characters?: Array<{
+    image?: string | null
+    actor?: { image?: string | null } | null
+  }>
+  staff?: Array<{
+    image?: string | null
+    person?: { image?: string | null } | null
+  }>
   seasons?: Array<{ posterImage?: string | null; image?: string | null }>
   episodes?: Array<{ thumbnail?: string | null; image?: string | null }>
 }
@@ -327,7 +333,7 @@ export function ImagesTab({
       )}
 
       {/* Masonry Layout: Natural aspect ratios without vertical gaps */}
-      <div className="columns-2 gap-3 sm:columns-3 md:columns-4 lg:columns-5 xl:columns-6 min-[2000px]:columns-7">
+      <div className="columns-2 gap-3 min-[2000px]:columns-7 sm:columns-3 md:columns-4 lg:columns-5 xl:columns-6">
         {displayedImages.map((url, idx) => (
           <div key={idx} className="mb-3 break-inside-avoid">
             <button
@@ -408,7 +414,7 @@ function ImagePreviewDialog({
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose()
       }}
-      className="w-max max-w-[95vw] sm:max-w-[95vw] gap-2.5 p-3"
+      className="w-max max-w-[95vw] gap-2.5 p-3 sm:max-w-[95vw]"
     >
       <DialogHeader className="border-b border-border/40 pb-2">
         <DialogTitle className="text-sm font-semibold">
@@ -420,17 +426,17 @@ function ImagePreviewDialog({
         <img
           src={imageUrl}
           alt="Artwork preview"
-          className="block max-h-[78vh] max-w-[calc(95vw-1.5rem)] w-auto h-auto rounded-lg object-contain"
+          className="block h-auto max-h-[78vh] w-auto max-w-[calc(95vw-1.5rem)] rounded-lg object-contain"
         />
       </div>
 
-      <DialogFooter className="border-t border-border/40 pt-2.5 flex-row justify-end gap-2">
+      <DialogFooter className="flex-row justify-end gap-2 border-t border-border/40 pt-2.5">
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={() => void handleCopy()}
-          className="gap-1.5 cursor-pointer"
+          className="cursor-pointer gap-1.5"
         >
           {copied ? (
             <IconCheck className="size-3.5 text-emerald-400" />
@@ -445,7 +451,7 @@ function ImagePreviewDialog({
           size="sm"
           isDisabled={downloading}
           onClick={() => void handleDownload()}
-          className="gap-1.5 cursor-pointer"
+          className="cursor-pointer gap-1.5"
         >
           <IconDownload className="size-3.5" />
           <span>{downloading ? "Downloading..." : "Download"}</span>

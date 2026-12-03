@@ -1,4 +1,4 @@
-import { t } from 'elysia'
+import { t } from "elysia"
 
 export const TesseractModel = {
   identityResponse: t.Object({
@@ -12,7 +12,7 @@ export const TesseractModel = {
       })
     ),
     lanRoomId: t.String(),
-    lanScope: t.Union([t.Literal('lan'), t.Literal('nat')]),
+    lanScope: t.Union([t.Literal("lan"), t.Literal("nat")]),
   }),
 
   eventsQuery: t.Object({
@@ -52,4 +52,3 @@ export const TesseractModel = {
     code: t.String(),
   }),
 }
-

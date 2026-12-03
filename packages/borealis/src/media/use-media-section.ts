@@ -60,7 +60,11 @@ export function useMediaSection<T = any>(
   useEffect(() => {
     if (!enabled) return
     if (dataCache.has(key)) {
-      setState({ data: dataCache.get(key) as T, isLoading: false, error: false })
+      setState({
+        data: dataCache.get(key) as T,
+        isLoading: false,
+        error: false,
+      })
       return
     }
 
@@ -99,4 +103,3 @@ export function pickList(data: any, keys: string[]): any[] {
   for (const k of keys) if (Array.isArray(data?.[k])) return data[k]
   return []
 }
-

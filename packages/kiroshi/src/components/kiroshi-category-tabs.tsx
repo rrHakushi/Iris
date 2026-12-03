@@ -45,7 +45,7 @@ export const KiroshiCategoryTabs = memo(function KiroshiCategoryTabs({
       role="tablist"
       aria-label="Search categories"
       className={cn(
-        "flex items-center gap-1 overflow-x-auto no-scrollbar border-b border-border/30 pt-0.5 sm:pt-1 -mx-3 px-3 sm:mx-0 sm:px-0",
+        "-mx-3 no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-border/30 px-3 pt-0.5 sm:mx-0 sm:px-0 sm:pt-1",
         className
       )}
     >
@@ -60,16 +60,16 @@ export const KiroshiCategoryTabs = memo(function KiroshiCategoryTabs({
             type="button"
             onClick={() => onSelectCategory(cat.id)}
             className={cn(
-              "relative flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors shrink-0",
+              "relative flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors sm:px-3 sm:py-2 sm:text-sm",
               isActive
-                ? "text-primary font-semibold"
+                ? "font-semibold text-primary"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <Icon className="size-3.5 sm:size-4 shrink-0" />
+            <Icon className="size-3.5 shrink-0 sm:size-4" />
             <span>{cat.label}</span>
             {isActive && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full transition-all" />
+              <span className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-primary transition-all" />
             )}
           </button>
         )

@@ -168,7 +168,7 @@ export function MediaStatsTab({
 
   if (hasError || !stats || stats?.overview?.totalCount === 0) {
     return (
-      <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-frost bg-frost/40 p-8 text-center backdrop-blur-xl">
+      <div className="border-frost bg-frost/40 flex min-h-[360px] flex-col items-center justify-center rounded-2xl border p-8 text-center backdrop-blur-xl">
         <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground">
           <IconChartBarOff className="size-7" />
         </div>

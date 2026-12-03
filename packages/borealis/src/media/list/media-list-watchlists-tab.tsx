@@ -171,12 +171,10 @@ export function MediaListWatchlistsTab({
       const created = (data as any).playlist
 
       // Automatically add current media to newly created watchlist
-      await elysia.borealis
-        .playlists({ playlistId: created.id })
-        .entries.post({
-          mediaType: backendMediaType,
-          mediaId,
-        })
+      await elysia.borealis.playlists({ playlistId: created.id }).entries.post({
+        mediaType: backendMediaType,
+        mediaId,
+      })
 
       setWatchlists((prev) => [
         {

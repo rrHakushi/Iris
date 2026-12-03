@@ -22,17 +22,11 @@ import {
   type BorealisEntityType,
 } from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
-import {
-  toNormalizedMedia,
-  toMediaListEntry,
-} from "../lists/media-list-grid"
+import { toNormalizedMedia, toMediaListEntry } from "../lists/media-list-grid"
 import type { ListEntryData, MediaListType } from "../lists/types"
 
 const MediaListModal = dynamic(
-  () =>
-    import("../media/list/media-list-modal").then(
-      (m) => m.MediaListModal
-    ),
+  () => import("../media/list/media-list-modal").then((m) => m.MediaListModal),
   { ssr: false }
 )
 
@@ -88,21 +82,22 @@ export function FavoritesTab({
   )
 
   const [resolvedId, setResolvedId] = useState<string | undefined>(userId)
-  const [favoritesData, setFavoritesData] = useState<Record<string, any[]>>(() =>
-    isFresh && cached
-      ? cached.data
-      : {
-          anime: [],
-          manga: [],
-          movie: [],
-          tv: [],
-          game: [],
-          book: [],
-          character: [],
-          person: [],
-          studio: [],
-          other: [],
-        }
+  const [favoritesData, setFavoritesData] = useState<Record<string, any[]>>(
+    () =>
+      isFresh && cached
+        ? cached.data
+        : {
+            anime: [],
+            manga: [],
+            movie: [],
+            tv: [],
+            game: [],
+            book: [],
+            character: [],
+            person: [],
+            studio: [],
+            other: [],
+          }
   )
   const [collapsedSections, setCollapsedSections] = useState<
     Record<string, boolean>
@@ -261,19 +256,33 @@ export function FavoritesTab({
       try {
         const numMediaId = Number(mediaId)
         if (type === "anime") {
-          await elysia.borealis.lists.anime({ animeId: numMediaId }).increment.post({ count })
+          await elysia.borealis.lists
+            .anime({ animeId: numMediaId })
+            .increment.post({ count })
         } else if (type === "tv") {
-          await elysia.borealis.lists.tv({ tvId: numMediaId }).increment.post({ count })
+          await elysia.borealis.lists
+            .tv({ tvId: numMediaId })
+            .increment.post({ count })
         } else if (type === "manga") {
-          await elysia.borealis.lists.manga({ mangaId: numMediaId }).increment.post({ count, type: "chapter" })
+          await elysia.borealis.lists
+            .manga({ mangaId: numMediaId })
+            .increment.post({ count, type: "chapter" })
         } else if (type === "movie") {
-          await elysia.borealis.lists.movies({ movieId: numMediaId }).increment.post({ count: 1 })
+          await elysia.borealis.lists
+            .movies({ movieId: numMediaId })
+            .increment.post({ count: 1 })
         } else if (type === "game") {
-          await elysia.borealis.lists.games({ gameId: numMediaId }).increment.post({ count })
+          await elysia.borealis.lists
+            .games({ gameId: numMediaId })
+            .increment.post({ count })
         } else if (type === "book") {
-          await elysia.borealis.lists.books({ bookId: numMediaId }).increment.post({ count, type: "chapter" })
+          await elysia.borealis.lists
+            .books({ bookId: numMediaId })
+            .increment.post({ count, type: "chapter" })
         } else if (type === "other") {
-          await (elysia.borealis.lists as any).other({ otherId: numMediaId }).increment.post({ count })
+          await (elysia.borealis.lists as any)
+            .other({ otherId: numMediaId })
+            .increment.post({ count })
         }
       } catch (err) {
         console.error("[FavoritesTab] Failed to increment progress:", err)
@@ -336,27 +345,43 @@ export function FavoritesTab({
       )
       const m: any = item.media ?? {}
       const epMax =
-        newStatus === "COMPLETED" && typeof m.episodeCount === "number" && m.episodeCount > 0
+        newStatus === "COMPLETED" &&
+        typeof m.episodeCount === "number" &&
+        m.episodeCount > 0
           ? m.episodeCount
           : undefined
       const chMax =
-        newStatus === "COMPLETED" && typeof m.chapterCount === "number" && m.chapterCount > 0
+        newStatus === "COMPLETED" &&
+        typeof m.chapterCount === "number" &&
+        m.chapterCount > 0
           ? m.chapterCount
-          : newStatus === "COMPLETED" && typeof m.pageCount === "number" && m.pageCount > 0
+          : newStatus === "COMPLETED" &&
+              typeof m.pageCount === "number" &&
+              m.pageCount > 0
             ? m.pageCount
             : undefined
       const volMax =
-        newStatus === "COMPLETED" && typeof m.volumeCount === "number" && m.volumeCount > 0
+        newStatus === "COMPLETED" &&
+        typeof m.volumeCount === "number" &&
+        m.volumeCount > 0
           ? m.volumeCount
           : undefined
       const maxFields = {
         ...(epMax !== undefined ? { progress: epMax } : {}),
-        ...(chMax !== undefined ? { chaptersProgress: chMax, progress: chMax } : {}),
+        ...(chMax !== undefined
+          ? { chaptersProgress: chMax, progress: chMax }
+          : {}),
         ...(volMax !== undefined ? { volumesProgress: volMax } : {}),
       }
-      handleItemUpdated(mediaType, mediaId, entryId, { status: newStatus, ...maxFields })
+      handleItemUpdated(mediaType, mediaId, entryId, {
+        status: newStatus,
+        ...maxFields,
+      })
       try {
-        await saveListEntry(mediaType, mediaId, { status: newStatus, ...maxFields } as any)
+        await saveListEntry(mediaType, mediaId, {
+          status: newStatus,
+          ...maxFields,
+        } as any)
       } catch (err) {
         console.error("[FavoritesTab] Failed to update status:", err)
       }
@@ -622,13 +647,18 @@ export function FavoritesTab({
                           }
                           onEdit={
                             isOwner
-                              ? () => handleOpenEditModal(normalizedItem, mediaType)
+                              ? () =>
+                                  handleOpenEditModal(normalizedItem, mediaType)
                               : undefined
                           }
                           onSaveEntry={
                             isOwner
                               ? (payload) =>
-                                  handleSaveEntry(normalizedItem, payload, mediaType)
+                                  handleSaveEntry(
+                                    normalizedItem,
+                                    payload,
+                                    mediaType
+                                  )
                               : undefined
                           }
                           onIncrement={

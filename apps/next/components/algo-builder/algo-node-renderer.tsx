@@ -64,7 +64,11 @@ interface AlgoNodeRendererProps {
   onDeleteNode: (id: string) => void
   onDuplicateNode: (id: string) => void
   onMoveNode: (id: string, dir: "up" | "down") => void
-  onInsertSibling?: (targetId: string, position: "before" | "after", kind?: AlgoNodeKind) => void
+  onInsertSibling?: (
+    targetId: string,
+    position: "before" | "after",
+    kind?: AlgoNodeKind
+  ) => void
   onCutNode?: (id: string) => void
   onPasteSibling?: (targetId: string, position: "before" | "after") => void
   onAddChild: (
@@ -93,7 +97,10 @@ function renderInlineFormattedText(text: string): React.ReactNode {
   })
 }
 
-const ALGO_KIND_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const ALGO_KIND_ICONS: Record<
+  string,
+  React.ComponentType<{ className?: string }>
+> = {
   IconPoint,
   IconListNumbers,
   IconGitBranch,
@@ -106,7 +113,13 @@ const ALGO_KIND_ICONS: Record<string, React.ComponentType<{ className?: string }
   IconCornerDownLeft,
 }
 
-function KindIcon({ iconName, className }: { iconName: string; className?: string }) {
+function KindIcon({
+  iconName,
+  className,
+}: {
+  iconName: string
+  className?: string
+}) {
   const Icon = ALGO_KIND_ICONS[iconName]
   if (!Icon) return null
   return <Icon className={className} />
@@ -131,7 +144,11 @@ interface BranchContainerProps {
   onDeleteNode: (id: string) => void
   onDuplicateNode: (id: string) => void
   onMoveNode: (id: string, dir: "up" | "down") => void
-  onInsertSibling?: (targetId: string, position: "before" | "after", kind?: AlgoNodeKind) => void
+  onInsertSibling?: (
+    targetId: string,
+    position: "before" | "after",
+    kind?: AlgoNodeKind
+  ) => void
   onCutNode?: (id: string) => void
   onPasteSibling?: (targetId: string, position: "before" | "after") => void
   onAddChild: (
@@ -175,7 +192,10 @@ function AddStepInlineControl({
                 }}
                 className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-start text-xs hover:bg-muted"
               >
-                <KindIcon iconName={meta.iconName} className="size-3.5 shrink-0 opacity-80" />
+                <KindIcon
+                  iconName={meta.iconName}
+                  className="size-3.5 shrink-0 opacity-80"
+                />
                 <span className="truncate">{meta.shortLabel}</span>
               </button>
             )
@@ -195,17 +215,74 @@ interface AlgoPaletteOption {
 }
 
 const PALETTE_OPTIONS: AlgoPaletteOption[] = [
-  { label: "Step", kind: "step", iconName: ALGO_KIND_META.step.iconName, badgeClass: ALGO_KIND_META.step.badgeClass },
-  { label: "Sequence", kind: "sequence", iconName: ALGO_KIND_META.sequence.iconName, badgeClass: ALGO_KIND_META.sequence.badgeClass },
-  { label: "Selection (If)", kind: "selection", selectionMode: "if_else", iconName: ALGO_KIND_META.selection.iconName, badgeClass: ALGO_KIND_META.selection.badgeClass },
-  { label: "Selection (Switch)", kind: "selection", selectionMode: "switch", iconName: ALGO_KIND_META.selection.iconName, badgeClass: ALGO_KIND_META.selection.badgeClass },
-  { label: "Iteration", kind: "iteration", iconName: ALGO_KIND_META.iteration.iconName, badgeClass: ALGO_KIND_META.iteration.badgeClass },
-  { label: "Warning", kind: "warning", iconName: ALGO_KIND_META.warning.iconName, badgeClass: ALGO_KIND_META.warning.badgeClass },
-  { label: "Error", kind: "error", iconName: ALGO_KIND_META.error.iconName, badgeClass: ALGO_KIND_META.error.badgeClass },
-  { label: "Try-Catch-Finally", kind: "try_catch_finally", iconName: ALGO_KIND_META.try_catch_finally.iconName, badgeClass: ALGO_KIND_META.try_catch_finally.badgeClass },
-  { label: "Variables definition", kind: "var_def", iconName: ALGO_KIND_META.var_def.iconName, badgeClass: ALGO_KIND_META.var_def.badgeClass },
-  { label: "Algorithm call", kind: "alg_call", iconName: ALGO_KIND_META.alg_call.iconName, badgeClass: ALGO_KIND_META.alg_call.badgeClass },
-  { label: "Return", kind: "return", iconName: ALGO_KIND_META.return.iconName, badgeClass: ALGO_KIND_META.return.badgeClass },
+  {
+    label: "Step",
+    kind: "step",
+    iconName: ALGO_KIND_META.step.iconName,
+    badgeClass: ALGO_KIND_META.step.badgeClass,
+  },
+  {
+    label: "Sequence",
+    kind: "sequence",
+    iconName: ALGO_KIND_META.sequence.iconName,
+    badgeClass: ALGO_KIND_META.sequence.badgeClass,
+  },
+  {
+    label: "Selection (If)",
+    kind: "selection",
+    selectionMode: "if_else",
+    iconName: ALGO_KIND_META.selection.iconName,
+    badgeClass: ALGO_KIND_META.selection.badgeClass,
+  },
+  {
+    label: "Selection (Switch)",
+    kind: "selection",
+    selectionMode: "switch",
+    iconName: ALGO_KIND_META.selection.iconName,
+    badgeClass: ALGO_KIND_META.selection.badgeClass,
+  },
+  {
+    label: "Iteration",
+    kind: "iteration",
+    iconName: ALGO_KIND_META.iteration.iconName,
+    badgeClass: ALGO_KIND_META.iteration.badgeClass,
+  },
+  {
+    label: "Warning",
+    kind: "warning",
+    iconName: ALGO_KIND_META.warning.iconName,
+    badgeClass: ALGO_KIND_META.warning.badgeClass,
+  },
+  {
+    label: "Error",
+    kind: "error",
+    iconName: ALGO_KIND_META.error.iconName,
+    badgeClass: ALGO_KIND_META.error.badgeClass,
+  },
+  {
+    label: "Try-Catch-Finally",
+    kind: "try_catch_finally",
+    iconName: ALGO_KIND_META.try_catch_finally.iconName,
+    badgeClass: ALGO_KIND_META.try_catch_finally.badgeClass,
+  },
+  {
+    label: "Variables definition",
+    kind: "var_def",
+    iconName: ALGO_KIND_META.var_def.iconName,
+    badgeClass: ALGO_KIND_META.var_def.badgeClass,
+  },
+  {
+    label: "Algorithm call",
+    kind: "alg_call",
+    iconName: ALGO_KIND_META.alg_call.iconName,
+    badgeClass: ALGO_KIND_META.alg_call.badgeClass,
+  },
+  {
+    label: "Return",
+    kind: "return",
+    iconName: ALGO_KIND_META.return.iconName,
+    badgeClass: ALGO_KIND_META.return.badgeClass,
+  },
 ]
 
 export function AlgoAddPalette({
@@ -269,12 +346,15 @@ function BranchContainer({
   }
 
   return (
-    <div className="mt-2.5 space-y-2 border-s-2 border-border/70 ps-4 ms-2">
+    <div className="ms-2 mt-2.5 space-y-2 border-s-2 border-border/70 ps-4">
       {!hideLabel && (
         <div className="flex items-center justify-between gap-2">
           <Badge
             variant="outline"
-            className={cn("font-mono text-[11px]", badgeClass ?? "bg-muted/50 text-muted-foreground")}
+            className={cn(
+              "font-mono text-[11px]",
+              badgeClass ?? "bg-muted/50 text-muted-foreground"
+            )}
           >
             {label}
           </Badge>
@@ -378,7 +458,9 @@ export function AlgoNodeRenderer({
   }
 
   return (
-    <div className={cn("rounded-xl border p-3 transition-colors", containerStyle)}>
+    <div
+      className={cn("rounded-xl border p-3 transition-colors", containerStyle)}
+    >
       {/* Header Row */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-start">
@@ -401,7 +483,10 @@ export function AlgoNodeRenderer({
             {stepNumber}.
           </span>
 
-          <Badge variant="outline" className={cn("gap-1 font-mono text-[11px]", meta.badgeClass)}>
+          <Badge
+            variant="outline"
+            className={cn("gap-1 font-mono text-[11px]", meta.badgeClass)}
+          >
             <KindIcon iconName={meta.iconName} className="size-3" />
             <span>
               {node.kind === "selection"
@@ -418,10 +503,14 @@ export function AlgoNodeRenderer({
             </Badge>
           )}
 
-          {(node.kind === "selection" ? node.condition || node.title : node.title) && (
+          {(node.kind === "selection"
+            ? node.condition || node.title
+            : node.title) && (
             <span className="text-sm font-semibold text-foreground">
               {renderInlineFormattedText(
-                (node.kind === "selection" ? node.condition || node.title : node.title)!
+                (node.kind === "selection"
+                  ? node.condition || node.title
+                  : node.title)!
               )}
             </span>
           )}
@@ -500,11 +589,15 @@ export function AlgoNodeRenderer({
                   const action = String(key)
                   if (action === "up") onMoveNode(node.id, "up")
                   else if (action === "down") onMoveNode(node.id, "down")
-                  else if (action === "insert-before") onInsertSibling?.(node.id, "before")
-                  else if (action === "insert-after") onInsertSibling?.(node.id, "after")
+                  else if (action === "insert-before")
+                    onInsertSibling?.(node.id, "before")
+                  else if (action === "insert-after")
+                    onInsertSibling?.(node.id, "after")
                   else if (action === "insert-inside") setShowInsertPicker(true)
-                  else if (action === "paste-before") onPasteSibling?.(node.id, "before")
-                  else if (action === "paste-after") onPasteSibling?.(node.id, "after")
+                  else if (action === "paste-before")
+                    onPasteSibling?.(node.id, "before")
+                  else if (action === "paste-after")
+                    onPasteSibling?.(node.id, "after")
                   else if (action === "change-type") {
                     if (!isEditingThis) onToggleEdit(node.id)
                   } else if (action === "duplicate") onDuplicateNode(node.id)
@@ -516,7 +609,10 @@ export function AlgoNodeRenderer({
                   <IconArrowUp className="size-4" />
                   <span>Move up</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem id="down" isDisabled={index === siblingCount - 1}>
+                <DropdownMenuItem
+                  id="down"
+                  isDisabled={index === siblingCount - 1}
+                >
                   <IconArrowDown className="size-4" />
                   <span>Move down</span>
                 </DropdownMenuItem>
@@ -575,74 +671,91 @@ export function AlgoNodeRenderer({
       {/* Specialized Body Details */}
       <div className="mt-1.5 space-y-2 ps-7 text-start">
         {/* Var Definition (legacy fallback when payload is not set) */}
-        {node.kind === "var_def" && !node.payload && (() => {
-          const formatted = formatVarDefCode(node)
-          if (!formatted) return null
-          return (
-            <AlgoCodeView
-              code={formatted}
-              language={node.payloadLanguage || "typescript"}
-              showDiagnostics
-            />
-          )
-        })()}
+        {node.kind === "var_def" &&
+          !node.payload &&
+          (() => {
+            const formatted = formatVarDefCode(node)
+            if (!formatted) return null
+            return (
+              <AlgoCodeView
+                code={formatted}
+                language={node.payloadLanguage || "typescript"}
+                showDiagnostics
+              />
+            )
+          })()}
 
         {/* Algorithm Call */}
         {node.kind === "alg_call" && (
           <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-muted/50 px-2.5 py-1.5 font-mono text-xs">
             {node.assignTo && (
               <>
-                <span className="text-indigo-600 dark:text-indigo-400">{node.assignTo}</span>
+                <span className="text-indigo-600 dark:text-indigo-400">
+                  {node.assignTo}
+                </span>
                 <span className="text-muted-foreground">=</span>
               </>
             )}
-            {node.isAsync && <span className="text-sky-600 dark:text-sky-400">await</span>}
+            {node.isAsync && (
+              <span className="text-sky-600 dark:text-sky-400">await</span>
+            )}
             <span className="font-semibold text-cyan-700 dark:text-cyan-300">
               {node.targetAlg || "algorithm"}
             </span>
-            <span className="text-muted-foreground">({node.callArgs ?? ""})</span>
+            <span className="text-muted-foreground">
+              ({node.callArgs ?? ""})
+            </span>
           </div>
         )}
 
         {/* Return */}
         {node.kind === "return" && (node.returnValue || node.returnType) && (
           <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2.5 py-1.5 font-mono text-xs">
-            <span className="font-semibold text-emerald-700 dark:text-emerald-300">return</span>
-            {node.returnValue && <span className="text-foreground">{node.returnValue}</span>}
+            <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+              return
+            </span>
+            {node.returnValue && (
+              <span className="text-foreground">{node.returnValue}</span>
+            )}
             {node.returnType && (
-              <span className="ms-auto text-[11px] text-muted-foreground">→ {node.returnType}</span>
+              <span className="ms-auto text-[11px] text-muted-foreground">
+                → {node.returnType}
+              </span>
             )}
           </div>
         )}
 
         {/* Condition line for Iteration / Warning */}
-        {node.condition && node.kind !== "selection" && node.kind !== "error" && (
-          <div className="flex flex-wrap items-start gap-2 text-xs">
-            <Badge
-              variant="outline"
-              className="border-sky-500/40 bg-sky-500/10 font-mono text-[11px] text-sky-700 dark:text-sky-300"
-            >
-              {node.kind === "iteration" ? node.loopType || "While" : "If"}
-            </Badge>
-            <span className="pt-0.5 text-foreground/90">
-              {renderInlineFormattedText(node.condition)}
-            </span>
-          </div>
-        )}
+        {node.condition &&
+          node.kind !== "selection" &&
+          node.kind !== "error" && (
+            <div className="flex flex-wrap items-start gap-2 text-xs">
+              <Badge
+                variant="outline"
+                className="border-sky-500/40 bg-sky-500/10 font-mono text-[11px] text-sky-700 dark:text-sky-300"
+              >
+                {node.kind === "iteration" ? node.loopType || "While" : "If"}
+              </Badge>
+              <span className="pt-0.5 text-foreground/90">
+                {renderInlineFormattedText(node.condition)}
+              </span>
+            </div>
+          )}
 
         {/* For-each iterator line */}
-        {node.kind === "iteration" && (node.loopType === "for_each" || !node.loopType) && (
-          <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted-foreground">
-            <span>for</span>
-            <code className="rounded bg-violet-500/15 px-1.5 py-0.5 text-violet-700 dark:text-violet-300">
-              {node.iterator || "item"}
-            </code>
-            <span>in</span>
-            <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">
-              {node.collection || "items"}
-            </code>
-          </div>
-        )}
+        {node.kind === "iteration" &&
+          (node.loopType === "for_each" || !node.loopType) && (
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted-foreground">
+              <span>for</span>
+              <code className="rounded bg-violet-500/15 px-1.5 py-0.5 text-violet-700 dark:text-violet-300">
+                {node.iterator || "item"}
+              </code>
+              <span>in</span>
+              <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">
+                {node.collection || "items"}
+              </code>
+            </div>
+          )}
 
         {/* Error / Warning Code + Message */}
         {(node.kind === "error" || node.kind === "warning") && (
@@ -662,7 +775,9 @@ export function AlgoNodeRenderer({
               </div>
             )}
             {node.message && (
-              <p className="text-xs text-foreground/90">{renderInlineFormattedText(node.message)}</p>
+              <p className="text-xs text-foreground/90">
+                {renderInlineFormattedText(node.message)}
+              </p>
             )}
           </div>
         )}
@@ -678,7 +793,10 @@ export function AlgoNodeRenderer({
         {node.payload && node.kind !== "error" && (
           <AlgoCodeView
             code={node.payload}
-            language={node.payloadLanguage || (node.kind === "var_def" ? "typescript" : "json")}
+            language={
+              node.payloadLanguage ||
+              (node.kind === "var_def" ? "typescript" : "json")
+            }
             showDiagnostics
           />
         )}
@@ -694,7 +812,9 @@ export function AlgoNodeRenderer({
         {/* Quick Insert Palette triggered by Header (+) */}
         {mode === "edit" && showInsertPicker && (
           <AlgoAddPalette
-            nextNumber={meta.isContainer ? `${stepNumber}.+` : `${stepNumber} →`}
+            nextNumber={
+              meta.isContainer ? `${stepNumber}.+` : `${stepNumber} →`
+            }
             onAdd={(kind, selectionMode) => {
               if (meta.isContainer) {
                 const targetBranch: AlgoBranchKey =
@@ -703,7 +823,13 @@ export function AlgoNodeRenderer({
                     : node.kind === "try_catch_finally"
                       ? "tryBlock"
                       : "children"
-                onAddChild(node.id, targetBranch, kind, undefined, selectionMode)
+                onAddChild(
+                  node.id,
+                  targetBranch,
+                  kind,
+                  undefined,
+                  selectionMode
+                )
               } else {
                 onInsertSibling?.(node.id, "after", kind)
               }
@@ -715,9 +841,12 @@ export function AlgoNodeRenderer({
         {/* Nested Branches (when expanded) */}
         {!isCollapsed && (
           <>
-            {(node.kind === "sequence" || node.kind === "iteration" || node.kind === "step") &&
-              ((node.children?.length ?? 0) > 0 || (mode === "edit" && isEditingThis && node.kind !== "step")) && (
-                <div className="mt-2.5 space-y-2 border-s-2 border-border/70 ps-4 ms-2">
+            {(node.kind === "sequence" ||
+              node.kind === "iteration" ||
+              node.kind === "step") &&
+              ((node.children?.length ?? 0) > 0 ||
+                (mode === "edit" && isEditingThis && node.kind !== "step")) && (
+                <div className="ms-2 mt-2.5 space-y-2 border-s-2 border-border/70 ps-4">
                   {(node.children ?? []).map((child, idx) => (
                     <AlgoNodeRenderer
                       key={child.id}
@@ -745,7 +874,13 @@ export function AlgoNodeRenderer({
                     <AlgoAddPalette
                       nextNumber={`${stepNumber}.${(node.children?.length ?? 0) + 1}.`}
                       onAdd={(kind, selectionMode) =>
-                        onAddChild(node.id, "children", kind, undefined, selectionMode)
+                        onAddChild(
+                          node.id,
+                          "children",
+                          kind,
+                          undefined,
+                          selectionMode
+                        )
                       }
                     />
                   )}
@@ -803,7 +938,8 @@ export function AlgoNodeRenderer({
                     onAddChild={onAddChild}
                   />
                 ))}
-                {((node.elseBranch?.length ?? 0) > 0 || node.elseBranch !== undefined) && (
+                {((node.elseBranch?.length ?? 0) > 0 ||
+                  node.elseBranch !== undefined) && (
                   <BranchContainer
                     label="Else"
                     badgeClass="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
@@ -828,7 +964,7 @@ export function AlgoNodeRenderer({
                   />
                 )}
                 {mode === "edit" && isEditingThis && (
-                  <div className="mt-2 flex items-center gap-2 border-s-2 border-border/70 ps-4 ms-2 text-xs">
+                  <div className="ms-2 mt-2 flex items-center gap-2 border-s-2 border-border/70 ps-4 text-xs">
                     <span className="font-mono font-semibold text-muted-foreground">
                       {stepNumber}.{(node.elseIfBranches?.length ?? 0) + 2}.
                     </span>

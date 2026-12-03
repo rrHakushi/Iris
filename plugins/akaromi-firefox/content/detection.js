@@ -5,15 +5,18 @@
   "use strict"
 
   const SEARCH_REGEX = /(search|query|find|filter|lookup|keyword|term)/i
-  const OTP_OR_PROMO_REGEX = /(otp|2fa|totp|captcha|promo|coupon|discount|gift|cvv|cvc|security[_-]?code)/i
-  const TOTP_FIELD_REGEX = /(otp|2fa|totp|mfa|auth[-_]?code|verification[-_]?code|security[-_]?code|two[-_]?factor|authenticator)/i
+  const OTP_OR_PROMO_REGEX =
+    /(otp|2fa|totp|captcha|promo|coupon|discount|gift|cvv|cvc|security[_-]?code)/i
+  const TOTP_FIELD_REGEX =
+    /(otp|2fa|totp|mfa|auth[-_]?code|verification[-_]?code|security[-_]?code|two[-_]?factor|authenticator)/i
   const NON_TOTP_EXCLUDE_REGEX = /(captcha|promo|coupon|discount|gift|cvv|cvc)/i
-  const LOGIN_USER_REGEX = /(user|login|email|identifier|account|member|signin|auth)/i
+  const LOGIN_USER_REGEX =
+    /(user|login|email|identifier|account|member|signin|auth)/i
 
   /**
    * Checks if an input element is a search box (should NEVER have autofill button)
    */
-    // Step 1: Search & Irrelevant Field Exclusion Heuristics
+  // Step 1: Search & Irrelevant Field Exclusion Heuristics
   // Step 1.1: Search Box & Promo Code Filtering
   function isSearchInput(el) {
     if (!el || el.tagName !== "INPUT") return false
@@ -45,7 +48,9 @@
    */
   function isTotpInput(el) {
     if (!el || el.tagName !== "INPUT") return false
-    if (el.closest("#akaromi-portal, .akaromi-portal-root, .akaromi-field-icon")) {
+    if (
+      el.closest("#akaromi-portal, .akaromi-portal-root, .akaromi-field-icon")
+    ) {
       return false
     }
     if (el.disabled || el.readOnly) return false
@@ -76,13 +81,15 @@
    * Determines if an element is a valid credential input (username, email, password, or TOTP)
    * Follows strict Bitwarden heuristics to prevent unwanted badges on non-credential inputs.
    */
-    // Step 2: Credential Field Identification Heuristics
+  // Step 2: Credential Field Identification Heuristics
   // Step 2.1: Username, Email & Password Field Detection
   function isCredentialInput(el) {
     if (!el || el.tagName !== "INPUT") return false
 
     // Ignore extension's own portal elements
-    if (el.closest("#akaromi-portal, .akaromi-portal-root, .akaromi-field-icon")) {
+    if (
+      el.closest("#akaromi-portal, .akaromi-portal-root, .akaromi-field-icon")
+    ) {
       return false
     }
 
@@ -158,10 +165,14 @@
       ) || el.parentElement?.parentElement
 
     if (container && container.querySelector('input[type="password"]')) {
-      const passwordInputs = Array.from(container.querySelectorAll('input[type="password"]:not([disabled])'))
+      const passwordInputs = Array.from(
+        container.querySelectorAll('input[type="password"]:not([disabled])')
+      )
       if (passwordInputs.length > 0) {
         const textInputs = Array.from(
-          container.querySelectorAll('input:not([type="hidden"]):not([type="password"]):not([disabled]):not([readonly])')
+          container.querySelectorAll(
+            'input:not([type="hidden"]):not([type="password"]):not([disabled]):not([readonly])'
+          )
         ).filter((inp) => !isSearchInput(inp))
 
         if (textInputs.includes(el)) {
@@ -183,7 +194,11 @@
       .join(" ")
       .toLowerCase()
 
-    if (/(user|login|email|identifier|account|member|signin|phone|auth|pass)/i.test(fullIdentifier)) {
+    if (
+      /(user|login|email|identifier|account|member|signin|phone|auth|pass)/i.test(
+        fullIdentifier
+      )
+    ) {
       return true
     }
 

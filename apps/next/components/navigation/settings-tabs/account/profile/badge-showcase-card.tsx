@@ -58,7 +58,10 @@ export interface BadgeShowcaseCardProps {
   disabled?: boolean
 }
 
-export function renderBadgeIcon(iconName: string, className = "size-4"): React.JSX.Element {
+export function renderBadgeIcon(
+  iconName: string,
+  className = "size-4"
+): React.JSX.Element {
   switch (iconName) {
     case "IconCrown":
       return <IconCrown className={className} />
@@ -113,15 +116,25 @@ export function BadgeShowcaseCard({
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
-  const [filterTab, setFilterTab] = useState<"all" | "unlocked" | "locked">("all")
+  const [filterTab, setFilterTab] = useState<"all" | "unlocked" | "locked">(
+    "all"
+  )
 
   const allBadges = useMemo(() => getAllBadges(), [])
-  const unlockedSet = useMemo(() => new Set(unlockedBadgeIds), [unlockedBadgeIds])
-  const showcasedSet = useMemo(() => new Set(showcaseBadgeIds), [showcaseBadgeIds])
+  const unlockedSet = useMemo(
+    () => new Set(unlockedBadgeIds),
+    [unlockedBadgeIds]
+  )
+  const showcasedSet = useMemo(
+    () => new Set(showcaseBadgeIds),
+    [showcaseBadgeIds]
+  )
 
   // Do not show badges that are not earnable unless owned by the user
   const visibleBadges = useMemo(() => {
-    return allBadges.filter((b) => b.earnable !== false || unlockedSet.has(b.id))
+    return allBadges.filter(
+      (b) => b.earnable !== false || unlockedSet.has(b.id)
+    )
   }, [allBadges, unlockedSet])
 
   const showcasedBadges = useMemo(
@@ -129,7 +142,7 @@ export function BadgeShowcaseCard({
       showcaseBadgeIds
         .map((id) => allBadges.find((b) => b.id === id))
         .filter((b): b is IrisBadge => Boolean(b)),
-  [showcaseBadgeIds, allBadges]
+    [showcaseBadgeIds, allBadges]
   )
 
   const unlockedCount = useMemo(
@@ -149,7 +162,8 @@ export function BadgeShowcaseCard({
         const query = searchQuery.toLowerCase().trim()
         const isHidden = !isUnlocked && badge.hidden
         const nameMatch = !isHidden && badge.name.toLowerCase().includes(query)
-        const descMatch = !isHidden && badge.description.toLowerCase().includes(query)
+        const descMatch =
+          !isHidden && badge.description.toLowerCase().includes(query)
         const hiddenMatch =
           isHidden &&
           ("secret achievement".includes(query) ||
@@ -182,7 +196,9 @@ export function BadgeShowcaseCard({
       toast.success("Removed from showcase")
     } else {
       if (showcaseBadgeIds.length >= 10) {
-        toast.error("Showcase limit reached (10/10). Remove a pinned badge first.")
+        toast.error(
+          "Showcase limit reached (10/10). Remove a pinned badge first."
+        )
       } else {
         onShowcaseBadgeIdsChange([...showcaseBadgeIds, badgeId])
         toast.success("Pinned to showcase")
@@ -205,7 +221,10 @@ export function BadgeShowcaseCard({
         .badges.evaluate.post()
       if (error) {
         const errorMsg =
-          error && typeof error.value === "object" && error.value && "message" in error.value
+          error &&
+          typeof error.value === "object" &&
+          error.value &&
+          "message" in error.value
             ? String((error.value as { message?: unknown }).message)
             : "Failed to sync achievements"
         toast.error(errorMsg)
@@ -213,7 +232,9 @@ export function BadgeShowcaseCard({
       }
       await refetchUser()
       if (data?.newlyAwardedCount && data.newlyAwardedCount > 0) {
-        toast.success(`🎉 Unlocked ${data.newlyAwardedCount} new achievement badge(s)!`)
+        toast.success(
+          `🎉 Unlocked ${data.newlyAwardedCount} new achievement badge(s)!`
+        )
       } else {
         toast.info(data?.message || "All badge achievements are up to date.")
       }
@@ -238,7 +259,9 @@ export function BadgeShowcaseCard({
                 Showcase:
               </span>
               <Badge
-                variant={showcaseBadgeIds.length >= 10 ? "default" : "secondary"}
+                variant={
+                  showcaseBadgeIds.length >= 10 ? "default" : "secondary"
+                }
                 className="h-5 px-1.5 text-[10px] font-bold"
               >
                 {showcaseBadgeIds.length} / 10
@@ -268,7 +291,7 @@ export function BadgeShowcaseCard({
                     size="sm"
                     onPress={() => setIsModalOpen(true)}
                     isDisabled={disabled}
-                    className="h-6 gap-1 rounded-lg px-2 text-xs font-medium cursor-pointer"
+                    className="h-6 cursor-pointer gap-1 rounded-lg px-2 text-xs font-medium"
                   >
                     <IconAward className="size-3" />
                     <span>Select Badge</span>
@@ -277,12 +300,12 @@ export function BadgeShowcaseCard({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/40 bg-muted/20 p-2.5 min-h-[52px]">
+            <div className="flex min-h-[52px] flex-wrap items-center gap-2 rounded-xl border border-border/40 bg-muted/20 p-2.5">
               {showcasedBadges.length > 0 ? (
                 showcasedBadges.map((badge) => (
                   <div
                     key={badge.id}
-                    className="group flex items-center gap-1.5 rounded-xl border border-border/60 bg-card/80 ps-2 pe-1.5 py-1 text-xs shadow-2xs transition-all hover:border-primary/40"
+                    className="group flex items-center gap-1.5 rounded-xl border border-border/60 bg-card/80 py-1 ps-2 pe-1.5 text-xs shadow-2xs transition-all hover:border-primary/40"
                     style={{ borderColor: `${badge.color}40` }}
                   >
                     <div style={{ color: badge.color }}>
@@ -295,7 +318,7 @@ export function BadgeShowcaseCard({
                       type="button"
                       disabled={disabled}
                       onClick={(e) => handleRemoveShowcase(badge.id, e)}
-                      className="cursor-pointer text-muted-foreground opacity-60 hover:text-destructive hover:opacity-100 disabled:opacity-30 inline-flex items-center justify-center"
+                      className="inline-flex cursor-pointer items-center justify-center text-muted-foreground opacity-60 hover:text-destructive hover:opacity-100 disabled:opacity-30"
                       aria-label={`Remove ${badge.name} from showcase`}
                     >
                       <IconX className="size-3" />
@@ -303,7 +326,7 @@ export function BadgeShowcaseCard({
                   </div>
                 ))
               ) : (
-                <div className="flex w-full items-center justify-between py-1 px-1">
+                <div className="flex w-full items-center justify-between px-1 py-1">
                   <span className="text-xs text-muted-foreground/70 italic">
                     No badges pinned yet.
                   </span>
@@ -313,7 +336,7 @@ export function BadgeShowcaseCard({
                     size="sm"
                     onPress={() => setIsModalOpen(true)}
                     isDisabled={disabled}
-                    className="h-7 gap-1.5 rounded-xl px-2.5 text-xs font-medium cursor-pointer"
+                    className="h-7 cursor-pointer gap-1.5 rounded-xl px-2.5 text-xs font-medium"
                   >
                     <IconAward className="size-3.5" />
                     <span>Select Badge</span>
@@ -351,13 +374,13 @@ export function BadgeShowcaseCard({
                 placeholder="Search badges by name or description..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8.5 w-full ps-8.5 pe-8 text-xs rounded-xl"
+                className="h-8.5 w-full rounded-xl ps-8.5 pe-8 text-xs"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute end-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
                   aria-label="Clear search"
                 >
                   <IconX className="size-3.5" />
@@ -366,7 +389,7 @@ export function BadgeShowcaseCard({
             </div>
 
             {/* Filter Pills */}
-            <div className="flex items-center gap-1 shrink-0 rounded-xl border border-border/40 bg-muted/20 p-1">
+            <div className="flex shrink-0 items-center gap-1 rounded-xl border border-border/40 bg-muted/20 p-1">
               {(
                 [
                   { key: "all", label: `All (${visibleBadges.length})` },
@@ -379,10 +402,10 @@ export function BadgeShowcaseCard({
                   type="button"
                   onClick={() => setFilterTab(tab.key)}
                   className={cn(
-                    "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                    "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
                     filterTab === tab.key
-                      ? "bg-card text-foreground font-semibold shadow-2xs"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                      ? "bg-card font-semibold text-foreground shadow-2xs"
+                      : "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
                   )}
                 >
                   {tab.label}
@@ -439,19 +462,19 @@ export function BadgeShowcaseCard({
                             {isShowcased ? (
                               <Badge
                                 variant="default"
-                                className="h-4.5 gap-1 px-1.5 text-[9px] font-semibold uppercase tracking-wider shrink-0 text-white"
+                                className="h-4.5 shrink-0 gap-1 px-1.5 text-[9px] font-semibold tracking-wider text-white uppercase"
                                 style={{ backgroundColor: badge.color }}
                               >
                                 <IconCheck className="size-2.5" />
                                 Pinned
                               </Badge>
                             ) : (
-                              <span className="shrink-0 text-[10px] font-medium text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 flex items-center gap-0.5">
+                              <span className="flex shrink-0 items-center gap-0.5 text-[10px] font-medium text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
                                 <IconPlus className="size-2.5" /> Pin
                               </span>
                             )}
                           </div>
-                          <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground line-clamp-2">
+                          <p className="mt-0.5 line-clamp-2 text-[11px] leading-tight text-muted-foreground">
                             {badge.description}
                           </p>
                         </div>
@@ -488,13 +511,13 @@ export function BadgeShowcaseCard({
                           </span>
                           <Badge
                             variant="outline"
-                            className="h-4.5 gap-1 px-1.5 text-[9px] font-medium text-muted-foreground/80 border-border/40 shrink-0"
+                            className="h-4.5 shrink-0 gap-1 border-border/40 px-1.5 text-[9px] font-medium text-muted-foreground/80"
                           >
                             <IconLock className="size-2.5" />
                             Locked
                           </Badge>
                         </div>
-                        <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground/70 line-clamp-2">
+                        <p className="mt-0.5 line-clamp-2 text-[11px] leading-tight text-muted-foreground/70">
                           {isHidden
                             ? "Secret achievement. Keep exploring to unlock."
                             : badge.description}
@@ -509,7 +532,9 @@ export function BadgeShowcaseCard({
                 <div className="flex size-9 items-center justify-center rounded-xl border border-border/40 bg-muted/30 text-muted-foreground/60">
                   <IconSearch className="size-4" />
                 </div>
-                <p className="mt-2 text-xs font-semibold text-foreground">No badges found</p>
+                <p className="mt-2 text-xs font-semibold text-foreground">
+                  No badges found
+                </p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
                   {searchQuery
                     ? `No badges match "${searchQuery}". Try a different keyword.`
@@ -521,7 +546,7 @@ export function BadgeShowcaseCard({
                     variant="ghost"
                     size="sm"
                     onClick={() => setSearchQuery("")}
-                    className="mt-2 h-6 text-xs text-primary cursor-pointer"
+                    className="mt-2 h-6 cursor-pointer text-xs text-primary"
                   >
                     Clear search
                   </Button>
@@ -531,11 +556,13 @@ export function BadgeShowcaseCard({
           </div>
 
           {/* Modal Footer */}
-          <DialogFooter className="flex w-full flex-row items-center justify-between sm:justify-between border-t border-border/40 pt-3">
+          <DialogFooter className="flex w-full flex-row items-center justify-between border-t border-border/40 pt-3 sm:justify-between">
             <div className="flex items-center gap-2 text-xs">
               <span className="text-muted-foreground">Showcase:</span>
               <Badge
-                variant={showcaseBadgeIds.length >= 10 ? "default" : "secondary"}
+                variant={
+                  showcaseBadgeIds.length >= 10 ? "default" : "secondary"
+                }
                 className="h-5 px-1.5 text-[10px] font-bold"
               >
                 {showcaseBadgeIds.length} / 10
@@ -544,7 +571,7 @@ export function BadgeShowcaseCard({
                 <button
                   type="button"
                   onClick={() => onShowcaseBadgeIdsChange([])}
-                  className="ms-1 text-[11px] text-muted-foreground hover:text-foreground underline underline-offset-2 cursor-pointer"
+                  className="ms-1 cursor-pointer text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 >
                   Clear all
                 </button>
@@ -558,9 +585,11 @@ export function BadgeShowcaseCard({
                 size="sm"
                 onPress={handleSyncBadges}
                 isDisabled={disabled || isSyncing}
-                className="h-8 gap-1.5 rounded-xl px-3 text-xs font-medium cursor-pointer"
+                className="h-8 cursor-pointer gap-1.5 rounded-xl px-3 text-xs font-medium"
               >
-                <IconRefresh className={cn("size-3.5", isSyncing && "animate-spin")} />
+                <IconRefresh
+                  className={cn("size-3.5", isSyncing && "animate-spin")}
+                />
                 <span>{isSyncing ? "Checking..." : "Sync Achievements"}</span>
               </Button>
 
@@ -569,7 +598,7 @@ export function BadgeShowcaseCard({
                 variant="default"
                 size="sm"
                 onPress={() => setIsModalOpen(false)}
-                className="h-8 rounded-xl px-4 text-xs font-medium cursor-pointer"
+                className="h-8 cursor-pointer rounded-xl px-4 text-xs font-medium"
               >
                 Done
               </Button>
@@ -580,4 +609,3 @@ export function BadgeShowcaseCard({
     </>
   )
 }
-

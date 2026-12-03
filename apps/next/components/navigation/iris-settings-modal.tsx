@@ -42,81 +42,130 @@ import { useUser } from "@/context/user-context"
 
 // Account Tabs (lazy-loaded on demand)
 const ProfileSettingsTab = dynamic(
-  () => import("./settings-tabs/account/profile-tab").then((m) => m.ProfileSettingsTab),
+  () =>
+    import("./settings-tabs/account/profile-tab").then(
+      (m) => m.ProfileSettingsTab
+    ),
   { ssr: false }
 )
 const InfoSettingsTab = dynamic(
-  () => import("./settings-tabs/account/info-tab").then((m) => m.InfoSettingsTab),
+  () =>
+    import("./settings-tabs/account/info-tab").then((m) => m.InfoSettingsTab),
   { ssr: false }
 )
 const SecuritySettingsTab = dynamic(
-  () => import("./settings-tabs/account/security-tab").then((m) => m.SecuritySettingsTab),
+  () =>
+    import("./settings-tabs/account/security-tab").then(
+      (m) => m.SecuritySettingsTab
+    ),
   { ssr: false }
 )
 const ApiKeysSettingsTab = dynamic(
-  () => import("./settings-tabs/account/api-keys-tab").then((m) => m.ApiKeysSettingsTab),
+  () =>
+    import("./settings-tabs/account/api-keys-tab").then(
+      (m) => m.ApiKeysSettingsTab
+    ),
   { ssr: false }
 )
 const ConnectionsSettingsTab = dynamic(
-  () => import("./settings-tabs/account/connections-tab").then((m) => m.ConnectionsSettingsTab),
+  () =>
+    import("./settings-tabs/account/connections-tab").then(
+      (m) => m.ConnectionsSettingsTab
+    ),
   { ssr: false }
 )
 const PrivacySettingsTab = dynamic(
-  () => import("./settings-tabs/account/privacy-tab").then((m) => m.PrivacySettingsTab),
+  () =>
+    import("./settings-tabs/account/privacy-tab").then(
+      (m) => m.PrivacySettingsTab
+    ),
   { ssr: false }
 )
 const OAuthAppsSettingsTab = dynamic(
-  () => import("./settings-tabs/account/oauth-apps-tab").then((m) => m.OAuthAppsSettingsTab),
+  () =>
+    import("./settings-tabs/account/oauth-apps-tab").then(
+      (m) => m.OAuthAppsSettingsTab
+    ),
   { ssr: false }
 )
 const AuthorizedAppsSettingsTab = dynamic(
-  () => import("./settings-tabs/account/authorized-apps-tab").then((m) => m.AuthorizedAppsSettingsTab),
+  () =>
+    import("./settings-tabs/account/authorized-apps-tab").then(
+      (m) => m.AuthorizedAppsSettingsTab
+    ),
   { ssr: false }
 )
 // @app:akaromi:start
 const PassSettingsTab = dynamic(
-  () => import("@NamelessLiberty/akaromi/settings/pass-tab").then((m) => m.PassSettingsTab),
+  () =>
+    import("@NamelessLiberty/akaromi/settings/pass-tab").then(
+      (m) => m.PassSettingsTab
+    ),
   { ssr: false }
 )
 // @app:akaromi:end
 
 // Customization Tabs
 const AppearanceSettingsTab = dynamic(
-  () => import("./settings-tabs/customization/appearance-tab").then((m) => m.AppearanceSettingsTab),
+  () =>
+    import("./settings-tabs/customization/appearance-tab").then(
+      (m) => m.AppearanceSettingsTab
+    ),
   { ssr: false }
 )
 const SidebarSettingsTab = dynamic(
-  () => import("./settings-tabs/customization/sidebar-tab").then((m) => m.SidebarSettingsTab),
+  () =>
+    import("./settings-tabs/customization/sidebar-tab").then(
+      (m) => m.SidebarSettingsTab
+    ),
   { ssr: false }
 )
 const DockSettingsTab = dynamic(
-  () => import("./settings-tabs/customization/dock-tab").then((m) => m.DockSettingsTab),
+  () =>
+    import("./settings-tabs/customization/dock-tab").then(
+      (m) => m.DockSettingsTab
+    ),
   { ssr: false }
 )
 // @app:borealis:start
 const MediaPreferencesSettingsTab = dynamic(
-  () => import("@NamelessLiberty/borealis/settings/media-preferences-tab").then((m) => m.MediaPreferencesSettingsTab),
+  () =>
+    import("@NamelessLiberty/borealis/settings/media-preferences-tab").then(
+      (m) => m.MediaPreferencesSettingsTab
+    ),
   { ssr: false }
 )
 const ListsImportSettingsTab = dynamic(
-  () => import("@NamelessLiberty/borealis/settings/lists/lists-import-tab").then((m) => m.ListsImportSettingsTab),
+  () =>
+    import("@NamelessLiberty/borealis/settings/lists/lists-import-tab").then(
+      (m) => m.ListsImportSettingsTab
+    ),
   { ssr: false }
 )
 const ListsExportSettingsTab = dynamic(
-  () => import("@NamelessLiberty/borealis/settings/lists/lists-export-tab").then((m) => m.ListsExportSettingsTab),
+  () =>
+    import("@NamelessLiberty/borealis/settings/lists/lists-export-tab").then(
+      (m) => m.ListsExportSettingsTab
+    ),
   { ssr: false }
 )
 // @app:borealis:end
 
 // Email Tabs
 const EmailAccountsSettingsTab = dynamic(
-  () => import("./settings-tabs/email/email-accounts-tab").then((m) => m.EmailAccountsSettingsTab),
+  () =>
+    import("./settings-tabs/email/email-accounts-tab").then(
+      (m) => m.EmailAccountsSettingsTab
+    ),
   { ssr: false }
 )
 
 // @app:kiroshi:start
 const SearchSettingsTab = dynamic(
-  () => import("@NamelessLiberty/kiroshi/settings/search-tab").then((m) => m.SearchSettingsTab),
+  () =>
+    import("@NamelessLiberty/kiroshi/settings/search-tab").then(
+      (m) => m.SearchSettingsTab
+    ),
   { ssr: false }
 )
 // @app:kiroshi:end
@@ -129,7 +178,10 @@ const AppSettingsTab = dynamic(
 
 // Server Tab (Admin only)
 const ServerSettingsTab = dynamic(
-  () => import("./settings-tabs/server/server-tab").then((m) => m.ServerSettingsTab),
+  () =>
+    import("./settings-tabs/server/server-tab").then(
+      (m) => m.ServerSettingsTab
+    ),
   { ssr: false }
 )
 
@@ -321,7 +373,10 @@ export function IrisSettingsModal({
 }: IrisSettingsModalProps): React.JSX.Element {
   const t = useTranslations("navigation.settings")
   const { user } = useUser()
-  const isAdmin = hasPermission(user?.permissions ?? null, IRISFlags.ADMINISTRATOR)
+  const isAdmin = hasPermission(
+    user?.permissions ?? null,
+    IRISFlags.ADMINISTRATOR
+  )
   const isMobile = useIsMobile()
   const [isTauri, setIsTauri] = useState(false)
 
@@ -588,7 +643,7 @@ export function IrisSettingsModal({
 
           {/* Desktop Pinned Footer */}
           <footer className="flex w-full shrink-0 items-center justify-between gap-3 border-t border-border/60 bg-card/40 px-6 py-3">
-            <div className="flex flex-1 items-center justify-between min-w-0">
+            <div className="flex min-w-0 flex-1 items-center justify-between">
               {footerContent ? (
                 footerContent
               ) : (
@@ -602,7 +657,7 @@ export function IrisSettingsModal({
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -691,16 +746,19 @@ export function IrisSettingsModal({
         {/* Mobile Pinned Footer */}
         {isMobile && (
           <footer className="flex w-full shrink-0 items-center justify-between gap-2 border-t border-border/60 bg-card/40 px-4 py-3">
-            <div className="flex flex-1 items-center justify-between min-w-0">
+            <div className="flex min-w-0 flex-1 items-center justify-between">
               {footerContent ? (
                 footerContent
               ) : (
-                <Badge variant="outline" className="h-4 px-1.5 py-0 text-[10px]">
+                <Badge
+                  variant="outline"
+                  className="h-4 px-1.5 py-0 text-[10px]"
+                >
                   IRIS
                 </Badge>
               )}
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
               {mobileCategory && !footerContent && (
                 <Button
                   variant="ghost"

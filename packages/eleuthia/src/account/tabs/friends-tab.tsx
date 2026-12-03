@@ -46,7 +46,10 @@ interface FriendCardItem {
   }
 }
 
-const friendsClientCache = new Map<string, { friends: FriendCardItem[]; timestamp: number }>()
+const friendsClientCache = new Map<
+  string,
+  { friends: FriendCardItem[]; timestamp: number }
+>()
 const friendsInFlightRequests = new Map<string, Promise<any>>()
 const FRIENDS_CACHE_TTL_MS = 60 * 1000 // 1 minute
 
@@ -75,85 +78,95 @@ export function ProfileFriendsTab({
   const [isLoading, setIsLoading] = useState(!isFresh)
   const [searchQuery, setSearchQuery] = useState("")
 
-  const fetchUserFriends = useCallback(async (forceRefresh = false) => {
-    if (!forceRefresh) {
-      const entry = friendsClientCache.get(cacheKey)
-      if (entry && Date.now() - entry.timestamp < FRIENDS_CACHE_TTL_MS) {
-        setFriends(entry.friends)
-        setIsLoading(false)
-        return
-      }
+  const fetchUserFriends = useCallback(
+    async (forceRefresh = false) => {
+      if (!forceRefresh) {
+        const entry = friendsClientCache.get(cacheKey)
+        if (entry && Date.now() - entry.timestamp < FRIENDS_CACHE_TTL_MS) {
+          setFriends(entry.friends)
+          setIsLoading(false)
+          return
+        }
 
-      const inFlight = friendsInFlightRequests.get(cacheKey)
-      if (inFlight) {
-        try {
-          const res = await inFlight
-          if (!res.error && res.data?.success) {
-            const rawFriends = (res.data as any).friends || (res.data as any).data || []
-            const list: FriendCardItem[] = rawFriends.map((f: any) => ({
-              id: f.friendId || f.id,
-              friendId: f.friendId || f.id,
-              nickname: f.nickname ?? null,
-              isPrivate: Boolean(f.isPrivate),
-              createdAt: f.createdAt,
-              user: {
-                id: f.user?.id || f.friendId,
-                username: f.user?.username || "",
-                customization: f.user?.customization || {},
+        const inFlight = friendsInFlightRequests.get(cacheKey)
+        if (inFlight) {
+          try {
+            const res = await inFlight
+            if (!res.error && res.data?.success) {
+              const rawFriends =
+                (res.data as any).friends || (res.data as any).data || []
+              const list: FriendCardItem[] = rawFriends.map((f: any) => ({
+                id: f.friendId || f.id,
+                friendId: f.friendId || f.id,
+                nickname: f.nickname ?? null,
+                isPrivate: Boolean(f.isPrivate),
                 createdAt: f.createdAt,
-                displayName: f.user?.displayName,
-                avatarUrl: f.user?.avatarUrl,
-              },
-            }))
-            setFriends(list)
-          }
-        } catch {}
-        setIsLoading(false)
-        return
+                user: {
+                  id: f.user?.id || f.friendId,
+                  username: f.user?.username || "",
+                  customization: f.user?.customization || {},
+                  createdAt: f.createdAt,
+                  displayName: f.user?.displayName,
+                  avatarUrl: f.user?.avatarUrl,
+                },
+              }))
+              setFriends(list)
+            }
+          } catch {}
+          setIsLoading(false)
+          return
+        }
       }
-    }
 
-    setIsLoading(true)
+      setIsLoading(true)
 
-    const promise = (async () => {
-      return userId
-        ? await elysia.eleuthia.users({ userId }).friends.get({ query: { limit: 50 } })
-        : await elysia.eleuthia.friends.get({ query: { limit: 50 } })
-    })().finally(() => {
-      friendsInFlightRequests.delete(cacheKey)
-    })
+      const promise = (async () => {
+        return userId
+          ? await elysia.eleuthia
+              .users({ userId })
+              .friends.get({ query: { limit: 50 } })
+          : await elysia.eleuthia.friends.get({ query: { limit: 50 } })
+      })().finally(() => {
+        friendsInFlightRequests.delete(cacheKey)
+      })
 
-    friendsInFlightRequests.set(cacheKey, promise)
+      friendsInFlightRequests.set(cacheKey, promise)
 
-    try {
-      const res = await promise
+      try {
+        const res = await promise
 
-      if (!res.error && res.data?.success) {
-        const rawFriends = (res.data as any).friends || (res.data as any).data || []
-        const list: FriendCardItem[] = rawFriends.map((f: any) => ({
-          id: f.friendId || f.id,
-          friendId: f.friendId || f.id,
-          nickname: f.nickname ?? null,
-          isPrivate: Boolean(f.isPrivate),
-          createdAt: f.createdAt,
-          user: {
-            id: f.user?.id || f.friendId,
-            username: f.user?.username || "",
-            customization: f.user?.customization || {},
+        if (!res.error && res.data?.success) {
+          const rawFriends =
+            (res.data as any).friends || (res.data as any).data || []
+          const list: FriendCardItem[] = rawFriends.map((f: any) => ({
+            id: f.friendId || f.id,
+            friendId: f.friendId || f.id,
+            nickname: f.nickname ?? null,
+            isPrivate: Boolean(f.isPrivate),
             createdAt: f.createdAt,
-            displayName: f.user?.displayName,
-            avatarUrl: f.user?.avatarUrl,
-          },
-        }))
-        friendsClientCache.set(cacheKey, { friends: list, timestamp: Date.now() })
-        setFriends(list)
+            user: {
+              id: f.user?.id || f.friendId,
+              username: f.user?.username || "",
+              customization: f.user?.customization || {},
+              createdAt: f.createdAt,
+              displayName: f.user?.displayName,
+              avatarUrl: f.user?.avatarUrl,
+            },
+          }))
+          friendsClientCache.set(cacheKey, {
+            friends: list,
+            timestamp: Date.now(),
+          })
+          setFriends(list)
+        }
+      } catch (err) {
+        console.error("[ProfileFriendsTab] Error fetching friends:", err)
+      } finally {
+        setIsLoading(false)
       }
-    } catch (err) {
-      console.error("[ProfileFriendsTab] Error fetching friends:", err)
-    } finally {
-      setIsLoading(false)
-    }
-  }, [userId, cacheKey])
+    },
+    [userId, cacheKey]
+  )
 
   useEffect(() => {
     fetchUserFriends()
@@ -348,7 +361,7 @@ export function ProfileFriendsTab({
 
                     <Link
                       href={`/eleuthia/users/${f.user.id}`}
-                      className="mb-1 text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+                      className="mb-1 flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                     >
                       <span>Profile</span>
                       <IconArrowRight className="size-3" />
@@ -357,10 +370,10 @@ export function ProfileFriendsTab({
 
                   {/* Name + Username */}
                   <div className="mt-2 space-y-1">
-                    <div className="flex items-center gap-1.5 flex-wrap">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <h4
                         className={cn(
-                          "font-heading text-sm font-bold truncate max-w-[170px]",
+                          "max-w-[170px] truncate font-heading text-sm font-bold",
                           nameEffect
                         )}
                         style={nameStyle}
@@ -394,41 +407,42 @@ export function ProfileFriendsTab({
                     )}
 
                     {profile.statusText && (
-                      <p className="line-clamp-1 pt-1 text-[11px] italic text-muted-foreground">
+                      <p className="line-clamp-1 pt-1 text-[11px] text-muted-foreground italic">
                         &ldquo;{profile.statusText}&rdquo;
                       </p>
                     )}
                   </div>
 
                   {/* Badges Strip */}
-                  {profile.showcaseBadgeIds && profile.showcaseBadgeIds.length > 0 && (
-                    <div className="mt-auto flex items-center gap-1 pt-3">
-                      {profile.showcaseBadgeIds.slice(0, 5).map((id) => {
-                        const badge = getBadgeById(id)
-                        if (!badge) return null
-                        return (
-                          <TooltipTrigger key={badge.id} delay={150}>
-                            <button
-                              type="button"
-                              tabIndex={0}
-                              aria-label={badge.name}
-                              className="flex size-5.5 items-center justify-center rounded-lg border bg-card/80 p-0.5 cursor-help"
-                              style={{
-                                borderColor: `${badge.color}50`,
-                                backgroundColor: `${badge.color}15`,
-                                color: badge.color,
-                              }}
-                            >
-                              {renderBadgeIcon(badge.icon, "size-3")}
-                            </button>
-                            <Tooltip className="rounded-lg border border-border/60 bg-popover px-2 py-1 text-[10px] shadow-md">
-                              {badge.name}
-                            </Tooltip>
-                          </TooltipTrigger>
-                        )
-                      })}
-                    </div>
-                  )}
+                  {profile.showcaseBadgeIds &&
+                    profile.showcaseBadgeIds.length > 0 && (
+                      <div className="mt-auto flex items-center gap-1 pt-3">
+                        {profile.showcaseBadgeIds.slice(0, 5).map((id) => {
+                          const badge = getBadgeById(id)
+                          if (!badge) return null
+                          return (
+                            <TooltipTrigger key={badge.id} delay={150}>
+                              <button
+                                type="button"
+                                tabIndex={0}
+                                aria-label={badge.name}
+                                className="flex size-5.5 cursor-help items-center justify-center rounded-lg border bg-card/80 p-0.5"
+                                style={{
+                                  borderColor: `${badge.color}50`,
+                                  backgroundColor: `${badge.color}15`,
+                                  color: badge.color,
+                                }}
+                              >
+                                {renderBadgeIcon(badge.icon, "size-3")}
+                              </button>
+                              <Tooltip className="rounded-lg border border-border/60 bg-popover px-2 py-1 text-[10px] shadow-md">
+                                {badge.name}
+                              </Tooltip>
+                            </TooltipTrigger>
+                          )
+                        })}
+                      </div>
+                    )}
                 </div>
               </div>
             )

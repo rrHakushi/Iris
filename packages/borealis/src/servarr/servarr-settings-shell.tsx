@@ -1,7 +1,12 @@
 "use client"
 
 import React, { useState } from "react"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@workspace/ui/components/tabs"
 import { IconSettings } from "@tabler/icons-react"
 import type { ServarrApp } from "./servarr-client"
 import { ServarrSettingsMedia } from "./settings/servarr-settings-media"
@@ -44,10 +49,7 @@ export function ServarrSettingsShell({
         </div>
       )}
 
-      <Tabs
-        selectedKey={tab}
-        onSelectionChange={(k) => setTab(String(k))}
-      >
+      <Tabs selectedKey={tab} onSelectionChange={(k) => setTab(String(k))}>
         <TabsList className="flex h-auto flex-wrap justify-start gap-1">
           <TabsTrigger id="media">Media Management</TabsTrigger>
           <TabsTrigger id="profiles">Profiles & Quality</TabsTrigger>

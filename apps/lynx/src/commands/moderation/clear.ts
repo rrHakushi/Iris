@@ -5,21 +5,21 @@ import {
   TextChannel,
   Role,
   MessageFlags,
-} from "discord.js";
-import { Command } from "../../structures/Command";
-import { client } from "../../index";
-import fs from "fs";
-import path from "path";
+} from "discord.js"
+import { Command } from "../../structures/Command"
+import { client } from "../../index"
+import fs from "fs"
+import path from "path"
 
 const errorEmbed = new EmbedBuilder()
   .setColor("Red")
   .setTimestamp()
-  .setTitle("Error");
+  .setTitle("Error")
 
 const successEmbed = new EmbedBuilder()
   .setColor("Green")
   .setTimestamp()
-  .setTitle("Success");
+  .setTitle("Success")
 
 export default class ClearCommand extends Command {
   constructor() {
@@ -76,68 +76,68 @@ Bulk delete messages and archive them to the database.
 - Filters: \`user\`, \`role\`, \`bot\`.
 - **Note**: Ignores messages older than 14 days due to Discord limitations.
 - All deleted messages are archived for later restoration.`,
-    });
+    })
   }
 
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {
-    const channel = interaction.channel as TextChannel;
+    const channel = interaction.channel as TextChannel
 
     errorEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
       iconURL: interaction.user.displayAvatarURL(),
-    });
+    })
     successEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
       iconURL: interaction.user.displayAvatarURL(),
-    });
+    })
 
     if (!channel) {
-      errorEmbed.setDescription("Could not resolve channel.");
+      errorEmbed.setDescription("Could not resolve channel.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
 
-    const amount = interaction.options.getInteger("amount") || 100;
-    const userFilter = interaction.options.getUser("user");
-    const roleFilter = interaction.options.getRole("role") as Role | null;
-    const botFilter = interaction.options.getBoolean("bot");
+    const amount = interaction.options.getInteger("amount") || 100
+    const userFilter = interaction.options.getUser("user")
+    const roleFilter = interaction.options.getRole("role") as Role | null
+    const botFilter = interaction.options.getBoolean("bot")
 
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral })
 
     try {
-      const messages = await channel.messages.fetch({ limit: amount });
-      let filteredMessages = messages;
+      const messages = await channel.messages.fetch({ limit: amount })
+      let filteredMessages = messages
 
       if (userFilter) {
         filteredMessages = filteredMessages.filter(
-          (m) => m.author.id === userFilter.id,
-        );
+          (m) => m.author.id === userFilter.id
+        )
       }
 
       if (roleFilter) {
         filteredMessages = filteredMessages.filter((m) =>
-          m.member?.roles.cache.has(roleFilter.id),
-        );
+          m.member?.roles.cache.has(roleFilter.id)
+        )
       }
 
       if (botFilter !== null) {
         filteredMessages = filteredMessages.filter(
-          (m) => m.author.bot === botFilter,
-        );
+          (m) => m.author.bot === botFilter
+        )
       }
 
-      const now = Date.now();
+      const now = Date.now()
       const validForBulkDelete = filteredMessages.filter(
-        (m) => now - m.createdTimestamp < 1209600000, // 14 days in ms
-      );
+        (m) => now - m.createdTimestamp < 1209600000 // 14 days in ms
+      )
 
       if (validForBulkDelete.size === 0) {
         errorEmbed.setDescription(
-          "No messages found matching criteria that can be bulk deleted (must be < 14 days old).",
-        );
-        return interaction.editReply({ embeds: [errorEmbed] });
+          "No messages found matching criteria that can be bulk deleted (must be < 14 days old)."
+        )
+        return interaction.editReply({ embeds: [errorEmbed] })
       }
 
       // Create Batch Entry first to get ID
@@ -145,47 +145,47 @@ Bulk delete messages and archive them to the database.
         guildId: interaction.guildId!,
         channelId: channel.id,
         moderatorId: interaction.user.id,
-      });
+      })
 
       // Prepare storage
       const storageDir = path.join(
         process.cwd(),
         "storage",
         "attachments",
-        batch.id,
-      );
+        batch.id
+      )
       if (!fs.existsSync(storageDir)) {
-        fs.mkdirSync(storageDir, { recursive: true });
+        fs.mkdirSync(storageDir, { recursive: true })
       }
 
       const messagesData = await Promise.all(
         validForBulkDelete.map(async (m) => {
-          const attachmentsData: any[] = [];
+          const attachmentsData: any[] = []
           if (m.attachments.size > 0) {
             await Promise.all(
               m.attachments.map(async (a) => {
-                const filePath = path.join(storageDir, a.name);
+                const filePath = path.join(storageDir, a.name)
                 try {
-                  const res = await fetch(a.url);
-                  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                  await Bun.write(filePath, await res.arrayBuffer());
+                  const res = await fetch(a.url)
+                  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+                  await Bun.write(filePath, await res.arrayBuffer())
                   attachmentsData.push({
                     name: a.name,
                     url: a.url, // Keep original URL as backup
                     localPath: filePath,
                     contentType: a.contentType,
-                  });
+                  })
                 } catch (err) {
-                  console.error(`Failed to download ${a.url}`, err);
+                  console.error(`Failed to download ${a.url}`, err)
                   // Fallback to just URL if download fails
                   attachmentsData.push({
                     name: a.name,
                     url: a.url,
                     error: "Download failed",
-                  });
+                  })
                 }
-              }),
-            );
+              })
+            )
           }
 
           return {
@@ -200,28 +200,28 @@ Bulk delete messages and archive them to the database.
                 ? JSON.stringify(attachmentsData)
                 : null,
             timestamp: m.createdAt,
-          };
-        }),
-      );
+          }
+        })
+      )
 
       // Bulk insert messages
       await Promise.all(
         messagesData.map((data) =>
-          client.prisma.orm.public.LynxClearedMessage.create(data),
-        ),
-      );
+          client.prisma.orm.public.LynxClearedMessage.create(data)
+        )
+      )
 
       // Delete messages from Discord
-      await channel.bulkDelete(validForBulkDelete, true);
+      await channel.bulkDelete(validForBulkDelete, true)
 
       successEmbed.setDescription(
-        `Cleared ${validForBulkDelete.size} messages.\nBatch ID: \`${batch.id}\``,
-      );
-      return interaction.editReply({ embeds: [successEmbed] });
+        `Cleared ${validForBulkDelete.size} messages.\nBatch ID: \`${batch.id}\``
+      )
+      return interaction.editReply({ embeds: [successEmbed] })
     } catch (error) {
-      console.error(error);
-      errorEmbed.setDescription("An error occurred while clearing messages.");
-      return interaction.editReply({ embeds: [errorEmbed] });
+      console.error(error)
+      errorEmbed.setDescription("An error occurred while clearing messages.")
+      return interaction.editReply({ embeds: [errorEmbed] })
     }
   }
 }

@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "lint": "bun lint",
+    "format": "bun fmt ."
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.5"

@@ -123,11 +123,13 @@ function OAuthAuthorizeContent(): React.JSX.Element {
       const data = res.data
       if (data?.success && data.client) {
         setClientData(data.client)
-        const mappedScopes: ScopeItem[] = (data.requestedScopes || []).map((s: string) => ({
-          scope: s,
-          name: s,
-          description: `Access to ${s}`,
-        }))
+        const mappedScopes: ScopeItem[] = (data.requestedScopes || []).map(
+          (s: string) => ({
+            scope: s,
+            name: s,
+            description: `Access to ${s}`,
+          })
+        )
         setScopeDetails(mappedScopes)
       }
     } catch (err: any) {

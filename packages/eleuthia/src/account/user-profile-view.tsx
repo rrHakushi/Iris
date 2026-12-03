@@ -50,9 +50,7 @@ export function UserProfileView({
   const [activeTab, setActiveTab] = useState<string>(initialTab)
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false)
 
-  const isOwner = Boolean(
-    session?.user?.id && session.user.id === user.id
-  )
+  const isOwner = Boolean(session?.user?.id && session.user.id === user.id)
 
   const handleSelectTab = React.useCallback((tabId: string) => {
     setActiveTab(tabId)
@@ -90,7 +88,7 @@ export function UserProfileView({
   return (
     <div
       className={cn(
-        "relative flex h-svh w-full overflow-hidden bg-sidebar selection:bg-primary/20 selection:text-primary transition-colors duration-300",
+        "relative flex h-svh w-full overflow-hidden bg-sidebar transition-colors duration-300 selection:bg-primary/20 selection:text-primary",
         isHorizontal ? "flex-col" : "flex-row"
       )}
       style={accentStyles}
@@ -106,13 +104,12 @@ export function UserProfileView({
       {/* Main Profile Page Body */}
       <SidebarInset
         className={cn(
-          "no-scrollbar flex flex-1 min-h-0 min-w-0 flex-col overflow-y-auto bg-background pt-0",
+          "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background pt-0",
           isRight &&
             (state === "collapsed"
               ? "md:m-2 md:rounded-2xl md:shadow-sm"
               : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
-          isTop &&
-            "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
+          isTop && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
           isBottom &&
             "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"
         )}
@@ -149,25 +146,45 @@ export function UserProfileView({
 
           {/* @app:borealis:start */}
           {isAppEnabled("borealis") && activeTab === "activity" && (
-            <ActivityTab username={user.username} userId={user.id} isOwner={isOwner} />
+            <ActivityTab
+              username={user.username}
+              userId={user.id}
+              isOwner={isOwner}
+            />
           )}
 
           {isAppEnabled("borealis") && activeTab === "lists" && (
-            <ListsTab username={user.username} userId={user.id} isOwner={isOwner} />
+            <ListsTab
+              username={user.username}
+              userId={user.id}
+              isOwner={isOwner}
+            />
           )}
 
           {isAppEnabled("borealis") && activeTab === "favorites" && (
-            <FavoritesTab username={user.username} userId={user.id} isOwner={isOwner} />
+            <FavoritesTab
+              username={user.username}
+              userId={user.id}
+              isOwner={isOwner}
+            />
           )}
           {/* @app:borealis:end */}
 
           {activeTab === "friends" && (
-            <ProfileFriendsTab username={user.username} userId={user.id} isOwner={isOwner} />
+            <ProfileFriendsTab
+              username={user.username}
+              userId={user.id}
+              isOwner={isOwner}
+            />
           )}
 
           {/* @app:borealis:start */}
           {isAppEnabled("borealis") && activeTab === "stats" && (
-            <StatsTab username={user.username} userId={user.id} isOwner={isOwner} />
+            <StatsTab
+              username={user.username}
+              userId={user.id}
+              isOwner={isOwner}
+            />
           )}
           {/* @app:borealis:end */}
         </main>

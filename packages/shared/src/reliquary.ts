@@ -16,11 +16,7 @@ export const RELIQUARY_CATEGORIES = [
 
 export type ReliquaryCategory = (typeof RELIQUARY_CATEGORIES)[number]
 
-export const RELIQUARY_VISIBILITIES = [
-  "PUBLIC",
-  "UNLISTED",
-  "PRIVATE",
-] as const
+export const RELIQUARY_VISIBILITIES = ["PUBLIC", "UNLISTED", "PRIVATE"] as const
 
 export type ReliquaryVisibility = (typeof RELIQUARY_VISIBILITIES)[number]
 
@@ -59,7 +55,10 @@ export function validateSidebarTreeDepth(
   const seenPageIds = new Set<string>()
   let maxDepthFound = 0
 
-  function visit(items: readonly ReliquarySidebarNode[], depth: number): string | null {
+  function visit(
+    items: readonly ReliquarySidebarNode[],
+    depth: number
+  ): string | null {
     for (const node of items) {
       if (depth > maxDepthFound) maxDepthFound = depth
       if (depth > maxDepth) {
@@ -189,7 +188,11 @@ export function updateNodeInSidebarTree(
     if (base !== node) updated = true
 
     if (base.children && base.children.length > 0) {
-      const childRes = updateNodeInSidebarTree(base.children, predicate, updater)
+      const childRes = updateNodeInSidebarTree(
+        base.children,
+        predicate,
+        updater
+      )
       if (childRes.updated) {
         updated = true
         return { ...base, children: childRes.nodes }
@@ -227,7 +230,10 @@ export function appendPageToSidebarTree(
   let added = false
   let reason: string | undefined
 
-  function visit(items: readonly ReliquarySidebarNode[], depth: number): ReliquarySidebarNode[] {
+  function visit(
+    items: readonly ReliquarySidebarNode[],
+    depth: number
+  ): ReliquarySidebarNode[] {
     return items.map((node) => {
       if (node.id === parentNodeId) {
         if (depth + newNodeDepth > maxDepth) {

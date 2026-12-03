@@ -26,11 +26,15 @@ function getMatchingLogins(targetUrl) {
     const candidates = []
 
     // 1. Array of explicit URIs
-    const uris = cipher.data?.uris || cipher.login?.uris || cipher.data?.websites || []
+    const uris =
+      cipher.data?.uris || cipher.login?.uris || cipher.data?.websites || []
     if (Array.isArray(uris) && uris.length > 0) {
       for (const u of uris) {
         const uriStr = typeof u === "string" ? u : u?.uri
-        const matchType = typeof u === "object" && u?.match !== undefined && u?.match !== null ? u.match : 0
+        const matchType =
+          typeof u === "object" && u?.match !== undefined && u?.match !== null
+            ? u.match
+            : 0
         if (uriStr && uriStr.trim()) {
           candidates.push({ uri: uriStr.trim(), matchType })
         }
@@ -44,13 +48,20 @@ function getMatchingLogins(targetUrl) {
 
     // 3. Fallback candidates ONLY if no explicit URIs or passkey rpId exist
     if (candidates.length === 0) {
-      if (cipher.data?.uri) candidates.push({ uri: cipher.data.uri, matchType: 0 })
-      if (cipher.data?.url) candidates.push({ uri: cipher.data.url, matchType: 0 })
-      if (cipher.data?.website) candidates.push({ uri: cipher.data.website, matchType: 0 })
+      if (cipher.data?.uri)
+        candidates.push({ uri: cipher.data.uri, matchType: 0 })
+      if (cipher.data?.url)
+        candidates.push({ uri: cipher.data.url, matchType: 0 })
+      if (cipher.data?.website)
+        candidates.push({ uri: cipher.data.website, matchType: 0 })
 
       if (cipher.title) {
         const cleanTitle = cipher.title.trim()
-        if (cleanTitle.includes(".") || cleanTitle.includes("localhost") || cleanTitle.includes(":")) {
+        if (
+          cleanTitle.includes(".") ||
+          cleanTitle.includes("localhost") ||
+          cleanTitle.includes(":")
+        ) {
           const firstWord = cleanTitle.split(/\s+/)[0]
           if (firstWord.includes(".") || firstWord.includes(":")) {
             candidates.push({ uri: firstWord, matchType: 0 })
@@ -117,14 +128,24 @@ async function updateBadge() {
       return
     }
 
-    let tabs = await ext.tabs.query({ active: true, lastFocusedWindow: true }).catch(() => [])
+    let tabs = await ext.tabs
+      .query({ active: true, lastFocusedWindow: true })
+      .catch(() => [])
     if (!tabs || tabs.length === 0) {
-      tabs = await ext.tabs.query({ active: true, currentWindow: true }).catch(() => [])
+      tabs = await ext.tabs
+        .query({ active: true, currentWindow: true })
+        .catch(() => [])
     }
     if (!tabs || tabs.length === 0) {
       tabs = await ext.tabs.query({ active: true }).catch(() => [])
     }
-    const activeTab = tabs?.find((t) => t.url && !t.url.startsWith("about:") && !t.url.startsWith("moz-extension:")) || tabs?.[0]
+    const activeTab =
+      tabs?.find(
+        (t) =>
+          t.url &&
+          !t.url.startsWith("about:") &&
+          !t.url.startsWith("moz-extension:")
+      ) || tabs?.[0]
 
     if (!activeTab || !activeTab.url) {
       ext.action.setBadgeText({ text: "" })

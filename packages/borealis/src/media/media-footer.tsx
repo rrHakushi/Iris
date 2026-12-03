@@ -50,7 +50,10 @@ export function MediaFooter({ media }: MediaFooterProps) {
     if (!media.sources || typeof media.sources !== "object") return null
     const entry = (media.sources as Record<string, any>)[key]
     if (!entry) return null
-    if (typeof entry === "string" && (entry.startsWith("http://") || entry.startsWith("https://"))) {
+    if (
+      typeof entry === "string" &&
+      (entry.startsWith("http://") || entry.startsWith("https://"))
+    ) {
       return entry
     }
     if (typeof entry === "object" && typeof entry.url === "string") {
@@ -60,7 +63,12 @@ export function MediaFooter({ media }: MediaFooterProps) {
   }
 
   const dataSources = useMemo(() => {
-    const items: Array<{ key: string; name: string; href: string; external: boolean }> = []
+    const items: Array<{
+      key: string
+      name: string
+      href: string
+      external: boolean
+    }> = []
 
     switch (media.category) {
       case "anime": {
@@ -70,7 +78,9 @@ export function MediaFooter({ media }: MediaFooterProps) {
           href:
             getSourceUrlFromMap("anilist") ||
             getSourceUrlFromMap("al") ||
-            (media.anilistId ? `https://anilist.co/anime/${media.anilistId}` : "https://anilist.co"),
+            (media.anilistId
+              ? `https://anilist.co/anime/${media.anilistId}`
+              : "https://anilist.co"),
           external: true,
         })
         items.push({
@@ -78,7 +88,9 @@ export function MediaFooter({ media }: MediaFooterProps) {
           name: "MyAnimeList",
           href:
             getSourceUrlFromMap("mal") ||
-            (media.malId ? `https://myanimelist.net/anime/${media.malId}` : "https://myanimelist.net"),
+            (media.malId
+              ? `https://myanimelist.net/anime/${media.malId}`
+              : "https://myanimelist.net"),
           external: true,
         })
         items.push({
@@ -86,7 +98,9 @@ export function MediaFooter({ media }: MediaFooterProps) {
           name: "TheTVDB",
           href:
             getSourceUrlFromMap("thetvdb") ||
-            (media.tvDBId ? `https://thetvdb.com/dereferrer/series/${media.tvDBId}` : "https://thetvdb.com"),
+            (media.tvDBId
+              ? `https://thetvdb.com/dereferrer/series/${media.tvDBId}`
+              : "https://thetvdb.com"),
           external: true,
         })
         items.push({
@@ -104,7 +118,9 @@ export function MediaFooter({ media }: MediaFooterProps) {
           href:
             getSourceUrlFromMap("anilist") ||
             getSourceUrlFromMap("al") ||
-            (media.anilistId ? `https://anilist.co/manga/${media.anilistId}` : "https://anilist.co"),
+            (media.anilistId
+              ? `https://anilist.co/manga/${media.anilistId}`
+              : "https://anilist.co"),
           external: true,
         })
         items.push({
@@ -112,7 +128,9 @@ export function MediaFooter({ media }: MediaFooterProps) {
           name: "MyAnimeList",
           href:
             getSourceUrlFromMap("mal") ||
-            (media.malId ? `https://myanimelist.net/manga/${media.malId}` : "https://myanimelist.net"),
+            (media.malId
+              ? `https://myanimelist.net/manga/${media.malId}`
+              : "https://myanimelist.net"),
           external: true,
         })
         items.push({
@@ -129,7 +147,9 @@ export function MediaFooter({ media }: MediaFooterProps) {
           name: "TheTVDB",
           href:
             getSourceUrlFromMap("thetvdb") ||
-            (media.tvDBId ? `https://thetvdb.com/dereferrer/movie/${media.tvDBId}` : "https://thetvdb.com"),
+            (media.tvDBId
+              ? `https://thetvdb.com/dereferrer/movie/${media.tvDBId}`
+              : "https://thetvdb.com"),
           external: true,
         })
         break
@@ -140,7 +160,9 @@ export function MediaFooter({ media }: MediaFooterProps) {
           name: "TheTVDB",
           href:
             getSourceUrlFromMap("thetvdb") ||
-            (media.tvDBId ? `https://thetvdb.com/dereferrer/series/${media.tvDBId}` : "https://thetvdb.com"),
+            (media.tvDBId
+              ? `https://thetvdb.com/dereferrer/series/${media.tvDBId}`
+              : "https://thetvdb.com"),
           external: true,
         })
         break
@@ -151,7 +173,9 @@ export function MediaFooter({ media }: MediaFooterProps) {
           name: "IGDB",
           href:
             getSourceUrlFromMap("igdb") ||
-            (media.igdbId ? `https://www.igdb.com/games/${media.igdbId}` : "https://www.igdb.com"),
+            (media.igdbId
+              ? `https://www.igdb.com/games/${media.igdbId}`
+              : "https://www.igdb.com"),
           external: true,
         })
         break
@@ -234,25 +258,39 @@ export function MediaFooter({ media }: MediaFooterProps) {
 
       switch (media.category) {
         case "anime":
-          res = await (elysia.borealis as any).anime({ animeId: media.id }).refresh.post()
+          res = await (elysia.borealis as any)
+            .anime({ animeId: media.id })
+            .refresh.post()
           break
         case "manga":
-          res = await (elysia.borealis as any).manga({ mangaId: media.id }).refresh.post()
+          res = await (elysia.borealis as any)
+            .manga({ mangaId: media.id })
+            .refresh.post()
           break
         case "tv":
-          res = await (elysia.borealis as any).tv({ tvId: media.id }).refresh.post()
+          res = await (elysia.borealis as any)
+            .tv({ tvId: media.id })
+            .refresh.post()
           break
         case "movies":
-          res = await (elysia.borealis as any).movies({ movieId: media.id }).refresh.post()
+          res = await (elysia.borealis as any)
+            .movies({ movieId: media.id })
+            .refresh.post()
           break
         case "games":
-          res = await (elysia.borealis as any).games({ gameId: media.id }).refresh.post()
+          res = await (elysia.borealis as any)
+            .games({ gameId: media.id })
+            .refresh.post()
           break
         case "books":
-          res = await (elysia.borealis as any).books({ bookId: media.id }).refresh.post()
+          res = await (elysia.borealis as any)
+            .books({ bookId: media.id })
+            .refresh.post()
           break
         case "music":
-          res = await (elysia.borealis as any).music({ musicId: media.id }).refresh.post()
+          res = await (elysia.borealis as any)
+            .music({ musicId: media.id })
+            .refresh.post()
           break
       }
 
@@ -308,7 +346,10 @@ export function MediaFooter({ media }: MediaFooterProps) {
                     href={source.href}
                     className="inline-flex items-center gap-1 text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:underline"
                   >
-                    <IconUser className="size-3 opacity-70" aria-hidden="true" />
+                    <IconUser
+                      className="size-3 opacity-70"
+                      aria-hidden="true"
+                    />
                     <span>{source.name}</span>
                   </Link>
                 )
@@ -323,42 +364,45 @@ export function MediaFooter({ media }: MediaFooterProps) {
 
         {/* Admin Actions & Last Updated Timestamp */}
         <div className="flex shrink-0 flex-col items-start gap-2.5 sm:items-end">
-          {media.category === "other" ? (
-            (user?.id === media.creatorId || isAdmin) && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onPress={() => setIsEditOtherOpen(true)}
-                className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
-              >
-                <IconEdit className="size-3.5" aria-hidden="true" />
-                <span>Edit item</span>
-              </Button>
-            )
-          ) : (
-            isAdmin && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                isDisabled={isRefreshing}
-                onPress={handleRefresh}
-                className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
-              >
-                <IconRefresh
-                  className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`}
-                  aria-hidden="true"
-                />
-                <span>{isRefreshing ? "Refreshing..." : "Refresh data"}</span>
-              </Button>
-            )
-          )}
+          {media.category === "other"
+            ? (user?.id === media.creatorId || isAdmin) && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onPress={() => setIsEditOtherOpen(true)}
+                  className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
+                >
+                  <IconEdit className="size-3.5" aria-hidden="true" />
+                  <span>Edit item</span>
+                </Button>
+              )
+            : isAdmin && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  isDisabled={isRefreshing}
+                  onPress={handleRefresh}
+                  className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
+                >
+                  <IconRefresh
+                    className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`}
+                    aria-hidden="true"
+                  />
+                  <span>{isRefreshing ? "Refreshing..." : "Refresh data"}</span>
+                </Button>
+              )}
 
           {updatedFormatted && (
-            <div className="flex items-center gap-1.5 text-muted-foreground" suppressHydrationWarning>
+            <div
+              className="flex items-center gap-1.5 text-muted-foreground"
+              suppressHydrationWarning
+            >
               <IconClock className="size-3.5" aria-hidden="true" />
-              <span suppressHydrationWarning>Last updated: {updatedFormatted}</span>
+              <span suppressHydrationWarning>
+                Last updated: {updatedFormatted}
+              </span>
             </div>
           )}
         </div>

@@ -1,6 +1,10 @@
 "use client"
 
-import { deriveVaultKey, encryptVaultData, decryptVaultData } from "./pass-crypto"
+import {
+  deriveVaultKey,
+  encryptVaultData,
+  decryptVaultData,
+} from "./pass-crypto"
 
 /**
  * Safely decrypts a ciphertext string using the derived vaultKey.
@@ -15,8 +19,12 @@ export function safeDecryptText(
   if (!vaultKey) return ciphertext
   const parts = ciphertext.split(":")
   if (
-    (parts.length === 3 && parts[0]?.length === 24 && parts[1]?.length === 32) ||
-    (parts.length === 2 && parts[0]?.length === 24 && (parts[1]?.length ?? 0) >= 32)
+    (parts.length === 3 &&
+      parts[0]?.length === 24 &&
+      parts[1]?.length === 32) ||
+    (parts.length === 2 &&
+      parts[0]?.length === 24 &&
+      (parts[1]?.length ?? 0) >= 32)
   ) {
     try {
       return decryptVaultData(ciphertext, vaultKey)

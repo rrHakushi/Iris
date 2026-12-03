@@ -5,7 +5,12 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { IconFolderOpen, IconPlus, IconTrash } from "@tabler/icons-react"
 import { formatBytes, servarrRequest, type ServarrApp } from "../servarr-client"
@@ -17,7 +22,9 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
   const [mediaMgmt, setMediaMgmt] = useState<any>(null)
   const [rootFolders, setRootFolders] = useState<any[]>([])
   const [newRootPath, setNewRootPath] = useState("")
-  const [fsMode, setFsMode] = useState<"root" | "recycle" | "script" | null>(null)
+  const [fsMode, setFsMode] = useState<"root" | "recycle" | "script" | null>(
+    null
+  )
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
@@ -44,15 +51,15 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
     setSaving(true)
     await Promise.all([
       naming &&
-      servarrRequest(app, "config/naming", {
-        method: "PUT",
-        body: JSON.stringify(naming),
-      }),
+        servarrRequest(app, "config/naming", {
+          method: "PUT",
+          body: JSON.stringify(naming),
+        }),
       mediaMgmt &&
-      servarrRequest(app, "config/mediamanagement", {
-        method: "PUT",
-        body: JSON.stringify(mediaMgmt),
-      }),
+        servarrRequest(app, "config/mediamanagement", {
+          method: "PUT",
+          body: JSON.stringify(mediaMgmt),
+        }),
     ])
     setSaving(false)
     await load()
@@ -99,7 +106,9 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                 {app === "radarr" ? "Rename Movies" : "Rename Episodes"}
               </Label>
               <Switch
-                isSelected={Boolean(naming.renameMovies ?? naming.renameEpisodes)}
+                isSelected={Boolean(
+                  naming.renameMovies ?? naming.renameEpisodes
+                )}
                 onChange={(v) =>
                   setNaming((p: any) => ({
                     ...p,
@@ -133,7 +142,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                         standardMovieFormat: e.target.value,
                       }))
                     }
-                    className="bg-zinc-950 border-zinc-800"
+                    className="border-zinc-800 bg-zinc-950"
                   />
                   {examples?.movieExample && (
                     <p className="text-[11px] text-zinc-400">
@@ -151,7 +160,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                         movieFolderFormat: e.target.value,
                       }))
                     }
-                    className="bg-zinc-950 border-zinc-800"
+                    className="border-zinc-800 bg-zinc-950"
                   />
                 </div>
               </div>
@@ -159,12 +168,36 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {(
                   [
-                    ["standardEpisodeFormat", "Standard Episode Format", "singleEpisodeExample"],
-                    ["dailyEpisodeFormat", "Daily Episode Format", "dailyEpisodeExample"],
-                    ["animeEpisodeFormat", "Anime Episode Format", "animeEpisodeExample"],
-                    ["seriesFolderFormat", "Series Folder Format", "seriesFolderExample"],
-                    ["seasonFolderFormat", "Season Folder Format", "seasonFolderExample"],
-                    ["specialsFolderFormat", "Specials Folder Format", "specialsFolderExample"],
+                    [
+                      "standardEpisodeFormat",
+                      "Standard Episode Format",
+                      "singleEpisodeExample",
+                    ],
+                    [
+                      "dailyEpisodeFormat",
+                      "Daily Episode Format",
+                      "dailyEpisodeExample",
+                    ],
+                    [
+                      "animeEpisodeFormat",
+                      "Anime Episode Format",
+                      "animeEpisodeExample",
+                    ],
+                    [
+                      "seriesFolderFormat",
+                      "Series Folder Format",
+                      "seriesFolderExample",
+                    ],
+                    [
+                      "seasonFolderFormat",
+                      "Season Folder Format",
+                      "seasonFolderExample",
+                    ],
+                    [
+                      "specialsFolderFormat",
+                      "Specials Folder Format",
+                      "specialsFolderExample",
+                    ],
                   ] as const
                 ).map(([key, label, exKey]) => (
                   <div key={key} className="space-y-1.5">
@@ -174,7 +207,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                       onChange={(e) =>
                         setNaming((p: any) => ({ ...p, [key]: e.target.value }))
                       }
-                      className="bg-zinc-950 border-zinc-800"
+                      className="border-zinc-800 bg-zinc-950"
                     />
                     {examples?.[exKey] && (
                       <p className="truncate text-[11px] text-zinc-400">
@@ -235,7 +268,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                         recycleBin: e.target.value,
                       }))
                     }
-                    className="bg-zinc-950 border-zinc-800"
+                    className="border-zinc-800 bg-zinc-950"
                   />
                   <Button
                     size="icon"
@@ -257,7 +290,7 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
                       recycleBinCleanupDays: Number(e.target.value),
                     }))
                   }
-                  className="bg-zinc-950 border-zinc-800"
+                  className="border-zinc-800 bg-zinc-950"
                 />
               </div>
             </div>
@@ -275,9 +308,13 @@ export function ServarrSettingsMedia({ app }: { app: ServarrApp }) {
               value={newRootPath}
               onChange={(e) => setNewRootPath(e.target.value)}
               placeholder="/media/library"
-              className="flex-1 bg-zinc-950 border-zinc-800"
+              className="flex-1 border-zinc-800 bg-zinc-950"
             />
-            <Button size="icon" variant="outline" onPress={() => setFsMode("root")}>
+            <Button
+              size="icon"
+              variant="outline"
+              onPress={() => setFsMode("root")}
+            >
               <IconFolderOpen className="size-4" />
             </Button>
             <Button onPress={handleAddRootFolder} className="gap-1.5">

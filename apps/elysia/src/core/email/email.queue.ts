@@ -1,23 +1,23 @@
-import { BaseBullMQQueue } from '../bullmq/base.queue'
-import { getBullMQConnectionOptions } from '../bullmq/redis'
+import { BaseBullMQQueue } from "../bullmq/base.queue"
+import { getBullMQConnectionOptions } from "../bullmq/redis"
 
-export const EMAIL_QUEUE_NAME = 'email-queue'
+export const EMAIL_QUEUE_NAME = "email-queue"
 
 export type EmailJobData =
   | {
-      type: 'mfa-verification'
+      type: "mfa-verification"
       to: string
       code: string
       expiryMinutes?: number
     }
   | {
-      type: 'password-reset'
+      type: "password-reset"
       to: string
       resetUrl: string
       expiryMinutes?: number
     }
   | {
-      type: 'raw'
+      type: "raw"
       to: string
       subject: string
       html: string
@@ -38,7 +38,7 @@ export class EmailQueue extends BaseBullMQQueue<EmailJobData> {
       queueName: EMAIL_QUEUE_NAME,
       defaultJobOptions: {
         attempts: 3,
-        backoff: { type: 'exponential', delay: 2000 },
+        backoff: { type: "exponential", delay: 2000 },
         removeOnComplete: 100,
         removeOnFail: 200,
       },

@@ -3,11 +3,7 @@
 import React from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
-import {
-  IconBookmarkFilled,
-  IconFileText,
-  IconLock,
-} from "@tabler/icons-react"
+import { IconBookmarkFilled, IconFileText, IconLock } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { DynamicIcon } from "@/components/iris-page/registry"
 import type { ReliquaryDocSummary } from "./reliquary-types"

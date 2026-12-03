@@ -1,12 +1,5 @@
 export type AlgoLanguageId =
-  | "typescript"
-  | "java"
-  | "python"
-  | "go"
-  | "dart"
-  | "rust"
-  | "csharp"
-  | "json"
+  "typescript" | "java" | "python" | "go" | "dart" | "rust" | "csharp" | "json"
 
 export type AlgoTokenKind =
   | "keyword"

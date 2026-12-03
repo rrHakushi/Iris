@@ -84,8 +84,7 @@ export function StatsTab({ media }: StatsTabProps) {
       )
       const count = matchedKey ? Number(rawDist[matchedKey]) || 0 : 0
       const formattedStatus =
-        key.charAt(0).toUpperCase() +
-        key.slice(1).replace(/([A-Z])/g, " $1")
+        key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, " $1")
       return {
         key,
         label: formattedStatus,

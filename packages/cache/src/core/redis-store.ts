@@ -1,6 +1,6 @@
-import { Redis, type Redis as RedisClient } from 'ioredis';
-import type { ICacheStore, RedisConfig, SerializableValue } from '../types.js';
-import { defaultSerializer, type ISerializer } from './serializer.js';
+import { Redis, type Redis as RedisClient } from "ioredis"
+import type { ICacheStore, RedisConfig, SerializableValue } from "../types.js"
+import { defaultSerializer, type ISerializer } from "./serializer.js"
 
 /**
  * Event callbacks provided by CacheManager to track Redis connection lifecycle.
@@ -9,20 +9,20 @@ export interface RedisStoreCallbacks {
   /**
    * Invoked when Redis connection is established and ready to process commands.
    */
-  onReady?: () => void;
+  onReady?: () => void
   /**
    * Invoked when an error occurs on the Redis client.
    * @param err - Error encountered
    */
-  onError?: (err: Error) => void;
+  onError?: (err: Error) => void
   /**
    * Invoked when the Redis connection closes.
    */
-  onClose?: () => void;
+  onClose?: () => void
   /**
    * Invoked when Redis begins reconnecting.
    */
-  onReconnect?: () => void;
+  onReconnect?: () => void
 }
 
 /**
@@ -40,22 +40,22 @@ export class RedisStore implements ICacheStore {
   /**
    * Store name identifier.
    */
-  public readonly name = 'redis' as const;
+  public readonly name = "redis" as const
 
   /**
    * Underlying ioredis client instance.
    */
-  private readonly client: RedisClient;
+  private readonly client: RedisClient
 
   /**
    * Data serializer for transforming objects to strings.
    */
-  private readonly serializer: ISerializer;
+  private readonly serializer: ISerializer
 
   /**
    * Internal connection state flag.
    */
-  private isConnected = false;
+  private isConnected = false
 
   /**
    * Constructs a new RedisStore.
@@ -66,11 +66,16 @@ export class RedisStore implements ICacheStore {
   constructor(
     config: RedisConfig = {},
     callbacks: RedisStoreCallbacks = {},
-    serializer: ISerializer = defaultSerializer,
+    serializer: ISerializer = defaultSerializer
   ) {
-    this.serializer = serializer;
+    this.serializer = serializer
 
-    const { url, connectTimeout = 5000, maxRetries = 10, ...restConfig } = config;
+    const {
+      url,
+      connectTimeout = 5000,
+      maxRetries = 10,
+      ...restConfig
+    } = config
 
     const redisOptions = {
       connectTimeout,
@@ -79,20 +84,20 @@ export class RedisStore implements ICacheStore {
       enableReadyCheck: true,
       retryStrategy: (times: number): number | null => {
         if (times > maxRetries) {
-          return null; // Stop retrying and remain in fallback
+          return null // Stop retrying and remain in fallback
         }
-        return Math.min(times * 200, 3000);
+        return Math.min(times * 200, 3000)
       },
       ...restConfig,
-    };
-
-    if (url) {
-      this.client = new Redis(url, redisOptions);
-    } else {
-      this.client = new Redis(redisOptions);
     }
 
-    this.setupEventHandlers(callbacks);
+    if (url) {
+      this.client = new Redis(url, redisOptions)
+    } else {
+      this.client = new Redis(redisOptions)
+    }
+
+    this.setupEventHandlers(callbacks)
   }
 
   /**
@@ -100,45 +105,45 @@ export class RedisStore implements ICacheStore {
    * @param callbacks - Lifecycle callbacks
    */
   private setupEventHandlers(callbacks: RedisStoreCallbacks): void {
-    this.client.on('ready', () => {
-      this.isConnected = true;
-      callbacks.onReady?.();
-    });
+    this.client.on("ready", () => {
+      this.isConnected = true
+      callbacks.onReady?.()
+    })
 
-    this.client.on('connect', () => {
+    this.client.on("connect", () => {
       // Socket connected, awaiting ready check
-    });
+    })
 
-    this.client.on('reconnecting', () => {
-      this.isConnected = false;
-      callbacks.onReconnect?.();
-    });
+    this.client.on("reconnecting", () => {
+      this.isConnected = false
+      callbacks.onReconnect?.()
+    })
 
-    this.client.on('error', (err: Error) => {
-      this.isConnected = false;
-      callbacks.onError?.(err);
-    });
+    this.client.on("error", (err: Error) => {
+      this.isConnected = false
+      callbacks.onError?.(err)
+    })
 
-    this.client.on('close', () => {
-      this.isConnected = false;
-      callbacks.onClose?.();
-    });
+    this.client.on("close", () => {
+      this.isConnected = false
+      callbacks.onClose?.()
+    })
 
-    this.client.on('end', () => {
-      this.isConnected = false;
-      callbacks.onClose?.();
-    });
+    this.client.on("end", () => {
+      this.isConnected = false
+      callbacks.onClose?.()
+    })
   }
 
   /**
    * Connects the Redis client to the server.
    */
   public async connect(): Promise<void> {
-    if (this.client.status === 'wait' || this.client.status === 'close') {
+    if (this.client.status === "wait" || this.client.status === "close") {
       try {
-        await this.client.connect();
+        await this.client.connect()
       } catch {
-        this.isConnected = false;
+        this.isConnected = false
         // Suppress initial unhandled rejection since fallback handles it
       }
     }
@@ -148,14 +153,14 @@ export class RedisStore implements ICacheStore {
    * Whether the Redis client is currently connected and in ready state.
    */
   public get ready(): boolean {
-    return this.isConnected && this.client.status === 'ready';
+    return this.isConnected && this.client.status === "ready"
   }
 
   /**
    * Direct access to the raw underlying `ioredis` Redis instance.
    */
   public get rawClient(): RedisClient {
-    return this.client;
+    return this.client
   }
 
   /**
@@ -165,11 +170,11 @@ export class RedisStore implements ICacheStore {
    * @returns Deserialized value or null if not found
    */
   public async get<T = SerializableValue>(key: string): Promise<T | null> {
-    const raw = await this.client.get(key);
+    const raw = await this.client.get(key)
     if (raw === null || raw === undefined) {
-      return null;
+      return null
     }
-    return this.serializer.deserialize<T>(raw);
+    return this.serializer.deserialize<T>(raw)
   }
 
   /**
@@ -182,13 +187,13 @@ export class RedisStore implements ICacheStore {
   public async set<T = SerializableValue>(
     key: string,
     value: T,
-    ttlSeconds?: number,
+    ttlSeconds?: number
   ): Promise<void> {
-    const serialized = this.serializer.serialize<T>(value);
+    const serialized = this.serializer.serialize<T>(value)
     if (ttlSeconds && ttlSeconds > 0) {
-      await this.client.set(key, serialized, 'EX', ttlSeconds);
+      await this.client.set(key, serialized, "EX", ttlSeconds)
     } else {
-      await this.client.set(key, serialized);
+      await this.client.set(key, serialized)
     }
   }
 
@@ -198,9 +203,9 @@ export class RedisStore implements ICacheStore {
    * @returns Number of removed keys
    */
   public async del(key: string | string[]): Promise<number> {
-    const keys = Array.isArray(key) ? key : [key];
-    if (keys.length === 0) return 0;
-    return await this.client.del(...keys);
+    const keys = Array.isArray(key) ? key : [key]
+    if (keys.length === 0) return 0
+    return await this.client.del(...keys)
   }
 
   /**
@@ -209,8 +214,8 @@ export class RedisStore implements ICacheStore {
    * @returns True if key exists
    */
   public async has(key: string): Promise<boolean> {
-    const count = await this.client.exists(key);
-    return count > 0;
+    const count = await this.client.exists(key)
+    return count > 0
   }
 
   /**
@@ -219,12 +224,16 @@ export class RedisStore implements ICacheStore {
    * @param keys - Array of keys
    * @returns Array of deserialized values or nulls
    */
-  public async mget<T = SerializableValue>(keys: string[]): Promise<(T | null)[]> {
-    if (keys.length === 0) return [];
-    const results = await this.client.mget(...keys);
+  public async mget<T = SerializableValue>(
+    keys: string[]
+  ): Promise<(T | null)[]> {
+    if (keys.length === 0) return []
+    const results = await this.client.mget(...keys)
     return results.map((val: string | null) =>
-      val !== null && val !== undefined ? this.serializer.deserialize<T>(val) : null,
-    );
+      val !== null && val !== undefined
+        ? this.serializer.deserialize<T>(val)
+        : null
+    )
   }
 
   /**
@@ -233,41 +242,41 @@ export class RedisStore implements ICacheStore {
    * @param entries - Array of entries
    */
   public async mset<T = SerializableValue>(
-    entries: Array<{ key: string; value: T; ttlSeconds?: number }>,
+    entries: Array<{ key: string; value: T; ttlSeconds?: number }>
   ): Promise<void> {
-    if (entries.length === 0) return;
+    if (entries.length === 0) return
 
-    const pipeline = this.client.pipeline();
+    const pipeline = this.client.pipeline()
     for (const entry of entries) {
-      const serialized = this.serializer.serialize<T>(entry.value);
+      const serialized = this.serializer.serialize<T>(entry.value)
       if (entry.ttlSeconds && entry.ttlSeconds > 0) {
-        pipeline.set(entry.key, serialized, 'EX', entry.ttlSeconds);
+        pipeline.set(entry.key, serialized, "EX", entry.ttlSeconds)
       } else {
-        pipeline.set(entry.key, serialized);
+        pipeline.set(entry.key, serialized)
       }
     }
-    await pipeline.exec();
+    await pipeline.exec()
   }
 
   /**
    * Clears keys matching a pattern via SCAN cursor pagination.
    * @param pattern - Wildcard pattern (defaults to '*')
    */
-  public async clear(pattern = '*'): Promise<void> {
-    let cursor = '0';
+  public async clear(pattern = "*"): Promise<void> {
+    let cursor = "0"
     do {
       const [nextCursor, keys] = await this.client.scan(
         cursor,
-        'MATCH',
+        "MATCH",
         pattern,
-        'COUNT',
-        100,
-      );
-      cursor = nextCursor;
+        "COUNT",
+        100
+      )
+      cursor = nextCursor
       if (keys.length > 0) {
-        await this.client.del(...keys);
+        await this.client.del(...keys)
       }
-    } while (cursor !== '0');
+    } while (cursor !== "0")
   }
 
   /**
@@ -276,10 +285,10 @@ export class RedisStore implements ICacheStore {
    */
   public async isHealthy(): Promise<boolean> {
     try {
-      const ping = await this.client.ping();
-      return ping === 'PONG';
+      const ping = await this.client.ping()
+      return ping === "PONG"
     } catch {
-      return false;
+      return false
     }
   }
 
@@ -287,13 +296,13 @@ export class RedisStore implements ICacheStore {
    * Gracefully quits the Redis connection or force disconnects.
    */
   public async close(): Promise<void> {
-    this.isConnected = false;
+    this.isConnected = false
     try {
-      if (this.client.status !== 'end' && this.client.status !== 'close') {
-        await this.client.quit();
+      if (this.client.status !== "end" && this.client.status !== "close") {
+        await this.client.quit()
       }
     } catch {
-      this.client.disconnect();
+      this.client.disconnect()
     }
   }
 }

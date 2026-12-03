@@ -127,7 +127,7 @@ export function BorealisDatePicker({
         disabled={disabled}
         aria-label={ariaLabel}
         className={cn(
-          "relative flex h-8 w-full cursor-pointer items-center justify-between rounded-lg border border-frost bg-frost/80 px-2 py-1 text-xs font-normal text-white transition-colors hover:border-zinc-500 hover:bg-zinc-900/80 focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none backdrop-blur-md",
+          "border-frost bg-frost/80 relative flex h-8 w-full cursor-pointer items-center justify-between rounded-lg border px-2 py-1 text-xs font-normal text-white backdrop-blur-md transition-colors hover:border-zinc-500 hover:bg-zinc-900/80 focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none",
           disabled && "cursor-not-allowed opacity-50",
           className
         )}
@@ -174,7 +174,7 @@ export function BorealisDatePicker({
         shouldFlip
         containerPadding={12}
         placement={align === "end" ? "bottom end" : "bottom start"}
-        className="w-auto overflow-hidden rounded-xl border border-frost bg-frost p-0 text-zinc-100 shadow-2xl backdrop-blur-2xl z-[10000]"
+        className="border-frost bg-frost z-[10000] w-auto overflow-hidden rounded-xl border p-0 text-zinc-100 shadow-2xl backdrop-blur-2xl"
         shouldCloseOnInteractOutside={(element) => {
           if (!element) return true
           const isTrigger = triggerRef.current?.contains(element)
@@ -202,17 +202,20 @@ export function BorealisDatePicker({
                 value={date as any}
                 minValue={minDate || undefined}
                 maxValue={maxDate || undefined}
-                onChange={(val: any) => handleSelect(val as CalendarDate, close)}
+                onChange={(val: any) =>
+                  handleSelect(val as CalendarDate, close)
+                }
                 className="bg-transparent p-3"
               />
-              <div className="flex items-center justify-between border-t border-frost/60 bg-frost/40 px-3 py-2 text-xs">
+              <div className="border-frost/60 bg-frost/40 flex items-center justify-between border-t px-3 py-2 text-xs">
                 <button
                   type="button"
                   disabled={isTodayDisabled}
                   onClick={() => handleSetToday(close)}
                   className={cn(
-                    "cursor-pointer font-medium text-primary transition-colors hover:underline text-[11px]",
-                    isTodayDisabled && "cursor-not-allowed opacity-40 hover:no-underline"
+                    "cursor-pointer text-[11px] font-medium text-primary transition-colors hover:underline",
+                    isTodayDisabled &&
+                      "cursor-not-allowed opacity-40 hover:no-underline"
                   )}
                 >
                   Today
@@ -223,7 +226,7 @@ export function BorealisDatePicker({
                     onChange(null)
                     if (close) close()
                   }}
-                  className="cursor-pointer text-zinc-400 transition-colors hover:text-red-400 text-[11px]"
+                  className="cursor-pointer text-[11px] text-zinc-400 transition-colors hover:text-red-400"
                 >
                   Clear
                 </button>
@@ -240,4 +243,3 @@ export {
   BorealisDatePicker as DatePicker,
   type BorealisDatePickerProps as DatePickerProps,
 }
-

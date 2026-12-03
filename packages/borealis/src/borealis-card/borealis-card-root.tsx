@@ -1,6 +1,13 @@
 "use client"
 
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { useRouter } from "next/navigation"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -46,16 +53,24 @@ export function BorealisCardRoot({
   const router = useRouter()
   const [isHovered, setIsHovered] = useState(false)
   const [isHoverCardEditing, setIsHoverCardEditing] = useState(false)
-  const [popoverPlacement, setPopoverPlacement] = useState<"left" | "right">("right")
+  const [popoverPlacement, setPopoverPlacement] = useState<"left" | "right">(
+    "right"
+  )
   const containerRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const lastPointerTypeRef = useRef<string | null>(null)
   const openedByTouchRef = useRef(false)
 
-  const [localScore, setLocalScore] = useState<number | null | undefined>(undefined)
-  const [localStatus, setLocalStatus] = useState<ListStatus | undefined>(undefined)
-  const [localProgress, setLocalProgress] = useState<number | undefined>(undefined)
+  const [localScore, setLocalScore] = useState<number | null | undefined>(
+    undefined
+  )
+  const [localStatus, setLocalStatus] = useState<ListStatus | undefined>(
+    undefined
+  )
+  const [localProgress, setLocalProgress] = useState<number | undefined>(
+    undefined
+  )
 
   const updatePopoverPlacement = () => {
     // Calculate placement to guarantee the popover does NOT cover the card
@@ -90,7 +105,8 @@ export function BorealisCardRoot({
   }
 
   const handleMouseLeave = () => {
-    if (lastPointerTypeRef.current === "touch" || openedByTouchRef.current) return
+    if (lastPointerTypeRef.current === "touch" || openedByTouchRef.current)
+      return
     if (isHoverCardEditing) return
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = setTimeout(() => {
@@ -108,7 +124,8 @@ export function BorealisCardRoot({
       if (!target) return
       if (containerRef.current?.contains(target)) return
       if (popoverRef.current?.contains(target)) return
-      if (target.closest('[role="menu"], [role="listbox"], [role="dialog"]')) return
+      if (target.closest('[role="menu"], [role="listbox"], [role="dialog"]'))
+        return
 
       openedByTouchRef.current = false
       setIsHovered(false)
@@ -116,7 +133,11 @@ export function BorealisCardRoot({
 
     document.addEventListener("pointerdown", handleOutsidePointerDown, true)
     return () => {
-      document.removeEventListener("pointerdown", handleOutsidePointerDown, true)
+      document.removeEventListener(
+        "pointerdown",
+        handleOutsidePointerDown,
+        true
+      )
     }
   }, [isHovered, isHoverCardEditing])
 
@@ -149,7 +170,8 @@ export function BorealisCardRoot({
 
     // Hover card is already open: second tap navigates to the link
     if (!target.closest("a[href]") && data.href && data.href !== "#") {
-      const anchor = containerRef.current?.querySelector<HTMLAnchorElement>("a[href]")
+      const anchor =
+        containerRef.current?.querySelector<HTMLAnchorElement>("a[href]")
       if (anchor) {
         anchor.click()
       } else {
@@ -186,7 +208,11 @@ export function BorealisCardRoot({
   }
 
   const rawEntry = data.raw?.entry ?? data.raw?.listEntry ?? data.raw
-  const entryPriority = (rawEntry?.priority ?? data.priority ?? "").toUpperCase()
+  const entryPriority = (
+    rawEntry?.priority ??
+    data.priority ??
+    ""
+  ).toUpperCase()
 
   return (
     <BorealisCardContext.Provider
@@ -222,22 +248,25 @@ export function BorealisCardRoot({
         onMouseLeave={handleMouseLeave}
         className={cn(
           "bcard group/bcard relative flex rounded-2xl border border-border/60 bg-card text-primary transition-all duration-200 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5",
-          entryPriority === "ULTRA" && "border-t-2 border-e-2 border-t-purple-500 border-e-purple-500",
-          entryPriority === "HIGH" && "border-t-2 border-e-2 border-t-rose-500 border-e-rose-500",
-          entryPriority === "MEDIUM" && "border-t-2 border-e-2 border-t-amber-500 border-e-amber-500",
+          entryPriority === "ULTRA" &&
+            "border-e-2 border-t-2 border-e-purple-500 border-t-purple-500",
+          entryPriority === "HIGH" &&
+            "border-e-2 border-t-2 border-e-rose-500 border-t-rose-500",
+          entryPriority === "MEDIUM" &&
+            "border-e-2 border-t-2 border-e-amber-500 border-t-amber-500",
           expanded
             ? cn(
-              "w-full p-2 items-center gap-3 sm:gap-4",
-              imagePosition === "right" || imagePosition === "end"
-                ? "flex-row-reverse text-start"
-                : "flex-row text-start"
-            )
+                "w-full items-center gap-3 p-2 sm:gap-4",
+                imagePosition === "right" || imagePosition === "end"
+                  ? "flex-row-reverse text-start"
+                  : "flex-row text-start"
+              )
             : cn(
-              "flex-col p-1.5 shrink-0",
-              size === "sm" && "w-32 text-xs",
-              size === "md" && "w-40 text-sm",
-              size === "lg" && "w-48 text-base"
-            ),
+                "shrink-0 flex-col p-1.5",
+                size === "sm" && "w-32 text-xs",
+                size === "md" && "w-40 text-sm",
+                size === "lg" && "w-48 text-base"
+              ),
           isHovered ? "z-40" : "z-10",
           className
         )}

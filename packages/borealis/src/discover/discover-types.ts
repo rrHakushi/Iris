@@ -150,8 +150,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "other",
     label: "Other",
     singularLabel: "Other",
-    description:
-      "Discover community-created custom items across all formats.",
+    description: "Discover community-created custom items across all formats.",
     href: "/borealis/discover/other",
     icon: IconCategory,
   },

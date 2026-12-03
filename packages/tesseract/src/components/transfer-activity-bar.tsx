@@ -125,7 +125,7 @@ export function TransferActivityBar({
 
                 <div className="flex items-center gap-2 text-xs">
                   {task.status === "active" && (
-                    <span className="text-[11px] tabular-nums text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground tabular-nums">
                       {formatBytes(task.transferredBytes)} /{" "}
                       {formatBytes(task.totalBytes)} ·{" "}
                       {formatSpeed(task.speedBytesPerSec)} ·{" "}

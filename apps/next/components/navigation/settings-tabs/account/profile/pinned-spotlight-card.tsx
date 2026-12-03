@@ -153,7 +153,8 @@ export function PinnedSpotlightCard({
 
   // Search state inside Search Modal
   const [modalSearchQuery, setModalSearchQuery] = useState("")
-  const [modalSearchCategory, setModalSearchCategory] = useState(selectedCategory)
+  const [modalSearchCategory, setModalSearchCategory] =
+    useState(selectedCategory)
   const [searchResults, setSearchResults] = useState<any[]>([])
   const [isSearching, setIsSearching] = useState(false)
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -260,11 +261,15 @@ export function PinnedSpotlightCard({
   const handleSelectCategory = (catId: string) => {
     handleFieldChange("mediaType", catId)
     setCategoryModalOpen(false)
-    toast.success(`Category set to ${SPOTLIGHT_CATEGORIES.find((c) => c.id === catId)?.name}`)
+    toast.success(
+      `Category set to ${SPOTLIGHT_CATEGORIES.find((c) => c.id === catId)?.name}`
+    )
   }
 
   const handleSelectResult = (item: any) => {
-    const catConfig = SPOTLIGHT_CATEGORIES.find((c) => c.id === modalSearchCategory)
+    const catConfig = SPOTLIGHT_CATEGORIES.find(
+      (c) => c.id === modalSearchCategory
+    )
     const title =
       item.titlePrimary ||
       item.namePrimary ||
@@ -286,12 +291,12 @@ export function PinnedSpotlightCard({
       (Array.isArray(item.primaryOccupations)
         ? item.primaryOccupations.slice(0, 2).join(", ")
         : null) ||
-      (Array.isArray(item.platforms) ? item.platforms.slice(0, 3).join(", ") : null) ||
+      (Array.isArray(item.platforms)
+        ? item.platforms.slice(0, 3).join(", ")
+        : null) ||
       ""
     const cover = item.coverImage || item.image || item.cover || null
-    const link = catConfig?.path
-      ? `/borealis/${catConfig.path}/${item.id}`
-      : ""
+    const link = catConfig?.path ? `/borealis/${catConfig.path}/${item.id}` : ""
 
     onChange({
       ...(spotlight || {}),
@@ -353,7 +358,12 @@ export function PinnedSpotlightCard({
               className="flex cursor-pointer items-center gap-2 rounded-xl border border-border/70 bg-card/80 px-3.5 py-2 text-xs font-semibold text-foreground shadow-2xs transition-all hover:border-primary/50 hover:bg-muted/70"
             >
               <CategoryIcon className="size-4 text-primary" />
-              <span>Category: <strong className="text-foreground">{currentCategoryConfig.name}</strong></span>
+              <span>
+                Category:{" "}
+                <strong className="text-foreground">
+                  {currentCategoryConfig.name}
+                </strong>
+              </span>
               <IconChevronDown className="size-3.5 text-muted-foreground" />
             </button>
 
@@ -410,7 +420,9 @@ export function PinnedSpotlightCard({
                 </label>
                 <Input
                   value={spotlight.subtitle || ""}
-                  onChange={(e) => handleFieldChange("subtitle", e.target.value)}
+                  onChange={(e) =>
+                    handleFieldChange("subtitle", e.target.value)
+                  }
                   placeholder="e.g. 葬送のフリーレン / 2023"
                   disabled={disabled}
                   className="h-9 text-xs"
@@ -426,7 +438,9 @@ export function PinnedSpotlightCard({
                 </label>
                 <Input
                   value={spotlight.imageUrl || ""}
-                  onChange={(e) => handleFieldChange("imageUrl", e.target.value)}
+                  onChange={(e) =>
+                    handleFieldChange("imageUrl", e.target.value)
+                  }
                   placeholder="https://..."
                   disabled={disabled}
                   className="h-9 text-xs"
@@ -455,7 +469,9 @@ export function PinnedSpotlightCard({
               </label>
               <Textarea
                 value={spotlight.customNote || ""}
-                onChange={(e) => handleFieldChange("customNote", e.target.value)}
+                onChange={(e) =>
+                  handleFieldChange("customNote", e.target.value)
+                }
                 placeholder="Write a brief personal comment or favorite quote about this..."
                 disabled={disabled}
                 className="min-h-[70px] resize-none text-xs"
@@ -463,9 +479,11 @@ export function PinnedSpotlightCard({
             </div>
 
             {/* Live Preview of Spotlight Card */}
-            {(spotlight.title || spotlight.customNote || spotlight.imageUrl) && (
+            {(spotlight.title ||
+              spotlight.customNote ||
+              spotlight.imageUrl) && (
               <div className="pt-2">
-                <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <label className="mb-2 block text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
                   Live Preview on Profile
                 </label>
                 <div className="overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-card/90 via-card/50 to-primary/5 p-4 shadow-xs">
@@ -497,16 +515,16 @@ export function PinnedSpotlightCard({
                           <span>{currentCategoryConfig.name}</span>
                         </Badge>
                       </div>
-                      <h4 className="font-heading text-sm font-bold text-foreground truncate">
+                      <h4 className="truncate font-heading text-sm font-bold text-foreground">
                         {spotlight.title || "Untitled Spotlight"}
                       </h4>
                       {spotlight.subtitle && (
-                        <p className="text-xs font-medium text-muted-foreground truncate">
+                        <p className="truncate text-xs font-medium text-muted-foreground">
                           {spotlight.subtitle}
                         </p>
                       )}
                       {spotlight.customNote && (
-                        <p className="mt-1 text-xs italic text-foreground/90">
+                        <p className="mt-1 text-xs text-foreground/90 italic">
                           &ldquo;{spotlight.customNote}&rdquo;
                         </p>
                       )}
@@ -523,7 +541,7 @@ export function PinnedSpotlightCard({
       <Dialog
         isOpen={categoryModalOpen}
         onOpenChange={setCategoryModalOpen}
-        className="z-[100] w-full sm:max-w-xl p-6"
+        className="z-[100] w-full p-6 sm:max-w-xl"
       >
         <DialogHeader className="pe-8">
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
@@ -566,7 +584,9 @@ export function PinnedSpotlightCard({
                     <span className="text-xs font-bold text-foreground">
                       {cat.name}
                     </span>
-                    {isSelected && <IconCheck className="size-3.5 text-primary" />}
+                    {isSelected && (
+                      <IconCheck className="size-3.5 text-primary" />
+                    )}
                   </div>
                   <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">
                     {cat.description}
@@ -582,44 +602,47 @@ export function PinnedSpotlightCard({
       <Dialog
         isOpen={searchModalOpen}
         onOpenChange={setSearchModalOpen}
-        className="z-[100] w-full sm:max-w-3xl p-6 max-h-[85vh] overflow-hidden [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:gap-3 [&>[data-slot=dialog]]:w-full [&>[data-slot=dialog]]:min-h-0"
+        className="z-[100] max-h-[85vh] w-full overflow-hidden p-6 sm:max-w-3xl [&>[data-slot=dialog]]:flex [&>[data-slot=dialog]]:min-h-0 [&>[data-slot=dialog]]:w-full [&>[data-slot=dialog]]:flex-col [&>[data-slot=dialog]]:gap-3"
       >
-        <DialogHeader className="pb-2 pe-8">
+        <DialogHeader className="pe-8 pb-2">
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <IconSearch className="size-4 text-primary" />
             Search Database
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Search and select an item to automatically populate title, cover artwork, and link.
+            Search and select an item to automatically populate title, cover
+            artwork, and link.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col space-y-3 pt-1 w-full min-h-0 flex-1 overflow-hidden">
+        <div className="flex min-h-0 w-full flex-1 flex-col space-y-3 overflow-hidden pt-1">
           {/* Category Switcher Tabs inside Search Modal */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-thin w-full shrink-0">
-            {SPOTLIGHT_CATEGORIES.filter((c) => c.id !== "CUSTOM").map((cat) => {
-              const Icon = cat.icon
-              const isSelected = modalSearchCategory === cat.id
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setModalSearchCategory(cat.id)
-                    setSearchResults([])
-                  }}
-                  className={cn(
-                    "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all",
-                    isSelected
-                      ? "border border-primary bg-primary/15 font-bold text-primary shadow-2xs"
-                      : "border border-border/50 bg-background/50 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-                  )}
-                >
-                  <Icon className="size-3.5" />
-                  <span>{cat.name}</span>
-                </button>
-              )
-            })}
+          <div className="flex w-full shrink-0 scrollbar-thin items-center gap-1.5 overflow-x-auto pb-1.5">
+            {SPOTLIGHT_CATEGORIES.filter((c) => c.id !== "CUSTOM").map(
+              (cat) => {
+                const Icon = cat.icon
+                const isSelected = modalSearchCategory === cat.id
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setModalSearchCategory(cat.id)
+                      setSearchResults([])
+                    }}
+                    className={cn(
+                      "flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all",
+                      isSelected
+                        ? "border border-primary bg-primary/15 font-bold text-primary shadow-2xs"
+                        : "border border-border/50 bg-background/50 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                    )}
+                  >
+                    <Icon className="size-3.5" />
+                    <span>{cat.name}</span>
+                  </button>
+                )
+              }
+            )}
           </div>
 
           {/* Search Input Bar */}
@@ -629,7 +652,7 @@ export function PinnedSpotlightCard({
               placeholder={`Search ${SPOTLIGHT_CATEGORIES.find((c) => c.id === modalSearchCategory)?.name || "media"} by title, name, or keyword...`}
               value={modalSearchQuery}
               onChange={(e) => setModalSearchQuery(e.target.value)}
-              className="h-10 pe-9 ps-9 text-xs"
+              className="h-10 ps-9 pe-9 text-xs"
             />
             <div className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted-foreground">
               {isSearching ? (
@@ -653,7 +676,7 @@ export function PinnedSpotlightCard({
           </div>
 
           {/* Results Grid / States */}
-          <div className="min-h-[220px] max-h-[48vh] overflow-y-auto pe-1 w-full">
+          <div className="max-h-[48vh] min-h-[220px] w-full overflow-y-auto pe-1">
             {isSearching && (
               <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-center text-xs text-muted-foreground">
                 <IconLoader2 className="size-6 animate-spin text-primary" />
@@ -662,7 +685,7 @@ export function PinnedSpotlightCard({
             )}
 
             {!isSearching && searchResults.length > 0 && (
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 w-full">
+              <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {searchResults.map((result) => {
                   const title =
                     result.titlePrimary ||
@@ -678,10 +701,16 @@ export function PinnedSpotlightCard({
                     (result.seasonYear
                       ? `${result.seasonSeason ? result.seasonSeason + " " : ""}${result.seasonYear}`
                       : null) ||
-                    (result.releaseDateYear ? String(result.releaseDateYear) : null) ||
-                    (result.startDateYear ? String(result.startDateYear) : null) ||
+                    (result.releaseDateYear
+                      ? String(result.releaseDateYear)
+                      : null) ||
+                    (result.startDateYear
+                      ? String(result.startDateYear)
+                      : null) ||
                     (result.releaseYear ? String(result.releaseYear) : null) ||
-                    (result.publishedYear ? String(result.publishedYear) : null) ||
+                    (result.publishedYear
+                      ? String(result.publishedYear)
+                      : null) ||
                     (Array.isArray(result.primaryOccupations)
                       ? result.primaryOccupations.slice(0, 2).join(", ")
                       : null) ||
@@ -689,8 +718,10 @@ export function PinnedSpotlightCard({
                       ? result.platforms.slice(0, 3).join(", ")
                       : null) ||
                     ""
-                  const cover = result.coverImage || result.image || result.cover || null
-                  const format = result.format || result.mediaType || result.type || null
+                  const cover =
+                    result.coverImage || result.image || result.cover || null
+                  const format =
+                    result.format || result.mediaType || result.type || null
 
                   return (
                     <button
@@ -718,7 +749,7 @@ export function PinnedSpotlightCard({
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <h5 className="font-heading text-xs font-bold text-foreground truncate group-hover:text-primary">
+                          <h5 className="truncate font-heading text-xs font-bold text-foreground group-hover:text-primary">
                             {title}
                           </h5>
                           {format && (
@@ -731,7 +762,7 @@ export function PinnedSpotlightCard({
                           )}
                         </div>
                         {subtitle && (
-                          <p className="mt-0.5 text-[11px] text-muted-foreground truncate">
+                          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                             {subtitle}
                           </p>
                         )}
@@ -747,14 +778,20 @@ export function PinnedSpotlightCard({
               searchResults.length === 0 && (
                 <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-muted-foreground">
                   <IconSearch className="mb-2 size-6 opacity-40" />
-                  <span>No matches found for &ldquo;{modalSearchQuery}&rdquo; in {modalSearchCategory}</span>
+                  <span>
+                    No matches found for &ldquo;{modalSearchQuery}&rdquo; in{" "}
+                    {modalSearchCategory}
+                  </span>
                 </div>
               )}
 
             {!isSearching && modalSearchQuery.trim().length < 3 && (
               <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-6 text-center text-xs text-muted-foreground">
                 <IconSearch className="mb-2 size-6 text-primary/60" />
-                <span>Type at least 3 characters to search the {modalSearchCategory} database</span>
+                <span>
+                  Type at least 3 characters to search the {modalSearchCategory}{" "}
+                  database
+                </span>
               </div>
             )}
           </div>

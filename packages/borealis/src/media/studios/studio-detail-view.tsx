@@ -142,7 +142,13 @@ export function StudioDetailView({
           .studios({ id: studio.id })
           .get()
 
-        if (!isCancelled && !error && data && data.success && data.studio?.creations) {
+        if (
+          !isCancelled &&
+          !error &&
+          data &&
+          data.success &&
+          data.studio?.creations
+        ) {
           setCreations(data.studio.creations)
           setHasMore(false)
         }

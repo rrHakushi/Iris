@@ -8,14 +8,19 @@
  */
 
 ;(function (root) {
-  const ext = typeof browser !== "undefined" ? browser : typeof chrome !== "undefined" ? chrome : null
+  const ext =
+    typeof browser !== "undefined"
+      ? browser
+      : typeof chrome !== "undefined"
+        ? chrome
+        : null
   const memoryCache = new Map()
   let hasMigratedFromIndexedDB = false
 
   /**
    * Helper to attempt one-time legacy IndexedDB migration to browser.storage.local
    */
-    // Step 1: Storage Migration & Compatibility
+  // Step 1: Storage Migration & Compatibility
   // Step 1.1: One-Time IndexedDB Legacy Migration
   async function checkAndMigrateLegacyIndexedDB() {
     if (hasMigratedFromIndexedDB) return
@@ -65,7 +70,9 @@
                 }
                 try {
                   await ext.storage.local.set(migrated)
-                  console.log(`[IRIS Storage] Successfully migrated ${rows.length} records from IndexedDB to browser.storage.local`)
+                  console.log(
+                    `[IRIS Storage] Successfully migrated ${rows.length} records from IndexedDB to browser.storage.local`
+                  )
                 } catch (saveErr) {
                   console.warn("[IRIS Storage] Migration save error:", saveErr)
                 }
@@ -112,7 +119,10 @@
           const data = await ext.storage.local.get(keyList)
           return data || {}
         } catch (err) {
-          console.warn("[IRIS Storage] storage.local.get error, falling back to memory:", err)
+          console.warn(
+            "[IRIS Storage] storage.local.get error, falling back to memory:",
+            err
+          )
         }
       }
 

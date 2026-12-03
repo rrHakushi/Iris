@@ -49,7 +49,8 @@ import { IrisSidebarUserCard } from "./iris-sidebar-user-card"
 import type { IrisSettingsCategory } from "./iris-settings-modal"
 
 const IrisNotificationsModal = dynamic(
-  () => import("./iris-notifications-modal").then((m) => m.IrisNotificationsModal),
+  () =>
+    import("./iris-notifications-modal").then((m) => m.IrisNotificationsModal),
   { ssr: false }
 )
 const IrisFriendsModal = dynamic(
@@ -72,7 +73,11 @@ import { formatBadgeNumber } from "@/lib/numbers"
 import { useNotifications } from "@/context/notification-context"
 import { useUser } from "@/context/user-context"
 import { useEncryption } from "@/context/encryption-context"
-import { deriveVaultKey, safeDecryptText, safeEncryptText } from "@/lib/client-encryption"
+import {
+  deriveVaultKey,
+  safeDecryptText,
+  safeEncryptText,
+} from "@/lib/client-encryption"
 import { useLocale } from "next-intl"
 import { locales, localeNames, type Locale } from "@/i18n/routing"
 import { useIrisApps, renderIrisAppIcon, type IrisApp } from "@/config/irisApps"
@@ -340,7 +345,13 @@ export function IrisUserMenu({
     const provider = params.get("provider") || connectedParam
     const tab = params.get("tab") || params.get("openSettings")
 
-    if (statusParam || connectedParam || errorParam || tab === "connections" || provider) {
+    if (
+      statusParam ||
+      connectedParam ||
+      errorParam ||
+      tab === "connections" ||
+      provider
+    ) {
       if ((statusParam === "connected" || connectedParam) && provider) {
         toast.success(`Successfully connected to ${provider}!`)
       } else if (statusParam === "error" || errorParam) {
@@ -704,10 +715,7 @@ export function IrisUserMenu({
           title: data.title.trim(),
           url: data.url.trim(),
         }
-        const updatedList = [
-          ...bookmarks,
-          createdBookmark,
-        ]
+        const updatedList = [...bookmarks, createdBookmark]
         setBookmarks(updatedList)
         cachedBookmarks = updatedList
         if (data.group && data.group.trim()) {
@@ -775,7 +783,7 @@ export function IrisUserMenu({
 
           {/* Title only (shows full title on hover via title prop) */}
           <span
-            className="truncate text-xs font-semibold text-foreground leading-normal"
+            className="truncate text-xs leading-normal font-semibold text-foreground"
             title={bm.title}
           >
             {bm.title}
@@ -784,18 +792,18 @@ export function IrisUserMenu({
 
         {/* Subtle indicator when pinned and not hovered */}
         {bm.pinned && (
-          <div className="absolute end-2 top-1/2 -translate-y-1/2 flex items-center group-hover:hidden pointer-events-none">
+          <div className="pointer-events-none absolute end-2 top-1/2 flex -translate-y-1/2 items-center group-hover:hidden">
             <IconPinFilled className="size-3 text-primary/70" />
           </div>
         )}
 
         {/* 3-dot options menu */}
-        <div className="absolute end-1.5 top-1/2 -translate-y-1/2 flex items-center z-10">
+        <div className="absolute end-1.5 top-1/2 z-10 flex -translate-y-1/2 items-center">
           <DropdownMenuTrigger>
             <Button
               variant="ghost"
               size="icon-xs"
-              className="size-6 cursor-pointer rounded-lg p-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-muted hover:text-foreground transition-opacity"
+              className="size-6 cursor-pointer rounded-lg p-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-foreground"
               aria-label={tApp("options") || "Options"}
             >
               <IconDotsVertical className="size-3.5" />
@@ -803,7 +811,7 @@ export function IrisUserMenu({
             <DropdownMenu
               placement="bottom end"
               offset={4}
-              className="min-w-32 rounded-xl p-1 shadow-xl z-[80]!"
+              className="z-[80]! min-w-32 rounded-xl p-1 shadow-xl"
             >
               <DropdownMenuItem
                 onAction={() => handleTogglePin(bm)}
@@ -851,7 +859,7 @@ export function IrisUserMenu({
       className={cn(
         "group transition-all",
         isCompact
-          ? "flex min-w-0 max-w-[200px] sm:max-w-[220px] flex-1 items-center rounded-xl"
+          ? "flex max-w-[200px] min-w-0 flex-1 items-center rounded-xl sm:max-w-[220px]"
           : "block w-full rounded-2xl"
       )}
       title={t("viewProfile") || "View Profile"}
@@ -871,7 +879,7 @@ export function IrisUserMenu({
           "w-full transition-colors",
           isCompact
             ? "border-0 bg-transparent px-2 py-1 shadow-none backdrop-blur-none hover:bg-muted/40"
-            : "border-border/50 bg-card/60 px-3.5 py-2.5 hover:bg-muted/40 shadow-xs"
+            : "border-border/50 bg-card/60 px-3.5 py-2.5 shadow-xs hover:bg-muted/40"
         )}
       />
     </Link>
@@ -892,7 +900,7 @@ export function IrisUserMenu({
           variant="ghost"
           size="icon-xs"
           className={cn(
-            "cursor-pointer rounded-xl border transition-all shadow-2xs shrink-0",
+            "shrink-0 cursor-pointer rounded-xl border shadow-2xs transition-all",
             isUnlocked
               ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 hover:text-emerald-400"
               : "border-amber-500/30 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 hover:text-amber-400",
@@ -925,8 +933,8 @@ export function IrisUserMenu({
       className={cn(
         "flex items-center",
         isCompact
-          ? "gap-1 shrink-0"
-          : "w-full justify-around gap-1 rounded-2xl border border-border/50 bg-card/60 p-2 shadow-xs shrink-0"
+          ? "shrink-0 gap-1"
+          : "w-full shrink-0 justify-around gap-1 rounded-2xl border border-border/50 bg-card/60 p-2 shadow-xs"
       )}
     >
       {/* Notifications with Badge */}
@@ -935,7 +943,7 @@ export function IrisUserMenu({
           variant="ghost"
           size="icon-xs"
           className={cn(
-            "relative cursor-pointer rounded-xl border border-border/40 bg-background/50 hover:bg-background hover:text-primary transition-all shadow-2xs",
+            "relative cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary",
             isCompact ? "size-8" : "size-9"
           )}
           onPress={() => {
@@ -946,7 +954,7 @@ export function IrisUserMenu({
         >
           <IconBell className="size-4" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -end-1 flex size-4 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground shadow-xs">
+            <span className="absolute -end-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground shadow-xs">
               {formatBadgeNumber(unreadCount, 2)}
             </span>
           )}
@@ -960,7 +968,7 @@ export function IrisUserMenu({
           variant="ghost"
           size="icon-xs"
           className={cn(
-            "cursor-pointer rounded-xl border border-border/40 bg-background/50 hover:bg-background hover:text-primary transition-all shadow-2xs",
+            "cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary",
             isCompact ? "size-8" : "size-9"
           )}
           onPress={() => {
@@ -980,7 +988,7 @@ export function IrisUserMenu({
           variant="ghost"
           size="icon-xs"
           className={cn(
-            "cursor-pointer rounded-xl border border-border/40 bg-background/50 hover:bg-background hover:text-primary transition-all shadow-2xs",
+            "cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary",
             isCompact ? "size-8" : "size-9"
           )}
           aria-label={t("language")}
@@ -990,7 +998,7 @@ export function IrisUserMenu({
         <DropdownMenu
           placement={isCompact ? "bottom end" : "top"}
           offset={6}
-          className="min-w-40 rounded-2xl p-1.5 z-[80]!"
+          className="z-[80]! min-w-40 rounded-2xl p-1.5"
         >
           <DropdownMenuLabel className="px-2 py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
             {t("selectLanguage")}
@@ -1025,7 +1033,7 @@ export function IrisUserMenu({
           variant="ghost"
           size="icon-xs"
           className={cn(
-            "cursor-pointer rounded-xl border border-border/40 bg-background/50 hover:bg-background hover:text-primary transition-all shadow-2xs",
+            "cursor-pointer rounded-xl border border-border/40 bg-background/50 shadow-2xs transition-all hover:bg-background hover:text-primary",
             isCompact ? "size-8" : "size-9"
           )}
           onPress={() => {
@@ -1050,7 +1058,7 @@ export function IrisUserMenu({
           variant="ghost"
           size="icon-xs"
           className={cn(
-            "cursor-pointer rounded-xl border border-rose-500/30 bg-background/50 text-rose-500 hover:bg-rose-500/10 hover:text-rose-600 transition-all shadow-2xs",
+            "cursor-pointer rounded-xl border border-rose-500/30 bg-background/50 text-rose-500 shadow-2xs transition-all hover:bg-rose-500/10 hover:text-rose-600",
             isCompact ? "size-8" : "size-9"
           )}
           onPress={() => {
@@ -1070,12 +1078,12 @@ export function IrisUserMenu({
   const renderApps = (isMobileSheet = false) => (
     <div
       className={cn(
-        "flex flex-col gap-1.5 rounded-2xl border border-border/50 bg-card/60 px-3 pt-2.5 pb-2 shadow-xs shrink-0",
+        "flex shrink-0 flex-col gap-1.5 rounded-2xl border border-border/50 bg-card/60 px-3 pt-2.5 pb-2 shadow-xs",
         isMobileSheet ? "h-auto" : "h-[112px]"
       )}
     >
       {/* Apps Section Header */}
-      <div className="flex items-center justify-between px-1 shrink-0">
+      <div className="flex shrink-0 items-center justify-between px-1">
         <div className="flex items-center gap-1.5">
           <IconApps className="size-3.5 text-muted-foreground" />
           <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
@@ -1147,12 +1155,12 @@ export function IrisUserMenu({
               onDrop={(e) => handleAppDrop(e, index)}
               onDragEnd={handleAppDragEnd}
               className={cn(
-                "group flex w-[105px] shrink-0 flex-col items-center gap-1 select-none transition-all duration-150",
+                "group flex w-[105px] shrink-0 flex-col items-center gap-1 transition-all duration-150 select-none",
                 isEditing &&
-                  "cursor-grab active:cursor-grabbing hover:scale-105",
-                isDragging && "opacity-30 scale-90",
+                  "cursor-grab hover:scale-105 active:cursor-grabbing",
+                isDragging && "scale-90 opacity-30",
                 isDragOver &&
-                  "scale-105 rounded-xl ring-2 ring-primary ring-dashed bg-primary/10"
+                  "ring-dashed scale-105 rounded-xl bg-primary/10 ring-2 ring-primary"
               )}
             >
               <Link
@@ -1165,7 +1173,7 @@ export function IrisUserMenu({
                 className={cn(
                   "relative flex size-11 items-center justify-center transition-transform duration-200 select-none",
                   isEditing
-                    ? "cursor-grab active:cursor-grabbing pointer-events-none"
+                    ? "pointer-events-none cursor-grab active:cursor-grabbing"
                     : "cursor-pointer hover:scale-110"
                 )}
               >
@@ -1176,7 +1184,7 @@ export function IrisUserMenu({
               <span
                 suppressHydrationWarning
                 className={cn(
-                  "inline-block max-w-full truncate text-center text-xs leading-normal py-0.5 transition-colors",
+                  "inline-block max-w-full truncate py-0.5 text-center text-xs leading-normal transition-colors",
                   isCurrent
                     ? app.gradient
                       ? "bg-clip-text font-bold text-transparent"
@@ -1204,12 +1212,12 @@ export function IrisUserMenu({
     <div
       className={cn(
         "flex flex-col gap-2 rounded-2xl border border-border/50 bg-card/60 p-3 shadow-xs",
-        isMobileSheet ? "min-h-0" : "flex-1 min-h-0 overflow-hidden"
+        isMobileSheet ? "min-h-0" : "min-h-0 flex-1 overflow-hidden"
       )}
     >
       {/* Bookmarks Section Header */}
-      <div className="flex items-center justify-between gap-3 px-1 shrink-0">
-        <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex shrink-0 items-center justify-between gap-3 px-1">
+        <div className="flex shrink-0 items-center gap-1.5">
           <IconBookmark className="size-3.5 text-muted-foreground" />
           <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
             {tApp("bookmarks")}
@@ -1243,7 +1251,7 @@ export function IrisUserMenu({
           <button
             type="button"
             onClick={handleOpenAddDialog}
-            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/50 bg-background/50 text-muted-foreground transition-all hover:bg-background hover:text-foreground hover:scale-105"
+            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/50 bg-background/50 text-muted-foreground transition-all hover:scale-105 hover:bg-background hover:text-foreground"
             aria-label={tApp("addBookmark")}
             title={tApp("addBookmark")}
           >
@@ -1254,12 +1262,12 @@ export function IrisUserMenu({
 
       {/* Filter Chips Bar (All Apps + Groups) */}
       {isAuthenticated && (bookmarks.length > 0 || searchQuery) && (
-        <div className="flex items-center gap-2 overflow-hidden px-1 pb-0.5 text-xs shrink-0">
+        <div className="flex shrink-0 items-center gap-2 overflow-hidden px-1 pb-0.5 text-xs">
           {/* Apps Filter Chips */}
           <div
             ref={appFilterDragScroll.ref}
             {...appFilterDragScroll.events}
-            className="no-scrollbar flex max-w-[48%] shrink-0 items-center gap-1.5 overflow-x-auto py-0.5 cursor-grab active:cursor-grabbing select-none"
+            className="no-scrollbar flex max-w-[48%] shrink-0 cursor-grab items-center gap-1.5 overflow-x-auto py-0.5 select-none active:cursor-grabbing"
           >
             <button
               type="button"
@@ -1303,7 +1311,7 @@ export function IrisUserMenu({
           <div
             ref={groupFilterDragScroll.ref}
             {...groupFilterDragScroll.events}
-            className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5 cursor-grab active:cursor-grabbing select-none"
+            className="no-scrollbar flex min-w-0 flex-1 cursor-grab items-center gap-1.5 overflow-x-auto py-0.5 select-none active:cursor-grabbing"
           >
             <button
               type="button"
@@ -1372,7 +1380,7 @@ export function IrisUserMenu({
           <span>{tApp("loginToUseBookmarks")}</span>
         </LinkButton>
       ) : sortedBookmarks.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-6 text-center bg-background/40">
+        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-6 text-center">
           <IconBookmark className="mb-1.5 size-7 text-muted-foreground/40" />
           <p className="text-xs font-medium text-muted-foreground/70">
             {tApp("noSavedBookmarks")}
@@ -1387,7 +1395,7 @@ export function IrisUserMenu({
           </button>
         </div>
       ) : filteredBookmarks.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-5 text-center bg-background/40">
+        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-background/40 py-5 text-center">
           <IconBookmark className="mb-1.5 size-6 text-muted-foreground/40" />
           <p className="text-xs font-medium text-muted-foreground/70">
             {tApp("noMatchingBookmarks")}
@@ -1410,13 +1418,13 @@ export function IrisUserMenu({
         <div
           className={cn(
             "rounded-xl border border-border/40 bg-muted/20 p-2 shadow-2xs",
-            isMobileSheet ? "min-h-0" : "flex-1 min-h-0 flex flex-col"
+            isMobileSheet ? "min-h-0" : "flex min-h-0 flex-1 flex-col"
           )}
         >
           <div
             className={cn(
               "no-scrollbar space-y-2.5 pr-0.5",
-              isMobileSheet ? "" : "overflow-y-auto flex-1 min-h-0"
+              isMobileSheet ? "" : "min-h-0 flex-1 overflow-y-auto"
             )}
           >
             {pinnedFilteredBookmarks.length > 0 ? (
@@ -1425,13 +1433,13 @@ export function IrisUserMenu({
                 <div>
                   <div className="mb-1 flex items-center gap-1 px-1">
                     <IconPinFilled className="size-3 text-primary" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                       {tApp("pinned") || "Pinned"}
                     </span>
                   </div>
                   <div
                     className={cn(
-                      "grid gap-2 content-start auto-rows-max",
+                      "grid auto-rows-max content-start gap-2",
                       isMobileSheet ? "grid-cols-2" : "grid-cols-3"
                     )}
                   >
@@ -1446,13 +1454,13 @@ export function IrisUserMenu({
                   <div>
                     <div className="mb-1 flex items-center gap-1 px-1">
                       <IconBookmark className="size-3 text-muted-foreground" />
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                         {tApp("allBookmarks") || "Bookmarks"}
                       </span>
                     </div>
                     <div
                       className={cn(
-                        "grid gap-2 content-start auto-rows-max",
+                        "grid auto-rows-max content-start gap-2",
                         isMobileSheet ? "grid-cols-2" : "grid-cols-3"
                       )}
                     >
@@ -1467,7 +1475,7 @@ export function IrisUserMenu({
               /* All Bookmarks Grid */
               <div
                 className={cn(
-                  "grid gap-2 content-start auto-rows-max",
+                  "grid auto-rows-max content-start gap-2",
                   isMobileSheet ? "grid-cols-2" : "grid-cols-3"
                 )}
               >
@@ -1511,9 +1519,7 @@ export function IrisUserMenu({
           defaultAppColor={activeApp?.color}
           onSave={handleSaveBookmark}
           onDelete={
-            editingBookmark
-              ? (id) => handleDeleteBookmark(id)
-              : undefined
+            editingBookmark ? (id) => handleDeleteBookmark(id) : undefined
           }
         />
       )}
@@ -1551,8 +1557,12 @@ export function IrisUserMenu({
             username={username}
             email={userEmail}
             unreadCount={unreadCount}
-            showChevrons={!(triggerVariant === "avatar" || triggerVariant === "responsive")}
-            avatarOnly={triggerVariant === "avatar" || triggerVariant === "responsive"}
+            showChevrons={
+              !(triggerVariant === "avatar" || triggerVariant === "responsive")
+            }
+            avatarOnly={
+              triggerVariant === "avatar" || triggerVariant === "responsive"
+            }
             className={
               triggerVariant === "avatar" || triggerVariant === "responsive"
                 ? "size-9 p-0"
@@ -1579,7 +1589,7 @@ export function IrisUserMenu({
           </SheetHeader>
 
           {/* Scrollable Content */}
-          <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto px-4 py-2 min-h-0">
+          <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-2">
             {/* 1. Apps on top */}
             {renderApps(true)}
 
@@ -1590,10 +1600,8 @@ export function IrisUserMenu({
             {renderToolbar(false)}
 
             {/* 4. User card + Lock */}
-            <div className="flex items-center gap-2 w-full">
-              <div className="min-w-0 flex-1">
-                {renderUserCard(false)}
-              </div>
+            <div className="flex w-full items-center gap-2">
+              <div className="min-w-0 flex-1">{renderUserCard(false)}</div>
               {renderLockAction(false)}
             </div>
           </div>
@@ -1613,7 +1621,7 @@ export function IrisUserMenu({
           variant="ghost"
           className={cn(
             triggerVariant === "avatar"
-              ? "size-9 sm:size-10 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent p-0 hover:bg-transparent focus-visible:ring-0"
+              ? "size-9 cursor-pointer overflow-hidden rounded-full border-0 bg-transparent p-0 hover:bg-transparent focus-visible:ring-0 sm:size-10"
               : "h-12 w-full cursor-pointer overflow-hidden border-0 bg-transparent p-0 hover:bg-transparent focus-visible:ring-0",
             className
           )}
@@ -1632,7 +1640,7 @@ export function IrisUserMenu({
             avatarOnly={triggerVariant === "avatar"}
             className={
               triggerVariant === "avatar"
-                ? "size-9 sm:size-10 p-0"
+                ? "size-9 p-0 sm:size-10"
                 : "h-full w-full border-border/40 hover:border-border/80 hover:bg-muted/50 data-[state=open]:border-border data-[state=open]:bg-muted/80"
             }
           />
@@ -1648,15 +1656,15 @@ export function IrisUserMenu({
             height: "min(475px, calc(100vh - 32px))",
             maxHeight: "calc(100vh - 32px)",
           }}
-          className="z-[70]! w-[540px]! max-w-[calc(100vw-32px)]! h-[475px]! max-h-[calc(100vh-32px)]! rounded-3xl border border-border/50 bg-popover/80 p-3 shadow-2xl backdrop-blur-2xl flex flex-col overflow-hidden hidden md:flex"
+          className="z-[70]! flex hidden h-[475px]! max-h-[calc(100vh-32px)]! w-[540px]! max-w-[calc(100vw-32px)]! flex-col overflow-hidden rounded-3xl border border-border/50 bg-popover/80 p-3 shadow-2xl backdrop-blur-2xl md:flex"
         >
           <AriaDialog
             aria-label={t("title") || "Navigation & Profile Menu"}
-            className="flex flex-col gap-2.5 h-full min-h-0 outline-none overflow-hidden"
+            className="flex h-full min-h-0 flex-col gap-2.5 overflow-hidden outline-none"
           >
             {/* Desktop Top Bar: User Card on Left + Lock + Toolbar on Right */}
-            <div className="flex items-center justify-between gap-2 rounded-2xl border border-border/50 bg-card/60 px-3 py-2 shadow-xs shrink-0">
-              <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <div className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-border/50 bg-card/60 px-3 py-2 shadow-xs">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5">
                 {renderUserCard(true)}
                 {renderLockAction(true)}
               </div>

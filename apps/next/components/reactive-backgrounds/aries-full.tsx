@@ -22,4 +22,3 @@ export function AriesFullBackground(props: ReactiveBackgroundVariantProps) {
     />
   )
 }
-

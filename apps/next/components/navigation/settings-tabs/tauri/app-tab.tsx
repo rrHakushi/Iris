@@ -114,7 +114,8 @@ export function AppSettingsTab(): React.JSX.Element {
       <div>
         <h3 className="text-base font-semibold text-foreground">App</h3>
         <p className="text-xs text-muted-foreground">
-          Manage your NamelessLiberty Tauri application settings and server connection.
+          Manage your NamelessLiberty Tauri application settings and server
+          connection.
         </p>
       </div>
 
@@ -132,7 +133,10 @@ export function AppSettingsTab(): React.JSX.Element {
             <p className="truncate font-mono text-xs text-foreground">
               {loading
                 ? "Loading..."
-                : serverUrl || (typeof window !== "undefined" ? window.location.origin : "Not configured")}
+                : serverUrl ||
+                  (typeof window !== "undefined"
+                    ? window.location.origin
+                    : "Not configured")}
             </p>
           </div>
           <Button
@@ -166,7 +170,7 @@ export function AppSettingsTab(): React.JSX.Element {
           step={5}
           value={Math.round(zoom * 100)}
           onChange={(e) => void handleZoomChange(Number(e.target.value) / 100)}
-          className="w-full accent-primary cursor-pointer"
+          className="w-full cursor-pointer accent-primary"
           aria-label="UI Zoom percentage"
         />
 
@@ -180,7 +184,7 @@ export function AppSettingsTab(): React.JSX.Element {
                 size="xs"
                 variant={active ? "default" : "outline"}
                 onClick={() => void handleZoomChange(preset)}
-                className="font-mono cursor-pointer"
+                className="cursor-pointer font-mono"
               >
                 {Math.round(preset * 100)}%
               </Button>
@@ -193,11 +197,14 @@ export function AppSettingsTab(): React.JSX.Element {
       {!isMobilePlatform && (
         <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card/50 p-4">
           <div className="flex items-center gap-2.5">
-            <IconMaximize className="size-4 text-primary shrink-0" />
+            <IconMaximize className="size-4 shrink-0 text-primary" />
             <div>
-              <p className="text-sm font-medium text-foreground">Window Layout</p>
+              <p className="text-sm font-medium text-foreground">
+                Window Layout
+              </p>
               <p className="text-xs text-muted-foreground">
-                Reset saved window size and screen position to default (1280×800).
+                Reset saved window size and screen position to default
+                (1280×800).
               </p>
             </div>
           </div>
@@ -214,7 +221,11 @@ export function AppSettingsTab(): React.JSX.Element {
       )}
 
       {/* Change Server Warning Dialog */}
-      <Dialog isOpen={confirmOpen} onOpenChange={setConfirmOpen} className="max-w-md">
+      <Dialog
+        isOpen={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        className="max-w-md"
+      >
         <div className="flex flex-col gap-4 p-1">
           <div className="flex items-start gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-destructive/15 text-destructive">
@@ -225,9 +236,9 @@ export function AppSettingsTab(): React.JSX.Element {
                 Change Server &amp; Log Out?
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
-                Switching servers will log you out of your current account, clear
-                all local app data and cached sessions, and return you to the
-                server setup screen.
+                Switching servers will log you out of your current account,
+                clear all local app data and cached sessions, and return you to
+                the server setup screen.
               </DialogDescription>
             </div>
           </div>

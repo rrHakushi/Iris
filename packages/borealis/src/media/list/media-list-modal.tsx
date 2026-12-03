@@ -115,12 +115,7 @@ export interface MediaListModalProps {
   onEntryUpdated?: (entry: MediaListEntryData | null) => void
 }
 
-type TabType =
-  | "general"
-  | "repeats"
-  | "watchlists"
-  | "episodes"
-  | "connections"
+type TabType = "general" | "repeats" | "watchlists" | "episodes" | "connections"
 
 export function MediaListModal({
   isOpen,
@@ -162,8 +157,8 @@ export function MediaListModal({
     typeof media.chapterCount === "number" && media.chapterCount > 0
       ? media.chapterCount
       : (category === "manga" || category === "book") &&
-        typeof media.episodeCount === "number" &&
-        media.episodeCount > 0
+          typeof media.episodeCount === "number" &&
+          media.episodeCount > 0
         ? media.episodeCount
         : null
   const maxVolumes =
@@ -202,12 +197,16 @@ export function MediaListModal({
       ])
         .then(([seasonsRes, episodesRes]: any[]) => {
           const pick = (r: any, k: string) =>
-            Array.isArray(r?.data) ? r.data : (r?.data?.[k] ?? r?.data?.items ?? [])
+            Array.isArray(r?.data)
+              ? r.data
+              : (r?.data?.[k] ?? r?.data?.items ?? [])
           const seasons: any[] = pick(seasonsRes, "seasons")
-          const episodes: any[] = pick(episodesRes, "episodes").map((e: any) => ({
-            ...e,
-            number: e.number ?? e.episodeNumber,
-          }))
+          const episodes: any[] = pick(episodesRes, "episodes").map(
+            (e: any) => ({
+              ...e,
+              number: e.number ?? e.episodeNumber,
+            })
+          )
           if (seasons.length > 0) {
             setFetchedTvSeasons(
               seasons.map((s: any) => ({
@@ -219,12 +218,14 @@ export function MediaListModal({
                   s.episodeCount ??
                   (episodes.filter(
                     (ep: any) => ep.seasonNumber === s.seasonNumber
-                  ).length || null),
+                  ).length ||
+                    null),
               }))
             )
             if (episodes.length > 0) setFetchedTvEpisodes(episodes)
           }
-        })        .catch((err: unknown) => {
+        })
+        .catch((err: unknown) => {
           console.error("Failed to fetch tv seasons for modal:", err)
         })
         .finally(() => {
@@ -252,10 +253,14 @@ export function MediaListModal({
             : (res?.data?.episodes ?? res?.data?.items ?? [])
           if (list.length > 0) {
             setFetchedAnimeEpisodes(
-              list.map((e: any) => ({ ...e, number: e.number ?? e.episodeNumber }))
+              list.map((e: any) => ({
+                ...e,
+                number: e.number ?? e.episodeNumber,
+              }))
             )
           }
-        })        .catch((err: unknown) => {
+        })
+        .catch((err: unknown) => {
           console.error("Failed to fetch anime episodes for modal:", err)
         })
     } else if (!isOpen) {
@@ -282,7 +287,9 @@ export function MediaListModal({
 
     // Also discover any seasons present in allTvEpisodes that aren't yet in source
     const knownSeasonNumbers = new Set(
-      source.map((s: any) => s.seasonNumber).filter((n) => typeof n === "number")
+      source
+        .map((s: any) => s.seasonNumber)
+        .filter((n) => typeof n === "number")
     )
     for (const ep of allTvEpisodes) {
       const sNum = ep.seasonNumber ?? ep.season
@@ -305,11 +312,11 @@ export function MediaListModal({
           s.episodes && s.episodes.length > 0
             ? s.episodes
             : allTvEpisodes.filter(
-              (ep: any) =>
-                ep.seasonNumber === s.seasonNumber ||
-                ep.season === s.seasonNumber ||
-                (s.id && ep.seasonId === s.id)
-            )
+                (ep: any) =>
+                  ep.seasonNumber === s.seasonNumber ||
+                  ep.season === s.seasonNumber ||
+                  (s.id && ep.seasonId === s.id)
+              )
         ).map((ep: any) => ({
           id: ep.id,
           episodeNumber: ep.episodeNumber ?? ep.number,
@@ -420,9 +427,7 @@ export function MediaListModal({
   const [score, setScore] = useState<number | null>(() =>
     normalizeModalScore(initialEntry?.score)
   )
-  const [notes, setNotes] = useState<string>(() =>
-    initialEntry?.notes ?? ""
-  )
+  const [notes, setNotes] = useState<string>(() => initialEntry?.notes ?? "")
   const [isPrivate, setIsPrivate] = useState<boolean>(
     initialEntry?.private ?? false
   )
@@ -446,14 +451,14 @@ export function MediaListModal({
   const [rewatched, setRewatched] = useState<number>(() => {
     const raw =
       category === "manga" || category === "book"
-        ? (initialEntry as any)?.reread ?? initialEntry?.rewatched
+        ? ((initialEntry as any)?.reread ?? initialEntry?.rewatched)
         : category === "game"
-          ? (initialEntry as any)?.replayed ?? initialEntry?.rewatched
+          ? ((initialEntry as any)?.replayed ?? initialEntry?.rewatched)
           : category === "music"
-            ? (initialEntry as any)?.playCount ?? initialEntry?.rewatched
-            : initialEntry?.rewatched ??
-            (initialEntry as any)?.reread ??
-            (initialEntry as any)?.replayed
+            ? ((initialEntry as any)?.playCount ?? initialEntry?.rewatched)
+            : (initialEntry?.rewatched ??
+              (initialEntry as any)?.reread ??
+              (initialEntry as any)?.replayed)
     return Math.max(0, typeof raw === "number" ? raw : Number(raw) || 0)
   })
   const [rewatchHistory, setRewatchHistory] = useState<RewatchHistoryItem[]>(
@@ -461,16 +466,16 @@ export function MediaListModal({
       if (category === "music") return []
       return parseRewatchHistory(
         category === "manga" || category === "book"
-          ? (initialEntry as any)?.rereadHistory ??
-          initialEntry?.rewatchHistory ??
-          (initialEntry as any)?.replayHistory
+          ? ((initialEntry as any)?.rereadHistory ??
+              initialEntry?.rewatchHistory ??
+              (initialEntry as any)?.replayHistory)
           : category === "game"
-            ? (initialEntry as any)?.replayHistory ??
-            initialEntry?.rewatchHistory ??
-            (initialEntry as any)?.rereadHistory
-            : initialEntry?.rewatchHistory ??
-            (initialEntry as any)?.rereadHistory ??
-            (initialEntry as any)?.replayHistory
+            ? ((initialEntry as any)?.replayHistory ??
+              initialEntry?.rewatchHistory ??
+              (initialEntry as any)?.rereadHistory)
+            : (initialEntry?.rewatchHistory ??
+              (initialEntry as any)?.rereadHistory ??
+              (initialEntry as any)?.replayHistory)
       ) as RewatchHistoryItem[]
     }
   )
@@ -506,8 +511,11 @@ export function MediaListModal({
       !isFallbackOnly &&
       progress > 0
     ) {
-      const regularSeasons = effectiveTvSeasons.filter((s) => s.seasonNumber > 0)
-      const list = regularSeasons.length > 0 ? regularSeasons : effectiveTvSeasons
+      const regularSeasons = effectiveTvSeasons.filter(
+        (s) => s.seasonNumber > 0
+      )
+      const list =
+        regularSeasons.length > 0 ? regularSeasons : effectiveTvSeasons
 
       // Detect if watchedEpisodes was corrupted into Season 1 only while progress spans multiple seasons
       const allUnderSeasonOne =
@@ -520,7 +528,8 @@ export function MediaListModal({
       const shouldSynthesize =
         watchedEpisodes.length === 0 ||
         allUnderSeasonOne ||
-        (!hasSynthesizedRef.current && (initialEntry?.watchedEpisodes?.length || 0) === 0)
+        (!hasSynthesizedRef.current &&
+          (initialEntry?.watchedEpisodes?.length || 0) === 0)
 
       if (shouldSynthesize) {
         let remaining = progress
@@ -724,14 +733,14 @@ export function MediaListModal({
         }
         const resolvedRewatched =
           category === "manga" || category === "book"
-            ? (initialEntry as any)?.reread ?? initialEntry.rewatched
+            ? ((initialEntry as any)?.reread ?? initialEntry.rewatched)
             : category === "game"
-              ? (initialEntry as any)?.replayed ?? initialEntry.rewatched
+              ? ((initialEntry as any)?.replayed ?? initialEntry.rewatched)
               : category === "music"
-                ? (initialEntry as any)?.playCount ?? initialEntry.rewatched
-                : initialEntry.rewatched ??
-                (initialEntry as any)?.reread ??
-                (initialEntry as any)?.replayed
+                ? ((initialEntry as any)?.playCount ?? initialEntry.rewatched)
+                : (initialEntry.rewatched ??
+                  (initialEntry as any)?.reread ??
+                  (initialEntry as any)?.replayed)
         setRewatched(
           Math.max(
             0,
@@ -744,18 +753,18 @@ export function MediaListModal({
           category === "music"
             ? []
             : (parseRewatchHistory(
-              category === "manga" || category === "book"
-                ? (initialEntry as any)?.rereadHistory ??
-                initialEntry.rewatchHistory ??
-                (initialEntry as any)?.replayHistory
-                : category === "game"
-                  ? (initialEntry as any)?.replayHistory ??
-                  initialEntry.rewatchHistory ??
-                  (initialEntry as any)?.rereadHistory
-                  : initialEntry.rewatchHistory ??
-                  (initialEntry as any)?.rereadHistory ??
-                  (initialEntry as any)?.replayHistory
-            ) as RewatchHistoryItem[])
+                category === "manga" || category === "book"
+                  ? ((initialEntry as any)?.rereadHistory ??
+                      initialEntry.rewatchHistory ??
+                      (initialEntry as any)?.replayHistory)
+                  : category === "game"
+                    ? ((initialEntry as any)?.replayHistory ??
+                      initialEntry.rewatchHistory ??
+                      (initialEntry as any)?.rereadHistory)
+                    : (initialEntry.rewatchHistory ??
+                      (initialEntry as any)?.rereadHistory ??
+                      (initialEntry as any)?.replayHistory)
+              ) as RewatchHistoryItem[])
         )
         let initialWatched: WatchedEpisodeItem[] =
           initialEntry.watchedEpisodes || []
@@ -782,7 +791,8 @@ export function MediaListModal({
           (initialEntry.connections as Record<string, ConnectionItem>) || {}
         )
         setProgressValues(
-          ((initialEntry as any)?.progressValues as Record<string, number>) || {}
+          ((initialEntry as any)?.progressValues as Record<string, number>) ||
+            {}
         )
       } else {
         setStatus("PLANNED")
@@ -880,7 +890,7 @@ export function MediaListModal({
         .then((fav) => {
           if (isMounted) setIsFavorited(fav)
         })
-        .catch(() => { })
+        .catch(() => {})
       return () => {
         isMounted = false
       }
@@ -1009,8 +1019,11 @@ export function MediaListModal({
       )
       setWatchedEpisodes(newWatched)
     } else if (category === "tv" && effectiveTvSeasons.length > 0) {
-      const regularSeasons = effectiveTvSeasons.filter((s) => s.seasonNumber > 0)
-      const list = regularSeasons.length > 0 ? regularSeasons : effectiveTvSeasons
+      const regularSeasons = effectiveTvSeasons.filter(
+        (s) => s.seasonNumber > 0
+      )
+      const list =
+        regularSeasons.length > 0 ? regularSeasons : effectiveTvSeasons
       const watchedList: WatchedEpisodeItem[] = []
       let remaining = clamped
       for (const s of list) {
@@ -1032,7 +1045,12 @@ export function MediaListModal({
 
     if (maxLimit !== undefined && clamped >= maxLimit) {
       handleStatusChange("COMPLETED")
-    } else if (clamped > 0 && (status === "PLANNED" || (status as any) === "PLANNING" || status === "MAYBE")) {
+    } else if (
+      clamped > 0 &&
+      (status === "PLANNED" ||
+        (status as any) === "PLANNING" ||
+        status === "MAYBE")
+    ) {
       handleStatusChange(inProgressStatus)
     }
   }
@@ -1058,12 +1076,12 @@ export function MediaListModal({
 
       const { data, error } = isFavorited
         ? await elysia.eleuthia
-          .favorites({ category: favCategory })({ targetId: numericTargetId })
-          .delete()
+            .favorites({ category: favCategory })({ targetId: numericTargetId })
+            .delete()
         : await elysia.eleuthia.favorites.post({
-          category: favCategory,
-          targetId: numericTargetId,
-        })
+            category: favCategory,
+            targetId: numericTargetId,
+          })
 
       if (error || !data) {
         setIsFavorited(prev)
@@ -1166,25 +1184,21 @@ export function MediaListModal({
 
       switch (category) {
         case "anime":
-          res = await elysia.borealis.lists
-            .anime({ animeId: numericId })
-            .post({
-              ...commonPayload,
-              progress,
-              rewatched,
-              rewatchHistory: rewatchHistory.length > 0 ? rewatchHistory : null,
-            })
+          res = await elysia.borealis.lists.anime({ animeId: numericId }).post({
+            ...commonPayload,
+            progress,
+            rewatched,
+            rewatchHistory: rewatchHistory.length > 0 ? rewatchHistory : null,
+          })
           break
         case "manga":
-          res = await elysia.borealis.lists
-            .manga({ mangaId: numericId })
-            .post({
-              ...commonPayload,
-              chaptersProgress,
-              volumesProgress,
-              reread: rewatched,
-              rereadHistory: rewatchHistory.length > 0 ? rewatchHistory : null,
-            })
+          res = await elysia.borealis.lists.manga({ mangaId: numericId }).post({
+            ...commonPayload,
+            chaptersProgress,
+            volumesProgress,
+            reread: rewatched,
+            rereadHistory: rewatchHistory.length > 0 ? rewatchHistory : null,
+          })
           break
         case "movie":
           res = await elysia.borealis.lists
@@ -1196,56 +1210,46 @@ export function MediaListModal({
             })
           break
         case "tv": {
-          res = await elysia.borealis.lists
-            .tv({ tvId: numericId })
-            .post({
-              ...commonPayload,
-              progress,
-              rewatched,
-              rewatchHistory: rewatchHistory.length > 0 ? rewatchHistory : null,
-            })
+          res = await elysia.borealis.lists.tv({ tvId: numericId }).post({
+            ...commonPayload,
+            progress,
+            rewatched,
+            rewatchHistory: rewatchHistory.length > 0 ? rewatchHistory : null,
+          })
           break
         }
         case "game":
-          res = await elysia.borealis.lists
-            .games({ gameId: numericId })
-            .post({
-              ...commonPayload,
-              progress,
-              replayed: rewatched,
-              replayHistory: rewatchHistory.length > 0 ? rewatchHistory : null,
-            })
+          res = await elysia.borealis.lists.games({ gameId: numericId }).post({
+            ...commonPayload,
+            progress,
+            replayed: rewatched,
+            replayHistory: rewatchHistory.length > 0 ? rewatchHistory : null,
+          })
           break
         case "book":
-          res = await elysia.borealis.lists
-            .books({ bookId: numericId })
-            .post({
-              ...commonPayload,
-              progressChapters: chaptersProgress,
-              progressVolumes: volumesProgress,
-              reread: rewatched,
-              rereadHistory: rewatchHistory.length > 0 ? rewatchHistory : null,
-            })
+          res = await elysia.borealis.lists.books({ bookId: numericId }).post({
+            ...commonPayload,
+            progressChapters: chaptersProgress,
+            progressVolumes: volumesProgress,
+            reread: rewatched,
+            rereadHistory: rewatchHistory.length > 0 ? rewatchHistory : null,
+          })
           break
         case "music":
-          res = await elysia.borealis.lists
-            .music({ musicId: numericId })
-            .post({
-              ...commonPayload,
-              playCount: rewatched,
-            })
+          res = await elysia.borealis.lists.music({ musicId: numericId }).post({
+            ...commonPayload,
+            playCount: rewatched,
+          })
           break
         case "other":
-          res = await elysia.borealis.lists
-            .other({ otherId: numericId })
-            .post({
-              ...commonPayload,
-              progress,
-              progressValues:
-                Object.keys(progressValues).length > 0
-                  ? progressValues
-                  : undefined,
-            })
+          res = await elysia.borealis.lists.other({ otherId: numericId }).post({
+            ...commonPayload,
+            progress,
+            progressValues:
+              Object.keys(progressValues).length > 0
+                ? progressValues
+                : undefined,
+          })
           break
       }
 
@@ -1320,9 +1324,7 @@ export function MediaListModal({
             .delete()
           break
         case "tv":
-          res = await elysia.borealis.lists
-            .tv({ tvId: numericId })
-            .delete()
+          res = await elysia.borealis.lists.tv({ tvId: numericId }).delete()
           break
         case "game":
           res = await elysia.borealis.lists
@@ -1364,9 +1366,9 @@ export function MediaListModal({
     (st) => st.value === status
   ) ??
     availableStatuses[0] ?? {
-    value: status,
-    label: status,
-  }
+      value: status,
+      label: status,
+    }
 
   // Status icon mapping
   const getStatusIcon = (st: MediaListStatus) => {
@@ -1471,10 +1473,11 @@ export function MediaListModal({
               type="button"
               onClick={handleToggleFavorite}
               disabled={isTogglingFavorite}
-              className={`flex size-9 cursor-pointer items-center justify-center rounded-2xl border backdrop-blur-md transition-all ${isFavorited
-                ? "border-primary/60 bg-primary/20 text-primary"
-                : "border-border/40 bg-background/60 text-foreground/80 hover:border-border hover:text-foreground"
-                }`}
+              className={`flex size-9 cursor-pointer items-center justify-center rounded-2xl border backdrop-blur-md transition-all ${
+                isFavorited
+                  ? "border-primary/60 bg-primary/20 text-primary"
+                  : "border-border/40 bg-background/60 text-foreground/80 hover:border-border hover:text-foreground"
+              }`}
               aria-label={
                 isFavorited ? "Remove from favorites" : "Add to favorites"
               }
@@ -1508,10 +1511,11 @@ export function MediaListModal({
           <button
             type="button"
             onClick={() => setActiveTab("general")}
-            className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "general"
-              ? "bg-background text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground"
-              }`}
+            className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+              activeTab === "general"
+                ? "bg-background text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
           >
             General
           </button>
@@ -1519,10 +1523,11 @@ export function MediaListModal({
             <button
               type="button"
               onClick={() => setActiveTab("episodes")}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "episodes"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-                }`}
+              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === "episodes"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
             >
               Episodes ({currentWatchedEpisodesCount}/
               {totalEpisodesCount ?? "?"})
@@ -1532,10 +1537,11 @@ export function MediaListModal({
             <button
               type="button"
               onClick={() => setActiveTab("repeats")}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "repeats"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-                }`}
+              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === "repeats"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
             >
               {repeatLabel.plural}
               {effectiveRepeatCount > 0 && (
@@ -1549,10 +1555,11 @@ export function MediaListModal({
             <button
               type="button"
               onClick={() => setActiveTab("connections")}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "connections"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-                }`}
+              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === "connections"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
             >
               Connections
             </button>
@@ -1560,10 +1567,11 @@ export function MediaListModal({
           <button
             type="button"
             onClick={() => setActiveTab("watchlists")}
-            className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${activeTab === "watchlists"
-              ? "bg-background text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground"
-              }`}
+            className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+              activeTab === "watchlists"
+                ? "bg-background text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
           >
             Custom Lists
           </button>
@@ -1609,10 +1617,11 @@ export function MediaListModal({
                                 handleStatusChange(st.value)
                                 setStatusDropdownOpen(false)
                               }}
-                              className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium transition-colors ${status === st.value
-                                ? "bg-primary/15 font-semibold text-primary"
-                                : "text-foreground hover:bg-muted/40"
-                                }`}
+                              className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-start text-xs font-medium transition-colors ${
+                                status === st.value
+                                  ? "bg-primary/15 font-semibold text-primary"
+                                  : "text-foreground hover:bg-muted/40"
+                              }`}
                             >
                               <div className="flex items-center gap-2">
                                 <IconComp className="size-3 text-muted-foreground" />
@@ -1639,10 +1648,11 @@ export function MediaListModal({
                     )}
                   </label>
                   <div
-                    className={`flex items-center justify-between rounded-xl border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors ${isCompletedWithoutScore
-                      ? "border-destructive focus-within:ring-1 focus-within:ring-destructive"
-                      : "border-border hover:border-border/80"
-                      }`}
+                    className={`flex items-center justify-between rounded-xl border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors ${
+                      isCompletedWithoutScore
+                        ? "border-destructive focus-within:ring-1 focus-within:ring-destructive"
+                        : "border-border hover:border-border/80"
+                    }`}
                   >
                     <input
                       type="number"
@@ -1917,7 +1927,7 @@ export function MediaListModal({
                         min={0}
                         max={
                           typeof media.episodeCount === "number" &&
-                            media.episodeCount > 0
+                          media.episodeCount > 0
                             ? media.episodeCount
                             : undefined
                         }
@@ -1938,10 +1948,10 @@ export function MediaListModal({
                         typeof media.episodeCount === "number" &&
                         media.episodeCount > 0
                       ) && (
-                          <span className="shrink-0 pe-1.5 text-[11px] font-medium text-muted-foreground">
-                            / {media.episodeCount}
-                          </span>
-                        )}
+                        <span className="shrink-0 pe-1.5 text-[11px] font-medium text-muted-foreground">
+                          / {media.episodeCount}
+                        </span>
+                      )}
                       <div className="flex flex-col gap-0.5 ps-2 text-muted-foreground">
                         <button
                           type="button"
@@ -1977,8 +1987,7 @@ export function MediaListModal({
                       {customProgressFields.map((f) => {
                         const curVal =
                           progressValues[f.key] ??
-                          (f.key ===
-                            (media.incrementFieldKey || "progress")
+                          (f.key === (media.incrementFieldKey || "progress")
                             ? progress
                             : 0)
                         const maxVal =
@@ -2010,7 +2019,7 @@ export function MediaListModal({
                                   }))
                                   if (
                                     f.key ===
-                                    (media.incrementFieldKey || "progress") ||
+                                      (media.incrementFieldKey || "progress") ||
                                     customProgressFields.length === 1
                                   ) {
                                     setProgress(clamped)
@@ -2020,8 +2029,7 @@ export function MediaListModal({
                               />
                               {(Boolean(maxVal) || Boolean(f.unit)) && (
                                 <span className="shrink-0 pe-1.5 text-[11px] font-medium text-muted-foreground">
-                                  {maxVal ? `/ ${maxVal}` : ""}{" "}
-                                  {f.unit || ""}
+                                  {maxVal ? `/ ${maxVal}` : ""} {f.unit || ""}
                                 </span>
                               )}
                               <div className="flex flex-col gap-0.5 ps-2 text-muted-foreground">
@@ -2038,8 +2046,8 @@ export function MediaListModal({
                                     }))
                                     if (
                                       f.key ===
-                                      (media.incrementFieldKey ||
-                                        "progress") ||
+                                        (media.incrementFieldKey ||
+                                          "progress") ||
                                       customProgressFields.length === 1
                                     ) {
                                       setProgress(clamped)
@@ -2060,8 +2068,8 @@ export function MediaListModal({
                                     }))
                                     if (
                                       f.key ===
-                                      (media.incrementFieldKey ||
-                                        "progress") ||
+                                        (media.incrementFieldKey ||
+                                          "progress") ||
                                       customProgressFields.length === 1
                                     ) {
                                       setProgress(clamped)
@@ -2099,8 +2107,7 @@ export function MediaListModal({
                               setProgress(val)
                               setProgressValues((prev) => ({
                                 ...prev,
-                                [media.incrementFieldKey || "progress"]:
-                                  val,
+                                [media.incrementFieldKey || "progress"]: val,
                               }))
                             }}
                             className="w-full [appearance:textfield] bg-transparent text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
@@ -2113,8 +2120,7 @@ export function MediaListModal({
                                 setProgress(next)
                                 setProgressValues((prev) => ({
                                   ...prev,
-                                  [media.incrementFieldKey || "progress"]:
-                                    next,
+                                  [media.incrementFieldKey || "progress"]: next,
                                 }))
                               }}
                               className="cursor-pointer hover:text-foreground"
@@ -2129,8 +2135,7 @@ export function MediaListModal({
                                 setProgress(next)
                                 setProgressValues((prev) => ({
                                   ...prev,
-                                  [media.incrementFieldKey || "progress"]:
-                                    next,
+                                  [media.incrementFieldKey || "progress"]: next,
                                 }))
                               }}
                               className="cursor-pointer hover:text-foreground"
@@ -2208,7 +2213,6 @@ export function MediaListModal({
               </div>
             </div>
 
-
             {/* Card 2: NOTES */}
             <div className="space-y-2 rounded-2xl border border-border bg-card p-4">
               <label className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
@@ -2229,7 +2233,7 @@ export function MediaListModal({
               <div className="space-y-0.5">
                 <label
                   htmlFor="media-list-private-toggle"
-                  className="flex items-center gap-1.5 text-xs font-medium text-foreground cursor-pointer"
+                  className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-foreground"
                 >
                   <IconLock className="size-3.5 text-muted-foreground" />
                   Private Entry
@@ -2253,7 +2257,9 @@ export function MediaListModal({
                   <IconFlag className="size-3.5 text-muted-foreground" />
                   <span>Priority</span>
                 </div>
-                <span className="text-[11px] text-muted-foreground">Default: Low</span>
+                <span className="text-[11px] text-muted-foreground">
+                  Default: Low
+                </span>
               </div>
               <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-muted/60 p-1">
                 {(["LOW", "MEDIUM", "HIGH", "ULTRA"] as const).map((p) => {
@@ -2264,19 +2270,25 @@ export function MediaListModal({
                       type="button"
                       onClick={() => setPriority(p)}
                       className={cn(
-                        "rounded-lg py-1.5 text-xs font-semibold transition-all select-none cursor-pointer text-center",
+                        "cursor-pointer rounded-lg py-1.5 text-center text-xs font-semibold transition-all select-none",
                         isSelected
                           ? p === "ULTRA"
-                            ? "bg-purple-500/20 text-purple-400 border border-purple-500/40 shadow-xs"
+                            ? "border border-purple-500/40 bg-purple-500/20 text-purple-400 shadow-xs"
                             : p === "HIGH"
-                              ? "bg-red-500/20 text-red-400 border border-red-500/40 shadow-xs"
+                              ? "border border-red-500/40 bg-red-500/20 text-red-400 shadow-xs"
                               : p === "MEDIUM"
-                                ? "bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-xs"
-                                : "bg-background text-foreground shadow-xs border border-border/60"
+                                ? "border border-amber-500/40 bg-amber-500/20 text-amber-400 shadow-xs"
+                                : "border border-border/60 bg-background text-foreground shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
                       )}
                     >
-                      {p === "LOW" ? "Low" : p === "MEDIUM" ? "Med" : p === "HIGH" ? "High" : "Ultra"}
+                      {p === "LOW"
+                        ? "Low"
+                        : p === "MEDIUM"
+                          ? "Med"
+                          : p === "HIGH"
+                            ? "High"
+                            : "Ultra"}
                     </button>
                   )
                 })}
@@ -2325,11 +2337,12 @@ export function MediaListModal({
                   No {repeatLabel.plural.toLowerCase()} recorded yet
                 </p>
                 <p className="mt-1 text-[11px] text-muted-foreground">
-                  Keep track of each {repeatLabel.singular.toLowerCase()} with start and finish dates.
+                  Keep track of each {repeatLabel.singular.toLowerCase()} with
+                  start and finish dates.
                 </p>
               </div>
             ) : (
-              <div className="max-h-[385px] sm:max-h-[390px] overflow-y-auto overscroll-contain space-y-3 pe-1">
+              <div className="max-h-[385px] space-y-3 overflow-y-auto overscroll-contain pe-1 sm:max-h-[390px]">
                 {Array.from(
                   { length: effectiveRepeatCount },
                   (_, i) => effectiveRepeatCount - 1 - i
@@ -2419,11 +2432,7 @@ export function MediaListModal({
                             value={itemCompletedAt}
                             minValue={itemStartedAt || undefined}
                             onChange={(val) => {
-                              if (
-                                val &&
-                                itemStartedAt &&
-                                val < itemStartedAt
-                              ) {
+                              if (val && itemStartedAt && val < itemStartedAt) {
                                 return
                               }
                               const curLen = Math.max(
@@ -2517,7 +2526,12 @@ export function MediaListModal({
               )
               if (totalTvEpisodes > 0 && newWatched.length >= totalTvEpisodes) {
                 handleStatusChange("COMPLETED")
-              } else if (newWatched.length > 0 && (status === "PLANNED" || (status as any) === "PLANNING" || status === "MAYBE")) {
+              } else if (
+                newWatched.length > 0 &&
+                (status === "PLANNED" ||
+                  (status as any) === "PLANNING" ||
+                  status === "MAYBE")
+              ) {
                 handleStatusChange(inProgressStatus)
               }
             }}
@@ -2547,8 +2561,6 @@ export function MediaListModal({
       </div>
     </div>
   )
-
-
 
   const handleModalInteractOutside = useCallback((element: Element) => {
     if (!element) return true

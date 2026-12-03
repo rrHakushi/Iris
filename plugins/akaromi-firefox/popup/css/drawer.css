@@ -84,7 +84,12 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.76) 55%, rgba(0, 0, 0, 0.25) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.76) 55%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
   pointer-events: none;
 }
 
@@ -231,7 +236,8 @@
 
 /* Display Name Effect Animations */
 @keyframes glitchPulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
     transform: translate(0);
   }
@@ -244,7 +250,6 @@
 .effect-glitch {
   animation: glitchPulse 2s ease-in-out infinite;
 }
-
 
 .drawer-menu {
   flex: 1;

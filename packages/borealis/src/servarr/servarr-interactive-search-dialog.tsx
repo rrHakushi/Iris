@@ -144,9 +144,7 @@ export function ServarrInteractiveSearchDialog({
       if (provider === "RADARR") {
         res = await elysia.servarr.radarr.release.get({
           query: {
-            ...(isCustomTerm
-              ? { term: trimmedTerm }
-              : { movieId: mediaId }),
+            ...(isCustomTerm ? { term: trimmedTerm } : { movieId: mediaId }),
             ...(selectedIndexerId ? { indexerId: selectedIndexerId } : {}),
           },
           fetch: { credentials: "include" },

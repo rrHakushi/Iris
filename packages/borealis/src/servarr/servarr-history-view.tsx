@@ -360,7 +360,9 @@ export function ServarrHistoryView({ provider }: ServarrHistoryViewProps) {
                         </span>
                       </td>
                       <td className="p-3.5 text-end">
-                        {(String(item.eventType || "").toLowerCase().includes("grab") ||
+                        {(String(item.eventType || "")
+                          .toLowerCase()
+                          .includes("grab") ||
                           String(item.eventType) === "1") && (
                           <Button
                             variant="ghost"

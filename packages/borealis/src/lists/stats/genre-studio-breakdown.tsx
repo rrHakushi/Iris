@@ -51,7 +51,7 @@ export function GenreStudioBreakdown({
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {/* Top Genres Card */}
-      <Card className="flex h-[380px] flex-col rounded-2xl border border-frost bg-frost/50 p-5 backdrop-blur-xl shadow-xs transition-all hover:border-frost-bright hover:bg-frost/65">
+      <Card className="border-frost bg-frost/50 hover:border-frost-bright hover:bg-frost/65 flex h-[380px] flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
         <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-foreground uppercase">
           Top Genres
         </h3>
@@ -63,7 +63,7 @@ export function GenreStudioBreakdown({
             genres.slice(0, 30).map((g, idx) => (
               <div
                 key={g.genre}
-                className="flex items-center justify-between rounded-xl border border-frost/50 bg-frost/30 p-2.5 transition-colors hover:border-frost-bright hover:bg-frost/50"
+                className="border-frost/50 bg-frost/30 hover:border-frost-bright hover:bg-frost/50 flex items-center justify-between rounded-xl border p-2.5 transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <span className="w-4 font-mono text-xs font-semibold text-muted-foreground">
@@ -102,7 +102,7 @@ export function GenreStudioBreakdown({
       </Card>
 
       {/* Top Creators / Studios Card */}
-      <Card className="flex h-[380px] flex-col rounded-2xl border border-frost bg-frost/50 p-5 backdrop-blur-xl shadow-xs transition-all hover:border-frost-bright hover:bg-frost/65">
+      <Card className="border-frost bg-frost/50 hover:border-frost-bright hover:bg-frost/65 flex h-[380px] flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
         <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-foreground uppercase">
           {getCreatorTitle()}
         </h3>
@@ -116,7 +116,7 @@ export function GenreStudioBreakdown({
             creators.slice(0, 30).map((c, idx) => (
               <div
                 key={c.name}
-                className="flex items-center justify-between rounded-xl border border-frost/50 bg-frost/30 p-2.5 transition-colors hover:border-frost-bright hover:bg-frost/50"
+                className="border-frost/50 bg-frost/30 hover:border-frost-bright hover:bg-frost/50 flex items-center justify-between rounded-xl border p-2.5 transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <span className="w-4 font-mono text-xs font-semibold text-muted-foreground">

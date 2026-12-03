@@ -20,7 +20,11 @@ export * from "./multi-select-filter-popover"
 export * from "./servarr"
 export * from "./media"
 export * from "./lists"
-export type { ListViewTab, SortByOption, SortOrderOption } from "./user-list-toolbar"
+export type {
+  ListViewTab,
+  SortByOption,
+  SortOrderOption,
+} from "./user-list-toolbar"
 export * from "./profile"
 export * from "./discover"
 export * from "./browse"

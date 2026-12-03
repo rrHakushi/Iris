@@ -111,7 +111,11 @@ export function CalendarItemCard({
     if (item.format) {
       formatDetailParts.push(item.format)
     }
-    if (item.detail && (!item.format || !item.detail.toLowerCase().includes(item.format.toLowerCase()))) {
+    if (
+      item.detail &&
+      (!item.format ||
+        !item.detail.toLowerCase().includes(item.format.toLowerCase()))
+    ) {
       formatDetailParts.push(item.detail)
     } else if (!item.format && item.episodeNumber) {
       formatDetailParts.push(`EP ${item.episodeNumber}`)
@@ -128,7 +132,9 @@ export function CalendarItemCard({
           day: "numeric",
           year: "numeric",
         })
-        norm.hoverDetails.airDate = time ? `${formattedDate} • ${time}` : formattedDate
+        norm.hoverDetails.airDate = time
+          ? `${formattedDate} • ${time}`
+          : formattedDate
       }
     }
 
@@ -177,9 +183,7 @@ export function CalendarItemCard({
           <span className="truncate text-xs font-medium text-foreground">
             {displayTitle}
           </span>
-          <span
-            className={cn("truncate text-[10px] font-medium", color.text)}
-          >
+          <span className={cn("truncate text-[10px] font-medium", color.text)}>
             {item.detail || item.mediaType.toUpperCase()}
           </span>
         </div>
@@ -200,7 +204,7 @@ export function CalendarItemCard({
           showHoverCard={true}
           showTabNav={false}
           canEdit={false}
-          className="w-full flex-col p-0 border-0 bg-transparent rounded-none shadow-none hover:border-transparent hover:shadow-none"
+          className="w-full flex-col rounded-none border-0 bg-transparent p-0 shadow-none hover:border-transparent hover:shadow-none"
         >
           {compactCard}
           <BorealisCardHoverContent />
@@ -293,7 +297,7 @@ export function CalendarItemCard({
           showHoverCard={true}
           showTabNav={false}
           canEdit={false}
-          className="w-full flex-col p-0 border-0 bg-transparent rounded-none shadow-none hover:border-transparent hover:shadow-none"
+          className="w-full flex-col rounded-none border-0 bg-transparent p-0 shadow-none hover:border-transparent hover:shadow-none"
         >
           {detailedCard}
           <BorealisCardHoverContent />

@@ -6,7 +6,12 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { Badge } from "@workspace/ui/components/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
 import {
   Dialog,
   DialogHeader,
@@ -112,7 +117,9 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
     <div className="space-y-6 text-start">
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-sm text-zinc-200">Quality Profiles</CardTitle>
+          <CardTitle className="text-sm text-zinc-200">
+            Quality Profiles
+          </CardTitle>
           <Button
             size="xs"
             onPress={() =>
@@ -137,8 +144,8 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
               <div>
                 <div className="font-semibold text-zinc-100">{qp.name}</div>
                 <div className="text-zinc-400">
-                  {qp.upgradeAllowed ? "Upgrades allowed" : "No upgrades"} · Min CF:{" "}
-                  {qp.minFormatScore ?? 0}
+                  {qp.upgradeAllowed ? "Upgrades allowed" : "No upgrades"} · Min
+                  CF: {qp.minFormatScore ?? 0}
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -192,7 +199,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                     )
                   )
                 }
-                className="h-7 bg-zinc-900 border-zinc-800 text-xs"
+                className="h-7 border-zinc-800 bg-zinc-900 text-xs"
               />
               {app === "radarr" ? (
                 <>
@@ -203,11 +210,13 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                     onChange={(e) =>
                       setQualityDefs((prev) =>
                         prev.map((x, i) =>
-                          i === idx ? { ...x, minSize: Number(e.target.value) } : x
+                          i === idx
+                            ? { ...x, minSize: Number(e.target.value) }
+                            : x
                         )
                       )
                     }
-                    className="h-7 bg-zinc-900 border-zinc-800 text-xs"
+                    className="h-7 border-zinc-800 bg-zinc-900 text-xs"
                   />
                   <Input
                     type="number"
@@ -216,11 +225,13 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                     onChange={(e) =>
                       setQualityDefs((prev) =>
                         prev.map((x, i) =>
-                          i === idx ? { ...x, maxSize: Number(e.target.value) } : x
+                          i === idx
+                            ? { ...x, maxSize: Number(e.target.value) }
+                            : x
                         )
                       )
                     }
-                    className="h-7 bg-zinc-900 border-zinc-800 text-xs"
+                    className="h-7 border-zinc-800 bg-zinc-900 text-xs"
                   />
                   <Input
                     type="number"
@@ -235,7 +246,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                         )
                       )
                     }
-                    className="h-7 bg-zinc-900 border-zinc-800 text-xs"
+                    className="h-7 border-zinc-800 bg-zinc-900 text-xs"
                   />
                 </>
               ) : (
@@ -250,7 +261,9 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
 
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader>
-          <CardTitle className="text-sm text-zinc-200">Delay Profiles</CardTitle>
+          <CardTitle className="text-sm text-zinc-200">
+            Delay Profiles
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {delayProfiles.map((dp, idx) => (
@@ -305,7 +318,9 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
 
       <Card className="border-zinc-800 bg-zinc-900/50">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-sm text-zinc-200">Release Profiles</CardTitle>
+          <CardTitle className="text-sm text-zinc-200">
+            Release Profiles
+          </CardTitle>
           <Button
             size="xs"
             onPress={() =>
@@ -334,8 +349,8 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                   {rp.name || `Profile #${rp.id}`}
                 </div>
                 <div className="text-zinc-400">
-                  Required: {(rp.required || []).join(", ") || "None"} · Ignored:{" "}
-                  {(rp.ignored || []).join(", ") || "None"}
+                  Required: {(rp.required || []).join(", ") || "None"} ·
+                  Ignored: {(rp.ignored || []).join(", ") || "None"}
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -369,7 +384,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
       <Dialog
         isOpen={Boolean(editingQp)}
         onOpenChange={(o) => !o && setEditingQp(null)}
-        className="max-w-2xl bg-zinc-950 border-zinc-800 text-zinc-100 p-6"
+        className="max-w-2xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100"
       >
         <DialogHeader>
           <DialogTitle className="text-start">
@@ -387,7 +402,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                     onChange={(e) =>
                       setEditingQp((p: any) => ({ ...p, name: e.target.value }))
                     }
-                    className="bg-zinc-900 border-zinc-800"
+                    className="border-zinc-800 bg-zinc-900"
                   />
                 </div>
                 <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
@@ -403,7 +418,9 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
 
               <div className="space-y-1.5">
                 <Label className="text-xs">
-                  Qualities {app === "sonarr" && "(Sonarr v5 per-quality min/max/preferred MB/min)"}
+                  Qualities{" "}
+                  {app === "sonarr" &&
+                    "(Sonarr v5 per-quality min/max/preferred MB/min)"}
                 </Label>
                 <div className="space-y-1.5">
                   {(editingQp.items ?? []).map((item: any, idx: number) => (
@@ -437,17 +454,17 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                                 items: p.items.map((x: any, i: number) =>
                                   i === idx
                                     ? {
-                                      ...x,
-                                      minSize:
-                                        e.target.value === ""
-                                          ? null
-                                          : Number(e.target.value),
-                                    }
+                                        ...x,
+                                        minSize:
+                                          e.target.value === ""
+                                            ? null
+                                            : Number(e.target.value),
+                                      }
                                     : x
                                 ),
                               }))
                             }
-                            className="h-7 w-16 bg-zinc-950 border-zinc-800 text-xs"
+                            className="h-7 w-16 border-zinc-800 bg-zinc-950 text-xs"
                           />
                           <Input
                             type="number"
@@ -459,17 +476,17 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                                 items: p.items.map((x: any, i: number) =>
                                   i === idx
                                     ? {
-                                      ...x,
-                                      maxSize:
-                                        e.target.value === ""
-                                          ? null
-                                          : Number(e.target.value),
-                                    }
+                                        ...x,
+                                        maxSize:
+                                          e.target.value === ""
+                                            ? null
+                                            : Number(e.target.value),
+                                      }
                                     : x
                                 ),
                               }))
                             }
-                            className="h-7 w-16 bg-zinc-950 border-zinc-800 text-xs"
+                            className="h-7 w-16 border-zinc-800 bg-zinc-950 text-xs"
                           />
                           <Input
                             type="number"
@@ -481,17 +498,17 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                                 items: p.items.map((x: any, i: number) =>
                                   i === idx
                                     ? {
-                                      ...x,
-                                      preferredSize:
-                                        e.target.value === ""
-                                          ? null
-                                          : Number(e.target.value),
-                                    }
+                                        ...x,
+                                        preferredSize:
+                                          e.target.value === ""
+                                            ? null
+                                            : Number(e.target.value),
+                                      }
                                     : x
                                 ),
                               }))
                             }
-                            className="h-7 w-16 bg-zinc-950 border-zinc-800 text-xs"
+                            className="h-7 w-16 border-zinc-800 bg-zinc-950 text-xs"
                           />
                         </div>
                       )}
@@ -515,7 +532,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
       <Dialog
         isOpen={Boolean(editingRp)}
         onOpenChange={(o) => !o && setEditingRp(null)}
-        className="max-w-lg bg-zinc-950 border-zinc-800 text-zinc-100 p-6"
+        className="max-w-lg border-zinc-800 bg-zinc-950 p-6 text-zinc-100"
       >
         <DialogHeader>
           <DialogTitle className="text-start">Release Profile</DialogTitle>
@@ -529,7 +546,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                 onChange={(e) =>
                   setEditingRp((p: any) => ({ ...p, name: e.target.value }))
                 }
-                className="bg-zinc-900 border-zinc-800"
+                className="border-zinc-800 bg-zinc-900"
               />
             </div>
             <div className="space-y-1.5">
@@ -545,11 +562,13 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                       .filter(Boolean),
                   }))
                 }
-                className="bg-zinc-900 border-zinc-800"
+                className="border-zinc-800 bg-zinc-900"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Must Not Contain (comma-separated)</Label>
+              <Label className="text-xs">
+                Must Not Contain (comma-separated)
+              </Label>
               <Input
                 value={(editingRp.ignored ?? []).join(", ")}
                 onChange={(e) =>
@@ -561,7 +580,7 @@ export function ServarrSettingsProfiles({ app }: { app: ServarrApp }) {
                       .filter(Boolean),
                   }))
                 }
-                className="bg-zinc-900 border-zinc-800"
+                className="border-zinc-800 bg-zinc-900"
               />
             </div>
             <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">

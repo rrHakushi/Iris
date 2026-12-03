@@ -82,10 +82,11 @@ export function PasskeysCard(): React.JSX.Element {
       })
 
       // 3. Verify registration response on server
-      const verifyRes = await elysia.eleuthia.auth.twofactor.passkeys.verify.post({
-        passkeyResponse: attResp as any,
-        name: passkeyName.trim() || undefined,
-      })
+      const verifyRes =
+        await elysia.eleuthia.auth.twofactor.passkeys.verify.post({
+          passkeyResponse: attResp as any,
+          name: passkeyName.trim() || undefined,
+        })
 
       if (verifyRes.error) {
         const errorData = verifyRes.error?.value as

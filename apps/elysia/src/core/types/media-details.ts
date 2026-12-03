@@ -1,4 +1,4 @@
-import type { Models } from '@NamelessLiberty/db'
+import type { Models } from "@NamelessLiberty/db"
 
 export interface MediaRelationItem {
   id: number
@@ -32,8 +32,8 @@ export const animeInclude = {
       actor: true,
     },
   },
-  airingSchedule: { orderBy: { episodeNumber: 'asc' } },
-  episodes: { orderBy: { number: 'asc' } },
+  airingSchedule: { orderBy: { episodeNumber: "asc" } },
+  episodes: { orderBy: { number: "asc" } },
   genres: true,
   tags: true,
   staff: {
@@ -74,7 +74,7 @@ export const movieInclude = {
   },
 } as const
 
-export type MovieDetails = Omit<Models.public_Movie, 'budget' | 'revenue'> & {
+export type MovieDetails = Omit<Models.public_Movie, "budget" | "revenue"> & {
   budget: number | bigint | null
   revenue: number | bigint | null
   relations: MediaRelationItem[]
@@ -102,11 +102,11 @@ export const tvInclude = {
   },
   seasons: {
     orderBy: {
-      seasonNumber: 'asc',
+      seasonNumber: "asc",
     },
   },
   episodes: {
-    orderBy: [{ seasonNumber: 'asc' }, { episodeNumber: 'asc' }],
+    orderBy: [{ seasonNumber: "asc" }, { episodeNumber: "asc" }],
   },
 } as const
 
@@ -175,7 +175,6 @@ export const bookInclude = {
 export type BookDetails = Models.public_Book & {
   relations: MediaRelationItem[]
 }
-
 
 export interface EntityHeightValue {
   metric?: number | null
@@ -570,7 +569,7 @@ export interface MusicStaffMember {
 
 export interface MusicDetails {
   id: number
-  type?: 'ALBUM' | 'TRACK'
+  type?: "ALBUM" | "TRACK"
   deezerId?: string | null
   spotifyId: string | null
   appleMusicId: string | null

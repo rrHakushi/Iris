@@ -102,7 +102,11 @@ function normalizeRole(str: string): string {
     .trim()
     .split(/\s+/)
     .map((word) => {
-      if (word.length <= 3 && word === word.toUpperCase() && !/^[A-Z]$/.test(word)) {
+      if (
+        word.length <= 3 &&
+        word === word.toUpperCase() &&
+        !/^[A-Z]$/.test(word)
+      ) {
         return word
       }
       return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
@@ -207,5 +211,5 @@ export function StaffTab({ staff }: StaffTabProps) {
         </BorealisCardGroup>
       ))}
     </div>
-    )
-  }
+  )
+}

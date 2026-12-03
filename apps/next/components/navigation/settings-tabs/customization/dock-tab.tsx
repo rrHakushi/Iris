@@ -62,7 +62,9 @@ const DOCK_GROUPS_STORAGE_KEY = "iris-phone-dock-custom-groups"
 /**
  * Extracts the default 4 mobile dock slot items from an app's sidebar config (#$Phone section).
  */
-function getDefaultDockPositionsForApp(appConfig: SidebarConfig): DockPositions {
+function getDefaultDockPositionsForApp(
+  appConfig: SidebarConfig
+): DockPositions {
   const defs: DockPositions = { ...DEFAULT_DOCK_POSITIONS }
   const phoneSection = appConfig.find((s) => {
     const sec = s.section?.toLowerCase() || ""
@@ -132,7 +134,10 @@ export function DockSettingsTab({
       return "kiroshi"
     if (pathname.startsWith("/tesseract")) return "tesseract"
     if (pathname.startsWith("/reliquary")) return "reliquary"
-    if (pathname.startsWith("/eleuthia") || pathname.startsWith("/iris-account"))
+    if (
+      pathname.startsWith("/eleuthia") ||
+      pathname.startsWith("/iris-account")
+    )
       return "eleuthia"
     if (currentActiveConfig && currentActiveConfig.length > 0) {
       const match = baseAppConfigs.find((app) =>
@@ -250,7 +255,9 @@ export function DockSettingsTab({
                   (appId === "borealis"
                     ? localStorage.getItem(DOCK_GROUPS_STORAGE_KEY)
                     : null)
-                const parsedGroups = storedGroups ? JSON.parse(storedGroups) : []
+                const parsedGroups = storedGroups
+                  ? JSON.parse(storedGroups)
+                  : []
                 map[appId] = {
                   positions: { ...DEFAULT_DOCK_POSITIONS, ...parsed },
                   customGroups: Array.isArray(parsedGroups) ? parsedGroups : [],
@@ -280,10 +287,12 @@ export function DockSettingsTab({
   }, [user?.customization, allAppConfigs, defaultPositionsMap])
 
   // Per-app customization state: Record<appId, AppDockCustomization>
-  const [tempAppCustomizations, setTempAppCustomizations] =
-    useState<Record<string, AppDockCustomization>>(getInitialAppCustomizations)
-  const [savedAppCustomizations, setSavedAppCustomizations] =
-    useState<Record<string, AppDockCustomization>>(getInitialAppCustomizations)
+  const [tempAppCustomizations, setTempAppCustomizations] = useState<
+    Record<string, AppDockCustomization>
+  >(getInitialAppCustomizations)
+  const [savedAppCustomizations, setSavedAppCustomizations] = useState<
+    Record<string, AppDockCustomization>
+  >(getInitialAppCustomizations)
 
   // Re-sync when user customization changes
   useEffect(() => {
@@ -306,9 +315,7 @@ export function DockSettingsTab({
   }, [activeAppEntry, userPermissions])
 
   const defaultPositionsForActiveApp = useMemo(() => {
-    return (
-      defaultPositionsMap[activeAppId] || { ...DEFAULT_DOCK_POSITIONS }
-    )
+    return defaultPositionsMap[activeAppId] || { ...DEFAULT_DOCK_POSITIONS }
   }, [defaultPositionsMap, activeAppId])
 
   const currentAppCustomization = useMemo(() => {
@@ -591,8 +598,9 @@ export function DockSettingsTab({
 
   // Reset active app to its default positions
   const handleResetToOriginal = useCallback(() => {
-    const defaultPos =
-      defaultPositionsMap[activeAppId] || { ...DEFAULT_DOCK_POSITIONS }
+    const defaultPos = defaultPositionsMap[activeAppId] || {
+      ...DEFAULT_DOCK_POSITIONS,
+    }
     setTempAppCustomizations((prev) => ({
       ...prev,
       [activeAppId]: {
@@ -645,8 +653,7 @@ export function DockSettingsTab({
 
       // 2. Persist to server / cloud user profile
       const primaryApp =
-        tempAppCustomizations["borealis"] ||
-        tempAppCustomizations[activeAppId]
+        tempAppCustomizations["borealis"] || tempAppCustomizations[activeAppId]
       await updateDock({
         positions: primaryApp?.positions,
         customGroups: primaryApp?.customGroups,
@@ -767,7 +774,7 @@ export function DockSettingsTab({
                     className={cn(
                       "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
                       activeAppId === app.appId
-                        ? "bg-background text-foreground font-bold shadow-2xs"
+                        ? "bg-background font-bold text-foreground shadow-2xs"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -779,7 +786,7 @@ export function DockSettingsTab({
             )}
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center justify-between pt-1 gap-2">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 pt-1">
             <Badge
               variant="outline"
               className="border-primary/30 bg-primary/10 text-[11px] font-semibold text-primary"

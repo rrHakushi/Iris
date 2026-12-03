@@ -66,8 +66,7 @@ function renderEffectPreview(effectId: string, label: string) {
         <span
           className="text-xs font-extrabold text-white"
           style={{
-            textShadow:
-              "0 0 4px #d946ef, 0 0 10px #d946ef, 0 0 18px #d946ef",
+            textShadow: "0 0 4px #d946ef, 0 0 10px #d946ef, 0 0 18px #d946ef",
           }}
         >
           {label}
@@ -559,7 +558,7 @@ export function DisplayNameStyleCard({
             >
               <SelectTrigger
                 size="default"
-                className="h-10 w-full rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-medium cursor-pointer"
+                className="h-10 w-full cursor-pointer rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-medium"
               >
                 <SelectValue>
                   {() => {
@@ -568,7 +567,7 @@ export function DisplayNameStyleCard({
                       FONT_PRESETS[0]
                     return (
                       <span
-                        className="truncate font-semibold text-xs"
+                        className="truncate text-xs font-semibold"
                         style={{ fontFamily: fontPreset?.family }}
                       >
                         {fontPreset?.name}
@@ -577,7 +576,7 @@ export function DisplayNameStyleCard({
                   }}
                 </SelectValue>
               </SelectTrigger>
-              <SelectPopover className="w-(--trigger-width) max-h-64 rounded-xl border border-border/80 bg-popover/95 p-1 text-popover-foreground shadow-lg backdrop-blur-xl">
+              <SelectPopover className="max-h-64 w-(--trigger-width) rounded-xl border border-border/80 bg-popover/95 p-1 text-popover-foreground shadow-lg backdrop-blur-xl">
                 <SelectList className="flex flex-col gap-0.5 p-0">
                   {FONT_PRESETS.map((preset) => (
                     <SelectItem
@@ -609,7 +608,10 @@ export function DisplayNameStyleCard({
               selectedKey={currentEffect}
               onSelectionChange={(key) =>
                 key &&
-                onStyleChange({ ...style, effect: key as DisplayNameEffectType })
+                onStyleChange({
+                  ...style,
+                  effect: key as DisplayNameEffectType,
+                })
               }
               aria-label={t("effect")}
               isDisabled={disabled}
@@ -617,7 +619,7 @@ export function DisplayNameStyleCard({
             >
               <SelectTrigger
                 size="default"
-                className="h-10 w-full rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-medium cursor-pointer"
+                className="h-10 w-full cursor-pointer rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-medium"
               >
                 <SelectValue>
                   {() => {
@@ -626,7 +628,7 @@ export function DisplayNameStyleCard({
                   }}
                 </SelectValue>
               </SelectTrigger>
-              <SelectPopover className="w-(--trigger-width) max-h-72 rounded-xl border border-border/80 bg-popover/95 p-1 text-popover-foreground shadow-lg backdrop-blur-xl">
+              <SelectPopover className="max-h-72 w-(--trigger-width) rounded-xl border border-border/80 bg-popover/95 p-1 text-popover-foreground shadow-lg backdrop-blur-xl">
                 <SelectList className="flex flex-col gap-0.5 p-0">
                   {TEXT_EFFECT_PRESETS.map((eff) => {
                     const label = getEffectLabel(eff.id)
@@ -795,8 +797,7 @@ export function DisplayNameStyleCard({
                     const isSelected =
                       currentGradientColors.length === gpColors.length &&
                       currentGradientColors.every(
-                        (c, i) =>
-                          c.toLowerCase() === gpColors[i]?.toLowerCase()
+                        (c, i) => c.toLowerCase() === gpColors[i]?.toLowerCase()
                       )
                     return (
                       <button
@@ -818,7 +819,7 @@ export function DisplayNameStyleCard({
                         className={cn(
                           "flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-start transition-all",
                           isSelected
-                            ? "border-primary bg-primary/10 ring-1 ring-primary/40 shadow-2xs"
+                            ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40"
                             : "border-border/60 bg-background/40 hover:border-border hover:bg-muted/30"
                         )}
                       >
@@ -904,7 +905,7 @@ export function DisplayNameStyleCard({
                         className={cn(
                           "flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-start transition-all",
                           isSelected
-                            ? "border-primary bg-primary/10 ring-1 ring-primary/40 shadow-2xs"
+                            ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40"
                             : "border-border/60 bg-background/40 hover:border-border hover:bg-muted/30"
                         )}
                       >

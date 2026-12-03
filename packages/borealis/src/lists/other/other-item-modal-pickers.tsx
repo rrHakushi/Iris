@@ -13,12 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import {
-  IconPlus,
-  IconSearch,
-  IconTrash,
-  IconX,
-} from "@tabler/icons-react"
+import { IconPlus, IconSearch, IconTrash, IconX } from "@tabler/icons-react"
 
 export function ChipInput({
   label,
@@ -145,7 +140,8 @@ export interface LinkedStudioRow {
 }
 
 export interface LinkedRelationRow {
-  targetType: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
+  targetType:
+    "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
   targetId: number
   title: string
   coverImage?: string | null
@@ -158,11 +154,30 @@ export function EntitySearchPicker({
   onSelect,
 }: {
   placeholder: string
-  onSearch: (q: string) => Promise<Array<{ id: number; label: string; sublabel?: string | null; image?: string | null }>>
-  onSelect: (item: { id: number; label: string; sublabel?: string | null; image?: string | null }) => void
+  onSearch: (q: string) => Promise<
+    Array<{
+      id: number
+      label: string
+      sublabel?: string | null
+      image?: string | null
+    }>
+  >
+  onSelect: (item: {
+    id: number
+    label: string
+    sublabel?: string | null
+    image?: string | null
+  }) => void
 }) {
   const [query, setQuery] = useState("")
-  const [results, setResults] = useState<Array<{ id: number; label: string; sublabel?: string | null; image?: string | null }>>([])
+  const [results, setResults] = useState<
+    Array<{
+      id: number
+      label: string
+      sublabel?: string | null
+      image?: string | null
+    }>
+  >([])
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -314,7 +329,11 @@ export function OneWayCreditsPickers({
             if (studios.some((s) => s.studioId === item.id)) return
             setStudios((prev) => [
               ...prev,
-              { studioId: item.id, name: item.label, isMain: prev.length === 0 },
+              {
+                studioId: item.id,
+                name: item.label,
+                isMain: prev.length === 0,
+              },
             ])
           }}
         />

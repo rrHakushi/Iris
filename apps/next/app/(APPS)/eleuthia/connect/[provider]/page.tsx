@@ -58,7 +58,7 @@ export default function EleuthiaProviderConnectPage(): React.JSX.Element {
       setErrorMessage(
         errorParam
           ? decodeURIComponent(errorParam)
-          : `Failed to connect ${providerLabel}.`,
+          : `Failed to connect ${providerLabel}.`
       )
       return
     }
@@ -66,7 +66,7 @@ export default function EleuthiaProviderConnectPage(): React.JSX.Element {
     if (!token) {
       setStatus("error")
       setErrorMessage(
-        "Missing connection token. Please run /eleuthia connect in Discord to generate a new link.",
+        "Missing connection token. Please run /eleuthia connect in Discord to generate a new link."
       )
       return
     }
@@ -96,7 +96,7 @@ export default function EleuthiaProviderConnectPage(): React.JSX.Element {
       if (error || !data?.url) {
         throw new Error(
           (error as { value?: { message?: string } })?.value?.message ||
-            `Failed to start ${providerLabel} authorization.`,
+            `Failed to start ${providerLabel} authorization.`
         )
       }
 
@@ -106,7 +106,7 @@ export default function EleuthiaProviderConnectPage(): React.JSX.Element {
       setErrorMessage(
         err instanceof Error
           ? err.message
-          : `Something went wrong while connecting ${providerLabel}.`,
+          : `Something went wrong while connecting ${providerLabel}.`
       )
     }
   }, [connectedParam, errorParam, provider, providerLabel, statusParam, token])
@@ -208,7 +208,7 @@ export default function EleuthiaProviderConnectPage(): React.JSX.Element {
                   window.open(
                     "/eleuthia/auth/login",
                     "_blank",
-                    "noopener,noreferrer",
+                    "noopener,noreferrer"
                   )
                 }
                 className="w-full gap-1.5 sm:w-auto"

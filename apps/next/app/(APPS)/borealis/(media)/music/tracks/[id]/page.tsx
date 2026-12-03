@@ -33,7 +33,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 
     const title =
-      trackData.titlePrimary || trackData.titleSecondary || `Track #${numericId}`
+      trackData.titlePrimary ||
+      trackData.titleSecondary ||
+      `Track #${numericId}`
     const artist = trackData.artist ? ` by ${trackData.artist}` : ""
     return buildBorealisDetailMetadata({
       title: `Borealis | Music > Tracks > ${title}${artist}`,
@@ -116,7 +118,8 @@ export default async function TrackDetailPage({ params, searchParams }: Props) {
     artist:
       typeof track.artist === "object" && track.artist !== null
         ? track.artist.namePrimary
-        : (track.artistName || (typeof track.artist === "string" ? track.artist : null)),
+        : track.artistName ||
+          (typeof track.artist === "string" ? track.artist : null),
     artists: track.artists,
     artistPersonId:
       track.artist?.id ||
@@ -128,7 +131,9 @@ export default async function TrackDetailPage({ params, searchParams }: Props) {
     album:
       typeof track.album === "object" && track.album !== null
         ? track.album.titlePrimary
-        : (typeof track.album === "string" ? track.album : null),
+        : typeof track.album === "string"
+          ? track.album
+          : null,
     albumId: track.albumId ?? track.album?.id ?? null,
     trackNumber: track.trackNumber,
     discNumber: track.discNumber,
@@ -153,7 +158,7 @@ export default async function TrackDetailPage({ params, searchParams }: Props) {
   const rawSimilar = !similarRes.error
     ? Array.isArray(similarRes.data)
       ? similarRes.data
-      : (similarRes.data as any)?.items ?? []
+      : ((similarRes.data as any)?.items ?? [])
     : []
 
   const similarList: SimilarMediaCardItem[] = rawSimilar.map((item: any) => ({

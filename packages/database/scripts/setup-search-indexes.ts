@@ -1,5 +1,5 @@
-import { Client } from "pg";
-import { buildDatabaseUrl } from "../src/index.js";
+import { Client } from "pg"
+import { buildDatabaseUrl } from "../src/index.js"
 
 /**
  * Idempotently installs PostgreSQL pg_trgm + unaccent extensions,
@@ -7,14 +7,16 @@ import { buildDatabaseUrl } from "../src/index.js";
  * and ensures GIN trigram indexes exist on searchable Borealis catalog columns.
  */
 async function main() {
-  const connectionString = buildDatabaseUrl();
-  const client = new Client({ connectionString });
-  await client.connect();
+  const connectionString = buildDatabaseUrl()
+  const client = new Client({ connectionString })
+  await client.connect()
 
   try {
-    console.info("[db:setup-search] Enabling pg_trgm and unaccent extensions...");
-    await client.query(`CREATE EXTENSION IF NOT EXISTS pg_trgm;`);
-    await client.query(`CREATE EXTENSION IF NOT EXISTS unaccent;`);
+    console.info(
+      "[db:setup-search] Enabling pg_trgm and unaccent extensions..."
+    )
+    await client.query(`CREATE EXTENSION IF NOT EXISTS pg_trgm;`)
+    await client.query(`CREATE EXTENSION IF NOT EXISTS unaccent;`)
     await client.query(`
       DO $$
       BEGIN
@@ -25,9 +27,11 @@ async function main() {
       EXCEPTION WHEN insufficient_privilege THEN
         RAISE NOTICE 'Skipping ALTER DATABASE pg_trgm.word_similarity_threshold (insufficient_privilege)';
       END $$;
-    `);
+    `)
 
-    console.info("[db:setup-search] Creating public.iris_normalize_search(text)...");
+    console.info(
+      "[db:setup-search] Creating public.iris_normalize_search(text)..."
+    )
     await client.query(`
       CREATE OR REPLACE FUNCTION public.iris_normalize_search(input text)
       RETURNS text
@@ -48,7 +52,7 @@ async function main() {
           )
         );
       $$;
-    `);
+    `)
 
     const indexStatements: Array<{ name: string; sql: string }> = [
       // Anime
@@ -170,22 +174,22 @@ async function main() {
         name: "idx_other_title_secondary_trgm",
         sql: `CREATE INDEX IF NOT EXISTS idx_other_title_secondary_trgm ON "Other" USING gin (public.iris_normalize_search("titleSecondary") gin_trgm_ops);`,
       },
-    ];
+    ]
 
     console.info(
       `[db:setup-search] Ensuring ${indexStatements.length} GIN trigram indexes...`
-    );
+    )
     for (const stmt of indexStatements) {
-      await client.query(stmt.sql);
+      await client.query(stmt.sql)
     }
 
-    console.info("[db:setup-search] Search extensions and GIN indexes ready.");
+    console.info("[db:setup-search] Search extensions and GIN indexes ready.")
   } finally {
-    await client.end();
+    await client.end()
   }
 }
 
 main().catch((err) => {
-  console.error("[db:setup-search] Failed:", err);
-  process.exit(1);
-});
+  console.error("[db:setup-search] Failed:", err)
+  process.exit(1)
+})

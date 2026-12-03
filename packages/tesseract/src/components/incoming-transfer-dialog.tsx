@@ -37,8 +37,8 @@ export function IncomingTransferDialog() {
   const currentOffer = pendingDirectOffers[0] ?? null
   const hasMultipleOrFolders = Boolean(
     currentOffer &&
-      (currentOffer.items.some((i) => i.kind === "folder") ||
-        currentOffer.items.filter((i) => i.kind !== "text").length > 1)
+    (currentOffer.items.some((i) => i.kind === "folder") ||
+      currentOffer.items.filter((i) => i.kind !== "text").length > 1)
   )
 
   return (
@@ -172,4 +172,3 @@ export function IncomingTransferDialog() {
     </Dialog>
   )
 }
-

@@ -140,7 +140,8 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
   })
 
   const handleGrabQueueItem = async (item: any) => {
-    const itemApp: ServarrApp = item._provider === "RADARR" ? "radarr" : "sonarr"
+    const itemApp: ServarrApp =
+      item._provider === "RADARR" ? "radarr" : "sonarr"
     setGrabbingId(item.id)
     try {
       const res = await servarrRequest(itemApp, `/queue/grab/${item.id}`, {

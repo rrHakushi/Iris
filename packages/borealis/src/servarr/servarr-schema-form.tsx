@@ -94,7 +94,9 @@ export function ServarrSchemaFields({
                   <p className="text-xs text-zinc-400">{field.helpText}</p>
                 )}
                 {field.helpTextWarning && (
-                  <p className="text-xs text-amber-400">{field.helpTextWarning}</p>
+                  <p className="text-xs text-amber-400">
+                    {field.helpTextWarning}
+                  </p>
                 )}
                 {err && <p className="text-xs text-red-400">{err}</p>}
               </div>
@@ -137,18 +139,23 @@ export function ServarrSchemaFields({
                 selectedKey={stringVal || null}
                 onSelectionChange={(next) => {
                   const nextStr = String(next ?? "")
-                  const matched = options.find((o) => String(o.value) === nextStr)
+                  const matched = options.find(
+                    (o) => String(o.value) === nextStr
+                  )
                   onChange(field.name, matched ? matched.value : nextStr)
                 }}
                 placeholder="Select..."
               >
-                <SelectTrigger className="bg-zinc-900 border-zinc-800 text-zinc-100">
+                <SelectTrigger className="border-zinc-800 bg-zinc-900 text-zinc-100">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectList>
                     {options.map((opt) => (
-                      <SelectItem key={String(opt.value)} id={String(opt.value)}>
+                      <SelectItem
+                        key={String(opt.value)}
+                        id={String(opt.value)}
+                      >
                         {opt.name}
                       </SelectItem>
                     ))}
@@ -168,7 +175,10 @@ export function ServarrSchemaFields({
             <div key={field.name} className="space-y-1.5 text-start">
               <Button
                 variant="outline"
-                disabled={actionBusy === (field.selectOptionsProviderAction || field.name)}
+                disabled={
+                  actionBusy ===
+                  (field.selectOptionsProviderAction || field.name)
+                }
                 onPress={async () => {
                   const act = field.selectOptionsProviderAction || field.name
                   setActionBusy(act)
@@ -203,7 +213,7 @@ export function ServarrSchemaFields({
                   value={val ?? ""}
                   placeholder={field.placeholder || ""}
                   onChange={(e) => onChange(field.name, e.target.value)}
-                  className="flex-1 bg-zinc-900 border-zinc-800 text-zinc-100"
+                  className="flex-1 border-zinc-800 bg-zinc-900 text-zinc-100"
                 />
                 <Button
                   type="button"
@@ -216,7 +226,11 @@ export function ServarrSchemaFields({
                     }))
                   }
                 >
-                  {show ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
+                  {show ? (
+                    <IconEyeOff className="size-4" />
+                  ) : (
+                    <IconEye className="size-4" />
+                  )}
                 </Button>
               </div>
               {field.helpText && (
@@ -249,11 +263,14 @@ export function ServarrSchemaFields({
                     onChange(
                       field.name,
                       isArrayVal
-                        ? e.target.value.split(",").map((s) => s.trim()).filter(Boolean)
+                        ? e.target.value
+                            .split(",")
+                            .map((s) => s.trim())
+                            .filter(Boolean)
                         : e.target.value
                     )
                   }
-                  className="bg-zinc-900 border-zinc-800 text-zinc-100"
+                  className="border-zinc-800 bg-zinc-900 text-zinc-100"
                 />
               ) : (
                 <Input
@@ -268,13 +285,16 @@ export function ServarrSchemaFields({
                     } else if (isArrayVal) {
                       onChange(
                         field.name,
-                        raw.split(",").map((s) => s.trim()).filter(Boolean)
+                        raw
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean)
                       )
                     } else {
                       onChange(field.name, raw)
                     }
                   }}
-                  className="flex-1 bg-zinc-900 border-zinc-800 text-zinc-100"
+                  className="flex-1 border-zinc-800 bg-zinc-900 text-zinc-100"
                 />
               )}
               {isPath && (
@@ -320,7 +340,8 @@ export interface ServarrProviderModalProps {
   isOpen: boolean
   onClose: () => void
   app: ServarrApp
-  resource: "indexer" | "downloadclient" | "importlist" | "metadata" | "autotagging"
+  resource:
+    "indexer" | "downloadclient" | "importlist" | "metadata" | "autotagging"
   title: string
   initialItem?: any | null
   schemas: any[]
@@ -340,9 +361,10 @@ export function ServarrProviderModal({
   const [draft, setDraft] = useState<any>(() => initialItem ?? null)
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
-  const [statusMsg, setStatusMsg] = useState<{ ok: boolean; text: string } | null>(
-    null
-  )
+  const [statusMsg, setStatusMsg] = useState<{
+    ok: boolean
+    text: string
+  } | null>(null)
   const [validationErrors, setValidationErrors] = useState<
     ServarrValidationError[]
   >([])
@@ -437,175 +459,175 @@ export function ServarrProviderModal({
     <Dialog
       isOpen={isOpen}
       onOpenChange={(open) => !open && onClose()}
-      className="max-w-2xl bg-zinc-950 border-zinc-800 text-zinc-100 p-6"
+      className="max-w-2xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100"
     >
       <DialogHeader>
-          <DialogTitle className="text-start">{title}</DialogTitle>
-        </DialogHeader>
+        <DialogTitle className="text-start">{title}</DialogTitle>
+      </DialogHeader>
 
-        <ScrollArea className="max-h-[65vh] pe-2">
-          {!draft ? (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {schemas.map((schema, idx) => (
-                <button
-                  key={`${schema.implementation}-${idx}`}
-                  type="button"
-                  onClick={() =>
-                    setDraft({
-                      ...structuredClone(schema),
-                      name: schema.implementationName || schema.implementation,
-                    })
-                  }
-                  className="flex flex-col items-start gap-1 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-start transition-colors hover:border-zinc-700 hover:bg-zinc-900"
-                >
-                  <span className="text-sm font-semibold text-zinc-100">
-                    {schema.implementationName || schema.implementation}
-                  </span>
-                  {schema.protocol && (
-                    <Badge variant="outline" className="text-[10px]">
-                      {schema.protocol}
-                    </Badge>
-                  )}
-                </button>
-              ))}
+      <ScrollArea className="max-h-[65vh] pe-2">
+        {!draft ? (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {schemas.map((schema, idx) => (
+              <button
+                key={`${schema.implementation}-${idx}`}
+                type="button"
+                onClick={() =>
+                  setDraft({
+                    ...structuredClone(schema),
+                    name: schema.implementationName || schema.implementation,
+                  })
+                }
+                className="flex flex-col items-start gap-1 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-start transition-colors hover:border-zinc-700 hover:bg-zinc-900"
+              >
+                <span className="text-sm font-semibold text-zinc-100">
+                  {schema.implementationName || schema.implementation}
+                </span>
+                {schema.protocol && (
+                  <Badge variant="outline" className="text-[10px]">
+                    {schema.protocol}
+                  </Badge>
+                )}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="space-y-1.5 text-start">
+              <Label className="text-xs font-medium text-zinc-200">Name</Label>
+              <Input
+                value={draft.name ?? ""}
+                onChange={(e) =>
+                  setDraft((prev: any) => ({ ...prev, name: e.target.value }))
+                }
+                className="border-zinc-800 bg-zinc-900 text-zinc-100"
+              />
             </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="space-y-1.5 text-start">
-                <Label className="text-xs font-medium text-zinc-200">Name</Label>
-                <Input
-                  value={draft.name ?? ""}
-                  onChange={(e) =>
-                    setDraft((prev: any) => ({ ...prev, name: e.target.value }))
+
+            {"enable" in draft && (
+              <div className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+                <Label className="text-sm text-zinc-100">Enable</Label>
+                <Switch
+                  isSelected={Boolean(draft.enable)}
+                  onChange={(v) =>
+                    setDraft((prev: any) => ({ ...prev, enable: v }))
                   }
-                  className="bg-zinc-900 border-zinc-800 text-zinc-100"
                 />
               </div>
-
-              {"enable" in draft && (
-                <div className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
-                  <Label className="text-sm text-zinc-100">Enable</Label>
-                  <Switch
-                    isSelected={Boolean(draft.enable)}
-                    onChange={(v) =>
-                      setDraft((prev: any) => ({ ...prev, enable: v }))
-                    }
-                  />
-                </div>
-              )}
-
-              {"enabled" in draft && (
-                <div className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
-                  <Label className="text-sm text-zinc-100">Enabled</Label>
-                  <Switch
-                    isSelected={Boolean(draft.enabled)}
-                    onChange={(v) =>
-                      setDraft((prev: any) => ({ ...prev, enabled: v }))
-                    }
-                  />
-                </div>
-              )}
-
-              {"enableRss" in draft && (
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  {(
-                    [
-                      ["enableRss", "Enable RSS"],
-                      ["enableAutomaticSearch", "Auto Search"],
-                      ["enableInteractiveSearch", "Interactive Search"],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <div
-                      key={key}
-                      className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-2.5"
-                    >
-                      <Label className="text-xs text-zinc-200">{label}</Label>
-                      <Switch
-                        isSelected={Boolean(draft[key])}
-                        onChange={(v) =>
-                          setDraft((prev: any) => ({ ...prev, [key]: v }))
-                        }
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {"priority" in draft && (
-                <div className="space-y-1.5 text-start">
-                  <Label className="text-xs font-medium text-zinc-200">
-                    Priority
-                  </Label>
-                  <Input
-                    type="number"
-                    value={draft.priority ?? 25}
-                    onChange={(e) =>
-                      setDraft((prev: any) => ({
-                        ...prev,
-                        priority: Number(e.target.value),
-                      }))
-                    }
-                    className="bg-zinc-900 border-zinc-800 text-zinc-100"
-                  />
-                </div>
-              )}
-
-              {Array.isArray(draft.fields) && (
-                <ServarrSchemaFields
-                  app={app}
-                  fields={draft.fields}
-                  onChange={updateField}
-                  onRunAction={handleAction}
-                  validationErrors={validationErrors}
-                />
-              )}
-            </div>
-          )}
-        </ScrollArea>
-
-        {statusMsg && (
-          <div
-            className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
-              statusMsg.ok
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                : "border-red-500/40 bg-red-500/10 text-red-300"
-            }`}
-          >
-            {statusMsg.ok ? (
-              <IconCheck className="size-4 shrink-0" />
-            ) : (
-              <IconAlertTriangle className="size-4 shrink-0" />
             )}
-            <span>{statusMsg.text}</span>
+
+            {"enabled" in draft && (
+              <div className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3">
+                <Label className="text-sm text-zinc-100">Enabled</Label>
+                <Switch
+                  isSelected={Boolean(draft.enabled)}
+                  onChange={(v) =>
+                    setDraft((prev: any) => ({ ...prev, enabled: v }))
+                  }
+                />
+              </div>
+            )}
+
+            {"enableRss" in draft && (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {(
+                  [
+                    ["enableRss", "Enable RSS"],
+                    ["enableAutomaticSearch", "Auto Search"],
+                    ["enableInteractiveSearch", "Interactive Search"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <div
+                    key={key}
+                    className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-2.5"
+                  >
+                    <Label className="text-xs text-zinc-200">{label}</Label>
+                    <Switch
+                      isSelected={Boolean(draft[key])}
+                      onChange={(v) =>
+                        setDraft((prev: any) => ({ ...prev, [key]: v }))
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {"priority" in draft && (
+              <div className="space-y-1.5 text-start">
+                <Label className="text-xs font-medium text-zinc-200">
+                  Priority
+                </Label>
+                <Input
+                  type="number"
+                  value={draft.priority ?? 25}
+                  onChange={(e) =>
+                    setDraft((prev: any) => ({
+                      ...prev,
+                      priority: Number(e.target.value),
+                    }))
+                  }
+                  className="border-zinc-800 bg-zinc-900 text-zinc-100"
+                />
+              </div>
+            )}
+
+            {Array.isArray(draft.fields) && (
+              <ServarrSchemaFields
+                app={app}
+                fields={draft.fields}
+                onChange={updateField}
+                onRunAction={handleAction}
+                validationErrors={validationErrors}
+              />
+            )}
           </div>
         )}
+      </ScrollArea>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onPress={onClose}>
-            Cancel
-          </Button>
-          {draft && (
-            <>
-              <Button
-                variant="outline"
-                disabled={testing || saving}
-                onPress={handleTest}
-                className="gap-1.5"
-              >
-                {testing ? (
-                  <Spinner className="size-3.5" />
-                ) : (
-                  <IconPlugConnected className="size-4" />
-                )}
-                Test
-              </Button>
-              <Button disabled={saving || testing} onPress={handleSave}>
-                {saving && <Spinner className="me-1.5 size-3.5" />}
-                Save
-              </Button>
-            </>
+      {statusMsg && (
+        <div
+          className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
+            statusMsg.ok
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+              : "border-red-500/40 bg-red-500/10 text-red-300"
+          }`}
+        >
+          {statusMsg.ok ? (
+            <IconCheck className="size-4 shrink-0" />
+          ) : (
+            <IconAlertTriangle className="size-4 shrink-0" />
           )}
-        </DialogFooter>
+          <span>{statusMsg.text}</span>
+        </div>
+      )}
+
+      <DialogFooter className="gap-2">
+        <Button variant="outline" onPress={onClose}>
+          Cancel
+        </Button>
+        {draft && (
+          <>
+            <Button
+              variant="outline"
+              disabled={testing || saving}
+              onPress={handleTest}
+              className="gap-1.5"
+            >
+              {testing ? (
+                <Spinner className="size-3.5" />
+              ) : (
+                <IconPlugConnected className="size-4" />
+              )}
+              Test
+            </Button>
+            <Button disabled={saving || testing} onPress={handleSave}>
+              {saving && <Spinner className="me-1.5 size-3.5" />}
+              Save
+            </Button>
+          </>
+        )}
+      </DialogFooter>
     </Dialog>
   )
 }

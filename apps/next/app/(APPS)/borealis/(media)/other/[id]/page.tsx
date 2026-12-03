@@ -58,9 +58,7 @@ export default async function OtherDetailPage({ params, searchParams }: Props) {
     notFound()
   }
 
-  const res = await (elysia.borealis as any)
-    .other({ otherId: numericId })
-    .get()
+  const res = await (elysia.borealis as any).other({ otherId: numericId }).get()
   if (res.error || !res.data) {
     notFound()
   }

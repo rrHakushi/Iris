@@ -225,7 +225,9 @@ export function Canvas({
       `[data-iris-path="${selectedPathKey}"]`
     )
     if (!targetEl) {
-      setToolbarPos((prev) => (prev.visible ? { ...prev, visible: false } : prev))
+      setToolbarPos((prev) =>
+        prev.visible ? { ...prev, visible: false } : prev
+      )
       return
     }
 
@@ -233,7 +235,9 @@ export function Canvas({
     const nodeRect = targetEl.getBoundingClientRect()
 
     if (nodeRect.bottom <= areaRect.top || nodeRect.top >= areaRect.bottom) {
-      setToolbarPos((prev) => (prev.visible ? { ...prev, visible: false } : prev))
+      setToolbarPos((prev) =>
+        prev.visible ? { ...prev, visible: false } : prev
+      )
       return
     }
 
@@ -375,7 +379,9 @@ export function Canvas({
     const nodeType = node.type || "div"
     const lowerType = nodeType.toLowerCase()
     const isSection = lowerType === "section"
-    const isContainer = EMPTY_CONTAINER_TYPES.has(nodeType) || EMPTY_CONTAINER_TYPES.has(lowerType)
+    const isContainer =
+      EMPTY_CONTAINER_TYPES.has(nodeType) ||
+      EMPTY_CONTAINER_TYPES.has(lowerType)
     const isEditingThisInline = editingInlinePathKey === pathKey
     const canInlineEdit =
       Boolean(onUpdateNodeText) &&
@@ -399,7 +405,8 @@ export function Canvas({
           }}
           className={cn(
             "my-1 cursor-pointer rounded-xl border border-destructive/50 bg-destructive/10 p-2 text-xs text-destructive transition-all",
-            selected && "ring-2 ring-primary ring-offset-2 ring-offset-background"
+            selected &&
+              "ring-2 ring-primary ring-offset-2 ring-offset-background"
           )}
         >
           Unknown component: <code>&lt;{nodeType}&gt;</code>
@@ -411,7 +418,8 @@ export function Canvas({
       renderSlotPreview(slotNode)
     )
     const isVoidElement =
-      typeof Component === "string" && VOID_HTML_TAGS.has(Component.toLowerCase())
+      typeof Component === "string" &&
+      VOID_HTML_TAGS.has(Component.toLowerCase())
 
     const hasChildren =
       node.children !== undefined &&
@@ -443,7 +451,7 @@ export function Canvas({
               }
             }}
             onBlur={() => commitInlineEdit(currentPath)}
-            className="w-full min-w-[6rem] rounded bg-background/95 px-1.5 py-0.5 text-inherit font-inherit ring-2 ring-primary outline-none"
+            className="font-inherit w-full min-w-[6rem] rounded bg-background/95 px-1.5 py-0.5 text-inherit ring-2 ring-primary outline-none"
           />
         )
       } else if (node.text !== undefined && node.text !== "") {
@@ -459,14 +467,17 @@ export function Canvas({
               e.stopPropagation()
               onSelectPath(currentPath)
             }}
-            className="@container group/slot flex min-h-20 w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-border/70 bg-muted/15 p-2 transition-colors hover:border-primary/60 hover:bg-primary/5"
+            className="group/slot @container flex min-h-20 w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-border/70 bg-muted/15 p-2 transition-colors hover:border-primary/60 hover:bg-primary/5"
           >
             {wireframeMode && (
               <div className="mb-1 hidden max-w-full truncate text-center font-mono text-[10px] tracking-wider text-muted-foreground/70 uppercase select-none @[125px]:block">
                 Empty {nodeType}
               </div>
             )}
-            <span title="Add component inside" className="inline-flex max-w-full">
+            <span
+              title="Add component inside"
+              className="inline-flex max-w-full"
+            >
               <Button
                 size="xs"
                 variant="outline"
@@ -482,7 +493,9 @@ export function Canvas({
                 className="max-w-full gap-1 bg-background/90 px-2 text-xs shadow-xs hover:border-primary hover:text-primary"
               >
                 <IconPlus className="size-3.5 shrink-0 text-primary" />
-                <span className="hidden truncate @[115px]:inline">Add block</span>
+                <span className="hidden truncate @[115px]:inline">
+                  Add block
+                </span>
               </Button>
             </span>
           </div>
@@ -499,7 +512,11 @@ export function Canvas({
     const handleSelectClick = (e: React.MouseEvent) => {
       e.stopPropagation()
       // Prevent accidental navigation inside anchors or button form submits
-      if (lowerType === "a" || lowerType === "button" || lowerType === "submit") {
+      if (
+        lowerType === "a" ||
+        lowerType === "button" ||
+        lowerType === "submit"
+      ) {
         e.preventDefault()
       }
       onSelectPath(currentPath)
@@ -708,7 +725,10 @@ export function Canvas({
       </div>
 
       {/* Scrollable Viewport Area + Non-Clipped Overlay Toolbar */}
-      <div ref={viewportAreaRef} className="relative min-h-0 flex-1 overflow-hidden">
+      <div
+        ref={viewportAreaRef}
+        className="relative min-h-0 flex-1 overflow-hidden"
+      >
         <div
           ref={scrollContainerRef}
           onClick={() => onSelectPath([])}
@@ -760,7 +780,9 @@ export function Canvas({
               variant="default"
               className="h-4 shrink-0 px-1.5 font-mono text-[10px] shadow-xs"
             >
-              {isRootSelected ? `Root <${selectedNode.type}>` : `<${selectedNode.type}>`}
+              {isRootSelected
+                ? `Root <${selectedNode.type}>`
+                : `<${selectedNode.type}>`}
             </Badge>
 
             {isRootSelected ? (
@@ -810,7 +832,9 @@ export function Canvas({
                   <Button
                     size="icon-xs"
                     variant="ghost"
-                    onPress={() => onSelectPath(getNodeParentPath(selectedPath))}
+                    onPress={() =>
+                      onSelectPath(getNodeParentPath(selectedPath))
+                    }
                     aria-label="Select Parent"
                   >
                     <IconCornerLeftUp className="size-3.5" />
@@ -896,7 +920,9 @@ export function Canvas({
                   </Button>
                 </span>
 
-                {!VOID_HTML_TAGS.has((selectedNode.type || "").toLowerCase()) && (
+                {!VOID_HTML_TAGS.has(
+                  (selectedNode.type || "").toLowerCase()
+                ) && (
                   <span title="Add child inside" className="inline-flex">
                     <Button
                       size="icon-xs"

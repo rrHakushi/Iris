@@ -67,7 +67,9 @@ function makeId(): string {
 function isElysiaUrl(inputUrl: string): boolean {
   try {
     const parsed = new URL(inputUrl, window.location.origin)
-    return parsed.pathname === "/elysia" || parsed.pathname.startsWith("/elysia/")
+    return (
+      parsed.pathname === "/elysia" || parsed.pathname.startsWith("/elysia/")
+    )
   } catch {
     return inputUrl.includes("/elysia/")
   }
@@ -82,7 +84,9 @@ function getPathAndQuery(inputUrl: string): string {
   }
 }
 
-function headersToRecord(headers?: HeadersInit | Headers): Record<string, string> {
+function headersToRecord(
+  headers?: HeadersInit | Headers
+): Record<string, string> {
   const out: Record<string, string> = {}
   if (!headers) return out
   try {
@@ -152,7 +156,9 @@ export function clearConsoleLogs() {
   notify()
 }
 
-export async function replayNetworkRequest(entry: NetworkLogEntry): Promise<void> {
+export async function replayNetworkRequest(
+  entry: NetworkLogEntry
+): Promise<void> {
   const fetchFn = window.fetch.bind(window)
   const headers = new Headers(entry.requestHeaders)
   headers.delete("content-length")
@@ -202,8 +208,7 @@ export function initDevInterceptors() {
     }
 
     const method = (
-      init?.method ||
-      (input instanceof Request ? input.method : "GET")
+      init?.method || (input instanceof Request ? input.method : "GET")
     ).toUpperCase()
 
     const reqHeaders = {
@@ -332,8 +337,7 @@ export function initDevInterceptors() {
 
   window.addEventListener("unhandledrejection", (event) => {
     const reason = event.reason
-    const msg =
-      reason instanceof Error ? reason.message : formatArg(reason)
+    const msg = reason instanceof Error ? reason.message : formatArg(reason)
     addConsoleEntry({
       id: makeId(),
       level: "error",

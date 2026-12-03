@@ -228,8 +228,7 @@ export function InfoSettingsTab({
     }))
   }
 
-  const isDirty =
-    JSON.stringify(draftProfile) !== JSON.stringify(savedProfile)
+  const isDirty = JSON.stringify(draftProfile) !== JSON.stringify(savedProfile)
 
   const handleDetectTimezone = () => {
     try {
@@ -405,7 +404,7 @@ export function InfoSettingsTab({
                       updateLocation(val, regionInput)
                     }}
                     disabled={isLoading || isSaving}
-                    className="flex h-8 w-full rounded-xl border border-border/60 bg-muted/20 px-3 py-1 text-xs shadow-2xs transition-colors focus:border-ring focus:outline-hidden placeholder:text-muted-foreground/60"
+                    className="flex h-8 w-full rounded-xl border border-border/60 bg-muted/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-muted-foreground/60 focus:border-ring focus:outline-hidden"
                   />
                   <datalist id="countries-list">
                     {allCountries.map((c) => (
@@ -475,7 +474,7 @@ export function InfoSettingsTab({
                     }))
                   }}
                   disabled={isLoading || isSaving}
-                  className="flex h-8 w-full rounded-xl border border-border/60 bg-muted/20 px-3 py-1 text-xs shadow-2xs transition-colors focus:border-ring focus:outline-hidden placeholder:text-muted-foreground/60"
+                  className="flex h-8 w-full rounded-xl border border-border/60 bg-muted/20 px-3 py-1 text-xs shadow-2xs transition-colors placeholder:text-muted-foreground/60 focus:border-ring focus:outline-hidden"
                 />
                 <datalist id="timezones-list">
                   {allTimezones.map((tz) => (

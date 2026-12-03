@@ -1,1 +1,1 @@
-export * from "./search-proxy.js";
+export * from "./search-proxy.js"

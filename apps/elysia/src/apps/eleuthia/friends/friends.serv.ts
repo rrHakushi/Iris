@@ -1,17 +1,24 @@
-import { prisma, countOf, or, and, toDate, type MediaType } from '@NamelessLiberty/db'
-import { getProfileCustomization } from '@NamelessLiberty/shared'
-import { BaseService } from '../../../core/base/base.serv'
-import { BadRequest, NotFound } from '../../../core/errors/http-errors'
-import { ActivityServ } from '../activity/activity.serv'
+import {
+  prisma,
+  countOf,
+  or,
+  and,
+  toDate,
+  type MediaType,
+} from "@NamelessLiberty/db"
+import { getProfileCustomization } from "@NamelessLiberty/shared"
+import { BaseService } from "../../../core/base/base.serv"
+import { BadRequest, NotFound } from "../../../core/errors/http-errors"
+import { ActivityServ } from "../activity/activity.serv"
 
 const VALID_MEDIA_TYPES = [
-  'anime',
-  'manga',
-  'movie',
-  'tv',
-  'game',
-  'book',
-  'music',
+  "anime",
+  "manga",
+  "movie",
+  "tv",
+  "game",
+  "book",
+  "music",
 ] as const
 
 type ValidMediaType = (typeof VALID_MEDIA_TYPES)[number]
@@ -28,33 +35,36 @@ export class EleuthiaFriendsServ extends BaseService {
     const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
     const skip = (page - 1) * limit
 
-    const friendsQuery = prisma.orm.public.Friend.where((f) => f.userId.eq(currentUserId))
+    const friendsQuery = prisma.orm.public.Friend.where((f) =>
+      f.userId.eq(currentUserId)
+    )
 
-    const [total, rawFriends, rawIncoming, rawOutgoing, rawBlocked] = await Promise.all([
-      countOf(friendsQuery),
-      friendsQuery
-        .include('friend')
-        .orderBy((f) => f.createdAt.desc())
-        .offset(skip)
-        .limit(limit)
-        .all(),
-      prisma.orm.public.FriendRequest.where((r) =>
-        and(r.receiverId.eq(currentUserId), r.status.eq('PENDING'))
-      )
-        .include('sender')
-        .orderBy((r) => r.createdAt.desc())
-        .all(),
-      prisma.orm.public.FriendRequest.where((r) =>
-        and(r.senderId.eq(currentUserId), r.status.eq('PENDING'))
-      )
-        .include('receiver')
-        .orderBy((r) => r.createdAt.desc())
-        .all(),
-      prisma.orm.public.UserBlock.where((b) => b.blockerId.eq(currentUserId))
-        .include('blocked')
-        .orderBy((b) => b.createdAt.desc())
-        .all(),
-    ])
+    const [total, rawFriends, rawIncoming, rawOutgoing, rawBlocked] =
+      await Promise.all([
+        countOf(friendsQuery),
+        friendsQuery
+          .include("friend")
+          .orderBy((f) => f.createdAt.desc())
+          .offset(skip)
+          .limit(limit)
+          .all(),
+        prisma.orm.public.FriendRequest.where((r) =>
+          and(r.receiverId.eq(currentUserId), r.status.eq("PENDING"))
+        )
+          .include("sender")
+          .orderBy((r) => r.createdAt.desc())
+          .all(),
+        prisma.orm.public.FriendRequest.where((r) =>
+          and(r.senderId.eq(currentUserId), r.status.eq("PENDING"))
+        )
+          .include("receiver")
+          .orderBy((r) => r.createdAt.desc())
+          .all(),
+        prisma.orm.public.UserBlock.where((b) => b.blockerId.eq(currentUserId))
+          .include("blocked")
+          .orderBy((b) => b.createdAt.desc())
+          .all(),
+      ])
 
     const totalPages = Math.max(1, Math.ceil(total / limit))
     const hasMore = page < totalPages
@@ -195,30 +205,37 @@ export class EleuthiaFriendsServ extends BaseService {
     ).first()
 
     if (!existing) {
-      throw new NotFound('Friend not found')
+      throw new NotFound("Friend not found")
     }
 
     const data: { isPrivate?: boolean; nickname?: string | null } = {}
     if (body.isPrivate !== undefined) data.isPrivate = Boolean(body.isPrivate)
-    if (body.nickname !== undefined) data.nickname = body.nickname?.trim() || null
+    if (body.nickname !== undefined)
+      data.nickname = body.nickname?.trim() || null
 
-    const updated = await prisma.orm.public.Friend.where((f) => f.id.eq(existing.id)).update(data)
+    const updated = await prisma.orm.public.Friend.where((f) =>
+      f.id.eq(existing.id)
+    ).update(data)
 
     if (body.isPrivate !== undefined) {
       const nextPrivate = Boolean(body.isPrivate)
       setImmediate(async () => {
         try {
-          const logs = await prisma.orm.public.ActivityLog
-            .where({ userId: currentUserId, type: 'FRIEND_ADDED' })
-            .select('id', 'metadata')
+          const logs = await prisma.orm.public.ActivityLog.where({
+            userId: currentUserId,
+            type: "FRIEND_ADDED",
+          })
+            .select("id", "metadata")
             .all()
           const matchingIds = logs
-            .filter((l: any) => (l.metadata as any)?.friendId === existing.friendId)
+            .filter(
+              (l: any) => (l.metadata as any)?.friendId === existing.friendId
+            )
             .map((l: any) => l.id)
           if (matchingIds.length > 0) {
-            await prisma.orm.public.ActivityLog
-              .where((a: any) => a.id.in(matchingIds))
-              .update({ isPrivate: nextPrivate })
+            await prisma.orm.public.ActivityLog.where((a: any) =>
+              a.id.in(matchingIds)
+            ).update({ isPrivate: nextPrivate })
           }
         } catch {}
       })
@@ -245,7 +262,7 @@ export class EleuthiaFriendsServ extends BaseService {
     ).first()
 
     if (!existing) {
-      throw new NotFound('Friendship not found')
+      throw new NotFound("Friendship not found")
     }
 
     const targetFriendId = existing.friendId
@@ -260,7 +277,7 @@ export class EleuthiaFriendsServ extends BaseService {
 
     return {
       success: true,
-      message: 'Friend removed successfully',
+      message: "Friend removed successfully",
     }
   }
 
@@ -270,7 +287,7 @@ export class EleuthiaFriendsServ extends BaseService {
   public static async listFriendRequests(
     currentUserId: string,
     query?: {
-      type?: 'incoming' | 'outgoing' | 'all'
+      type?: "incoming" | "outgoing" | "all"
       page?: number
       limit?: number
     }
@@ -278,12 +295,14 @@ export class EleuthiaFriendsServ extends BaseService {
     const page = Math.max(1, query?.page ?? 1)
     const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
     const skip = (page - 1) * limit
-    const type = query?.type ?? 'incoming'
+    const type = query?.type ?? "incoming"
 
-    let requestsQuery = prisma.orm.public.FriendRequest.where((r) => r.status.eq('PENDING'))
-    if (type === 'outgoing') {
+    let requestsQuery = prisma.orm.public.FriendRequest.where((r) =>
+      r.status.eq("PENDING")
+    )
+    if (type === "outgoing") {
       requestsQuery = requestsQuery.where((r) => r.senderId.eq(currentUserId))
-    } else if (type === 'all') {
+    } else if (type === "all") {
       requestsQuery = requestsQuery.where((r) =>
         or(r.receiverId.eq(currentUserId), r.senderId.eq(currentUserId))
       )
@@ -294,8 +313,8 @@ export class EleuthiaFriendsServ extends BaseService {
     const [total, rawRequests] = await Promise.all([
       countOf(requestsQuery),
       requestsQuery
-        .include('sender')
-        .include('receiver')
+        .include("sender")
+        .include("receiver")
         .orderBy((r) => r.createdAt.desc())
         .offset(skip)
         .limit(limit)
@@ -351,7 +370,11 @@ export class EleuthiaFriendsServ extends BaseService {
    */
   public static async sendFriendRequest(
     currentUserId: string,
-    body: { targetUserId?: string; targetUsername?: string; message?: string | null }
+    body: {
+      targetUserId?: string
+      targetUsername?: string
+      message?: string | null
+    }
   ) {
     let targetUserId = body.targetUserId?.trim()
 
@@ -366,15 +389,17 @@ export class EleuthiaFriendsServ extends BaseService {
     }
 
     if (!targetUserId) {
-      throw new BadRequest('Either targetUserId or targetUsername is required')
+      throw new BadRequest("Either targetUserId or targetUsername is required")
     }
 
     if (targetUserId === currentUserId) {
-      throw new BadRequest('You cannot send a friend request to yourself')
+      throw new BadRequest("You cannot send a friend request to yourself")
     }
 
     // Verify target user exists
-    const targetUser = await prisma.orm.public.User.where((u) => u.id.eq(targetUserId)).first()
+    const targetUser = await prisma.orm.public.User.where((u) =>
+      u.id.eq(targetUserId)
+    ).first()
 
     if (!targetUser) {
       throw new NotFound(`User with ID "${targetUserId}" not found`)
@@ -389,7 +414,7 @@ export class EleuthiaFriendsServ extends BaseService {
     ).first()
 
     if (isBlocked) {
-      throw new BadRequest('Cannot send friend request to blocked user')
+      throw new BadRequest("Cannot send friend request to blocked user")
     }
 
     // Check if already friends
@@ -401,7 +426,7 @@ export class EleuthiaFriendsServ extends BaseService {
     ).first()
 
     if (alreadyFriends) {
-      throw new BadRequest('You are already friends with this user')
+      throw new BadRequest("You are already friends with this user")
     }
 
     // Check if caller already sent pending request
@@ -409,12 +434,12 @@ export class EleuthiaFriendsServ extends BaseService {
       and(
         r.senderId.eq(currentUserId),
         r.receiverId.eq(targetUserId),
-        r.status.eq('PENDING')
+        r.status.eq("PENDING")
       )
     ).first()
 
     if (existingOutgoing) {
-      throw new BadRequest('Friend request already sent and pending')
+      throw new BadRequest("Friend request already sent and pending")
     }
 
     // Check if target user already sent a pending request to caller (Mutual request)
@@ -422,7 +447,7 @@ export class EleuthiaFriendsServ extends BaseService {
       and(
         r.senderId.eq(targetUserId),
         r.receiverId.eq(currentUserId),
-        r.status.eq('PENDING')
+        r.status.eq("PENDING")
       )
     ).first()
 
@@ -447,12 +472,14 @@ export class EleuthiaFriendsServ extends BaseService {
             friendId: currentUserId,
           })
         }
-        await tx.orm.public.FriendRequest.where((r) => r.id.eq(existingIncoming.id)).deleteAll()
+        await tx.orm.public.FriendRequest.where((r) =>
+          r.id.eq(existingIncoming.id)
+        ).deleteAll()
       })
 
       return {
         success: true,
-        message: 'Mutual friend request accepted, you are now friends!',
+        message: "Mutual friend request accepted, you are now friends!",
         requestId: existingIncoming.id,
       }
     }
@@ -462,12 +489,12 @@ export class EleuthiaFriendsServ extends BaseService {
       senderId: currentUserId,
       receiverId: targetUserId,
       message: body.message?.trim() || null,
-      status: 'PENDING',
+      status: "PENDING",
     })
 
     return {
       success: true,
-      message: 'Friend request sent successfully',
+      message: "Friend request sent successfully",
       requestId: newRequest.id,
     }
   }
@@ -482,16 +509,16 @@ export class EleuthiaFriendsServ extends BaseService {
     const friendRequest = await prisma.orm.public.FriendRequest.where((r) =>
       r.id.eq(requestId.trim())
     )
-      .include('sender')
-      .include('receiver')
+      .include("sender")
+      .include("receiver")
       .first()
 
     if (!friendRequest || friendRequest.receiverId !== currentUserId) {
-      throw new NotFound('Friend request not found')
+      throw new NotFound("Friend request not found")
     }
 
-    if (friendRequest.status !== 'PENDING') {
-      throw new BadRequest('Friend request is not pending')
+    if (friendRequest.status !== "PENDING") {
+      throw new BadRequest("Friend request is not pending")
     }
 
     // Bilateral friendship creation + remove request
@@ -514,11 +541,17 @@ export class EleuthiaFriendsServ extends BaseService {
           friendId: currentUserId,
         })
       }
-      await tx.orm.public.FriendRequest.where((r) => r.id.eq(friendRequest.id)).deleteAll()
+      await tx.orm.public.FriendRequest.where((r) =>
+        r.id.eq(friendRequest.id)
+      ).deleteAll()
     })
 
-    const senderProfile = friendRequest.sender ? getProfileCustomization(friendRequest.sender.customization) : null
-    const receiverProfile = friendRequest.receiver ? getProfileCustomization(friendRequest.receiver.customization) : null
+    const senderProfile = friendRequest.sender
+      ? getProfileCustomization(friendRequest.sender.customization)
+      : null
+    const receiverProfile = friendRequest.receiver
+      ? getProfileCustomization(friendRequest.receiver.customization)
+      : null
 
     ActivityServ.recordFriendActivity({
       userId: currentUserId,
@@ -538,7 +571,7 @@ export class EleuthiaFriendsServ extends BaseService {
 
     return {
       success: true,
-      message: 'Friend request accepted successfully',
+      message: "Friend request accepted successfully",
       friendId: friendRequest.senderId,
     }
   }
@@ -555,14 +588,16 @@ export class EleuthiaFriendsServ extends BaseService {
     ).first()
 
     if (!friendRequest || friendRequest.receiverId !== currentUserId) {
-      throw new NotFound('Friend request not found')
+      throw new NotFound("Friend request not found")
     }
 
-    await prisma.orm.public.FriendRequest.where((r) => r.id.eq(friendRequest.id)).deleteAll()
+    await prisma.orm.public.FriendRequest.where((r) =>
+      r.id.eq(friendRequest.id)
+    ).deleteAll()
 
     return {
       success: true,
-      message: 'Friend request declined successfully',
+      message: "Friend request declined successfully",
     }
   }
 
@@ -572,29 +607,31 @@ export class EleuthiaFriendsServ extends BaseService {
   public static async respondFriendRequest(
     currentUserId: string,
     requestId: string,
-    action: 'ACCEPT' | 'DECLINE' | 'BLOCK'
+    action: "ACCEPT" | "DECLINE" | "BLOCK"
   ) {
-    if (action === 'ACCEPT') {
+    if (action === "ACCEPT") {
       return await this.acceptFriendRequest(currentUserId, requestId)
     }
 
-    if (action === 'DECLINE') {
+    if (action === "DECLINE") {
       return await this.declineFriendRequest(currentUserId, requestId)
     }
 
-    if (action === 'BLOCK') {
+    if (action === "BLOCK") {
       const request = await prisma.orm.public.FriendRequest.where((r) =>
         r.id.eq(requestId.trim())
       ).first()
       if (!request || request.receiverId !== currentUserId) {
-        throw new NotFound('Friend request not found')
+        throw new NotFound("Friend request not found")
       }
       const senderId = request.senderId
-      await prisma.orm.public.FriendRequest.where((r) => r.id.eq(request.id)).deleteAll()
+      await prisma.orm.public.FriendRequest.where((r) =>
+        r.id.eq(request.id)
+      ).deleteAll()
       await this.blockUser(currentUserId, { targetUserId: senderId })
       return {
         success: true,
-        message: 'Friend request rejected and user blocked',
+        message: "Friend request rejected and user blocked",
       }
     }
 
@@ -613,14 +650,16 @@ export class EleuthiaFriendsServ extends BaseService {
     ).first()
 
     if (!friendRequest) {
-      throw new NotFound('Friend request not found')
+      throw new NotFound("Friend request not found")
     }
 
-    await prisma.orm.public.FriendRequest.where((r) => r.id.eq(friendRequest.id)).deleteAll()
+    await prisma.orm.public.FriendRequest.where((r) =>
+      r.id.eq(friendRequest.id)
+    ).deleteAll()
 
     return {
       success: true,
-      message: 'Friend request cancelled successfully',
+      message: "Friend request cancelled successfully",
     }
   }
 
@@ -644,16 +683,18 @@ export class EleuthiaFriendsServ extends BaseService {
     }
 
     if (!targetUserId) {
-      throw new BadRequest('Either targetUserId or targetUsername is required')
+      throw new BadRequest("Either targetUserId or targetUsername is required")
     }
 
     if (targetUserId === currentUserId) {
-      throw new BadRequest('You cannot block yourself')
+      throw new BadRequest("You cannot block yourself")
     }
 
-    const targetUser = await prisma.orm.public.User.where((u) => u.id.eq(targetUserId)).first()
+    const targetUser = await prisma.orm.public.User.where((u) =>
+      u.id.eq(targetUserId)
+    ).first()
     if (!targetUser) {
-      throw new NotFound('User not found')
+      throw new NotFound("User not found")
     }
 
     await prisma.transaction(async (tx) => {
@@ -685,17 +726,14 @@ export class EleuthiaFriendsServ extends BaseService {
 
     return {
       success: true,
-      message: 'User blocked successfully',
+      message: "User blocked successfully",
     }
   }
 
   /**
    * Unblock a user by block record ID or blocked user ID.
    */
-  public static async unblockUser(
-    currentUserId: string,
-    blockId: string
-  ) {
+  public static async unblockUser(currentUserId: string, blockId: string) {
     const trimmed = blockId.trim()
     const block = await prisma.orm.public.UserBlock.where((b) =>
       and(
@@ -705,14 +743,16 @@ export class EleuthiaFriendsServ extends BaseService {
     ).first()
 
     if (!block) {
-      throw new NotFound('Blocked user record not found')
+      throw new NotFound("Blocked user record not found")
     }
 
-    await prisma.orm.public.UserBlock.where((b) => b.id.eq(block.id)).deleteAll()
+    await prisma.orm.public.UserBlock.where((b) =>
+      b.id.eq(block.id)
+    ).deleteAll()
 
     return {
       success: true,
-      message: 'User unblocked successfully',
+      message: "User unblocked successfully",
     }
   }
 
@@ -728,7 +768,7 @@ export class EleuthiaFriendsServ extends BaseService {
 
     if (!VALID_MEDIA_TYPES.includes(normType)) {
       throw new BadRequest(
-        `Invalid media type "${mediaType}". Valid types: ${VALID_MEDIA_TYPES.join(', ')}`
+        `Invalid media type "${mediaType}". Valid types: ${VALID_MEDIA_TYPES.join(", ")}`
       )
     }
 
@@ -736,7 +776,7 @@ export class EleuthiaFriendsServ extends BaseService {
     const friends = await prisma.orm.public.Friend.where((f) =>
       f.userId.eq(currentUserId)
     )
-      .include('friend', (u) => u.select('id', 'username', 'customization'))
+      .include("friend", (u) => u.select("id", "username", "customization"))
       .all()
 
     if (friends.length === 0) {
@@ -799,14 +839,14 @@ export class EleuthiaFriendsServ extends BaseService {
       })
     }
 
-    if (normType === 'anime') {
+    if (normType === "anime") {
       const entries = await prisma.orm.public.AnimeList.where((a) =>
         and(a.userId.in(friendIds), a.animeId.eq(mediaId), a.private.eq(false))
       ).all()
       for (const e of entries) {
         formatEntry(e.userId, e.status, e.progress, null, e.score, e.updatedAt)
       }
-    } else if (normType === 'manga') {
+    } else if (normType === "manga") {
       const entries = await prisma.orm.public.MangaList.where((m) =>
         and(m.userId.in(friendIds), m.mangaId.eq(mediaId), m.private.eq(false))
       ).all()
@@ -820,28 +860,28 @@ export class EleuthiaFriendsServ extends BaseService {
           e.updatedAt
         )
       }
-    } else if (normType === 'movie') {
+    } else if (normType === "movie") {
       const entries = await prisma.orm.public.MovieList.where((m) =>
         and(m.userId.in(friendIds), m.movieId.eq(mediaId), m.private.eq(false))
       ).all()
       for (const e of entries) {
         formatEntry(e.userId, e.status, null, null, e.score, e.updatedAt)
       }
-    } else if (normType === 'tv') {
+    } else if (normType === "tv") {
       const entries = await prisma.orm.public.TvList.where((t) =>
         and(t.userId.in(friendIds), t.tvId.eq(mediaId), t.private.eq(false))
       ).all()
       for (const e of entries) {
         formatEntry(e.userId, e.status, e.progress, null, e.score, e.updatedAt)
       }
-    } else if (normType === 'game') {
+    } else if (normType === "game") {
       const entries = await prisma.orm.public.GameList.where((g) =>
         and(g.userId.in(friendIds), g.gameId.eq(mediaId), g.private.eq(false))
       ).all()
       for (const e of entries) {
         formatEntry(e.userId, e.status, null, null, e.score, e.updatedAt)
       }
-    } else if (normType === 'book') {
+    } else if (normType === "book") {
       const entries = await prisma.orm.public.BookList.where((b) =>
         and(b.userId.in(friendIds), b.bookId.eq(mediaId), b.private.eq(false))
       ).all()
@@ -855,7 +895,7 @@ export class EleuthiaFriendsServ extends BaseService {
           e.updatedAt
         )
       }
-    } else if (normType === 'music') {
+    } else if (normType === "music") {
       const entries = await prisma.orm.public.MusicList.where((m) =>
         and(m.userId.in(friendIds), m.musicId.eq(mediaId), m.private.eq(false))
       ).all()
@@ -891,7 +931,7 @@ export class EleuthiaFriendsServ extends BaseService {
     ).all()
 
     if (validFriends.length === 0) {
-      throw new BadRequest('No valid friends selected')
+      throw new BadRequest("No valid friends selected")
     }
 
     // Optional activity logging
@@ -899,7 +939,7 @@ export class EleuthiaFriendsServ extends BaseService {
       const upperMediaType = body.mediaType.toUpperCase() as MediaType
       await prisma.orm.public.ActivityLog.create({
         userId: currentUserId,
-        type: 'RECOMMENDATION_POSTED',
+        type: "RECOMMENDATION_POSTED",
         mediaType: upperMediaType,
         mediaId: body.mediaId,
         title: `Recommended "${body.mediaTitle}" to ${validFriends.length} friend(s)`,
@@ -916,10 +956,8 @@ export class EleuthiaFriendsServ extends BaseService {
 
     return {
       success: true,
-      message: 'Media recommendation sent to friend(s)',
+      message: "Media recommendation sent to friend(s)",
       sentCount: validFriends.length,
     }
   }
 }
-
-

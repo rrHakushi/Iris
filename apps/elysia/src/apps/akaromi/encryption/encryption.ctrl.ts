@@ -1,18 +1,18 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { AkaromiEncryptionModel } from './encryption.model'
-import { AkaromiEncryptionServ } from './encryption.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { AkaromiEncryptionModel } from "./encryption.model"
+import { AkaromiEncryptionServ } from "./encryption.serv"
 
-export const akaromiEncryption = new Elysia({ prefix: '/akaromi/encryption' })
+export const akaromiEncryption = new Elysia({ prefix: "/akaromi/encryption" })
   .use(session())
 
   // --- 1. GET /akaromi/encryption/keys (Get user encryption keys & salt) ---
   .get(
-    '/keys',
+    "/keys",
     {
       detail: {
-        summary: 'Get user post-quantum encryption keys and cryptographic salt',
-        tags: ['Akaromi Encryption'],
+        summary: "Get user post-quantum encryption keys and cryptographic salt",
+        tags: ["Akaromi Encryption"],
       },
       response: {
         200: AkaromiEncryptionModel.encryptionKeysResponse,

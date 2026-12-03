@@ -1,7 +1,7 @@
-import { BaseService } from '../../../core/base/base.serv'
-import { BadRequest } from '../../../core/errors/http-errors'
-import { BorealisExternalSearchServ } from './external-search.serv'
-import type { PreviewResult } from '../sync/media-preview.syncer'
+import { BaseService } from "../../../core/base/base.serv"
+import { BadRequest } from "../../../core/errors/http-errors"
+import { BorealisExternalSearchServ } from "./external-search.serv"
+import type { PreviewResult } from "../sync/media-preview.syncer"
 import {
   searchAnimeRaw,
   searchBookRaw,
@@ -14,29 +14,29 @@ import {
   searchPersonRaw,
   searchStudioRaw,
   searchTvRaw,
-} from './search-query.helper'
+} from "./search-query.helper"
 
 export interface SearchQuery {
   q: string
   category?:
-    | 'media'
-    | 'anime'
-    | 'manga'
-    | 'movies'
-    | 'movie'
-    | 'tv'
-    | 'games'
-    | 'game'
-    | 'music'
-    | 'books'
-    | 'book'
-    | 'characters'
-    | 'character'
-    | 'people'
-    | 'staff'
-    | 'studios'
-    | 'studio'
-    | 'other'
+    | "media"
+    | "anime"
+    | "manga"
+    | "movies"
+    | "movie"
+    | "tv"
+    | "games"
+    | "game"
+    | "music"
+    | "books"
+    | "book"
+    | "characters"
+    | "character"
+    | "people"
+    | "staff"
+    | "studios"
+    | "studio"
+    | "other"
   page?: number
   limit?: number
   external?: boolean | string
@@ -88,29 +88,29 @@ export class BorealisSearchServ extends BaseService {
     }
 
     const cleanQuery = rawQuery.trim()
-    const category = query.category || 'media'
+    const category = query.category || "media"
     const page = Math.max(1, Number(query.page || 1))
     const limit = Math.min(50, Math.max(1, Number(query.limit || 20)))
     const skip = (page - 1) * limit
     const isExternal =
       query.external === true ||
-      query.external === 'true' ||
-      query.external === '1'
+      query.external === "true" ||
+      query.external === "1"
 
     let externalStubs: PreviewResult[] = []
     if (
       isExternal &&
       [
-        'anime',
-        'manga',
-        'movies',
-        'tv',
-        'games',
-        'books',
-        'music',
-        'characters',
-        'people',
-        'staff',
+        "anime",
+        "manga",
+        "movies",
+        "tv",
+        "games",
+        "books",
+        "music",
+        "characters",
+        "people",
+        "staff",
       ].includes(category)
     ) {
       externalStubs = await BorealisExternalSearchServ.enqueueSearchFetch(
@@ -139,79 +139,145 @@ export class BorealisSearchServ extends BaseService {
     })
 
     switch (category) {
-      case 'anime': {
+      case "anime": {
         const { items, hasMore } = await searchAnimeRaw(cleanQuery, limit, skip)
-        const merged = mergeWithExternal(items, externalStubs, 'anime', skip, hasMore)
+        const merged = mergeWithExternal(
+          items,
+          externalStubs,
+          "anime",
+          skip,
+          hasMore
+        )
         return formatPaginated(merged.results, merged.total, merged.hasMore)
       }
 
-      case 'manga': {
+      case "manga": {
         const { items, hasMore } = await searchMangaRaw(cleanQuery, limit, skip)
-        const merged = mergeWithExternal(items, externalStubs, 'manga', skip, hasMore)
+        const merged = mergeWithExternal(
+          items,
+          externalStubs,
+          "manga",
+          skip,
+          hasMore
+        )
         return formatPaginated(merged.results, merged.total, merged.hasMore)
       }
 
-      case 'movie':
-      case 'movies': {
+      case "movie":
+      case "movies": {
         const { items, hasMore } = await searchMovieRaw(cleanQuery, limit, skip)
-        const merged = mergeWithExternal(items, externalStubs, 'movie', skip, hasMore)
+        const merged = mergeWithExternal(
+          items,
+          externalStubs,
+          "movie",
+          skip,
+          hasMore
+        )
         return formatPaginated(merged.results, merged.total, merged.hasMore)
       }
 
-      case 'tv': {
+      case "tv": {
         const { items, hasMore } = await searchTvRaw(cleanQuery, limit, skip)
-        const merged = mergeWithExternal(items, externalStubs, 'tv', skip, hasMore)
+        const merged = mergeWithExternal(
+          items,
+          externalStubs,
+          "tv",
+          skip,
+          hasMore
+        )
         return formatPaginated(merged.results, merged.total, merged.hasMore)
       }
 
-      case 'game':
-      case 'games': {
+      case "game":
+      case "games": {
         const { items, hasMore } = await searchGameRaw(cleanQuery, limit, skip)
-        const merged = mergeWithExternal(items, externalStubs, 'game', skip, hasMore)
+        const merged = mergeWithExternal(
+          items,
+          externalStubs,
+          "game",
+          skip,
+          hasMore
+        )
         return formatPaginated(merged.results, merged.total, merged.hasMore)
       }
 
-      case 'music': {
+      case "music": {
         const { items, hasMore } = await searchMusicRaw(cleanQuery, limit, skip)
-        const merged = mergeWithExternal(items, externalStubs, 'music', skip, hasMore)
+        const merged = mergeWithExternal(
+          items,
+          externalStubs,
+          "music",
+          skip,
+          hasMore
+        )
         return formatPaginated(merged.results, merged.total, merged.hasMore)
       }
 
-      case 'book':
-      case 'books': {
+      case "book":
+      case "books": {
         const { items, hasMore } = await searchBookRaw(cleanQuery, limit, skip)
-        const merged = mergeWithExternal(items, externalStubs, 'book', skip, hasMore)
+        const merged = mergeWithExternal(
+          items,
+          externalStubs,
+          "book",
+          skip,
+          hasMore
+        )
         return formatPaginated(merged.results, merged.total, merged.hasMore)
       }
 
-      case 'character':
-      case 'characters': {
-        const { items, hasMore } = await searchCharacterRaw(cleanQuery, limit, skip)
-        const merged = mergeWithExternal(items, externalStubs, 'characters', skip, hasMore)
+      case "character":
+      case "characters": {
+        const { items, hasMore } = await searchCharacterRaw(
+          cleanQuery,
+          limit,
+          skip
+        )
+        const merged = mergeWithExternal(
+          items,
+          externalStubs,
+          "characters",
+          skip,
+          hasMore
+        )
         return formatPaginated(merged.results, merged.total, merged.hasMore)
       }
 
-      case 'staff':
-      case 'people': {
-        const { items, hasMore } = await searchPersonRaw(cleanQuery, limit, skip)
-        const merged = mergeWithExternal(items, externalStubs, 'people', skip, hasMore)
+      case "staff":
+      case "people": {
+        const { items, hasMore } = await searchPersonRaw(
+          cleanQuery,
+          limit,
+          skip
+        )
+        const merged = mergeWithExternal(
+          items,
+          externalStubs,
+          "people",
+          skip,
+          hasMore
+        )
         return formatPaginated(merged.results, merged.total, merged.hasMore)
       }
 
-      case 'studio':
-      case 'studios': {
-        const { items, hasMore } = await searchStudioRaw(cleanQuery, limit, skip)
+      case "studio":
+      case "studios": {
+        const { items, hasMore } = await searchStudioRaw(
+          cleanQuery,
+          limit,
+          skip
+        )
         const total = skip + items.length + (hasMore ? 1 : 0)
         return formatPaginated(items, total, hasMore)
       }
 
-      case 'other': {
+      case "other": {
         const { items, hasMore } = await searchOtherRaw(cleanQuery, limit, skip)
         const total = skip + items.length + (hasMore ? 1 : 0)
         return formatPaginated(items, total, hasMore)
       }
 
-      case 'media':
+      case "media":
       default: {
         const [anime, manga, tv, movie, game, book, music, other] =
           await Promise.all([
@@ -226,19 +292,24 @@ export class BorealisSearchServ extends BaseService {
           ])
 
         const combined = [
-          ...anime.items.map((x) => ({ ...x, mediaType: 'anime' })),
-          ...manga.items.map((x) => ({ ...x, mediaType: 'manga' })),
-          ...tv.items.map((x) => ({ ...x, mediaType: 'tv' })),
-          ...movie.items.map((x) => ({ ...x, mediaType: 'movie' })),
-          ...game.items.map((x) => ({ ...x, mediaType: 'game' })),
-          ...book.items.map((x) => ({ ...x, mediaType: 'book' })),
-          ...music.items.map((x) => ({ ...x, mediaType: 'music' })),
-          ...other.items.map((x) => ({ ...x, mediaType: 'other' })),
+          ...anime.items.map((x) => ({ ...x, mediaType: "anime" })),
+          ...manga.items.map((x) => ({ ...x, mediaType: "manga" })),
+          ...tv.items.map((x) => ({ ...x, mediaType: "tv" })),
+          ...movie.items.map((x) => ({ ...x, mediaType: "movie" })),
+          ...game.items.map((x) => ({ ...x, mediaType: "game" })),
+          ...book.items.map((x) => ({ ...x, mediaType: "book" })),
+          ...music.items.map((x) => ({ ...x, mediaType: "music" })),
+          ...other.items.map((x) => ({ ...x, mediaType: "other" })),
         ]
 
         const total = combined.length
         const results = combined.slice(skip, skip + limit)
-        return formatPaginated(results, total, skip + results.length < total, 'media')
+        return formatPaginated(
+          results,
+          total,
+          skip + results.length < total,
+          "media"
+        )
       }
     }
   }

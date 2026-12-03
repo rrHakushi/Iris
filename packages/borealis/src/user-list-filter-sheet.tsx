@@ -131,7 +131,12 @@ export interface UserListFilterFacets {
   seasons?: Array<{ value: string; count: number }>
   countries?: Array<{ value: string; count: number }>
   privacyCounts?: { public: number; private: number }
-  notesCounts?: { withNotes?: number; withoutNotes?: number; hasNotes?: number; noNotes?: number }
+  notesCounts?: {
+    withNotes?: number
+    withoutNotes?: number
+    hasNotes?: number
+    noNotes?: number
+  }
   adultCounts?: { sfw: number; nsfw: number }
 }
 
@@ -170,25 +175,16 @@ export function countActiveFilters(filters: UserListFilterState): number {
   if (filters.mediaStatuses.length > 0) count += filters.mediaStatuses.length
   if (filters.genres.length > 0) count += filters.genres.length
   if (filters.companies.length > 0) count += filters.companies.length
-  if (
-    filters.seriesProgressMin !== null ||
-    filters.seriesProgressMax !== null
-  )
+  if (filters.seriesProgressMin !== null || filters.seriesProgressMax !== null)
     count++
   if (
     filters.seriesSecondaryProgressMin !== null ||
     filters.seriesSecondaryProgressMax !== null
   )
     count++
-  if (
-    filters.seriesScoreMin !== null &&
-    filters.seriesScoreMin !== undefined
-  )
+  if (filters.seriesScoreMin !== null && filters.seriesScoreMin !== undefined)
     count++
-  if (
-    filters.seriesScoreMax !== null &&
-    filters.seriesScoreMax !== undefined
-  )
+  if (filters.seriesScoreMax !== null && filters.seriesScoreMax !== undefined)
     count++
   if (filters.staff && filters.staff.length > 0) count += filters.staff.length
   if (filters.adult !== "all") count++
@@ -219,25 +215,25 @@ function FilterAccordionRow({
   children,
 }: FilterAccordionRowProps): React.JSX.Element {
   return (
-    <div className="border-b border-zinc-800/60 last:border-b-0 transition-colors">
+    <div className="border-b border-zinc-800/60 transition-colors last:border-b-0">
       <button
         type="button"
         onClick={onToggle}
         className={cn(
-          "flex w-full items-center justify-between px-5 py-2.5 text-start transition-colors cursor-pointer select-none",
+          "flex w-full cursor-pointer items-center justify-between px-5 py-2.5 text-start transition-colors select-none",
           isOpen
             ? "bg-zinc-900/50 text-white"
             : "text-zinc-300 hover:bg-zinc-800/40 hover:text-white"
         )}
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex min-w-0 items-center gap-3">
           <Icon className="size-4 shrink-0 text-zinc-400" />
-          <span className="text-xs font-semibold tracking-wide truncate text-zinc-200">
+          <span className="truncate text-xs font-semibold tracking-wide text-zinc-200">
             {label}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex shrink-0 items-center gap-2">
           {activeCount > 0 && (
             <Badge
               variant="default"
@@ -256,7 +252,7 @@ function FilterAccordionRow({
       </button>
 
       {isOpen && (
-        <div className="border-t border-zinc-800/40 bg-zinc-950/60 px-5 pt-3 pb-4 animate-in fade-in-50 duration-150">
+        <div className="animate-in border-t border-zinc-800/40 bg-zinc-950/60 px-5 pt-3 pb-4 duration-150 fade-in-50">
           {children}
         </div>
       )}
@@ -277,7 +273,9 @@ export function UserListFilterSheet({
   const [localFilters, setLocalFilters] = useState<UserListFilterState>(filters)
 
   // Track which dropdown accordion rows are expanded
-  const [openDropdowns, setOpenDropdowns] = useState<Record<string, boolean>>({})
+  const [openDropdowns, setOpenDropdowns] = useState<Record<string, boolean>>(
+    {}
+  )
 
   // Search states for genres & companies
   const [genreSearch, setGenreSearch] = useState("")
@@ -297,7 +295,10 @@ export function UserListFilterSheet({
     return () => clearTimeout(timer)
   }, [localFilters, filters, onFiltersChange])
 
-  const activeCount = useMemo(() => countActiveFilters(localFilters), [localFilters])
+  const activeCount = useMemo(
+    () => countActiveFilters(localFilters),
+    [localFilters]
+  )
 
   const toggleDropdown = (id: string) => {
     setOpenDropdowns((prev) => ({ ...prev, [id]: !prev[id] }))
@@ -334,7 +335,9 @@ export function UserListFilterSheet({
   const toggleYearFilter = (yr: number) => {
     setLocalFilters((prev) => {
       const exists = prev.years.includes(yr)
-      const next = exists ? prev.years.filter((y) => y !== yr) : [...prev.years, yr]
+      const next = exists
+        ? prev.years.filter((y) => y !== yr)
+        : [...prev.years, yr]
       return { ...prev, years: next }
     })
   }
@@ -442,12 +445,12 @@ export function UserListFilterSheet({
       onOpenChange={onOpenChange}
       side="right"
       showCloseButton={false}
-      className="w-full sm:max-w-md border-s border-frost bg-background/95 p-0 text-foreground shadow-2xl backdrop-blur-2xl flex flex-col"
+      className="border-frost flex w-full flex-col border-s bg-background/95 p-0 text-foreground shadow-2xl backdrop-blur-2xl sm:max-w-md"
     >
       {trigger && <SheetTrigger>{trigger}</SheetTrigger>}
 
       {/* Top Header */}
-      <div className="flex items-center justify-between border-b border-frost/60 px-5 py-4">
+      <div className="border-frost/60 flex items-center justify-between border-b px-5 py-4">
         <div className="flex items-center gap-2">
           <IconFilter className="size-4.5 text-primary" />
           <SheetTitle className="font-heading text-base font-bold text-foreground">
@@ -472,7 +475,7 @@ export function UserListFilterSheet({
               variant="ghost"
               size="sm"
               onPress={handleReset}
-              className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              className="h-7 cursor-pointer gap-1 text-xs text-muted-foreground hover:text-foreground"
             >
               <IconRotate className="size-3.5" />
               <span>Reset</span>
@@ -481,20 +484,20 @@ export function UserListFilterSheet({
           <SheetClose
             variant="ghost"
             size="icon-sm"
-            className="size-7 rounded-lg border border-zinc-700/60 bg-zinc-900/80 text-zinc-200 hover:text-white hover:bg-zinc-800 cursor-pointer"
+            className="size-7 cursor-pointer rounded-lg border border-zinc-700/60 bg-zinc-900/80 text-zinc-200 hover:bg-zinc-800 hover:text-white"
           >
-            <IconX className="size-4 text-white stroke-[2.5]" />
+            <IconX className="size-4 stroke-[2.5] text-white" />
             <span className="sr-only">Close</span>
           </SheetClose>
         </div>
       </div>
 
       {/* Scrollable Filters Accordion List */}
-      <div className="flex-1 overflow-y-auto [scrollbar-width:thin] divide-y-0">
+      <div className="flex-1 [scrollbar-width:thin] divide-y-0 overflow-y-auto">
         {/* ================================================================ */}
         {/* SECTION 1: LIBRARY                                               */}
         {/* ================================================================ */}
-        <div className="px-5 pt-4 pb-1.5 bg-zinc-950/60 border-b border-frost/20">
+        <div className="border-frost/20 border-b bg-zinc-950/60 px-5 pt-4 pb-1.5">
           <span className="font-mono text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
             Library
           </span>
@@ -527,7 +530,7 @@ export function UserListFilterSheet({
                   type="button"
                   onClick={() => toggleArrayFilter("statuses", st.value)}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold transition-all cursor-pointer select-none",
+                    "flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold transition-all select-none",
                     isSelected
                       ? "border-primary bg-primary text-primary-foreground shadow-xs"
                       : "border-frost bg-frost/50 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60"
@@ -540,7 +543,7 @@ export function UserListFilterSheet({
                   {st.count > 0 && (
                     <span
                       className={cn(
-                        "rounded-full px-1.5 py-0.2 font-mono text-[10px]",
+                        "py-0.2 rounded-full px-1.5 font-mono text-[10px]",
                         isSelected
                           ? "bg-black/25 text-white"
                           : "bg-zinc-800/80 text-zinc-400"
@@ -567,98 +570,103 @@ export function UserListFilterSheet({
           isOpen={Boolean(openDropdowns.connections)}
           onToggle={() => toggleDropdown("connections")}
         >
-            <div className="flex flex-wrap gap-1.5">
-              {(() => {
-                const defaultProviders = [
-                  "AniList",
-                  "MyAnimeList",
-                  "SIMKL",
-                  "Bangumi",
-                  "Hikka",
-                  "MangaUpdates",
-                  "TMDB",
-                  "TVDB",
-                  "IGDB",
-                  "OpenLibrary",
-                  "MusicBrainz",
-                ]
-                const facetMap = new Map<string, { value: string; count: number }>()
-                for (const p of defaultProviders) {
-                  facetMap.set(p.toLowerCase(), { value: p, count: 0 })
-                }
-                for (const c of facets.connections ?? []) {
-                  const existing = facetMap.get(c.value.toLowerCase())
-                  facetMap.set(c.value.toLowerCase(), {
-                    value: existing?.value ?? c.value,
-                    count: c.count,
-                  })
-                }
-                return Array.from(facetMap.values())
-              })().map((conn) => {
-                const isIncluded = localFilters.connections.includes(conn.value)
-                const isExcluded = (localFilters.excludeConnections ?? []).includes(conn.value)
-                const handleCycle = () => {
-                  setLocalFilters((prev) => {
-                    const inc = prev.connections ?? []
-                    const exc = prev.excludeConnections ?? []
-                    if (!isIncluded && !isExcluded) {
-                      return { ...prev, connections: [...inc, conn.value] }
-                    }
-                    if (isIncluded) {
-                      return {
-                        ...prev,
-                        connections: inc.filter((v) => v !== conn.value),
-                        excludeConnections: [...exc, conn.value],
-                      }
-                    }
+          <div className="flex flex-wrap gap-1.5">
+            {(() => {
+              const defaultProviders = [
+                "AniList",
+                "MyAnimeList",
+                "SIMKL",
+                "Bangumi",
+                "Hikka",
+                "MangaUpdates",
+                "TMDB",
+                "TVDB",
+                "IGDB",
+                "OpenLibrary",
+                "MusicBrainz",
+              ]
+              const facetMap = new Map<
+                string,
+                { value: string; count: number }
+              >()
+              for (const p of defaultProviders) {
+                facetMap.set(p.toLowerCase(), { value: p, count: 0 })
+              }
+              for (const c of facets.connections ?? []) {
+                const existing = facetMap.get(c.value.toLowerCase())
+                facetMap.set(c.value.toLowerCase(), {
+                  value: existing?.value ?? c.value,
+                  count: c.count,
+                })
+              }
+              return Array.from(facetMap.values())
+            })().map((conn) => {
+              const isIncluded = localFilters.connections.includes(conn.value)
+              const isExcluded = (
+                localFilters.excludeConnections ?? []
+              ).includes(conn.value)
+              const handleCycle = () => {
+                setLocalFilters((prev) => {
+                  const inc = prev.connections ?? []
+                  const exc = prev.excludeConnections ?? []
+                  if (!isIncluded && !isExcluded) {
+                    return { ...prev, connections: [...inc, conn.value] }
+                  }
+                  if (isIncluded) {
                     return {
                       ...prev,
-                      excludeConnections: exc.filter((v) => v !== conn.value),
+                      connections: inc.filter((v) => v !== conn.value),
+                      excludeConnections: [...exc, conn.value],
                     }
-                  })
-                }
-                return (
-                  <button
-                    key={conn.value}
-                    type="button"
-                    onClick={handleCycle}
-                    title={
-                      isIncluded
-                        ? `Has ${conn.value} (click to switch to Doesn't have)`
-                        : isExcluded
-                          ? `Doesn't have ${conn.value} (click to clear)`
-                          : `Click to filter by Has ${conn.value}`
-                    }
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold transition-all cursor-pointer select-none",
-                      isIncluded
-                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                        : isExcluded
-                          ? "border-destructive/60 bg-destructive/15 text-destructive shadow-xs"
-                          : "border-border/60 bg-muted/40 text-muted-foreground hover:border-border hover:text-foreground"
-                    )}
-                  >
-                    {isIncluded && <IconCheck className="size-3 shrink-0" />}
-                    {isExcluded && <IconX className="size-3 shrink-0" />}
-                    <span>{conn.value}</span>
-                    {conn.count > 0 && (
-                      <span
-                        className={cn(
-                          "rounded-full px-1.5 py-0.2 font-mono text-[10px]",
-                          isIncluded
-                            ? "bg-black/25 text-primary-foreground"
-                            : isExcluded
-                              ? "bg-destructive/20 text-destructive"
-                              : "bg-muted text-muted-foreground"
-                        )}
-                      >
-                        {conn.count}
-                      </span>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
+                  }
+                  return {
+                    ...prev,
+                    excludeConnections: exc.filter((v) => v !== conn.value),
+                  }
+                })
+              }
+              return (
+                <button
+                  key={conn.value}
+                  type="button"
+                  onClick={handleCycle}
+                  title={
+                    isIncluded
+                      ? `Has ${conn.value} (click to switch to Doesn't have)`
+                      : isExcluded
+                        ? `Doesn't have ${conn.value} (click to clear)`
+                        : `Click to filter by Has ${conn.value}`
+                  }
+                  className={cn(
+                    "flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold transition-all select-none",
+                    isIncluded
+                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                      : isExcluded
+                        ? "border-destructive/60 bg-destructive/15 text-destructive shadow-xs"
+                        : "border-border/60 bg-muted/40 text-muted-foreground hover:border-border hover:text-foreground"
+                  )}
+                >
+                  {isIncluded && <IconCheck className="size-3 shrink-0" />}
+                  {isExcluded && <IconX className="size-3 shrink-0" />}
+                  <span>{conn.value}</span>
+                  {conn.count > 0 && (
+                    <span
+                      className={cn(
+                        "py-0.2 rounded-full px-1.5 font-mono text-[10px]",
+                        isIncluded
+                          ? "bg-black/25 text-primary-foreground"
+                          : isExcluded
+                            ? "bg-destructive/20 text-destructive"
+                            : "bg-muted text-muted-foreground"
+                      )}
+                    >
+                      {conn.count}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
         </FilterAccordionRow>
 
         {/* 3. Progress Dropdown */}
@@ -667,10 +675,10 @@ export function UserListFilterSheet({
           label="Progress"
           icon={IconBook}
           activeCount={
-            (localFilters.progressMin !== null ||
-              localFilters.progressMax !== null ||
-              localFilters.secondaryProgressMin !== null ||
-              localFilters.secondaryProgressMax !== null)
+            localFilters.progressMin !== null ||
+            localFilters.progressMax !== null ||
+            localFilters.secondaryProgressMin !== null ||
+            localFilters.secondaryProgressMax !== null
               ? 1
               : 0
           }
@@ -679,7 +687,7 @@ export function UserListFilterSheet({
         >
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
+              <span className="text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
                 {progressLabel}
               </span>
               <div className="flex items-center gap-2">
@@ -691,12 +699,15 @@ export function UserListFilterSheet({
                   onChange={(e) =>
                     setLocalFilters((prev) => ({
                       ...prev,
-                      progressMin: e.target.value === "" ? null : Number(e.target.value),
+                      progressMin:
+                        e.target.value === "" ? null : Number(e.target.value),
                     }))
                   }
-                  className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+                  className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
                 />
-                <span className="text-muted-foreground text-xs font-mono">—</span>
+                <span className="font-mono text-xs text-muted-foreground">
+                  —
+                </span>
                 <Input
                   type="number"
                   min={0}
@@ -705,17 +716,18 @@ export function UserListFilterSheet({
                   onChange={(e) =>
                     setLocalFilters((prev) => ({
                       ...prev,
-                      progressMax: e.target.value === "" ? null : Number(e.target.value),
+                      progressMax:
+                        e.target.value === "" ? null : Number(e.target.value),
                     }))
                   }
-                  className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+                  className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
                 />
               </div>
             </div>
 
             {secondaryLabel && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
+                <span className="text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
                   {secondaryLabel}
                 </span>
                 <div className="flex items-center gap-2">
@@ -731,9 +743,11 @@ export function UserListFilterSheet({
                           e.target.value === "" ? null : Number(e.target.value),
                       }))
                     }
-                    className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+                    className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
                   />
-                  <span className="text-muted-foreground text-xs font-mono">—</span>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    —
+                  </span>
                   <Input
                     type="number"
                     min={0}
@@ -746,7 +760,7 @@ export function UserListFilterSheet({
                           e.target.value === "" ? null : Number(e.target.value),
                       }))
                     }
-                    className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+                    className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
                   />
                 </div>
               </div>
@@ -760,7 +774,9 @@ export function UserListFilterSheet({
           label={rewatchLabel}
           icon={IconRotateClockwise}
           activeCount={
-            localFilters.rewatchMin !== null || localFilters.rewatchMax !== null ? 1 : 0
+            localFilters.rewatchMin !== null || localFilters.rewatchMax !== null
+              ? 1
+              : 0
           }
           isOpen={Boolean(openDropdowns.rewatch)}
           onToggle={() => toggleDropdown("rewatch")}
@@ -774,12 +790,13 @@ export function UserListFilterSheet({
               onChange={(e) =>
                 setLocalFilters((prev) => ({
                   ...prev,
-                  rewatchMin: e.target.value === "" ? null : Number(e.target.value),
+                  rewatchMin:
+                    e.target.value === "" ? null : Number(e.target.value),
                 }))
               }
-              className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+              className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
             />
-            <span className="text-muted-foreground text-xs font-mono">—</span>
+            <span className="font-mono text-xs text-muted-foreground">—</span>
             <Input
               type="number"
               min={0}
@@ -788,10 +805,11 @@ export function UserListFilterSheet({
               onChange={(e) =>
                 setLocalFilters((prev) => ({
                   ...prev,
-                  rewatchMax: e.target.value === "" ? null : Number(e.target.value),
+                  rewatchMax:
+                    e.target.value === "" ? null : Number(e.target.value),
                 }))
               }
-              className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+              className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
             />
           </div>
         </FilterAccordionRow>
@@ -802,7 +820,9 @@ export function UserListFilterSheet({
           label="My Rating"
           icon={IconStar}
           activeCount={
-            localFilters.ratingMin !== null || localFilters.ratingMax !== null ? 1 : 0
+            localFilters.ratingMin !== null || localFilters.ratingMax !== null
+              ? 1
+              : 0
           }
           isOpen={Boolean(openDropdowns.rating)}
           onToggle={() => toggleDropdown("rating")}
@@ -818,12 +838,13 @@ export function UserListFilterSheet({
               onChange={(e) =>
                 setLocalFilters((prev) => ({
                   ...prev,
-                  ratingMin: e.target.value === "" ? null : Number(e.target.value),
+                  ratingMin:
+                    e.target.value === "" ? null : Number(e.target.value),
                 }))
               }
-              className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+              className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
             />
-            <span className="text-muted-foreground text-xs font-mono">—</span>
+            <span className="font-mono text-xs text-muted-foreground">—</span>
             <Input
               type="number"
               min={0}
@@ -834,10 +855,11 @@ export function UserListFilterSheet({
               onChange={(e) =>
                 setLocalFilters((prev) => ({
                   ...prev,
-                  ratingMax: e.target.value === "" ? null : Number(e.target.value),
+                  ratingMax:
+                    e.target.value === "" ? null : Number(e.target.value),
                 }))
               }
-              className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+              className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
             />
           </div>
         </FilterAccordionRow>
@@ -853,10 +875,26 @@ export function UserListFilterSheet({
         >
           <div className="grid grid-cols-4 gap-1.5">
             {[
-              { key: "LOW", label: "Low", color: "border-zinc-700 text-zinc-300 bg-zinc-800" },
-              { key: "MEDIUM", label: "Med", color: "border-amber-500/60 text-amber-300 bg-amber-500/20" },
-              { key: "HIGH", label: "High", color: "border-rose-500/60 text-rose-300 bg-rose-500/20" },
-              { key: "ULTRA", label: "Ultra", color: "border-purple-500/60 text-purple-300 bg-purple-500/20" },
+              {
+                key: "LOW",
+                label: "Low",
+                color: "border-zinc-700 text-zinc-300 bg-zinc-800",
+              },
+              {
+                key: "MEDIUM",
+                label: "Med",
+                color: "border-amber-500/60 text-amber-300 bg-amber-500/20",
+              },
+              {
+                key: "HIGH",
+                label: "High",
+                color: "border-rose-500/60 text-rose-300 bg-rose-500/20",
+              },
+              {
+                key: "ULTRA",
+                label: "Ultra",
+                color: "border-purple-500/60 text-purple-300 bg-purple-500/20",
+              },
             ].map((p) => {
               const isSelected = localFilters.priorities.includes(p.key)
               return (
@@ -865,7 +903,7 @@ export function UserListFilterSheet({
                   type="button"
                   onClick={() => toggleArrayFilter("priorities", p.key)}
                   className={cn(
-                    "flex items-center justify-center rounded-xl border py-1.5 text-xs font-bold transition-all cursor-pointer select-none",
+                    "flex cursor-pointer items-center justify-center rounded-xl border py-1.5 text-xs font-bold transition-all select-none",
                     isSelected
                       ? cn("shadow-xs", p.color)
                       : "border-frost bg-frost/50 text-zinc-400 hover:text-zinc-200"
@@ -897,7 +935,7 @@ export function UserListFilterSheet({
                 }))
               }
               className={cn(
-                "rounded-xl border py-2 text-xs font-semibold transition-all select-none cursor-pointer",
+                "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
                 localFilters.privacy === "public"
                   ? "border-primary bg-primary text-primary-foreground shadow-xs"
                   : "border-frost bg-frost/50 text-zinc-400 hover:text-zinc-200"
@@ -914,7 +952,7 @@ export function UserListFilterSheet({
                 }))
               }
               className={cn(
-                "rounded-xl border py-2 text-xs font-semibold transition-all select-none cursor-pointer",
+                "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
                 localFilters.privacy === "private"
                   ? "border-primary bg-primary text-primary-foreground shadow-xs"
                   : "border-frost bg-frost/50 text-zinc-400 hover:text-zinc-200"
@@ -944,7 +982,7 @@ export function UserListFilterSheet({
                 }))
               }
               className={cn(
-                "rounded-xl border py-2 text-xs font-semibold transition-all select-none cursor-pointer",
+                "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
                 localFilters.notes === "withNotes"
                   ? "border-primary bg-primary text-primary-foreground shadow-xs"
                   : "border-frost bg-frost/50 text-zinc-400 hover:text-zinc-200"
@@ -961,7 +999,7 @@ export function UserListFilterSheet({
                 }))
               }
               className={cn(
-                "rounded-xl border py-2 text-xs font-semibold transition-all select-none cursor-pointer",
+                "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
                 localFilters.notes === "withoutNotes"
                   ? "border-primary bg-primary text-primary-foreground shadow-xs"
                   : "border-frost bg-frost/50 text-zinc-400 hover:text-zinc-200"
@@ -979,14 +1017,16 @@ export function UserListFilterSheet({
           icon={IconCalendar}
           activeCount={
             (localFilters.startedAfter || localFilters.startedBefore ? 1 : 0) +
-            (localFilters.completedAfter || localFilters.completedBefore ? 1 : 0)
+            (localFilters.completedAfter || localFilters.completedBefore
+              ? 1
+              : 0)
           }
           isOpen={Boolean(openDropdowns.dates)}
           onToggle={() => toggleDropdown("dates")}
         >
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
+              <span className="text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
                 Started
               </span>
               <div className="flex items-center gap-2">
@@ -999,9 +1039,11 @@ export function UserListFilterSheet({
                       startedAfter: e.target.value || null,
                     }))
                   }
-                  className="h-8 rounded-xl border-frost bg-frost/60 text-xs text-zinc-200"
+                  className="border-frost bg-frost/60 h-8 rounded-xl text-xs text-zinc-200"
                 />
-                <span className="text-muted-foreground text-xs font-mono">—</span>
+                <span className="font-mono text-xs text-muted-foreground">
+                  —
+                </span>
                 <Input
                   type="date"
                   value={localFilters.startedBefore ?? ""}
@@ -1011,13 +1053,13 @@ export function UserListFilterSheet({
                       startedBefore: e.target.value || null,
                     }))
                   }
-                  className="h-8 rounded-xl border-frost bg-frost/60 text-xs text-zinc-200"
+                  className="border-frost bg-frost/60 h-8 rounded-xl text-xs text-zinc-200"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
+              <span className="text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
                 Completed
               </span>
               <div className="flex items-center gap-2">
@@ -1030,9 +1072,11 @@ export function UserListFilterSheet({
                       completedAfter: e.target.value || null,
                     }))
                   }
-                  className="h-8 rounded-xl border-frost bg-frost/60 text-xs text-zinc-200"
+                  className="border-frost bg-frost/60 h-8 rounded-xl text-xs text-zinc-200"
                 />
-                <span className="text-muted-foreground text-xs font-mono">—</span>
+                <span className="font-mono text-xs text-muted-foreground">
+                  —
+                </span>
                 <Input
                   type="date"
                   value={localFilters.completedBefore ?? ""}
@@ -1042,7 +1086,7 @@ export function UserListFilterSheet({
                       completedBefore: e.target.value || null,
                     }))
                   }
-                  className="h-8 rounded-xl border-frost bg-frost/60 text-xs text-zinc-200"
+                  className="border-frost bg-frost/60 h-8 rounded-xl text-xs text-zinc-200"
                 />
               </div>
             </div>
@@ -1052,7 +1096,7 @@ export function UserListFilterSheet({
         {/* ================================================================ */}
         {/* SECTION 2: SERIES                                                */}
         {/* ================================================================ */}
-        <div className="px-5 pt-5 pb-1.5 bg-zinc-950/60 border-t border-b border-frost/20">
+        <div className="border-frost/20 border-t border-b bg-zinc-950/60 px-5 pt-5 pb-1.5">
           <span className="font-mono text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
             Series
           </span>
@@ -1077,7 +1121,7 @@ export function UserListFilterSheet({
                     type="button"
                     onClick={() => toggleArrayFilter("formats", fmt.value)}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer select-none",
+                      "flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold tracking-wider uppercase transition-all select-none",
                       isSelected
                         ? "border-primary bg-primary text-primary-foreground shadow-xs"
                         : "border-frost bg-frost/50 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60"
@@ -1087,7 +1131,7 @@ export function UserListFilterSheet({
                     {fmt.count > 0 && (
                       <span
                         className={cn(
-                          "rounded-full px-1.5 py-0.2 font-mono text-[10px]",
+                          "py-0.2 rounded-full px-1.5 font-mono text-[10px]",
                           isSelected
                             ? "bg-black/25 text-white"
                             : "bg-zinc-800/80 text-zinc-400"
@@ -1122,7 +1166,7 @@ export function UserListFilterSheet({
                     type="button"
                     onClick={() => toggleArrayFilter("mediaStatuses", ms.value)}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer select-none",
+                      "flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition-all select-none",
                       isSelected
                         ? "border-primary bg-primary text-primary-foreground shadow-xs"
                         : "border-frost bg-frost/50 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60"
@@ -1135,7 +1179,7 @@ export function UserListFilterSheet({
                     {ms.count > 0 && (
                       <span
                         className={cn(
-                          "rounded-full px-1.5 py-0.2 font-mono text-[10px]",
+                          "py-0.2 rounded-full px-1.5 font-mono text-[10px]",
                           isSelected
                             ? "bg-black/25 text-white"
                             : "bg-zinc-800/80 text-zinc-400"
@@ -1170,21 +1214,21 @@ export function UserListFilterSheet({
                     placeholder="Search genres..."
                     value={genreSearch}
                     onChange={(e) => setGenreSearch(e.target.value)}
-                    className="h-7.5 rounded-xl border-frost bg-frost/60 ps-8 text-xs"
+                    className="border-frost bg-frost/60 h-7.5 rounded-xl ps-8 text-xs"
                   />
                   {genreSearch && (
                     <Button
                       variant="ghost"
                       size="icon-xs"
                       onPress={() => setGenreSearch("")}
-                      className="absolute end-2 top-1/2 -translate-y-1/2 size-4.5 rounded-full text-zinc-400 hover:text-white"
+                      className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-zinc-400 hover:text-white"
                     >
                       <IconX className="size-3" />
                     </Button>
                   )}
                 </div>
               )}
-              <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto [scrollbar-width:thin]">
+              <div className="flex max-h-48 [scrollbar-width:thin] flex-wrap gap-1.5 overflow-y-auto">
                 {filteredGenres.map((g) => {
                   const isSelected = localFilters.genres.includes(g.value)
                   return (
@@ -1193,7 +1237,7 @@ export function UserListFilterSheet({
                       type="button"
                       onClick={() => toggleArrayFilter("genres", g.value)}
                       className={cn(
-                        "flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer select-none",
+                        "flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition-all select-none",
                         isSelected
                           ? "border-primary bg-primary text-primary-foreground shadow-xs"
                           : "border-frost bg-frost/50 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60"
@@ -1203,7 +1247,7 @@ export function UserListFilterSheet({
                       {g.count > 0 && (
                         <span
                           className={cn(
-                            "rounded-full px-1.5 py-0.2 font-mono text-[10px]",
+                            "py-0.2 rounded-full px-1.5 font-mono text-[10px]",
                             isSelected
                               ? "bg-black/25 text-white"
                               : "bg-zinc-800/80 text-zinc-400"
@@ -1239,21 +1283,21 @@ export function UserListFilterSheet({
                     placeholder={`Search ${companyLabel.toLowerCase()}...`}
                     value={companySearch}
                     onChange={(e) => setCompanySearch(e.target.value)}
-                    className="h-7.5 rounded-xl border-frost bg-frost/60 ps-8 text-xs"
+                    className="border-frost bg-frost/60 h-7.5 rounded-xl ps-8 text-xs"
                   />
                   {companySearch && (
                     <Button
                       variant="ghost"
                       size="icon-xs"
                       onPress={() => setCompanySearch("")}
-                      className="absolute end-2 top-1/2 -translate-y-1/2 size-4.5 rounded-full text-zinc-400 hover:text-white"
+                      className="absolute end-2 top-1/2 size-4.5 -translate-y-1/2 rounded-full text-zinc-400 hover:text-white"
                     >
                       <IconX className="size-3" />
                     </Button>
                   )}
                 </div>
               )}
-              <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto [scrollbar-width:thin]">
+              <div className="flex max-h-48 [scrollbar-width:thin] flex-wrap gap-1.5 overflow-y-auto">
                 {filteredCompanies.map((c) => {
                   const isSelected = localFilters.companies.includes(c.value)
                   return (
@@ -1262,7 +1306,7 @@ export function UserListFilterSheet({
                       type="button"
                       onClick={() => toggleArrayFilter("companies", c.value)}
                       className={cn(
-                        "flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer select-none",
+                        "flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition-all select-none",
                         isSelected
                           ? "border-primary bg-primary text-primary-foreground shadow-xs"
                           : "border-frost bg-frost/50 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60"
@@ -1272,7 +1316,7 @@ export function UserListFilterSheet({
                       {c.count > 0 && (
                         <span
                           className={cn(
-                            "rounded-full px-1.5 py-0.2 font-mono text-[10px]",
+                            "py-0.2 rounded-full px-1.5 font-mono text-[10px]",
                             isSelected
                               ? "bg-black/25 text-white"
                               : "bg-zinc-800/80 text-zinc-400"
@@ -1299,7 +1343,7 @@ export function UserListFilterSheet({
             isOpen={Boolean(openDropdowns.year)}
             onToggle={() => toggleDropdown("year")}
           >
-            <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto [scrollbar-width:thin]">
+            <div className="flex max-h-44 [scrollbar-width:thin] flex-wrap gap-1.5 overflow-y-auto">
               {facets.years.map((yr) => {
                 const isSelected = localFilters.years.includes(yr.value)
                 return (
@@ -1308,7 +1352,7 @@ export function UserListFilterSheet({
                     type="button"
                     onClick={() => toggleYearFilter(yr.value)}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-xl border px-2.5 py-1 font-mono text-xs font-semibold transition-all cursor-pointer select-none",
+                      "flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1 font-mono text-xs font-semibold transition-all select-none",
                       isSelected
                         ? "border-primary bg-primary text-primary-foreground shadow-xs"
                         : "border-frost bg-frost/50 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60"
@@ -1318,7 +1362,7 @@ export function UserListFilterSheet({
                     {yr.count > 0 && (
                       <span
                         className={cn(
-                          "rounded-full px-1.5 py-0.2 text-[10px]",
+                          "py-0.2 rounded-full px-1.5 text-[10px]",
                           isSelected
                             ? "bg-black/25 text-white"
                             : "bg-zinc-800/80 text-zinc-400"
@@ -1362,7 +1406,7 @@ export function UserListFilterSheet({
                   setStaffInput("")
                 }
               }}
-              className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+              className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
             />
             {localFilters.staff && localFilters.staff.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -1397,8 +1441,10 @@ export function UserListFilterSheet({
           label="Rating"
           icon={IconStar}
           activeCount={
-            (localFilters.seriesScoreMin !== null && localFilters.seriesScoreMin !== undefined) ||
-            (localFilters.seriesScoreMax !== null && localFilters.seriesScoreMax !== undefined)
+            (localFilters.seriesScoreMin !== null &&
+              localFilters.seriesScoreMin !== undefined) ||
+            (localFilters.seriesScoreMax !== null &&
+              localFilters.seriesScoreMax !== undefined)
               ? 1
               : 0
           }
@@ -1420,9 +1466,9 @@ export function UserListFilterSheet({
                     e.target.value === "" ? null : Number(e.target.value),
                 }))
               }
-              className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+              className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
             />
-            <span className="text-muted-foreground text-xs font-mono">—</span>
+            <span className="font-mono text-xs text-muted-foreground">—</span>
             <Input
               type="number"
               min={0}
@@ -1437,7 +1483,7 @@ export function UserListFilterSheet({
                     e.target.value === "" ? null : Number(e.target.value),
                 }))
               }
-              className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+              className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
             />
           </div>
         </FilterAccordionRow>
@@ -1461,7 +1507,7 @@ export function UserListFilterSheet({
                     type="button"
                     onClick={() => toggleArrayFilter("seasons", s.value)}
                     className={cn(
-                      "flex items-center justify-center rounded-xl border py-1.5 text-xs font-semibold capitalize transition-all cursor-pointer select-none",
+                      "flex cursor-pointer items-center justify-center rounded-xl border py-1.5 text-xs font-semibold capitalize transition-all select-none",
                       isSelected
                         ? "border-primary bg-primary text-primary-foreground shadow-xs"
                         : "border-frost bg-frost/50 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60"
@@ -1494,7 +1540,7 @@ export function UserListFilterSheet({
                     type="button"
                     onClick={() => toggleArrayFilter("countries", c.value)}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer select-none",
+                      "flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold tracking-wider uppercase transition-all select-none",
                       isSelected
                         ? "border-primary bg-primary text-primary-foreground shadow-xs"
                         : "border-frost bg-frost/50 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60"
@@ -1504,7 +1550,7 @@ export function UserListFilterSheet({
                     {c.count > 0 && (
                       <span
                         className={cn(
-                          "rounded-full px-1.5 py-0.2 font-mono text-[10px]",
+                          "py-0.2 rounded-full px-1.5 font-mono text-[10px]",
                           isSelected
                             ? "bg-black/25 text-white"
                             : "bg-zinc-800/80 text-zinc-400"
@@ -1542,7 +1588,7 @@ export function UserListFilterSheet({
             {/* Primary Series Unit */}
             <div className="space-y-1.5">
               {seriesSecondaryUnit && (
-                <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
+                <span className="text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
                   {seriesPrimaryUnit}
                 </span>
               )}
@@ -1559,9 +1605,11 @@ export function UserListFilterSheet({
                         e.target.value === "" ? null : Number(e.target.value),
                     }))
                   }
-                  className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+                  className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
                 />
-                <span className="text-muted-foreground text-xs font-mono">—</span>
+                <span className="font-mono text-xs text-muted-foreground">
+                  —
+                </span>
                 <Input
                   type="number"
                   min={0}
@@ -1574,7 +1622,7 @@ export function UserListFilterSheet({
                         e.target.value === "" ? null : Number(e.target.value),
                     }))
                   }
-                  className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+                  className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
                 />
               </div>
             </div>
@@ -1582,7 +1630,7 @@ export function UserListFilterSheet({
             {/* Secondary Series Unit (e.g. Volumes for Manga/Books, Seasons for TV/Anime) */}
             {seriesSecondaryUnit && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
+                <span className="text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
                   {seriesSecondaryUnit}
                 </span>
                 <div className="flex items-center gap-2">
@@ -1598,9 +1646,11 @@ export function UserListFilterSheet({
                           e.target.value === "" ? null : Number(e.target.value),
                       }))
                     }
-                    className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+                    className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
                   />
-                  <span className="text-muted-foreground text-xs font-mono">—</span>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    —
+                  </span>
                   <Input
                     type="number"
                     min={0}
@@ -1613,7 +1663,7 @@ export function UserListFilterSheet({
                           e.target.value === "" ? null : Number(e.target.value),
                       }))
                     }
-                    className="h-8 rounded-xl border-frost bg-frost/60 text-xs"
+                    className="border-frost bg-frost/60 h-8 rounded-xl text-xs"
                   />
                 </div>
               </div>
@@ -1640,7 +1690,7 @@ export function UserListFilterSheet({
                 }))
               }
               className={cn(
-                "rounded-xl border py-2 text-xs font-semibold transition-all select-none cursor-pointer",
+                "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
                 localFilters.adult === "sfw"
                   ? "border-primary bg-primary text-primary-foreground shadow-xs"
                   : "border-frost bg-frost/50 text-zinc-400 hover:text-zinc-200"
@@ -1657,7 +1707,7 @@ export function UserListFilterSheet({
                 }))
               }
               className={cn(
-                "rounded-xl border py-2 text-xs font-semibold transition-all select-none cursor-pointer",
+                "cursor-pointer rounded-xl border py-2 text-xs font-semibold transition-all select-none",
                 localFilters.adult === "nsfw"
                   ? "border-rose-500 bg-rose-500/20 text-rose-300 shadow-xs"
                   : "border-frost bg-frost/50 text-zinc-400 hover:text-zinc-200"

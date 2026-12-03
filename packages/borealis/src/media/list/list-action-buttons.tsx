@@ -106,11 +106,7 @@ export function ListActionButtons({
       if (!res.error && res.data?.inList && res.data.entry) {
         const e = res.data.entry as any
         const rewatchedCount =
-          e.rewatched ??
-          e.reread ??
-          e.replayed ??
-          e.playCount ??
-          0
+          e.rewatched ?? e.reread ?? e.replayed ?? e.playCount ?? 0
         const history = parseRewatchHistory(
           e.rewatchHistory ??
             e.rereadHistory ??
@@ -259,8 +255,7 @@ export function ListActionButtons({
       }
 
       toast.success(
-        res.data?.message ||
-          `Added ${media.titlePrimary} to Planning`
+        res.data?.message || `Added ${media.titlePrimary} to Planning`
       )
     } catch (err: any) {
       // Revert optimistic state

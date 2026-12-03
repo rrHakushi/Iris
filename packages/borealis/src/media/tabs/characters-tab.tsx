@@ -90,9 +90,7 @@ export function CharactersTab({ characters }: CharactersTabProps) {
 
   // Split characters by role: MAIN, SUPPORTING, BACKGROUND, and any other
   const groupedCharacters = useMemo(() => {
-    const main = uniqueCharacters.filter(
-      (c) => c.role.toUpperCase() === "MAIN"
-    )
+    const main = uniqueCharacters.filter((c) => c.role.toUpperCase() === "MAIN")
     const supporting = uniqueCharacters.filter(
       (c) => c.role.toUpperCase() === "SUPPORTING"
     )

@@ -20,16 +20,31 @@ export function toNormalizedMediaOverview(
   const studios = (r.studios ?? []).map((s: any) =>
     s.studio
       ? s
-      : { id: s.id, isMain: Boolean(s.isMain), studio: { id: s.id, name: s.name, isAnimationStudio: s.isAnimationStudio } }
+      : {
+          id: s.id,
+          isMain: Boolean(s.isMain),
+          studio: {
+            id: s.id,
+            name: s.name,
+            isAnimationStudio: s.isAnimationStudio,
+          },
+        }
   )
 
-  let externalLinks: Array<{ url: string; site?: string; type?: string }> | null = null
+  let externalLinks: Array<{
+    url: string
+    site?: string
+    type?: string
+  }> | null = null
   if (Array.isArray(r.externalLinks)) {
     externalLinks = r.externalLinks
   } else if (r.externalLinks && typeof r.externalLinks === "object") {
     const entries: Array<{ url: string; site?: string; type?: string }> = []
     for (const [key, val] of Object.entries(r.externalLinks)) {
-      if (typeof val === "string" && (val.startsWith("http://") || val.startsWith("https://"))) {
+      if (
+        typeof val === "string" &&
+        (val.startsWith("http://") || val.startsWith("https://"))
+      ) {
         const label =
           key === "previewLink"
             ? "Preview"
@@ -41,11 +56,19 @@ export function toNormalizedMediaOverview(
                   ? "Official Site"
                   : key.charAt(0).toUpperCase() + key.slice(1)
         entries.push({ url: val, site: label })
-      } else if (val && typeof val === "object" && "url" in val && typeof (val as any).url === "string") {
+      } else if (
+        val &&
+        typeof val === "object" &&
+        "url" in val &&
+        typeof (val as any).url === "string"
+      ) {
         let fallbackSite = key.charAt(0).toUpperCase() + key.slice(1)
         if (key.startsWith("website_")) {
           try {
-            const host = new URL((val as any).url).hostname.replace(/^www\./, "")
+            const host = new URL((val as any).url).hostname.replace(
+              /^www\./,
+              ""
+            )
             const base = host.split(".")[0] || host
             fallbackSite = base.charAt(0).toUpperCase() + base.slice(1)
           } catch {
@@ -90,4 +113,3 @@ export function toNormalizedMediaOverview(
     updatedAt: r.updatedAt,
   } as NormalizedMediaData
 }
-

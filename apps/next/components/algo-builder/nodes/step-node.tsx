@@ -9,7 +9,9 @@ export function StepNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
   return (
     <div className="space-y-3">
       <div className="space-y-1">
-        <label className="text-[11px] font-medium text-muted-foreground">Title</label>
+        <label className="text-[11px] font-medium text-muted-foreground">
+          Title
+        </label>
         <Input
           value={node.title ?? ""}
           onChange={(e) => onChange({ ...node, title: e.target.value })}

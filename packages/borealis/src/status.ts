@@ -25,10 +25,10 @@ export {
  * - HIATUS => text-orange-400
  * - UNKNOWN => text-zinc-400
  */
-export function getMediaStatusColor(
-  status?: string | null
-): string {
-  const norm = String(status || "").toUpperCase().replace(/[\s-]+/g, "_")
+export function getMediaStatusColor(status?: string | null): string {
+  const norm = String(status || "")
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_")
   switch (norm) {
     case "RELEASED":
     case "FINISHED":
@@ -57,10 +57,10 @@ export function getMediaStatusColor(
 /**
  * Returns Tailwind dot background class for pulse indicator
  */
-export function getMediaStatusDotBg(
-  status?: string | null
-): string {
-  const norm = String(status || "").toUpperCase().replace(/[\s-]+/g, "_")
+export function getMediaStatusDotBg(status?: string | null): string {
+  const norm = String(status || "")
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_")
   switch (norm) {
     case "RELEASED":
     case "FINISHED":
@@ -96,10 +96,10 @@ export function getMediaStatusDotBg(
  * - PLANNED => text-zinc-300
  * - MAYBE => text-purple-400
  */
-export function getMediaListStatusColor(
-  status?: string | null
-): string {
-  const norm = String(status || "").toUpperCase().replace(/[\s-]+/g, "_")
+export function getMediaListStatusColor(status?: string | null): string {
+  const norm = String(status || "")
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_")
   switch (norm) {
     case "IN_PROGRESS":
     case "WATCHING":
@@ -129,10 +129,10 @@ export function getMediaListStatusColor(
 /**
  * Returns Tailwind dot background class for user ListStatus
  */
-export function getMediaListStatusDotBg(
-  status?: string | null
-): string {
-  const norm = String(status || "").toUpperCase().replace(/[\s-]+/g, "_")
+export function getMediaListStatusDotBg(status?: string | null): string {
+  const norm = String(status || "")
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_")
   switch (norm) {
     case "IN_PROGRESS":
     case "WATCHING":

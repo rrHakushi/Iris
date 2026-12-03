@@ -48,7 +48,8 @@ const MFA_META: Record<
   MfaType,
   {
     icon: React.ComponentType<{ className?: string }>
-    labelKey: "authenticatorShort" | "emailShort" | "passkeyShort" | "backupShort"
+    labelKey:
+      "authenticatorShort" | "emailShort" | "passkeyShort" | "backupShort"
   }
 > = {
   totp: { icon: IconShieldCode, labelKey: "authenticatorShort" },
@@ -172,15 +173,33 @@ export function LoginMfa({
                 autoFocus
               >
                 <InputOTPGroup>
-                  <InputOTPSlot index={0} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
-                  <InputOTPSlot index={1} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
-                  <InputOTPSlot index={2} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
+                  <InputOTPSlot
+                    index={0}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
+                  <InputOTPSlot
+                    index={1}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
+                  <InputOTPSlot
+                    index={2}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
                 </InputOTPGroup>
                 <InputOTPSeparator />
                 <InputOTPGroup>
-                  <InputOTPSlot index={3} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
-                  <InputOTPSlot index={4} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
-                  <InputOTPSlot index={5} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
+                  <InputOTPSlot
+                    index={3}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
+                  <InputOTPSlot
+                    index={4}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
+                  <InputOTPSlot
+                    index={5}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
                 </InputOTPGroup>
               </InputOTP>
             </div>
@@ -210,15 +229,33 @@ export function LoginMfa({
                 autoFocus
               >
                 <InputOTPGroup>
-                  <InputOTPSlot index={0} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
-                  <InputOTPSlot index={1} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
-                  <InputOTPSlot index={2} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
+                  <InputOTPSlot
+                    index={0}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
+                  <InputOTPSlot
+                    index={1}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
+                  <InputOTPSlot
+                    index={2}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
                 </InputOTPGroup>
                 <InputOTPSeparator />
                 <InputOTPGroup>
-                  <InputOTPSlot index={3} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
-                  <InputOTPSlot index={4} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
-                  <InputOTPSlot index={5} className="size-11 text-base font-mono sm:size-12 sm:text-lg" />
+                  <InputOTPSlot
+                    index={3}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
+                  <InputOTPSlot
+                    index={4}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
+                  <InputOTPSlot
+                    index={5}
+                    className="size-11 font-mono text-base sm:size-12 sm:text-lg"
+                  />
                 </InputOTPGroup>
               </InputOTP>
             </div>

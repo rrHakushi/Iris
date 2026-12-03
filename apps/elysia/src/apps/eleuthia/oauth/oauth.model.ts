@@ -1,4 +1,4 @@
-import { t, type UnwrapSchema } from 'elysia'
+import { t, type UnwrapSchema } from "elysia"
 
 export const EleuthiaOAuthModel = {
   // --- Discovery Metadata ---
@@ -32,9 +32,11 @@ export const EleuthiaOAuthModel = {
 
   // --- /eleuthia/oauth/authorize ---
   authorizeQuery: t.Object({
-    client_id: t.String({ description: 'Public Client ID of the OAuth application' }),
-    redirect_uri: t.String({ description: 'Registered redirect callback URI' }),
-    response_type: t.Optional(t.String({ default: 'code' })),
+    client_id: t.String({
+      description: "Public Client ID of the OAuth application",
+    }),
+    redirect_uri: t.String({ description: "Registered redirect callback URI" }),
+    response_type: t.Optional(t.String({ default: "code" })),
     scope: t.Optional(t.String()),
     state: t.Optional(t.String()),
     code_challenge: t.Optional(t.String()),
@@ -76,14 +78,18 @@ export const EleuthiaOAuthModel = {
 
   authorizePostResponse: t.Object({
     success: t.Boolean(),
-    code: t.String({ description: 'Single-use authorization code' }),
-    redirectUrl: t.String({ description: 'Redirect URL with attached code and state' }),
+    code: t.String({ description: "Single-use authorization code" }),
+    redirectUrl: t.String({
+      description: "Redirect URL with attached code and state",
+    }),
     state: t.Nullable(t.String()),
   }),
 
   // --- /eleuthia/oauth/token ---
   tokenBody: t.Object({
-    grant_type: t.String({ description: 'authorization_code, refresh_token, or client_credentials' }),
+    grant_type: t.String({
+      description: "authorization_code, refresh_token, or client_credentials",
+    }),
     code: t.Optional(t.String()),
     redirect_uri: t.Optional(t.String()),
     client_id: t.Optional(t.String()),
@@ -95,8 +101,8 @@ export const EleuthiaOAuthModel = {
 
   tokenResponse: t.Object({
     access_token: t.String(),
-    token_type: t.Literal('Bearer'),
-    expires_in: t.Number({ description: 'Lifespan in seconds' }),
+    token_type: t.Literal("Bearer"),
+    expires_in: t.Number({ description: "Lifespan in seconds" }),
     refresh_token: t.Optional(t.String()),
     scope: t.String(),
   }),
@@ -114,7 +120,7 @@ export const EleuthiaOAuthModel = {
 
   // --- /eleuthia/oauth/revoke ---
   revokeBody: t.Object({
-    token: t.String({ description: 'Access token or refresh token to revoke' }),
+    token: t.String({ description: "Access token or refresh token to revoke" }),
     token_type_hint: t.Optional(t.String()),
     client_id: t.Optional(t.String()),
     client_secret: t.Optional(t.String()),
@@ -127,7 +133,7 @@ export const EleuthiaOAuthModel = {
 
   // --- /eleuthia/oauth/introspect ---
   introspectBody: t.Object({
-    token: t.String({ description: 'Token to inspect' }),
+    token: t.String({ description: "Token to inspect" }),
     token_type_hint: t.Optional(t.String()),
     client_id: t.Optional(t.String()),
     client_secret: t.Optional(t.String()),
@@ -174,7 +180,11 @@ export const EleuthiaOAuthModel = {
     client: t.Object({
       id: t.String(),
       clientId: t.String(),
-      clientSecret: t.Optional(t.String({ description: 'Plaintext secret - save now, will not be shown again' })),
+      clientSecret: t.Optional(
+        t.String({
+          description: "Plaintext secret - save now, will not be shown again",
+        })
+      ),
       name: t.String(),
       description: t.Nullable(t.String()),
       logoUrl: t.Nullable(t.String()),
@@ -232,7 +242,7 @@ export const EleuthiaOAuthModel = {
 
   regenerateSecretResponse: t.Object({
     success: t.Boolean(),
-    clientSecret: t.String({ description: 'Fresh plaintext client secret' }),
+    clientSecret: t.String({ description: "Fresh plaintext client secret" }),
   }),
 
   deleteAppResponse: t.Object({
@@ -309,5 +319,7 @@ export const EleuthiaOAuthModel = {
 } as const
 
 export type EleuthiaOAuthModel = {
-  [k in keyof typeof EleuthiaOAuthModel]: UnwrapSchema<(typeof EleuthiaOAuthModel)[k]>
+  [k in keyof typeof EleuthiaOAuthModel]: UnwrapSchema<
+    (typeof EleuthiaOAuthModel)[k]
+  >
 }

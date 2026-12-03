@@ -1,20 +1,8 @@
 export type CanonicalMediaCategory =
-  | "anime"
-  | "manga"
-  | "movie"
-  | "tv"
-  | "game"
-  | "book"
-  | "music"
-  | "other"
+  "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music" | "other"
 
 export type MediaListStatus =
-  | "PLANNED"
-  | "IN_PROGRESS"
-  | "COMPLETED"
-  | "ON_HOLD"
-  | "DROPPED"
-  | "MAYBE"
+  "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "ON_HOLD" | "DROPPED" | "MAYBE"
 
 export interface StatusConfig {
   value: MediaListStatus
@@ -139,7 +127,8 @@ export function getAvailableStatuses(
       value: "MAYBE",
       label: "Maybe",
       color: "secondary",
-      badgeClass: "border-purple-500/40 bg-purple-500/10 text-purple-600 dark:text-purple-400",
+      badgeClass:
+        "border-purple-500/40 bg-purple-500/10 text-purple-600 dark:text-purple-400",
     },
   ]
 }

@@ -1,13 +1,16 @@
-import { prisma, toDate } from '@NamelessLiberty/db'
-import { decryptConnectionData, encryptConnectionData } from '@NamelessLiberty/connections'
-import { BaseService } from '../../../core/base/base.serv'
-import { NotFound } from '../../../core/errors/http-errors'
+import { prisma, toDate } from "@NamelessLiberty/db"
+import {
+  decryptConnectionData,
+  encryptConnectionData,
+} from "@NamelessLiberty/connections"
+import { BaseService } from "../../../core/base/base.serv"
+import { NotFound } from "../../../core/errors/http-errors"
 
 export class KiroshiHistoryServ extends BaseService {
   private static readonly _instance = new KiroshiHistoryServ()
 
   constructor() {
-    super('Kiroshi:History')
+    super("Kiroshi:History")
   }
   /**
    * Records a clicked site, image, or video in the user's search history.
@@ -22,31 +25,32 @@ export class KiroshiHistoryServ extends BaseService {
       query?: string
     }
   ) {
-    const dbUser = await prisma.orm.public.User
-      .select('settings')
-      .first({ id: userId })
+    const dbUser = await prisma.orm.public.User.select("settings").first({
+      id: userId,
+    })
     const userSettings = (dbUser?.settings as any) || {}
     const historyEnabled = userSettings?.search?.historyEnabled !== false
     if (!historyEnabled) {
-      return { success: true, id: '' }
+      return { success: true, id: "" }
     }
 
-    const encryptedQuery = data.query ? encryptConnectionData(data.query, userId) : null
+    const encryptedQuery = data.query
+      ? encryptConnectionData(data.query, userId)
+      : null
 
     const record = await prisma.orm.public.SearchHistory.create({
       userId,
-      type: 'site',
+      type: "site",
       url: data.url,
       title: data.title,
       thumbnail: data.thumbnail,
-      category: data.category || 'general',
+      category: data.category || "general",
       encryptedQuery,
     })
 
     // Retention cleanup in background
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-    prisma.orm.public.SearchHistory
-      .where({ userId })
+    prisma.orm.public.SearchHistory.where({ userId })
       .where((s) => s.createdAt.lt(thirtyDaysAgo))
       .deleteAll()
       .toArray()
@@ -70,18 +74,21 @@ export class KiroshiHistoryServ extends BaseService {
       category?: string
     }
   ) {
-    const limit = Math.min(100, Math.max(1, parseInt(options?.limit || '50', 10) || 50))
+    const limit = Math.min(
+      100,
+      Math.max(1, parseInt(options?.limit || "50", 10) || 50)
+    )
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
     const typeFilter = options?.type
     const categoryFilter = options?.category
 
-    let query = prisma.orm.public.SearchHistory
-      .where({ userId })
-      .where((s) => s.createdAt.gte(thirtyDaysAgo))
-    if (typeFilter && typeFilter !== 'all') {
+    let query = prisma.orm.public.SearchHistory.where({ userId }).where((s) =>
+      s.createdAt.gte(thirtyDaysAgo)
+    )
+    if (typeFilter && typeFilter !== "all") {
       query = query.where({ type: typeFilter })
     }
-    if (categoryFilter && categoryFilter !== 'all') {
+    if (categoryFilter && categoryFilter !== "all") {
       query = query.where({ category: categoryFilter })
     }
 
@@ -104,13 +111,16 @@ export class KiroshiHistoryServ extends BaseService {
 
     for (const rec of records) {
       try {
-        const itemType = rec.type || 'query'
+        const itemType = rec.type || "query"
 
-        if (itemType === 'site') {
-          let plainQuery = ''
+        if (itemType === "site") {
+          let plainQuery = ""
           if (rec.encryptedQuery) {
             try {
-              plainQuery = decryptConnectionData<string>(rec.encryptedQuery, userId)
+              plainQuery = decryptConnectionData<string>(
+                rec.encryptedQuery,
+                userId
+              )
             } catch {
               // ignore query decryption failure
             }
@@ -118,11 +128,11 @@ export class KiroshiHistoryServ extends BaseService {
 
           history.push({
             id: rec.id,
-            type: 'site',
+            type: "site",
             query: plainQuery,
-            category: rec.category || 'general',
-            url: rec.url || '',
-            title: rec.title || rec.url || 'Visited Site',
+            category: rec.category || "general",
+            url: rec.url || "",
+            title: rec.title || rec.url || "Visited Site",
             thumbnail: rec.thumbnail || undefined,
             createdAt: toDate(rec.createdAt).toISOString(),
           })
@@ -130,15 +140,18 @@ export class KiroshiHistoryServ extends BaseService {
         } else {
           // 'query' type
           if (!rec.encryptedQuery) continue
-          const plainQuery = decryptConnectionData<string>(rec.encryptedQuery, userId)
+          const plainQuery = decryptConnectionData<string>(
+            rec.encryptedQuery,
+            userId
+          )
           const normalized = plainQuery.trim().toLowerCase()
           if (!seenQueries.has(normalized)) {
             seenQueries.add(normalized)
             history.push({
               id: rec.id,
-              type: 'query',
+              type: "query",
               query: plainQuery,
-              category: rec.category || 'general',
+              category: rec.category || "general",
               createdAt: toDate(rec.createdAt).toISOString(),
             })
             if (history.length >= limit) break
@@ -160,14 +173,14 @@ export class KiroshiHistoryServ extends BaseService {
    */
   public static async clearHistory(userId: string, type?: string) {
     let query = prisma.orm.public.SearchHistory.where({ userId })
-    if (type && type !== 'all') {
+    if (type && type !== "all") {
       query = query.where({ type })
     }
     await query.deleteAll()
 
     return {
       success: true,
-      message: 'History cleared successfully',
+      message: "History cleared successfully",
     }
   }
 
@@ -175,17 +188,18 @@ export class KiroshiHistoryServ extends BaseService {
    * Deletes an individual history record by ID.
    */
   public static async deleteHistoryItem(userId: string, id: string) {
-    const deletedCount = await prisma.orm.public.SearchHistory
-      .where({ id, userId })
-      .deleteAndCount()
+    const deletedCount = await prisma.orm.public.SearchHistory.where({
+      id,
+      userId,
+    }).deleteAndCount()
 
     if (deletedCount === 0) {
-      throw new NotFound('History record not found.')
+      throw new NotFound("History record not found.")
     }
 
     return {
       success: true,
-      message: 'History item removed',
+      message: "History item removed",
     }
   }
 }

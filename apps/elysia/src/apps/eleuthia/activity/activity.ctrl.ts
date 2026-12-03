@@ -1,19 +1,19 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaActivityModel } from './activity.model'
-import { ActivityServ } from './activity.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { EleuthiaActivityModel } from "./activity.model"
+import { ActivityServ } from "./activity.serv"
 
-export const eleuthiaActivity = new Elysia({ prefix: '/eleuthia/activity' })
+export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
   .use(session())
 
   // --- 1. POST /eleuthia/activity (Create a user status post) ---
   .post(
-    '',
+    "",
     {
       body: EleuthiaActivityModel.createStatusPostBody,
       detail: {
-        summary: 'Create a status post on your Eleuthia activity feed',
-        tags: ['Eleuthia Activity'],
+        summary: "Create a status post on your Eleuthia activity feed",
+        tags: ["Eleuthia Activity"],
       },
       response: {
         200: EleuthiaActivityModel.createStatusPostResponse,
@@ -31,12 +31,12 @@ export const eleuthiaActivity = new Elysia({ prefix: '/eleuthia/activity' })
 
   // --- 2. POST /eleuthia/activity/:id/like (Toggle like on an activity entry) ---
   .post(
-    '/:id/like',
+    "/:id/like",
     {
       params: EleuthiaActivityModel.activityParam,
       detail: {
-        summary: 'Toggle like on an activity entry',
-        tags: ['Eleuthia Activity'],
+        summary: "Toggle like on an activity entry",
+        tags: ["Eleuthia Activity"],
       },
       response: {
         200: EleuthiaActivityModel.toggleLikeResponse,
@@ -54,13 +54,13 @@ export const eleuthiaActivity = new Elysia({ prefix: '/eleuthia/activity' })
 
   // --- 3. GET /eleuthia/activity/:id/replies (List replies for an activity entry) ---
   .get(
-    '/:id/replies',
+    "/:id/replies",
     {
       params: EleuthiaActivityModel.activityParam,
       query: EleuthiaActivityModel.repliesQuery,
       detail: {
-        summary: 'List replies for an activity entry',
-        tags: ['Eleuthia Activity'],
+        summary: "List replies for an activity entry",
+        tags: ["Eleuthia Activity"],
       },
       response: {
         200: EleuthiaActivityModel.repliesResponse,
@@ -80,13 +80,13 @@ export const eleuthiaActivity = new Elysia({ prefix: '/eleuthia/activity' })
 
   // --- 4. POST /eleuthia/activity/:id/replies (Post reply on an activity entry) ---
   .post(
-    '/:id/replies',
+    "/:id/replies",
     {
       params: EleuthiaActivityModel.activityParam,
       body: EleuthiaActivityModel.createReplyBody,
       detail: {
-        summary: 'Add a reply to an activity entry',
-        tags: ['Eleuthia Activity'],
+        summary: "Add a reply to an activity entry",
+        tags: ["Eleuthia Activity"],
       },
       response: {
         200: EleuthiaActivityModel.createReplyResponse,
@@ -110,12 +110,12 @@ export const eleuthiaActivity = new Elysia({ prefix: '/eleuthia/activity' })
 
   // --- 5. DELETE /eleuthia/activity/:id/replies/:replyId (Delete reply) ---
   .delete(
-    '/:id/replies/:replyId',
+    "/:id/replies/:replyId",
     {
       params: EleuthiaActivityModel.replyParam,
       detail: {
-        summary: 'Delete an activity reply',
-        tags: ['Eleuthia Activity'],
+        summary: "Delete an activity reply",
+        tags: ["Eleuthia Activity"],
       },
       response: {
         200: EleuthiaActivityModel.deleteReplyResponse,
@@ -137,4 +137,3 @@ export const eleuthiaActivity = new Elysia({ prefix: '/eleuthia/activity' })
   )
 
 export default eleuthiaActivity
-

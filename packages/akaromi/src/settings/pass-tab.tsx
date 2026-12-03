@@ -44,7 +44,6 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
   const userId = session?.user?.id || "default_user"
   const encryption = useEncryption()
 
-
   // Inactivity & Clipboard Settings
   const [autoLockTimeout, setAutoLockTimeout] = useState<number>(15)
   const [clipboardTimeout, setClipboardTimeout] = useState<number>(30)
@@ -108,7 +107,6 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
     } catch {}
   }
 
-
   const handleSavePin = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!newPin || newPin.length < 4) {
@@ -141,7 +139,9 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
   }
 
   const handleDisablePin = async () => {
-    if (!confirm("Are you sure you want to disable PIN unlock on this device?")) {
+    if (
+      !confirm("Are you sure you want to disable PIN unlock on this device?")
+    ) {
       return
     }
     try {
@@ -322,7 +322,6 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
 
   return (
     <div className="space-y-6">
-
       {/* Security & Vault Preferences */}
       <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs">
         <div className="flex items-center gap-2 border-b border-border/60 pb-3">
@@ -332,13 +331,14 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
               Security & Vault Preferences
             </h3>
             <p className="text-[11px] text-muted-foreground">
-              Configure auto-lock timers, clipboard protection, and device PIN unlock.
+              Configure auto-lock timers, clipboard protection, and device PIN
+              unlock.
             </p>
           </div>
         </div>
 
         {/* Inactivity Auto-Lock */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between py-1 border-b border-border/40">
+        <div className="flex flex-col gap-2 border-b border-border/40 py-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Label className="text-xs font-semibold text-foreground">
               Inactivity Auto-Lock
@@ -362,18 +362,21 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
         </div>
 
         {/* Clipboard Auto-Clear */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between py-1 border-b border-border/40">
+        <div className="flex flex-col gap-2 border-b border-border/40 py-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Label className="text-xs font-semibold text-foreground">
               Clipboard Auto-Clear
             </Label>
             <p className="text-[11px] text-muted-foreground">
-              Wipes copied passwords and 2FA codes from your clipboard for privacy.
+              Wipes copied passwords and 2FA codes from your clipboard for
+              privacy.
             </p>
           </div>
           <select
             value={clipboardTimeout}
-            onChange={(e) => handleClipboardTimeoutChange(Number(e.target.value))}
+            onChange={(e) =>
+              handleClipboardTimeoutChange(Number(e.target.value))
+            }
             className="h-8 rounded-xl border border-border bg-background px-3 text-xs text-foreground focus:outline-hidden"
           >
             <option value={10}>10 seconds</option>
@@ -447,7 +450,8 @@ export function PassSettingsTab({}: SettingsTabProps): React.JSX.Element {
 
           {!encryption.isActive && (
             <p className="text-[11px] text-muted-foreground">
-              * Unlock your vault above using your account password to configure or update your PIN.
+              * Unlock your vault above using your account password to configure
+              or update your PIN.
             </p>
           )}
 

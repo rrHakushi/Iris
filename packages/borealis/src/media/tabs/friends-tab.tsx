@@ -78,7 +78,13 @@ export function FriendsMediaTab({
     if (!requestPromise) {
       const rawCat = mediaCategory.toLowerCase()
       const targetCat =
-        rawCat === "movie" ? "movies" : rawCat === "game" ? "games" : rawCat === "book" ? "books" : rawCat
+        rawCat === "movie"
+          ? "movies"
+          : rawCat === "game"
+            ? "games"
+            : rawCat === "book"
+              ? "books"
+              : rawCat
       const idKey =
         targetCat === "movies"
           ? "movieId"
@@ -88,7 +94,8 @@ export function FriendsMediaTab({
               ? "bookId"
               : `${targetCat}Id`
 
-      const p: Promise<any> = (elysia.borealis as any)[targetCat]({ [idKey]: Number(mediaId) })
+      const p: Promise<any> = (elysia.borealis as any)
+        [targetCat]({ [idKey]: Number(mediaId) })
         .friends.get()
       inFlightRequests.set(key, p)
       requestPromise = p
@@ -136,7 +143,9 @@ export function FriendsMediaTab({
         return (
           <Badge className="gap-1 rounded-lg border-primary/30 bg-primary/15 text-[10px] font-bold text-primary">
             <IconPlayerPlay className="size-3" />
-            <span className="capitalize">{s === "IN_PROGRESS" ? "In Progress" : statusStr.toLowerCase()}</span>
+            <span className="capitalize">
+              {s === "IN_PROGRESS" ? "In Progress" : statusStr.toLowerCase()}
+            </span>
           </Badge>
         )
       case "ON_HOLD":
@@ -335,13 +344,15 @@ export function FriendsMediaTab({
                 <div className="flex items-center gap-1.5">
                   {getStatusBadge(f.status)}
 
-                  {((f as any).primaryProgress !== null && (f as any).primaryProgress !== undefined) ? (
+                  {(f as any).primaryProgress !== null &&
+                  (f as any).primaryProgress !== undefined ? (
                     <Badge
                       variant="secondary"
                       className="h-5 px-1.5 text-[10px] font-bold"
                     >
                       Progress {(f as any).primaryProgress}
-                      {((f as any).secondaryProgress !== null && (f as any).secondaryProgress !== undefined)
+                      {(f as any).secondaryProgress !== null &&
+                      (f as any).secondaryProgress !== undefined
                         ? ` / Vol ${(f as any).secondaryProgress}`
                         : ""}
                     </Badge>

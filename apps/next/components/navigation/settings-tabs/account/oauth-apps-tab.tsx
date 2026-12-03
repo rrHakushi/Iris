@@ -219,9 +219,7 @@ export function OAuthAppsSettingsTab({
 
     setDeletingId(app.id)
     try {
-      const res = await elysia.eleuthia.oauth
-        .apps({ id: app.id })
-        .delete()
+      const res = await elysia.eleuthia.oauth.apps({ id: app.id }).delete()
 
       if (res.error) {
         const errData = res.error.value as { message?: string } | undefined

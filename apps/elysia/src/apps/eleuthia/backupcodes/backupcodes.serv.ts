@@ -1,22 +1,29 @@
-import { prisma, toDate } from '@NamelessLiberty/db'
-import { BaseMfaService } from '../_shared/base-mfa.serv'
-import { cache } from '../../../core/utils/cache'
-import { generateBackupCodes, verifyBackupCode } from '../../../core/utils/auth-crypto'
-import { BadRequest, NotFound, Unauthorized } from '../../../core/errors/http-errors'
-import type { EleuthiaBackupCodesModel } from './backupcodes.model'
+import { prisma, toDate } from "@NamelessLiberty/db"
+import { BaseMfaService } from "../_shared/base-mfa.serv"
+import { cache } from "../../../core/utils/cache"
+import {
+  generateBackupCodes,
+  verifyBackupCode,
+} from "../../../core/utils/auth-crypto"
+import {
+  BadRequest,
+  NotFound,
+  Unauthorized,
+} from "../../../core/errors/http-errors"
+import type { EleuthiaBackupCodesModel } from "./backupcodes.model"
 
 export class EleuthiaBackupCodesServ extends BaseMfaService {
   private static readonly instance = new EleuthiaBackupCodesServ()
 
   private constructor() {
-    super('EleuthiaBackupCodesServ')
+    super("EleuthiaBackupCodesServ")
   }
   /**
    * Generate initial backup codes for an MFA-protected user account.
    */
   static async generateCodes(userId: string) {
     const user = await prisma.orm.public.User.where({ id: userId })
-      .include('passkeys')
+      .include("passkeys")
       .first()
 
     if (!user) {
@@ -28,13 +35,13 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
 
     if (!hasMfaActive) {
       throw new BadRequest(
-        'Multi-factor authentication must be enabled to generate backup codes.'
+        "Multi-factor authentication must be enabled to generate backup codes."
       )
     }
 
     if (user.backupCodes.length > 0) {
       throw new BadRequest(
-        'Backup codes have already been generated for this account. Use regenerate to create new ones.'
+        "Backup codes have already been generated for this account. Use regenerate to create new ones."
       )
     }
 
@@ -58,7 +65,7 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
    */
   static async regenerateCodes(userId: string) {
     const user = await prisma.orm.public.User.where({ id: userId })
-      .include('passkeys')
+      .include("passkeys")
       .first()
 
     if (!user) {
@@ -70,7 +77,7 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
 
     if (!hasMfaActive) {
       throw new BadRequest(
-        'Multi-factor authentication must be enabled to generate backup codes.'
+        "Multi-factor authentication must be enabled to generate backup codes."
       )
     }
 
@@ -95,7 +102,7 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
    */
   static async verifyCode(
     userId: string | null | undefined,
-    body: EleuthiaBackupCodesModel['verifyBody']
+    body: EleuthiaBackupCodesModel["verifyBody"]
   ) {
     // 1. Unauthenticated Login Challenge Flow via mfaTicket
     if (body.mfaTicket) {
@@ -103,17 +110,19 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
         `auth:mfa-ticket:${body.mfaTicket}`
       )
       if (!ticketData?.userId) {
-        throw new BadRequest('Invalid or expired MFA session ticket.')
+        throw new BadRequest("Invalid or expired MFA session ticket.")
       }
 
-      const user = await prisma.orm.public.User.where({ id: ticketData.userId }).first()
+      const user = await prisma.orm.public.User.where({
+        id: ticketData.userId,
+      }).first()
 
       if (!user) {
-        throw new NotFound('User account not found.')
+        throw new NotFound("User account not found.")
       }
 
       if (user.backupCodes.length === 0) {
-        throw new BadRequest('No backup codes exist for this account.')
+        throw new BadRequest("No backup codes exist for this account.")
       }
 
       const matchedIndex = await verifyBackupCode(body.code, user.backupCodes)
@@ -124,14 +133,20 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
         if (attempts >= 4) {
           await cache.del(`auth:mfa-ticket:${body.mfaTicket}`)
           await cache.del(attemptKey)
-          throw new Unauthorized('Too many failed verification attempts. Please log in again.')
+          throw new Unauthorized(
+            "Too many failed verification attempts. Please log in again."
+          )
         }
         await cache.set(attemptKey, attempts + 1, 300)
-        throw new Unauthorized(`Invalid or previously used backup recovery code. ${4 - attempts} attempt(s) remaining.`)
+        throw new Unauthorized(
+          `Invalid or previously used backup recovery code. ${4 - attempts} attempt(s) remaining.`
+        )
       }
 
       // Consume the matched single-use code
-      const updatedCodes = user.backupCodes.filter((_, idx) => idx !== matchedIndex)
+      const updatedCodes = user.backupCodes.filter(
+        (_, idx) => idx !== matchedIndex
+      )
 
       await prisma.orm.public.User.where({ id: user.id }).update({
         backupCodes: updatedCodes,
@@ -143,14 +158,16 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
 
       // Issue authenticated JWT session token
       const pwdChangedAt = toDate(user.passwordChangedAt)
-      const token = await EleuthiaBackupCodesServ.instance.issueMfaSessionToken({
-        ...user,
-        passwordChangedAt: pwdChangedAt,
-      })
+      const token = await EleuthiaBackupCodesServ.instance.issueMfaSessionToken(
+        {
+          ...user,
+          passwordChangedAt: pwdChangedAt,
+        }
+      )
 
       return {
         success: true,
-        message: 'Backup code verified successfully',
+        message: "Backup code verified successfully",
         remainingCount: updatedCodes.length,
         token,
         user: {
@@ -166,7 +183,9 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
 
     // 2. Authenticated Verification Flow
     if (!userId) {
-      throw new Unauthorized('Authentication required or valid mfaTicket required.')
+      throw new Unauthorized(
+        "Authentication required or valid mfaTicket required."
+      )
     }
 
     const user = await prisma.orm.public.User.where({ id: userId }).first()
@@ -176,17 +195,19 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
     }
 
     if (user.backupCodes.length === 0) {
-      throw new BadRequest('No backup codes exist for this account.')
+      throw new BadRequest("No backup codes exist for this account.")
     }
 
     const matchedIndex = await verifyBackupCode(body.code, user.backupCodes)
 
     if (matchedIndex === -1) {
-      throw new BadRequest('Invalid or previously used backup recovery code.')
+      throw new BadRequest("Invalid or previously used backup recovery code.")
     }
 
     // Consume the matched single-use code
-    const updatedCodes = user.backupCodes.filter((_, idx) => idx !== matchedIndex)
+    const updatedCodes = user.backupCodes.filter(
+      (_, idx) => idx !== matchedIndex
+    )
 
     await prisma.orm.public.User.where({ id: user.id }).update({
       backupCodes: updatedCodes,
@@ -197,7 +218,7 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
 
     return {
       success: true,
-      message: 'Backup code verified successfully',
+      message: "Backup code verified successfully",
       remainingCount: updatedCodes.length,
     }
   }

@@ -16,15 +16,15 @@
     "plugin:borealis:build": "python3 plugins/JellyBorealis/package.py",
     "plugin:borealis:release": "python3 plugins/JellyBorealis/package.py --ci",
     "tauri:dev": "bun --filter @NamelessLiberty/tauri dev",
-    "tauri:build": "bun --filter @NamelessLiberty/tauri build"
+    "tauri:build": "bun --filter @NamelessLiberty/tauri build",
+    "lint": "bun lint",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check"
   },
   "devDependencies": {
     "@NamelessLiberty/db": "workspace:*",
     "@types/bun": "^1.4.4",
-    "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
-    "prettier": "^3.10.1",
-    "prettier-plugin-tailwindcss": "^0.8.1",
     "turbo": "^2.11.12",
     "typescript": "^7.0.2"
   },

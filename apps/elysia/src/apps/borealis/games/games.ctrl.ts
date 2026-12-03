@@ -1,7 +1,7 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { BorealisGamesModel } from './games.model'
-import { BorealisGamesServ } from './games.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { BorealisGamesModel } from "./games.model"
+import { BorealisGamesServ } from "./games.serv"
 
 // Split into several small Elysia instances: one long chain makes TypeScript
 // accumulate every route type and fail with TS2589 (excessively deep instantiation).
@@ -9,7 +9,7 @@ const coreRoutes = new Elysia()
   .use(session())
 
   .get(
-    '',
+    "",
     {
       query: BorealisGamesModel.catalogQuery,
       response: {
@@ -17,9 +17,10 @@ const coreRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Get game catalog',
-        description: 'Retrieves paginated game catalog with cursor or page, supporting comprehensive multi-field filtering.',
-        tags: ['Borealis - Games'],
+        summary: "Get game catalog",
+        description:
+          "Retrieves paginated game catalog with cursor or page, supporting comprehensive multi-field filtering.",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ query }) => {
@@ -28,15 +29,16 @@ const coreRoutes = new Elysia()
   )
 
   .get(
-    '/filters',
+    "/filters",
     {
       response: {
         200: BorealisGamesModel.filtersResponse,
       },
       detail: {
-        summary: 'Get game catalog filters',
-        description: 'Returns available filter facets and value counts for game catalog.',
-        tags: ['Borealis - Games'],
+        summary: "Get game catalog filters",
+        description:
+          "Returns available filter facets and value counts for game catalog.",
+        tags: ["Borealis - Games"],
       },
     },
     async () => {
@@ -45,7 +47,7 @@ const coreRoutes = new Elysia()
   )
 
   .get(
-    '/:gameId',
+    "/:gameId",
     {
       params: BorealisGamesModel.param,
       response: {
@@ -54,9 +56,9 @@ const coreRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Get game overview',
-        description: 'Retrieves complete metadata overview for a game by ID.',
-        tags: ['Borealis - Games'],
+        summary: "Get game overview",
+        description: "Retrieves complete metadata overview for a game by ID.",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ params: { gameId } }) => {
@@ -65,7 +67,7 @@ const coreRoutes = new Elysia()
   )
 
   .post(
-    '/:gameId/refresh',
+    "/:gameId/refresh",
     {
       params: BorealisGamesModel.param,
       response: {
@@ -75,9 +77,10 @@ const coreRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Refresh game metadata',
-        description: 'Enqueues background metadata refresh from external sources.',
-        tags: ['Borealis - Games'],
+        summary: "Refresh game metadata",
+        description:
+          "Enqueues background metadata refresh from external sources.",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ params: { gameId }, session: userSession }) => {
@@ -87,7 +90,7 @@ const coreRoutes = new Elysia()
   )
 
   .get(
-    '/:gameId/similar',
+    "/:gameId/similar",
     {
       params: BorealisGamesModel.param,
       query: BorealisGamesModel.similarQuery,
@@ -97,9 +100,10 @@ const coreRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Get similar games',
-        description: 'Retrieves algorithmic similarity recommendations (default 24 items).',
-        tags: ['Borealis - Games'],
+        summary: "Get similar games",
+        description:
+          "Retrieves algorithmic similarity recommendations (default 24 items).",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ params: { gameId }, query }) => {
@@ -111,7 +115,7 @@ const metaRoutes = new Elysia()
   .use(session())
 
   .get(
-    '/:gameId/characters',
+    "/:gameId/characters",
     {
       params: BorealisGamesModel.param,
       response: {
@@ -120,9 +124,9 @@ const metaRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Get game characters',
-        description: 'Retrieves character cast members.',
-        tags: ['Borealis - Games'],
+        summary: "Get game characters",
+        description: "Retrieves character cast members.",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ params: { gameId } }) => {
@@ -131,7 +135,7 @@ const metaRoutes = new Elysia()
   )
 
   .get(
-    '/:gameId/staff',
+    "/:gameId/staff",
     {
       params: BorealisGamesModel.param,
       response: {
@@ -140,9 +144,10 @@ const metaRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Get game staff',
-        description: 'Retrieves developer, publisher, and design staff credits.',
-        tags: ['Borealis - Games'],
+        summary: "Get game staff",
+        description:
+          "Retrieves developer, publisher, and design staff credits.",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ params: { gameId } }) => {
@@ -151,7 +156,7 @@ const metaRoutes = new Elysia()
   )
 
   .get(
-    '/:gameId/images',
+    "/:gameId/images",
     {
       params: BorealisGamesModel.param,
       response: {
@@ -160,9 +165,9 @@ const metaRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Get game images',
-        description: 'Retrieves box art, cover, banner, and image gallery.',
-        tags: ['Borealis - Games'],
+        summary: "Get game images",
+        description: "Retrieves box art, cover, banner, and image gallery.",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ params: { gameId } }) => {
@@ -171,7 +176,7 @@ const metaRoutes = new Elysia()
   )
 
   .get(
-    '/:gameId/stats',
+    "/:gameId/stats",
     {
       params: BorealisGamesModel.param,
       response: {
@@ -180,9 +185,10 @@ const metaRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Get game statistics',
-        description: 'Retrieves score distribution, status counts, and aggregate metrics.',
-        tags: ['Borealis - Games'],
+        summary: "Get game statistics",
+        description:
+          "Retrieves score distribution, status counts, and aggregate metrics.",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ params: { gameId } }) => {
@@ -194,7 +200,7 @@ const communityRoutes = new Elysia()
   .use(session())
 
   .get(
-    '/:gameId/friends',
+    "/:gameId/friends",
     {
       params: BorealisGamesModel.param,
       response: {
@@ -203,9 +209,10 @@ const communityRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Get friends tracking game',
-        description: 'Retrieves friends tracking status and standardized primary progress (hours/completion).',
-        tags: ['Borealis - Games'],
+        summary: "Get friends tracking game",
+        description:
+          "Retrieves friends tracking status and standardized primary progress (hours/completion).",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ params: { gameId }, session: userSession }) => {
@@ -215,7 +222,7 @@ const communityRoutes = new Elysia()
   )
 
   .get(
-    '/:gameId/people',
+    "/:gameId/people",
     {
       params: BorealisGamesModel.param,
       query: BorealisGamesModel.peopleQuery,
@@ -225,9 +232,10 @@ const communityRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Get public people tracking game',
-        description: 'Retrieves paginated public user list entries for this game item.',
-        tags: ['Borealis - Games'],
+        summary: "Get public people tracking game",
+        description:
+          "Retrieves paginated public user list entries for this game item.",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ params: { gameId }, query }) => {
@@ -236,7 +244,7 @@ const communityRoutes = new Elysia()
   )
 
   .get(
-    '/:gameId/recommendations',
+    "/:gameId/recommendations",
     {
       params: BorealisGamesModel.param,
       response: {
@@ -245,9 +253,9 @@ const communityRoutes = new Elysia()
         422: BorealisGamesModel.validationError,
       },
       detail: {
-        summary: 'Get game recommendations',
-        description: 'Retrieves user community recommendations.',
-        tags: ['Borealis - Games'],
+        summary: "Get game recommendations",
+        description: "Retrieves user community recommendations.",
+        tags: ["Borealis - Games"],
       },
     },
     async ({ params: { gameId } }) => {
@@ -255,7 +263,7 @@ const communityRoutes = new Elysia()
     }
   )
 
-export const borealisGames = new Elysia({ prefix: '/borealis/games' })
+export const borealisGames = new Elysia({ prefix: "/borealis/games" })
   .use(coreRoutes)
   .use(metaRoutes)
   .use(communityRoutes)

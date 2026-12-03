@@ -56,7 +56,7 @@ export function YearTimelineChart({
   const activeData = activeMode === "activity" ? activityYears : releaseYears
 
   return (
-    <Card className="flex flex-col rounded-2xl border border-frost bg-frost/50 p-5 backdrop-blur-xl shadow-xs transition-all hover:border-frost-bright hover:bg-frost/65">
+    <Card className="border-frost bg-frost/50 hover:border-frost-bright hover:bg-frost/65 flex flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
         <div>
           <h3 className="font-heading text-sm font-semibold tracking-wide text-foreground uppercase">

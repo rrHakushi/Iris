@@ -10,14 +10,7 @@ import {
 } from "@tabler/icons-react"
 
 export type MediaListType =
-  | "anime"
-  | "manga"
-  | "movie"
-  | "tv"
-  | "game"
-  | "book"
-  | "music"
-  | "other"
+  "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music" | "other"
 
 export interface MediaCategoryConfig {
   key: MediaListType

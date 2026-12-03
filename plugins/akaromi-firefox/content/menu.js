@@ -6,7 +6,12 @@
 
   if (window !== window.top) return
 
-  const ext = typeof browser !== "undefined" ? browser : (typeof chrome !== "undefined" ? chrome : global.AkaromiExt || global.browser || global.chrome)
+  const ext =
+    typeof browser !== "undefined"
+      ? browser
+      : typeof chrome !== "undefined"
+        ? chrome
+        : global.AkaromiExt || global.browser || global.chrome
 
   const domParser = new DOMParser()
   function safeSetTemplate(element, htmlString) {
@@ -35,7 +40,9 @@
       currentTargetInput = null
       global.AkaromiBadge?.setActiveDropdownTarget(null)
       if (clearSearchAuth) {
-        ext.runtime?.sendMessage?.({ action: "CLEAR_INLINE_SEARCH_AUTH" }).catch(() => {})
+        ext.runtime
+          ?.sendMessage?.({ action: "CLEAR_INLINE_SEARCH_AUTH" })
+          .catch(() => {})
       }
     }
   }
@@ -67,8 +74,11 @@
       const title = (c.title || "").toLowerCase()
       const username = (c.data?.username || "").toLowerCase()
       const email = (c.data?.email || "").toLowerCase()
-      const urisList = (c.data?.uris || []).map((u) => (typeof u === "string" ? u : u?.uri || "").toLowerCase()).filter(Boolean)
-      if (c.data?.passkey?.rpId) urisList.push(String(c.data.passkey.rpId).toLowerCase())
+      const urisList = (c.data?.uris || [])
+        .map((u) => (typeof u === "string" ? u : u?.uri || "").toLowerCase())
+        .filter(Boolean)
+      if (c.data?.passkey?.rpId)
+        urisList.push(String(c.data.passkey.rpId).toLowerCase())
       const notes = (c.data?.notes || c.data?.noteBody || "").toLowerCase()
 
       return tokens.every((tok) => {
@@ -78,9 +88,16 @@
         }
         if (tok.startsWith("email:")) {
           const val = tok.replace(/^email:/, "")
-          return matchesSearchPattern(email, val) || matchesSearchPattern(username, val)
+          return (
+            matchesSearchPattern(email, val) ||
+            matchesSearchPattern(username, val)
+          )
         }
-        if (tok.startsWith("domain:") || tok.startsWith("url:") || tok.startsWith("host:")) {
+        if (
+          tok.startsWith("domain:") ||
+          tok.startsWith("url:") ||
+          tok.startsWith("host:")
+        ) {
           const val = tok.replace(/^(domain|url|host):/, "")
           return !val || urisList.some((u) => matchesSearchPattern(u, val))
         }
@@ -103,7 +120,7 @@
     })
   }
 
-    // Step 2: Floating Dropdown Lifecycle & Viewport Clamping
+  // Step 2: Floating Dropdown Lifecycle & Viewport Clamping
   // Step 2.1: Dropdown Container Construction & Boundary Clamping
   async function showFieldDropdown(targetInput) {
     if (!targetInput) return
@@ -124,7 +141,10 @@
     let top = rect.bottom + 6
     let left = rect.left
 
-    if (top + estimatedHeight > window.innerHeight && rect.top > estimatedHeight) {
+    if (
+      top + estimatedHeight > window.innerHeight &&
+      rect.top > estimatedHeight
+    ) {
       top = Math.max(10, rect.top - estimatedHeight - 6)
     } else {
       top = Math.min(top, Math.max(10, window.innerHeight - 80))
@@ -175,17 +195,25 @@
             </button>
           </div>`
         )
-        dropdown.querySelector("#btn-portal-unlock")?.addEventListener("click", (e) => {
-          if (!e.isTrusted) return
-          removeDropdown()
-          ext.runtime.sendMessage({ action: "OPEN_UNLOCK_WINDOW" }).catch(() => {})
-        })
+        dropdown
+          .querySelector("#btn-portal-unlock")
+          ?.addEventListener("click", (e) => {
+            if (!e.isTrusted) return
+            removeDropdown()
+            ext.runtime
+              .sendMessage({ action: "OPEN_UNLOCK_WINDOW" })
+              .catch(() => {})
+          })
         return
       }
 
-      const isTotpTarget = Boolean(global.AkaromiDetection?.isTotpInput?.(targetInput))
+      const isTotpTarget = Boolean(
+        global.AkaromiDetection?.isTotpInput?.(targetInput)
+      )
       const siteMatches = response.matches || []
-      const siteMatchTierById = new Map(siteMatches.map((m) => [m.id, m._matchTier || "exact"]))
+      const siteMatchTierById = new Map(
+        siteMatches.map((m) => [m.id, m._matchTier || "exact"])
+      )
       let searchedVaultLogins = null
       let lastSearchedKey = null
       let searchSeq = 0
@@ -258,7 +286,9 @@
         }
 
         let filtered = showAllPool
-          ? (lastSearchedKey === desiredKey && searchedVaultLogins ? searchedVaultLogins : filterCiphersByQuery(siteMatches, currentQuery))
+          ? lastSearchedKey === desiredKey && searchedVaultLogins
+            ? searchedVaultLogins
+            : filterCiphersByQuery(siteMatches, currentQuery)
           : filterCiphersByQuery(siteMatches, currentQuery)
 
         if (isTotpTarget) {
@@ -332,21 +362,28 @@
 
         const title = m.title || "Account"
         const username = m.data?.username || m.data?.email || "No username"
-        const domainHint = m._matchTier === "all" && m.data?.domainHint ? m.data.domainHint : ""
+        const domainHint =
+          m._matchTier === "all" && m.data?.domainHint ? m.data.domainHint : ""
         const subtitle = domainHint ? `${username} · ${domainHint}` : username
         const additional = m.data?.additionalPasswords || []
 
-        const iconHtml = (typeof IrisIcons !== "undefined")
-          ? IrisIcons.get("key", "tabler-icon", 'style="width:16px;height:16px;"')
-          : ""
+        const iconHtml =
+          typeof IrisIcons !== "undefined"
+            ? IrisIcons.get(
+                "key",
+                "tabler-icon",
+                'style="width:16px;height:16px;"'
+              )
+            : ""
 
-        const chevronHtml = additional.length > 0
-          ? `<button type="button" class="akaromi-sub-toggle-btn" title="Additional Passwords (${additional.length})" aria-label="Toggle additional passwords" aria-expanded="false" style="all: unset !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important; max-width: 24px !important; max-height: 24px !important; border-radius: 6px !important; cursor: pointer !important; color: #71717a !important; margin-inline-start: auto !important; flex-shrink: 0 !important; transition: all 0.15s ease !important; box-sizing: border-box !important;">
+        const chevronHtml =
+          additional.length > 0
+            ? `<button type="button" class="akaromi-sub-toggle-btn" title="Additional Passwords (${additional.length})" aria-label="Toggle additional passwords" aria-expanded="false" style="all: unset !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important; max-width: 24px !important; max-height: 24px !important; border-radius: 6px !important; cursor: pointer !important; color: #71717a !important; margin-inline-start: auto !important; flex-shrink: 0 !important; transition: all 0.15s ease !important; box-sizing: border-box !important;">
               <svg class="tabler-icon akaromi-sub-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px !important; height: 14px !important; min-width: 14px !important; max-width: 14px !important; flex-shrink: 0 !important; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.12s ease !important; display: block !important;">
                 <polyline points="6 9 12 15 18 9"/>
               </svg>
             </button>`
-          : ""
+            : ""
 
         safeSetTemplate(
           item,
@@ -413,7 +450,8 @@
           const toggleBtn = mainItem.querySelector(".akaromi-sub-toggle-btn")
           const subWrapper = document.createElement("div")
           subWrapper.className = "akaromi-sub-passwords-wrapper"
-          subWrapper.style.cssText = "display: none !important; padding: 4px 10px 8px 36px !important; flex-direction: column !important; gap: 4px !important; box-sizing: border-box !important; width: 100% !important;"
+          subWrapper.style.cssText =
+            "display: none !important; padding: 4px 10px 8px 36px !important; flex-direction: column !important; gap: 4px !important; box-sizing: border-box !important; width: 100% !important;"
 
           let isOpen = false
 
@@ -432,7 +470,9 @@
               subWrapper.style.display = isOpen ? "flex" : "none"
               const chevron = toggleBtn.querySelector(".akaromi-sub-chevron")
               if (chevron) {
-                chevron.style.transform = isOpen ? "rotate(180deg)" : "rotate(0deg)"
+                chevron.style.transform = isOpen
+                  ? "rotate(180deg)"
+                  : "rotate(0deg)"
                 chevron.style.color = isOpen ? "#fafafa" : "#71717a"
                 chevron.style.stroke = isOpen ? "#fafafa" : "#71717a"
               }
@@ -443,7 +483,8 @@
             const subItem = document.createElement("button")
             subItem.type = "button"
             subItem.className = "akaromi-sub-btn"
-            subItem.style.cssText = "all: unset !important; display: flex !important; align-items: center !important; justify-content: space-between !important; padding: 5px 8px !important; border-radius: 6px !important; background: #18181b !important; border: 1px solid #27272a !important; color: #fafafa !important; font-size: 11px !important; cursor: pointer !important; transition: all 0.12s ease !important; width: 100% !important; box-sizing: border-box !important; margin: 0 !important;"
+            subItem.style.cssText =
+              "all: unset !important; display: flex !important; align-items: center !important; justify-content: space-between !important; padding: 5px 8px !important; border-radius: 6px !important; background: #18181b !important; border: 1px solid #27272a !important; color: #fafafa !important; font-size: 11px !important; cursor: pointer !important; transition: all 0.12s ease !important; width: 100% !important; box-sizing: border-box !important; margin: 0 !important;"
             safeSetTemplate(
               subItem,
               `<span class="sub-label" style="font-weight: 500 !important; color: #e4e4e7 !important; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;">${escapeHtml(ap.name || "Code")}</span>
@@ -502,7 +543,9 @@
   document.addEventListener("mousedown", (e) => {
     if (activeDropdown && !activeDropdown.contains(e.target)) {
       const activeTarget = global.AkaromiBadge?.getActiveDropdownTarget()
-      const icon = activeTarget ? global.AkaromiBadge?.getIconForInput(activeTarget) : null
+      const icon = activeTarget
+        ? global.AkaromiBadge?.getIconForInput(activeTarget)
+        : null
       if (icon && icon.contains(e.target)) return
       removeDropdown()
     }
@@ -519,7 +562,11 @@
   function updateDropdownPosition() {
     if (!activeDropdown || !currentTargetInput) return
     const rect = currentTargetInput.getBoundingClientRect()
-    if (rect.width === 0 || rect.height === 0 || !document.body.contains(currentTargetInput)) {
+    if (
+      rect.width === 0 ||
+      rect.height === 0 ||
+      !document.body.contains(currentTargetInput)
+    ) {
       removeDropdown()
       return
     }
@@ -528,7 +575,10 @@
     let top = rect.bottom + 6
     let left = rect.left
 
-    if (top + dropdownHeight > window.innerHeight && rect.top > dropdownHeight) {
+    if (
+      top + dropdownHeight > window.innerHeight &&
+      rect.top > dropdownHeight
+    ) {
       top = Math.max(10, rect.top - dropdownHeight - 6)
     }
 

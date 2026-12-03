@@ -1,12 +1,12 @@
 // This file is auto-generated at runtime by @NamelessLiberty/logger. Do not edit manually.
 export interface KnownModules {
-  "ActivityServ": true
+  ActivityServ: true
   "Akaromi:Ciphers": true
   "Akaromi:Encryption": true
   "Akaromi:Vault": true
-  "AniList": true
-  "Api": true
-  "Auth": true
+  AniList: true
+  Api: true
+  Auth: true
   "Borealis:EntitySyncer": true
   "Borealis:ExternalSearch": true
   "Borealis:Freshness": true
@@ -35,74 +35,74 @@ export interface KnownModules {
   "BullMQ:Worker:connection-sync-trakt": true
   "BullMQ:Worker:email-queue": true
   "BullMQ:Worker:media-updates": true
-  "CarinaAuth": true
-  "CarinaBackupCodesServ": true
-  "CarinaEmail2faServ": true
-  "CarinaNotifications": true
-  "CarinaPasskeysServ": true
-  "CarinaTotpServ": true
-  "CarinaUsersServ": true
+  CarinaAuth: true
+  CarinaBackupCodesServ: true
+  CarinaEmail2faServ: true
+  CarinaNotifications: true
+  CarinaPasskeysServ: true
+  CarinaTotpServ: true
+  CarinaUsersServ: true
   "Command Handler": true
-  "CommandHandlerEvent": true
-  "Controller": true
+  CommandHandlerEvent: true
+  Controller: true
   "Cron Handler": true
-  "Database": true
-  "DevModule": true
-  "EleuthiaAuth": true
-  "EleuthiaBackupCodesServ": true
-  "EleuthiaEmail2faServ": true
-  "EleuthiaNotifications": true
-  "EleuthiaPasskeysServ": true
-  "EleuthiaTotpServ": true
-  "EleuthiaUsersServ": true
-  "Elysia": true
+  Database: true
+  DevModule: true
+  EleuthiaAuth: true
+  EleuthiaBackupCodesServ: true
+  EleuthiaEmail2faServ: true
+  EleuthiaNotifications: true
+  EleuthiaPasskeysServ: true
+  EleuthiaTotpServ: true
+  EleuthiaUsersServ: true
+  Elysia: true
   "Elysia:Cluster": true
   "Elysia:Server": true
   "Elysia:Tesseract": true
   "Elysia:WebSocket": true
-  "ElysiaMain": true
-  "EmailService": true
-  "ErrorEvent": true
+  ElysiaMain: true
+  EmailService: true
+  ErrorEvent: true
   "Event Handler": true
   "Kiroshi:History": true
   "Kiroshi:Search": true
   "Kiroshi:Settings": true
-  "Lynx": true
-  "Mailer": true
-  "MediaQueue": true
-  "MediaStatsServ": true
-  "MessageCreateEvent": true
-  "MessageDeleteEvent": true
-  "MessageReactionAddEvent": true
-  "MessageUpdateEvent": true
-  "NotificationService": true
-  "PresenceUpdateEvent": true
-  "ProdModule": true
+  Lynx: true
+  Mailer: true
+  MediaQueue: true
+  MediaStatsServ: true
+  MessageCreateEvent: true
+  MessageDeleteEvent: true
+  MessageReactionAddEvent: true
+  MessageUpdateEvent: true
+  NotificationService: true
+  PresenceUpdateEvent: true
+  ProdModule: true
   "Provider:AniList": true
   "Provider:AnimeMapping": true
   "Provider:Deezer": true
   "Provider:GoogleBooks": true
   "Provider:IGDB": true
   "Provider:TheTVDB": true
-  "PublicAssetsServ": true
-  "ReadyEvent": true
-  "RegisterCommandsEvent": true
-  "Reliquary": true
-  "Scoped": true
+  PublicAssetsServ: true
+  ReadyEvent: true
+  RegisterCommandsEvent: true
+  Reliquary: true
+  Scoped: true
   "Script:UpdateAllMedia": true
   "Servarr:Realtime": true
-  "SubModule": true
-  "TestMediaService": true
-  "TestService": true
-  "UserMediaStatsServ": true
-  "VoiceStateUpdateEvent": true
+  SubModule: true
+  TestMediaService: true
+  TestService: true
+  UserMediaStatsServ: true
+  VoiceStateUpdateEvent: true
   "Worker:ConnectionSync": true
   "Worker:Email": true
   "Worker:Media": true
-  "avatar": true
-  "ban": true
-  "clear": true
-  "eleuthia": true
+  avatar: true
+  ban: true
+  clear: true
+  eleuthia: true
   "eleuthia-connect": true
   "eleuthia-disconnect": true
   "eleuthia.activity": true
@@ -111,21 +111,21 @@ export interface KnownModules {
   "eleuthia.favorites": true
   "eleuthia.profile": true
   "eleuthia.stats": true
-  "kick": true
-  "kiroshi": true
+  kick: true
+  kiroshi: true
   "kiroshi-search": true
   "kiroshi.search": true
-  "lock": true
-  "ping": true
-  "restore": true
-  "rewind": true
-  "role": true
+  lock: true
+  ping: true
+  restore: true
+  rewind: true
+  role: true
   "role.add": true
   "role.info": true
   "role.remove": true
-  "slowmode": true
+  slowmode: true
   "sync-rewind-stats": true
-  "unlock": true
-  "video": true
-  "wrapped": true
+  unlock: true
+  video: true
+  wrapped: true
 }

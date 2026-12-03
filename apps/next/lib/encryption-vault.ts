@@ -165,7 +165,6 @@ export async function encryptPrivateKeyClient(
   return `${bytesToHex(salt)}:${bytesToHex(iv)}:${bytesToHex(authTag)}:${bytesToHex(cipher)}`
 }
 
-
 /**
  * Generates a SHA-256 fingerprint string from a base64 public key.
  */
@@ -322,7 +321,10 @@ export async function loadSessionSecretKey(
 
     return new Uint8Array(decryptedBuffer)
   } catch (err) {
-    console.warn("[loadSessionSecretKey] Failed to unwrap persistent session key:", err)
+    console.warn(
+      "[loadSessionSecretKey] Failed to unwrap persistent session key:",
+      err
+    )
     return null
   }
 }
@@ -418,4 +420,3 @@ export async function deletePinUnlockRecord(userId: string): Promise<void> {
     req.onerror = () => reject(req.error)
   })
 }
-

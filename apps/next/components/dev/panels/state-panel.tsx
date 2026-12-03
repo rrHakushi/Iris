@@ -50,8 +50,10 @@ function hookBadgeClass(kind: HookKind): string {
 
 function matchesHookFilter(hook: InspectedHook, filter: HookFilter): boolean {
   if (filter === "all") return true
-  if (filter === "state") return hook.kind === "useState" || hook.kind === "useReducer"
-  if (filter === "memo") return hook.kind === "useMemo" || hook.kind === "useCallback"
+  if (filter === "state")
+    return hook.kind === "useState" || hook.kind === "useReducer"
+  if (filter === "memo")
+    return hook.kind === "useMemo" || hook.kind === "useCallback"
   if (filter === "effect")
     return hook.kind === "useEffect" || hook.kind === "useLayoutEffect"
   if (filter === "ref") return hook.kind === "useRef"
@@ -92,7 +94,7 @@ function HookRow({
           </span>
           <span
             className={cn(
-              "shrink-0 rounded border px-1.5 py-0.2 text-[10px] font-semibold",
+              "py-0.2 shrink-0 rounded border px-1.5 text-[10px] font-semibold",
               hookBadgeClass(hook.kind)
             )}
           >
@@ -219,7 +221,9 @@ function ComponentHookCard({
                 onClick={() => setShowProps((v) => !v)}
                 className="font-mono text-[10px] text-muted-foreground hover:text-foreground"
               >
-                {showProps ? "Hide props" : `Show props (${Object.keys(comp.propsPreview).length})`}
+                {showProps
+                  ? "Hide props"
+                  : `Show props (${Object.keys(comp.propsPreview).length})`}
               </button>
               {showProps && (
                 <pre className="mt-1 max-h-40 overflow-auto rounded border border-border/60 bg-background/80 p-2 font-mono text-[10px] whitespace-pre-wrap">
@@ -325,7 +329,11 @@ export function StatePanel() {
   const pathname = usePathname()
   const params = useParams()
   const searchParams = useSearchParams()
-  const { data: session, status: authStatus, update: updateSession } = useSession()
+  const {
+    data: session,
+    status: authStatus,
+    update: updateSession,
+  } = useSession()
   const { user, refetchUser } = useUser()
   const ws = useWebSocket()
 

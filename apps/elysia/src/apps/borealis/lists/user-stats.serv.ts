@@ -311,7 +311,7 @@ export class MediaStatsService extends BaseMediaStatsService {
   private static instance: MediaStatsService
 
   private constructor() {
-    super('UserMediaStatsServ')
+    super("UserMediaStatsServ")
   }
 
   public static getInstance(): MediaStatsService {
@@ -328,7 +328,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     period?: PeriodFilter
   ): Promise<string> {
     const ver = await cache.get<number>(`iris:stats:ver:${userId}`)
-    return `iris:stats:v${typeof ver === 'number' ? ver : 0}:${userId}:${domain}:${period?.year ?? 'all'}:${period?.quarter ?? 'all'}:${period?.month ?? 'all'}:${isOwner ? '1' : '0'}`
+    return `iris:stats:v${typeof ver === "number" ? ver : 0}:${userId}:${domain}:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
   }
 
   /**
@@ -339,7 +339,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(userId, 'anime', isOwner, period)
+    const cacheKey = await this.buildStatsCacheKey(
+      userId,
+      "anime",
+      isOwner,
+      period
+    )
 
     return cache.getOrSet(
       cacheKey,
@@ -353,20 +358,24 @@ export class MediaStatsService extends BaseMediaStatsService {
         }
 
         const entries = await q
-          .include('anime', (a) =>
+          .include("anime", (a) =>
             a
               .select(
-                'id',
-                'titlePrimary',
-                'coverImage',
-                'episodeCount',
-                'episodeDuration',
-                'format',
-                'countryOfOrigin',
-                'startDateYear'
+                "id",
+                "titlePrimary",
+                "coverImage",
+                "episodeCount",
+                "episodeDuration",
+                "format",
+                "countryOfOrigin",
+                "startDateYear"
               )
-              .include('genres', (g) => g.include('genre', (ge) => ge.select('name')))
-              .include('studios', (s) => s.include('studio', (st) => st.select('name')))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("name"))
+              )
+              .include("studios", (s) =>
+                s.include("studio", (st) => st.select("name"))
+              )
           )
           .all()
 
@@ -764,7 +773,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(userId, 'manga', isOwner, period)
+    const cacheKey = await this.buildStatsCacheKey(
+      userId,
+      "manga",
+      isOwner,
+      period
+    )
 
     return cache.getOrSet(
       cacheKey,
@@ -778,21 +792,23 @@ export class MediaStatsService extends BaseMediaStatsService {
         }
 
         const entries = await q
-          .include('manga', (m) =>
+          .include("manga", (m) =>
             m
               .select(
-                'id',
-                'titlePrimary',
-                'coverImage',
-                'volumeCount',
-                'chapterCount',
-                'format',
-                'countryOfOrigin',
-                'startDateYear'
+                "id",
+                "titlePrimary",
+                "coverImage",
+                "volumeCount",
+                "chapterCount",
+                "format",
+                "countryOfOrigin",
+                "startDateYear"
               )
-              .include('genres', (g) => g.include('genre', (ge) => ge.select('name')))
-              .include('staff', (st) =>
-                st.include('person', (p) => p.select('namePrimary'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("name"))
+              )
+              .include("staff", (st) =>
+                st.include("person", (p) => p.select("namePrimary"))
               )
           )
           .all()
@@ -1197,7 +1213,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(userId, 'movie', isOwner, period)
+    const cacheKey = await this.buildStatsCacheKey(
+      userId,
+      "movie",
+      isOwner,
+      period
+    )
 
     return cache.getOrSet(
       cacheKey,
@@ -1211,18 +1232,22 @@ export class MediaStatsService extends BaseMediaStatsService {
         }
 
         const entries = await q
-          .include('movie', (m) =>
+          .include("movie", (m) =>
             m
               .select(
-                'id',
-                'titlePrimary',
-                'coverImage',
-                'runtime',
-                'countryOfOrigin',
-                'releaseDateYear'
+                "id",
+                "titlePrimary",
+                "coverImage",
+                "runtime",
+                "countryOfOrigin",
+                "releaseDateYear"
               )
-              .include('genres', (g) => g.include('genre', (ge) => ge.select('name')))
-              .include('studios', (s) => s.include('studio', (st) => st.select('name')))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("name"))
+              )
+              .include("studios", (s) =>
+                s.include("studio", (st) => st.select("name"))
+              )
           )
           .all()
 
@@ -1511,7 +1536,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(userId, 'tv', isOwner, period)
+    const cacheKey = await this.buildStatsCacheKey(
+      userId,
+      "tv",
+      isOwner,
+      period
+    )
 
     return cache.getOrSet(
       cacheKey,
@@ -1525,19 +1555,21 @@ export class MediaStatsService extends BaseMediaStatsService {
         }
 
         const entries = await q
-          .include('tv', (t) =>
+          .include("tv", (t) =>
             t
               .select(
-                'id',
-                'titlePrimary',
-                'coverImage',
-                'episodeCount',
-                'averageRuntime',
-                'countryOfOrigin',
-                'firstAiredYear',
-                'networks'
+                "id",
+                "titlePrimary",
+                "coverImage",
+                "episodeCount",
+                "averageRuntime",
+                "countryOfOrigin",
+                "firstAiredYear",
+                "networks"
               )
-              .include('genres', (g) => g.include('genre', (ge) => ge.select('name')))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("name"))
+              )
           )
           .all()
 
@@ -1836,7 +1868,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(userId, 'game', isOwner, period)
+    const cacheKey = await this.buildStatsCacheKey(
+      userId,
+      "game",
+      isOwner,
+      period
+    )
 
     return cache.getOrSet(
       cacheKey,
@@ -1850,18 +1887,20 @@ export class MediaStatsService extends BaseMediaStatsService {
         }
 
         const entries = await q
-          .include('game', (g) =>
+          .include("game", (g) =>
             g
               .select(
-                'id',
-                'titlePrimary',
-                'coverImage',
-                'platforms',
-                'developers',
-                'publishers',
-                'releaseDateYear'
+                "id",
+                "titlePrimary",
+                "coverImage",
+                "platforms",
+                "developers",
+                "publishers",
+                "releaseDateYear"
               )
-              .include('genres', (ge) => ge.include('genre', (g) => g.select('name')))
+              .include("genres", (ge) =>
+                ge.include("genre", (g) => g.select("name"))
+              )
           )
           .all()
 
@@ -2148,7 +2187,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(userId, 'book', isOwner, period)
+    const cacheKey = await this.buildStatsCacheKey(
+      userId,
+      "book",
+      isOwner,
+      period
+    )
 
     return cache.getOrSet(
       cacheKey,
@@ -2162,18 +2206,20 @@ export class MediaStatsService extends BaseMediaStatsService {
         }
 
         const entries = await q
-          .include('book', (b) =>
+          .include("book", (b) =>
             b
               .select(
-                'id',
-                'titlePrimary',
-                'coverImage',
-                'pageCount',
-                'authors',
-                'publishers',
-                'releaseDateYear'
+                "id",
+                "titlePrimary",
+                "coverImage",
+                "pageCount",
+                "authors",
+                "publishers",
+                "releaseDateYear"
               )
-              .include('genres', (g) => g.include('genre', (ge) => ge.select('name')))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("name"))
+              )
           )
           .all()
 
@@ -2467,7 +2513,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(userId, 'music', isOwner, period)
+    const cacheKey = await this.buildStatsCacheKey(
+      userId,
+      "music",
+      isOwner,
+      period
+    )
 
     return cache.getOrSet(
       cacheKey,
@@ -2481,17 +2532,19 @@ export class MediaStatsService extends BaseMediaStatsService {
         }
 
         const entries = await q
-          .include('music', (m) =>
+          .include("music", (m) =>
             m
               .select(
-                'id',
-                'titlePrimary',
-                'coverImage',
-                'duration',
-                'type',
-                'releaseDateYear'
+                "id",
+                "titlePrimary",
+                "coverImage",
+                "duration",
+                "type",
+                "releaseDateYear"
               )
-              .include('genres', (g) => g.include('genre', (ge) => ge.select('name')))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("name"))
+              )
           )
           .all()
 
@@ -2609,7 +2662,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(userId, 'other', isOwner, period)
+    const cacheKey = await this.buildStatsCacheKey(
+      userId,
+      "other",
+      isOwner,
+      period
+    )
 
     return cache.getOrSet(
       cacheKey,
@@ -2649,15 +2707,21 @@ export class MediaStatsService extends BaseMediaStatsService {
         )
         const filteredEntries = isPeriodFiltered
           ? entries.filter((e) => {
-              const d = resolveEntryDate(e.completedAt, e.startedAt, e.createdAt)
-              if (period?.year && d.getUTCFullYear() !== period.year) return false
+              const d = resolveEntryDate(
+                e.completedAt,
+                e.startedAt,
+                e.createdAt
+              )
+              if (period?.year && d.getUTCFullYear() !== period.year)
+                return false
               if (
                 period?.quarter &&
                 Math.floor(d.getUTCMonth() / 3) + 1 !== period.quarter
               ) {
                 return false
               }
-              if (period?.month && d.getUTCMonth() + 1 !== period.month) return false
+              if (period?.month && d.getUTCMonth() + 1 !== period.month)
+                return false
               return true
             })
           : entries
@@ -2688,7 +2752,8 @@ export class MediaStatsService extends BaseMediaStatsService {
           string,
           { count: number; scores: number[]; minutes: number }
         > = {}
-        const studioMap: Record<string, { count: number; scores: number[] }> = {}
+        const studioMap: Record<string, { count: number; scores: number[] }> =
+          {}
         const monthlyActivityMap: Record<string, number> = {}
         const weeklyActivityMap: Record<string, number> = {}
         const dayOfWeekMap: Record<number, number> = {}
@@ -2697,7 +2762,8 @@ export class MediaStatsService extends BaseMediaStatsService {
           const item = e.other
           if (e.status === "COMPLETED") completedCount++
           else if (e.status === "IN_PROGRESS") currentCount++
-          else if (e.status === "PLANNED" || e.status === "MAYBE") planningCount++
+          else if (e.status === "PLANNED" || e.status === "MAYBE")
+            planningCount++
           else if (e.status === "ON_HOLD") onHoldCount++
           else if (e.status === "DROPPED") droppedCount++
 
@@ -2707,9 +2773,11 @@ export class MediaStatsService extends BaseMediaStatsService {
             Array.isArray(item?.progressFields) ? item.progressFields : []
           const activeField =
             fields.find((f) => f.key === item?.incrementFieldKey) || fields[0]
-          const pv = (e.progressValues && typeof e.progressValues === "object"
-            ? e.progressValues
-            : {}) as Record<string, number>
+          const pv = (
+            e.progressValues && typeof e.progressValues === "object"
+              ? e.progressValues
+              : {}
+          ) as Record<string, number>
           const rawProgress = activeField
             ? Number(pv[activeField.key] ?? 0) || 0
             : Number(Object.values(pv)[0] ?? 0) || 0
@@ -2729,17 +2797,37 @@ export class MediaStatsService extends BaseMediaStatsService {
             entryMinutes = Math.round(effectiveUnits / 60)
           } else if (item?.episodeDuration && effectiveUnits > 0) {
             entryMinutes = Math.round(effectiveUnits * item.episodeDuration)
-          } else if (item?.runtime && (e.status === "COMPLETED" || effectiveUnits > 0)) {
-            entryMinutes = Math.round(item.runtime * Math.max(1, rewatched + (e.status === "COMPLETED" ? 1 : 0)))
-          } else if (item?.duration && (e.status === "COMPLETED" || effectiveUnits > 0)) {
-            entryMinutes = Math.round((item.duration / 60) * Math.max(1, rewatched + (e.status === "COMPLETED" ? 1 : 0)))
+          } else if (
+            item?.runtime &&
+            (e.status === "COMPLETED" || effectiveUnits > 0)
+          ) {
+            entryMinutes = Math.round(
+              item.runtime *
+                Math.max(1, rewatched + (e.status === "COMPLETED" ? 1 : 0))
+            )
+          } else if (
+            item?.duration &&
+            (e.status === "COMPLETED" || effectiveUnits > 0)
+          ) {
+            entryMinutes = Math.round(
+              (item.duration / 60) *
+                Math.max(1, rewatched + (e.status === "COMPLETED" ? 1 : 0))
+            )
           }
 
           totalTimeMinutes += entryMinutes
-          if ((e.status === "PLANNED" || e.status === "MAYBE") && activeField?.max) {
-            if (/hour|hr/i.test(unit)) plannedMinutes += Math.round(activeField.max * 60)
-            else if (/min/i.test(unit)) plannedMinutes += Math.round(activeField.max)
-            else if (item?.episodeDuration) plannedMinutes += Math.round(activeField.max * item.episodeDuration)
+          if (
+            (e.status === "PLANNED" || e.status === "MAYBE") &&
+            activeField?.max
+          ) {
+            if (/hour|hr/i.test(unit))
+              plannedMinutes += Math.round(activeField.max * 60)
+            else if (/min/i.test(unit))
+              plannedMinutes += Math.round(activeField.max)
+            else if (item?.episodeDuration)
+              plannedMinutes += Math.round(
+                activeField.max * item.episodeDuration
+              )
             else if (item?.runtime) plannedMinutes += Math.round(item.runtime)
           }
 
@@ -2765,10 +2853,15 @@ export class MediaStatsService extends BaseMediaStatsService {
             }
             node.titles++
             node.minutes += entryMinutes
-            if (typeof e.score === "number" && e.score > 0) node.scores.push(e.score)
+            if (typeof e.score === "number" && e.score > 0)
+              node.scores.push(e.score)
           }
 
-          const entryDate = resolveEntryDate(e.completedAt, e.startedAt, e.createdAt)
+          const entryDate = resolveEntryDate(
+            e.completedAt,
+            e.startedAt,
+            e.createdAt
+          )
           const actYear = entryDate.getUTCFullYear()
           let actNode = activityYearMap[actYear]
           if (!actNode) {
@@ -2777,7 +2870,8 @@ export class MediaStatsService extends BaseMediaStatsService {
           }
           actNode.titles++
           actNode.minutes += entryMinutes
-          if (typeof e.score === "number" && e.score > 0) actNode.scores.push(e.score)
+          if (typeof e.score === "number" && e.score > 0)
+            actNode.scores.push(e.score)
 
           const monthKey = `${entryDate.getUTCFullYear()}-${entryDate.getUTCMonth() + 1}`
           monthlyActivityMap[monthKey] = (monthlyActivityMap[monthKey] ?? 0) + 1
@@ -2796,7 +2890,8 @@ export class MediaStatsService extends BaseMediaStatsService {
             }
             gNode.count++
             gNode.minutes += entryMinutes
-            if (typeof e.score === "number" && e.score > 0) gNode.scores.push(e.score)
+            if (typeof e.score === "number" && e.score > 0)
+              gNode.scores.push(e.score)
           }
 
           for (const st of (item?.studios || []) as any[]) {
@@ -2808,7 +2903,8 @@ export class MediaStatsService extends BaseMediaStatsService {
               studioMap[sName] = sNode
             }
             sNode.count++
-            if (typeof e.score === "number" && e.score > 0) sNode.scores.push(e.score)
+            if (typeof e.score === "number" && e.score > 0)
+              sNode.scores.push(e.score)
           }
         }
 
@@ -2826,7 +2922,11 @@ export class MediaStatsService extends BaseMediaStatsService {
               titles: node.titles,
               meanScore:
                 node.scores.length > 0
-                  ? Math.round((node.scores.reduce((a, b) => a + b, 0) / node.scores.length) * 10) / 10
+                  ? Math.round(
+                      (node.scores.reduce((a, b) => a + b, 0) /
+                        node.scores.length) *
+                        10
+                    ) / 10
                   : 0,
               hours: Math.round((node.minutes / 60) * 10) / 10,
             }
@@ -2842,7 +2942,11 @@ export class MediaStatsService extends BaseMediaStatsService {
               titles: node.titles,
               meanScore:
                 node.scores.length > 0
-                  ? Math.round((node.scores.reduce((a, b) => a + b, 0) / node.scores.length) * 10) / 10
+                  ? Math.round(
+                      (node.scores.reduce((a, b) => a + b, 0) /
+                        node.scores.length) *
+                        10
+                    ) / 10
                   : 0,
               hours: Math.round((node.minutes / 60) * 10) / 10,
             }
@@ -2854,7 +2958,11 @@ export class MediaStatsService extends BaseMediaStatsService {
             count: data.count,
             meanScore:
               data.scores.length > 0
-                ? Math.round((data.scores.reduce((a, b) => a + b, 0) / data.scores.length) * 10) / 10
+                ? Math.round(
+                    (data.scores.reduce((a, b) => a + b, 0) /
+                      data.scores.length) *
+                      10
+                  ) / 10
                 : 0,
             hours: Math.round((data.minutes / 60) * 10) / 10,
           }))
@@ -2867,23 +2975,29 @@ export class MediaStatsService extends BaseMediaStatsService {
             count: data.count,
             meanScore:
               data.scores.length > 0
-                ? Math.round((data.scores.reduce((a, b) => a + b, 0) / data.scores.length) * 10) / 10
+                ? Math.round(
+                    (data.scores.reduce((a, b) => a + b, 0) /
+                      data.scores.length) *
+                      10
+                  ) / 10
                 : 0,
           }))
           .sort((a, b) => b.count - a.count)
           .slice(0, 10)
 
-        const monthlyActivity: MonthlyActivityItem[] = Object.entries(monthlyActivityMap)
+        const monthlyActivity: MonthlyActivityItem[] = Object.entries(
+          monthlyActivityMap
+        )
           .map(([key, count]) => {
             const [y, m] = key.split("-").map(Number)
             return { year: y ?? 0, month: m ?? 1, count }
           })
-          .sort((a, b) => (a.year !== b.year ? a.year - b.year : a.month - b.month))
+          .sort((a, b) =>
+            a.year !== b.year ? a.year - b.year : a.month - b.month
+          )
 
-        const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(
-          weeklyActivityMap,
-          dayOfWeekMap
-        )
+        const { weeklyActivity, dayOfWeekActivity } =
+          buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap)
 
         return {
           mediaType: "other",
@@ -2930,21 +3044,27 @@ export class MediaStatsService extends BaseMediaStatsService {
     isOwner: boolean,
     period?: PeriodFilter
   ): Promise<CombinedStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(userId, 'combined', isOwner, period)
+    const cacheKey = await this.buildStatsCacheKey(
+      userId,
+      "combined",
+      isOwner,
+      period
+    )
 
     return cache.getOrSet(
       cacheKey,
       async () => {
-        const [anime, manga, movie, tv, game, book, music, other] = await Promise.all([
-          this.getAnimeStats(userId, isOwner, period),
-          this.getMangaStats(userId, isOwner, period),
-          this.getMovieStats(userId, isOwner, period),
-          this.getTvStats(userId, isOwner, period),
-          this.getGameStats(userId, isOwner, period),
-          this.getBookStats(userId, isOwner, period),
-          this.getMusicStats(userId, isOwner, period),
-          this.getOtherStats(userId, isOwner, period),
-        ])
+        const [anime, manga, movie, tv, game, book, music, other] =
+          await Promise.all([
+            this.getAnimeStats(userId, isOwner, period),
+            this.getMangaStats(userId, isOwner, period),
+            this.getMovieStats(userId, isOwner, period),
+            this.getTvStats(userId, isOwner, period),
+            this.getGameStats(userId, isOwner, period),
+            this.getBookStats(userId, isOwner, period),
+            this.getMusicStats(userId, isOwner, period),
+            this.getOtherStats(userId, isOwner, period),
+          ])
 
         const allStats = [
           { type: "anime", stats: anime },
@@ -3226,7 +3346,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     const current = await cache.get<number>(verKey)
     await cache.set(
       verKey,
-      (typeof current === 'number' ? current : 0) + 1,
+      (typeof current === "number" ? current : 0) + 1,
       STATS_CACHE_TTL_SECONDS * 2
     )
   }

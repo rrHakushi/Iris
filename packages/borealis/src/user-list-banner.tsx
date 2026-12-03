@@ -39,7 +39,9 @@ export function UserListBanner({
 }: UserListBannerProps): React.JSX.Element {
   const displayName = profile?.displayName?.trim()
   const nameToDisplay = displayName || username || "User"
-  const showUsername = Boolean(displayName && username && displayName !== username)
+  const showUsername = Boolean(
+    displayName && username && displayName !== username
+  )
   const initial = (nameToDisplay ? nameToDisplay.charAt(0) : "U").toUpperCase()
   const nameStyle = getDisplayNameStyleCss(profile?.displayNameStyle)
   const nameEffect = getDisplayNameEffectClasses(
@@ -58,8 +60,8 @@ export function UserListBanner({
       className={cn(
         "relative w-full shrink-0 overflow-hidden",
         extended
-          ? "h-60 sm:h-72 md:h-76 min-h-60 sm:min-h-72 md:min-h-76"
-          : "h-44 sm:h-52 md:h-56 min-h-44 sm:min-h-52 md:min-h-56",
+          ? "h-60 min-h-60 sm:h-72 sm:min-h-72 md:h-76 md:min-h-76"
+          : "h-44 min-h-44 sm:h-52 sm:min-h-52 md:h-56 md:min-h-56",
         className
       )}
     >
@@ -80,22 +82,22 @@ export function UserListBanner({
         )}
 
         {/* Subtle dark tint to ensure text contrast while keeping artwork 100% visible */}
-        <div className="absolute inset-0 bg-black/25 pointer-events-none" />
+        <div className="pointer-events-none absolute inset-0 bg-black/25" />
         {extended && (
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background via-background/40 to-transparent pointer-events-none" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background via-background/40 to-transparent" />
         )}
       </div>
 
       {/* 2. Frosted Glass Profile Card overlaid directly over the banner */}
       <div
         className={cn(
-          "absolute inset-x-4 sm:inset-x-6 lg:inset-x-8 z-10 flex justify-start",
+          "absolute inset-x-4 z-10 flex justify-start sm:inset-x-6 lg:inset-x-8",
           extended ? "bottom-18 sm:bottom-22" : "bottom-3 sm:bottom-4"
         )}
       >
         <GlassCard
           variant="tinted"
-          className="flex w-fit max-w-full flex-col gap-3 p-2.5 sm:p-3 transition-all sm:flex-row sm:items-center sm:justify-between"
+          className="flex w-fit max-w-full flex-col gap-3 p-2.5 transition-all sm:flex-row sm:items-center sm:justify-between sm:p-3"
         >
           {/* Avatar & Identification */}
           <div className="flex items-center gap-3 sm:gap-3.5">

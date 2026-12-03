@@ -127,7 +127,9 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
       setPassword("")
       toast.success("Vault unlocked")
     } else {
-      setUnlockError(result.error || "Incorrect account password. Please try again.")
+      setUnlockError(
+        result.error || "Incorrect account password. Please try again."
+      )
     }
   }
 
@@ -237,7 +239,7 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
                     setUnlockMode("password")
                     setUnlockError(null)
                   }}
-                  className="text-xs text-muted-foreground transition-colors hover:text-foreground underline underline-offset-4"
+                  className="text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
                 >
                   Unlock with Account Password
                 </button>
@@ -294,7 +296,7 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
                       setUnlockMode("pin")
                       setUnlockError(null)
                     }}
-                    className="text-xs text-muted-foreground transition-colors hover:text-foreground underline underline-offset-4"
+                    className="text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
                   >
                     Use PIN instead
                   </button>
@@ -315,13 +317,13 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
       {/* Top Header - Exact Firefox Extension Design */}
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-card/60 px-4 backdrop-blur-sm sm:px-6">
         {/* Search in all items Pill Input */}
-        <div className="relative flex-1 max-w-xl">
+        <div className="relative max-w-xl flex-1">
           <IconSearch className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search in all items..."
-            className="h-9 w-full rounded-full border-border/60 bg-muted/40 ps-9.5 pe-8 text-xs transition-colors focus:bg-background focus:border-border"
+            className="h-9 w-full rounded-full border-border/60 bg-muted/40 ps-9.5 pe-8 text-xs transition-colors focus:border-border focus:bg-background"
           />
           {searchQuery && (
             <button
@@ -368,7 +370,9 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
             className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border/60 bg-secondary/80 px-3.5 text-xs font-medium text-secondary-foreground shadow-2xs transition-colors hover:bg-secondary disabled:opacity-60"
             title="Sync Vault"
           >
-            <IconRefresh className={`size-3.5 ${isSyncing ? "animate-spin" : ""}`} />
+            <IconRefresh
+              className={`size-3.5 ${isSyncing ? "animate-spin" : ""}`}
+            />
             <span>Sync</span>
           </button>
 
@@ -391,8 +395,8 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
                   className="fixed inset-0 z-40"
                   onClick={() => setAddMenuOpen(false)}
                 />
-                <div className="absolute end-0 top-11 z-50 w-48 rounded-2xl border border-border bg-popover p-1.5 shadow-2xl animate-in fade-in-0 zoom-in-95">
-                  <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="absolute end-0 top-11 z-50 w-48 animate-in rounded-2xl border border-border bg-popover p-1.5 shadow-2xl fade-in-0 zoom-in-95">
+                  <div className="px-3 py-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                     CREATE NEW
                   </div>
                   <button

@@ -96,10 +96,7 @@ export function SeoPanel({
             onSelectPlatform={setSelectedPlatform}
           />
         ) : (
-          <MetadataDiagnostics
-            metadata={metadata}
-            diagnostics={diagnostics}
-          />
+          <MetadataDiagnostics metadata={metadata} diagnostics={diagnostics} />
         )}
       </div>
     </div>

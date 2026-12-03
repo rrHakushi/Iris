@@ -40,8 +40,8 @@ export const MfaVerificationEmail: React.FC<MfaVerificationEmailProps> = ({
               Two-Factor Authentication Code
             </Heading>
             <Text style={cardText}>
-              Use the single-use verification code below to complete authentication or verify your email for{" "}
-              {appName}.
+              Use the single-use verification code below to complete
+              authentication or verify your email for {appName}.
             </Text>
 
             <Section style={codeWrapper}>
@@ -49,15 +49,17 @@ export const MfaVerificationEmail: React.FC<MfaVerificationEmailProps> = ({
             </Section>
 
             <Text style={expiryText}>
-              This code will expire in <strong>{validityMinutes} minutes</strong>.
+              This code will expire in{" "}
+              <strong>{validityMinutes} minutes</strong>.
             </Text>
           </Section>
 
           {/* Footer Notice */}
           <Section style={footerSection}>
             <Text style={noticeText}>
-              <strong>Security Notice:</strong> If you did not initiate this request,
-              please disregard this email or review your account password immediately.
+              <strong>Security Notice:</strong> If you did not initiate this
+              request, please disregard this email or review your account
+              password immediately.
             </Text>
             <Hr style={divider} />
             <Text style={copyrightText}>

@@ -94,7 +94,8 @@ export const typographyPresets: ComponentPresetItem[] = [
         href: "https://example.com",
         target: "_blank",
         rel: "noopener noreferrer",
-        className: "text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80",
+        className:
+          "text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80",
       },
       children: "Learn more",
     }),

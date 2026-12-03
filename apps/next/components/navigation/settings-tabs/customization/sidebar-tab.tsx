@@ -105,7 +105,10 @@ export function SidebarSettingsTab({
     if (pathname.startsWith("/kiroshi") || pathname.startsWith("/iris-search"))
       return "kiroshi"
     if (pathname.startsWith("/tesseract")) return "tesseract"
-    if (pathname.startsWith("/eleuthia") || pathname.startsWith("/iris-account"))
+    if (
+      pathname.startsWith("/eleuthia") ||
+      pathname.startsWith("/iris-account")
+    )
       return "eleuthia"
     if (currentActiveConfig && currentActiveConfig.length > 0) {
       const match = baseAppConfigs.find((app) =>
@@ -159,10 +162,12 @@ export function SidebarSettingsTab({
     return currentActivePosition || "left"
   }, [user?.customization, currentActivePosition])
 
-  const [tempPosition, setTempPosition] =
-    useState<SidebarPosition>(initialResolvedPosition)
-  const [savedPosition, setSavedPosition] =
-    useState<SidebarPosition>(initialResolvedPosition)
+  const [tempPosition, setTempPosition] = useState<SidebarPosition>(
+    initialResolvedPosition
+  )
+  const [savedPosition, setSavedPosition] = useState<SidebarPosition>(
+    initialResolvedPosition
+  )
 
   // Per-app customization state map: appId -> AppSidebarCustomization
   const initialAppCustomizations = useMemo((): Record<
@@ -195,17 +200,20 @@ export function SidebarSettingsTab({
     return map
   }, [user?.customization])
 
-  const [tempAppCustomizations, setTempAppCustomizations] =
-    useState<Record<string, AppSidebarCustomization>>(initialAppCustomizations)
-  const [savedAppCustomizations, setSavedAppCustomizations] =
-    useState<Record<string, AppSidebarCustomization>>(initialAppCustomizations)
+  const [tempAppCustomizations, setTempAppCustomizations] = useState<
+    Record<string, AppSidebarCustomization>
+  >(initialAppCustomizations)
+  const [savedAppCustomizations, setSavedAppCustomizations] = useState<
+    Record<string, AppSidebarCustomization>
+  >(initialAppCustomizations)
 
   const [isSaving, setIsSaving] = useState(false)
 
   // Dialogs state
   const [groupDialogOpen, setGroupDialogOpen] = useState(false)
-  const [editingGroup, setEditingGroup] =
-    useState<CustomSidebarGroup | null>(null)
+  const [editingGroup, setEditingGroup] = useState<CustomSidebarGroup | null>(
+    null
+  )
   const [linkDialogOpen, setLinkDialogOpen] = useState(false)
   const [editingLink, setEditingLink] = useState<CustomSidebarItem | null>(null)
 
@@ -259,7 +267,13 @@ export function SidebarSettingsTab({
     }
     if (!activeAppEntry) return []
     return filterSidebarConfig(activeAppEntry.config, userPermissions)
-  }, [activeAppId, defaultActiveAppId, currentActiveConfig, activeAppEntry, userPermissions])
+  }, [
+    activeAppId,
+    defaultActiveAppId,
+    currentActiveConfig,
+    activeAppEntry,
+    userPermissions,
+  ])
 
   // Current active app customization object
   const currentAppCustomization: AppSidebarCustomization = useMemo(() => {
@@ -436,13 +450,7 @@ export function SidebarSettingsTab({
     } finally {
       setIsSaving(false)
     }
-  }, [
-    tempPosition,
-    tempAppCustomizations,
-    setGlobalPosition,
-    updateSidebar,
-    t,
-  ])
+  }, [tempPosition, tempAppCustomizations, setGlobalPosition, updateSidebar, t])
 
   // Inject Save/Reset footer actions into settings modal
   useEffect(() => {
@@ -544,7 +552,7 @@ export function SidebarSettingsTab({
                   type="button"
                   onClick={() => handleSelectPosition(opt.id)}
                   className={cn(
-                    "group relative flex cursor-pointer flex-col items-start gap-3 rounded-2xl border p-4 text-start transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                    "group relative flex cursor-pointer flex-col items-start gap-3 rounded-2xl border p-4 text-start transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
                     isSelected
                       ? "border-primary bg-primary/10 shadow-sm ring-1 ring-primary/30"
                       : "border-border/70 bg-muted/20 hover:border-border hover:bg-muted/40"
@@ -575,7 +583,7 @@ export function SidebarSettingsTab({
 
                       {opt.id === "top" && (
                         <div className="flex size-full flex-col">
-                          <div className="h-1/3 w-full rounded-t-md border-b border-primary/40 bg-primary/30 flex items-center px-1 gap-1">
+                          <div className="flex h-1/3 w-full items-center gap-1 rounded-t-md border-b border-primary/40 bg-primary/30 px-1">
                             <div className="size-1.5 rounded-full bg-primary" />
                             <div className="h-1.5 w-1/3 rounded-xs bg-primary/50" />
                           </div>
@@ -592,7 +600,7 @@ export function SidebarSettingsTab({
                             <div className="h-2 w-3/4 rounded-xs bg-muted-foreground/20" />
                             <div className="h-2 w-1/2 rounded-xs bg-muted-foreground/15" />
                           </div>
-                          <div className="h-1/3 w-full rounded-b-md border-t border-primary/40 bg-primary/30 flex items-center px-1 gap-1">
+                          <div className="flex h-1/3 w-full items-center gap-1 rounded-b-md border-t border-primary/40 bg-primary/30 px-1">
                             <div className="size-1.5 rounded-full bg-primary" />
                             <div className="h-1.5 w-1/3 rounded-xs bg-primary/50" />
                           </div>
@@ -620,7 +628,7 @@ export function SidebarSettingsTab({
                     </div>
 
                     {isSelected && (
-                      <Badge className="size-5 shrink-0 rounded-full bg-primary p-0 text-primary-foreground flex items-center justify-center">
+                      <Badge className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary p-0 text-primary-foreground">
                         <IconCheck className="size-3 stroke-[3]" />
                       </Badge>
                     )}
@@ -654,7 +662,7 @@ export function SidebarSettingsTab({
                     className={cn(
                       "flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
                       activeAppId === app.appId
-                        ? "bg-background text-foreground font-bold shadow-2xs"
+                        ? "bg-background font-bold text-foreground shadow-2xs"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >

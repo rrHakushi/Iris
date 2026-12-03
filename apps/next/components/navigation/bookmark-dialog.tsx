@@ -493,7 +493,7 @@ export function BookmarkDialog({
             {t("bookmarkIcon")}
           </label>
           <div
-            className="scrollbar-thin scrollbar-thumb-border max-h-24 w-full overflow-y-auto rounded-2xl border border-border/50 bg-muted/20 p-2"
+            className="max-h-24 w-full scrollbar-thin scrollbar-thumb-border overflow-y-auto rounded-2xl border border-border/50 bg-muted/20 p-2"
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fill, minmax(34px, 1fr))",

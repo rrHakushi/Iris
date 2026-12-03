@@ -23,7 +23,10 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
   const [confirmClear, setConfirmClear] = useState(false)
   const [copiedUrl, setCopiedUrl] = useState(false)
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://your-iris-instance.com"
+  const origin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://your-iris-instance.com"
   const searchEngineUrl = `${origin}/kiroshi?q=%s`
 
   useEffect(() => {
@@ -54,7 +57,9 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
         historyEnabled: checked,
       })
       if (res.data?.success) {
-        toast.success(checked ? "Search history enabled" : "Search history paused")
+        toast.success(
+          checked ? "Search history enabled" : "Search history paused"
+        )
       } else {
         setHistoryEnabled(!checked)
         toast.error("Failed to update history setting")
@@ -105,7 +110,7 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
           <span>Search History</span>
         </div>
 
-        <div className="rounded-xl border border-border/50 bg-card p-4 space-y-4">
+        <div className="space-y-4 rounded-xl border border-border/50 bg-card p-4">
           <div className="flex items-center justify-between gap-4">
             <span className="text-sm font-medium">Record Search History</span>
             <Switch
@@ -115,8 +120,10 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
             />
           </div>
 
-          <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-4">
-            <span className="text-sm font-medium text-destructive">Clear History</span>
+          <div className="flex items-center justify-between gap-4 border-t border-border/40 pt-2">
+            <span className="text-sm font-medium text-destructive">
+              Clear History
+            </span>
             <div className="flex items-center gap-2">
               {confirmClear && (
                 <Button
@@ -144,39 +151,52 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
       </div>
 
       {/* Browser Integration Section */}
-      <div className="space-y-4 pt-4 border-t border-border/50">
+      <div className="space-y-4 border-t border-border/50 pt-4">
         <div className="flex items-center gap-2 text-base font-semibold">
           <IconBrowser className="size-5 text-primary" />
           <span>Browser Search Engine</span>
         </div>
 
-        <div className="rounded-xl border border-border/50 bg-card p-4 space-y-3">
+        <div className="space-y-3 rounded-xl border border-border/50 bg-card p-4">
           <div className="space-y-1.5">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <span className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
               Search URL Template
             </span>
             <div className="flex items-center gap-2">
-              <div className="flex-1 font-mono text-xs bg-muted/60 p-2.5 rounded-lg select-all truncate border border-border/30">
+              <div className="flex-1 truncate rounded-lg border border-border/30 bg-muted/60 p-2.5 font-mono text-xs select-all">
                 {searchEngineUrl}
               </div>
               <Button
                 size="sm"
                 variant="outline"
                 onPress={() => copyToClipboard(searchEngineUrl)}
-                className="gap-1.5 shrink-0"
+                className="shrink-0 gap-1.5"
               >
-                {copiedUrl ? <IconCheck className="size-4 text-emerald-500" /> : <IconCopy className="size-4" />}
+                {copiedUrl ? (
+                  <IconCheck className="size-4 text-emerald-500" />
+                ) : (
+                  <IconCopy className="size-4" />
+                )}
                 {copiedUrl ? "Copied" : "Copy"}
               </Button>
             </div>
           </div>
 
           <div className="flex items-start gap-2.5 rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground">
-            <IconInfoCircle className="size-4 shrink-0 text-primary mt-0.5" />
+            <IconInfoCircle className="mt-0.5 size-4 shrink-0 text-primary" />
             <div>
               <span>
-                <strong>Authentication:</strong> In your browser, search queries use your existing IRIS login session automatically.
-                For external CLI scripts or extensions, pass the <code className="text-foreground bg-muted px-1 py-0.5 rounded">x-api-key</code> or <code className="text-foreground bg-muted px-1 py-0.5 rounded">Authorization: Bearer &lt;key&gt;</code> header.
+                <strong>Authentication:</strong> In your browser, search queries
+                use your existing IRIS login session automatically. For external
+                CLI scripts or extensions, pass the{" "}
+                <code className="rounded bg-muted px-1 py-0.5 text-foreground">
+                  x-api-key
+                </code>{" "}
+                or{" "}
+                <code className="rounded bg-muted px-1 py-0.5 text-foreground">
+                  Authorization: Bearer &lt;key&gt;
+                </code>{" "}
+                header.
               </span>
             </div>
           </div>

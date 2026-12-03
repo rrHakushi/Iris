@@ -297,8 +297,8 @@ export function ListCommentsTab({
         const targetId = await getTargetUserId()
         if (!targetId) return
 
-        const res = await elysia.eleuthia
-          .comments.lists({ userId: targetId })({ mediaType })
+        const res = await elysia.eleuthia.comments
+          .lists({ userId: targetId })({ mediaType })
           .get({
             query: {
               page: pageToFetch,
@@ -429,8 +429,8 @@ export function ListCommentsTab({
       const targetId = await getTargetUserId()
       if (!targetId) return
 
-      const res = await elysia.eleuthia
-        .comments.lists({ userId: targetId })({ mediaType })
+      const res = await elysia.eleuthia.comments
+        .lists({ userId: targetId })({ mediaType })
         .post({
           content: commentText.trim(),
           isSpoiler,
@@ -481,11 +481,9 @@ export function ListCommentsTab({
 
     setIsSubmittingReply(true)
     try {
-      const res = await elysia.eleuthia
-        .comments({ commentId })
-        .reply.post({
-          content: replyText.trim(),
-        })
+      const res = await elysia.eleuthia.comments({ commentId }).reply.post({
+        content: replyText.trim(),
+      })
 
       const createdReply = res.data?.reply || (res.data as any)?.data
       if (!res.error && res.data?.success && createdReply) {
@@ -633,7 +631,7 @@ export function ListCommentsTab({
   return (
     <div className="space-y-4">
       {/* Comment Input Box */}
-      <div className="rounded-2xl border border-frost bg-frost/50 p-3.5 shadow-xs backdrop-blur-xl transition-all focus-within:border-frost-bright focus-within:bg-frost/70">
+      <div className="border-frost bg-frost/50 focus-within:border-frost-bright focus-within:bg-frost/70 rounded-2xl border p-3.5 shadow-xs backdrop-blur-xl transition-all">
         {isAuthenticated ? (
           <form onSubmit={handlePostComment} className="space-y-2">
             <Textarea
@@ -646,7 +644,7 @@ export function ListCommentsTab({
               disabled={isSubmittingComment}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-frost/40 pt-2">
+            <div className="border-frost/40 flex flex-wrap items-center justify-between gap-2 border-t pt-2">
               {/* Spoiler Toggle */}
               <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors select-none hover:text-foreground">
                 <Switch
@@ -713,7 +711,7 @@ export function ListCommentsTab({
 
       {/* Comments Feed */}
       {isLoading ? (
-        <div className="divide-y divide-frost/30 rounded-2xl border border-frost bg-frost/40 backdrop-blur-xl">
+        <div className="divide-frost/30 border-frost bg-frost/40 divide-y rounded-2xl border backdrop-blur-xl">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex animate-pulse items-start gap-3 p-3.5">
               <div className="size-8 shrink-0 rounded-full bg-muted/70" />
@@ -728,7 +726,7 @@ export function ListCommentsTab({
           ))}
         </div>
       ) : comments.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-frost/60 bg-frost/25 p-8 text-center backdrop-blur-md">
+        <div className="border-frost/60 bg-frost/25 flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed p-8 text-center backdrop-blur-md">
           <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <IconMessages className="size-4.5" />
           </div>
@@ -741,7 +739,7 @@ export function ListCommentsTab({
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-frost/40 rounded-2xl border border-frost bg-frost/40 backdrop-blur-xl overflow-hidden shadow-xs">
+        <div className="divide-frost/40 border-frost bg-frost/40 divide-y overflow-hidden rounded-2xl border shadow-xs backdrop-blur-xl">
           {comments.map((comment) => {
             const isRevealed = revealedSpoilers.has(comment.id)
             const commentDate = formatCommentDate(comment.createdAt)
@@ -821,7 +819,7 @@ export function ListCommentsTab({
             return (
               <div
                 key={comment.id}
-                className="p-3.5 transition-colors hover:bg-frost/40 sm:p-4"
+                className="hover:bg-frost/40 p-3.5 transition-colors sm:p-4"
               >
                 <div className="flex items-start gap-3">
                   {/* Avatar with Profile Popover */}
@@ -1020,7 +1018,7 @@ export function ListCommentsTab({
 
                     {/* Owner Reply Block */}
                     {reply && replyAuthorProfile && (
-                      <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-frost/60 bg-frost/30 p-2.5 backdrop-blur-sm sm:p-3">
+                      <div className="border-frost/60 bg-frost/30 mt-2.5 flex items-start gap-2.5 rounded-xl border p-2.5 backdrop-blur-sm sm:p-3">
                         {/* Owner Avatar */}
                         <UserProfilePopover
                           profile={replyAuthorProfile}

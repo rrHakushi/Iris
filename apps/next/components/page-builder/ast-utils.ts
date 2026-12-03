@@ -335,7 +335,10 @@ export function getNodeEditableText(node: IrisNode | null | undefined): string {
  * Updates a node's text cleanly without leaving stale empty `text` fields
  * or shadowing structured element children.
  */
-export function updateNodeTextSafely(node: IrisNode, nextText: string): IrisNode {
+export function updateNodeTextSafely(
+  node: IrisNode,
+  nextText: string
+): IrisNode {
   const clone: IrisNode = { ...node }
   const elementChildrenPresent = hasElementChildren(clone)
 

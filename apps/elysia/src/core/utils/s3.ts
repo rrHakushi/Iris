@@ -14,7 +14,13 @@ const RUSTFS_SECRET_KEY = Bun.env.RUSTFS_SECRET_KEY
 export const PUBLIC_BUCKET = Bun.env.RUSTFS_PUBLIC_BUCKET!
 export const ENCRYPTED_BUCKET = Bun.env.RUSTFS_ENCRYPTED_BUCKET
 
-if (!RUSTFS_URL || !RUSTFS_REGION || !RUSTFS_ACCESS_KEY || !RUSTFS_SECRET_KEY || !PUBLIC_BUCKET) {
+if (
+  !RUSTFS_URL ||
+  !RUSTFS_REGION ||
+  !RUSTFS_ACCESS_KEY ||
+  !RUSTFS_SECRET_KEY ||
+  !PUBLIC_BUCKET
+) {
   const missing = [
     !RUSTFS_URL && "RUSTFS_URL",
     !RUSTFS_REGION && "RUSTFS_REGION",
@@ -22,7 +28,9 @@ if (!RUSTFS_URL || !RUSTFS_REGION || !RUSTFS_ACCESS_KEY || !RUSTFS_SECRET_KEY ||
     !RUSTFS_SECRET_KEY && "RUSTFS_SECRET_KEY",
     !PUBLIC_BUCKET && "RUSTFS_PUBLIC_BUCKET",
   ].filter(Boolean)
-  throw new Error(`Missing required RustFS environment variable(s): ${missing.join(", ")}`)
+  throw new Error(
+    `Missing required RustFS environment variable(s): ${missing.join(", ")}`
+  )
 }
 
 export const s3Client = new S3Client({

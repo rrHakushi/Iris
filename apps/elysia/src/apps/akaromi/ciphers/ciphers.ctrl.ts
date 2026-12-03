@@ -1,19 +1,20 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { AkaromiCiphersModel } from './ciphers.model'
-import { AkaromiCiphersServ } from './ciphers.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { AkaromiCiphersModel } from "./ciphers.model"
+import { AkaromiCiphersServ } from "./ciphers.serv"
 
-export const akaromiCiphers = new Elysia({ prefix: '/akaromi/ciphers' })
+export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
   .use(session())
 
   // --- 1. GET /akaromi/ciphers (List vault ciphers with filters) ---
   .get(
-    '/',
+    "/",
     {
       query: AkaromiCiphersModel.listCiphersQuery,
       detail: {
-        summary: 'Get vault ciphers with optional filters (folder, type, favorite, trash)',
-        tags: ['Akaromi Ciphers'],
+        summary:
+          "Get vault ciphers with optional filters (folder, type, favorite, trash)",
+        tags: ["Akaromi Ciphers"],
       },
       response: {
         200: AkaromiCiphersModel.listCiphersResponse,
@@ -30,12 +31,12 @@ export const akaromiCiphers = new Elysia({ prefix: '/akaromi/ciphers' })
 
   // --- 2. POST /akaromi/ciphers (Create new cipher entry) ---
   .post(
-    '/',
+    "/",
     {
       body: AkaromiCiphersModel.createCipherBody,
       detail: {
-        summary: 'Create new vault cipher entry (login credentials or ssh key)',
-        tags: ['Akaromi Ciphers'],
+        summary: "Create new vault cipher entry (login credentials or ssh key)",
+        tags: ["Akaromi Ciphers"],
       },
       response: {
         200: AkaromiCiphersModel.createCipherResponse,
@@ -54,11 +55,11 @@ export const akaromiCiphers = new Elysia({ prefix: '/akaromi/ciphers' })
   // --- 3. DELETE /akaromi/ciphers/trash (Permanently empty cipher trash) ---
   // Note: Defined before /:cipherId to prevent parameter route collision.
   .delete(
-    '/trash',
+    "/trash",
     {
       detail: {
-        summary: 'Permanently empty all trashed ciphers for the user',
-        tags: ['Akaromi Ciphers'],
+        summary: "Permanently empty all trashed ciphers for the user",
+        tags: ["Akaromi Ciphers"],
       },
       response: {
         200: AkaromiCiphersModel.emptyTrashResponse,
@@ -73,12 +74,12 @@ export const akaromiCiphers = new Elysia({ prefix: '/akaromi/ciphers' })
 
   // --- 4. GET /akaromi/ciphers/:cipherId (Get cipher details) ---
   .get(
-    '/:cipherId',
+    "/:cipherId",
     {
       params: AkaromiCiphersModel.cipherParam,
       detail: {
-        summary: 'Get cipher details and encrypted payload by ID',
-        tags: ['Akaromi Ciphers'],
+        summary: "Get cipher details and encrypted payload by ID",
+        tags: ["Akaromi Ciphers"],
       },
       response: {
         200: AkaromiCiphersModel.singleCipherResponse,
@@ -96,13 +97,14 @@ export const akaromiCiphers = new Elysia({ prefix: '/akaromi/ciphers' })
 
   // --- 5. PATCH /akaromi/ciphers/:cipherId (Update cipher entry) ---
   .patch(
-    '/:cipherId',
+    "/:cipherId",
     {
       params: AkaromiCiphersModel.cipherParam,
       body: AkaromiCiphersModel.updateCipherBody,
       detail: {
-        summary: 'Update cipher entry (strictly overwrites ciphertext, zero password history)',
-        tags: ['Akaromi Ciphers'],
+        summary:
+          "Update cipher entry (strictly overwrites ciphertext, zero password history)",
+        tags: ["Akaromi Ciphers"],
       },
       response: {
         200: AkaromiCiphersModel.updateCipherResponse,
@@ -114,19 +116,23 @@ export const akaromiCiphers = new Elysia({ prefix: '/akaromi/ciphers' })
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await AkaromiCiphersServ.updateCipher(user.id, params.cipherId, body)
+      return await AkaromiCiphersServ.updateCipher(
+        user.id,
+        params.cipherId,
+        body
+      )
     }
   )
 
   // --- 6. PUT /akaromi/ciphers/:cipherId (Update cipher entry alias) ---
   .put(
-    '/:cipherId',
+    "/:cipherId",
     {
       params: AkaromiCiphersModel.cipherParam,
       body: AkaromiCiphersModel.updateCipherBody,
       detail: {
-        summary: 'Update cipher entry via PUT (strictly overwrites ciphertext)',
-        tags: ['Akaromi Ciphers'],
+        summary: "Update cipher entry via PUT (strictly overwrites ciphertext)",
+        tags: ["Akaromi Ciphers"],
       },
       response: {
         200: AkaromiCiphersModel.updateCipherResponse,
@@ -138,19 +144,24 @@ export const akaromiCiphers = new Elysia({ prefix: '/akaromi/ciphers' })
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await AkaromiCiphersServ.updateCipher(user.id, params.cipherId, body)
+      return await AkaromiCiphersServ.updateCipher(
+        user.id,
+        params.cipherId,
+        body
+      )
     }
   )
 
   // --- 7. DELETE /akaromi/ciphers/:cipherId (Move cipher to trash or permanent delete) ---
   .delete(
-    '/:cipherId',
+    "/:cipherId",
     {
       params: AkaromiCiphersModel.cipherParam,
       query: AkaromiCiphersModel.deleteCipherQuery,
       detail: {
-        summary: 'Move cipher to trash (or permanently delete if permanent=true)',
-        tags: ['Akaromi Ciphers'],
+        summary:
+          "Move cipher to trash (or permanently delete if permanent=true)",
+        tags: ["Akaromi Ciphers"],
       },
       response: {
         200: AkaromiCiphersModel.deleteCipherResponse,
@@ -172,12 +183,12 @@ export const akaromiCiphers = new Elysia({ prefix: '/akaromi/ciphers' })
 
   // --- 8. POST /akaromi/ciphers/:cipherId/restore (Restore cipher from trash) ---
   .post(
-    '/:cipherId/restore',
+    "/:cipherId/restore",
     {
       params: AkaromiCiphersModel.cipherParam,
       detail: {
-        summary: 'Restore cipher from trash bin',
-        tags: ['Akaromi Ciphers'],
+        summary: "Restore cipher from trash bin",
+        tags: ["Akaromi Ciphers"],
       },
       response: {
         200: AkaromiCiphersModel.restoreCipherResponse,

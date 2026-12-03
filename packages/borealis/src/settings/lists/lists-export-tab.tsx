@@ -239,13 +239,12 @@ export function ListsExportSettingsTab({}: SettingsTabProps): React.JSX.Element 
 
     setIsCreatingShare(true)
     try {
-      const { data, error } =
-        await elysia.borealis.lists.export.shares.post({
-          password: sharePassword,
-          mediaTypes: selectedTypes,
-          description: shareDescription.trim() || undefined,
-          expiresInHours: shareExpiresIn,
-        })
+      const { data, error } = await elysia.borealis.lists.export.shares.post({
+        password: sharePassword,
+        mediaTypes: selectedTypes,
+        description: shareDescription.trim() || undefined,
+        expiresInHours: shareExpiresIn,
+      })
 
       if (error || !data?.success) {
         throw new Error(

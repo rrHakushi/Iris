@@ -37,7 +37,7 @@ export const KiroshiPagination = memo(function KiroshiPagination({
         <span>Previous</span>
       </Button>
 
-      <span className="text-xs text-muted-foreground font-mono">
+      <span className="font-mono text-xs text-muted-foreground">
         Page {currentPage}
       </span>
 

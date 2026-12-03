@@ -238,13 +238,9 @@ export function useBorealisSidebarConfig(
 ): SidebarConfig {
   const t = useTranslations("navigation.listSidebar")
 
-  return useMemo(
-    () => getBorealisSidebarConfig(session, t),
-    [session, t]
-  )
+  return useMemo(() => getBorealisSidebarConfig(session, t), [session, t])
 }
 
 // Aliases for backwards compatibility
 export const getListSidebarConfig = getBorealisSidebarConfig
 export const useListSidebarConfig = useBorealisSidebarConfig
-

@@ -1,31 +1,27 @@
-import { LogFactory } from '@NamelessLiberty/logger'
-import { BaseService } from '../../../core/base/base.serv'
-import { wsHub } from '../../../core/ws/ws.serv'
+import { LogFactory } from "@NamelessLiberty/logger"
+import { BaseService } from "../../../core/base/base.serv"
+import { wsHub } from "../../../core/ws/ws.serv"
 
-const logger = new LogFactory('Servarr:Realtime')
-const RECORD_SEPARATOR = '\x1e'
+const logger = new LogFactory("Servarr:Realtime")
+const RECORD_SEPARATOR = "\x1e"
 
-export type ServarrRealtimeApp = 'radarr' | 'sonarr'
+export type ServarrRealtimeApp = "radarr" | "sonarr"
 
 interface ActiveHubEntry {
   key: string
   userId: string
   app: ServarrRealtimeApp
-  provider: 'RADARR' | 'SONARR'
+  provider: "RADARR" | "SONARR"
   hostUrl: string
   apiKey: string
   ws: WebSocket | null
   reconnectTimer: ReturnType<typeof setTimeout> | null
   attempts: number
   stopped: boolean
-  status: 'connected' | 'disconnected'
+  status: "connected" | "disconnected"
 }
 
-const IGNORED_SIGNALR_TOPICS = new Set([
-  'notification',
-  'calendar',
-  'version',
-])
+const IGNORED_SIGNALR_TOPICS = new Set(["notification", "calendar", "version"])
 
 /**
  * Bridges Radarr v3 and Sonarr v5 ASP.NET Core SignalR `/signalr/messages`
@@ -50,17 +46,17 @@ export class ServarrRealtimeServ extends BaseService {
 
   public static getStatus(userId: string, app: ServarrRealtimeApp) {
     const entry = this.hubs.get(this.makeKey(userId, app))
-    return entry?.status ?? 'disconnected'
+    return entry?.status ?? "disconnected"
   }
 
   public static async ensureConnected(
     userId: string,
     app: ServarrRealtimeApp,
     credentials: { hostUrl: string; apiKey: string }
-  ): Promise<'connected' | 'disconnected'> {
+  ): Promise<"connected" | "disconnected"> {
     this.ensureInitialized()
     const key = this.makeKey(userId, app)
-    const normalizedHost = credentials.hostUrl.replace(/\/+$/, '')
+    const normalizedHost = credentials.hostUrl.replace(/\/+$/, "")
     const existing = this.hubs.get(key)
 
     if (
@@ -83,14 +79,14 @@ export class ServarrRealtimeServ extends BaseService {
       key,
       userId,
       app,
-      provider: app === 'radarr' ? 'RADARR' : 'SONARR',
+      provider: app === "radarr" ? "RADARR" : "SONARR",
       hostUrl: normalizedHost,
       apiKey: credentials.apiKey,
       ws: null,
       reconnectTimer: null,
       attempts: 0,
       stopped: false,
-      status: 'disconnected',
+      status: "disconnected",
     }
     this.hubs.set(key, entry)
     void this.connectEntry(entry)
@@ -114,20 +110,20 @@ export class ServarrRealtimeServ extends BaseService {
     }
     if (entry.ws) {
       try {
-        entry.ws.close(1000, 'Stopped')
+        entry.ws.close(1000, "Stopped")
       } catch {}
       entry.ws = null
     }
-    entry.status = 'disconnected'
+    entry.status = "disconnected"
   }
 
   private static emitStatus(
     entry: ActiveHubEntry,
-    status: 'connected' | 'disconnected'
+    status: "connected" | "disconnected"
   ) {
     if (entry.status === status) return
     entry.status = status
-    wsHub.sendToUser(entry.userId, 'servarr:status', {
+    wsHub.sendToUser(entry.userId, "servarr:status", {
       provider: entry.provider,
       app: entry.app,
       status,
@@ -145,10 +141,10 @@ export class ServarrRealtimeServ extends BaseService {
     try {
       const negotiateUrl = `${entry.hostUrl}/signalr/messages/negotiate?negotiateVersion=1`
       const negRes = await fetch(negotiateUrl, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'X-Api-Key': entry.apiKey,
-          Accept: 'application/json',
+          "X-Api-Key": entry.apiKey,
+          Accept: "application/json",
         },
       })
 
@@ -162,15 +158,15 @@ export class ServarrRealtimeServ extends BaseService {
       }
       const token = negData.connectionToken || negData.connectionId
       if (!token) {
-        throw new Error('SignalR negotiate returned no connectionToken')
+        throw new Error("SignalR negotiate returned no connectionToken")
       }
 
-      const wsBase = entry.hostUrl.replace(/^http/i, 'ws')
+      const wsBase = entry.hostUrl.replace(/^http/i, "ws")
       const wsUrl = `${wsBase}/signalr/messages?id=${encodeURIComponent(token)}&access_token=${encodeURIComponent(entry.apiKey)}`
 
       const ws = new WebSocket(wsUrl, {
         headers: {
-          'X-Api-Key': entry.apiKey,
+          "X-Api-Key": entry.apiKey,
         },
       } as any)
       entry.ws = ws
@@ -179,14 +175,15 @@ export class ServarrRealtimeServ extends BaseService {
         if (entry.stopped || entry.ws !== ws) return
         entry.attempts = 0
         ws.send(
-          JSON.stringify({ protocol: 'json', version: 1 }) + RECORD_SEPARATOR
+          JSON.stringify({ protocol: "json", version: 1 }) + RECORD_SEPARATOR
         )
-        this.emitStatus(entry, 'connected')
+        this.emitStatus(entry, "connected")
       }
 
       ws.onmessage = (event) => {
         if (entry.stopped || entry.ws !== ws) return
-        const raw = typeof event.data === 'string' ? event.data : String(event.data)
+        const raw =
+          typeof event.data === "string" ? event.data : String(event.data)
         const frames = raw.split(RECORD_SEPARATOR).filter(Boolean)
         for (const frame of frames) {
           try {
@@ -202,7 +199,7 @@ export class ServarrRealtimeServ extends BaseService {
             }
             if (
               msg.type === 1 &&
-              msg.target?.toLowerCase() === 'receivemessage' &&
+              msg.target?.toLowerCase() === "receivemessage" &&
               Array.isArray(msg.arguments) &&
               msg.arguments[0]
             ) {
@@ -212,11 +209,11 @@ export class ServarrRealtimeServ extends BaseService {
               }
               const name = payload.name?.toLowerCase()
               if (!name || IGNORED_SIGNALR_TOPICS.has(name)) continue
-              wsHub.sendToUser(entry.userId, 'servarr:sync', {
+              wsHub.sendToUser(entry.userId, "servarr:sync", {
                 provider: entry.provider,
                 app: entry.app,
                 name,
-                action: payload.body?.action ?? 'updated',
+                action: payload.body?.action ?? "updated",
                 resource: payload.body?.resource ?? null,
               })
             }
@@ -229,7 +226,7 @@ export class ServarrRealtimeServ extends BaseService {
       ws.onclose = () => {
         if (entry.ws !== ws) return
         entry.ws = null
-        this.emitStatus(entry, 'disconnected')
+        this.emitStatus(entry, "disconnected")
         if (!entry.stopped && wsHub.hasUserConnections(entry.userId)) {
           this.scheduleReconnect(entry)
         }
@@ -242,7 +239,7 @@ export class ServarrRealtimeServ extends BaseService {
       logger.debug(
         `SignalR connect failed for ${entry.provider} (${entry.userId}): ${err?.message || err}`
       )
-      this.emitStatus(entry, 'disconnected')
+      this.emitStatus(entry, "disconnected")
       if (!entry.stopped && wsHub.hasUserConnections(entry.userId)) {
         this.scheduleReconnect(entry)
       }
@@ -259,4 +256,3 @@ export class ServarrRealtimeServ extends BaseService {
     }, delay)
   }
 }
-

@@ -90,7 +90,7 @@ export function ActivityHeatmap({
   const maxDailyCount = Math.max(...dayOfWeekData.map((d) => d.count), 1)
 
   return (
-    <Card className="flex flex-col rounded-2xl border border-frost bg-frost/50 p-5 backdrop-blur-xl shadow-xs transition-all hover:border-frost-bright hover:bg-frost/65">
+    <Card className="border-frost bg-frost/50 hover:border-frost-bright hover:bg-frost/65 flex flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
       {/* Header with Title and Mode Switcher */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-heading text-sm font-semibold tracking-wide text-foreground uppercase">
@@ -101,7 +101,7 @@ export function ActivityHeatmap({
               : "Days of the Week"}
         </h3>
 
-        <div className="flex items-center gap-1 rounded-xl border border-frost/60 bg-frost/30 p-1 backdrop-blur-sm">
+        <div className="border-frost/60 bg-frost/30 flex items-center gap-1 rounded-xl border p-1 backdrop-blur-sm">
           <button
             type="button"
             onClick={() => setActiveTab("monthly")}

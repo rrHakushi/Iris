@@ -51,11 +51,7 @@ export interface MediaSearchResult {
 
 /** Unified list status used across IRIS (mirrors the DB `ListStatus` enum). */
 export type UnifiedListStatus =
-  | "IN_PROGRESS"
-  | "ON_HOLD"
-  | "DROPPED"
-  | "COMPLETED"
-  | "PLANNED"
+  "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED"
 
 export interface LibraryItem {
   id: string

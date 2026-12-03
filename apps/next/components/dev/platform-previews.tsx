@@ -260,9 +260,7 @@ function TwitterPreview({ metadata }: { metadata: PageMetadataInfo }) {
               </div>
             )}
             <div className="flex flex-col gap-0.5 p-3">
-              <div className="truncate text-[12px] text-zinc-500">
-                {domain}
-              </div>
+              <div className="truncate text-[12px] text-zinc-500">{domain}</div>
               <div className="line-clamp-1 text-sm font-bold text-zinc-100">
                 {title}
               </div>
@@ -274,9 +272,7 @@ function TwitterPreview({ metadata }: { metadata: PageMetadataInfo }) {
         ) : (
           <div className="flex max-w-[460px] cursor-pointer overflow-hidden rounded-2xl border border-zinc-800 bg-black transition-colors hover:bg-zinc-950">
             <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 p-3">
-              <div className="truncate text-[12px] text-zinc-500">
-                {domain}
-              </div>
+              <div className="truncate text-[12px] text-zinc-500">{domain}</div>
               <div className="line-clamp-1 text-sm font-bold text-zinc-100">
                 {title}
               </div>
@@ -386,7 +382,7 @@ function GooglePreview({ metadata }: { metadata: PageMetadataInfo }) {
 
         {/* Title link & snippet with thumbnail */}
         <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0 flex-1">
             {/* Title link */}
             <div
               className={`mb-1 line-clamp-1 cursor-pointer text-[18px] leading-snug font-normal hover:underline ${

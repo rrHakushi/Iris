@@ -1,20 +1,20 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaQcModel } from './qc.model'
-import { EleuthiaQcServ } from './qc.serv'
-import { getDomainConfig } from '../../../core/utils/domain'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { EleuthiaQcModel } from "./qc.model"
+import { EleuthiaQcServ } from "./qc.serv"
+import { getDomainConfig } from "../../../core/utils/domain"
 
-export const eleuthiaQc = new Elysia({ prefix: '/eleuthia/auth/qc' })
+export const eleuthiaQc = new Elysia({ prefix: "/eleuthia/auth/qc" })
   .use(session())
 
   // POST /eleuthia/auth/qc/generate
   .post(
-    '/generate',
+    "/generate",
     {
       body: EleuthiaQcModel.generateBody,
       detail: {
-        summary: 'Generate quick connect session/code',
-        tags: ['Eleuthia Quick Connect'],
+        summary: "Generate quick connect session/code",
+        tags: ["Eleuthia Quick Connect"],
       },
       response: {
         200: EleuthiaQcModel.generateResponse,
@@ -28,12 +28,12 @@ export const eleuthiaQc = new Elysia({ prefix: '/eleuthia/auth/qc' })
 
   // POST /eleuthia/auth/qc/approve
   .post(
-    '/approve',
+    "/approve",
     {
       body: EleuthiaQcModel.approveBody,
       detail: {
-        summary: 'Approve quick connect login',
-        tags: ['Eleuthia Quick Connect'],
+        summary: "Approve quick connect login",
+        tags: ["Eleuthia Quick Connect"],
       },
       response: {
         200: EleuthiaQcModel.approveResponse,
@@ -50,12 +50,12 @@ export const eleuthiaQc = new Elysia({ prefix: '/eleuthia/auth/qc' })
 
   // GET /eleuthia/auth/qc/status
   .get(
-    '/status',
+    "/status",
     {
       query: EleuthiaQcModel.statusQuery,
       detail: {
-        summary: 'Get quick connect session status',
-        tags: ['Eleuthia Quick Connect'],
+        summary: "Get quick connect session status",
+        tags: ["Eleuthia Quick Connect"],
       },
       response: {
         200: EleuthiaQcModel.statusResponse,
@@ -64,13 +64,13 @@ export const eleuthiaQc = new Elysia({ prefix: '/eleuthia/auth/qc' })
     },
     async ({ query, cookie: { session: sessionCookie } }) => {
       const res = await EleuthiaQcServ.checkStatus(query.sessionToken)
-      if (res.status === 'approved' && res.token && sessionCookie) {
+      if (res.status === "approved" && res.token && sessionCookie) {
         const { isSecure, cookieDomain } = getDomainConfig()
         sessionCookie.set({
           value: res.token,
           httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
+          sameSite: "lax",
+          path: "/",
           secure: isSecure,
           maxAge: 365 * 24 * 60 * 60,
           ...(cookieDomain ? { domain: cookieDomain } : {}),

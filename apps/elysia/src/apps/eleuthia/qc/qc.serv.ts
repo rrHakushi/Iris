@@ -1,14 +1,14 @@
-import { randomBytes } from 'node:crypto'
-import { prisma, toDate } from '@NamelessLiberty/db'
-import { BaseService } from '../../../core/base/base.serv'
-import { cache } from '../../../core/utils/cache'
-import { signUserJwt } from '../../../core/utils/auth-crypto'
-import { BadRequest } from '../../../core/errors/http-errors'
-import type { EleuthiaQcModel } from './qc.model'
-import { getDomainConfig } from '../../../core/utils/domain'
+import { randomBytes } from "node:crypto"
+import { prisma, toDate } from "@NamelessLiberty/db"
+import { BaseService } from "../../../core/base/base.serv"
+import { cache } from "../../../core/utils/cache"
+import { signUserJwt } from "../../../core/utils/auth-crypto"
+import { BadRequest } from "../../../core/errors/http-errors"
+import type { EleuthiaQcModel } from "./qc.model"
+import { getDomainConfig } from "../../../core/utils/domain"
 
 interface QuickConnectSessionData {
-  status: 'pending' | 'approved'
+  status: "pending" | "approved"
   code: string
   deviceName: string
   userId: string | null
@@ -18,25 +18,25 @@ export abstract class EleuthiaQcServ extends BaseService {
   /**
    * Generate an 8-character human-readable pairing code and 256-bit polling session token.
    */
-  static async generateSession(body?: EleuthiaQcModel['generateBody'] | null) {
-    const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  static async generateSession(body?: EleuthiaQcModel["generateBody"] | null) {
+    const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     const bytes = randomBytes(8)
-    let rawCode = ''
+    let rawCode = ""
     for (let i = 0; i < 8; i++) {
       rawCode += CHARS[bytes[i]! % CHARS.length]
     }
     const code = `${rawCode.slice(0, 4)}-${rawCode.slice(4, 8)}`
 
     // Generate private 256-bit unguessable polling session token
-    const sessionToken = randomBytes(32).toString('hex')
+    const sessionToken = randomBytes(32).toString("hex")
 
     const baseUrl = getDomainConfig().url
-    const qrPayload = `${baseUrl.replace(/\/$/, '')}/qc?code=${code}`
+    const qrPayload = `${baseUrl.replace(/\/$/, "")}/qc?code=${code}`
 
     const sessionData: QuickConnectSessionData = {
-      status: 'pending',
+      status: "pending",
       code,
-      deviceName: body?.deviceName ?? 'Device',
+      deviceName: body?.deviceName ?? "Device",
       userId: null,
     }
 
@@ -59,10 +59,10 @@ export abstract class EleuthiaQcServ extends BaseService {
    */
   static async approveSession(
     userId: string,
-    body: EleuthiaQcModel['approveBody']
+    body: EleuthiaQcModel["approveBody"]
   ) {
-    const raw = (body.code || '').trim().toUpperCase()
-    const cleanNoDash = raw.replaceAll('-', '')
+    const raw = (body.code || "").trim().toUpperCase()
+    const cleanNoDash = raw.replaceAll("-", "")
     const formattedCode =
       cleanNoDash.length === 8
         ? `${cleanNoDash.slice(0, 4)}-${cleanNoDash.slice(4, 8)}`
@@ -74,7 +74,7 @@ export abstract class EleuthiaQcServ extends BaseService {
       (await cache.get<string>(`auth:quickconnect:code:${raw}`))
 
     if (!sessionToken) {
-      throw new BadRequest('Invalid or expired device pairing code.')
+      throw new BadRequest("Invalid or expired device pairing code.")
     }
 
     // 2. Fetch session data
@@ -83,7 +83,7 @@ export abstract class EleuthiaQcServ extends BaseService {
     )
 
     if (!sessionData) {
-      throw new BadRequest('Device pairing session expired.')
+      throw new BadRequest("Device pairing session expired.")
     }
 
     // 3. Mark session as approved with current user's ID
@@ -91,7 +91,7 @@ export abstract class EleuthiaQcServ extends BaseService {
       `auth:quickconnect:session:${sessionToken}`,
       {
         ...sessionData,
-        status: 'approved',
+        status: "approved",
         userId,
       },
       300
@@ -105,7 +105,7 @@ export abstract class EleuthiaQcServ extends BaseService {
 
     return {
       success: true,
-      message: 'Device approved successfully',
+      message: "Device approved successfully",
     }
   }
 
@@ -119,27 +119,29 @@ export abstract class EleuthiaQcServ extends BaseService {
 
     if (!sessionData) {
       return {
-        status: 'expired' as const,
+        status: "expired" as const,
         user: null,
         token: null,
       }
     }
 
-    if (sessionData.status === 'pending' || !sessionData.userId) {
+    if (sessionData.status === "pending" || !sessionData.userId) {
       return {
-        status: 'pending' as const,
+        status: "pending" as const,
         user: null,
         token: null,
       }
     }
 
     // Fetch approving user
-    const user = await prisma.orm.public.User.where({ id: sessionData.userId }).first()
+    const user = await prisma.orm.public.User.where({
+      id: sessionData.userId,
+    }).first()
 
     if (!user) {
       await cache.del(`auth:quickconnect:session:${sessionToken}`)
       return {
-        status: 'expired' as const,
+        status: "expired" as const,
         user: null,
         token: null,
       }
@@ -166,7 +168,7 @@ export abstract class EleuthiaQcServ extends BaseService {
     })
 
     return {
-      status: 'approved' as const,
+      status: "approved" as const,
       user: {
         id: user.id,
         username: user.username.trim(),

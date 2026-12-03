@@ -7,8 +7,8 @@
     "dev": "infisical run --env=dev -- next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "lint": "bun lint",
+    "format": "bun fmt .",
     "typecheck": "tsc --noEmit",
     "apps:configure": "bun scripts/configure-apps.ts",
     "i18n:check": "bun scripts/manage-i18n.ts",
@@ -67,10 +67,8 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
-    "@workspace/eslint-config": "workspace:^",
     "@workspace/typescript-config": "workspace:*",
     "elysia": "^2.0.0-rc.4",
-    "eslint": "^10.15.0",
     "typescript": "^7.0.2"
   }
 }

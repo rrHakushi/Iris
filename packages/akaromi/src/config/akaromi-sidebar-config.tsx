@@ -178,7 +178,9 @@ export function getAkaromiSidebarConfig(
   ]
 }
 
-export function useAkaromiSidebarConfig(session: Session | null): SidebarConfig {
+export function useAkaromiSidebarConfig(
+  session: Session | null
+): SidebarConfig {
   return useMemo(() => getAkaromiSidebarConfig(session), [session])
 }
 

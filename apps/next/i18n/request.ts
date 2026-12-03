@@ -5,8 +5,7 @@ import { defaultLocale, locales, type Locale } from "./routing"
 export default getRequestConfig(async () => {
   const cookieStore = await cookies()
   const cookieLocale = cookieStore.get("NEXT_LOCALE")?.value as
-    | Locale
-    | undefined
+    Locale | undefined
   const locale: Locale =
     cookieLocale && locales.includes(cookieLocale)
       ? cookieLocale

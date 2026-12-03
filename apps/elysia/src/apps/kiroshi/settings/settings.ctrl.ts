@@ -1,18 +1,19 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { KiroshiSettingsModel } from './settings.model'
-import { KiroshiSettingsServ } from './settings.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { KiroshiSettingsModel } from "./settings.model"
+import { KiroshiSettingsServ } from "./settings.serv"
 
-export const kiroshiSettings = new Elysia({ prefix: '/kiroshi/settings' })
+export const kiroshiSettings = new Elysia({ prefix: "/kiroshi/settings" })
   .use(session())
 
   // --- 1. GET /kiroshi/settings (Get search engine settings & preferences) ---
   .get(
-    '/',
+    "/",
     {
       detail: {
-        summary: 'Get search engine settings and preferences for authenticated user',
-        tags: ['Kiroshi Settings'],
+        summary:
+          "Get search engine settings and preferences for authenticated user",
+        tags: ["Kiroshi Settings"],
       },
       response: {
         200: KiroshiSettingsModel.settingsResponse,
@@ -27,12 +28,13 @@ export const kiroshiSettings = new Elysia({ prefix: '/kiroshi/settings' })
 
   // --- 2. PATCH /kiroshi/settings (Update search engine settings & preferences) ---
   .patch(
-    '/',
+    "/",
     {
       body: KiroshiSettingsModel.updateSettingsBody,
       detail: {
-        summary: 'Update search engine settings and preferences (e.g. historyEnabled)',
-        tags: ['Kiroshi Settings'],
+        summary:
+          "Update search engine settings and preferences (e.g. historyEnabled)",
+        tags: ["Kiroshi Settings"],
       },
       response: {
         200: KiroshiSettingsModel.updateSettingsResponse,

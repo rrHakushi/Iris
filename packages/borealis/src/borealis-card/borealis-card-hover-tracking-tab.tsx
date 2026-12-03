@@ -32,7 +32,10 @@ interface RunningProcessInfo {
 
 interface TauriGlobal {
   core?: {
-    invoke?: <T = unknown>(cmd: string, args?: Record<string, unknown>) => Promise<T>
+    invoke?: <T = unknown>(
+      cmd: string,
+      args?: Record<string, unknown>
+    ) => Promise<T>
   }
   event?: {
     listen?: <T = unknown>(
@@ -139,11 +142,15 @@ export function BorealisCardHoverTrackingTab({
     setLoadingProcesses(true)
     setProcessError(null)
     try {
-      const list = await invoke<RunningProcessInfo[]>("tracker_get_running_processes")
+      const list = await invoke<RunningProcessInfo[]>(
+        "tracker_get_running_processes"
+      )
       setProcesses(list ?? [])
     } catch (err) {
       setProcesses([])
-      setProcessError(typeof err === "string" ? err : "Failed to detect processes.")
+      setProcessError(
+        typeof err === "string" ? err : "Failed to detect processes."
+      )
     } finally {
       setLoadingProcesses(false)
     }
@@ -200,7 +207,10 @@ export function BorealisCardHoverTrackingTab({
   }
 
   const accumulatedSeconds = entry?.accumulatedSeconds ?? 0
-  const progressPct = Math.min(100, Math.round((accumulatedSeconds / 3600) * 100))
+  const progressPct = Math.min(
+    100,
+    Math.round((accumulatedSeconds / 3600) * 100)
+  )
   const isPaused = globalPaused || (entry?.isPaused ?? false)
   const isEntryPaused = entry?.isPaused ?? false
   const isRunning = entry?.isRunning ?? false
@@ -301,9 +311,11 @@ export function BorealisCardHoverTrackingTab({
                 setShowProcessPicker(next)
                 if (next) void loadRunningProcesses()
               }}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-primary hover:underline"
             >
-              <IconRefresh className={cn("size-3", loadingProcesses && "animate-spin")} />
+              <IconRefresh
+                className={cn("size-3", loadingProcesses && "animate-spin")}
+              />
               {showProcessPicker ? "Hide running" : "Detect running"}
             </button>
           )}
@@ -323,7 +335,7 @@ export function BorealisCardHoverTrackingTab({
                     disabled={saving}
                     onClick={() => void handleRemoveExe(exe)}
                     aria-label={`Remove ${exe}`}
-                    className="text-muted-foreground hover:text-destructive cursor-pointer"
+                    className="cursor-pointer text-muted-foreground hover:text-destructive"
                   >
                     <IconX className="size-3" />
                   </button>
@@ -354,7 +366,7 @@ export function BorealisCardHoverTrackingTab({
                 value={manualExe}
                 onChange={(e) => setManualExe(e.target.value)}
                 placeholder="e.g. eldenring.exe"
-                className="h-7 flex-1 rounded-md border border-border bg-zinc-950 px-2 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                className="h-7 flex-1 rounded-md border border-border bg-zinc-950 px-2 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-primary focus:outline-none"
               />
               <Button
                 type="submit"
@@ -377,7 +389,7 @@ export function BorealisCardHoverTrackingTab({
                   placeholder="Filter running processes..."
                   className="h-7 w-full rounded-md border border-border bg-zinc-900 px-2 text-[11px] text-foreground placeholder:text-muted-foreground focus:outline-none"
                 />
-                <div className="max-h-32 overflow-y-auto space-y-1">
+                <div className="max-h-32 space-y-1 overflow-y-auto">
                   {loadingProcesses ? (
                     <div className="py-2 text-center text-[11px] text-muted-foreground">
                       Scanning processes...
@@ -405,10 +417,12 @@ export function BorealisCardHoverTrackingTab({
                             "flex w-full items-center justify-between gap-2 rounded px-2 py-1 text-start text-[11px] transition-colors",
                             alreadyLinked
                               ? "cursor-default bg-primary/10 text-primary"
-                              : "cursor-pointer hover:bg-zinc-800/80 text-foreground"
+                              : "cursor-pointer text-foreground hover:bg-zinc-800/80"
                           )}
                         >
-                          <span className="truncate font-mono">{proc.name}</span>
+                          <span className="truncate font-mono">
+                            {proc.name}
+                          </span>
                           <span className="shrink-0 text-[10px] text-muted-foreground">
                             {alreadyLinked ? "Linked" : "+ Link"}
                           </span>

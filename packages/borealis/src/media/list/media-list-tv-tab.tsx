@@ -621,8 +621,8 @@ export function MediaListTvTab({
               </div>
 
               {/* Episode Vertical Scrollable List or Empty State */}
-              {isExpanded && (
-                count > 0 ? (
+              {isExpanded &&
+                (count > 0 ? (
                   <div className="no-scrollbar max-h-[300px] space-y-1.5 overflow-y-auto border-t border-border bg-muted/20 p-2.5 pe-1">
                     {Array.from({ length: count }, (_, idx) => {
                       const epNum = idx + 1
@@ -642,7 +642,9 @@ export function MediaListTvTab({
                         <button
                           key={epNum}
                           type="button"
-                          onClick={() => handleToggleTvEpisode(seasonNum, epNum)}
+                          onClick={() =>
+                            handleToggleTvEpisode(seasonNum, epNum)
+                          }
                           className={`group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border p-2 text-xs font-medium transition-colors ${
                             isWatched
                               ? "border-primary/40 bg-primary/10 text-primary"
@@ -683,11 +685,11 @@ export function MediaListTvTab({
                 ) : (
                   <div className="border-t border-border bg-muted/10 p-4 text-center">
                     <p className="text-xs font-medium text-muted-foreground">
-                      No episodes released or available yet for Season {seasonNum}.
+                      No episodes released or available yet for Season{" "}
+                      {seasonNum}.
                     </p>
                   </div>
-                )
-              )}
+                ))}
             </div>
           )
         })}

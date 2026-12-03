@@ -34,7 +34,9 @@ Official zero-knowledge encrypted password manager, passkey authenticator, and a
 ## Packaging for AMO
 
 To build the submission `.zip` archive:
+
 ```bash
 npm run build
 ```
+
 The output package will be generated at `releases/akaromi/akaromi_for_firefox-2.0.0.zip`.

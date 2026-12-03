@@ -71,7 +71,10 @@ export default function ReliquaryHomePage() {
         <div className="h-10 w-64 animate-pulse rounded-xl bg-muted/60" />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-36 animate-pulse rounded-xl bg-muted/50" />
+            <div
+              key={i}
+              className="h-36 animate-pulse rounded-xl bg-muted/50"
+            />
           ))}
         </div>
       </div>
@@ -132,7 +135,10 @@ export default function ReliquaryHomePage() {
       {loading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-36 animate-pulse rounded-xl bg-muted/50" />
+            <div
+              key={i}
+              className="h-36 animate-pulse rounded-xl bg-muted/50"
+            />
           ))}
         </div>
       ) : myDocs.length === 0 ? (

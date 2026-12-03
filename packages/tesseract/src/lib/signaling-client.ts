@@ -12,7 +12,10 @@ export interface SignalingConnectOptions {
   browser: string
   requireShelfApproval?: boolean
   onEvent: (event: TesseractServerEvent) => void
-  onTransportState?: (state: "connecting" | "connected" | "disconnected", mode: "ws" | "sse") => void
+  onTransportState?: (
+    state: "connecting" | "connected" | "disconnected",
+    mode: "ws" | "sse"
+  ) => void
 }
 
 export class TesseractSignalingClient {
@@ -37,7 +40,11 @@ export class TesseractSignalingClient {
     this.connectWebSocket()
   }
 
-  public updateOptions(patch: Partial<Pick<SignalingConnectOptions, "alias" | "requireShelfApproval">>) {
+  public updateOptions(
+    patch: Partial<
+      Pick<SignalingConnectOptions, "alias" | "requireShelfApproval">
+    >
+  ) {
     if (patch.alias !== undefined) this.options.alias = patch.alias
     if (patch.requireShelfApproval !== undefined) {
       this.options.requireShelfApproval = patch.requireShelfApproval
@@ -272,4 +279,3 @@ export class TesseractSignalingClient {
     this.sseSecret = null
   }
 }
-

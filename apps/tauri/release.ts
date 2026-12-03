@@ -43,7 +43,9 @@ async function main() {
 
   const files = readdirSync(RELEASES_DIR).filter((f) => !f.startsWith("."))
   if (files.length === 0) {
-    throw new Error(`No release artifacts found in ${RELEASES_DIR}; aborting GitHub release creation.`)
+    throw new Error(
+      `No release artifacts found in ${RELEASES_DIR}; aborting GitHub release creation.`
+    )
   }
 
   const createRes = await fetch(

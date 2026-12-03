@@ -77,7 +77,9 @@ export function ConnectDialog({
     setError(null)
 
     if (isMangaUpdates && !apiKey.trim() && (!username.trim() || !password)) {
-      setError("Please provide either your username & password or an access token.")
+      setError(
+        "Please provide either your username & password or an access token."
+      )
       setIsSubmitting(false)
       return
     }
@@ -349,18 +351,18 @@ export function ConnectDialog({
             isDisabled={isSubmitting}
             className="gap-2"
           >
-              {isSubmitting ? (
-                <>
-                  <Spinner className="h-3.5 w-3.5" />
-                  Testing & Saving...
-                </>
-              ) : (
-                <>
-                  <IconCheck className="h-4 w-4" />
-                  Connect
-                </>
-              )}
-            </Button>
+            {isSubmitting ? (
+              <>
+                <Spinner className="h-3.5 w-3.5" />
+                Testing & Saving...
+              </>
+            ) : (
+              <>
+                <IconCheck className="h-4 w-4" />
+                Connect
+              </>
+            )}
+          </Button>
         </DialogFooter>
       </form>
     </Dialog>

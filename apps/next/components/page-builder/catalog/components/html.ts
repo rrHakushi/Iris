@@ -42,7 +42,8 @@ export const htmlPresets: ComponentPresetItem[] = [
       props: {
         src: "https://example.com",
         title: "Embedded content",
-        className: "h-72 w-full rounded-2xl border border-border/60 bg-muted/20",
+        className:
+          "h-72 w-full rounded-2xl border border-border/60 bg-muted/20",
       },
     }),
   },
@@ -55,8 +56,7 @@ export const htmlPresets: ComponentPresetItem[] = [
     getNode: () => ({
       type: "details",
       props: {
-        className:
-          "rounded-2xl border border-border/60 bg-card/60 p-4 text-sm",
+        className: "rounded-2xl border border-border/60 bg-card/60 p-4 text-sm",
       },
       children: [
         {

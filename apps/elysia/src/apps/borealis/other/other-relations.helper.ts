@@ -3,23 +3,27 @@ import {
   type CharacterRole,
   type MediaType,
   type StaffRole,
-} from '@NamelessLiberty/db'
-import { BadRequest } from '../../../core/errors/http-errors'
-import type { CreateOtherBody, UpdateOtherBody } from './other.model'
+} from "@NamelessLiberty/db"
+import { BadRequest } from "../../../core/errors/http-errors"
+import type { CreateOtherBody, UpdateOtherBody } from "./other.model"
 
 type TxClient = Parameters<Parameters<typeof prisma.transaction>[0]>[0]
 
 function slugifyTaxonomy(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'item'
+  return (
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "item"
+  )
 }
 
-export function normalizeDateInput(val?: string | null): Date | null | undefined {
+export function normalizeDateInput(
+  val?: string | null
+): Date | null | undefined {
   if (val === undefined) return undefined
-  if (val === null || val === '') return null
+  if (val === null || val === "") return null
   const d = new Date(val)
   return isNaN(d.getTime()) ? null : d
 }
@@ -35,77 +39,77 @@ export function buildOtherScalarData(
   const data: Record<string, any> = {}
 
   const directKeys = [
-    'titleSecondary',
-    'titleNative',
-    'tagline',
-    'description',
-    'hashtag',
-    'coverImage',
-    'bannerImage',
-    'format',
-    'source',
-    'status',
-    'startDateYear',
-    'startDateMonth',
-    'startDateDay',
-    'endDateYear',
-    'endDateMonth',
-    'endDateDay',
-    'seasonSeason',
-    'seasonYear',
-    'showType',
-    'broadcastTime',
-    'countryOfOrigin',
-    'originalLanguage',
-    'nextAiringEpisodeNumber',
-    'isAdult',
-    'ageRating',
-    'ageRatingGuide',
-    'esrbRating',
-    'pegiRating',
-    'episodeCount',
-    'episodeDuration',
-    'seasonCount',
-    'chapterCount',
-    'volumeCount',
-    'pageCount',
-    'runtime',
-    'duration',
-    'totalTracks',
-    'franchise',
-    'series',
-    'seriesPosition',
-    'controllerSupport',
-    'requirements',
-    'budget',
-    'revenue',
-    'isbn10',
-    'isbn13',
-    'retailPrice',
-    'retailPriceCurrency',
-    'albumType',
-    'label',
-    'artist',
-    'artistPersonId',
-    'bpm',
-    'gain',
-    'explicitLyrics',
-    'audioPreviewUrl',
-    'lyrics',
-    'syncedLyrics',
-    'isrc',
-    'siteUrl',
-    'externalLinks',
-    'previewLink',
-    'infoLink',
-    'buyLink',
-    'images',
-    'trailers',
-    'themeSongs',
-    'isPublished',
-    'customFields',
-    'progressFields',
-    'incrementFieldKey',
+    "titleSecondary",
+    "titleNative",
+    "tagline",
+    "description",
+    "hashtag",
+    "coverImage",
+    "bannerImage",
+    "format",
+    "source",
+    "status",
+    "startDateYear",
+    "startDateMonth",
+    "startDateDay",
+    "endDateYear",
+    "endDateMonth",
+    "endDateDay",
+    "seasonSeason",
+    "seasonYear",
+    "showType",
+    "broadcastTime",
+    "countryOfOrigin",
+    "originalLanguage",
+    "nextAiringEpisodeNumber",
+    "isAdult",
+    "ageRating",
+    "ageRatingGuide",
+    "esrbRating",
+    "pegiRating",
+    "episodeCount",
+    "episodeDuration",
+    "seasonCount",
+    "chapterCount",
+    "volumeCount",
+    "pageCount",
+    "runtime",
+    "duration",
+    "totalTracks",
+    "franchise",
+    "series",
+    "seriesPosition",
+    "controllerSupport",
+    "requirements",
+    "budget",
+    "revenue",
+    "isbn10",
+    "isbn13",
+    "retailPrice",
+    "retailPriceCurrency",
+    "albumType",
+    "label",
+    "artist",
+    "artistPersonId",
+    "bpm",
+    "gain",
+    "explicitLyrics",
+    "audioPreviewUrl",
+    "lyrics",
+    "syncedLyrics",
+    "isrc",
+    "siteUrl",
+    "externalLinks",
+    "previewLink",
+    "infoLink",
+    "buyLink",
+    "images",
+    "trailers",
+    "themeSongs",
+    "isPublished",
+    "customFields",
+    "progressFields",
+    "incrementFieldKey",
   ] as const
 
   if (body.titlePrimary !== undefined) {
@@ -115,10 +119,10 @@ export function buildOtherScalarData(
   for (const key of directKeys) {
     const val = (body as any)[key]
     if (val !== undefined) {
-      data[key] = typeof val === 'string' ? val.trim() || null : val
+      data[key] = typeof val === "string" ? val.trim() || null : val
     }
   }
-  if (typeof data.format === 'string') {
+  if (typeof data.format === "string") {
     data.format = data.format.toLowerCase()
   }
 
@@ -128,19 +132,19 @@ export function buildOtherScalarData(
   if (body.description !== undefined) data.description = body.description
 
   const arrayKeys = [
-    'synonyms',
-    'broadcastDays',
-    'networks',
-    'authors',
-    'developers',
-    'publishers',
-    'platforms',
-    'subjects',
-    'gameModes',
-    'playerPerspectives',
-    'languages',
-    'awards',
-    'artists',
+    "synonyms",
+    "broadcastDays",
+    "networks",
+    "authors",
+    "developers",
+    "publishers",
+    "platforms",
+    "subjects",
+    "gameModes",
+    "playerPerspectives",
+    "languages",
+    "awards",
+    "artists",
   ] as const
 
   for (const key of arrayKeys) {
@@ -172,7 +176,7 @@ export function buildOtherScalarData(
   }
 
   if (isCreate) {
-    if (data.status === undefined) data.status = 'UNKNOWN'
+    if (data.status === undefined) data.status = "UNKNOWN"
     if (data.isPublished === undefined) data.isPublished = false
     if (data.customFields === undefined) data.customFields = []
   }
@@ -197,9 +201,9 @@ export async function syncOtherRelations(
       const name = rawName.trim()
       if (!name) continue
       const slug = slugifyTaxonomy(name)
-      let genre = await tx.orm.public.Genre.where({ slug }).select('id').first()
+      let genre = await tx.orm.public.Genre.where({ slug }).select("id").first()
       if (!genre) {
-        genre = await tx.orm.public.Genre.where({ name }).select('id').first()
+        genre = await tx.orm.public.Genre.where({ name }).select("id").first()
       }
       if (!genre) {
         genre = await tx.orm.public.Genre.create({ name, slug })
@@ -216,14 +220,15 @@ export async function syncOtherRelations(
     await tx.orm.public.OtherTag.where({ otherId }).delete()
     const seen = new Set<number>()
     for (const entry of body.tags) {
-      const name = (typeof entry === 'string' ? entry : entry.name).trim()
+      const name = (typeof entry === "string" ? entry : entry.name).trim()
       if (!name) continue
-      const rank = typeof entry === 'string' ? null : (entry.rank ?? null)
-      const isSpoiler = typeof entry === 'string' ? false : Boolean(entry.isSpoiler)
+      const rank = typeof entry === "string" ? null : (entry.rank ?? null)
+      const isSpoiler =
+        typeof entry === "string" ? false : Boolean(entry.isSpoiler)
       const slug = slugifyTaxonomy(name)
-      let tag = await tx.orm.public.Tag.where({ slug }).select('id').first()
+      let tag = await tx.orm.public.Tag.where({ slug }).select("id").first()
       if (!tag) {
-        tag = await tx.orm.public.Tag.where({ name }).select('id').first()
+        tag = await tx.orm.public.Tag.where({ name }).select("id").first()
       }
       if (!tag) {
         tag = await tx.orm.public.Tag.create({ name, slug })
@@ -245,14 +250,14 @@ export async function syncOtherRelations(
     await tx.orm.public.OtherCharacter.where({ otherId }).delete()
     for (const ch of body.characters) {
       const exists = await tx.orm.public.Character.where({ id: ch.characterId })
-        .select('id')
+        .select("id")
         .first()
       if (!exists) {
         throw new BadRequest(`Character #${ch.characterId} does not exist`)
       }
       if (ch.actorId) {
         const actorExists = await tx.orm.public.Person.where({ id: ch.actorId })
-          .select('id')
+          .select("id")
           .first()
         if (!actorExists) {
           throw new BadRequest(`Actor person #${ch.actorId} does not exist`)
@@ -262,7 +267,7 @@ export async function syncOtherRelations(
         otherId,
         characterId: ch.characterId,
         actorId: ch.actorId ?? null,
-        role: (ch.role ?? 'MAIN') as CharacterRole,
+        role: (ch.role ?? "MAIN") as CharacterRole,
         order: ch.order ?? null,
       })
     }
@@ -273,7 +278,7 @@ export async function syncOtherRelations(
     await tx.orm.public.OtherStaff.where({ otherId }).delete()
     for (const st of body.staff) {
       const exists = await tx.orm.public.Person.where({ id: st.personId })
-        .select('id')
+        .select("id")
         .first()
       if (!exists) {
         throw new BadRequest(`Person #${st.personId} does not exist`)
@@ -281,7 +286,7 @@ export async function syncOtherRelations(
       await tx.orm.public.OtherStaff.create({
         otherId,
         personId: st.personId,
-        role: (st.role || 'OTHER') as StaffRole,
+        role: (st.role || "OTHER") as StaffRole,
         customRole: st.customRole ?? null,
       })
     }
@@ -295,7 +300,7 @@ export async function syncOtherRelations(
       if (seen.has(st.studioId)) continue
       seen.add(st.studioId)
       const exists = await tx.orm.public.Studio.where({ id: st.studioId })
-        .select('id')
+        .select("id")
         .first()
       if (!exists) {
         throw new BadRequest(`Studio #${st.studioId} does not exist`)
@@ -312,8 +317,8 @@ export async function syncOtherRelations(
   if (body.relations !== undefined) {
     await tx.orm.public.OtherRelation.where({ otherId }).delete()
     for (const rel of body.relations) {
-      if (rel.targetType === 'OTHER' && rel.targetId === otherId) {
-        throw new BadRequest('An item cannot relate to itself')
+      if (rel.targetType === "OTHER" && rel.targetId === otherId) {
+        throw new BadRequest("An item cannot relate to itself")
       }
       await tx.orm.public.OtherRelation.create({
         otherId,
@@ -347,7 +352,7 @@ export async function syncOtherRelations(
     if (body.seasons === undefined) {
       await tx.orm.public.OtherEpisode.where({ otherId }).delete()
       const existingSeasons = await tx.orm.public.OtherSeason.where({ otherId })
-        .select('id', 'seasonNumber')
+        .select("id", "seasonNumber")
         .all()
       for (const s of existingSeasons) {
         seasonIdByNumber.set(s.seasonNumber, s.id)
@@ -355,7 +360,9 @@ export async function syncOtherRelations(
     }
     for (const ep of body.episodes) {
       const seasonId =
-        ep.seasonNumber != null ? (seasonIdByNumber.get(ep.seasonNumber) ?? null) : null
+        ep.seasonNumber != null
+          ? (seasonIdByNumber.get(ep.seasonNumber) ?? null)
+          : null
       await tx.orm.public.OtherEpisode.create({
         otherId,
         seasonId,
@@ -402,44 +409,125 @@ export async function resolveOtherRelations(otherId: number) {
       let target: any = null
       const id = r.targetId
       switch (r.targetType) {
-        case 'ANIME':
+        case "ANIME":
           target = await prisma.orm.public.Anime.where({ id })
-            .select('id', 'titlePrimary', 'titleSecondary', 'titleNative', 'coverImage', 'bannerImage', 'format', 'status', 'seasonYear', 'averageScore')
+            .select(
+              "id",
+              "titlePrimary",
+              "titleSecondary",
+              "titleNative",
+              "coverImage",
+              "bannerImage",
+              "format",
+              "status",
+              "seasonYear",
+              "averageScore"
+            )
             .first()
           break
-        case 'MANGA':
+        case "MANGA":
           target = await prisma.orm.public.Manga.where({ id })
-            .select('id', 'titlePrimary', 'titleSecondary', 'titleNative', 'coverImage', 'bannerImage', 'format', 'status', 'startDateYear', 'averageScore')
+            .select(
+              "id",
+              "titlePrimary",
+              "titleSecondary",
+              "titleNative",
+              "coverImage",
+              "bannerImage",
+              "format",
+              "status",
+              "startDateYear",
+              "averageScore"
+            )
             .first()
           break
-        case 'MOVIE':
+        case "MOVIE":
           target = await prisma.orm.public.Movie.where({ id })
-            .select('id', 'titlePrimary', 'titleSecondary', 'titleNative', 'coverImage', 'bannerImage', 'status', 'releaseDateYear', 'averageScore')
+            .select(
+              "id",
+              "titlePrimary",
+              "titleSecondary",
+              "titleNative",
+              "coverImage",
+              "bannerImage",
+              "status",
+              "releaseDateYear",
+              "averageScore"
+            )
             .first()
           break
-        case 'TV':
+        case "TV":
           target = await prisma.orm.public.Tv.where({ id })
-            .select('id', 'titlePrimary', 'titleSecondary', 'titleNative', 'coverImage', 'bannerImage', 'showType', 'status', 'firstAiredYear', 'averageScore')
+            .select(
+              "id",
+              "titlePrimary",
+              "titleSecondary",
+              "titleNative",
+              "coverImage",
+              "bannerImage",
+              "showType",
+              "status",
+              "firstAiredYear",
+              "averageScore"
+            )
             .first()
           break
-        case 'GAME':
+        case "GAME":
           target = await prisma.orm.public.Game.where({ id })
-            .select('id', 'titlePrimary', 'titleSecondary', 'titleNative', 'coverImage', 'bannerImage', 'status', 'releaseDateYear', 'averageScore')
+            .select(
+              "id",
+              "titlePrimary",
+              "titleSecondary",
+              "titleNative",
+              "coverImage",
+              "bannerImage",
+              "status",
+              "releaseDateYear",
+              "averageScore"
+            )
             .first()
           break
-        case 'BOOK':
+        case "BOOK":
           target = await prisma.orm.public.Book.where({ id })
-            .select('id', 'titlePrimary', 'titleSecondary', 'coverImage', 'bannerImage', 'format', 'status', 'releaseDateYear', 'averageScore')
+            .select(
+              "id",
+              "titlePrimary",
+              "titleSecondary",
+              "coverImage",
+              "bannerImage",
+              "format",
+              "status",
+              "releaseDateYear",
+              "averageScore"
+            )
             .first()
           break
-        case 'MUSIC':
+        case "MUSIC":
           target = await prisma.orm.public.Music.where({ id })
-            .select('id', 'titlePrimary', 'titleSecondary', 'coverImage', 'type', 'releaseDateYear')
+            .select(
+              "id",
+              "titlePrimary",
+              "titleSecondary",
+              "coverImage",
+              "type",
+              "releaseDateYear"
+            )
             .first()
           break
-        case 'OTHER':
+        case "OTHER":
           target = await prisma.orm.public.Other.where({ id })
-            .select('id', 'titlePrimary', 'titleSecondary', 'titleNative', 'coverImage', 'bannerImage', 'format', 'status', 'startDateYear', 'averageScore')
+            .select(
+              "id",
+              "titlePrimary",
+              "titleSecondary",
+              "titleNative",
+              "coverImage",
+              "bannerImage",
+              "format",
+              "status",
+              "startDateYear",
+              "averageScore"
+            )
             .first()
           break
       }
@@ -452,7 +540,14 @@ export async function resolveOtherRelations(otherId: number) {
         targetId: r.targetId,
         target: {
           ...target,
-          type: category === 'movie' ? 'movies' : category === 'game' ? 'games' : category === 'book' ? 'books' : category,
+          type:
+            category === "movie"
+              ? "movies"
+              : category === "game"
+                ? "games"
+                : category === "book"
+                  ? "books"
+                  : category,
           year:
             target.seasonYear ??
             target.startDateYear ??

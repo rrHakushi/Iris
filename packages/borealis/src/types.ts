@@ -236,4 +236,3 @@ export interface BorealisCardExpandedContentProps {
   showHoverCard?: boolean
   className?: string
 }
-

@@ -144,7 +144,10 @@ export interface CustomListCommentItem {
 
 export type CustomListActivityItem = ActivityItem
 
-const MEDIA_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const MEDIA_ICONS: Record<
+  string,
+  React.ComponentType<{ className?: string }>
+> = {
   ANIME: IconDeviceTv,
   MANGA: IconBook2,
   MOVIE: IconMovie,
@@ -173,7 +176,7 @@ export function CustomListCoverBanner({
     const sliceCovers = validCovers.slice(0, 5)
     return (
       <div className="relative size-full overflow-hidden bg-zinc-950">
-        <div className="relative flex size-full -skew-x-14 scale-115">
+        <div className="relative flex size-full scale-115 -skew-x-14">
           {sliceCovers.map((c, i) => (
             <div
               key={i}
@@ -183,7 +186,7 @@ export function CustomListCoverBanner({
                 i === sliceCovers.length - 1 && "-me-4 border-e-0"
               )}
             >
-              <div className="relative size-full skew-x-14 scale-135">
+              <div className="relative size-full scale-135 skew-x-14">
                 <Image
                   src={c}
                   alt=""
@@ -197,7 +200,7 @@ export function CustomListCoverBanner({
         </div>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
         {count !== undefined && count > 0 && (
-          <div className="absolute bottom-2 end-2 z-10 font-mono text-[10px] font-bold text-white/95 bg-black/80 px-2 py-0.5 rounded backdrop-blur-md shadow-md border border-white/10">
+          <div className="absolute end-2 bottom-2 z-10 rounded border border-white/10 bg-black/80 px-2 py-0.5 font-mono text-[10px] font-bold text-white/95 shadow-md backdrop-blur-md">
             {count}
           </div>
         )}
@@ -218,7 +221,7 @@ export function CustomListCoverBanner({
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
         {count !== undefined && count > 0 && (
-          <div className="absolute bottom-2 end-2 z-10 font-mono text-[10px] font-bold text-white/90 bg-black/70 px-1.5 py-0.5 rounded backdrop-blur-md">
+          <div className="absolute end-2 bottom-2 z-10 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white/90 backdrop-blur-md">
             {count}
           </div>
         )}
@@ -227,7 +230,7 @@ export function CustomListCoverBanner({
   }
 
   return (
-    <div className="flex size-full items-center justify-center text-muted-foreground/40 group-hover:text-primary transition-colors bg-muted/40">
+    <div className="flex size-full items-center justify-center bg-muted/40 text-muted-foreground/40 transition-colors group-hover:text-primary">
       <IconListDetails className="size-10 stroke-[1.5]" />
     </div>
   )
@@ -260,7 +263,9 @@ export function CustomListsView({
 
   // Edit Mode State (Reordering & Metadata Editing)
   const [isEditMode, setIsEditMode] = useState(false)
-  const [reorderedEntries, setReorderedEntries] = useState<CustomListEntryItem[]>([])
+  const [reorderedEntries, setReorderedEntries] = useState<
+    CustomListEntryItem[]
+  >([])
   const [editName, setEditName] = useState("")
   const [editDescription, setEditDescription] = useState("")
   const [editIsPrivate, setEditIsPrivate] = useState(false)
@@ -293,9 +298,11 @@ export function CustomListsView({
   // Permissions for currently selected list
   const isListOwner = Boolean(
     selectedList &&
-    (selectedList.isOwner !== false &&
-      (selectedList.userId === session?.user?.id ||
-        (isPageOwner && selectedList.role !== "EDITOR" && selectedList.role !== "VIEWER")))
+    selectedList.isOwner !== false &&
+    (selectedList.userId === session?.user?.id ||
+      (isPageOwner &&
+        selectedList.role !== "EDITOR" &&
+        selectedList.role !== "VIEWER"))
   )
   const canEditList = Boolean(isListOwner || selectedList?.role === "EDITOR")
 
@@ -323,11 +330,13 @@ export function CustomListsView({
         inflightPlaylistsPromise = null
       }
       if (!inflightPlaylistsPromise) {
-        inflightPlaylistsPromise = elysia.borealis.playlists.get().finally(() => {
-          setTimeout(() => {
-            inflightPlaylistsPromise = null
-          }, 400)
-        })
+        inflightPlaylistsPromise = elysia.borealis.playlists
+          .get()
+          .finally(() => {
+            setTimeout(() => {
+              inflightPlaylistsPromise = null
+            }, 400)
+          })
       }
       const { data, error } = await inflightPlaylistsPromise
       if (!error && (data as any)?.playlists) {
@@ -393,28 +402,25 @@ export function CustomListsView({
   // ---------------------------------------------------------------------------
   // Data Fetching: Entries for Selected List
   // ---------------------------------------------------------------------------
-  const fetchEntries = useCallback(
-    async (playlistId: string) => {
-      setEntriesLoading(true)
-      try {
-        const { data, error } = await elysia.borealis
-          .playlists({ playlistId })
-          .entries.get({ query: { limit: 100 } })
+  const fetchEntries = useCallback(async (playlistId: string) => {
+    setEntriesLoading(true)
+    try {
+      const { data, error } = await elysia.borealis
+        .playlists({ playlistId })
+        .entries.get({ query: { limit: 100 } })
 
-        if (!error && (data as any)?.items) {
-          const rawItems: CustomListEntryItem[] = (data as any).items
-          setEntries(rawItems)
-          setReorderedEntries(rawItems)
-          setHasUnsavedChanges(false)
-        }
-      } catch {
-        toast.error("Failed to load list entries")
-      } finally {
-        setEntriesLoading(false)
+      if (!error && (data as any)?.items) {
+        const rawItems: CustomListEntryItem[] = (data as any).items
+        setEntries(rawItems)
+        setReorderedEntries(rawItems)
+        setHasUnsavedChanges(false)
       }
-    },
-    []
-  )
+    } catch {
+      toast.error("Failed to load list entries")
+    } finally {
+      setEntriesLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
     if (selectedList) {
@@ -431,9 +437,12 @@ export function CustomListsView({
   const fetchComments = useCallback(async (playlistId: string) => {
     setCommentsLoading(true)
     try {
-      const res = await fetch(`${API_URL}/borealis/playlists/${playlistId}/comments?limit=50`, {
-        credentials: "include",
-      })
+      const res = await fetch(
+        `${API_URL}/borealis/playlists/${playlistId}/comments?limit=50`,
+        {
+          credentials: "include",
+        }
+      )
       const json = await res.json()
       if (json?.comments) {
         setComments(json.comments)
@@ -482,9 +491,12 @@ export function CustomListsView({
   const fetchCollaborators = useCallback(async (playlistId: string) => {
     setCollaboratorsLoading(true)
     try {
-      const res = await fetch(`${API_URL}/borealis/playlists/${playlistId}/collaborators`, {
-        credentials: "include",
-      })
+      const res = await fetch(
+        `${API_URL}/borealis/playlists/${playlistId}/collaborators`,
+        {
+          credentials: "include",
+        }
+      )
       const json = await res.json()
       if (json?.collaborators) {
         setCollaborators(json.collaborators)
@@ -541,15 +553,22 @@ export function CustomListsView({
 
   const handleDeleteList = async () => {
     if (!selectedList) return
-    if (!confirm(`Are you sure you want to permanently delete "${selectedList.name}"? This cannot be undone.`)) {
+    if (
+      !confirm(
+        `Are you sure you want to permanently delete "${selectedList.name}"? This cannot be undone.`
+      )
+    ) {
       return
     }
 
     try {
-      const res = await fetch(`${API_URL}/borealis/playlists/${selectedList.id}`, {
-        method: "DELETE",
-        credentials: "include",
-      })
+      const res = await fetch(
+        `${API_URL}/borealis/playlists/${selectedList.id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      )
       const json = await res.json()
       if (!res.ok) {
         toast.error(json?.detail || "Failed to delete list")
@@ -615,16 +634,19 @@ export function CustomListsView({
         editIsPrivate !== selectedList.isPrivate
 
       if (metaChanged) {
-        const patchRes = await fetch(`${API_URL}/borealis/playlists/${selectedList.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            name: editName.trim(),
-            description: editDescription.trim() || null,
-            isPrivate: editIsPrivate,
-          }),
-        })
+        const patchRes = await fetch(
+          `${API_URL}/borealis/playlists/${selectedList.id}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+              name: editName.trim(),
+              description: editDescription.trim() || null,
+              isPrivate: editIsPrivate,
+            }),
+          }
+        )
         const patchJson = await patchRes.json()
         if (!patchRes.ok) {
           toast.error(patchJson?.detail || "Failed to update list details")
@@ -638,12 +660,15 @@ export function CustomListsView({
 
       // 2. Save reordered entries
       const entryIds = reorderedEntries.map((e) => e.entry.id)
-      const reorderRes = await fetch(`${API_URL}/borealis/playlists/${selectedList.id}/reorder`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ entryIds }),
-      })
+      const reorderRes = await fetch(
+        `${API_URL}/borealis/playlists/${selectedList.id}/reorder`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ entryIds }),
+        }
+      )
       if (!reorderRes.ok) {
         const json = await reorderRes.json()
         toast.error(json?.detail || "Failed to save order")
@@ -677,7 +702,9 @@ export function CustomListsView({
       }
 
       setEntries((prev) => prev.filter((e) => e.entry.id !== item.entry.id))
-      setReorderedEntries((prev) => prev.filter((e) => e.entry.id !== item.entry.id))
+      setReorderedEntries((prev) =>
+        prev.filter((e) => e.entry.id !== item.entry.id)
+      )
       setLists((prev) =>
         prev.map((l) =>
           l.id === selectedList.id
@@ -706,18 +733,23 @@ export function CustomListsView({
 
     setInvitingCollab(true)
     try {
-      const res = await fetch(`${API_URL}/borealis/playlists/${selectedList.id}/collaborators`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          username: collabSearchUsername.trim(),
-          role: collabRole,
-        }),
-      })
+      const res = await fetch(
+        `${API_URL}/borealis/playlists/${selectedList.id}/collaborators`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            username: collabSearchUsername.trim(),
+            role: collabRole,
+          }),
+        }
+      )
       const json = await res.json()
       if (!res.ok) {
-        toast.error(json?.detail || json?.message || "Failed to add collaborator")
+        toast.error(
+          json?.detail || json?.message || "Failed to add collaborator"
+        )
         return
       }
 
@@ -731,7 +763,10 @@ export function CustomListsView({
     }
   }
 
-  const handleUpdateCollaboratorRole = async (collabId: string, newRole: "EDITOR" | "VIEWER") => {
+  const handleUpdateCollaboratorRole = async (
+    collabId: string,
+    newRole: "EDITOR" | "VIEWER"
+  ) => {
     if (!selectedList) return
     try {
       const res = await fetch(
@@ -788,15 +823,18 @@ export function CustomListsView({
 
     setSubmittingComment(true)
     try {
-      const res = await fetch(`${API_URL}/borealis/playlists/${selectedList.id}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          content: newCommentText.trim(),
-          isSpoiler: newCommentSpoiler,
-        }),
-      })
+      const res = await fetch(
+        `${API_URL}/borealis/playlists/${selectedList.id}/comments`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            content: newCommentText.trim(),
+            isSpoiler: newCommentSpoiler,
+          }),
+        }
+      )
       const json = await res.json()
       if (!res.ok) {
         toast.error(json?.detail || "Failed to post comment")
@@ -864,42 +902,47 @@ export function CustomListsView({
   const currentEntries = isEditMode ? reorderedEntries : entries
 
   const filteredEntries = useMemo(() => {
-    return currentEntries.filter((item) => {
-      // Media type multi-select filter
-      if (selectedMediaTypes.length > 0) {
-        const itemType = item.entry.mediaType.toUpperCase()
-        const norm = itemType.includes("MUSIC") ? "MUSIC" : itemType
-        if (!selectedMediaTypes.includes(norm)) {
-          return false
+    return currentEntries
+      .filter((item) => {
+        // Media type multi-select filter
+        if (selectedMediaTypes.length > 0) {
+          const itemType = item.entry.mediaType.toUpperCase()
+          const norm = itemType.includes("MUSIC") ? "MUSIC" : itemType
+          if (!selectedMediaTypes.includes(norm)) {
+            return false
+          }
         }
-      }
 
-      // Search query filter
-      if (entrySearchQuery.trim()) {
-        return matchesAnyFuzzy(entrySearchQuery, [
-          item.media?.titlePrimary,
-          item.media?.titleEnglish,
-          item.media?.titleRomaji,
-          item.media?.artistName,
-          item.entry.customNotes,
-        ])
-      }
+        // Search query filter
+        if (entrySearchQuery.trim()) {
+          return matchesAnyFuzzy(entrySearchQuery, [
+            item.media?.titlePrimary,
+            item.media?.titleEnglish,
+            item.media?.titleRomaji,
+            item.media?.artistName,
+            item.entry.customNotes,
+          ])
+        }
 
-      return true
-    }).sort((a, b) => {
-      if (isEditMode || sortBy === "order") {
-        return a.entry.order - b.entry.order
-      }
-      if (sortBy === "title") {
-        const tA = a.media?.titlePrimary || ""
-        const tB = b.media?.titlePrimary || ""
-        return tA.localeCompare(tB)
-      }
-      if (sortBy === "addedAt") {
-        return new Date(b.entry.addedAt).getTime() - new Date(a.entry.addedAt).getTime()
-      }
-      return 0
-    })
+        return true
+      })
+      .sort((a, b) => {
+        if (isEditMode || sortBy === "order") {
+          return a.entry.order - b.entry.order
+        }
+        if (sortBy === "title") {
+          const tA = a.media?.titlePrimary || ""
+          const tB = b.media?.titlePrimary || ""
+          return tA.localeCompare(tB)
+        }
+        if (sortBy === "addedAt") {
+          return (
+            new Date(b.entry.addedAt).getTime() -
+            new Date(a.entry.addedAt).getTime()
+          )
+        }
+        return 0
+      })
   }, [currentEntries, selectedMediaTypes, entrySearchQuery, sortBy, isEditMode])
 
   // ---------------------------------------------------------------------------
@@ -911,13 +954,30 @@ export function CustomListsView({
 
     let scoredCount = 0
     let totalScoreSum = 0
-    const scoreMap: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 }
+    const scoreMap: Record<number, number> = {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0,
+      6: 0,
+      7: 0,
+      8: 0,
+      9: 0,
+      10: 0,
+    }
     let unratedCount = 0
 
     const mediaCounts: Record<string, number> = {}
     const releaseYears: Record<number, number> = {}
-    const genresMap: Record<string, { count: number; scoreSum: number; scored: number }> = {}
-    const creatorsMap: Record<string, { count: number; scoreSum: number; scored: number }> = {}
+    const genresMap: Record<
+      string,
+      { count: number; scoreSum: number; scored: number }
+    > = {}
+    const creatorsMap: Record<
+      string,
+      { count: number; scoreSum: number; scored: number }
+    > = {}
     const formatMap: Record<string, number> = {}
     const statusMap: Record<string, number> = {}
     let totalMinutes = 0
@@ -930,7 +990,10 @@ export function CustomListsView({
       // Scores
       const rawScore = item.media?.averageScore
       if (typeof rawScore === "number" && rawScore > 0) {
-        const rounded = Math.min(10, Math.max(1, Math.round(rawScore > 10 ? rawScore / 10 : rawScore)))
+        const rounded = Math.min(
+          10,
+          Math.max(1, Math.round(rawScore > 10 ? rawScore / 10 : rawScore))
+        )
         scoreMap[rounded] = (scoreMap[rounded] || 0) + 1
         scoredCount++
         totalScoreSum += rawScore > 10 ? rawScore / 10 : rawScore
@@ -949,7 +1012,9 @@ export function CustomListsView({
       // Year
       const year =
         item.media?.startDate?.year ||
-        (item.media?.releaseDate ? new Date(item.media.releaseDate).getFullYear() : null)
+        (item.media?.releaseDate
+          ? new Date(item.media.releaseDate).getFullYear()
+          : null)
       if (year && year > 1950 && year < 2050) {
         releaseYears[year] = (releaseYears[year] || 0) + 1
       }
@@ -964,10 +1029,12 @@ export function CustomListsView({
         item.media.genres.forEach((g: any) => {
           const name = typeof g === "string" ? g : g?.genre?.name || g?.name
           if (name) {
-            if (!genresMap[name]) genresMap[name] = { count: 0, scoreSum: 0, scored: 0 }
+            if (!genresMap[name])
+              genresMap[name] = { count: 0, scoreSum: 0, scored: 0 }
             genresMap[name]!.count++
             if (rawScore) {
-              genresMap[name]!.scoreSum += rawScore > 10 ? rawScore / 10 : rawScore
+              genresMap[name]!.scoreSum +=
+                rawScore > 10 ? rawScore / 10 : rawScore
               genresMap[name]!.scored++
             }
           }
@@ -975,9 +1042,11 @@ export function CustomListsView({
       }
 
       // Studios / Creators
-      const creator = item.media?.artistName || item.media?.studios?.[0]?.name || null
+      const creator =
+        item.media?.artistName || item.media?.studios?.[0]?.name || null
       if (creator) {
-        if (!creatorsMap[creator]) creatorsMap[creator] = { count: 0, scoreSum: 0, scored: 0 }
+        if (!creatorsMap[creator])
+          creatorsMap[creator] = { count: 0, scoreSum: 0, scored: 0 }
         creatorsMap[creator]!.count++
       }
     })
@@ -991,7 +1060,8 @@ export function CustomListsView({
         varianceSum += Math.pow(s - meanScore, 2)
       }
     })
-    const standardDeviation = scoredCount > 1 ? Math.sqrt(varianceSum / scoredCount) : 0
+    const standardDeviation =
+      scoredCount > 1 ? Math.sqrt(varianceSum / scoredCount) : 0
 
     const hoursConsumed = Math.round(totalMinutes / 60)
     const daysConsumed = (hoursConsumed / 24).toFixed(1)
@@ -1023,7 +1093,10 @@ export function CustomListsView({
       .map(([name, data]) => ({
         genre: name,
         count: data.count,
-        meanScore: data.scored > 0 ? Number((data.scoreSum / data.scored).toFixed(1)) : 0,
+        meanScore:
+          data.scored > 0
+            ? Number((data.scoreSum / data.scored).toFixed(1))
+            : 0,
         hours: 0,
       }))
       .sort((a, b) => b.count - a.count)
@@ -1034,17 +1107,21 @@ export function CustomListsView({
       .sort((a, b) => b.count - a.count)
       .slice(0, 10)
 
-    const formatDistribution = Object.entries(formatMap).map(([format, count]) => ({
-      name: format,
-      count,
-      percentage: Math.round((count / totalTitles) * 100),
-    }))
+    const formatDistribution = Object.entries(formatMap).map(
+      ([format, count]) => ({
+        name: format,
+        count,
+        percentage: Math.round((count / totalTitles) * 100),
+      })
+    )
 
-    const statusDistribution = Object.entries(statusMap).map(([status, count]) => ({
-      name: status,
-      count,
-      percentage: Math.round((count / totalTitles) * 100),
-    }))
+    const statusDistribution = Object.entries(statusMap).map(
+      ([status, count]) => ({
+        name: status,
+        count,
+        percentage: Math.round((count / totalTitles) * 100),
+      })
+    )
 
     return {
       overview: {
@@ -1131,8 +1208,8 @@ export function CustomListsView({
                 <span className="text-sm">Loading custom lists...</span>
               </div>
             ) : filteredListsOverview.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-frost bg-frost/50 p-12 text-center backdrop-blur-xl shadow-xl">
-                <div className="flex size-14 items-center justify-center rounded-2xl border border-frost bg-muted/50 text-muted-foreground">
+              <div className="border-frost bg-frost/50 flex flex-col items-center justify-center rounded-2xl border p-12 text-center shadow-xl backdrop-blur-xl">
+                <div className="border-frost flex size-14 items-center justify-center rounded-2xl border bg-muted/50 text-muted-foreground">
                   <IconListDetails className="size-7 opacity-40" />
                 </div>
                 <h3 className="mt-4 font-heading text-base font-semibold text-foreground">
@@ -1142,8 +1219,8 @@ export function CustomListsView({
                   {overviewSearchQuery
                     ? `No custom lists match "${overviewSearchQuery}".`
                     : isPageOwner
-                    ? "Create your first custom collection to organize media across anime, movies, manga, and TV."
-                    : `${username} hasn't created any public custom lists yet.`}
+                      ? "Create your first custom collection to organize media across anime, movies, manga, and TV."
+                      : `${username} hasn't created any public custom lists yet.`}
                 </p>
                 {isPageOwner && !overviewSearchQuery && (
                   <Button
@@ -1159,13 +1236,14 @@ export function CustomListsView({
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {filteredListsOverview.map((list) => {
-                  const isShared = !list.isOwner && list.role && list.role !== "OWNER"
+                  const isShared =
+                    !list.isOwner && list.role && list.role !== "OWNER"
 
                   return (
                     <div
                       key={list.id}
                       onClick={() => handleSelectList(list)}
-                      className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-frost bg-frost p-5 backdrop-blur-xl transition-all hover:border-border hover:shadow-lg"
+                      className="group border-frost bg-frost flex cursor-pointer flex-col justify-between rounded-2xl border p-5 backdrop-blur-xl transition-all hover:border-border hover:shadow-lg"
                     >
                       <div>
                         {/* Cover / Icon Area */}
@@ -1180,13 +1258,19 @@ export function CustomListsView({
                           {/* Privacy & Shared Badges on Cover */}
                           <div className="absolute end-2 top-2 z-10 flex items-center gap-1">
                             {list.isPrivate && (
-                              <Badge variant="secondary" className="gap-1 text-[10px] backdrop-blur-md">
+                              <Badge
+                                variant="secondary"
+                                className="gap-1 text-[10px] backdrop-blur-md"
+                              >
                                 <IconLock className="size-2.5" />
                                 <span>Private</span>
                               </Badge>
                             )}
                             {isShared && (
-                              <Badge variant="outline" className="gap-1 text-[10px] backdrop-blur-md">
+                              <Badge
+                                variant="outline"
+                                className="gap-1 text-[10px] backdrop-blur-md"
+                              >
                                 <IconUsers className="size-2.5" />
                                 <span>{list.role}</span>
                               </Badge>
@@ -1195,7 +1279,7 @@ export function CustomListsView({
                         </div>
 
                         {/* Title & Description */}
-                        <h3 className="line-clamp-1 font-heading text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                        <h3 className="line-clamp-1 font-heading text-sm font-bold text-foreground transition-colors group-hover:text-primary">
                           {list.name}
                         </h3>
 
@@ -1213,10 +1297,13 @@ export function CustomListsView({
                       {/* Footer Info */}
                       <div className="mt-4 flex items-center justify-between border-t border-border/30 pt-3 text-xs text-muted-foreground">
                         <span className="font-mono text-[11px]">
-                          {list.entriesCount} {list.entriesCount === 1 ? "item" : "items"}
+                          {list.entriesCount}{" "}
+                          {list.entriesCount === 1 ? "item" : "items"}
                         </span>
                         <div className="flex items-center gap-1 text-primary transition-transform group-hover:translate-x-0.5">
-                          <span className="text-[11px] font-semibold">View</span>
+                          <span className="text-[11px] font-semibold">
+                            View
+                          </span>
                           <IconChevronRight className="size-3.5" />
                         </div>
                       </div>
@@ -1237,7 +1324,7 @@ export function CustomListsView({
                 variant="outline"
                 size="sm"
                 onClick={handleBackToOverview}
-                className="gap-1.5 rounded-full border-frost bg-frost text-xs font-semibold text-foreground hover:bg-muted/50"
+                className="border-frost bg-frost gap-1.5 rounded-full text-xs font-semibold text-foreground hover:bg-muted/50"
               >
                 <IconArrowLeft className="size-3.5" />
                 <span>All Custom Lists</span>
@@ -1245,14 +1332,15 @@ export function CustomListsView({
             </div>
 
             {/* FROSTED TOOLBAR CARD */}
-            <div className="rounded-2xl border border-frost bg-frost text-foreground shadow-xl backdrop-blur-2xl">
+            <div className="border-frost bg-frost rounded-2xl border text-foreground shadow-xl backdrop-blur-2xl">
               {/* Top Row: Pills & Actions */}
               <div className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
                 {/* Left: Custom Lists Selector Pills */}
                 <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pe-2">
                   {lists.map((list) => {
                     const isSelected = selectedList.id === list.id
-                    const isShared = !list.isOwner && list.role && list.role !== "OWNER"
+                    const isShared =
+                      !list.isOwner && list.role && list.role !== "OWNER"
 
                     return (
                       <button
@@ -1260,10 +1348,10 @@ export function CustomListsView({
                         type="button"
                         onClick={() => handleSelectList(list)}
                         className={cn(
-                          "h-8 shrink-0 rounded-full border px-3 text-xs font-semibold tracking-wider transition-all flex items-center gap-2",
+                          "flex h-8 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-semibold tracking-wider transition-all",
                           isSelected
                             ? "border-border bg-muted/80 text-foreground shadow-sm"
-                            : "border-frost bg-card/60 text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                            : "border-frost bg-card/60 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
                         )}
                       >
                         <IconListDetails className="size-3.5 text-primary" />
@@ -1276,7 +1364,7 @@ export function CustomListsView({
                         )}
 
                         {isShared && (
-                          <span className="flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.2 text-[9px] font-semibold text-primary">
+                          <span className="py-0.2 flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 text-[9px] font-semibold text-primary">
                             <IconUsers className="size-2.5" />
                             <span>{list.role}</span>
                           </span>
@@ -1291,7 +1379,7 @@ export function CustomListsView({
                       variant="outline"
                       size="sm"
                       onClick={() => setCreateDialogOpen(true)}
-                      className="h-8 shrink-0 gap-1 rounded-full border-dashed border-frost bg-card/40 px-3 text-xs font-medium text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground"
+                      className="border-frost h-8 shrink-0 gap-1 rounded-full border-dashed bg-card/40 px-3 text-xs font-medium text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground"
                     >
                       <IconPlus className="size-3.5 text-primary" />
                       <span>New List</span>
@@ -1300,14 +1388,14 @@ export function CustomListsView({
                 </div>
 
                 {/* Right: Tab Switcher & Edit / Collab Controls */}
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   {/* View Switcher Tabs */}
-                  <div className="h-8 gap-0.5 rounded-full border border-frost bg-frost/80 p-0.5 backdrop-blur-md flex items-center">
+                  <div className="border-frost bg-frost/80 flex h-8 items-center gap-0.5 rounded-full border p-0.5 backdrop-blur-md">
                     <button
                       type="button"
                       onClick={() => setActiveTab("list")}
                       className={cn(
-                        "rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5",
+                        "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all",
                         activeTab === "list"
                           ? "bg-muted text-foreground shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
@@ -1321,7 +1409,7 @@ export function CustomListsView({
                       type="button"
                       onClick={() => setActiveTab("comments")}
                       className={cn(
-                        "rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5",
+                        "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all",
                         activeTab === "comments"
                           ? "bg-muted text-foreground shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
@@ -1335,7 +1423,7 @@ export function CustomListsView({
                       type="button"
                       onClick={() => setActiveTab("stats")}
                       className={cn(
-                        "rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5",
+                        "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all",
                         activeTab === "stats"
                           ? "bg-muted text-foreground shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
@@ -1349,7 +1437,7 @@ export function CustomListsView({
                       type="button"
                       onClick={() => setActiveTab("activity")}
                       className={cn(
-                        "rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all flex items-center gap-1.5",
+                        "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase transition-all",
                         activeTab === "activity"
                           ? "bg-muted text-foreground shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
@@ -1367,7 +1455,10 @@ export function CustomListsView({
                       size="sm"
                       onClick={() => {
                         if (isEditMode && hasUnsavedChanges) {
-                          if (!confirm("Exit edit mode without saving changes?")) return
+                          if (
+                            !confirm("Exit edit mode without saving changes?")
+                          )
+                            return
                         }
                         setIsEditMode(!isEditMode)
                       }}
@@ -1389,7 +1480,7 @@ export function CustomListsView({
                       variant="outline"
                       size="sm"
                       onClick={handleOpenCollaborators}
-                      className="h-8 gap-1.5 rounded-full border border-frost bg-card/60 text-xs font-medium text-foreground hover:bg-muted/60"
+                      className="border-frost h-8 gap-1.5 rounded-full border bg-card/60 text-xs font-medium text-foreground hover:bg-muted/60"
                     >
                       <IconUsers className="size-3.5 text-primary" />
                       <span className="hidden sm:inline">Collaborators</span>
@@ -1403,7 +1494,7 @@ export function CustomListsView({
                       size="icon-sm"
                       onClick={handleDeleteList}
                       aria-label="Delete custom list"
-                      className="size-8 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                      className="size-8 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     >
                       <IconTrash className="size-4" />
                     </Button>
@@ -1424,7 +1515,7 @@ export function CustomListsView({
                         placeholder={`Search in "${selectedList.name}"...`}
                         value={entrySearchQuery}
                         onChange={(e) => setEntrySearchQuery(e.target.value)}
-                        className="h-9 w-full rounded-2xl border border-frost bg-card/60 ps-9 pe-8 text-xs text-foreground placeholder:text-muted-foreground backdrop-blur-md"
+                        className="border-frost h-9 w-full rounded-2xl border bg-card/60 ps-9 pe-8 text-xs text-foreground backdrop-blur-md placeholder:text-muted-foreground"
                       />
                       {entrySearchQuery && (
                         <button
@@ -1452,7 +1543,7 @@ export function CustomListsView({
                       <select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as any)}
-                        className="h-8 rounded-2xl border border-frost bg-card/80 px-2.5 text-xs text-foreground backdrop-blur-md focus:outline-none"
+                        className="border-frost h-8 rounded-2xl border bg-card/80 px-2.5 text-xs text-foreground backdrop-blur-md focus:outline-none"
                       >
                         <option value="order">Custom Order</option>
                         <option value="title">Title (A-Z)</option>
@@ -1471,14 +1562,17 @@ export function CustomListsView({
               <div>
                 {/* Edit Mode Panel: Edit Title, Description, Privacy & Reordering */}
                 {isEditMode && (
-                  <div className="space-y-4 mb-6 rounded-2xl border border-primary/40 bg-card/90 p-4 shadow-xl backdrop-blur-xl">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-3">
+                  <div className="mb-6 space-y-4 rounded-2xl border border-primary/40 bg-card/90 p-4 shadow-xl backdrop-blur-xl">
+                    <div className="flex flex-col gap-3 border-b border-border/40 pb-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-2">
                         <IconEdit className="size-5 text-primary" />
                         <div>
-                          <h4 className="text-xs font-bold text-foreground">Edit List Details & Order</h4>
+                          <h4 className="text-xs font-bold text-foreground">
+                            Edit List Details & Order
+                          </h4>
                           <p className="text-[11px] text-muted-foreground">
-                            Update title, description, privacy, or reorder entries.
+                            Update title, description, privacy, or reorder
+                            entries.
                           </p>
                         </div>
                       </div>
@@ -1501,10 +1595,14 @@ export function CustomListsView({
                           variant="outline"
                           size="sm"
                           onClick={() => {
-                            if (hasUnsavedChanges && !confirm("Discard unsaved changes?")) return
+                            if (
+                              hasUnsavedChanges &&
+                              !confirm("Discard unsaved changes?")
+                            )
+                              return
                             setIsEditMode(false)
                           }}
-                          className="h-8 rounded-full border-frost text-xs"
+                          className="border-frost h-8 rounded-full text-xs"
                         >
                           Done
                         </Button>
@@ -1514,7 +1612,9 @@ export function CustomListsView({
                     {/* Metadata Edit Fields */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-muted-foreground">List Name</label>
+                        <label className="text-[11px] font-semibold text-muted-foreground">
+                          List Name
+                        </label>
                         <Input
                           type="text"
                           value={editName}
@@ -1528,8 +1628,12 @@ export function CustomListsView({
 
                       <div className="flex items-center justify-between rounded-xl border border-border/50 bg-muted/20 px-3 py-2">
                         <div className="space-y-0.5">
-                          <span className="text-xs font-semibold text-foreground">Private Playlist</span>
-                          <p className="text-[10px] text-muted-foreground">Only you & collaborators can view</p>
+                          <span className="text-xs font-semibold text-foreground">
+                            Private Playlist
+                          </span>
+                          <p className="text-[10px] text-muted-foreground">
+                            Only you & collaborators can view
+                          </p>
                         </div>
                         <input
                           type="checkbox"
@@ -1542,8 +1646,10 @@ export function CustomListsView({
                         />
                       </div>
 
-                      <div className="sm:col-span-2 space-y-1">
-                        <label className="text-[11px] font-semibold text-muted-foreground">Description</label>
+                      <div className="space-y-1 sm:col-span-2">
+                        <label className="text-[11px] font-semibold text-muted-foreground">
+                          Description
+                        </label>
                         <textarea
                           rows={2}
                           value={editDescription}
@@ -1565,12 +1671,14 @@ export function CustomListsView({
                     <span className="text-sm">Loading entries...</span>
                   </div>
                 ) : filteredEntries.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center rounded-2xl border border-frost bg-frost/50 p-12 text-center backdrop-blur-xl shadow-xl">
-                    <div className="flex size-14 items-center justify-center rounded-2xl border border-frost bg-muted/50 text-muted-foreground">
+                  <div className="border-frost bg-frost/50 flex flex-col items-center justify-center rounded-2xl border p-12 text-center shadow-xl backdrop-blur-xl">
+                    <div className="border-frost flex size-14 items-center justify-center rounded-2xl border bg-muted/50 text-muted-foreground">
                       <IconListDetails className="size-7 opacity-40" />
                     </div>
                     <h3 className="mt-4 font-heading text-base font-semibold text-foreground">
-                      {entrySearchQuery ? `No entries matching "${entrySearchQuery}"` : "This custom list is empty"}
+                      {entrySearchQuery
+                        ? `No entries matching "${entrySearchQuery}"`
+                        : "This custom list is empty"}
                     </h3>
                     <p className="mt-1 max-w-sm text-xs text-muted-foreground">
                       {entrySearchQuery
@@ -1588,7 +1696,8 @@ export function CustomListsView({
                         media?.titleEnglish ||
                         media?.titleRomaji ||
                         "Untitled"
-                      const cover = media?.coverImage || media?.images?.coverMedium || null
+                      const cover =
+                        media?.coverImage || media?.images?.coverMedium || null
 
                       return (
                         <div
@@ -1598,16 +1707,18 @@ export function CustomListsView({
                           onDragOver={(e) => handleDragOver(e, idx)}
                           onDragEnd={handleDragEnd}
                           className={cn(
-                            "flex items-center justify-between gap-3 rounded-2xl border border-frost bg-card/60 p-3 backdrop-blur-md transition-all",
-                            draggedIdx === idx ? "opacity-40 border-primary" : "hover:border-border"
+                            "border-frost flex items-center justify-between gap-3 rounded-2xl border bg-card/60 p-3 backdrop-blur-md transition-all",
+                            draggedIdx === idx
+                              ? "border-primary opacity-40"
+                              : "hover:border-border"
                           )}
                         >
-                          <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <div className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground">
+                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                            <div className="cursor-grab text-muted-foreground hover:text-foreground active:cursor-grabbing">
                               <IconGripVertical className="size-5" />
                             </div>
 
-                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-mono font-bold text-foreground">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-xs font-bold text-foreground">
                               #{idx + 1}
                             </span>
 
@@ -1632,7 +1743,10 @@ export function CustomListsView({
                                 <span className="truncate text-xs font-bold text-foreground">
                                   {title}
                                 </span>
-                                <Badge variant="outline" className="text-[10px] uppercase font-mono py-0">
+                                <Badge
+                                  variant="outline"
+                                  className="py-0 font-mono text-[10px] uppercase"
+                                >
                                   {item.entry.mediaType}
                                 </Badge>
                               </div>
@@ -1644,7 +1758,7 @@ export function CustomListsView({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex shrink-0 items-center gap-1.5">
                             <Button
                               variant="ghost"
                               size="icon-xs"
@@ -1669,7 +1783,7 @@ export function CustomListsView({
                               variant="ghost"
                               size="icon-xs"
                               onClick={() => handleRemoveEntry(item)}
-                              className="size-7 rounded-lg text-destructive hover:bg-destructive/10 ms-1"
+                              className="ms-1 size-7 rounded-lg text-destructive hover:bg-destructive/10"
                             >
                               <IconTrash className="size-4" />
                             </Button>
@@ -1713,7 +1827,10 @@ export function CustomListsView({
             {/* ================================================================ */}
             {activeTab === "comments" && (
               <div className="max-w-3xl space-y-6">
-                <form onSubmit={handlePostComment} className="rounded-2xl border border-frost bg-frost p-4 backdrop-blur-2xl">
+                <form
+                  onSubmit={handlePostComment}
+                  className="border-frost bg-frost rounded-2xl border p-4 backdrop-blur-2xl"
+                >
                   <label className="text-xs font-semibold text-foreground">
                     Leave a comment on "{selectedList.name}"
                   </label>
@@ -1723,11 +1840,11 @@ export function CustomListsView({
                     value={newCommentText}
                     onChange={(e) => setNewCommentText(e.target.value)}
                     required
-                    className="mt-2 w-full rounded-xl border border-frost bg-card/60 p-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+                    className="border-frost mt-2 w-full rounded-xl border bg-card/60 p-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
                   />
 
                   <div className="mt-3 flex items-center justify-between">
-                    <label className="flex items-center gap-2 cursor-pointer text-xs text-muted-foreground">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
                       <input
                         type="checkbox"
                         checked={newCommentSpoiler}
@@ -1757,9 +1874,11 @@ export function CustomListsView({
                     <IconLoader2 className="size-6 animate-spin text-primary" />
                   </div>
                 ) : comments.length === 0 ? (
-                  <div className="rounded-2xl border border-frost bg-frost/40 p-8 text-center text-muted-foreground">
+                  <div className="border-frost bg-frost/40 rounded-2xl border p-8 text-center text-muted-foreground">
                     <IconMessageCircle className="mx-auto size-8 opacity-40" />
-                    <p className="mt-2 text-xs">No comments yet. Start the conversation!</p>
+                    <p className="mt-2 text-xs">
+                      No comments yet. Start the conversation!
+                    </p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -1770,7 +1889,7 @@ export function CustomListsView({
                       return (
                         <div
                           key={comment.id}
-                          className="rounded-2xl border border-frost bg-frost/60 p-4 backdrop-blur-xl"
+                          className="border-frost bg-frost/60 rounded-2xl border p-4 backdrop-blur-xl"
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-2.5">
@@ -1784,15 +1903,18 @@ export function CustomListsView({
                                     sizes="32px"
                                   />
                                 ) : (
-                                  <div className="flex size-full items-center justify-center font-bold text-xs text-muted-foreground">
-                                    {comment.author?.username?.charAt(0).toUpperCase()}
+                                  <div className="flex size-full items-center justify-center text-xs font-bold text-muted-foreground">
+                                    {comment.author?.username
+                                      ?.charAt(0)
+                                      .toUpperCase()}
                                   </div>
                                 )}
                               </div>
 
                               <div>
                                 <span className="text-xs font-bold text-foreground">
-                                  {comment.author?.displayName || comment.author?.username}
+                                  {comment.author?.displayName ||
+                                    comment.author?.username}
                                 </span>
                                 <span className="ms-1.5 text-[10px] text-muted-foreground">
                                   @{comment.author?.username}
@@ -1815,7 +1937,8 @@ export function CustomListsView({
                           <p
                             className={cn(
                               "mt-2 text-xs leading-relaxed text-foreground",
-                              comment.isSpoiler && "blur-xs hover:blur-none transition-all cursor-pointer"
+                              comment.isSpoiler &&
+                                "cursor-pointer blur-xs transition-all hover:blur-none"
                             )}
                           >
                             {comment.content}
@@ -1834,10 +1957,14 @@ export function CustomListsView({
             {activeTab === "stats" && (
               <div className="space-y-6">
                 {!customListStats ? (
-                  <div className="rounded-2xl border border-frost bg-frost/40 p-12 text-center text-muted-foreground">
+                  <div className="border-frost bg-frost/40 rounded-2xl border p-12 text-center text-muted-foreground">
                     <IconChartBar className="mx-auto size-10 opacity-30" />
-                    <p className="mt-3 text-sm font-semibold">No Statistics Yet</p>
-                    <p className="mt-1 text-xs">Add media items to this list to see rich analytics.</p>
+                    <p className="mt-3 text-sm font-semibold">
+                      No Statistics Yet
+                    </p>
+                    <p className="mt-1 text-xs">
+                      Add media items to this list to see rich analytics.
+                    </p>
                   </div>
                 ) : (
                   <>
@@ -1872,7 +1999,10 @@ export function CustomListsView({
                             {customListStats.overview.daysConsumed}d
                           </span>
                           <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                            {Math.round(customListStats.overview.daysConsumed * 24)}h estimated
+                            {Math.round(
+                              customListStats.overview.daysConsumed * 24
+                            )}
+                            h estimated
                           </p>
                         </div>
                       </Card>
@@ -1928,10 +2058,12 @@ export function CustomListsView({
                               (customListStats.overview.scoredCount /
                                 customListStats.overview.totalTitles) *
                                 100
-                            )}%
+                            )}
+                            %
                           </span>
                           <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                            {customListStats.overview.scoredCount} of {customListStats.overview.totalTitles} rated
+                            {customListStats.overview.scoredCount} of{" "}
+                            {customListStats.overview.totalTitles} rated
                           </p>
                         </div>
                       </Card>
@@ -1957,12 +2089,14 @@ export function CustomListsView({
                     {/* 2. Media Types Breakdown Grid */}
                     {customListStats.mediaBreakdown.length > 0 && (
                       <Card className="rounded-2xl border border-border/60 bg-card/60 p-5 backdrop-blur-md">
-                        <h4 className="mb-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        <h4 className="mb-4 text-xs font-bold tracking-wider text-muted-foreground uppercase">
                           Media Breakdown
                         </h4>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                           {customListStats.mediaBreakdown.map((mb) => {
-                            const IconComp = MEDIA_ICONS[mb.mediaType.toUpperCase()] || IconListDetails
+                            const IconComp =
+                              MEDIA_ICONS[mb.mediaType.toUpperCase()] ||
+                              IconListDetails
                             return (
                               <div
                                 key={mb.mediaType}
@@ -1972,7 +2106,7 @@ export function CustomListsView({
                                   <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                       <IconComp className="size-4 text-primary" />
-                                      <span className="text-xs font-bold uppercase text-foreground">
+                                      <span className="text-xs font-bold text-foreground uppercase">
                                         {mb.mediaType}
                                       </span>
                                     </div>
@@ -1999,7 +2133,9 @@ export function CustomListsView({
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                       <ScoreDistributionChart
                         scores={customListStats.scoreDistribution.scores}
-                        unratedCount={customListStats.scoreDistribution.unratedCount}
+                        unratedCount={
+                          customListStats.scoreDistribution.unratedCount
+                        }
                         meanScore={customListStats.overview.meanScore}
                       />
                       <YearTimelineChart
@@ -2053,7 +2189,9 @@ export function CustomListsView({
           </DialogHeader>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">List Name</label>
+            <label className="text-xs font-semibold text-foreground">
+              List Name
+            </label>
             <Input
               type="text"
               placeholder="e.g. Masterpieces, Weekend Marathon, Cyberpunk Vibes"
@@ -2085,7 +2223,8 @@ export function CustomListsView({
                 <span>Private List</span>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Only you and invited collaborators will be able to see this list.
+                Only you and invited collaborators will be able to see this
+                list.
               </p>
             </div>
             <input
@@ -2110,7 +2249,11 @@ export function CustomListsView({
               isDisabled={!newListName.trim() || creating}
               className="rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
             >
-              {creating ? <IconLoader2 className="size-4 animate-spin" /> : "Create List"}
+              {creating ? (
+                <IconLoader2 className="size-4 animate-spin" />
+              ) : (
+                "Create List"
+              )}
             </Button>
           </DialogFooter>
         </form>
@@ -2119,7 +2262,10 @@ export function CustomListsView({
       {/* ==================================================================== */}
       {/* MODAL 2: COLLABORATORS MANAGEMENT DIALOG                             */}
       {/* ==================================================================== */}
-      <Dialog isOpen={collaboratorsDialogOpen} onOpenChange={setCollaboratorsDialogOpen}>
+      <Dialog
+        isOpen={collaboratorsDialogOpen}
+        onOpenChange={setCollaboratorsDialogOpen}
+      >
         <div className="space-y-5 py-2">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -2129,8 +2275,13 @@ export function CustomListsView({
           </DialogHeader>
 
           {/* Add Collaborator Form */}
-          <form onSubmit={handleAddCollaborator} className="space-y-3 rounded-xl border border-frost bg-card/60 p-3.5">
-            <h4 className="text-xs font-semibold text-foreground">Invite Collaborator</h4>
+          <form
+            onSubmit={handleAddCollaborator}
+            className="border-frost space-y-3 rounded-xl border bg-card/60 p-3.5"
+          >
+            <h4 className="text-xs font-semibold text-foreground">
+              Invite Collaborator
+            </h4>
             <div className="flex gap-2">
               <Input
                 type="text"
@@ -2138,13 +2289,13 @@ export function CustomListsView({
                 value={collabSearchUsername}
                 onChange={(e) => setCollabSearchUsername(e.target.value)}
                 required
-                className="h-8.5 rounded-xl text-xs flex-1"
+                className="h-8.5 flex-1 rounded-xl text-xs"
               />
 
               <select
                 value={collabRole}
                 onChange={(e) => setCollabRole(e.target.value as any)}
-                className="h-8.5 rounded-xl border border-frost bg-card px-2.5 text-xs text-foreground"
+                className="border-frost h-8.5 rounded-xl border bg-card px-2.5 text-xs text-foreground"
               >
                 <option value="EDITOR">Editor (Can edit)</option>
                 <option value="VIEWER">Viewer (View only)</option>
@@ -2165,19 +2316,22 @@ export function CustomListsView({
               </Button>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Editors can add, remove, and reorder items in this list. Viewers can see private lists.
+              Editors can add, remove, and reorder items in this list. Viewers
+              can see private lists.
             </p>
           </form>
 
           {/* Existing Collaborators List with Role Selector */}
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-foreground">Current Collaborators</h4>
+            <h4 className="text-xs font-semibold text-foreground">
+              Current Collaborators
+            </h4>
             {collaboratorsLoading ? (
               <div className="flex h-24 items-center justify-center text-muted-foreground">
                 <IconLoader2 className="size-5 animate-spin text-primary" />
               </div>
             ) : collaborators.length === 0 ? (
-              <p className="rounded-xl border border-frost bg-card/30 p-4 text-center text-xs text-muted-foreground">
+              <p className="border-frost rounded-xl border bg-card/30 p-4 text-center text-xs text-muted-foreground">
                 No collaborators invited yet.
               </p>
             ) : (
@@ -2185,7 +2339,7 @@ export function CustomListsView({
                 {collaborators.map((collab) => (
                   <div
                     key={collab.id}
-                    className="flex items-center justify-between rounded-xl border border-frost bg-card/50 p-2.5"
+                    className="border-frost flex items-center justify-between rounded-xl border bg-card/50 p-2.5"
                   >
                     <div className="flex items-center gap-2.5">
                       <div className="relative size-8 overflow-hidden rounded-full border border-border bg-muted">
@@ -2207,7 +2361,9 @@ export function CustomListsView({
                         <p className="text-xs font-bold text-foreground">
                           {collab.user?.displayName || collab.user?.username}
                         </p>
-                        <p className="text-[10px] text-muted-foreground">@{collab.user?.username}</p>
+                        <p className="text-[10px] text-muted-foreground">
+                          @{collab.user?.username}
+                        </p>
                       </div>
                     </div>
 
@@ -2216,9 +2372,12 @@ export function CustomListsView({
                       <select
                         value={collab.role}
                         onChange={(e) =>
-                          handleUpdateCollaboratorRole(collab.id, e.target.value as any)
+                          handleUpdateCollaboratorRole(
+                            collab.id,
+                            e.target.value as any
+                          )
                         }
-                        className="h-7 rounded-lg border border-frost bg-card px-2 text-[11px] font-semibold text-foreground"
+                        className="border-frost h-7 rounded-lg border bg-card px-2 text-[11px] font-semibold text-foreground"
                       >
                         <option value="EDITOR">Editor</option>
                         <option value="VIEWER">Viewer</option>
@@ -2227,7 +2386,12 @@ export function CustomListsView({
                       <Button
                         variant="ghost"
                         size="icon-xs"
-                        onClick={() => handleRemoveCollaborator(collab.id, collab.user.username)}
+                        onClick={() =>
+                          handleRemoveCollaborator(
+                            collab.id,
+                            collab.user.username
+                          )
+                        }
                         className="size-7 rounded-lg text-muted-foreground hover:text-destructive"
                       >
                         <IconTrash className="size-3.5" />

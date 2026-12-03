@@ -1,4 +1,4 @@
-import { prisma, type FavoriteType } from '@NamelessLiberty/db'
+import { prisma, type FavoriteType } from "@NamelessLiberty/db"
 
 function initScoreDistribution(): Record<string, number> {
   const dist: Record<string, number> = {}
@@ -22,7 +22,7 @@ function computeStats(entries: EntryItem[]) {
   let rawScoreSum = 0
 
   for (const item of entries) {
-    const status = item.status || 'PLANNING'
+    const status = item.status || "PLANNING"
     statusDistribution[status] = (statusDistribution[status] || 0) + 1
 
     if (item.score !== null && item.score !== undefined && item.score > 0) {
@@ -35,12 +35,14 @@ function computeStats(entries: EntryItem[]) {
       rawScoreSum += normalized
 
       const bucket = Math.min(10, Math.max(1, Math.round(normalized)))
-      scoreDistribution[String(bucket)] = (scoreDistribution[String(bucket)] || 0) + 1
+      scoreDistribution[String(bucket)] =
+        (scoreDistribution[String(bucket)] || 0) + 1
     }
   }
 
   const totalScoreSum = scoredCount > 0 ? Math.round(rawScoreSum) : null
-  const averageScore = scoredCount > 0 ? Math.round((rawScoreSum / scoredCount) * 10) / 10 : null
+  const averageScore =
+    scoredCount > 0 ? Math.round((rawScoreSum / scoredCount) * 10) / 10 : null
 
   return {
     popularity,
@@ -53,7 +55,9 @@ function computeStats(entries: EntryItem[]) {
 }
 
 async function main() {
-  console.log('🔄 [1/4] Resetting media stats and favorites on all media records...')
+  console.log(
+    "🔄 [1/4] Resetting media stats and favorites on all media records..."
+  )
 
   const resetData = {
     averageScore: null,
@@ -65,14 +69,15 @@ async function main() {
     scoreDistribution: {},
   }
 
-  const [animeCount, mangaCount, movieCount, tvCount, gameCount, bookCount] = await Promise.all([
-    prisma.anime.updateMany({ data: resetData }),
-    prisma.manga.updateMany({ data: resetData }),
-    prisma.movie.updateMany({ data: resetData }),
-    prisma.tv.updateMany({ data: resetData }),
-    prisma.game.updateMany({ data: resetData }),
-    prisma.book.updateMany({ data: resetData }),
-  ])
+  const [animeCount, mangaCount, movieCount, tvCount, gameCount, bookCount] =
+    await Promise.all([
+      prisma.anime.updateMany({ data: resetData }),
+      prisma.manga.updateMany({ data: resetData }),
+      prisma.movie.updateMany({ data: resetData }),
+      prisma.tv.updateMany({ data: resetData }),
+      prisma.game.updateMany({ data: resetData }),
+      prisma.book.updateMany({ data: resetData }),
+    ])
 
   await Promise.all([
     prisma.music.updateMany({ data: { favorites: 0 } }),
@@ -91,9 +96,9 @@ async function main() {
       `  • Book: ${bookCount.count}`
   )
 
-  console.log('\n💖 [2/4] Recalculating favorites from Favorite table...')
+  console.log("\n💖 [2/4] Recalculating favorites from Favorite table...")
   const favoritesGrouped = await prisma.favorite.groupBy({
-    by: ['type', 'targetId'],
+    by: ["type", "targetId"],
     _count: { _all: true },
   })
 
@@ -104,36 +109,66 @@ async function main() {
 
     try {
       switch (type) {
-        case 'ANIME':
-          await prisma.anime.update({ where: { id: targetId }, data: { favorites: count } })
+        case "ANIME":
+          await prisma.anime.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'MANGA':
-          await prisma.manga.update({ where: { id: targetId }, data: { favorites: count } })
+        case "MANGA":
+          await prisma.manga.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'MOVIE':
-          await prisma.movie.update({ where: { id: targetId }, data: { favorites: count } })
+        case "MOVIE":
+          await prisma.movie.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'TV':
-          await prisma.tv.update({ where: { id: targetId }, data: { favorites: count } })
+        case "TV":
+          await prisma.tv.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'GAME':
-          await prisma.game.update({ where: { id: targetId }, data: { favorites: count } })
+        case "GAME":
+          await prisma.game.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'BOOK':
-          await prisma.book.update({ where: { id: targetId }, data: { favorites: count } })
+        case "BOOK":
+          await prisma.book.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'MUSIC_ALBUM':
-        case 'MUSIC_TRACK':
-          await prisma.music.update({ where: { id: targetId }, data: { favorites: count } })
+        case "MUSIC_ALBUM":
+        case "MUSIC_TRACK":
+          await prisma.music.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'CHARACTER':
-          await prisma.character.update({ where: { id: targetId }, data: { favorites: count } })
+        case "CHARACTER":
+          await prisma.character.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'PERSON':
-          await prisma.person.update({ where: { id: targetId }, data: { favorites: count } })
+        case "PERSON":
+          await prisma.person.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
-        case 'STUDIO':
-          await prisma.studio.update({ where: { id: targetId }, data: { favorites: count } })
+        case "STUDIO":
+          await prisma.studio.update({
+            where: { id: targetId },
+            data: { favorites: count },
+          })
           break
       }
       favoritesUpdated++
@@ -143,7 +178,7 @@ async function main() {
   }
   console.log(`✅ Updated favorites count for ${favoritesUpdated} entities.`)
 
-  console.log('\n📊 [3/4] Recalculating community stats from user lists...')
+  console.log("\n📊 [3/4] Recalculating community stats from user lists...")
 
   // 1. Anime Lists
   const animeLists = await prisma.animeList.findMany({
@@ -241,12 +276,14 @@ async function main() {
   }
   console.log(`  • Updated stats for ${bookMap.size} books`)
 
-  console.log('\n🎉 [4/4] All media statistics and favorites recalculations completed!')
+  console.log(
+    "\n🎉 [4/4] All media statistics and favorites recalculations completed!"
+  )
 }
 
 main()
   .catch((err) => {
-    console.error('❌ Error executing recalc-stats script:', err)
+    console.error("❌ Error executing recalc-stats script:", err)
     process.exit(1)
   })
   .finally(async () => {

@@ -1,5 +1,5 @@
-import { t, type UnwrapSchema } from 'elysia'
-import type { ReliquarySidebarNode } from '@NamelessLiberty/shared'
+import { t, type UnwrapSchema } from "elysia"
+import type { ReliquarySidebarNode } from "@NamelessLiberty/shared"
 
 function problemDetailsErrorSchema<S extends number>(
   status: S,
@@ -8,7 +8,9 @@ function problemDetailsErrorSchema<S extends number>(
 ) {
   return t.Object(
     {
-      type: t.String({ description: `Slug identifying problem type ("${code}")` }),
+      type: t.String({
+        description: `Slug identifying problem type ("${code}")`,
+      }),
       title: t.String(),
       status: t.Literal(status),
       detail: t.String(),
@@ -20,23 +22,23 @@ function problemDetailsErrorSchema<S extends number>(
 }
 
 export const ReliquaryVisibilitySchema = t.Union([
-  t.Literal('PUBLIC'),
-  t.Literal('UNLISTED'),
-  t.Literal('PRIVATE'),
+  t.Literal("PUBLIC"),
+  t.Literal("UNLISTED"),
+  t.Literal("PRIVATE"),
 ])
 
 export const ReliquaryCategorySchema = t.Union([
-  t.Literal('API_DOCS'),
-  t.Literal('WIKI'),
-  t.Literal('GUIDES'),
-  t.Literal('TUTORIALS'),
-  t.Literal('REFERENCE'),
-  t.Literal('OTHER'),
+  t.Literal("API_DOCS"),
+  t.Literal("WIKI"),
+  t.Literal("GUIDES"),
+  t.Literal("TUTORIALS"),
+  t.Literal("REFERENCE"),
+  t.Literal("OTHER"),
 ])
 
 export const ReliquaryCollaboratorRoleSchema = t.Union([
-  t.Literal('EDITOR'),
-  t.Literal('VIEWER'),
+  t.Literal("EDITOR"),
+  t.Literal("VIEWER"),
 ])
 
 export const ReliquarySidebarNodeSchema = t.Unsafe<ReliquarySidebarNode>(
@@ -170,7 +172,9 @@ export const ReliquaryModel = {
     category: t.Optional(ReliquaryCategorySchema),
     tag: t.Optional(t.String({ maxLength: 40 })),
     page: t.Optional(t.Union([t.Number({ minimum: 1 }), t.String()])),
-    limit: t.Optional(t.Union([t.Number({ minimum: 1, maximum: 100 }), t.String()])),
+    limit: t.Optional(
+      t.Union([t.Number({ minimum: 1, maximum: 100 }), t.String()])
+    ),
   }),
 
   userSearchQuery: t.Object({
@@ -182,7 +186,9 @@ export const ReliquaryModel = {
     description: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
     icon: t.Optional(t.Nullable(t.String({ maxLength: 64 }))),
     category: t.Optional(ReliquaryCategorySchema),
-    tags: t.Optional(t.Array(t.String({ minLength: 1, maxLength: 32 }), { maxItems: 12 })),
+    tags: t.Optional(
+      t.Array(t.String({ minLength: 1, maxLength: 32 }), { maxItems: 12 })
+    ),
     visibility: t.Optional(ReliquaryVisibilitySchema),
   }),
 
@@ -191,7 +197,9 @@ export const ReliquaryModel = {
     description: t.Optional(t.Nullable(t.String({ maxLength: 500 }))),
     icon: t.Optional(t.Nullable(t.String({ maxLength: 64 }))),
     category: t.Optional(ReliquaryCategorySchema),
-    tags: t.Optional(t.Array(t.String({ minLength: 1, maxLength: 32 }), { maxItems: 12 })),
+    tags: t.Optional(
+      t.Array(t.String({ minLength: 1, maxLength: 32 }), { maxItems: 12 })
+    ),
     visibility: t.Optional(ReliquaryVisibilitySchema),
   }),
 
@@ -294,12 +302,32 @@ export const ReliquaryModel = {
   }),
 
   // --- RFC 9457 Errors ---
-  badRequestError: problemDetailsErrorSchema(400, 'bad-request', 'Bad request'),
-  unauthorizedError: problemDetailsErrorSchema(401, 'unauthorized', 'Authentication required'),
-  forbiddenError: problemDetailsErrorSchema(403, 'forbidden', 'Insufficient permissions'),
-  notFoundError: problemDetailsErrorSchema(404, 'not-found', 'Resource not found'),
-  conflictError: problemDetailsErrorSchema(409, 'conflict', 'Edit lock conflict'),
-  validationError: problemDetailsErrorSchema(422, 'validation', 'Validation failed'),
+  badRequestError: problemDetailsErrorSchema(400, "bad-request", "Bad request"),
+  unauthorizedError: problemDetailsErrorSchema(
+    401,
+    "unauthorized",
+    "Authentication required"
+  ),
+  forbiddenError: problemDetailsErrorSchema(
+    403,
+    "forbidden",
+    "Insufficient permissions"
+  ),
+  notFoundError: problemDetailsErrorSchema(
+    404,
+    "not-found",
+    "Resource not found"
+  ),
+  conflictError: problemDetailsErrorSchema(
+    409,
+    "conflict",
+    "Edit lock conflict"
+  ),
+  validationError: problemDetailsErrorSchema(
+    422,
+    "validation",
+    "Validation failed"
+  ),
 } as const
 
 export type ReliquaryModel = {

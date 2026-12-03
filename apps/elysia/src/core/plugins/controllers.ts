@@ -1,8 +1,8 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import { createRequire } from 'node:module'
-import { pathToFileURL } from 'node:url'
-import { Elysia } from 'elysia'
+import fs from "node:fs"
+import path from "node:path"
+import { createRequire } from "node:module"
+import { pathToFileURL } from "node:url"
+import { Elysia } from "elysia"
 
 const req = createRequire(import.meta.url)
 
@@ -32,7 +32,8 @@ export interface ControllersOptions<Prefix extends string = string> {
    * Array of patterns or filenames to exclude.
    * Defaults to excluding *.test.*, *.spec.*, *.d.ts, and files starting with _ or .
    */
-  ignore?: (RegExp | string)[] | ((fileName: string, fullPath: string) => boolean)
+  ignore?:
+    (RegExp | string)[] | ((fileName: string, fullPath: string) => boolean)
 
   /**
    * Whether to recursively scan subdirectories.
@@ -87,12 +88,12 @@ export interface ControllersOptions<Prefix extends string = string> {
  * Checks instanceof Elysia as well as duck typing for cross-version/cross-realm compatibility.
  */
 export function isElysiaInstance(val: unknown): val is Elysia {
-  if (!val || typeof val !== 'object') return false
+  if (!val || typeof val !== "object") return false
   if (val instanceof Elysia) return true
   const candidate = val as Record<string, unknown>
   return (
-    typeof candidate.handle === 'function' &&
-    typeof candidate.use === 'function' &&
+    typeof candidate.handle === "function" &&
+    typeof candidate.use === "function" &&
     Array.isArray(candidate.routes)
   )
 }
@@ -118,11 +119,11 @@ export function resolveControllerDir(specifiedDir?: string): string {
 
   // Candidate paths to search when no explicit dir is provided
   const candidates = [
-    path.resolve(process.cwd(), 'src/apps'),
-    path.resolve(process.cwd(), 'apps'),
-    path.resolve(import.meta.dirname, '../../apps'),
-    path.resolve(process.cwd(), 'src/api/controllers'),
-    path.resolve(import.meta.dirname, '../api/controllers'),
+    path.resolve(process.cwd(), "src/apps"),
+    path.resolve(process.cwd(), "apps"),
+    path.resolve(import.meta.dirname, "../../apps"),
+    path.resolve(process.cwd(), "src/api/controllers"),
+    path.resolve(import.meta.dirname, "../api/controllers"),
   ]
 
   for (const candidate of candidates) {
@@ -132,7 +133,7 @@ export function resolveControllerDir(specifiedDir?: string): string {
   }
 
   // Default fallback
-  return path.resolve(process.cwd(), 'src/api/controllers')
+  return path.resolve(process.cwd(), "src/api/controllers")
 }
 
 /**
@@ -141,8 +142,8 @@ export function resolveControllerDir(specifiedDir?: string): string {
 export function scanFiles(
   dir: string,
   recursive = true,
-  pattern?: ControllersOptions['pattern'],
-  ignore?: ControllersOptions['ignore']
+  pattern?: ControllersOptions["pattern"],
+  ignore?: ControllersOptions["ignore"]
 ): string[] {
   if (!fs.existsSync(dir)) return []
 
@@ -155,8 +156,8 @@ export function scanFiles(
     if (entry.isDirectory()) {
       if (
         recursive &&
-        entry.name !== 'node_modules' &&
-        !entry.name.startsWith('.')
+        entry.name !== "node_modules" &&
+        !entry.name.startsWith(".")
       ) {
         results.push(...scanFiles(fullPath, recursive, pattern, ignore))
       }
@@ -169,22 +170,23 @@ export function scanFiles(
 
     // Default ignore rules
     if (
-      name.startsWith('.') ||
-      name.startsWith('_') ||
-      name.endsWith('.d.ts') ||
-      name.includes('.test.') ||
-      name.includes('.spec.') ||
-      name.includes('.generated.')
+      name.startsWith(".") ||
+      name.startsWith("_") ||
+      name.endsWith(".d.ts") ||
+      name.includes(".test.") ||
+      name.includes(".spec.") ||
+      name.includes(".generated.")
     ) {
       continue
     }
 
     // Custom ignore
     if (ignore) {
-      if (typeof ignore === 'function' && ignore(name, fullPath)) continue
+      if (typeof ignore === "function" && ignore(name, fullPath)) continue
       if (Array.isArray(ignore)) {
         const isIgnored = ignore.some((ig) => {
-          if (typeof ig === 'string') return name.includes(ig) || fullPath.includes(ig)
+          if (typeof ig === "string")
+            return name.includes(ig) || fullPath.includes(ig)
           return ig.test(name) || ig.test(fullPath)
         })
         if (isIgnored) continue
@@ -193,11 +195,11 @@ export function scanFiles(
 
     // Pattern matching
     if (pattern) {
-      if (typeof pattern === 'function') {
+      if (typeof pattern === "function") {
         if (!pattern(name, fullPath)) continue
       } else if (pattern instanceof RegExp) {
         if (!pattern.test(name) && !pattern.test(fullPath)) continue
-      } else if (typeof pattern === 'string') {
+      } else if (typeof pattern === "string") {
         if (!name.includes(pattern) && !fullPath.includes(pattern)) continue
       }
     } else {
@@ -235,7 +237,8 @@ function extractControllersFromModule(
       if (!seenInstances.has(val)) {
         seenInstances.add(val)
         const routes = (val as any).routes || []
-        const prefix = (val as any).config?.prefix || (val as any).prefix || undefined
+        const prefix =
+          (val as any).config?.prefix || (val as any).prefix || undefined
         results.push({
           exportName: key,
           instance: val,
@@ -246,9 +249,9 @@ function extractControllersFromModule(
         })
       }
     } else if (
-      key === 'default' &&
-      typeof val === 'function' &&
-      !String(val).startsWith('class ')
+      key === "default" &&
+      typeof val === "function" &&
+      !String(val).startsWith("class ")
     ) {
       if (!seenInstances.has(val)) {
         seenInstances.add(val)
@@ -285,15 +288,19 @@ export function generateStaticManifest(
   controllers.forEach((item, index) => {
     const relativePath = path
       .relative(outputDir, item.filePath)
-      .replace(/\.[cm]?[jt]sx?$/, '')
-      .replace(/\\/g, '/')
-    const importPath = relativePath.startsWith('.') ? relativePath : `./${relativePath}`
+      .replace(/\.[cm]?[jt]sx?$/, "")
+      .replace(/\\/g, "/")
+    const importPath = relativePath.startsWith(".")
+      ? relativePath
+      : `./${relativePath}`
     const varName = `_ctrl_${index}`
 
-    if (item.exportName === 'default') {
+    if (item.exportName === "default") {
       importStatements.push(`import ${varName} from '${importPath}'`)
     } else {
-      importStatements.push(`import { ${item.exportName} as ${varName} } from '${importPath}'`)
+      importStatements.push(
+        `import { ${item.exportName} as ${varName} } from '${importPath}'`
+      )
     }
     chainCalls.push(`.use(${varName})`)
   })
@@ -306,30 +313,30 @@ export function generateStaticManifest(
   }
 
   const groupDefinitions = batches.map((batch, bIdx) => {
-    return `const _group_${bIdx} = new Elysia()\n  ${batch.map((name) => `.use(${name})`).join('\n  ')}`
+    return `const _group_${bIdx} = new Elysia()\n  ${batch.map((name) => `.use(${name})`).join("\n  ")}`
   })
 
   const groupUses = batches.map((_, bIdx) => `.use(_group_${bIdx})`)
 
   const code = [
-    '// [AUTO-GENERATED] DO NOT EDIT MANUALLY',
-    '// Generated by @NamelessLiberty/elysia controllers plugin for Eden Treaty static typing.',
+    "// [AUTO-GENERATED] DO NOT EDIT MANUALLY",
+    "// Generated by @NamelessLiberty/elysia controllers plugin for Eden Treaty static typing.",
     ...importStatements,
-    '',
+    "",
     ...groupDefinitions,
-    '',
-    `export const controllers = new Elysia({ name: 'controllers' })${groupUses.length > 0 ? '\n  ' + groupUses.join('\n  ') : ''}`,
-    '',
-    'export type ControllersApp = typeof controllers',
-    '',
-  ].join('\n')
+    "",
+    `export const controllers = new Elysia({ name: 'controllers' })${groupUses.length > 0 ? "\n  " + groupUses.join("\n  ") : ""}`,
+    "",
+    "export type ControllersApp = typeof controllers",
+    "",
+  ].join("\n")
 
   // Only write if contents changed to prevent infinite watch loops
   if (fs.existsSync(outputFile)) {
-    const current = fs.readFileSync(outputFile, 'utf-8')
+    const current = fs.readFileSync(outputFile, "utf-8")
     if (current === code) return
   }
-  fs.writeFileSync(outputFile, code, 'utf-8')
+  fs.writeFileSync(outputFile, code, "utf-8")
 }
 
 type IrisAppConfig = Record<string, any>
@@ -339,15 +346,15 @@ let cachedIrisAppConfig: IrisAppConfig | null = null
 function loadIrisAppConfig(forceReload = false): IrisAppConfig {
   if (!forceReload && cachedIrisAppConfig) return cachedIrisAppConfig
   const candidates = [
-    path.resolve(process.cwd(), 'iris.json'),
-    path.resolve(process.cwd(), '../../iris.json'),
-    path.resolve(__dirname, '../../../../../iris.json'),
+    path.resolve(process.cwd(), "iris.json"),
+    path.resolve(process.cwd(), "../../iris.json"),
+    path.resolve(__dirname, "../../../../../iris.json"),
   ]
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
       try {
         cachedIrisAppConfig = JSON.parse(
-          fs.readFileSync(candidate, 'utf-8')
+          fs.readFileSync(candidate, "utf-8")
         ) as IrisAppConfig
         return cachedIrisAppConfig
       } catch {
@@ -363,8 +370,10 @@ function loadIrisAppConfig(forceReload = false): IrisAppConfig {
 export function isElysiaAppEnabled(appId: string): boolean {
   const config = loadIrisAppConfig()
   const key = appId.toLowerCase()
-  if (key === 'servarr') {
-    return config.borealis?.enabled !== false && config.servarr?.enabled !== false
+  if (key === "servarr") {
+    return (
+      config.borealis?.enabled !== false && config.servarr?.enabled !== false
+    )
   }
   return config[key]?.enabled !== false
 }
@@ -379,11 +388,13 @@ function isControllerFileDisabled(
   targetDir: string,
   config: IrisAppConfig
 ): boolean {
-  const rel = path.relative(targetDir, filePath).replace(/\\/g, '/')
-  const topDir = rel.split('/')[0]?.toLowerCase()
+  const rel = path.relative(targetDir, filePath).replace(/\\/g, "/")
+  const topDir = rel.split("/")[0]?.toLowerCase()
   if (!topDir) return false
-  if (topDir === 'servarr') {
-    return config.borealis?.enabled === false || config.servarr?.enabled === false
+  if (topDir === "servarr") {
+    return (
+      config.borealis?.enabled === false || config.servarr?.enabled === false
+    )
   }
   return config[topDir]?.enabled === false
 }
@@ -409,8 +420,9 @@ export function generateControllersManifest(
       continue
     }
     try {
-      const content = fs.readFileSync(filePath, 'utf-8')
-      const namedRegex = /export\s+const\s+([a-zA-Z0-9_$]+)\s*=\s*(?:new\s+Elysia|create\w+(?:Router|Controller)|\()/g
+      const content = fs.readFileSync(filePath, "utf-8")
+      const namedRegex =
+        /export\s+const\s+([a-zA-Z0-9_$]+)\s*=\s*(?:new\s+Elysia|create\w+(?:Router|Controller)|\()/g
       let match: RegExpExecArray | null
       let foundNamed = false
 
@@ -422,23 +434,25 @@ export function generateControllersManifest(
       }
 
       if (!foundNamed && /export\s+default\s+/.test(content)) {
-        items.push({ exportName: 'default', filePath })
+        items.push({ exportName: "default", filePath })
       }
     } catch (err: any) {
-      console.warn(`[ControllersManifest] Skipping ${filePath}:`, err?.message || err)
+      console.warn(
+        `[ControllersManifest] Skipping ${filePath}:`,
+        err?.message || err
+      )
     }
   }
 
   const outFile = specifiedOutFile
     ? path.resolve(process.cwd(), specifiedOutFile)
-    : path.basename(targetDir) === 'apps'
-      ? path.join(targetDir, 'controllers.generated.ts')
-      : path.join(path.dirname(targetDir), 'controllers.generated.ts')
+    : path.basename(targetDir) === "apps"
+      ? path.join(targetDir, "controllers.generated.ts")
+      : path.join(path.dirname(targetDir), "controllers.generated.ts")
 
   generateStaticManifest(items as any, outFile)
   return outFile
 }
-
 
 /**
  * Scans and registers controllers synchronously into an Elysia plugin.
@@ -455,16 +469,20 @@ export function generateControllersManifest(
  * ```
  */
 export interface ControllersPlugin {
-  <Prefix extends string = ''>(options?: ControllersOptions<Prefix>): Elysia<Prefix>
-  async<Prefix extends string = ''>(options?: ControllersOptions<Prefix>): Promise<Elysia<Prefix>>
+  <Prefix extends string = "">(
+    options?: ControllersOptions<Prefix>
+  ): Elysia<Prefix>
+  async<Prefix extends string = "">(
+    options?: ControllersOptions<Prefix>
+  ): Promise<Elysia<Prefix>>
 }
 
-function controllersSync<Prefix extends string = ''>(
+function controllersSync<Prefix extends string = "">(
   options: ControllersOptions<Prefix> = {}
 ): Elysia<Prefix> {
   const targetDir = resolveControllerDir(options.dir)
   const plugin = new Elysia({
-    name: 'controllers-scanner',
+    name: "controllers-scanner",
     ...(options.prefix ? { prefix: options.prefix } : {}),
   }) as Elysia<Prefix>
 
@@ -473,7 +491,9 @@ function controllersSync<Prefix extends string = ''>(
       throw new Error(`Controller directory not found: ${targetDir}`)
     }
     if (options.logger?.warn) {
-      options.logger.warn(`[Controllers] Directory does not exist: ${targetDir}`)
+      options.logger.warn(
+        `[Controllers] Directory does not exist: ${targetDir}`
+      )
     } else {
       console.warn(`[Controllers] Directory does not exist: ${targetDir}`)
     }
@@ -522,9 +542,10 @@ function controllersSync<Prefix extends string = ''>(
   // Handle optional type generation
   if (options.generateTypes) {
     const outFile =
-      typeof options.generateTypes === 'object' && options.generateTypes.outputFile
+      typeof options.generateTypes === "object" &&
+      options.generateTypes.outputFile
         ? path.resolve(process.cwd(), options.generateTypes.outputFile)
-        : path.join(path.dirname(targetDir), 'controllers.generated.ts')
+        : path.join(path.dirname(targetDir), "controllers.generated.ts")
     generateStaticManifest(loadedItems, outFile)
   }
 
@@ -533,9 +554,9 @@ function controllersSync<Prefix extends string = ''>(
     const details = loadedItems
       .map(
         (c) =>
-          `  - ${c.exportName} (${c.fileName})${c.prefix ? ` [${c.prefix}]` : ''}: ${c.routesCount} route(s)`
+          `  - ${c.exportName} (${c.fileName})${c.prefix ? ` [${c.prefix}]` : ""}: ${c.routesCount} route(s)`
       )
-      .join('\n')
+      .join("\n")
     const header = `Registered ${loadedItems.length} Controllers | ${totalRoutes} Routes total`
     const message = details ? `${header}\n${details}` : header
     if (options.logger?.info) {
@@ -548,12 +569,12 @@ function controllersSync<Prefix extends string = ''>(
   return plugin
 }
 
-async function controllersAsync<Prefix extends string = ''>(
+async function controllersAsync<Prefix extends string = "">(
   options: ControllersOptions<Prefix> = {}
 ): Promise<Elysia<Prefix>> {
   const targetDir = resolveControllerDir(options.dir)
   const plugin = new Elysia({
-    name: 'controllers-scanner',
+    name: "controllers-scanner",
     ...(options.prefix ? { prefix: options.prefix } : {}),
   }) as Elysia<Prefix>
 
@@ -562,7 +583,9 @@ async function controllersAsync<Prefix extends string = ''>(
       throw new Error(`Controller directory not found: ${targetDir}`)
     }
     if (options.logger?.warn) {
-      options.logger.warn(`[Controllers] Directory does not exist: ${targetDir}`)
+      options.logger.warn(
+        `[Controllers] Directory does not exist: ${targetDir}`
+      )
     } else {
       console.warn(`[Controllers] Directory does not exist: ${targetDir}`)
     }
@@ -612,9 +635,10 @@ async function controllersAsync<Prefix extends string = ''>(
   // Handle optional type generation
   if (options.generateTypes) {
     const outFile =
-      typeof options.generateTypes === 'object' && options.generateTypes.outputFile
+      typeof options.generateTypes === "object" &&
+      options.generateTypes.outputFile
         ? path.resolve(process.cwd(), options.generateTypes.outputFile)
-        : path.join(path.dirname(targetDir), 'controllers.generated.ts')
+        : path.join(path.dirname(targetDir), "controllers.generated.ts")
     generateStaticManifest(loadedItems, outFile)
   }
 
@@ -623,9 +647,9 @@ async function controllersAsync<Prefix extends string = ''>(
     const details = loadedItems
       .map(
         (c) =>
-          `  - ${c.exportName} (${c.fileName})${c.prefix ? ` [${c.prefix}]` : ''}: ${c.routesCount} route(s)`
+          `  - ${c.exportName} (${c.fileName})${c.prefix ? ` [${c.prefix}]` : ""}: ${c.routesCount} route(s)`
       )
-      .join('\n')
+      .join("\n")
     const header = `Registered ${loadedItems.length} Controllers | ${totalRoutes} Routes total`
     const message = details ? `${header}\n${details}` : header
     if (options.logger?.info) {
@@ -651,9 +675,12 @@ export default controllers
 if (import.meta.main) {
   const outFile = generateControllersManifest()
   if (outFile) {
-    console.log(`[Controllers] Generated static controllers manifest at ${outFile}`)
+    console.log(
+      `[Controllers] Generated static controllers manifest at ${outFile}`
+    )
   } else {
-    console.warn('[Controllers] Could not locate controllers directory to generate manifest')
+    console.warn(
+      "[Controllers] Could not locate controllers directory to generate manifest"
+    )
   }
 }
-

@@ -1,13 +1,13 @@
-import { CacheManager } from "@NamelessLiberty/cache";
+import { CacheManager } from "@NamelessLiberty/cache"
 
-const isTestEnv = Bun.env.NODE_ENV === "test" || Bun.env.BUN_ENV === "test";
-const redisHost = Bun.env.REDIS_HOST;
-const redisPort = Bun.env.REDIS_PORT;
+const isTestEnv = Bun.env.NODE_ENV === "test" || Bun.env.BUN_ENV === "test"
+const redisHost = Bun.env.REDIS_HOST
+const redisPort = Bun.env.REDIS_PORT
 
 if (!isTestEnv && (!redisHost || !redisPort)) {
   throw new Error(
-    "Missing required Redis environment variable(s): REDIS_HOST and/or REDIS_PORT",
-  );
+    "Missing required Redis environment variable(s): REDIS_HOST and/or REDIS_PORT"
+  )
 }
 
 /**
@@ -30,6 +30,6 @@ export const cache = new CacheManager({
     : 300,
   fallbackToMemory: true,
   logger: false,
-});
+})
 
-export type CacheInstance = typeof cache;
+export type CacheInstance = typeof cache

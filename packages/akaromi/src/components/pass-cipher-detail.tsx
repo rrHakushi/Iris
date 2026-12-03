@@ -28,7 +28,10 @@ import {
   IconClock,
   IconSparkles,
 } from "@tabler/icons-react"
-import { generateTotpCode, getTotpRemainingSeconds } from "@NamelessLiberty/akaromi/lib/pass-totp"
+import {
+  generateTotpCode,
+  getTotpRemainingSeconds,
+} from "@NamelessLiberty/akaromi/lib/pass-totp"
 import { calculatePasswordEntropy } from "@NamelessLiberty/akaromi/lib/pass-generator"
 import { extractDomain } from "@NamelessLiberty/akaromi/lib/pass-matching"
 import { toast } from "sonner"
@@ -120,7 +123,8 @@ export function PassCipherDetail({
   const subtype =
     item.data?.itemType || (item.type === "SSH_KEY" ? "ssh" : "login")
 
-  const loginData = subtype === "login" ? (item.data as DecryptedLoginData) : null
+  const loginData =
+    subtype === "login" ? (item.data as DecryptedLoginData) : null
   const noteData = subtype === "note" ? (item.data as DecryptedNoteData) : null
   const cardData = subtype === "card" ? (item.data as DecryptedCardData) : null
   const sshData = subtype === "ssh" ? (item.data as DecryptedSshKeyData) : null
@@ -260,7 +264,9 @@ export function PassCipherDetail({
                   size="sm"
                   onClick={() => {
                     if (
-                      confirm("Are you sure you want to permanently delete this item?")
+                      confirm(
+                        "Are you sure you want to permanently delete this item?"
+                      )
                     ) {
                       deleteCipher(item.id, true)
                     }
@@ -285,15 +291,17 @@ export function PassCipherDetail({
           <>
             {/* Credentials Card */}
             <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 Credentials
               </span>
 
               {/* Username */}
               {loginData.username && (
-                <div className="flex items-center justify-between py-1 border-b border-border/40 last:border-0">
+                <div className="flex items-center justify-between border-b border-border/40 py-1 last:border-0">
                   <div>
-                    <span className="text-[11px] text-muted-foreground">Username</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Username
+                    </span>
                     <p className="text-sm font-semibold text-foreground">
                       {loginData.username}
                     </p>
@@ -314,9 +322,11 @@ export function PassCipherDetail({
 
               {/* Email */}
               {loginData.email && (
-                <div className="flex items-center justify-between py-1 border-b border-border/40 last:border-0">
+                <div className="flex items-center justify-between border-b border-border/40 py-1 last:border-0">
                   <div>
-                    <span className="text-[11px] text-muted-foreground">Email</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Email
+                    </span>
                     <p className="text-sm font-semibold text-foreground">
                       {loginData.email}
                     </p>
@@ -338,7 +348,9 @@ export function PassCipherDetail({
                 <div className="space-y-1.5 py-1">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-[11px] text-muted-foreground">Password</span>
+                      <span className="text-[11px] text-muted-foreground">
+                        Password
+                      </span>
                       <p className="font-mono text-sm font-semibold text-foreground">
                         {revealPassword
                           ? loginData.password
@@ -351,7 +363,9 @@ export function PassCipherDetail({
                         size="icon"
                         onClick={() => setRevealPassword(!revealPassword)}
                         className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                        aria-label={revealPassword ? "Hide password" : "Show password"}
+                        aria-label={
+                          revealPassword ? "Hide password" : "Show password"
+                        }
                       >
                         {revealPassword ? (
                           <IconEyeOff className="size-4" />
@@ -391,7 +405,9 @@ export function PassCipherDetail({
                         />
                       </div>
                       <span className="font-mono text-[11px] font-semibold text-foreground">
-                        {pwdEntropy.score === 4 ? "100/100" : `${pwdEntropy.score * 25}/100`}
+                        {pwdEntropy.score === 4
+                          ? "100/100"
+                          : `${pwdEntropy.score * 25}/100`}
                       </span>
                     </div>
                   )}
@@ -453,7 +469,7 @@ export function PassCipherDetail({
             {loginData.totpSecret && (
               <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                     2FA Verification Code
                   </span>
                   <Button
@@ -474,7 +490,10 @@ export function PassCipherDetail({
                     </div>
                     {nextTotpCode && (
                       <div className="mt-1 text-xs text-muted-foreground">
-                        Next: <span className="font-mono font-medium">{nextTotpCode.slice(0, 3)} {nextTotpCode.slice(3)}</span>
+                        Next:{" "}
+                        <span className="font-mono font-medium">
+                          {nextTotpCode.slice(0, 3)} {nextTotpCode.slice(3)}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -515,7 +534,7 @@ export function PassCipherDetail({
             {/* Passkey Card */}
             {loginData.passkey && (
               <div className="space-y-2 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                   Passkey
                 </span>
                 <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3">
@@ -527,7 +546,12 @@ export function PassCipherDetail({
                       {loginData.passkey.rpId}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      Created: {loginData.passkey.createdAt ? new Date(loginData.passkey.createdAt).toLocaleDateString() : "Saved"}
+                      Created:{" "}
+                      {loginData.passkey.createdAt
+                        ? new Date(
+                            loginData.passkey.createdAt
+                          ).toLocaleDateString()
+                        : "Saved"}
                     </div>
                   </div>
                 </div>
@@ -537,7 +561,7 @@ export function PassCipherDetail({
             {/* Websites Card */}
             {loginData.uris && loginData.uris.length > 0 && (
               <div className="space-y-2 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                   Websites
                 </span>
                 <div className="space-y-1.5">
@@ -564,7 +588,7 @@ export function PassCipherDetail({
             {/* Custom Fields Card */}
             {loginData.customFields && loginData.customFields.length > 0 && (
               <div className="space-y-2 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                   Custom Fields
                 </span>
                 <div className="space-y-2">
@@ -573,7 +597,7 @@ export function PassCipherDetail({
                     return (
                       <div
                         key={idx}
-                        className="flex items-center justify-between py-1 border-b border-border/40 last:border-0"
+                        className="flex items-center justify-between border-b border-border/40 py-1 last:border-0"
                       >
                         <div>
                           <span className="text-[11px] text-muted-foreground">
@@ -608,9 +632,7 @@ export function PassCipherDetail({
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() =>
-                              copySensitiveText(cf.value, cf.name)
-                            }
+                            onClick={() => copySensitiveText(cf.value, cf.name)}
                             className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
                           >
                             <IconCopy className="size-4" />
@@ -631,7 +653,7 @@ export function PassCipherDetail({
         {subtype === "note" && noteData && (
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 Secure Note
               </span>
               <div className="flex items-center gap-1">
@@ -640,7 +662,9 @@ export function PassCipherDetail({
                   size="sm"
                   onClick={() => setRevealNotes(!revealNotes)}
                   className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
-                  aria-label={revealNotes ? "Hide note content" : "Reveal note content"}
+                  aria-label={
+                    revealNotes ? "Hide note content" : "Reveal note content"
+                  }
                 >
                   {revealNotes ? (
                     <IconEyeOff className="size-3.5" />
@@ -664,8 +688,10 @@ export function PassCipherDetail({
               tabIndex={0}
               onClick={() => setRevealNotes(true)}
               className={cn(
-                "whitespace-pre-wrap rounded-xl border border-border/50 bg-background/50 p-4 font-mono text-xs leading-relaxed text-foreground transition-all duration-200 outline-none",
-                revealNotes ? "blur-none select-text" : "blur-sm select-none cursor-pointer hover:blur-none focus:blur-none active:blur-none"
+                "rounded-xl border border-border/50 bg-background/50 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground transition-all duration-200 outline-none",
+                revealNotes
+                  ? "blur-none select-text"
+                  : "cursor-pointer blur-sm select-none hover:blur-none focus:blur-none active:blur-none"
               )}
             >
               {noteData.notes || "(Empty note)"}
@@ -679,11 +705,14 @@ export function PassCipherDetail({
         {subtype === "card" && cardData && (
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 Payment Card
               </span>
               {cardBrand && (
-                <Badge variant="outline" className="text-xs font-bold text-primary">
+                <Badge
+                  variant="outline"
+                  className="text-xs font-bold text-primary"
+                >
                   {cardBrand}
                 </Badge>
               )}
@@ -691,10 +720,12 @@ export function PassCipherDetail({
 
             {/* Cardholder */}
             {cardData.cardHolder && (
-              <div className="flex items-center justify-between py-1 border-b border-border/40">
+              <div className="flex items-center justify-between border-b border-border/40 py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">Cardholder Name</span>
-                  <p className="text-sm font-semibold uppercase text-foreground">
+                  <span className="text-[11px] text-muted-foreground">
+                    Cardholder Name
+                  </span>
+                  <p className="text-sm font-semibold text-foreground uppercase">
                     {cardData.cardHolder}
                   </p>
                 </div>
@@ -713,9 +744,11 @@ export function PassCipherDetail({
 
             {/* Card Number */}
             {cardData.cardNumber && (
-              <div className="flex items-center justify-between py-1 border-b border-border/40">
+              <div className="flex items-center justify-between border-b border-border/40 py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">Card Number</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Card Number
+                  </span>
                   <p className="font-mono text-sm font-semibold text-foreground">
                     {revealCardNumber
                       ? cardData.cardNumber.replace(/(.{4})/g, "$1 ").trim()
@@ -752,7 +785,9 @@ export function PassCipherDetail({
             {/* Expiration and CVV */}
             <div className="grid grid-cols-2 gap-3 py-1">
               <div>
-                <span className="text-[11px] text-muted-foreground">Expires</span>
+                <span className="text-[11px] text-muted-foreground">
+                  Expires
+                </span>
                 <p className="font-mono text-sm font-semibold text-foreground">
                   {cardData.cardExp || "••/••"}
                 </p>
@@ -760,7 +795,9 @@ export function PassCipherDetail({
 
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">Security Code (CVV)</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Security Code (CVV)
+                  </span>
                   <p className="font-mono text-sm font-semibold text-foreground">
                     {revealCardCvv ? cardData.cardCvv : "•••"}
                   </p>
@@ -794,7 +831,9 @@ export function PassCipherDetail({
             {cardData.cardPin && (
               <div className="flex items-center justify-between border-t border-border/40 pt-2">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">Card PIN</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Card PIN
+                  </span>
                   <p className="font-mono text-sm font-semibold text-foreground">
                     {revealCardPin ? cardData.cardPin : "••••"}
                   </p>
@@ -832,7 +871,7 @@ export function PassCipherDetail({
         {subtype === "ssh" && sshData && (
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 SSH Keypair
               </span>
               <Badge variant="outline" className="text-xs">
@@ -841,9 +880,11 @@ export function PassCipherDetail({
             </div>
 
             {/* Fingerprint */}
-            <div className="flex items-center justify-between py-1 border-b border-border/40">
+            <div className="flex items-center justify-between border-b border-border/40 py-1">
               <div className="min-w-0 flex-1">
-                <span className="text-[11px] text-muted-foreground">Fingerprint</span>
+                <span className="text-[11px] text-muted-foreground">
+                  Fingerprint
+                </span>
                 <p className="truncate font-mono text-xs font-semibold text-foreground">
                   {sshData.fingerprint}
                 </p>
@@ -863,7 +904,9 @@ export function PassCipherDetail({
             {/* Public Key */}
             <div className="space-y-1.5 py-1">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-muted-foreground">Public Key</span>
+                <span className="text-[11px] text-muted-foreground">
+                  Public Key
+                </span>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -885,7 +928,9 @@ export function PassCipherDetail({
             {sshData.privateKey && (
               <div className="space-y-1.5 py-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-muted-foreground">Private Key (PEM)</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Private Key (PEM)
+                  </span>
                   <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
@@ -946,14 +991,16 @@ export function PassCipherDetail({
         {/* ======================================================== */}
         {subtype === "identity" && identityData && (
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
               Personal Identity
             </span>
 
             {identityData.fullName && (
-              <div className="flex items-center justify-between py-1 border-b border-border/40">
+              <div className="flex items-center justify-between border-b border-border/40 py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">Full Name</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Full Name
+                  </span>
                   <p className="text-sm font-semibold text-foreground">
                     {identityData.fullName}
                   </p>
@@ -972,9 +1019,11 @@ export function PassCipherDetail({
             )}
 
             {identityData.email && (
-              <div className="flex items-center justify-between py-1 border-b border-border/40">
+              <div className="flex items-center justify-between border-b border-border/40 py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">Email</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Email
+                  </span>
                   <p className="text-sm font-semibold text-foreground">
                     {identityData.email}
                   </p>
@@ -982,9 +1031,7 @@ export function PassCipherDetail({
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() =>
-                    copySensitiveText(identityData.email, "Email")
-                  }
+                  onClick={() => copySensitiveText(identityData.email, "Email")}
                   className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
                 >
                   <IconCopy className="size-4" />
@@ -993,9 +1040,11 @@ export function PassCipherDetail({
             )}
 
             {identityData.phone && (
-              <div className="flex items-center justify-between py-1 border-b border-border/40">
+              <div className="flex items-center justify-between border-b border-border/40 py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">Phone</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Phone
+                  </span>
                   <p className="text-sm font-semibold text-foreground">
                     {identityData.phone}
                   </p>
@@ -1003,9 +1052,7 @@ export function PassCipherDetail({
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() =>
-                    copySensitiveText(identityData.phone, "Phone")
-                  }
+                  onClick={() => copySensitiveText(identityData.phone, "Phone")}
                   className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
                 >
                   <IconCopy className="size-4" />
@@ -1016,7 +1063,9 @@ export function PassCipherDetail({
             {identityData.address && (
               <div className="flex items-center justify-between py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">Address</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Address
+                  </span>
                   <p className="text-sm font-semibold text-foreground">
                     {identityData.address}
                   </p>
@@ -1041,7 +1090,7 @@ export function PassCipherDetail({
         {/* ======================================================== */}
         {subtype === "other" && otherData && otherData.customFields && (
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
               Custom Fields
             </span>
             <div className="space-y-2">
@@ -1050,10 +1099,12 @@ export function PassCipherDetail({
                 return (
                   <div
                     key={idx}
-                    className="flex items-center justify-between py-1 border-b border-border/40 last:border-0"
+                    className="flex items-center justify-between border-b border-border/40 py-1 last:border-0"
                   >
                     <div>
-                      <span className="text-[11px] text-muted-foreground">{cf.name}</span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {cf.name}
+                      </span>
                       <p className="text-sm font-semibold text-foreground">
                         {cf.isHidden && !isRevealed ? "••••••••••••" : cf.value}
                       </p>
@@ -1098,7 +1149,7 @@ export function PassCipherDetail({
         {subtype !== "note" && (item.data as any)?.notes && (
           <div className="space-y-2 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 Notes
               </span>
               <div className="flex items-center gap-1">
@@ -1107,7 +1158,9 @@ export function PassCipherDetail({
                   size="sm"
                   onClick={() => setRevealNotes(!revealNotes)}
                   className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
-                  aria-label={revealNotes ? "Hide note content" : "Reveal note content"}
+                  aria-label={
+                    revealNotes ? "Hide note content" : "Reveal note content"
+                  }
                 >
                   {revealNotes ? (
                     <IconEyeOff className="size-3.5" />
@@ -1119,7 +1172,9 @@ export function PassCipherDetail({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => copySensitiveText((item.data as any).notes, "Note")}
+                  onClick={() =>
+                    copySensitiveText((item.data as any).notes, "Note")
+                  }
                   className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
                 >
                   <IconCopy className="size-3" />
@@ -1131,8 +1186,10 @@ export function PassCipherDetail({
               tabIndex={0}
               onClick={() => setRevealNotes(true)}
               className={cn(
-                "whitespace-pre-wrap rounded-xl border border-border/40 bg-muted/20 p-3 text-xs leading-relaxed text-foreground transition-all duration-200 outline-none",
-                revealNotes ? "blur-none select-text" : "blur-sm select-none cursor-pointer hover:blur-none focus:blur-none active:blur-none"
+                "rounded-xl border border-border/40 bg-muted/20 p-3 text-xs leading-relaxed whitespace-pre-wrap text-foreground transition-all duration-200 outline-none",
+                revealNotes
+                  ? "blur-none select-text"
+                  : "cursor-pointer blur-sm select-none hover:blur-none focus:blur-none active:blur-none"
               )}
             >
               {(item.data as any).notes}
@@ -1142,7 +1199,7 @@ export function PassCipherDetail({
 
         {/* Metadata Card */}
         <div className="space-y-2 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
             Metadata
           </span>
           <div className="space-y-1.5 text-xs">

@@ -1,7 +1,11 @@
-import { prisma, countOf, toDate } from '@NamelessLiberty/db'
-import { IRISBitField, IRISFlags } from '@NamelessLiberty/permissions'
-import { BaseService } from '../../../core/base/base.serv'
-import { NotFound, BadRequest, Forbidden } from '../../../core/errors/http-errors'
+import { prisma, countOf, toDate } from "@NamelessLiberty/db"
+import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
+import { BaseService } from "../../../core/base/base.serv"
+import {
+  NotFound,
+  BadRequest,
+  Forbidden,
+} from "../../../core/errors/http-errors"
 
 export class EleuthiaBookmarksServ extends BaseService {
   /**
@@ -162,11 +166,11 @@ export class EleuthiaBookmarksServ extends BaseService {
   ) {
     const title = body.title.trim()
     if (!title) {
-      throw new BadRequest('Bookmark title cannot be empty')
+      throw new BadRequest("Bookmark title cannot be empty")
     }
     const url = body.url.trim()
     if (!url) {
-      throw new BadRequest('Bookmark URL cannot be empty')
+      throw new BadRequest("Bookmark URL cannot be empty")
     }
 
     const created = await prisma.orm.public.Bookmark.create({
@@ -184,7 +188,7 @@ export class EleuthiaBookmarksServ extends BaseService {
     return {
       success: true,
       bookmark: this.formatBookmark(created),
-      message: 'Bookmark created successfully',
+      message: "Bookmark created successfully",
     }
   }
 
@@ -205,28 +209,32 @@ export class EleuthiaBookmarksServ extends BaseService {
       order?: number
     }
   ) {
-    const bookmark = await prisma.orm.public.Bookmark.where({ id: bookmarkId.trim() }).first()
+    const bookmark = await prisma.orm.public.Bookmark.where({
+      id: bookmarkId.trim(),
+    }).first()
 
     if (!bookmark) {
-      throw new NotFound('Bookmark not found')
+      throw new NotFound("Bookmark not found")
     }
 
     const isOwner = bookmark.userId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
+    const isAdmin = new IRISBitField(user.permissions).has(
+      IRISFlags.ADMINISTRATOR
+    )
 
     if (!isOwner && !isAdmin) {
-      throw new Forbidden('You do not have permission to update this bookmark')
+      throw new Forbidden("You do not have permission to update this bookmark")
     }
 
     const data: any = {}
     if (body.title !== undefined) {
       const trimmedTitle = body.title.trim()
-      if (!trimmedTitle) throw new BadRequest('Bookmark title cannot be empty')
+      if (!trimmedTitle) throw new BadRequest("Bookmark title cannot be empty")
       data.title = trimmedTitle
     }
     if (body.url !== undefined) {
       const trimmedUrl = body.url.trim()
-      if (!trimmedUrl) throw new BadRequest('Bookmark URL cannot be empty')
+      if (!trimmedUrl) throw new BadRequest("Bookmark URL cannot be empty")
       data.url = trimmedUrl
     }
     if (body.icon !== undefined) {
@@ -248,16 +256,18 @@ export class EleuthiaBookmarksServ extends BaseService {
       data.order = body.order
     }
 
-    const updated = await prisma.orm.public.Bookmark.where({ id: bookmark.id }).update(data)
+    const updated = await prisma.orm.public.Bookmark.where({
+      id: bookmark.id,
+    }).update(data)
 
     if (!updated) {
-      throw new NotFound('Bookmark not found')
+      throw new NotFound("Bookmark not found")
     }
 
     return {
       success: true,
       bookmark: this.formatBookmark(updated),
-      message: 'Bookmark updated successfully',
+      message: "Bookmark updated successfully",
     }
   }
 
@@ -268,17 +278,21 @@ export class EleuthiaBookmarksServ extends BaseService {
     user: { id: string; permissions: number[] },
     bookmarkId: string
   ) {
-    const bookmark = await prisma.orm.public.Bookmark.where({ id: bookmarkId.trim() }).first()
+    const bookmark = await prisma.orm.public.Bookmark.where({
+      id: bookmarkId.trim(),
+    }).first()
 
     if (!bookmark) {
-      throw new NotFound('Bookmark not found')
+      throw new NotFound("Bookmark not found")
     }
 
     const isOwner = bookmark.userId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
+    const isAdmin = new IRISBitField(user.permissions).has(
+      IRISFlags.ADMINISTRATOR
+    )
 
     if (!isOwner && !isAdmin) {
-      throw new Forbidden('You do not have permission to delete this bookmark')
+      throw new Forbidden("You do not have permission to delete this bookmark")
     }
 
     await prisma.orm.public.Bookmark.where({ id: bookmark.id }).delete()
@@ -286,7 +300,7 @@ export class EleuthiaBookmarksServ extends BaseService {
     return {
       success: true,
       id: bookmark.id,
-      message: 'Bookmark deleted successfully',
+      message: "Bookmark deleted successfully",
     }
   }
 }

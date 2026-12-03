@@ -56,7 +56,9 @@ export function getReliquarySidebarConfig(
   ]
 }
 
-export function useReliquarySidebarConfig(session: Session | null): SidebarConfig {
+export function useReliquarySidebarConfig(
+  session: Session | null
+): SidebarConfig {
   const t = useTranslations("navigation.reliquarySidebar")
 
   return useMemo(() => getReliquarySidebarConfig(session, t), [session, t])

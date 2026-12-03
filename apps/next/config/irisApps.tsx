@@ -89,12 +89,8 @@ export function getIrisApps(t: (key: string) => string): IrisApp[] {
       gradient:
         "linear-gradient(135deg, #10b981 0%, #06b6d4 25%, #2563eb 50%, #7c3aed 75%, #1e1b4b 100%)",
       icon: "/icons/kiroshi.png",
-      description: t
-        ? t("irisSearch.description")
-        : "Web and meta-search.",
-      descriptionShort: t
-        ? t("irisSearch.descriptionShort")
-        : "Web Search",
+      description: t ? t("irisSearch.description") : "Web and meta-search.",
+      descriptionShort: t ? t("irisSearch.descriptionShort") : "Web Search",
     },
     {
       id: "tesseract",

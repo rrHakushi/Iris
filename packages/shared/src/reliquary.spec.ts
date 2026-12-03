@@ -11,11 +11,35 @@ import {
 
 describe("Reliquary sidebar tree helpers", () => {
   test("validates trees up to 5 levels deep and rejects level 6", () => {
-    const level5: ReliquarySidebarNode = { id: "n5", label: "Level 5", pageId: "p5" }
-    const level4: ReliquarySidebarNode = { id: "n4", label: "Level 4", pageId: "p4", children: [level5] }
-    const level3: ReliquarySidebarNode = { id: "n3", label: "Level 3", pageId: "p3", children: [level4] }
-    const level2: ReliquarySidebarNode = { id: "n2", label: "Level 2", pageId: "p2", children: [level3] }
-    const level1: ReliquarySidebarNode = { id: "n1", label: "Level 1", pageId: "p1", children: [level2] }
+    const level5: ReliquarySidebarNode = {
+      id: "n5",
+      label: "Level 5",
+      pageId: "p5",
+    }
+    const level4: ReliquarySidebarNode = {
+      id: "n4",
+      label: "Level 4",
+      pageId: "p4",
+      children: [level5],
+    }
+    const level3: ReliquarySidebarNode = {
+      id: "n3",
+      label: "Level 3",
+      pageId: "p3",
+      children: [level4],
+    }
+    const level2: ReliquarySidebarNode = {
+      id: "n2",
+      label: "Level 2",
+      pageId: "p2",
+      children: [level3],
+    }
+    const level1: ReliquarySidebarNode = {
+      id: "n1",
+      label: "Level 1",
+      pageId: "p1",
+      children: [level2],
+    }
 
     const validRes = validateSidebarTreeDepth([level1])
     expect(validRes.valid).toBe(true)
@@ -36,7 +60,9 @@ describe("Reliquary sidebar tree helpers", () => {
                     children: [
                       {
                         ...level5,
-                        children: [{ id: "n6", label: "Level 6", pageId: "p6" }],
+                        children: [
+                          { id: "n6", label: "Level 6", pageId: "p6" },
+                        ],
                       },
                     ],
                   },
@@ -180,6 +206,9 @@ describe("Reliquary sidebar tree helpers", () => {
       (n) => ({ ...n, label: "Renamed L5" })
     )
     expect(renamed.updated).toBe(true)
-    expect(renamed.nodes[0]?.children?.[0]?.children?.[0]?.children?.[0]?.children?.[1]?.label).toBe("Renamed L5")
+    expect(
+      renamed.nodes[0]?.children?.[0]?.children?.[0]?.children?.[0]
+        ?.children?.[1]?.label
+    ).toBe("Renamed L5")
   })
 })

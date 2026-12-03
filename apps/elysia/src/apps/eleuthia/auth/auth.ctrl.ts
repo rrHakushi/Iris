@@ -1,22 +1,22 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { isAccountCreationAllowed } from '../../../core/plugins/controllers'
-import { Forbidden } from '../../../core/errors/http-errors'
-import { EleuthiaAuthModel } from './auth.model'
-import { EleuthiaAuthServ } from './auth.serv'
-import { getDomainConfig } from '../../../core/utils/domain'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { isAccountCreationAllowed } from "../../../core/plugins/controllers"
+import { Forbidden } from "../../../core/errors/http-errors"
+import { EleuthiaAuthModel } from "./auth.model"
+import { EleuthiaAuthServ } from "./auth.serv"
+import { getDomainConfig } from "../../../core/utils/domain"
 
-export const eleuthiaAuth = new Elysia({ prefix: '/eleuthia/auth' })
+export const eleuthiaAuth = new Elysia({ prefix: "/eleuthia/auth" })
   .use(session())
 
   // POST /eleuthia/auth/login
   .post(
-    '/login',
+    "/login",
     {
       body: EleuthiaAuthModel.loginBody,
       detail: {
-        summary: 'User login (JWT / session)',
-        tags: ['Eleuthia Auth'],
+        summary: "User login (JWT / session)",
+        tags: ["Eleuthia Auth"],
       },
       response: {
         200: EleuthiaAuthModel.loginResponse,
@@ -33,8 +33,8 @@ export const eleuthiaAuth = new Elysia({ prefix: '/eleuthia/auth' })
         sessionCookie.set({
           value: response.token,
           httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
+          sameSite: "lax",
+          path: "/",
           secure: isSecure,
           maxAge: 365 * 24 * 60 * 60,
           ...(cookieDomain ? { domain: cookieDomain } : {}),
@@ -47,11 +47,11 @@ export const eleuthiaAuth = new Elysia({ prefix: '/eleuthia/auth' })
 
   // POST /eleuthia/auth/logout
   .post(
-    '/logout',
+    "/logout",
     {
       detail: {
-        summary: 'User logout (clears session cookie)',
-        tags: ['Eleuthia Auth'],
+        summary: "User logout (clears session cookie)",
+        tags: ["Eleuthia Auth"],
       },
       response: {
         200: EleuthiaAuthModel.logoutResponse,
@@ -61,19 +61,19 @@ export const eleuthiaAuth = new Elysia({ prefix: '/eleuthia/auth' })
       sessionCookie?.remove()
       return {
         success: true,
-        message: 'Logged out successfully',
+        message: "Logged out successfully",
       }
     }
   )
 
   // POST /eleuthia/auth/register
   .post(
-    '/register',
+    "/register",
     {
       body: EleuthiaAuthModel.registerBody,
       detail: {
-        summary: 'User registration',
-        tags: ['Eleuthia Auth'],
+        summary: "User registration",
+        tags: ["Eleuthia Auth"],
       },
       response: {
         200: EleuthiaAuthModel.registerResponse,
@@ -84,7 +84,7 @@ export const eleuthiaAuth = new Elysia({ prefix: '/eleuthia/auth' })
     },
     async ({ body }) => {
       if (!isAccountCreationAllowed()) {
-        throw new Forbidden('Account creation is disabled')
+        throw new Forbidden("Account creation is disabled")
       }
       return await EleuthiaAuthServ.register(body)
     }
@@ -92,12 +92,12 @@ export const eleuthiaAuth = new Elysia({ prefix: '/eleuthia/auth' })
 
   // POST /eleuthia/auth/password/change
   .post(
-    '/password/change',
+    "/password/change",
     {
       body: EleuthiaAuthModel.changePasswordBody,
       detail: {
-        summary: 'Change user password',
-        tags: ['Eleuthia Auth'],
+        summary: "Change user password",
+        tags: ["Eleuthia Auth"],
       },
       response: {
         200: EleuthiaAuthModel.changePasswordResponse,
@@ -115,12 +115,12 @@ export const eleuthiaAuth = new Elysia({ prefix: '/eleuthia/auth' })
 
   // POST /eleuthia/auth/password/forgot
   .post(
-    '/password/forgot',
+    "/password/forgot",
     {
       body: EleuthiaAuthModel.forgotPasswordBody,
       detail: {
-        summary: 'Request password reset email',
-        tags: ['Eleuthia Auth'],
+        summary: "Request password reset email",
+        tags: ["Eleuthia Auth"],
       },
       response: {
         200: EleuthiaAuthModel.forgotPasswordResponse,
@@ -134,12 +134,12 @@ export const eleuthiaAuth = new Elysia({ prefix: '/eleuthia/auth' })
 
   // POST /eleuthia/auth/password/reset
   .post(
-    '/password/reset',
+    "/password/reset",
     {
       body: EleuthiaAuthModel.resetPasswordBody,
       detail: {
-        summary: 'Reset password with token',
-        tags: ['Eleuthia Auth'],
+        summary: "Reset password with token",
+        tags: ["Eleuthia Auth"],
       },
       response: {
         200: EleuthiaAuthModel.resetPasswordResponse,

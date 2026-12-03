@@ -55,11 +55,7 @@ import {
 } from "./servarr-custom-filter-dialog"
 import { ServarrFilesystemDialog } from "./servarr-filesystem-dialog"
 import { useServarrRealtime } from "./use-servarr-realtime"
-import {
-  formatBytes,
-  servarrRequest,
-  type ServarrApp,
-} from "./servarr-client"
+import { formatBytes, servarrRequest, type ServarrApp } from "./servarr-client"
 
 export interface ServarrMediaItem {
   id: string | number
@@ -89,13 +85,10 @@ export interface ServarrMediaItem {
 }
 
 export type ServarrViewMode = "poster" | "overview" | "banner" | "table"
-export type ServarrSortField = "title" | "added" | "year" | "status" | "quality" | "size"
+export type ServarrSortField =
+  "title" | "added" | "year" | "status" | "quality" | "size"
 export type ServarrFilter =
-  | "all"
-  | "monitored"
-  | "unmonitored"
-  | "downloaded"
-  | "missing"
+  "all" | "monitored" | "unmonitored" | "downloaded" | "missing"
 
 interface ServarrMediaViewProps {
   provider: "RADARR" | "SONARR"
@@ -147,15 +140,23 @@ export function ServarrMediaView({
 
   // Custom Filters
   const [customFilters, setCustomFilters] = useState<ServarrCustomFilter[]>([])
-  const [activeCustomFilterId, setActiveCustomFilterId] = useState<number | null>(null)
-  const [isCustomFilterDialogOpen, setIsCustomFilterDialogOpen] = useState(false)
-  const [editingCustomFilter, setEditingCustomFilter] = useState<ServarrCustomFilter | null>(null)
+  const [activeCustomFilterId, setActiveCustomFilterId] = useState<
+    number | null
+  >(null)
+  const [isCustomFilterDialogOpen, setIsCustomFilterDialogOpen] =
+    useState(false)
+  const [editingCustomFilter, setEditingCustomFilter] =
+    useState<ServarrCustomFilter | null>(null)
 
   // Inline Mass Editor
   const [isSelectMode, setIsSelectMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
-  const [qualityProfiles, setQualityProfiles] = useState<{ id: number; name: string }[]>([])
-  const [rootFolders, setRootFolders] = useState<{ id: number; path: string }[]>([])
+  const [qualityProfiles, setQualityProfiles] = useState<
+    { id: number; name: string }[]
+  >([])
+  const [rootFolders, setRootFolders] = useState<
+    { id: number; path: string }[]
+  >([])
   const [bulkQualityId, setBulkQualityId] = useState<string>("")
   const [bulkRootFolder, setBulkRootFolder] = useState<string>("")
   const [isBulkApplying, setIsBulkApplying] = useState(false)
@@ -210,8 +211,14 @@ export function ServarrMediaView({
     try {
       const [cfRes, qpRes, rfRes] = await Promise.all([
         servarrRequest<ServarrCustomFilter[]>(app, "/rules/customfilter"),
-        servarrRequest<{ id: number; name: string }[]>(app, "/rules/qualityprofile"),
-        servarrRequest<{ id: number; path: string }[]>(app, "/rules/rootfolder"),
+        servarrRequest<{ id: number; name: string }[]>(
+          app,
+          "/rules/qualityprofile"
+        ),
+        servarrRequest<{ id: number; path: string }[]>(
+          app,
+          "/rules/rootfolder"
+        ),
       ])
       if (cfRes.ok && Array.isArray(cfRes.data)) {
         setCustomFilters(cfRes.data)
@@ -337,11 +344,12 @@ export function ServarrMediaView({
     const id = Number(item.id)
     const nextMonitored = !item.monitored
     setItems((prev) =>
-      prev.map((m) => (Number(m.id) === id ? { ...m, monitored: nextMonitored } : m))
+      prev.map((m) =>
+        Number(m.id) === id ? { ...m, monitored: nextMonitored } : m
+      )
     )
     try {
-      const endpoint =
-        app === "radarr" ? `/movie/editor` : `/series/editor`
+      const endpoint = app === "radarr" ? `/movie/editor` : `/series/editor`
       const payload =
         app === "radarr"
           ? { movieIds: [id], monitored: nextMonitored }
@@ -353,10 +361,14 @@ export function ServarrMediaView({
       if (!res.ok) {
         throw new Error(res.error || "Failed to update monitor state")
       }
-      toast.success(`${item.title} ${nextMonitored ? "monitored" : "unmonitored"}`)
+      toast.success(
+        `${item.title} ${nextMonitored ? "monitored" : "unmonitored"}`
+      )
     } catch (err: any) {
       setItems((prev) =>
-        prev.map((m) => (Number(m.id) === id ? { ...m, monitored: !nextMonitored } : m))
+        prev.map((m) =>
+          Number(m.id) === id ? { ...m, monitored: !nextMonitored } : m
+        )
       )
       toast.error(err?.message || "Failed to update monitor state")
     }
@@ -465,7 +477,10 @@ export function ServarrMediaView({
       const res = await servarrRequest(app, "/command", {
         method: "POST",
         body: JSON.stringify({
-          name: app === "radarr" ? "DownloadedMoviesScan" : "DownloadedEpisodesScan",
+          name:
+            app === "radarr"
+              ? "DownloadedMoviesScan"
+              : "DownloadedEpisodesScan",
           path: folderPath,
         }),
       })
@@ -721,7 +736,11 @@ export function ServarrMediaView({
             {(
               [
                 { id: "poster", icon: IconLayoutGrid, title: "Poster Grid" },
-                { id: "overview", icon: IconLayoutCards, title: "Overview Cards" },
+                {
+                  id: "overview",
+                  icon: IconLayoutCards,
+                  title: "Overview Cards",
+                },
                 { id: "banner", icon: IconPhoto, title: "Banner Cards" },
                 { id: "table", icon: IconLayoutList, title: "Table View" },
               ] as const
@@ -834,7 +853,9 @@ export function ServarrMediaView({
               isSelected={allSelected}
               onChange={(checked) => {
                 if (checked) {
-                  setSelectedIds(new Set(processedItems.map((i) => Number(i.id))))
+                  setSelectedIds(
+                    new Set(processedItems.map((i) => Number(i.id)))
+                  )
                 } else {
                   setSelectedIds(new Set())
                 }
@@ -890,7 +911,9 @@ export function ServarrMediaView({
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!bulkQualityId || selectedIds.size === 0 || isBulkApplying}
+                  disabled={
+                    !bulkQualityId || selectedIds.size === 0 || isBulkApplying
+                  }
                   onClick={() =>
                     applyBulkEdit({ qualityProfileId: Number(bulkQualityId) })
                   }
@@ -924,7 +947,9 @@ export function ServarrMediaView({
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!bulkRootFolder || selectedIds.size === 0 || isBulkApplying}
+                  disabled={
+                    !bulkRootFolder || selectedIds.size === 0 || isBulkApplying
+                  }
                   onClick={() =>
                     applyBulkEdit({ rootFolderPath: bulkRootFolder })
                   }

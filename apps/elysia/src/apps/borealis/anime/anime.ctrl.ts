@@ -1,14 +1,14 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { BorealisAnimeModel } from './anime.model'
-import { BorealisAnimeServ } from './anime.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { BorealisAnimeModel } from "./anime.model"
+import { BorealisAnimeServ } from "./anime.serv"
 
 // Split into small Elysia instances to avoid TS2589 (excessively deep type instantiation).
 const routes1 = new Elysia()
   .use(session())
 
   .get(
-    '',
+    "",
     {
       query: BorealisAnimeModel.catalogQuery,
       response: {
@@ -16,9 +16,10 @@ const routes1 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get anime catalog',
-        description: 'Retrieves paginated anime catalog with cursor or page, supporting comprehensive multi-field filtering.',
-        tags: ['Borealis - Anime'],
+        summary: "Get anime catalog",
+        description:
+          "Retrieves paginated anime catalog with cursor or page, supporting comprehensive multi-field filtering.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ query }) => {
@@ -27,15 +28,16 @@ const routes1 = new Elysia()
   )
 
   .get(
-    '/filters',
+    "/filters",
     {
       response: {
         200: BorealisAnimeModel.filtersResponse,
       },
       detail: {
-        summary: 'Get anime catalog filters',
-        description: 'Returns available filter facets and value counts for anime catalog.',
-        tags: ['Borealis - Anime'],
+        summary: "Get anime catalog filters",
+        description:
+          "Returns available filter facets and value counts for anime catalog.",
+        tags: ["Borealis - Anime"],
       },
     },
     async () => {
@@ -44,7 +46,7 @@ const routes1 = new Elysia()
   )
 
   .get(
-    '/:animeId',
+    "/:animeId",
     {
       params: BorealisAnimeModel.param,
       response: {
@@ -53,9 +55,10 @@ const routes1 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get anime overview',
-        description: 'Retrieves complete metadata overview for an anime item by ID.',
-        tags: ['Borealis - Anime'],
+        summary: "Get anime overview",
+        description:
+          "Retrieves complete metadata overview for an anime item by ID.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId } }) => {
@@ -64,7 +67,7 @@ const routes1 = new Elysia()
   )
 
   .post(
-    '/:animeId/refresh',
+    "/:animeId/refresh",
     {
       params: BorealisAnimeModel.param,
       response: {
@@ -74,9 +77,10 @@ const routes1 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Refresh anime metadata',
-        description: 'Enqueues background metadata refresh from external sources.',
-        tags: ['Borealis - Anime'],
+        summary: "Refresh anime metadata",
+        description:
+          "Enqueues background metadata refresh from external sources.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId }, session: userSession }) => {
@@ -89,7 +93,7 @@ const routes2 = new Elysia()
   .use(session())
 
   .get(
-    '/:animeId/similar',
+    "/:animeId/similar",
     {
       params: BorealisAnimeModel.param,
       query: BorealisAnimeModel.similarQuery,
@@ -99,9 +103,10 @@ const routes2 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get similar anime',
-        description: 'Retrieves algorithmic similarity recommendations (default 24 items).',
-        tags: ['Borealis - Anime'],
+        summary: "Get similar anime",
+        description:
+          "Retrieves algorithmic similarity recommendations (default 24 items).",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId }, query }) => {
@@ -110,7 +115,7 @@ const routes2 = new Elysia()
   )
 
   .get(
-    '/:animeId/relations',
+    "/:animeId/relations",
     {
       params: BorealisAnimeModel.param,
       response: {
@@ -119,9 +124,10 @@ const routes2 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get anime relations',
-        description: 'Retrieves cross-media relations and franchise connections.',
-        tags: ['Borealis - Anime'],
+        summary: "Get anime relations",
+        description:
+          "Retrieves cross-media relations and franchise connections.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId } }) => {
@@ -130,7 +136,7 @@ const routes2 = new Elysia()
   )
 
   .get(
-    '/:animeId/characters',
+    "/:animeId/characters",
     {
       params: BorealisAnimeModel.param,
       response: {
@@ -139,9 +145,9 @@ const routes2 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get anime characters',
-        description: 'Retrieves character cast and voice actor mappings.',
-        tags: ['Borealis - Anime'],
+        summary: "Get anime characters",
+        description: "Retrieves character cast and voice actor mappings.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId } }) => {
@@ -150,7 +156,7 @@ const routes2 = new Elysia()
   )
 
   .get(
-    '/:animeId/staff',
+    "/:animeId/staff",
     {
       params: BorealisAnimeModel.param,
       response: {
@@ -159,9 +165,9 @@ const routes2 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get anime staff',
-        description: 'Retrieves production staff and credits.',
-        tags: ['Borealis - Anime'],
+        summary: "Get anime staff",
+        description: "Retrieves production staff and credits.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId } }) => {
@@ -173,7 +179,7 @@ const routes3 = new Elysia()
   .use(session())
 
   .get(
-    '/:animeId/episodes',
+    "/:animeId/episodes",
     {
       params: BorealisAnimeModel.param,
       response: {
@@ -182,9 +188,9 @@ const routes3 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get anime episodes',
-        description: 'Retrieves list of anime episodes.',
-        tags: ['Borealis - Anime'],
+        summary: "Get anime episodes",
+        description: "Retrieves list of anime episodes.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId } }) => {
@@ -193,7 +199,7 @@ const routes3 = new Elysia()
   )
 
   .get(
-    '/:animeId/images',
+    "/:animeId/images",
     {
       params: BorealisAnimeModel.param,
       response: {
@@ -202,9 +208,9 @@ const routes3 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get anime images',
-        description: 'Retrieves poster, banner, and image gallery.',
-        tags: ['Borealis - Anime'],
+        summary: "Get anime images",
+        description: "Retrieves poster, banner, and image gallery.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId } }) => {
@@ -213,7 +219,7 @@ const routes3 = new Elysia()
   )
 
   .get(
-    '/:animeId/stats',
+    "/:animeId/stats",
     {
       params: BorealisAnimeModel.param,
       response: {
@@ -222,9 +228,10 @@ const routes3 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get anime statistics',
-        description: 'Retrieves score distribution, status counts, and aggregate metrics.',
-        tags: ['Borealis - Anime'],
+        summary: "Get anime statistics",
+        description:
+          "Retrieves score distribution, status counts, and aggregate metrics.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId } }) => {
@@ -233,7 +240,7 @@ const routes3 = new Elysia()
   )
 
   .get(
-    '/:animeId/friends',
+    "/:animeId/friends",
     {
       params: BorealisAnimeModel.param,
       response: {
@@ -242,9 +249,10 @@ const routes3 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get friends tracking anime',
-        description: 'Retrieves friends tracking status and standardized primary/secondary progress.',
-        tags: ['Borealis - Anime'],
+        summary: "Get friends tracking anime",
+        description:
+          "Retrieves friends tracking status and standardized primary/secondary progress.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId }, session: userSession }) => {
@@ -257,7 +265,7 @@ const routes4 = new Elysia()
   .use(session())
 
   .get(
-    '/:animeId/people',
+    "/:animeId/people",
     {
       params: BorealisAnimeModel.param,
       query: BorealisAnimeModel.peopleQuery,
@@ -267,9 +275,10 @@ const routes4 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get public people tracking anime',
-        description: 'Retrieves paginated public user list entries for this anime item.',
-        tags: ['Borealis - Anime'],
+        summary: "Get public people tracking anime",
+        description:
+          "Retrieves paginated public user list entries for this anime item.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId }, query }) => {
@@ -278,7 +287,7 @@ const routes4 = new Elysia()
   )
 
   .get(
-    '/:animeId/recommendations',
+    "/:animeId/recommendations",
     {
       params: BorealisAnimeModel.param,
       response: {
@@ -287,9 +296,9 @@ const routes4 = new Elysia()
         422: BorealisAnimeModel.validationError,
       },
       detail: {
-        summary: 'Get anime recommendations',
-        description: 'Retrieves user community recommendations.',
-        tags: ['Borealis - Anime'],
+        summary: "Get anime recommendations",
+        description: "Retrieves user community recommendations.",
+        tags: ["Borealis - Anime"],
       },
     },
     async ({ params: { animeId } }) => {
@@ -297,7 +306,7 @@ const routes4 = new Elysia()
     }
   )
 
-export const borealisAnime = new Elysia({ prefix: '/borealis/anime' })
+export const borealisAnime = new Elysia({ prefix: "/borealis/anime" })
   .use(routes1)
   .use(routes2)
   .use(routes3)

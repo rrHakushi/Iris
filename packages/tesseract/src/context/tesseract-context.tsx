@@ -66,14 +66,19 @@ function generateUuid(): string {
       crypto.getRandomValues(bytes)
       bytes[6] = (bytes[6]! & 0x0f) | 0x40
       bytes[8] = (bytes[8]! & 0x3f) | 0x80
-      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
+      const hex = Array.from(bytes, (b) =>
+        b.toString(16).padStart(2, "0")
+      ).join("")
       return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
     }
   }
   return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-${Math.random().toString(16).slice(2, 10)}`
 }
 
-function getOrCreateStorageId(storage: Storage | undefined, key: string): string {
+function getOrCreateStorageId(
+  storage: Storage | undefined,
+  key: string
+): string {
   const fallback = generateUuid()
   if (!storage) return fallback
   try {
@@ -301,9 +306,9 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
   const pendingReceivePlansRef = useRef<Map<string, PendingReceivePlan>>(
     new Map()
   )
-  const pendingOutgoingPullsRef = useRef<
-    Map<string, PendingOutgoingPullData>
-  >(new Map())
+  const pendingOutgoingPullsRef = useRef<Map<string, PendingOutgoingPullData>>(
+    new Map()
+  )
   const pendingOutgoingDirectRef = useRef<
     Map<string, PendingOutgoingDirectData>
   >(new Map())
@@ -442,7 +447,8 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
         }
 
         const totalBytes = specs.reduce((acc, s) => acc + s.size, 0)
-        const summary = payload.itemNames.slice(0, 2).join(", ") || specs[0]!.name
+        const summary =
+          payload.itemNames.slice(0, 2).join(", ") || specs[0]!.name
 
         if (isAuthenticatedRef.current && requireShelfApprovalRef.current) {
           pendingOutgoingPullsRef.current.set(payload.requestId, {
@@ -769,10 +775,7 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
           break
 
         case "relay:ctrl":
-          mesh?.handleRelayCtrlSignal(
-            event.data.fromPeerId,
-            event.data.payload
-          )
+          mesh?.handleRelayCtrlSignal(event.data.fromPeerId, event.data.payload)
           break
 
         case "relay:xfer":
@@ -823,8 +826,10 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
                 peerId: offer.fromPeerId,
                 peerAlias: offer.fromAlias,
                 itemsSummary:
-                  fileItems.map((i) => i.name).slice(0, 2).join(", ") ||
-                  "Direct Transfer",
+                  fileItems
+                    .map((i) => i.name)
+                    .slice(0, 2)
+                    .join(", ") || "Direct Transfer",
                 fileCount: fileItems.reduce(
                   (acc, i) => acc + (i.fileCount ?? 1),
                   0
@@ -927,7 +932,12 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
 
   // Connect signaling when mounted and session finishes initial resolution
   useEffect(() => {
-    if (!mounted || sessionStatus === "loading" || !selfDeviceId || !selfTabId) {
+    if (
+      !mounted ||
+      sessionStatus === "loading" ||
+      !selfDeviceId ||
+      !selfTabId
+    ) {
       return
     }
 
@@ -1121,9 +1131,8 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
       dataTransfer: DataTransfer,
       source: "drop" | "paste" = "drop"
     ): Promise<boolean> => {
-      const { extractDroppedDataTransfer } = await import(
-        "@NamelessLiberty/tesseract/lib/device-info"
-      )
+      const { extractDroppedDataTransfer } =
+        await import("@NamelessLiberty/tesseract/lib/device-info")
       const extracted = await extractDroppedDataTransfer(dataTransfer)
       let added = false
 
@@ -1497,7 +1506,10 @@ export function TesseractProvider({ children }: { children: React.ReactNode }) {
           mode: "direct",
           peerId: offer.fromPeerId,
           peerAlias: offer.fromAlias,
-          itemsSummary: fileItems.map((i) => i.name).slice(0, 2).join(", "),
+          itemsSummary: fileItems
+            .map((i) => i.name)
+            .slice(0, 2)
+            .join(", "),
           fileCount: fileItems.reduce((acc, i) => acc + (i.fileCount ?? 1), 0),
           totalBytes: offer.totalBytes,
           transferredBytes: 0,

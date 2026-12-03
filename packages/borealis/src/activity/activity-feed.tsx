@@ -17,7 +17,9 @@ export interface ActivityFeedProps {
   fetchPage: (page: number, limit: number) => Promise<ActivityFeedFetchResult>
   resetKey?: string | number
   limit?: number
-  renderComposer?: (prependItem: (item: ActivityItem) => void) => React.ReactNode
+  renderComposer?: (
+    prependItem: (item: ActivityItem) => void
+  ) => React.ReactNode
   emptyTitle?: string
   emptyDescription?: string
   showRetentionNote?: boolean
@@ -120,7 +122,10 @@ export function ActivityFeed({
   }, [hasMore, loading, loadingMore, error, page, loadPage])
 
   const prependItem = useCallback((item: ActivityItem) => {
-    setItems((prev) => [item, ...prev.filter((existing) => existing.id !== item.id)])
+    setItems((prev) => [
+      item,
+      ...prev.filter((existing) => existing.id !== item.id),
+    ])
   }, [])
 
   const handleDeleted = useCallback((id: string) => {
@@ -212,4 +217,3 @@ export function ActivityFeed({
     </div>
   )
 }
-

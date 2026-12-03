@@ -6,7 +6,10 @@ import { elysia } from "@/lib/elysia"
 import { AddPageDialog } from "./add-page-dialog"
 import { BookStructureDialog } from "./book-structure-dialog"
 import { DocSettingsDialog } from "./doc-settings-dialog"
-import { extractApiErrorMessage, type ReliquaryDocDetail } from "./reliquary-types"
+import {
+  extractApiErrorMessage,
+  type ReliquaryDocDetail,
+} from "./reliquary-types"
 
 interface ReliquaryContextValue {
   activeDoc: ReliquaryDocDetail | null
@@ -32,10 +35,14 @@ export function ReliquaryProvider({ children }: { children: React.ReactNode }) {
       const api = elysia.reliquary.docs({ docId: activeDoc.id }).bookmark
       const res = nextState ? await api.post() : await api.delete()
       if (res.error) {
-        toast.error(extractApiErrorMessage(res.error, "Failed to update bookmark"))
+        toast.error(
+          extractApiErrorMessage(res.error, "Failed to update bookmark")
+        )
         return
       }
-      setActiveDoc((prev) => (prev ? { ...prev, isBookmarked: nextState } : prev))
+      setActiveDoc((prev) =>
+        prev ? { ...prev, isBookmarked: nextState } : prev
+      )
     } catch (err) {
       toast.error(extractApiErrorMessage(err, "Failed to update bookmark"))
     }

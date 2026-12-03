@@ -24,7 +24,10 @@ export function cloneWithNewIds(node: AlgoNode): AlgoNode {
   }
 }
 
-function mapChildBranches(node: AlgoNode, fn: (list: AlgoNode[]) => AlgoNode[]): AlgoNode {
+function mapChildBranches(
+  node: AlgoNode,
+  fn: (list: AlgoNode[]) => AlgoNode[]
+): AlgoNode {
   return {
     ...node,
     ...(node.children ? { children: fn(node.children) } : {}),
@@ -59,20 +62,32 @@ export function updateNodeInTree(
 ): AlgoNode[] {
   return nodes.map((node) => {
     const updated = node.id === targetId ? updater(node) : node
-    return mapChildBranches(updated, (list) => updateNodeInTree(list, targetId, updater))
+    return mapChildBranches(updated, (list) =>
+      updateNodeInTree(list, targetId, updater)
+    )
   })
 }
 
-export function deleteNodeFromTree(nodes: AlgoNode[], targetId: string): AlgoNode[] {
+export function deleteNodeFromTree(
+  nodes: AlgoNode[],
+  targetId: string
+): AlgoNode[] {
   return nodes
     .filter((node) => node.id !== targetId)
-    .map((node) => mapChildBranches(node, (list) => deleteNodeFromTree(list, targetId)))
+    .map((node) =>
+      mapChildBranches(node, (list) => deleteNodeFromTree(list, targetId))
+    )
 }
 
-export function duplicateNodeInTree(nodes: AlgoNode[], targetId: string): AlgoNode[] {
+export function duplicateNodeInTree(
+  nodes: AlgoNode[],
+  targetId: string
+): AlgoNode[] {
   const result: AlgoNode[] = []
   for (const node of nodes) {
-    const mapped = mapChildBranches(node, (list) => duplicateNodeInTree(list, targetId))
+    const mapped = mapChildBranches(node, (list) =>
+      duplicateNodeInTree(list, targetId)
+    )
     result.push(mapped)
     if (node.id === targetId) {
       result.push(cloneWithNewIds(mapped))
@@ -97,7 +112,9 @@ export function moveNodeInTree(
     copy[swapIdx] = current
     return copy
   }
-  return nodes.map((node) => mapChildBranches(node, (list) => moveNodeInTree(list, targetId, direction)))
+  return nodes.map((node) =>
+    mapChildBranches(node, (list) => moveNodeInTree(list, targetId, direction))
+  )
 }
 
 export function insertChildInTree(
@@ -153,11 +170,16 @@ export function insertSiblingInTree(
     return copy
   }
   return nodes.map((node) =>
-    mapChildBranches(node, (list) => insertSiblingInTree(list, targetId, position, newNode))
+    mapChildBranches(node, (list) =>
+      insertSiblingInTree(list, targetId, position, newNode)
+    )
   )
 }
 
-export function findNodeInTree(nodes: AlgoNode[], targetId: string): AlgoNode | null {
+export function findNodeInTree(
+  nodes: AlgoNode[],
+  targetId: string
+): AlgoNode | null {
   for (const node of nodes) {
     if (node.id === targetId) return node
     const pools: AlgoNode[][] = [

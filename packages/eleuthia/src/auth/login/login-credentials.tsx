@@ -76,7 +76,10 @@ export function LoginCredentials({
 
         {/* Identifier Field */}
         <Field data-invalid={Boolean(credentialsError)}>
-          <FieldLabel htmlFor="identifier" className="text-xs font-medium text-foreground/90 sm:text-sm">
+          <FieldLabel
+            htmlFor="identifier"
+            className="text-xs font-medium text-foreground/90 sm:text-sm"
+          >
             {t("emailOrUsername")}
           </FieldLabel>
           <Input
@@ -103,7 +106,10 @@ export function LoginCredentials({
 
         {/* Password Field */}
         <Field data-invalid={Boolean(credentialsError)}>
-          <FieldLabel htmlFor="password" className="text-xs font-medium text-foreground/90 sm:text-sm">
+          <FieldLabel
+            htmlFor="password"
+            className="text-xs font-medium text-foreground/90 sm:text-sm"
+          >
             {t("password")}
           </FieldLabel>
           <div className="relative">

@@ -35,7 +35,7 @@ export function FormatCountryDistribution({
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
       {/* 1. Status Distribution */}
-      <Card className="flex h-[320px] flex-col rounded-2xl border border-frost bg-frost/50 p-5 backdrop-blur-xl shadow-xs transition-all hover:border-frost-bright hover:bg-frost/65">
+      <Card className="border-frost bg-frost/50 hover:border-frost-bright hover:bg-frost/65 flex h-[320px] flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
         <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-foreground uppercase">
           Status Distribution
         </h3>
@@ -66,7 +66,7 @@ export function FormatCountryDistribution({
       </Card>
 
       {/* 2. Format Distribution */}
-      <Card className="flex h-[320px] flex-col rounded-2xl border border-frost bg-frost/50 p-5 backdrop-blur-xl shadow-xs transition-all hover:border-frost-bright hover:bg-frost/65">
+      <Card className="border-frost bg-frost/50 hover:border-frost-bright hover:bg-frost/65 flex h-[320px] flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
         <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-foreground uppercase">
           Format Distribution
         </h3>
@@ -97,7 +97,7 @@ export function FormatCountryDistribution({
       </Card>
 
       {/* 3. Country Distribution */}
-      <Card className="flex h-[320px] flex-col rounded-2xl border border-frost bg-frost/50 p-5 backdrop-blur-xl shadow-xs transition-all hover:border-frost-bright hover:bg-frost/65">
+      <Card className="border-frost bg-frost/50 hover:border-frost-bright hover:bg-frost/65 flex h-[320px] flex-col rounded-2xl border p-5 shadow-xs backdrop-blur-xl transition-all">
         <h3 className="mb-3 shrink-0 font-heading text-sm font-semibold tracking-wide text-foreground uppercase">
           Country of Origin
         </h3>

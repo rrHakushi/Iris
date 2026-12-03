@@ -167,8 +167,7 @@ export default function ReliquaryBrowsePage() {
                 {filterKeys.map((key) => {
                   const Icon = CATEGORY_ICONS[key]
                   const isActive = selectedCategory === key
-                  const label =
-                    key === "all" ? t("categories.all") : tCat(key)
+                  const label = key === "all" ? t("categories.all") : tCat(key)
 
                   return (
                     <Button

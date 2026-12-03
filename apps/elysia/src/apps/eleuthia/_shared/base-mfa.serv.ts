@@ -1,6 +1,6 @@
-import { BaseService } from '../../../core/base/base.serv'
-import { BadRequest, Unauthorized } from '../../../core/errors/http-errors'
-import { signUserJwt } from '../../../core/utils/auth-crypto'
+import { BaseService } from "../../../core/base/base.serv"
+import { BadRequest, Unauthorized } from "../../../core/errors/http-errors"
+import { signUserJwt } from "../../../core/utils/auth-crypto"
 
 export interface MfaTicketPayload {
   userId: string
@@ -19,11 +19,17 @@ export abstract class BaseMfaService extends BaseService {
   /**
    * Resolves an active MFA ticket payload from cache, or throws HTTP 401 when missing/expired.
    */
-  protected async resolveMfaTicket(mfaTicket: string): Promise<MfaTicketPayload> {
+  protected async resolveMfaTicket(
+    mfaTicket: string
+  ): Promise<MfaTicketPayload> {
     // Step 1: Look up ephemeral MFA ticket in Redis/memory cache
-    const ticketData = await this.cache.get<MfaTicketPayload>(`auth:mfa-ticket:${mfaTicket}`)
+    const ticketData = await this.cache.get<MfaTicketPayload>(
+      `auth:mfa-ticket:${mfaTicket}`
+    )
     if (!ticketData?.userId) {
-      throw new Unauthorized('MFA challenge ticket is invalid or has expired. Please sign in again.')
+      throw new Unauthorized(
+        "MFA challenge ticket is invalid or has expired. Please sign in again."
+      )
     }
     return ticketData
   }
@@ -31,7 +37,10 @@ export abstract class BaseMfaService extends BaseService {
   /**
    * Increments failed MFA verification attempts for a ticket and invalidates it after `maxAttempts`.
    */
-  protected async recordFailedMfaAttempt(mfaTicket: string, maxAttempts = 5): Promise<void> {
+  protected async recordFailedMfaAttempt(
+    mfaTicket: string,
+    maxAttempts = 5
+  ): Promise<void> {
     // Step 1: Read current attempt count for this ticket
     const attemptKey = `auth:mfa-ticket:attempts:${mfaTicket}`
     const attempts = (await this.cache.get<number>(attemptKey)) || 0
@@ -40,7 +49,9 @@ export abstract class BaseMfaService extends BaseService {
     if (attempts + 1 >= maxAttempts) {
       await this.cache.del(`auth:mfa-ticket:${mfaTicket}`)
       await this.cache.del(attemptKey)
-      throw new BadRequest('Too many failed MFA verification attempts. Please sign in again.')
+      throw new BadRequest(
+        "Too many failed MFA verification attempts. Please sign in again."
+      )
     }
 
     // Step 3: Persist updated attempt counter with 5-minute TTL

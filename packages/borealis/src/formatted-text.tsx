@@ -13,7 +13,11 @@ interface BorealisFormattedTextProps {
 
 function normalizeUrl(href: string): string {
   let clean = href.trim()
-  if (!clean.startsWith("http://") && !clean.startsWith("https://") && !clean.startsWith("/")) {
+  if (
+    !clean.startsWith("http://") &&
+    !clean.startsWith("https://") &&
+    !clean.startsWith("/")
+  ) {
     clean = `https://${clean}`
   }
   return clean
@@ -32,7 +36,7 @@ function SpoilerBlock({ children }: { children: React.ReactNode }) {
             e.stopPropagation()
             setRevealed(true)
           }}
-          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-900 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-300 hover:bg-zinc-800 hover:text-amber-200 transition-colors cursor-pointer select-none"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-900 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-300 transition-colors select-none hover:bg-zinc-800 hover:text-amber-200"
         >
           <span>⚠️ Spoiler (click to show)</span>
         </button>
@@ -42,7 +46,7 @@ function SpoilerBlock({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="my-2 rounded-lg border border-zinc-700/80 bg-zinc-900/90 p-2.5 text-zinc-200">
-      <div className="mb-1.5 flex items-center justify-between text-[10px] font-mono font-bold text-zinc-400">
+      <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] font-bold text-zinc-400">
         <span>SPOILER</span>
         <button
           type="button"
@@ -51,7 +55,7 @@ function SpoilerBlock({ children }: { children: React.ReactNode }) {
             e.stopPropagation()
             setRevealed(false)
           }}
-          className="text-zinc-400 hover:text-zinc-100 hover:underline cursor-pointer"
+          className="cursor-pointer text-zinc-400 hover:text-zinc-100 hover:underline"
         >
           Hide
         </button>
@@ -82,9 +86,7 @@ function parseTokens(content: string, prefix: string): React.ReactNode[] {
     if (part.startsWith("~!") && part.endsWith("!~")) {
       const inner = part.slice(2, -2).trim()
       elements.push(
-        <SpoilerBlock key={key}>
-          {parseTokens(inner, `${key}-sp`)}
-        </SpoilerBlock>
+        <SpoilerBlock key={key}>{parseTokens(inner, `${key}-sp`)}</SpoilerBlock>
       )
       return
     }
@@ -103,10 +105,13 @@ function parseTokens(content: string, prefix: string): React.ReactNode[] {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center gap-0.5 font-semibold text-cyan-400 hover:text-cyan-300 underline underline-offset-2 transition-colors cursor-pointer select-text"
+          className="inline-flex cursor-pointer items-center gap-0.5 font-semibold text-cyan-400 underline underline-offset-2 transition-colors select-text hover:text-cyan-300"
         >
           <span>{label}</span>
-          <IconExternalLink className="size-2.5 inline opacity-80 shrink-0" aria-hidden="true" />
+          <IconExternalLink
+            className="inline size-2.5 shrink-0 opacity-80"
+            aria-hidden="true"
+          />
         </a>
       )
       return
@@ -136,10 +141,13 @@ function parseTokens(content: string, prefix: string): React.ReactNode[] {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center gap-0.5 font-medium text-cyan-400 hover:text-cyan-300 underline underline-offset-2 break-all transition-colors cursor-pointer select-text"
+          className="inline-flex cursor-pointer items-center gap-0.5 font-medium break-all text-cyan-400 underline underline-offset-2 transition-colors select-text hover:text-cyan-300"
         >
           <span>{part}</span>
-          <IconExternalLink className="size-2.5 inline opacity-80 shrink-0" aria-hidden="true" />
+          <IconExternalLink
+            className="inline size-2.5 shrink-0 opacity-80"
+            aria-hidden="true"
+          />
         </a>
       )
       return
@@ -171,7 +179,10 @@ export function BorealisFormattedText({
       .replace(/<strong\b[^>]*>(.*?)<\/strong>/gi, (_, s) => `**${s}**`)
       .replace(/<i\b[^>]*>(.*?)<\/i>/gi, (_, s) => `*${s}*`)
       .replace(/<em\b[^>]*>(.*?)<\/em>/gi, (_, s) => `*${s}*`)
-      .replace(/<a\b[^>]*href=["']([^"']*)["'][^>]*>(.*?)<\/a>/gi, (_, u, l) => `[${l}](${u})`)
+      .replace(
+        /<a\b[^>]*href=["']([^"']*)["'][^>]*>(.*?)<\/a>/gi,
+        (_, u, l) => `[${l}](${u})`
+      )
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/&amp;/g, "&")
       .replace(/&lt;/g, "<")
@@ -190,7 +201,7 @@ export function BorealisFormattedText({
   return (
     <div
       className={cn(
-        "select-text cursor-auto text-xs leading-relaxed text-zinc-200 font-normal",
+        "cursor-auto text-xs leading-relaxed font-normal text-zinc-200 select-text",
         maxLines && `line-clamp-${maxLines}`,
         className
       )}
@@ -199,4 +210,3 @@ export function BorealisFormattedText({
     </div>
   )
 }
-

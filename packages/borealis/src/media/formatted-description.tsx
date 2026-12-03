@@ -33,8 +33,14 @@ function normalizeLinkHref(href: string): {
   }
 
   // Rewrite legacy or shortcut internal paths to canonical Borealis list paths
-  if (cleanHref.startsWith("/borealis/media/") || cleanHref.startsWith("/IRIS-list/media/")) {
-    cleanHref = cleanHref.replace(/^\/(?:borealis|IRIS-list)\/media\//, "/borealis/")
+  if (
+    cleanHref.startsWith("/borealis/media/") ||
+    cleanHref.startsWith("/IRIS-list/media/")
+  ) {
+    cleanHref = cleanHref.replace(
+      /^\/(?:borealis|IRIS-list)\/media\//,
+      "/borealis/"
+    )
   } else if (cleanHref.startsWith("/character/")) {
     cleanHref = cleanHref.replace("/character/", "/borealis/characters/")
   } else if (

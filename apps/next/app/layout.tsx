@@ -18,7 +18,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 }
 
-
 const oxaniumHeading = Oxanium({
   subsets: ["latin"],
   variable: "--font-heading",
@@ -27,14 +26,19 @@ const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
 })
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(
     (() => {
       const url = process.env.NEXT_PUBLIC_URL
       if (!url) {
-        throw new Error("Missing required environment variable: NEXT_PUBLIC_URL")
+        throw new Error(
+          "Missing required environment variable: NEXT_PUBLIC_URL"
+        )
       }
       return url
     })()
@@ -73,8 +77,10 @@ export default async function RootLayout({
       className={cn(
         "dark antialiased",
         instrumentSans.variable,
-        oxaniumHeading.variable
-        , "font-mono", jetbrainsMono.variable)}
+        oxaniumHeading.variable,
+        "font-mono",
+        jetbrainsMono.variable
+      )}
     >
       <body
         suppressHydrationWarning

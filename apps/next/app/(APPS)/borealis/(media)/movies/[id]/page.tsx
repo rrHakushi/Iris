@@ -2,7 +2,10 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { elysia } from "@/lib/elysia"
 import { buildBorealisDetailMetadata } from "@/lib/borealis-metadata"
-import { MediaDetailView, toNormalizedMediaOverview } from "@NamelessLiberty/borealis"
+import {
+  MediaDetailView,
+  toNormalizedMediaOverview,
+} from "@NamelessLiberty/borealis"
 
 type Props = {
   params: Promise<{ id: string }>
@@ -28,7 +31,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 
     const title =
-      movieData.titlePrimary || movieData.titleSecondary || `Movie #${numericId}`
+      movieData.titlePrimary ||
+      movieData.titleSecondary ||
+      `Movie #${numericId}`
     return buildBorealisDetailMetadata({
       title: `Borealis | Movies > ${title}`,
       description: movieData.description

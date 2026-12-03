@@ -1,9 +1,9 @@
 import {
   ApplicationCommandOptionType,
   ChatInputCommandInteraction,
-} from "discord.js";
-import { Command } from "../../structures/Command";
-import { client } from "../../index";
+} from "discord.js"
+import { Command } from "../../structures/Command"
+import { client } from "../../index"
 
 export default class KiroshiCommand extends Command {
   constructor() {
@@ -24,7 +24,8 @@ export default class KiroshiCommand extends Command {
       options: [
         {
           name: "search",
-          description: "Search the web using Kiroshi (Eleuthia-connected users only).",
+          description:
+            "Search the web using Kiroshi (Eleuthia-connected users only).",
           type: ApplicationCommandOptionType.Subcommand,
           options: [
             {
@@ -71,11 +72,11 @@ Kiroshi web search commands.
 
 ### Details
 - **search**: Search the web via Kiroshi / SearXNG (requires an active Eleuthia connection).`,
-    });
+    })
   }
 
   public async slashCommandExecute(
-    _interaction: ChatInputCommandInteraction,
+    _interaction: ChatInputCommandInteraction
   ): Promise<void> {
     // Logic is handled by subcommands
   }

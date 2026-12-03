@@ -1,22 +1,25 @@
-import { Elysia } from 'elysia'
-import { verifyOAuthStateToken } from '@NamelessLiberty/connections'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaConnectionsModel } from './connections.model'
-import { EleuthiaConnectionsServ } from './connections.serv'
-import { Unauthorized, BadRequest } from '../../../core/errors/http-errors'
-import { validateReturnToUrl } from '../../../core/utils/network'
+import { Elysia } from "elysia"
+import { verifyOAuthStateToken } from "@NamelessLiberty/connections"
+import { session } from "../../../core/plugins/session"
+import { EleuthiaConnectionsModel } from "./connections.model"
+import { EleuthiaConnectionsServ } from "./connections.serv"
+import { Unauthorized, BadRequest } from "../../../core/errors/http-errors"
+import { validateReturnToUrl } from "../../../core/utils/network"
 
-export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' })
+export const eleuthiaConnections = new Elysia({
+  prefix: "/eleuthia/connections",
+})
   .use(session())
 
   // --- 1. GET /eleuthia/connections (Get connected accounts - 10 per page default) ---
   .get(
-    '/',
+    "/",
     {
       query: EleuthiaConnectionsModel.listConnectionsQuery,
       detail: {
-        summary: 'Get paginated connected accounts for authenticated user (10 per page default)',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Get paginated connected accounts for authenticated user (10 per page default)",
+        tags: ["Eleuthia Connections"],
       },
       response: {
         200: EleuthiaConnectionsModel.listConnectionsResponse,
@@ -32,12 +35,13 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 1b. POST /eleuthia/connections (Create connection with API Key / credentials) ---
   .post(
-    '/',
+    "/",
     {
       body: EleuthiaConnectionsModel.createConnectionBody,
       detail: {
-        summary: 'Create or update connected account with manual credentials or API Key',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Create or update connected account with manual credentials or API Key",
+        tags: ["Eleuthia Connections"],
       },
       response: {
         200: EleuthiaConnectionsModel.createConnectionResponse,
@@ -54,11 +58,12 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 2. GET /eleuthia/connections/providers (Get available third-party providers) ---
   .get(
-    '/providers',
+    "/providers",
     {
       detail: {
-        summary: 'Get available third-party integration providers and capability matrix',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Get available third-party integration providers and capability matrix",
+        tags: ["Eleuthia Connections"],
       },
       response: {
         200: EleuthiaConnectionsModel.listProvidersResponse,
@@ -71,12 +76,13 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 2b. GET /eleuthia/connections/search (Search media via provider proxy) ---
   .get(
-    '/search',
+    "/search",
     {
       query: EleuthiaConnectionsModel.searchQuery,
       detail: {
-        summary: 'Search media or lookup external item ID via third-party provider proxy',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Search media or lookup external item ID via third-party provider proxy",
+        tags: ["Eleuthia Connections"],
       },
       response: {
         200: EleuthiaConnectionsModel.searchResponse,
@@ -93,13 +99,14 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 3. GET /eleuthia/connections/:connectionId/auth (Get OAuth initiation URL for provider) ---
   .get(
-    '/:connectionId/auth',
+    "/:connectionId/auth",
     {
       params: EleuthiaConnectionsModel.connectionParam,
       query: EleuthiaConnectionsModel.getAuthUrlQuery,
       detail: {
-        summary: 'Get OAuth initiation URL and CSRF state token for target connection or provider',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Get OAuth initiation URL and CSRF state token for target connection or provider",
+        tags: ["Eleuthia Connections"],
       },
       response: {
         200: EleuthiaConnectionsModel.getAuthUrlResponse,
@@ -121,8 +128,8 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
         ;(cookie as any).oauth_state.set({
           value: authResult.state,
           httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
+          sameSite: "lax",
+          path: "/",
           maxAge: 600,
         })
       }
@@ -133,13 +140,14 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 4. GET /eleuthia/connections/:connectionId/callback (OAuth callback handler) ---
   .get(
-    '/:connectionId/callback',
+    "/:connectionId/callback",
     {
       params: EleuthiaConnectionsModel.connectionParam,
       query: EleuthiaConnectionsModel.callbackQuery,
       detail: {
-        summary: 'OAuth callback handler to exchange code and persist encrypted tokens',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "OAuth callback handler to exchange code and persist encrypted tokens",
+        tags: ["Eleuthia Connections"],
       },
     },
     async ({ params, query, cookie, request, session: userSession }) => {
@@ -149,13 +157,16 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
       // Check for OAuth error from provider
       if (query.error) {
-        if (request.headers.get('accept')?.includes('text/html')) {
+        if (request.headers.get("accept")?.includes("text/html")) {
           const redirectUrl = validateReturnToUrl(
             statePayload?.returnTo,
-            'http://localhost:3000/settings?tab=connections'
+            "http://localhost:3000/settings?tab=connections"
           )
-          redirectUrl.searchParams.set('tab', 'connections')
-          redirectUrl.searchParams.set('error', query.error_description || query.error)
+          redirectUrl.searchParams.set("tab", "connections")
+          redirectUrl.searchParams.set(
+            "error",
+            query.error_description || query.error
+          )
           return Response.redirect(redirectUrl.toString(), 302)
         }
         throw new BadRequest(query.error_description || query.error)
@@ -163,7 +174,7 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
       const userId = userSession.user?.id || statePayload?.userId
       if (!userId) {
-        throw new Unauthorized('Authentication required')
+        throw new Unauthorized("Authentication required")
       }
 
       const effectiveQuery = {
@@ -183,13 +194,16 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
         } catch {}
       }
 
-      if (request.headers.get('accept')?.includes('text/html')) {
+      if (request.headers.get("accept")?.includes("text/html")) {
         const redirectUrl = validateReturnToUrl(
           statePayload?.returnTo,
-          'http://localhost:3000/settings?tab=connections'
+          "http://localhost:3000/settings?tab=connections"
         )
-        redirectUrl.searchParams.set('tab', 'connections')
-        redirectUrl.searchParams.set('connected', params.connectionId.toLowerCase())
+        redirectUrl.searchParams.set("tab", "connections")
+        redirectUrl.searchParams.set(
+          "connected",
+          params.connectionId.toLowerCase()
+        )
         return Response.redirect(redirectUrl.toString(), 302)
       }
 
@@ -199,12 +213,13 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 4b. GET /eleuthia/connections/callback (Fallback OAuth callback handler) ---
   .get(
-    '/callback',
+    "/callback",
     {
       query: EleuthiaConnectionsModel.callbackQuery,
       detail: {
-        summary: 'Fallback OAuth callback handler to exchange code and persist encrypted tokens',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Fallback OAuth callback handler to exchange code and persist encrypted tokens",
+        tags: ["Eleuthia Connections"],
       },
     },
     async ({ query, cookie, request, session: userSession }) => {
@@ -213,13 +228,16 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
       const statePayload = rawState ? verifyOAuthStateToken(rawState) : null
 
       if (query.error) {
-        if (request.headers.get('accept')?.includes('text/html')) {
+        if (request.headers.get("accept")?.includes("text/html")) {
           const redirectUrl = validateReturnToUrl(
             statePayload?.returnTo,
-            'http://localhost:3000/settings?tab=connections'
+            "http://localhost:3000/settings?tab=connections"
           )
-          redirectUrl.searchParams.set('tab', 'connections')
-          redirectUrl.searchParams.set('error', query.error_description || query.error)
+          redirectUrl.searchParams.set("tab", "connections")
+          redirectUrl.searchParams.set(
+            "error",
+            query.error_description || query.error
+          )
           return Response.redirect(redirectUrl.toString(), 302)
         }
         throw new BadRequest(query.error_description || query.error)
@@ -227,10 +245,10 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
       const userId = userSession.user?.id || statePayload?.userId
       if (!userId) {
-        throw new Unauthorized('Authentication required')
+        throw new Unauthorized("Authentication required")
       }
 
-      const providerKey = statePayload?.provider?.toLowerCase() || 'connection'
+      const providerKey = statePayload?.provider?.toLowerCase() || "connection"
       const effectiveQuery = {
         ...query,
         state: rawState || query.state,
@@ -248,13 +266,13 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
         } catch {}
       }
 
-      if (request.headers.get('accept')?.includes('text/html')) {
+      if (request.headers.get("accept")?.includes("text/html")) {
         const redirectUrl = validateReturnToUrl(
           statePayload?.returnTo,
-          'http://localhost:3000/settings?tab=connections'
+          "http://localhost:3000/settings?tab=connections"
         )
-        redirectUrl.searchParams.set('tab', 'connections')
-        redirectUrl.searchParams.set('connected', providerKey)
+        redirectUrl.searchParams.set("tab", "connections")
+        redirectUrl.searchParams.set("connected", providerKey)
         return Response.redirect(redirectUrl.toString(), 302)
       }
 
@@ -264,12 +282,13 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 5. POST /eleuthia/connections/:connectionId/sync (Trigger manual sync with provider) ---
   .post(
-    '/:connectionId/sync',
+    "/:connectionId/sync",
     {
       params: EleuthiaConnectionsModel.connectionParam,
       detail: {
-        summary: 'Trigger immediate synchronization of library or watchlist from provider',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Trigger immediate synchronization of library or watchlist from provider",
+        tags: ["Eleuthia Connections"],
       },
       response: {
         200: EleuthiaConnectionsModel.syncResponse,
@@ -289,12 +308,13 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 6. POST /eleuthia/connections/:connectionId/test (Test connection to provider) ---
   .post(
-    '/:connectionId/test',
+    "/:connectionId/test",
     {
       params: EleuthiaConnectionsModel.connectionParam,
       detail: {
-        summary: 'Test connection health and validity against external provider API',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Test connection health and validity against external provider API",
+        tags: ["Eleuthia Connections"],
       },
       response: {
         200: EleuthiaConnectionsModel.testConnectionResponse,
@@ -314,12 +334,13 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 7. GET /eleuthia/connections/:connectionId (Get connected account info) ---
   .get(
-    '/:connectionId',
+    "/:connectionId",
     {
       params: EleuthiaConnectionsModel.connectionParam,
       detail: {
-        summary: 'Get single connected account info strictly by connection ID (UUID)',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Get single connected account info strictly by connection ID (UUID)",
+        tags: ["Eleuthia Connections"],
       },
       response: {
         200: EleuthiaConnectionsModel.singleConnectionResponse,
@@ -339,13 +360,14 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 8. PATCH /eleuthia/connections/:connectionId (Update connected account settings) ---
   .patch(
-    '/:connectionId',
+    "/:connectionId",
     {
       params: EleuthiaConnectionsModel.connectionParam,
       body: EleuthiaConnectionsModel.updateConnectionBody,
       detail: {
-        summary: 'Update integration settings or profile info strictly by connection ID (UUID)',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Update integration settings or profile info strictly by connection ID (UUID)",
+        tags: ["Eleuthia Connections"],
       },
       response: {
         200: EleuthiaConnectionsModel.updateConnectionResponse,
@@ -366,12 +388,13 @@ export const eleuthiaConnections = new Elysia({ prefix: '/eleuthia/connections' 
 
   // --- 9. DELETE /eleuthia/connections/:connectionId (Disconnect account) ---
   .delete(
-    '/:connectionId',
+    "/:connectionId",
     {
       params: EleuthiaConnectionsModel.connectionParam,
       detail: {
-        summary: 'Disconnect and delete integration record strictly by connection ID (UUID)',
-        tags: ['Eleuthia Connections'],
+        summary:
+          "Disconnect and delete integration record strictly by connection ID (UUID)",
+        tags: ["Eleuthia Connections"],
       },
       response: {
         200: EleuthiaConnectionsModel.deleteConnectionResponse,

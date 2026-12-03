@@ -168,7 +168,7 @@ export default function GeneratorPage() {
                 {entropyInfo.entropyBits} bits
               </span>
             </div>
-            <span className="text-[11px] font-mono font-semibold tracking-wider uppercase text-foreground">
+            <span className="font-mono text-[11px] font-semibold tracking-wider text-foreground uppercase">
               {entropyInfo.label}
             </span>
           </div>

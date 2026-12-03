@@ -24,7 +24,10 @@ export function BorealisCardExtras({
     return null
   }
 
-  if (Boolean(data.listStatus) || (config.showProgress !== false && Boolean(data.progress))) {
+  if (
+    Boolean(data.listStatus) ||
+    (config.showProgress !== false && Boolean(data.progress))
+  ) {
     return null
   }
 

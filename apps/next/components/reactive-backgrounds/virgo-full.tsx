@@ -22,4 +22,3 @@ export function VirgoFullBackground(props: ReactiveBackgroundVariantProps) {
     />
   )
 }
-

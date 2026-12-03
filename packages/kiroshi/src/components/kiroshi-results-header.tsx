@@ -18,7 +18,10 @@ export interface KiroshiResultsHeaderProps {
   numberOfResults?: number
   onSubmitSearch: (newQuery: string) => void
   onSelectCategory: (categoryId: string) => void
-  onChangeFilter: (key: "timeRange" | "language" | "safeSearch", value: string) => void
+  onChangeFilter: (
+    key: "timeRange" | "language" | "safeSearch",
+    value: string
+  ) => void
 }
 
 export const KiroshiResultsHeader = memo(function KiroshiResultsHeader({
@@ -35,7 +38,7 @@ export const KiroshiResultsHeader = memo(function KiroshiResultsHeader({
 }: KiroshiResultsHeaderProps): React.JSX.Element {
   return (
     <header className="sticky top-0 z-30 border-b border-border/50 bg-background/95 backdrop-blur-md">
-      <div className="flex w-full flex-col gap-2 px-4 sm:px-6 lg:px-8 pt-2.5 sm:pt-3 pb-2">
+      <div className="flex w-full flex-col gap-2 px-4 pt-2.5 pb-2 sm:px-6 sm:pt-3 lg:px-8">
         {/* Row 1: Logo + Compact Search Input */}
         <div className="flex items-center gap-3">
           <Link
@@ -48,11 +51,11 @@ export const KiroshiResultsHeader = memo(function KiroshiResultsHeader({
               alt="Kiroshi"
               width={36}
               height={36}
-              className="size-8 sm:size-9 rounded-full object-contain"
+              className="size-8 rounded-full object-contain sm:size-9"
             />
           </Link>
 
-          <div className="flex-1 max-w-2xl min-w-0">
+          <div className="max-w-2xl min-w-0 flex-1">
             <KiroshiSearchInput
               initialValue={query}
               variant="compact"

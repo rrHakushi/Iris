@@ -7,10 +7,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Badge } from "@workspace/ui/components/badge"
 import { Sheet, SheetHeader, SheetTitle } from "@workspace/ui/components/sheet"
 import { IconChevronDown } from "@tabler/icons-react"
-import type {
-  SidebarItemChild,
-  SidebarSection,
-} from "@/types/sidebar-config"
+import type { SidebarItemChild, SidebarSection } from "@/types/sidebar-config"
 import { formatBadgeNumber } from "@/lib/numbers"
 import { hasActiveDescendant, isRouteActive } from "@/lib/navigation"
 import { IrisUserMenu } from "./iris-user-menu"
@@ -44,12 +41,20 @@ function renderMobileSubItems(
             ? child.isActive
             : isRouteActive(pathname, child.href, searchParams)
         const nested =
-          depth < MAX_MOBILE_NAV_DEPTH && child.children && child.children.length > 0
+          depth < MAX_MOBILE_NAV_DEPTH &&
+          child.children &&
+          child.children.length > 0
             ? child.children
             : undefined
         const isNestedActive =
           !!nested &&
-          hasActiveDescendant(child, pathname, searchParams, MAX_MOBILE_NAV_DEPTH, depth + 1)
+          hasActiveDescendant(
+            child,
+            pathname,
+            searchParams,
+            MAX_MOBILE_NAV_DEPTH,
+            depth + 1
+          )
         const isSubOpen =
           openItems[subKey] !== undefined ? openItems[subKey] : isNestedActive
 
@@ -60,7 +65,9 @@ function renderMobileSubItems(
                 <button
                   type="button"
                   onClick={() =>
-                    child.href ? handleNavigate(child.href, child.onClick) : toggleItem(subKey)
+                    child.href
+                      ? handleNavigate(child.href, child.onClick)
+                      : toggleItem(subKey)
                   }
                   className={cn(
                     "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-start text-xs font-medium transition-colors",
@@ -72,7 +79,9 @@ function renderMobileSubItems(
                   )}
                 >
                   {child.icon && (
-                    <span className="shrink-0 [&>svg]:size-3.5">{child.icon}</span>
+                    <span className="shrink-0 [&>svg]:size-3.5">
+                      {child.icon}
+                    </span>
                   )}
                   <span className="truncate">{child.label}</span>
                 </button>
@@ -136,7 +145,6 @@ function renderMobileSubItems(
     </div>
   )
 }
-
 
 export interface IrisMobileLauncherProps {
   open: boolean
@@ -266,7 +274,7 @@ export function IrisMobileLauncher({
               )}
 
               {isExpanded && (
-                <div className="rounded-2xl border border-border/50 bg-card/50 p-1.5 shadow-xs space-y-1">
+                <div className="space-y-1 rounded-2xl border border-border/50 bg-card/50 p-1.5 shadow-xs">
                   {section.items.map((item, iIdx) => {
                     const itemKey = item.dataKey || item.label || `item-${iIdx}`
                     const hasChildren = !!(
@@ -376,9 +384,7 @@ export function IrisMobileLauncher({
                               type="button"
                               onClick={() => toggleItem(itemKey)}
                               className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-                              aria-label={
-                                isOpen ? t("collapse") : t("expand")
-                              }
+                              aria-label={isOpen ? t("collapse") : t("expand")}
                             >
                               <IconChevronDown
                                 className={cn(

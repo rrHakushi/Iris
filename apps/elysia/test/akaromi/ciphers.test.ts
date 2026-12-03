@@ -1,9 +1,13 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
-import { Elysia, ValidationError } from 'elysia'
-import { akaromiCiphers } from '../../src/apps/akaromi/ciphers/ciphers.ctrl'
-import { isHttpError } from '../../src/core/errors/http-errors'
-import { signUserJwt } from '../../src/core/utils/auth-crypto'
-import { prisma, type PassCipherType, type PassRepromptType } from '@NamelessLiberty/db'
+import { describe, expect, it, beforeEach } from "bun:test"
+import { Elysia, ValidationError } from "elysia"
+import { akaromiCiphers } from "../../src/apps/akaromi/ciphers/ciphers.ctrl"
+import { isHttpError } from "../../src/core/errors/http-errors"
+import { signUserJwt } from "../../src/core/utils/auth-crypto"
+import {
+  prisma,
+  type PassCipherType,
+  type PassRepromptType,
+} from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for PassCipher and User
@@ -38,17 +42,17 @@ function setupPrismaMock() {
   mockCiphers = []
   mockUsers = [
     {
-      id: '00000000-0000-0000-0000-000000000001',
-      username: 'alice',
-      email: 'alice@example.com',
+      id: "00000000-0000-0000-0000-000000000001",
+      username: "alice",
+      email: "alice@example.com",
       permissions: [],
       customization: {},
       passwordChangedAt: null,
     },
     {
-      id: '00000000-0000-0000-0000-000000000002',
-      username: 'bob',
-      email: 'bob@example.com',
+      id: "00000000-0000-0000-0000-000000000002",
+      username: "bob",
+      email: "bob@example.com",
       permissions: [],
       customization: {},
       passwordChangedAt: null,
@@ -65,18 +69,20 @@ function setupPrismaMock() {
     return (
       mockCiphers.find(
         (c) =>
-          c.id === where.id &&
-          (where.userId ? c.userId === where.userId : true)
+          c.id === where.id && (where.userId ? c.userId === where.userId : true)
       ) ?? null
     )
   }
 
   // Mock PassCipher findMany
-  ;((prisma as any).passCipher.findMany as any) = async ({ where, orderBy }: any) => {
+  ;((prisma as any).passCipher.findMany as any) = async ({
+    where,
+    orderBy,
+  }: any) => {
     let result = mockCiphers.filter((c) => {
       if (where.userId && c.userId !== where.userId) return false
       if (where.type && c.type !== where.type) return false
-      if (typeof where.favorite === 'boolean' && c.favorite !== where.favorite)
+      if (typeof where.favorite === "boolean" && c.favorite !== where.favorite)
         return false
       if (where.deletedAt) {
         if (where.deletedAt.not !== undefined && c.deletedAt === null)
@@ -106,7 +112,7 @@ function setupPrismaMock() {
       userId: data.userId,
       type: data.type,
       favorite: data.favorite ?? false,
-      reprompt: data.reprompt ?? 'NONE',
+      reprompt: data.reprompt ?? "NONE",
       encryptedTitle: data.encryptedTitle,
       encryptedData: data.encryptedData,
       deletedAt: null,
@@ -118,13 +124,18 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher update
-  ;((prisma as any).passCipher.update as any) = async ({ where, data }: any) => {
+  ;((prisma as any).passCipher.update as any) = async ({
+    where,
+    data,
+  }: any) => {
     const cipher = mockCiphers.find((c) => c.id === where.id)
-    if (!cipher) throw new Error('Cipher not found')
+    if (!cipher) throw new Error("Cipher not found")
 
     if (data.type !== undefined) cipher.type = data.type
-    if (data.encryptedTitle !== undefined) cipher.encryptedTitle = data.encryptedTitle
-    if (data.encryptedData !== undefined) cipher.encryptedData = data.encryptedData
+    if (data.encryptedTitle !== undefined)
+      cipher.encryptedTitle = data.encryptedTitle
+    if (data.encryptedData !== undefined)
+      cipher.encryptedData = data.encryptedData
     if (data.favorite !== undefined) cipher.favorite = data.favorite
     if (data.reprompt !== undefined) cipher.reprompt = data.reprompt
     if (data.deletedAt !== undefined) cipher.deletedAt = data.deletedAt
@@ -136,7 +147,7 @@ function setupPrismaMock() {
   // Mock PassCipher delete
   ;((prisma as any).passCipher.delete as any) = async ({ where }: any) => {
     const index = mockCiphers.findIndex((c) => c.id === where.id)
-    if (index === -1) throw new Error('Cipher not found')
+    if (index === -1) throw new Error("Cipher not found")
     const deleted = mockCiphers.splice(index, 1)[0]
     return deleted
   }
@@ -146,7 +157,11 @@ function setupPrismaMock() {
     const initialCount = mockCiphers.length
     mockCiphers = mockCiphers.filter((c) => {
       if (where.userId && c.userId !== where.userId) return true
-      if (where.deletedAt && where.deletedAt.not !== undefined && c.deletedAt === null) {
+      if (
+        where.deletedAt &&
+        where.deletedAt.not !== undefined &&
+        c.deletedAt === null
+      ) {
         return true
       }
       return false
@@ -168,10 +183,10 @@ const app = new Elysia()
     if (error instanceof ValidationError) {
       set.status = 422
       return {
-        type: 'validation',
-        title: 'Unprocessable Content',
+        type: "validation",
+        title: "Unprocessable Content",
         status: 422,
-        code: 'validation',
+        code: "validation",
         detail: error.message,
       }
     }
@@ -182,27 +197,27 @@ const app = new Elysia()
 // Test Suite
 // -----------------------------------------------------------------------------
 
-describe('Comprehensive Akaromi Ciphers Test Suite', () => {
+describe("Comprehensive Akaromi Ciphers Test Suite", () => {
   let aliceToken: string
   let bobToken: string
 
-  const ALICE_ID = '00000000-0000-0000-0000-000000000001'
-  const BOB_ID = '00000000-0000-0000-0000-000000000002'
+  const ALICE_ID = "00000000-0000-0000-0000-000000000001"
+  const BOB_ID = "00000000-0000-0000-0000-000000000002"
 
   beforeEach(async () => {
-    Bun.env.JWT_SECRET = 'test-iris-secret-key-at-least-32-chars!'
+    Bun.env.JWT_SECRET = "test-iris-secret-key-at-least-32-chars!"
     setupPrismaMock()
 
     aliceToken = await signUserJwt({
       id: ALICE_ID,
-      username: 'alice',
-      email: 'alice@example.com',
+      username: "alice",
+      email: "alice@example.com",
     })
 
     bobToken = await signUserJwt({
       id: BOB_ID,
-      username: 'bob',
-      email: 'bob@example.com',
+      username: "bob",
+      email: "bob@example.com",
     })
   })
 
@@ -210,18 +225,18 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
   // 1. GET /akaromi/ciphers
   // ===========================================================================
 
-  describe('GET /akaromi/ciphers', () => {
-    it('fails (401) when Authorization header is missing', async () => {
+  describe("GET /akaromi/ciphers", () => {
+    it("fails (401) when Authorization header is missing", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers', { method: 'GET' })
+        new Request("http://localhost/akaromi/ciphers", { method: "GET" })
       )
       expect(res.status).toBe(401)
     })
 
-    it('returns empty array when user has no ciphers', async () => {
+    it("returns empty array when user has no ciphers", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers', {
-          method: 'GET',
+        new Request("http://localhost/akaromi/ciphers", {
+          method: "GET",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -232,53 +247,53 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
       expect(data.ciphers.length).toBe(0)
     })
 
-    it('lists user ciphers and filters by type, favorite, and trash', async () => {
+    it("lists user ciphers and filters by type, favorite, and trash", async () => {
       // Create test ciphers
       mockCiphers.push(
         {
-          id: 'c1',
+          id: "c1",
           userId: ALICE_ID,
-          type: 'LOGIN',
+          type: "LOGIN",
           favorite: true,
-          reprompt: 'NONE',
-          encryptedTitle: 'enc_google',
-          encryptedData: 'enc_data_1',
+          reprompt: "NONE",
+          encryptedTitle: "enc_google",
+          encryptedData: "enc_data_1",
           deletedAt: null,
           createdAt: new Date(),
           updatedAt: new Date(Date.now() + 1000),
         },
         {
-          id: 'c2',
+          id: "c2",
           userId: ALICE_ID,
-          type: 'SSH_KEY',
+          type: "SSH_KEY",
           favorite: false,
-          reprompt: 'REQUIRE_MASTER_PASSWORD',
-          encryptedTitle: 'enc_github_ssh',
-          encryptedData: 'enc_data_2',
+          reprompt: "REQUIRE_MASTER_PASSWORD",
+          encryptedTitle: "enc_github_ssh",
+          encryptedData: "enc_data_2",
           deletedAt: null,
           createdAt: new Date(),
           updatedAt: new Date(),
         },
         {
-          id: 'c3',
+          id: "c3",
           userId: ALICE_ID,
-          type: 'LOGIN',
+          type: "LOGIN",
           favorite: false,
-          reprompt: 'NONE',
-          encryptedTitle: 'enc_trashed_login',
-          encryptedData: 'enc_data_3',
+          reprompt: "NONE",
+          encryptedTitle: "enc_trashed_login",
+          encryptedData: "enc_data_3",
           deletedAt: new Date(),
           createdAt: new Date(),
           updatedAt: new Date(),
         },
         {
-          id: 'c_bob',
+          id: "c_bob",
           userId: BOB_ID,
-          type: 'LOGIN',
+          type: "LOGIN",
           favorite: true,
-          reprompt: 'NONE',
-          encryptedTitle: 'enc_bob_secret',
-          encryptedData: 'enc_bob_data',
+          reprompt: "NONE",
+          encryptedTitle: "enc_bob_secret",
+          encryptedData: "enc_bob_data",
           deletedAt: null,
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -287,53 +302,55 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
 
       // 1. List active only (trash=false)
       const resActive = await app.handle(
-        new Request('http://localhost/akaromi/ciphers?trash=false', {
-          method: 'GET',
+        new Request("http://localhost/akaromi/ciphers?trash=false", {
+          method: "GET",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(resActive.status).toBe(200)
       const dataActive = await resActive.json()
       expect(dataActive.ciphers.length).toBe(2)
-      expect(dataActive.ciphers.find((c: any) => c.id === 'c3')).toBeUndefined()
+      expect(dataActive.ciphers.find((c: any) => c.id === "c3")).toBeUndefined()
       // Bob's cipher is never returned
-      expect(dataActive.ciphers.find((c: any) => c.id === 'c_bob')).toBeUndefined()
+      expect(
+        dataActive.ciphers.find((c: any) => c.id === "c_bob")
+      ).toBeUndefined()
 
       // 2. Filter by type
       const resType = await app.handle(
-        new Request('http://localhost/akaromi/ciphers?type=SSH_KEY', {
-          method: 'GET',
+        new Request("http://localhost/akaromi/ciphers?type=SSH_KEY", {
+          method: "GET",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(resType.status).toBe(200)
       const dataType = await resType.json()
       expect(dataType.ciphers.length).toBe(1)
-      expect(dataType.ciphers[0].id).toBe('c2')
+      expect(dataType.ciphers[0].id).toBe("c2")
 
       // 3. Filter by favorite
       const resFav = await app.handle(
-        new Request('http://localhost/akaromi/ciphers?favorite=true', {
-          method: 'GET',
+        new Request("http://localhost/akaromi/ciphers?favorite=true", {
+          method: "GET",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(resFav.status).toBe(200)
       const dataFav = await resFav.json()
       expect(dataFav.ciphers.length).toBe(1)
-      expect(dataFav.ciphers[0].id).toBe('c1')
+      expect(dataFav.ciphers[0].id).toBe("c1")
 
       // 4. List trash only
       const resTrash = await app.handle(
-        new Request('http://localhost/akaromi/ciphers?trash=true', {
-          method: 'GET',
+        new Request("http://localhost/akaromi/ciphers?trash=true", {
+          method: "GET",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(resTrash.status).toBe(200)
       const dataTrash = await resTrash.json()
       expect(dataTrash.ciphers.length).toBe(1)
-      expect(dataTrash.ciphers[0].id).toBe('c3')
+      expect(dataTrash.ciphers[0].id).toBe("c3")
     })
   })
 
@@ -341,82 +358,82 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
   // 2. POST /akaromi/ciphers
   // ===========================================================================
 
-  describe('POST /akaromi/ciphers', () => {
-    it('fails (401) when Authorization header is missing', async () => {
+  describe("POST /akaromi/ciphers", () => {
+    it("fails (401) when Authorization header is missing", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        new Request("http://localhost/akaromi/ciphers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            type: 'LOGIN',
-            encryptedTitle: 'title',
-            encryptedData: 'data',
+            type: "LOGIN",
+            encryptedTitle: "title",
+            encryptedData: "data",
           }),
         })
       )
       expect(res.status).toBe(401)
     })
 
-    it('fails (422) on missing required fields', async () => {
+    it("fails (422) on missing required fields", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers', {
-          method: 'POST',
+        new Request("http://localhost/akaromi/ciphers", {
+          method: "POST",
           headers: {
             Authorization: `Bearer ${aliceToken}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             // Missing encryptedTitle and encryptedData
-            type: 'LOGIN',
+            type: "LOGIN",
           }),
         })
       )
       expect(res.status).toBe(422)
     })
 
-    it('fails (400) when title is whitespace only', async () => {
+    it("fails (400) when title is whitespace only", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers', {
-          method: 'POST',
+        new Request("http://localhost/akaromi/ciphers", {
+          method: "POST",
           headers: {
             Authorization: `Bearer ${aliceToken}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            type: 'LOGIN',
-            encryptedTitle: '   ',
-            encryptedData: 'valid_data',
+            type: "LOGIN",
+            encryptedTitle: "   ",
+            encryptedData: "valid_data",
           }),
         })
       )
       expect(res.status).toBe(400)
     })
 
-    it('successfully creates a LOGIN cipher with favorite flags', async () => {
+    it("successfully creates a LOGIN cipher with favorite flags", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers', {
-          method: 'POST',
+        new Request("http://localhost/akaromi/ciphers", {
+          method: "POST",
           headers: {
             Authorization: `Bearer ${aliceToken}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            type: 'LOGIN',
-            encryptedTitle: 'enc_proton_login',
-            encryptedData: 'enc_proton_payload',
+            type: "LOGIN",
+            encryptedTitle: "enc_proton_login",
+            encryptedData: "enc_proton_payload",
             favorite: true,
-            reprompt: 'REQUIRE_MASTER_PASSWORD',
+            reprompt: "REQUIRE_MASTER_PASSWORD",
           }),
         })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(data.cipher.type).toBe('LOGIN')
-      expect(data.cipher.encryptedTitle).toBe('enc_proton_login')
-      expect(data.cipher.encryptedData).toBe('enc_proton_payload')
+      expect(data.cipher.type).toBe("LOGIN")
+      expect(data.cipher.encryptedTitle).toBe("enc_proton_login")
+      expect(data.cipher.encryptedData).toBe("enc_proton_payload")
       expect(data.cipher.favorite).toBe(true)
-      expect(data.cipher.reprompt).toBe('REQUIRE_MASTER_PASSWORD')
+      expect(data.cipher.reprompt).toBe("REQUIRE_MASTER_PASSWORD")
       expect(data.cipher.deletedAt).toBeNull()
     })
   })
@@ -425,66 +442,66 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
   // 3. GET /akaromi/ciphers/:cipherId
   // ===========================================================================
 
-  describe('GET /akaromi/ciphers/:cipherId', () => {
-    it('fails (404) when cipher does not exist', async () => {
+  describe("GET /akaromi/ciphers/:cipherId", () => {
+    it("fails (404) when cipher does not exist", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers/nonexistent', {
-          method: 'GET',
+        new Request("http://localhost/akaromi/ciphers/nonexistent", {
+          method: "GET",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(404)
     })
 
-    it('fails (404) when attempting to access another user cipher', async () => {
+    it("fails (404) when attempting to access another user cipher", async () => {
       mockCiphers.push({
-        id: 'c_bob_private',
+        id: "c_bob_private",
         userId: BOB_ID,
-        type: 'LOGIN',
+        type: "LOGIN",
         favorite: false,
-        reprompt: 'NONE',
-        encryptedTitle: 'bob_title',
-        encryptedData: 'bob_data',
+        reprompt: "NONE",
+        encryptedTitle: "bob_title",
+        encryptedData: "bob_data",
         deletedAt: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       })
 
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers/c_bob_private', {
-          method: 'GET',
+        new Request("http://localhost/akaromi/ciphers/c_bob_private", {
+          method: "GET",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(404)
     })
 
-    it('returns single cipher details for the owner', async () => {
+    it("returns single cipher details for the owner", async () => {
       mockCiphers.push({
-        id: 'c_alice_single',
+        id: "c_alice_single",
         userId: ALICE_ID,
-        type: 'SSH_KEY',
+        type: "SSH_KEY",
         favorite: true,
-        reprompt: 'NONE',
-        encryptedTitle: 'enc_id_ed25519',
-        encryptedData: 'enc_key_payload',
+        reprompt: "NONE",
+        encryptedTitle: "enc_id_ed25519",
+        encryptedData: "enc_key_payload",
         deletedAt: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       })
 
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers/c_alice_single', {
-          method: 'GET',
+        new Request("http://localhost/akaromi/ciphers/c_alice_single", {
+          method: "GET",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(data.cipher.id).toBe('c_alice_single')
-      expect(data.cipher.type).toBe('SSH_KEY')
-      expect(data.cipher.encryptedTitle).toBe('enc_id_ed25519')
+      expect(data.cipher.id).toBe("c_alice_single")
+      expect(data.cipher.type).toBe("SSH_KEY")
+      expect(data.cipher.encryptedTitle).toBe("enc_id_ed25519")
     })
   })
 
@@ -492,47 +509,47 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
   // 4. PATCH & PUT /akaromi/ciphers/:cipherId
   // ===========================================================================
 
-  describe('PATCH & PUT /akaromi/ciphers/:cipherId', () => {
+  describe("PATCH & PUT /akaromi/ciphers/:cipherId", () => {
     beforeEach(() => {
       mockCiphers.push({
-        id: 'c_to_update',
+        id: "c_to_update",
         userId: ALICE_ID,
-        type: 'LOGIN',
+        type: "LOGIN",
         favorite: false,
-        reprompt: 'NONE',
-        encryptedTitle: 'old_title',
-        encryptedData: 'old_data',
+        reprompt: "NONE",
+        encryptedTitle: "old_title",
+        encryptedData: "old_data",
         deletedAt: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       })
     })
 
-    it('fails (404) when cipher does not exist', async () => {
+    it("fails (404) when cipher does not exist", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers/nonexistent', {
-          method: 'PATCH',
+        new Request("http://localhost/akaromi/ciphers/nonexistent", {
+          method: "PATCH",
           headers: {
             Authorization: `Bearer ${aliceToken}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
-          body: JSON.stringify({ encryptedTitle: 'new_title' }),
+          body: JSON.stringify({ encryptedTitle: "new_title" }),
         })
       )
       expect(res.status).toBe(404)
     })
 
-    it('successfully updates cipher fields via PATCH (overwrites ciphertext)', async () => {
+    it("successfully updates cipher fields via PATCH (overwrites ciphertext)", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers/c_to_update', {
-          method: 'PATCH',
+        new Request("http://localhost/akaromi/ciphers/c_to_update", {
+          method: "PATCH",
           headers: {
             Authorization: `Bearer ${aliceToken}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            encryptedTitle: 'new_title',
-            encryptedData: 'new_overwritten_ciphertext',
+            encryptedTitle: "new_title",
+            encryptedData: "new_overwritten_ciphertext",
             favorite: true,
           }),
         })
@@ -540,28 +557,28 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(data.cipher.encryptedTitle).toBe('new_title')
-      expect(data.cipher.encryptedData).toBe('new_overwritten_ciphertext')
+      expect(data.cipher.encryptedTitle).toBe("new_title")
+      expect(data.cipher.encryptedData).toBe("new_overwritten_ciphertext")
       expect(data.cipher.favorite).toBe(true)
     })
 
-    it('supports PUT alias for updating cipher', async () => {
+    it("supports PUT alias for updating cipher", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers/c_to_update', {
-          method: 'PUT',
+        new Request("http://localhost/akaromi/ciphers/c_to_update", {
+          method: "PUT",
           headers: {
             Authorization: `Bearer ${aliceToken}`,
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            encryptedTitle: 'put_updated_title',
+            encryptedTitle: "put_updated_title",
           }),
         })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(data.cipher.encryptedTitle).toBe('put_updated_title')
+      expect(data.cipher.encryptedTitle).toBe("put_updated_title")
     })
   })
 
@@ -569,26 +586,26 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
   // 5. POST /akaromi/ciphers/:cipherId/trash & restore
   // ===========================================================================
 
-  describe('Trash and Restore Ciphers', () => {
+  describe("Trash and Restore Ciphers", () => {
     beforeEach(() => {
       mockCiphers.push({
-        id: 'c_trash_target',
+        id: "c_trash_target",
         userId: ALICE_ID,
-        type: 'LOGIN',
+        type: "LOGIN",
         favorite: false,
-        reprompt: 'NONE',
-        encryptedTitle: 'enc_note',
-        encryptedData: 'enc_note_data',
+        reprompt: "NONE",
+        encryptedTitle: "enc_note",
+        encryptedData: "enc_note_data",
         deletedAt: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       })
     })
 
-    it('soft deletes a cipher via DELETE /:cipherId', async () => {
+    it("soft deletes a cipher via DELETE /:cipherId", async () => {
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers/c_trash_target', {
-          method: 'DELETE',
+        new Request("http://localhost/akaromi/ciphers/c_trash_target", {
+          method: "DELETE",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -597,17 +614,17 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
       expect(data.success).toBe(true)
       expect(data.permanent).toBe(false)
 
-      const inDb = mockCiphers.find((c) => c.id === 'c_trash_target')
+      const inDb = mockCiphers.find((c) => c.id === "c_trash_target")
       expect(inDb?.deletedAt).not.toBeNull()
     })
 
-    it('restores a soft-deleted cipher via /restore', async () => {
+    it("restores a soft-deleted cipher via /restore", async () => {
       // First soft delete
-      mockCiphers.find((c) => c.id === 'c_trash_target')!.deletedAt = new Date()
+      mockCiphers.find((c) => c.id === "c_trash_target")!.deletedAt = new Date()
 
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers/c_trash_target/restore', {
-          method: 'POST',
+        new Request("http://localhost/akaromi/ciphers/c_trash_target/restore", {
+          method: "POST",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -615,7 +632,7 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
       const data = await res.json()
       expect(data.success).toBe(true)
 
-      const inDb = mockCiphers.find((c) => c.id === 'c_trash_target')
+      const inDb = mockCiphers.find((c) => c.id === "c_trash_target")
       expect(inDb?.deletedAt).toBeNull()
     })
   })
@@ -624,33 +641,36 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
   // 6. DELETE /akaromi/ciphers/:cipherId (Permanent Delete)
   // ===========================================================================
 
-  describe('DELETE /akaromi/ciphers/:cipherId', () => {
-    it('permanently deletes a single cipher with permanent=true', async () => {
+  describe("DELETE /akaromi/ciphers/:cipherId", () => {
+    it("permanently deletes a single cipher with permanent=true", async () => {
       mockCiphers.push({
-        id: 'c_perm_delete',
+        id: "c_perm_delete",
         userId: ALICE_ID,
-        type: 'LOGIN',
+        type: "LOGIN",
         favorite: false,
-        reprompt: 'NONE',
-        encryptedTitle: 'card_title',
-        encryptedData: 'card_data',
+        reprompt: "NONE",
+        encryptedTitle: "card_title",
+        encryptedData: "card_data",
         deletedAt: new Date(),
         createdAt: new Date(),
         updatedAt: new Date(),
       })
 
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers/c_perm_delete?permanent=true', {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${aliceToken}` },
-        })
+        new Request(
+          "http://localhost/akaromi/ciphers/c_perm_delete?permanent=true",
+          {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${aliceToken}` },
+          }
+        )
       )
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
       expect(data.permanent).toBe(true)
 
-      expect(mockCiphers.find((c) => c.id === 'c_perm_delete')).toBeUndefined()
+      expect(mockCiphers.find((c) => c.id === "c_perm_delete")).toBeUndefined()
     })
   })
 
@@ -658,53 +678,53 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
   // 7. DELETE /akaromi/ciphers/trash (Purge All Trash)
   // ===========================================================================
 
-  describe('DELETE /akaromi/ciphers/trash', () => {
-    it('permanently purges all trashed ciphers while keeping active ciphers intact', async () => {
+  describe("DELETE /akaromi/ciphers/trash", () => {
+    it("permanently purges all trashed ciphers while keeping active ciphers intact", async () => {
       mockCiphers.push(
         {
-          id: 'active_1',
+          id: "active_1",
           userId: ALICE_ID,
-          type: 'LOGIN',
+          type: "LOGIN",
           favorite: false,
-          reprompt: 'NONE',
-          encryptedTitle: 'active',
-          encryptedData: 'data',
+          reprompt: "NONE",
+          encryptedTitle: "active",
+          encryptedData: "data",
           deletedAt: null,
           createdAt: new Date(),
           updatedAt: new Date(),
         },
         {
-          id: 'trashed_1',
+          id: "trashed_1",
           userId: ALICE_ID,
-          type: 'LOGIN',
+          type: "LOGIN",
           favorite: false,
-          reprompt: 'NONE',
-          encryptedTitle: 'trashed1',
-          encryptedData: 'data',
+          reprompt: "NONE",
+          encryptedTitle: "trashed1",
+          encryptedData: "data",
           deletedAt: new Date(),
           createdAt: new Date(),
           updatedAt: new Date(),
         },
         {
-          id: 'trashed_2',
+          id: "trashed_2",
           userId: ALICE_ID,
-          type: 'SSH_KEY',
+          type: "SSH_KEY",
           favorite: false,
-          reprompt: 'NONE',
-          encryptedTitle: 'trashed2',
-          encryptedData: 'data',
+          reprompt: "NONE",
+          encryptedTitle: "trashed2",
+          encryptedData: "data",
           deletedAt: new Date(),
           createdAt: new Date(),
           updatedAt: new Date(),
         },
         {
-          id: 'bob_trashed',
+          id: "bob_trashed",
           userId: BOB_ID,
-          type: 'LOGIN',
+          type: "LOGIN",
           favorite: false,
-          reprompt: 'NONE',
-          encryptedTitle: 'bob_trashed',
-          encryptedData: 'data',
+          reprompt: "NONE",
+          encryptedTitle: "bob_trashed",
+          encryptedData: "data",
           deletedAt: new Date(),
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -712,8 +732,8 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
       )
 
       const res = await app.handle(
-        new Request('http://localhost/akaromi/ciphers/trash', {
-          method: 'DELETE',
+        new Request("http://localhost/akaromi/ciphers/trash", {
+          method: "DELETE",
           headers: { Authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -723,12 +743,12 @@ describe('Comprehensive Akaromi Ciphers Test Suite', () => {
       expect(data.count).toBe(2)
 
       // Active cipher for Alice is still there
-      expect(mockCiphers.find((c) => c.id === 'active_1')).toBeDefined()
+      expect(mockCiphers.find((c) => c.id === "active_1")).toBeDefined()
       // Alice's trashed ciphers are deleted
-      expect(mockCiphers.find((c) => c.id === 'trashed_1')).toBeUndefined()
-      expect(mockCiphers.find((c) => c.id === 'trashed_2')).toBeUndefined()
+      expect(mockCiphers.find((c) => c.id === "trashed_1")).toBeUndefined()
+      expect(mockCiphers.find((c) => c.id === "trashed_2")).toBeUndefined()
       // Bob's trashed cipher is NOT deleted
-      expect(mockCiphers.find((c) => c.id === 'bob_trashed')).toBeDefined()
+      expect(mockCiphers.find((c) => c.id === "bob_trashed")).toBeDefined()
     })
   })
 })

@@ -644,7 +644,8 @@ export function ReactiveBackground({
     let animating = false
     let swayMaskReady = false
     let swayTime = 0
-    let isPageVisible = typeof document === "undefined" ? true : !document.hidden
+    let isPageVisible =
+      typeof document === "undefined" ? true : !document.hidden
     let isInViewport = true
 
     const textureAspect = textureWidth / textureHeight
@@ -941,7 +942,14 @@ export function ReactiveBackground({
     }
 
     const startAnimating = () => {
-      if (disposed || !mesh.visible || animating || !isPageVisible || !isInViewport) return
+      if (
+        disposed ||
+        !mesh.visible ||
+        animating ||
+        !isPageVisible ||
+        !isInViewport
+      )
+        return
       animating = true
       lastTime = performance.now()
       rafId = requestAnimationFrame(renderFrame)

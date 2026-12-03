@@ -159,7 +159,9 @@ export function OverviewTab({
         })
       } else {
         // For other media (movies, TV, etc.): use the actor on the character entry or first available actor
-        const entryToUse = character.actor ? character : (firstEntry ?? character)
+        const entryToUse = character.actor
+          ? character
+          : (firstEntry ?? character)
         uniqueList.push(entryToUse)
       }
     }
@@ -570,13 +572,13 @@ export function OverviewTab({
                       {nextAiring.isAiringNow
                         ? `Aired today at ${nextAiring.date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}`
                         : nextAiring.date.toLocaleDateString("en-US", {
-                          weekday: "short",
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                            weekday: "short",
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
                     </span>
                   )}
                 </div>
@@ -638,28 +640,31 @@ export function OverviewTab({
             (Array.isArray(media.awards)
               ? media.awards.length > 0
               : String(media.awards).trim().length > 0) && (
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs shadow-xs">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
-                <IconTrophy className="size-5" aria-hidden="true" />
+              <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 text-xs shadow-xs">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+                  <IconTrophy className="size-5" aria-hidden="true" />
+                </div>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-[11px] font-semibold tracking-wider text-amber-600 text-foreground uppercase dark:text-amber-400">
+                    Awards & Accolades
+                  </span>
+                  <p className="text-xs leading-relaxed text-foreground/90">
+                    {Array.isArray(media.awards)
+                      ? media.awards.join(", ")
+                      : media.awards}
+                  </p>
+                </div>
               </div>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-[11px] font-semibold tracking-wider text-amber-600 text-foreground uppercase dark:text-amber-400">
-                  Awards & Accolades
-                </span>
-                <p className="text-xs leading-relaxed text-foreground/90">
-                  {Array.isArray(media.awards)
-                    ? media.awards.join(", ")
-                    : media.awards}
-                </p>
-              </div>
-            </div>
-          )}
+            )}
 
           {/* Game: PC System Requirements */}
           {media.requirements &&
             (media.requirements.minimum || media.requirements.recommended) && (
               <section aria-labelledby="requirements-heading">
-                <GlassCard variant="normal" className="flex flex-col gap-3 p-4 sm:p-5">
+                <GlassCard
+                  variant="normal"
+                  className="flex flex-col gap-3 p-4 sm:p-5"
+                >
                   <div className="flex items-center gap-2">
                     <IconCpu
                       className="size-4 text-primary"
@@ -681,23 +686,23 @@ export function OverviewTab({
                         <div className="text-[11px] leading-relaxed whitespace-pre-line text-muted-foreground select-text">
                           {typeof media.requirements.minimum === "string"
                             ? media.requirements.minimum
-                              .replace(/<[^>]*>/g, "")
-                              .trim()
+                                .replace(/<[^>]*>/g, "")
+                                .trim()
                             : Object.entries(media.requirements.minimum).map(
-                              ([k, v]) => (
-                                <div
-                                  key={k}
-                                  className="flex justify-between border-b border-border/10 py-0.5"
-                                >
-                                  <span className="font-medium capitalize">
-                                    {k}:
-                                  </span>
-                                  <span className="text-end text-foreground">
-                                    {String(v)}
-                                  </span>
-                                </div>
-                              )
-                            )}
+                                ([k, v]) => (
+                                  <div
+                                    key={k}
+                                    className="flex justify-between border-b border-border/10 py-0.5"
+                                  >
+                                    <span className="font-medium capitalize">
+                                      {k}:
+                                    </span>
+                                    <span className="text-end text-foreground">
+                                      {String(v)}
+                                    </span>
+                                  </div>
+                                )
+                              )}
                         </div>
                       </div>
                     )}
@@ -709,23 +714,23 @@ export function OverviewTab({
                         <div className="text-[11px] leading-relaxed whitespace-pre-line text-muted-foreground select-text">
                           {typeof media.requirements.recommended === "string"
                             ? media.requirements.recommended
-                              .replace(/<[^>]*>/g, "")
-                              .trim()
+                                .replace(/<[^>]*>/g, "")
+                                .trim()
                             : Object.entries(
-                              media.requirements.recommended
-                            ).map(([k, v]) => (
-                              <div
-                                key={k}
-                                className="flex justify-between border-b border-border/10 py-0.5"
-                              >
-                                <span className="font-medium capitalize">
-                                  {k}:
-                                </span>
-                                <span className="text-end text-foreground">
-                                  {String(v)}
-                                </span>
-                              </div>
-                            ))}
+                                media.requirements.recommended
+                              ).map(([k, v]) => (
+                                <div
+                                  key={k}
+                                  className="flex justify-between border-b border-border/10 py-0.5"
+                                >
+                                  <span className="font-medium capitalize">
+                                    {k}:
+                                  </span>
+                                  <span className="text-end text-foreground">
+                                    {String(v)}
+                                  </span>
+                                </div>
+                              ))}
                         </div>
                       </div>
                     )}
@@ -920,7 +925,7 @@ export function OverviewTab({
                     <h3 className="mb-2.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                       Opening Themes
                     </h3>
-                    <ul className="flex flex-col gap-1.5 max-h-[240px] overflow-y-auto pe-1.5">
+                    <ul className="flex max-h-[240px] flex-col gap-1.5 overflow-y-auto pe-1.5">
                       {opSongs.map((op, idx) => (
                         <ThemeSongRow
                           key={idx}
@@ -939,7 +944,7 @@ export function OverviewTab({
                     <h3 className="mb-2.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                       Ending Themes
                     </h3>
-                    <ul className="flex flex-col gap-1.5 max-h-[240px] overflow-y-auto pe-1.5">
+                    <ul className="flex max-h-[240px] flex-col gap-1.5 overflow-y-auto pe-1.5">
                       {edSongs.map((ed, idx) => (
                         <ThemeSongRow
                           key={idx}
@@ -997,7 +1002,10 @@ export function OverviewTab({
         {/* Info Sidebar: NARROW & ALIGNED TO THE RIGHT */}
         <aside className="flex flex-col gap-3.5">
           {/* 1. STATS CARD: [avgScore, favorites, popularity] */}
-          <GlassCard variant="normal" className="flex flex-col gap-3 p-4 text-xs">
+          <GlassCard
+            variant="normal"
+            className="flex flex-col gap-3 p-4 text-xs"
+          >
             <div className="flex items-center justify-between border-b border-border/30 pb-2">
               <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 Stats
@@ -1014,14 +1022,13 @@ export function OverviewTab({
                   <IconStarFilled className="size-3.5" aria-hidden="true" />
                   <span className="text-sm font-bold text-foreground tabular-nums">
                     {typeof media.averageScore === "number" &&
-                      media.averageScore > 0
+                    media.averageScore > 0
                       ? media.averageScore > 10
                         ? `${Math.round(media.averageScore)}%`
                         : media.averageScore.toFixed(1)
                       : "—"}
                   </span>
                 </div>
-
               </div>
 
               <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
@@ -1033,7 +1040,6 @@ export function OverviewTab({
                       : "0"}
                   </span>
                 </div>
-
               </div>
 
               <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
@@ -1041,19 +1047,21 @@ export function OverviewTab({
                   <IconFlame className="size-3.5" aria-hidden="true" />
                   <span className="text-sm font-bold text-foreground tabular-nums">
                     {typeof media.popularity === "number" &&
-                      media.popularity > 0
+                    media.popularity > 0
                       ? `#${media.popularity.toLocaleString()}`
                       : "—"}
                   </span>
                 </div>
-
               </div>
             </div>
           </GlassCard>
 
           {/* Custom Metadata Card (Other category) */}
           {media.customFields && media.customFields.length > 0 && (
-            <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
+            <GlassCard
+              variant="normal"
+              className="flex flex-col gap-2 p-4 text-xs"
+            >
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
                 <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Custom Information
@@ -1101,7 +1109,9 @@ export function OverviewTab({
                       </a>
                     ) : (
                       <span className="font-medium break-words text-foreground">
-                        {Array.isArray(cf.value) ? cf.value.join(", ") : cf.value}
+                        {Array.isArray(cf.value)
+                          ? cf.value.join(", ")
+                          : cf.value}
                       </span>
                     )}
                   </div>
@@ -1111,7 +1121,10 @@ export function OverviewTab({
           )}
 
           {/* 2. INFORMATION CARD: Remaining general metadata */}
-          <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
+          <GlassCard
+            variant="normal"
+            className="flex flex-col gap-2 p-4 text-xs"
+          >
             <div className="flex items-center justify-between border-b border-border/30 pb-2">
               <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 Information
@@ -1157,7 +1170,7 @@ export function OverviewTab({
               {/* Show Type (TV) */}
               {media.showType &&
                 media.showType.toLowerCase() !==
-                media.format?.toLowerCase() && (
+                  media.format?.toLowerCase() && (
                   <div className="flex items-center justify-between gap-3 py-1.5">
                     <span className="shrink-0 text-muted-foreground">Type</span>
                     <span className="text-end font-medium text-foreground capitalize">
@@ -1409,7 +1422,7 @@ export function OverviewTab({
                   <span className="text-end font-medium text-foreground tabular-nums">
                     #{media.trackNumber}
                     {typeof media.discNumber === "number" &&
-                      media.discNumber > 1
+                    media.discNumber > 1
                       ? ` (Disc ${media.discNumber})`
                       : ""}
                   </span>
@@ -1528,268 +1541,278 @@ export function OverviewTab({
             (isReleasing && nextAiring) ||
             (media.broadcastDays && media.broadcastDays.length > 0) ||
             media.broadcastTime) && (
-              <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
-                <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    Dates
-                  </span>
-                  <IconCalendarEvent
-                    className="size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </div>
+            <GlassCard
+              variant="normal"
+              className="flex flex-col gap-2 p-4 text-xs"
+            >
+              <div className="flex items-center justify-between border-b border-border/30 pb-2">
+                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  Dates
+                </span>
+                <IconCalendarEvent
+                  className="size-3.5 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
 
-                <div className="flex flex-col divide-y divide-border/20">
-                  {startDateFormatted && (
-                    <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        {media.category === "movies" ||
-                          media.category === "games" ||
-                          media.category === "books" ||
-                          media.category === "music"
-                          ? "Release Date"
-                          : "Start Date"}
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {startDateFormatted}
-                      </span>
-                    </div>
-                  )}
+              <div className="flex flex-col divide-y divide-border/20">
+                {startDateFormatted && (
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      {media.category === "movies" ||
+                      media.category === "games" ||
+                      media.category === "books" ||
+                      media.category === "music"
+                        ? "Release Date"
+                        : "Start Date"}
+                    </span>
+                    <span className="text-end font-medium text-foreground">
+                      {startDateFormatted}
+                    </span>
+                  </div>
+                )}
 
-                  {endDateFormatted && (
-                    <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        End Date
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {endDateFormatted}
-                      </span>
-                    </div>
-                  )}
+                {endDateFormatted && (
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      End Date
+                    </span>
+                    <span className="text-end font-medium text-foreground">
+                      {endDateFormatted}
+                    </span>
+                  </div>
+                )}
 
-                  {!startDateFormatted && media.firstAiredYear && (
-                    <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Start Date
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {formatFullDate(
-                          media.firstAiredYear,
-                          media.firstAiredMonth,
-                          media.firstAiredDay
-                        )}
-                      </span>
-                    </div>
-                  )}
+                {!startDateFormatted && media.firstAiredYear && (
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      Start Date
+                    </span>
+                    <span className="text-end font-medium text-foreground">
+                      {formatFullDate(
+                        media.firstAiredYear,
+                        media.firstAiredMonth,
+                        media.firstAiredDay
+                      )}
+                    </span>
+                  </div>
+                )}
 
-                  {!endDateFormatted && media.lastAiredYear && (
-                    <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        End Date
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {formatFullDate(
-                          media.lastAiredYear,
-                          media.lastAiredMonth,
-                          media.lastAiredDay
-                        )}
-                      </span>
-                    </div>
-                  )}
+                {!endDateFormatted && media.lastAiredYear && (
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      End Date
+                    </span>
+                    <span className="text-end font-medium text-foreground">
+                      {formatFullDate(
+                        media.lastAiredYear,
+                        media.lastAiredMonth,
+                        media.lastAiredDay
+                      )}
+                    </span>
+                  </div>
+                )}
 
-                  {media.seasonYear && (
-                    <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Season
-                      </span>
-                      <span className="text-end font-medium text-foreground capitalize">
-                        {media.seasonSeason
-                          ? `${media.seasonSeason.toLowerCase()} ${media.seasonYear}`
-                          : media.seasonYear}
-                      </span>
-                    </div>
-                  )}
+                {media.seasonYear && (
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      Season
+                    </span>
+                    <span className="text-end font-medium text-foreground capitalize">
+                      {media.seasonSeason
+                        ? `${media.seasonSeason.toLowerCase()} ${media.seasonYear}`
+                        : media.seasonYear}
+                    </span>
+                  </div>
+                )}
 
-                  {isReleasing && nextAiring && (
-                    <div className="flex items-start justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        {nextAiring.isAiringNow ? "Broadcast" : "Next Episode"}
+                {isReleasing && nextAiring && (
+                  <div className="flex items-start justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      {nextAiring.isAiringNow ? "Broadcast" : "Next Episode"}
+                    </span>
+                    <div className="flex flex-col items-end text-end">
+                      <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                        Ep {nextAiring.episodeNumber}{" "}
+                        {nextAiring.isAiringNow && "• Airing Now"}
                       </span>
-                      <div className="flex flex-col items-end text-end">
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                          Ep {nextAiring.episodeNumber}{" "}
-                          {nextAiring.isAiringNow && "• Airing Now"}
+                      {!nextAiring.isAiringNow && nextAiring.date && (
+                        <span className="text-[10px] text-muted-foreground">
+                          {formatTimeUntil(nextAiring.date)}
                         </span>
-                        {!nextAiring.isAiringNow && nextAiring.date && (
-                          <span className="text-[10px] text-muted-foreground">
-                            {formatTimeUntil(nextAiring.date)}
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
-                  )}
+                  </div>
+                )}
 
-                  {((media.broadcastDays && media.broadcastDays.length > 0) ||
-                    media.broadcastTime) && (
-                      <div className="flex items-start justify-between gap-3 py-1.5">
-                        <span className="shrink-0 text-muted-foreground">
-                          Schedule
-                        </span>
-                        <span className="text-end font-medium text-foreground">
-                          {[
-                            media.broadcastDays?.join(", "),
-                            media.broadcastTime ? `at ${media.broadcastTime}` : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" ")}
-                        </span>
-                      </div>
-                    )}
-                </div>
-              </GlassCard>
-            )}
+                {((media.broadcastDays && media.broadcastDays.length > 0) ||
+                  media.broadcastTime) && (
+                  <div className="flex items-start justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      Schedule
+                    </span>
+                    <span className="text-end font-medium text-foreground">
+                      {[
+                        media.broadcastDays?.join(", "),
+                        media.broadcastTime
+                          ? `at ${media.broadcastTime}`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </GlassCard>
+          )}
 
           {/* 4. EPISODE INFO CARD: [Episodes, duration] */}
-          {((typeof media.episodeCount === "number" && media.episodeCount > 0) ||
+          {((typeof media.episodeCount === "number" &&
+            media.episodeCount > 0) ||
             (typeof media.episodeDuration === "number" &&
               media.episodeDuration > 0) ||
             (typeof media.runtime === "number" && media.runtime > 0) ||
             (typeof media.seasonCount === "number" && media.seasonCount > 0) ||
-            (typeof media.chapterCount === "number" && media.chapterCount > 0) ||
+            (typeof media.chapterCount === "number" &&
+              media.chapterCount > 0) ||
             (typeof media.volumeCount === "number" && media.volumeCount > 0) ||
             (typeof media.pageCount === "number" && media.pageCount > 0) ||
             (typeof media.duration === "number" && media.duration > 0) ||
             (typeof media.totalTracks === "number" &&
               media.totalTracks > 0)) && (
-              <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
-                <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    {media.category === "manga" || media.category === "books"
-                      ? "Publication Info"
-                      : media.category === "music"
-                        ? "Track Info"
-                        : "Episode Info"}
-                  </span>
-                  <IconDeviceTv
-                    className="size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </div>
+            <GlassCard
+              variant="normal"
+              className="flex flex-col gap-2 p-4 text-xs"
+            >
+              <div className="flex items-center justify-between border-b border-border/30 pb-2">
+                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {media.category === "manga" || media.category === "books"
+                    ? "Publication Info"
+                    : media.category === "music"
+                      ? "Track Info"
+                      : "Episode Info"}
+                </span>
+                <IconDeviceTv
+                  className="size-3.5 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
 
-                <div className="flex flex-col divide-y divide-border/20">
-                  {typeof media.seasonCount === "number" &&
-                    media.seasonCount > 0 && (
-                      <div className="flex items-center justify-between gap-3 py-1.5">
-                        <span className="shrink-0 text-muted-foreground">
-                          Seasons
-                        </span>
-                        <span className="text-end font-semibold text-foreground tabular-nums">
-                          {media.seasonCount}
-                        </span>
-                      </div>
-                    )}
-
-                  {typeof media.episodeCount === "number" &&
-                    media.episodeCount > 0 &&
-                    media.category !== "manga" &&
-                    media.category !== "books" && (
-                      <div className="flex items-center justify-between gap-3 py-1.5">
-                        <span className="shrink-0 text-muted-foreground">
-                          Episodes
-                        </span>
-                        <span className="text-end font-semibold text-foreground tabular-nums">
-                          {media.episodeCount}
-                        </span>
-                      </div>
-                    )}
-
-                  {typeof media.chapterCount === "number" &&
-                    media.chapterCount > 0 && (
-                      <div className="flex items-center justify-between gap-3 py-1.5">
-                        <span className="shrink-0 text-muted-foreground">
-                          Chapters
-                        </span>
-                        <span className="text-end font-semibold text-foreground tabular-nums">
-                          {media.chapterCount}
-                        </span>
-                      </div>
-                    )}
-
-                  {typeof media.volumeCount === "number" &&
-                    media.volumeCount > 0 && (
-                      <div className="flex items-center justify-between gap-3 py-1.5">
-                        <span className="shrink-0 text-muted-foreground">
-                          Volumes
-                        </span>
-                        <span className="text-end font-semibold text-foreground tabular-nums">
-                          {media.volumeCount}
-                        </span>
-                      </div>
-                    )}
-
-                  {typeof media.pageCount === "number" && media.pageCount > 0 && (
+              <div className="flex flex-col divide-y divide-border/20">
+                {typeof media.seasonCount === "number" &&
+                  media.seasonCount > 0 && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
                       <span className="shrink-0 text-muted-foreground">
-                        Pages
+                        Seasons
                       </span>
                       <span className="text-end font-semibold text-foreground tabular-nums">
-                        {media.pageCount.toLocaleString()}
+                        {media.seasonCount}
                       </span>
                     </div>
                   )}
 
-                  {typeof media.totalTracks === "number" &&
-                    media.totalTracks > 0 && (
-                      <div className="flex items-center justify-between gap-3 py-1.5">
-                        <span className="shrink-0 text-muted-foreground">
-                          Tracks
-                        </span>
-                        <span className="text-end font-semibold text-foreground tabular-nums">
-                          {media.totalTracks}
-                        </span>
-                      </div>
-                    )}
+                {typeof media.episodeCount === "number" &&
+                  media.episodeCount > 0 &&
+                  media.category !== "manga" &&
+                  media.category !== "books" && (
+                    <div className="flex items-center justify-between gap-3 py-1.5">
+                      <span className="shrink-0 text-muted-foreground">
+                        Episodes
+                      </span>
+                      <span className="text-end font-semibold text-foreground tabular-nums">
+                        {media.episodeCount}
+                      </span>
+                    </div>
+                  )}
 
-                  {typeof media.episodeDuration === "number" &&
-                    media.episodeDuration > 0 && (
-                      <div className="flex items-center justify-between gap-3 py-1.5">
-                        <span className="shrink-0 text-muted-foreground">
-                          Duration
-                        </span>
-                        <span className="text-end font-semibold text-foreground tabular-nums">
-                          {media.episodeDuration} min
-                        </span>
-                      </div>
-                    )}
+                {typeof media.chapterCount === "number" &&
+                  media.chapterCount > 0 && (
+                    <div className="flex items-center justify-between gap-3 py-1.5">
+                      <span className="shrink-0 text-muted-foreground">
+                        Chapters
+                      </span>
+                      <span className="text-end font-semibold text-foreground tabular-nums">
+                        {media.chapterCount}
+                      </span>
+                    </div>
+                  )}
 
-                  {typeof media.runtime === "number" && media.runtime > 0 && (
+                {typeof media.volumeCount === "number" &&
+                  media.volumeCount > 0 && (
+                    <div className="flex items-center justify-between gap-3 py-1.5">
+                      <span className="shrink-0 text-muted-foreground">
+                        Volumes
+                      </span>
+                      <span className="text-end font-semibold text-foreground tabular-nums">
+                        {media.volumeCount}
+                      </span>
+                    </div>
+                  )}
+
+                {typeof media.pageCount === "number" && media.pageCount > 0 && (
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      Pages
+                    </span>
+                    <span className="text-end font-semibold text-foreground tabular-nums">
+                      {media.pageCount.toLocaleString()}
+                    </span>
+                  </div>
+                )}
+
+                {typeof media.totalTracks === "number" &&
+                  media.totalTracks > 0 && (
+                    <div className="flex items-center justify-between gap-3 py-1.5">
+                      <span className="shrink-0 text-muted-foreground">
+                        Tracks
+                      </span>
+                      <span className="text-end font-semibold text-foreground tabular-nums">
+                        {media.totalTracks}
+                      </span>
+                    </div>
+                  )}
+
+                {typeof media.episodeDuration === "number" &&
+                  media.episodeDuration > 0 && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
                       <span className="shrink-0 text-muted-foreground">
                         Duration
                       </span>
                       <span className="text-end font-semibold text-foreground tabular-nums">
-                        {media.runtime} min
+                        {media.episodeDuration} min
                       </span>
                     </div>
                   )}
 
-                  {typeof media.duration === "number" && media.duration > 0 && (
-                    <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Duration
-                      </span>
-                      <span className="text-end font-semibold text-foreground tabular-nums">
-                        {media.category === "music"
-                          ? media.duration >= 3600
-                            ? `${Math.floor(media.duration / 3600)}h ${Math.floor((media.duration % 3600) / 60)}m`
-                            : `${Math.floor(media.duration / 60)}m ${media.duration % 60}s`
-                          : `${media.duration} min`}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </GlassCard>
-            )}
+                {typeof media.runtime === "number" && media.runtime > 0 && (
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      Duration
+                    </span>
+                    <span className="text-end font-semibold text-foreground tabular-nums">
+                      {media.runtime} min
+                    </span>
+                  </div>
+                )}
+
+                {typeof media.duration === "number" && media.duration > 0 && (
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      Duration
+                    </span>
+                    <span className="text-end font-semibold text-foreground tabular-nums">
+                      {media.category === "music"
+                        ? media.duration >= 3600
+                          ? `${Math.floor(media.duration / 3600)}h ${Math.floor((media.duration % 3600) / 60)}m`
+                          : `${Math.floor(media.duration / 60)}m ${media.duration % 60}s`
+                        : `${media.duration} min`}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </GlassCard>
+          )}
 
           {/* 5. PRODUCERS CARD: [Studios, Producers, Networks, Developers, Publishers] */}
           {(animationStudios.length > 0 ||
@@ -1797,131 +1820,137 @@ export function OverviewTab({
             (media.networks && media.networks.length > 0) ||
             (media.developers && media.developers.length > 0) ||
             (media.publishers && media.publishers.length > 0)) && (
-              <GlassCard variant="normal" className="flex flex-col gap-2.5 p-4 text-xs">
-                <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    Producers
-                  </span>
-                  <IconBuildingCommunity
-                    className="size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </div>
+            <GlassCard
+              variant="normal"
+              className="flex flex-col gap-2.5 p-4 text-xs"
+            >
+              <div className="flex items-center justify-between border-b border-border/30 pb-2">
+                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  Producers
+                </span>
+                <IconBuildingCommunity
+                  className="size-3.5 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
 
-                <div className="flex flex-col divide-y divide-border/20">
-                  {media.category === "movies" ? (
-                    (animationStudios.length > 0 ||
-                      producerStudios.length > 0) && (
-                      <div className="flex flex-col gap-1.5 py-1.5">
-                        <span className="text-[11px] text-muted-foreground">
-                          Production
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {[...animationStudios, ...producerStudios].map(
-                            (st, idx) => (
-                              <Link
-                                key={st.id || idx}
-                                href={`/borealis/studios/${st.id}`}
-                                className="inline-flex items-center rounded-lg border border-border/40 bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
-                              >
-                                {st.name}
-                              </Link>
-                            )
-                          )}
-                        </div>
-                      </div>
-                    )
-                  ) : (
-                    <>
-                      {animationStudios.length > 0 && (
-                        <div className="flex flex-col gap-1.5 py-1.5">
-                          <span className="text-[11px] text-muted-foreground">
-                            Studios
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {animationStudios.map((st, idx) => (
-                              <Link
-                                key={st.id || idx}
-                                href={`/borealis/studios/${st.id}`}
-                                className="inline-flex items-center rounded-lg border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/20"
-                              >
-                                {st.name}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {producerStudios.length > 0 && (
-                        <div className="flex flex-col gap-1.5 py-1.5">
-                          <span className="text-[11px] text-muted-foreground">
-                            Producers
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {producerStudios.map((st, idx) => (
-                              <Link
-                                key={st.id || idx}
-                                href={`/borealis/studios/${st.id}`}
-                                className="inline-flex items-center rounded-lg border border-border/40 bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
-                              >
-                                {st.name}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  {media.networks && media.networks.length > 0 && (
+              <div className="flex flex-col divide-y divide-border/20">
+                {media.category === "movies" ? (
+                  (animationStudios.length > 0 ||
+                    producerStudios.length > 0) && (
                     <div className="flex flex-col gap-1.5 py-1.5">
                       <span className="text-[11px] text-muted-foreground">
-                        Networks
+                        Production
                       </span>
-                      <div className="flex flex-wrap gap-1">
-                        {media.networks.map((net, idx) => (
-                          <Badge
-                            key={idx}
-                            variant="secondary"
-                            className="text-[10px] font-medium"
-                          >
-                            {net}
-                          </Badge>
-                        ))}
+                      <div className="flex flex-wrap gap-1.5">
+                        {[...animationStudios, ...producerStudios].map(
+                          (st, idx) => (
+                            <Link
+                              key={st.id || idx}
+                              href={`/borealis/studios/${st.id}`}
+                              className="inline-flex items-center rounded-lg border border-border/40 bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                            >
+                              {st.name}
+                            </Link>
+                          )
+                        )}
                       </div>
                     </div>
-                  )}
+                  )
+                ) : (
+                  <>
+                    {animationStudios.length > 0 && (
+                      <div className="flex flex-col gap-1.5 py-1.5">
+                        <span className="text-[11px] text-muted-foreground">
+                          Studios
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {animationStudios.map((st, idx) => (
+                            <Link
+                              key={st.id || idx}
+                              href={`/borealis/studios/${st.id}`}
+                              className="inline-flex items-center rounded-lg border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/20"
+                            >
+                              {st.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-                  {media.developers && media.developers.length > 0 && (
-                    <div className="flex items-start justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Developers
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {media.developers.join(", ")}
-                      </span>
-                    </div>
-                  )}
+                    {producerStudios.length > 0 && (
+                      <div className="flex flex-col gap-1.5 py-1.5">
+                        <span className="text-[11px] text-muted-foreground">
+                          Producers
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {producerStudios.map((st, idx) => (
+                            <Link
+                              key={st.id || idx}
+                              href={`/borealis/studios/${st.id}`}
+                              className="inline-flex items-center rounded-lg border border-border/40 bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                            >
+                              {st.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
 
-                  {media.publishers && media.publishers.length > 0 && (
-                    <div className="flex items-start justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Publishers
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {media.publishers.join(", ")}
-                      </span>
+                {media.networks && media.networks.length > 0 && (
+                  <div className="flex flex-col gap-1.5 py-1.5">
+                    <span className="text-[11px] text-muted-foreground">
+                      Networks
+                    </span>
+                    <div className="flex flex-wrap gap-1">
+                      {media.networks.map((net, idx) => (
+                        <Badge
+                          key={idx}
+                          variant="secondary"
+                          className="text-[10px] font-medium"
+                        >
+                          {net}
+                        </Badge>
+                      ))}
                     </div>
-                  )}
-                </div>
-              </GlassCard>
-            )}
+                  </div>
+                )}
+
+                {media.developers && media.developers.length > 0 && (
+                  <div className="flex items-start justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      Developers
+                    </span>
+                    <span className="text-end font-medium text-foreground">
+                      {media.developers.join(", ")}
+                    </span>
+                  </div>
+                )}
+
+                {media.publishers && media.publishers.length > 0 && (
+                  <div className="flex items-start justify-between gap-3 py-1.5">
+                    <span className="shrink-0 text-muted-foreground">
+                      Publishers
+                    </span>
+                    <span className="text-end font-medium text-foreground">
+                      {media.publishers.join(", ")}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </GlassCard>
+          )}
 
           {/* 6. ALTERNATIVE TITLES CARD */}
           {(media.titleSecondary ||
             media.titleNative ||
             (media.synonyms && media.synonyms.length > 0)) && (
-            <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
+            <GlassCard
+              variant="normal"
+              className="flex flex-col gap-2 p-4 text-xs"
+            >
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
                 <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Alternative Titles
@@ -1983,162 +2012,165 @@ export function OverviewTab({
             media.buyLink ||
             media.previewLink ||
             media.infoLink) && (
-              <GlassCard variant="normal" className="flex flex-col gap-2.5 p-4 text-xs">
-                <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    External Links
-                  </span>
-                  <IconWorld
-                    className="size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {/* Music streaming links */}
-                  {media.lastFmUrl && (
-                    <a
-                      href={media.lastFmUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-red-600/10 px-2.5 py-1 text-[11px] font-medium text-red-600 transition-colors hover:bg-red-600/20"
-                    >
-                      <span>Last.fm</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                  {media.spotifyId && (
-                    <a
-                      href={`https://open.spotify.com/${media.format === "TRACK" ? "track" : "album"}/${media.spotifyId}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-500 transition-colors hover:bg-emerald-500/20"
-                    >
-                      <span>Spotify</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                  {media.appleMusicId && (
-                    <a
-                      href={`https://music.apple.com/song/${media.appleMusicId}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-500 transition-colors hover:bg-rose-500/20"
-                    >
-                      <span>Apple Music</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                  {media.youtubeMusicId && (
-                    <a
-                      href={`https://music.youtube.com/watch?v=${media.youtubeMusicId}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-red-500/10 px-2.5 py-1 text-[11px] font-medium text-red-500 transition-colors hover:bg-red-500/20"
-                    >
-                      <span>YouTube Music</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                  {media.musicBrainzId && (
-                    <a
-                      href={`https://musicbrainz.org/${media.format === "TRACK" ? "recording" : "release-group"}/${media.musicBrainzId}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-fuchsia-600/10 px-2.5 py-1 text-[11px] font-medium text-fuchsia-600 transition-colors hover:bg-fuchsia-600/20"
-                    >
-                      <span>MusicBrainz</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                  {media.siteUrl && (
-                    <a
-                      href={media.siteUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-muted"
-                    >
-                      <span>Official Site</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                  {media.buyLink && (
-                    <a
-                      href={media.buyLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary transition-colors hover:bg-primary/20"
-                    >
-                      <span>Buy</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                  {media.previewLink && (
-                    <a
-                      href={media.previewLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-muted"
-                    >
-                      <span>Preview</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                  {media.infoLink && (
-                    <a
-                      href={media.infoLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-muted"
-                    >
-                      <span>Info</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                  {media.externalLinks?.map((link, idx) => (
-                    <a
-                      key={idx}
-                      href={link.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-muted"
-                    >
-                      <span>{link.site || link.type || "Link"}</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  ))}
-                </div>
-              </GlassCard>
-            )}
+            <GlassCard
+              variant="normal"
+              className="flex flex-col gap-2.5 p-4 text-xs"
+            >
+              <div className="flex items-center justify-between border-b border-border/30 pb-2">
+                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  External Links
+                </span>
+                <IconWorld
+                  className="size-3.5 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {/* Music streaming links */}
+                {media.lastFmUrl && (
+                  <a
+                    href={media.lastFmUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-red-600/10 px-2.5 py-1 text-[11px] font-medium text-red-600 transition-colors hover:bg-red-600/20"
+                  >
+                    <span>Last.fm</span>
+                    <IconExternalLink
+                      className="size-3 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+                {media.spotifyId && (
+                  <a
+                    href={`https://open.spotify.com/${media.format === "TRACK" ? "track" : "album"}/${media.spotifyId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-500 transition-colors hover:bg-emerald-500/20"
+                  >
+                    <span>Spotify</span>
+                    <IconExternalLink
+                      className="size-3 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+                {media.appleMusicId && (
+                  <a
+                    href={`https://music.apple.com/song/${media.appleMusicId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-500 transition-colors hover:bg-rose-500/20"
+                  >
+                    <span>Apple Music</span>
+                    <IconExternalLink
+                      className="size-3 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+                {media.youtubeMusicId && (
+                  <a
+                    href={`https://music.youtube.com/watch?v=${media.youtubeMusicId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-red-500/10 px-2.5 py-1 text-[11px] font-medium text-red-500 transition-colors hover:bg-red-500/20"
+                  >
+                    <span>YouTube Music</span>
+                    <IconExternalLink
+                      className="size-3 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+                {media.musicBrainzId && (
+                  <a
+                    href={`https://musicbrainz.org/${media.format === "TRACK" ? "recording" : "release-group"}/${media.musicBrainzId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-fuchsia-600/10 px-2.5 py-1 text-[11px] font-medium text-fuchsia-600 transition-colors hover:bg-fuchsia-600/20"
+                  >
+                    <span>MusicBrainz</span>
+                    <IconExternalLink
+                      className="size-3 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+                {media.siteUrl && (
+                  <a
+                    href={media.siteUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-muted"
+                  >
+                    <span>Official Site</span>
+                    <IconExternalLink
+                      className="size-3 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+                {media.buyLink && (
+                  <a
+                    href={media.buyLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary transition-colors hover:bg-primary/20"
+                  >
+                    <span>Buy</span>
+                    <IconExternalLink
+                      className="size-3 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+                {media.previewLink && (
+                  <a
+                    href={media.previewLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-muted"
+                  >
+                    <span>Preview</span>
+                    <IconExternalLink
+                      className="size-3 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+                {media.infoLink && (
+                  <a
+                    href={media.infoLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-muted"
+                  >
+                    <span>Info</span>
+                    <IconExternalLink
+                      className="size-3 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </a>
+                )}
+                {media.externalLinks?.map((link, idx) => (
+                  <a
+                    key={idx}
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-muted"
+                  >
+                    <span>{link.site || link.type || "Link"}</span>
+                    <IconExternalLink
+                      className="size-3 opacity-60"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ))}
+              </div>
+            </GlassCard>
+          )}
 
           {/* 8. PROVIDER IDs CARD */}
           {(media.anilistId ||
@@ -2161,285 +2193,288 @@ export function OverviewTab({
             media.isbn13 ||
             media.openLibraryId ||
             media.deezerId) && (
-              <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
-                <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    IDs
-                  </span>
-                  <IconHash
-                    className="size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="flex flex-col divide-y divide-border/20 text-xs">
-                  {/* Games IDs */}
-                  {media.igdbId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">IGDB</span>
-                      <a
-                        href={`https://www.igdb.com/games/${media.igdbId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.igdbId}
-                      </a>
-                    </div>
-                  )}
-                  {media.steamAppId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Steam</span>
-                      <a
-                        href={`https://store.steampowered.com/app/${media.steamAppId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.steamAppId}
-                      </a>
-                    </div>
-                  )}
-                  {media.rawgId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">RAWG</span>
-                      <a
-                        href={`https://rawg.io/games/${media.rawgId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.rawgId}
-                      </a>
-                    </div>
-                  )}
-                  {media.giantbombId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Giant Bomb</span>
-                      <span className="text-end font-mono text-[11px] font-medium text-foreground">
-                        {media.giantbombId}
-                      </span>
-                    </div>
-                  )}
-                  {media.vndbId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">VNDB</span>
-                      <a
-                        href={`https://vndb.org/v${media.vndbId.replace(/^v/, "")}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        {media.vndbId}
-                      </a>
-                    </div>
-                  )}
+            <GlassCard
+              variant="normal"
+              className="flex flex-col gap-2 p-4 text-xs"
+            >
+              <div className="flex items-center justify-between border-b border-border/30 pb-2">
+                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  IDs
+                </span>
+                <IconHash
+                  className="size-3.5 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="flex flex-col divide-y divide-border/20 text-xs">
+                {/* Games IDs */}
+                {media.igdbId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">IGDB</span>
+                    <a
+                      href={`https://www.igdb.com/games/${media.igdbId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.igdbId}
+                    </a>
+                  </div>
+                )}
+                {media.steamAppId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">Steam</span>
+                    <a
+                      href={`https://store.steampowered.com/app/${media.steamAppId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.steamAppId}
+                    </a>
+                  </div>
+                )}
+                {media.rawgId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">RAWG</span>
+                    <a
+                      href={`https://rawg.io/games/${media.rawgId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.rawgId}
+                    </a>
+                  </div>
+                )}
+                {media.giantbombId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">Giant Bomb</span>
+                    <span className="text-end font-mono text-[11px] font-medium text-foreground">
+                      {media.giantbombId}
+                    </span>
+                  </div>
+                )}
+                {media.vndbId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">VNDB</span>
+                    <a
+                      href={`https://vndb.org/v${media.vndbId.replace(/^v/, "")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      {media.vndbId}
+                    </a>
+                  </div>
+                )}
 
-                  {/* TV IDs */}
-                  {media.tvmazeId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">TVmaze</span>
-                      <a
-                        href={`https://www.tvmaze.com/shows/${media.tvmazeId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.tvmazeId}
-                      </a>
-                    </div>
-                  )}
+                {/* TV IDs */}
+                {media.tvmazeId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">TVmaze</span>
+                    <a
+                      href={`https://www.tvmaze.com/shows/${media.tvmazeId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.tvmazeId}
+                    </a>
+                  </div>
+                )}
 
-                  {/* Books IDs */}
-                  {media.googleBookId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Google Books</span>
-                      <a
-                        href={`https://books.google.com/books?id=${media.googleBookId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        {media.googleBookId}
-                      </a>
-                    </div>
-                  )}
-                  {media.isbn13 && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">ISBN-13</span>
-                      <span className="text-end font-mono text-[11px] font-medium text-foreground tabular-nums">
-                        {media.isbn13}
-                      </span>
-                    </div>
-                  )}
-                  {media.isbn10 && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">ISBN-10</span>
-                      <span className="text-end font-mono text-[11px] font-medium text-foreground tabular-nums">
-                        {media.isbn10}
-                      </span>
-                    </div>
-                  )}
-                  {media.openLibraryId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Open Library</span>
-                      <a
-                        href={`https://openlibrary.org/books/${media.openLibraryId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        {media.openLibraryId}
-                      </a>
-                    </div>
-                  )}
+                {/* Books IDs */}
+                {media.googleBookId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">Google Books</span>
+                    <a
+                      href={`https://books.google.com/books?id=${media.googleBookId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      {media.googleBookId}
+                    </a>
+                  </div>
+                )}
+                {media.isbn13 && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">ISBN-13</span>
+                    <span className="text-end font-mono text-[11px] font-medium text-foreground tabular-nums">
+                      {media.isbn13}
+                    </span>
+                  </div>
+                )}
+                {media.isbn10 && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">ISBN-10</span>
+                    <span className="text-end font-mono text-[11px] font-medium text-foreground tabular-nums">
+                      {media.isbn10}
+                    </span>
+                  </div>
+                )}
+                {media.openLibraryId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">Open Library</span>
+                    <a
+                      href={`https://openlibrary.org/books/${media.openLibraryId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      {media.openLibraryId}
+                    </a>
+                  </div>
+                )}
 
-                  {/* Music IDs */}
-                  {media.deezerId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Deezer</span>
-                      <a
-                        href={`https://www.deezer.com/${media.format?.toUpperCase() === "ALBUM" ? "album" : "track"}/${media.deezerId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.deezerId}
-                      </a>
-                    </div>
-                  )}
+                {/* Music IDs */}
+                {media.deezerId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">Deezer</span>
+                    <a
+                      href={`https://www.deezer.com/${media.format?.toUpperCase() === "ALBUM" ? "album" : "track"}/${media.deezerId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.deezerId}
+                    </a>
+                  </div>
+                )}
 
-                  {media.imdbId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">IMDb</span>
-                      <a
-                        href={`https://www.imdb.com/title/${media.imdbId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        {media.imdbId}
-                      </a>
-                    </div>
-                  )}
-                  {media.tmdbId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">TMDB</span>
-                      <a
-                        href={
-                          media.category === "movies"
-                            ? `https://www.themoviedb.org/movie/${media.tmdbId}`
-                            : `https://www.themoviedb.org/tv/${media.tmdbId}`
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.tmdbId}
-                      </a>
-                    </div>
-                  )}
-                  {media.tvDBId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">TheTVDB</span>
-                      <a
-                        href={
-                          media.category === "movies"
-                            ? `https://thetvdb.com/dereferrer/movie/${media.tvDBId}`
-                            : `https://thetvdb.com/dereferrer/series/${media.tvDBId}`
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.tvDBId}
-                      </a>
-                    </div>
-                  )}
-                  {media.simklId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Simkl</span>
-                      <a
-                        href={
-                          media.category === "movies"
-                            ? `https://simkl.com/movies/${media.simklId}`
-                            : `https://simkl.com/anime/${media.simklId}`
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.simklId}
-                      </a>
-                    </div>
-                  )}
-                  {media.anilistId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">AniList</span>
-                      <a
-                        href={`https://anilist.co/${media.category === "manga" ? "manga" : "anime"}/${media.anilistId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.anilistId}
-                      </a>
-                    </div>
-                  )}
-                  {media.malId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">MyAnimeList</span>
-                      <a
-                        href={`https://myanimelist.net/${media.category === "manga" ? "manga" : "anime"}/${media.malId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.malId}
-                      </a>
-                    </div>
-                  )}
-                  {media.aniDBId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">AniDB</span>
-                      <a
-                        href={`https://anidb.net/anime/${media.aniDBId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.aniDBId}
-                      </a>
-                    </div>
-                  )}
-                  {media.bangumiId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Bangumi</span>
-                      <a
-                        href={`https://bgm.tv/subject/${media.bangumiId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.bangumiId}
-                      </a>
-                    </div>
-                  )}
-                  {media.kitsuId && (
-                    <div className="flex items-center justify-between py-1.5">
-                      <span className="text-muted-foreground">Kitsu</span>
-                      <a
-                        href={`https://kitsu.io/${media.category === "manga" ? "manga" : "anime"}/${media.kitsuId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
-                        #{media.kitsuId}
-                      </a>
-                    </div>
-                  )}
-                </div>
-              </GlassCard>
-            )}
+                {media.imdbId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">IMDb</span>
+                    <a
+                      href={`https://www.imdb.com/title/${media.imdbId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      {media.imdbId}
+                    </a>
+                  </div>
+                )}
+                {media.tmdbId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">TMDB</span>
+                    <a
+                      href={
+                        media.category === "movies"
+                          ? `https://www.themoviedb.org/movie/${media.tmdbId}`
+                          : `https://www.themoviedb.org/tv/${media.tmdbId}`
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.tmdbId}
+                    </a>
+                  </div>
+                )}
+                {media.tvDBId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">TheTVDB</span>
+                    <a
+                      href={
+                        media.category === "movies"
+                          ? `https://thetvdb.com/dereferrer/movie/${media.tvDBId}`
+                          : `https://thetvdb.com/dereferrer/series/${media.tvDBId}`
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.tvDBId}
+                    </a>
+                  </div>
+                )}
+                {media.simklId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">Simkl</span>
+                    <a
+                      href={
+                        media.category === "movies"
+                          ? `https://simkl.com/movies/${media.simklId}`
+                          : `https://simkl.com/anime/${media.simklId}`
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.simklId}
+                    </a>
+                  </div>
+                )}
+                {media.anilistId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">AniList</span>
+                    <a
+                      href={`https://anilist.co/${media.category === "manga" ? "manga" : "anime"}/${media.anilistId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.anilistId}
+                    </a>
+                  </div>
+                )}
+                {media.malId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">MyAnimeList</span>
+                    <a
+                      href={`https://myanimelist.net/${media.category === "manga" ? "manga" : "anime"}/${media.malId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.malId}
+                    </a>
+                  </div>
+                )}
+                {media.aniDBId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">AniDB</span>
+                    <a
+                      href={`https://anidb.net/anime/${media.aniDBId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.aniDBId}
+                    </a>
+                  </div>
+                )}
+                {media.bangumiId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">Bangumi</span>
+                    <a
+                      href={`https://bgm.tv/subject/${media.bangumiId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.bangumiId}
+                    </a>
+                  </div>
+                )}
+                {media.kitsuId && (
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-muted-foreground">Kitsu</span>
+                    <a
+                      href={`https://kitsu.io/${media.category === "manga" ? "manga" : "anime"}/${media.kitsuId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
+                    >
+                      #{media.kitsuId}
+                    </a>
+                  </div>
+                )}
+              </div>
+            </GlassCard>
+          )}
         </aside>
       </div>
     </div>

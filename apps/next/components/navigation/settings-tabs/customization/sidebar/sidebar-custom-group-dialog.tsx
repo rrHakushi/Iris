@@ -86,7 +86,9 @@ export function SidebarCustomGroupDialog({
           initialGroup.targetSectionKey || existingSections[0]?.key || ""
         )
         setSelectedKeys([...(initialGroup.itemKeys || [])])
-        setCustomLinks(initialGroup.customLinks ? [...initialGroup.customLinks] : [])
+        setCustomLinks(
+          initialGroup.customLinks ? [...initialGroup.customLinks] : []
+        )
       } else {
         setLabel("")
         setSelectedIcon("folder")
@@ -197,7 +199,12 @@ export function SidebarCustomGroupDialog({
 
   const handleSave = () => {
     if (!label.trim()) return
-    if (groupType === "folder" && selectedKeys.length === 0 && customLinks.length === 0) return
+    if (
+      groupType === "folder" &&
+      selectedKeys.length === 0 &&
+      customLinks.length === 0
+    )
+      return
 
     const group: CustomSidebarGroup = {
       id:
@@ -216,7 +223,10 @@ export function SidebarCustomGroupDialog({
   }
 
   const isSaveDisabled =
-    !label.trim() || (groupType === "folder" && selectedKeys.length === 0 && customLinks.length === 0)
+    !label.trim() ||
+    (groupType === "folder" &&
+      selectedKeys.length === 0 &&
+      customLinks.length === 0)
 
   return (
     <Dialog
@@ -416,9 +426,9 @@ export function SidebarCustomGroupDialog({
                   className="flex items-center justify-between rounded-xl border border-border/50 bg-background px-2.5 py-1.5 text-xs"
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <IconLink className="size-3.5 text-primary shrink-0" />
-                    <span className="font-semibold truncate">{link.label}</span>
-                    <span className="text-[11px] text-muted-foreground truncate">
+                    <IconLink className="size-3.5 shrink-0 text-primary" />
+                    <span className="truncate font-semibold">{link.label}</span>
+                    <span className="truncate text-[11px] text-muted-foreground">
                       ({link.href})
                     </span>
                   </div>
@@ -494,7 +504,7 @@ export function SidebarCustomGroupDialog({
                         )}
                       </div>
                       <div className="flex flex-col truncate">
-                        <span className="text-xs font-semibold text-foreground truncate">
+                        <span className="truncate text-xs font-semibold text-foreground">
                           {s.label}
                         </span>
                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
@@ -519,7 +529,9 @@ export function SidebarCustomGroupDialog({
                           : "border-border/70 bg-background"
                       )}
                     >
-                      {isChecked && <IconCheck className="size-3.5 stroke-[3]" />}
+                      {isChecked && (
+                        <IconCheck className="size-3.5 stroke-[3]" />
+                      )}
                     </div>
                   </button>
                 )

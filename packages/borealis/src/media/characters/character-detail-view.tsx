@@ -81,7 +81,7 @@ function formatPartialDate(
     "November",
     "December",
   ]
-  const monthName = month ? months[month - 1] ?? "" : ""
+  const monthName = month ? (months[month - 1] ?? "") : ""
   const dayStr = day ? `${day}` : ""
   const md = [monthName, dayStr].filter(Boolean).join(" ")
   if (md && year) return `${md}, ${year}`
@@ -162,7 +162,9 @@ function formatHeight(
 function extractGenreNames(genres: any): string[] {
   if (!Array.isArray(genres)) return []
   return genres
-    .map((g: any) => (typeof g === "string" ? g : g?.name || g?.genre?.name || ""))
+    .map((g: any) =>
+      typeof g === "string" ? g : g?.name || g?.genre?.name || ""
+    )
     .filter(Boolean)
 }
 
@@ -301,11 +303,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
 
     character.mediaCharacters.forEach((mc) => {
       const type = mc.mediaType.toUpperCase() as
-        | "ANIME"
-        | "MANGA"
-        | "MOVIE"
-        | "TV"
-        | "BOOK"
+        "ANIME" | "MANGA" | "MOVIE" | "TV" | "BOOK"
       const key = `${type}-${mc.mediaId}`
 
       if (!map.has(key)) {
@@ -350,12 +348,9 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
           year: mediaYear,
           score: mediaScore,
           format: mediaFormat,
-          episodeCount:
-            mc.anime?.episodeCount ?? mc.tv?.episodeCount ?? null,
-          chapterCount:
-            mc.manga?.chapterCount ?? mc.book?.chapterCount ?? null,
-          volumeCount:
-            mc.manga?.volumeCount ?? mc.book?.volumeCount ?? null,
+          episodeCount: mc.anime?.episodeCount ?? mc.tv?.episodeCount ?? null,
+          chapterCount: mc.manga?.chapterCount ?? mc.book?.chapterCount ?? null,
+          volumeCount: mc.manga?.volumeCount ?? mc.book?.volumeCount ?? null,
           popularity: (mediaObj as any)?.popularity ?? null,
           favorites: (mediaObj as any)?.favorites ?? null,
           genres: extractGenreNames((mediaObj as any)?.genres),
@@ -466,9 +461,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
     })
   }, [character.updatedAt])
 
-  const renderAppearanceCard = (
-    item: (typeof deduplicatedMedia)[number]
-  ) => (
+  const renderAppearanceCard = (item: (typeof deduplicatedMedia)[number]) => (
     <BorealisCard
       key={item.key}
       type={toBorealisEntityType(item.mediaType)}
@@ -663,10 +656,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
               <div className="grid grid-cols-3 gap-2">
                 <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
                   <div className="flex items-center gap-1 text-primary">
-                    <IconHeartFilled
-                      className="size-3.5"
-                      aria-hidden="true"
-                    />
+                    <IconHeartFilled className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">
                       {typeof character.favorites === "number"
                         ? character.favorites.toLocaleString()
@@ -692,10 +682,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
 
                 <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
                   <div className="flex items-center gap-1 text-primary">
-                    <IconMicrophone
-                      className="size-3.5"
-                      aria-hidden="true"
-                    />
+                    <IconMicrophone className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">
                       {uniqueActors.length}
                     </span>
@@ -832,10 +819,7 @@ export function CharacterDetailView({ character }: CharacterDetailViewProps) {
                         className="inline-flex cursor-pointer items-center gap-1 self-start rounded-md px-1.5 py-0.5 text-[11px] font-medium text-amber-500 transition-colors hover:bg-amber-500/10"
                       >
                         {showSpoilers ? (
-                          <IconEyeOff
-                            className="size-3.5"
-                            aria-hidden="true"
-                          />
+                          <IconEyeOff className="size-3.5" aria-hidden="true" />
                         ) : (
                           <IconEye className="size-3.5" aria-hidden="true" />
                         )}

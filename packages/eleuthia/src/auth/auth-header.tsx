@@ -21,10 +21,7 @@ export function AuthHeader({
 }: AuthHeaderProps) {
   return (
     <div
-      className={cn(
-        "flex flex-col items-start gap-2.5 text-start",
-        className
-      )}
+      className={cn("flex flex-col items-start gap-2.5 text-start", className)}
     >
       {badgeText && (
         <Badge

@@ -1,43 +1,43 @@
-import { Elysia, t } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { ServarrExtendedServ } from './servarr-extended.serv'
-import { ServarrModel } from '../_shared/servarr.model'
+import { Elysia, t } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { ServarrExtendedServ } from "./servarr-extended.serv"
+import { ServarrModel } from "../_shared/servarr.model"
 
 const appParam = t.Object({
-  app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+  app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
 })
 
 const providerResourceUnion = t.Union([
-  t.Literal('indexer'),
-  t.Literal('downloadclient'),
-  t.Literal('importlist'),
-  t.Literal('metadata'),
-  t.Literal('autotagging'),
+  t.Literal("indexer"),
+  t.Literal("downloadclient"),
+  t.Literal("importlist"),
+  t.Literal("metadata"),
+  t.Literal("autotagging"),
 ])
 
 const ruleResourceUnion = t.Union([
-  t.Literal('qualityprofile'),
-  t.Literal('qualitydefinition'),
-  t.Literal('delayprofile'),
-  t.Literal('releaseprofile'),
-  t.Literal('customformat'),
-  t.Literal('remotepathmapping'),
-  t.Literal('rootfolder'),
-  t.Literal('customfilter'),
-  t.Literal('tag'),
+  t.Literal("qualityprofile"),
+  t.Literal("qualitydefinition"),
+  t.Literal("delayprofile"),
+  t.Literal("releaseprofile"),
+  t.Literal("customformat"),
+  t.Literal("remotepathmapping"),
+  t.Literal("rootfolder"),
+  t.Literal("customfilter"),
+  t.Literal("tag"),
 ])
 
 const configSectionUnion = t.Union([
-  t.Literal('mediamanagement'),
-  t.Literal('naming'),
-  t.Literal('downloadclient'),
-  t.Literal('indexer'),
-  t.Literal('importlist'),
-  t.Literal('metadata'),
-  t.Literal('general'),
-  t.Literal('host'),
-  t.Literal('ui'),
-  t.Literal('update'),
+  t.Literal("mediamanagement"),
+  t.Literal("naming"),
+  t.Literal("downloadclient"),
+  t.Literal("indexer"),
+  t.Literal("importlist"),
+  t.Literal("metadata"),
+  t.Literal("general"),
+  t.Literal("host"),
+  t.Literal("ui"),
+  t.Literal("update"),
 ])
 
 const extendedEnvelope = t.Object({
@@ -63,19 +63,25 @@ const standardErrors = {
 } as const
 
 // Split into focused sub-routers to keep Elysia generic route inference fast and bounded
-const servarrRealtimeAndProxyRouter = new Elysia({ prefix: '/:app' })
+const servarrRealtimeAndProxyRouter = new Elysia({ prefix: "/:app" })
   .use(session())
   .post(
-    '/realtime/connect',
+    "/realtime/connect",
     {
       params: appParam,
-      detail: { summary: 'Activate upstream SignalR relay', tags: ['Servarr - Realtime'] },
+      detail: {
+        summary: "Activate upstream SignalR relay",
+        tags: ["Servarr - Realtime"],
+      },
       response: {
         200: t.Object({
           success: t.Boolean(),
           connected: t.Boolean(),
           provider: t.String(),
-          realtimeStatus: t.Union([t.Literal('connected'), t.Literal('disconnected')]),
+          realtimeStatus: t.Union([
+            t.Literal("connected"),
+            t.Literal("disconnected"),
+          ]),
         }),
         ...standardErrors,
       },
@@ -86,14 +92,17 @@ const servarrRealtimeAndProxyRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/borealis-link',
+    "/borealis-link",
     {
       params: appParam,
       query: t.Object({
         tmdbId: t.Optional(t.Numeric()),
         tvdbId: t.Optional(t.Numeric()),
       }),
-      detail: { summary: 'Resolve Borealis internal href by external ID', tags: ['Servarr - Media'] },
+      detail: {
+        summary: "Resolve Borealis internal href by external ID",
+        tags: ["Servarr - Media"],
+      },
       response: {
         200: t.Object({ href: t.Nullable(t.String()) }),
         ...standardErrors,
@@ -104,19 +113,22 @@ const servarrRealtimeAndProxyRouter = new Elysia({ prefix: '/:app' })
       return await ServarrExtendedServ.resolveBorealisHref({
         tmdbId: query.tmdbId ? Number(query.tmdbId) : undefined,
         tvdbId: query.tvdbId ? Number(query.tvdbId) : undefined,
-        mediaType: app === 'radarr' ? 'movie' : 'tv',
+        mediaType: app === "radarr" ? "movie" : "tv",
       })
     }
   )
   .get(
-    '/mediacover/:mediaId/:filename',
+    "/mediacover/:mediaId/:filename",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         mediaId: t.Numeric(),
         filename: t.String(),
       }),
-      detail: { summary: 'Proxy *arr MediaCover image', tags: ['Servarr - Proxy'] },
+      detail: {
+        summary: "Proxy *arr MediaCover image",
+        tags: ["Servarr - Proxy"],
+      },
     },
     async ({ params: { app, mediaId, filename }, session: userSession }) => {
       const user = userSession.requireUser()
@@ -129,13 +141,16 @@ const servarrRealtimeAndProxyRouter = new Elysia({ prefix: '/:app' })
     }
   )
 
-const servarrConfigAndProvidersRouter = new Elysia({ prefix: '/:app' })
+const servarrConfigAndProvidersRouter = new Elysia({ prefix: "/:app" })
   .use(session())
   .get(
-    '/config/naming/examples',
+    "/config/naming/examples",
     {
       params: appParam,
-      detail: { summary: 'Get naming token examples', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Get naming token examples",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -144,13 +159,13 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/config/:section',
+    "/config/:section",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         section: configSectionUnion,
       }),
-      detail: { summary: 'Get settings section', tags: ['Servarr - Settings'] },
+      detail: { summary: "Get settings section", tags: ["Servarr - Settings"] },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, section }, session: userSession }) => {
@@ -159,44 +174,62 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .put(
-    '/config/:section',
+    "/config/:section",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         section: configSectionUnion,
       }),
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Update settings section', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Update settings section",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, section }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.updateConfigSection(app, user.id, section, body)
+      return await ServarrExtendedServ.updateConfigSection(
+        app,
+        user.id,
+        section,
+        body
+      )
     }
   )
   .get(
-    '/providers/:resource',
+    "/providers/:resource",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: providerResourceUnion,
       }),
-      detail: { summary: 'List schema-driven providers', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "List schema-driven providers",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.listProviderResources(app, user.id, resource)
+      return await ServarrExtendedServ.listProviderResources(
+        app,
+        user.id,
+        resource
+      )
     }
   )
   .get(
-    '/providers/:resource/schema',
+    "/providers/:resource/schema",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: providerResourceUnion,
       }),
-      detail: { summary: 'Get provider implementation schemas', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Get provider implementation schemas",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource }, session: userSession }) => {
@@ -205,31 +238,42 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .post(
-    '/providers/:resource',
+    "/providers/:resource",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: providerResourceUnion,
       }),
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Create provider resource', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Create provider resource",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.createProviderResource(app, user.id, resource, body)
+      return await ServarrExtendedServ.createProviderResource(
+        app,
+        user.id,
+        resource,
+        body
+      )
     }
   )
   .put(
-    '/providers/:resource/:id',
+    "/providers/:resource/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: providerResourceUnion,
         id: t.Numeric(),
       }),
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Update provider resource', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Update provider resource",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource, id }, body, session: userSession }) => {
@@ -244,14 +288,17 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .delete(
-    '/providers/:resource/:id',
+    "/providers/:resource/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: providerResourceUnion,
         id: t.Numeric(),
       }),
-      detail: { summary: 'Delete provider resource', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Delete provider resource",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource, id }, session: userSession }) => {
@@ -265,18 +312,26 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .post(
-    '/providers/:resource/test',
+    "/providers/:resource/test",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: providerResourceUnion,
       }),
       query: t.Optional(t.Object({ forceTest: t.Optional(t.Boolean()) })),
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Test provider configuration', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Test provider configuration",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
-    async ({ params: { app, resource }, query, body, session: userSession }) => {
+    async ({
+      params: { app, resource },
+      query,
+      body,
+      session: userSession,
+    }) => {
       const user = userSession.requireUser()
       return await ServarrExtendedServ.testProviderResource(
         app,
@@ -288,30 +343,40 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .post(
-    '/providers/:resource/testall',
+    "/providers/:resource/testall",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: providerResourceUnion,
       }),
-      detail: { summary: 'Test all configured providers', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Test all configured providers",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.testAllProviderResources(app, user.id, resource)
+      return await ServarrExtendedServ.testAllProviderResources(
+        app,
+        user.id,
+        resource
+      )
     }
   )
   .post(
-    '/providers/:resource/action/:name',
+    "/providers/:resource/action/:name",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: providerResourceUnion,
         name: t.String(),
       }),
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Run provider dynamic field action', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Run provider dynamic field action",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource, name }, body, session: userSession }) => {
@@ -326,13 +391,16 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: '/:app' })
     }
   )
 
-const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
+const servarrRulesAndExclusionsRouter = new Elysia({ prefix: "/:app" })
   .use(session())
   .get(
-    '/dictionaries',
+    "/dictionaries",
     {
       params: appParam,
-      detail: { summary: 'Get languages, flags, profiles, folders, tags', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Get languages, flags, profiles, folders, tags",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -341,10 +409,13 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/tags/detail',
+    "/tags/detail",
     {
       params: appParam,
-      detail: { summary: 'Get tag usage details', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Get tag usage details",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -353,17 +424,24 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .put(
-    '/rules/delayprofile/reorder/:id',
+    "/rules/delayprofile/reorder/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
       query: t.Object({ moveTo: t.Numeric() }),
-      detail: { summary: 'Reorder delay profile priority', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Reorder delay profile priority",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
-    async ({ params: { app, id }, query: { moveTo }, session: userSession }) => {
+    async ({
+      params: { app, id },
+      query: { moveTo },
+      session: userSession,
+    }) => {
       const user = userSession.requireUser()
       return await ServarrExtendedServ.reorderDelayProfile(
         app,
@@ -374,23 +452,33 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .put(
-    '/rules/qualitydefinition/bulk',
+    "/rules/qualitydefinition/bulk",
     {
       params: appParam,
       body: t.Array(t.Record(t.String(), t.Any())),
-      detail: { summary: 'Bulk update quality definitions', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Bulk update quality definitions",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.bulkUpdateQualityDefinitions(app, user.id, body)
+      return await ServarrExtendedServ.bulkUpdateQualityDefinitions(
+        app,
+        user.id,
+        body
+      )
     }
   )
   .get(
-    '/rules/qualitydefinition/limits',
+    "/rules/qualitydefinition/limits",
     {
       params: appParam,
-      detail: { summary: 'Get Radarr quality definition limits', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Get Radarr quality definition limits",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -399,13 +487,16 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/rules/:resource',
+    "/rules/:resource",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: ruleResourceUnion,
       }),
-      detail: { summary: 'List rule/profile/filter resource', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "List rule/profile/filter resource",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource }, session: userSession }) => {
@@ -414,13 +505,16 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/rules/:resource/schema',
+    "/rules/:resource/schema",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: ruleResourceUnion,
       }),
-      detail: { summary: 'Get rule/profile schema', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Get rule/profile schema",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource }, session: userSession }) => {
@@ -429,31 +523,42 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .post(
-    '/rules/:resource',
+    "/rules/:resource",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: ruleResourceUnion,
       }),
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Create rule/profile/filter resource', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Create rule/profile/filter resource",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.createGeneric(app, user.id, resource, body)
+      return await ServarrExtendedServ.createGeneric(
+        app,
+        user.id,
+        resource,
+        body
+      )
     }
   )
   .put(
-    '/rules/:resource/:id',
+    "/rules/:resource/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: ruleResourceUnion,
         id: t.Numeric(),
       }),
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Update rule/profile/filter resource', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Update rule/profile/filter resource",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource, id }, body, session: userSession }) => {
@@ -468,26 +573,37 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .delete(
-    '/rules/:resource/:id',
+    "/rules/:resource/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         resource: ruleResourceUnion,
         id: t.Numeric(),
       }),
-      detail: { summary: 'Delete rule/profile/filter resource', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Delete rule/profile/filter resource",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, resource, id }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.deleteGeneric(app, user.id, resource, Number(id))
+      return await ServarrExtendedServ.deleteGeneric(
+        app,
+        user.id,
+        resource,
+        Number(id)
+      )
     }
   )
   .get(
-    '/exclusions',
+    "/exclusions",
     {
       params: appParam,
-      detail: { summary: 'List import list exclusions', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "List import list exclusions",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -496,11 +612,14 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .post(
-    '/exclusions',
+    "/exclusions",
     {
       params: appParam,
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Add import list exclusion', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Add import list exclusion",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, body, session: userSession }) => {
@@ -509,26 +628,36 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .delete(
-    '/exclusions/bulk',
+    "/exclusions/bulk",
     {
       params: appParam,
       body: t.Object({ ids: t.Array(t.Number()) }),
-      detail: { summary: 'Bulk delete import list exclusions', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Bulk delete import list exclusions",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.bulkDeleteExclusions(app, user.id, body.ids)
+      return await ServarrExtendedServ.bulkDeleteExclusions(
+        app,
+        user.id,
+        body.ids
+      )
     }
   )
   .delete(
-    '/exclusions/:id',
+    "/exclusions/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
-      detail: { summary: 'Delete import list exclusion', tags: ['Servarr - Settings'] },
+      detail: {
+        summary: "Delete import list exclusion",
+        tags: ["Servarr - Settings"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, id }, session: userSession }) => {
@@ -537,14 +666,17 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: '/:app' })
     }
   )
 
-const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
+const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
   .use(session())
   .post(
-    '/import',
+    "/import",
     {
       params: appParam,
       body: t.Array(t.Record(t.String(), t.Any())),
-      detail: { summary: 'Bulk import existing library folders', tags: ['Servarr - Media'] },
+      detail: {
+        summary: "Bulk import existing library folders",
+        tags: ["Servarr - Media"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, body, session: userSession }) => {
@@ -553,43 +685,61 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .put(
-    '/files/:id',
+    "/files/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Update movie/episode file metadata', tags: ['Servarr - Files'] },
+      detail: {
+        summary: "Update movie/episode file metadata",
+        tags: ["Servarr - Files"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, id }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.updateMediaFile(app, user.id, Number(id), body)
+      return await ServarrExtendedServ.updateMediaFile(
+        app,
+        user.id,
+        Number(id),
+        body
+      )
     }
   )
   .delete(
-    '/files/bulk',
+    "/files/bulk",
     {
       params: appParam,
       body: t.Object({ ids: t.Array(t.Number()) }),
-      detail: { summary: 'Bulk delete movie/episode files', tags: ['Servarr - Files'] },
+      detail: {
+        summary: "Bulk delete movie/episode files",
+        tags: ["Servarr - Files"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.bulkDeleteMediaFiles(app, user.id, body.ids)
+      return await ServarrExtendedServ.bulkDeleteMediaFiles(
+        app,
+        user.id,
+        body.ids
+      )
     }
   )
   .get(
-    '/parse',
+    "/parse",
     {
       params: appParam,
       query: t.Object({
         title: t.Optional(t.String()),
         path: t.Optional(t.String()),
       }),
-      detail: { summary: 'Parse release title/path', tags: ['Servarr - Tools'] },
+      detail: {
+        summary: "Parse release title/path",
+        tags: ["Servarr - Tools"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -598,11 +748,14 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/credits',
+    "/credits",
     {
       params: appParam,
       query: t.Optional(t.Object({ movieId: t.Optional(t.Numeric()) })),
-      detail: { summary: 'Get Radarr movie credits', tags: ['Servarr - Radarr'] },
+      detail: {
+        summary: "Get Radarr movie credits",
+        tags: ["Servarr - Radarr"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ query, session: userSession }) => {
@@ -614,24 +767,33 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/extrafiles',
+    "/extrafiles",
     {
       params: appParam,
       query: t.Object({ movieId: t.Numeric() }),
-      detail: { summary: 'Get Radarr movie extra files', tags: ['Servarr - Radarr'] },
+      detail: {
+        summary: "Get Radarr movie extra files",
+        tags: ["Servarr - Radarr"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.getExtraFiles(user.id, Number(query.movieId))
+      return await ServarrExtendedServ.getExtraFiles(
+        user.id,
+        Number(query.movieId)
+      )
     }
   )
   .get(
-    '/alttitles',
+    "/alttitles",
     {
       params: appParam,
       query: t.Optional(t.Object({ movieId: t.Optional(t.Numeric()) })),
-      detail: { summary: 'Get Radarr movie alternative titles', tags: ['Servarr - Radarr'] },
+      detail: {
+        summary: "Get Radarr movie alternative titles",
+        tags: ["Servarr - Radarr"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ query, session: userSession }) => {
@@ -643,11 +805,14 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/collections',
+    "/collections",
     {
       params: appParam,
       query: t.Optional(t.Object({ tmdbId: t.Optional(t.Numeric()) })),
-      detail: { summary: 'List Radarr collections', tags: ['Servarr - Radarr'] },
+      detail: {
+        summary: "List Radarr collections",
+        tags: ["Servarr - Radarr"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ query, session: userSession }) => {
@@ -659,23 +824,30 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .put(
-    '/collections/:id',
+    "/collections/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Update Radarr collection', tags: ['Servarr - Radarr'] },
+      detail: {
+        summary: "Update Radarr collection",
+        tags: ["Servarr - Radarr"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { id }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.updateCollection(user.id, Number(id), body)
+      return await ServarrExtendedServ.updateCollection(
+        user.id,
+        Number(id),
+        body
+      )
     }
   )
   .get(
-    '/discover',
+    "/discover",
     {
       params: appParam,
       query: t.Optional(
@@ -685,7 +857,10 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
           includePopular: t.Optional(t.Boolean()),
         })
       ),
-      detail: { summary: 'Get Radarr Discover movies', tags: ['Servarr - Radarr'] },
+      detail: {
+        summary: "Get Radarr Discover movies",
+        tags: ["Servarr - Radarr"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ query, session: userSession }) => {
@@ -694,11 +869,14 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .post(
-    '/discover',
+    "/discover",
     {
       params: appParam,
       body: t.Array(t.Record(t.String(), t.Any())),
-      detail: { summary: 'Add Radarr Discover movies', tags: ['Servarr - Radarr'] },
+      detail: {
+        summary: "Add Radarr Discover movies",
+        tags: ["Servarr - Radarr"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ body, session: userSession }) => {
@@ -707,27 +885,37 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .put(
-    '/series/:id/season',
+    "/series/:id/season",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Update Sonarr v5 series season', tags: ['Servarr - Sonarr'] },
+      detail: {
+        summary: "Update Sonarr v5 series season",
+        tags: ["Servarr - Sonarr"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { id }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.updateSeriesSeason(user.id, Number(id), body)
+      return await ServarrExtendedServ.updateSeriesSeason(
+        user.id,
+        Number(id),
+        body
+      )
     }
   )
   .post(
-    '/seasonpass',
+    "/seasonpass",
     {
       params: appParam,
       body: t.Record(t.String(), t.Any()),
-      detail: { summary: 'Run Sonarr v5 Season Pass bulk update', tags: ['Servarr - Sonarr'] },
+      detail: {
+        summary: "Run Sonarr v5 Season Pass bulk update",
+        tags: ["Servarr - Sonarr"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ body, session: userSession }) => {
@@ -736,7 +924,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/queue/details',
+    "/queue/details",
     {
       params: appParam,
       query: t.Optional(
@@ -745,20 +933,27 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
           seriesId: t.Optional(t.Numeric()),
         })
       ),
-      detail: { summary: 'Get queue details', tags: ['Servarr - Activity'] },
+      detail: { summary: "Get queue details", tags: ["Servarr - Activity"] },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.getQueueDetails(app, user.id, query ?? {})
+      return await ServarrExtendedServ.getQueueDetails(
+        app,
+        user.id,
+        query ?? {}
+      )
     }
   )
   .post(
-    '/queue/grab/bulk',
+    "/queue/grab/bulk",
     {
       params: appParam,
       body: t.Object({ ids: t.Array(t.Number()) }),
-      detail: { summary: 'Bulk grab pending queue items', tags: ['Servarr - Activity'] },
+      detail: {
+        summary: "Bulk grab pending queue items",
+        tags: ["Servarr - Activity"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, body, session: userSession }) => {
@@ -767,13 +962,16 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .post(
-    '/queue/grab/:id',
+    "/queue/grab/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
-      detail: { summary: 'Grab pending queue item', tags: ['Servarr - Activity'] },
+      detail: {
+        summary: "Grab pending queue item",
+        tags: ["Servarr - Activity"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, id }, session: userSession }) => {
@@ -782,7 +980,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .delete(
-    '/queue/bulk',
+    "/queue/bulk",
     {
       params: appParam,
       body: t.Object({
@@ -792,16 +990,24 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
         skipRedownload: t.Optional(t.Boolean()),
         changeCategory: t.Optional(t.Boolean()),
       }),
-      detail: { summary: 'Bulk remove queue items', tags: ['Servarr - Activity'] },
+      detail: {
+        summary: "Bulk remove queue items",
+        tags: ["Servarr - Activity"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.deleteQueueBulk(app, user.id, body.ids, body)
+      return await ServarrExtendedServ.deleteQueueBulk(
+        app,
+        user.id,
+        body.ids,
+        body
+      )
     }
   )
   .get(
-    '/history/scoped',
+    "/history/scoped",
     {
       params: appParam,
       query: t.Object({
@@ -811,7 +1017,10 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
         episodeId: t.Optional(t.Numeric()),
         eventType: t.Optional(t.String()),
       }),
-      detail: { summary: 'Get scoped movie/series/season/episode history', tags: ['Servarr - Activity'] },
+      detail: {
+        summary: "Get scoped movie/series/season/episode history",
+        tags: ["Servarr - Activity"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -820,35 +1029,47 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: '/:app' })
         movieId: query.movieId ? Number(query.movieId) : undefined,
         seriesId: query.seriesId ? Number(query.seriesId) : undefined,
         seasonNumber:
-          query.seasonNumber !== undefined ? Number(query.seasonNumber) : undefined,
+          query.seasonNumber !== undefined
+            ? Number(query.seasonNumber)
+            : undefined,
         episodeId: query.episodeId ? Number(query.episodeId) : undefined,
         eventType: query.eventType,
       })
     }
   )
   .post(
-    '/history/failed/:id',
+    "/history/failed/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
-      detail: { summary: 'Mark history download as failed', tags: ['Servarr - Activity'] },
+      detail: {
+        summary: "Mark history download as failed",
+        tags: ["Servarr - Activity"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, id }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.markHistoryFailed(app, user.id, Number(id))
+      return await ServarrExtendedServ.markHistoryFailed(
+        app,
+        user.id,
+        Number(id)
+      )
     }
   )
 
-const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
+const servarrSystemAndFilesystemRouter = new Elysia({ prefix: "/:app" })
   .use(session())
   .get(
-    '/system/overview',
+    "/system/overview",
     {
       params: appParam,
-      detail: { summary: 'Get system status, health, diskspace, tasks, updates, stats', tags: ['Servarr - System'] },
+      detail: {
+        summary: "Get system status, health, diskspace, tasks, updates, stats",
+        tags: ["Servarr - System"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -857,10 +1078,13 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/system/commands',
+    "/system/commands",
     {
       params: appParam,
-      detail: { summary: 'List active and recent commands', tags: ['Servarr - System'] },
+      detail: {
+        summary: "List active and recent commands",
+        tags: ["Servarr - System"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -869,13 +1093,13 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .delete(
-    '/system/commands/:id',
+    "/system/commands/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
-      detail: { summary: 'Cancel running command', tags: ['Servarr - System'] },
+      detail: { summary: "Cancel running command", tags: ["Servarr - System"] },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, id }, session: userSession }) => {
@@ -884,10 +1108,10 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/system/backups',
+    "/system/backups",
     {
       params: appParam,
-      detail: { summary: 'List system backups', tags: ['Servarr - System'] },
+      detail: { summary: "List system backups", tags: ["Servarr - System"] },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -896,26 +1120,36 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .post(
-    '/system/backups/restore/upload',
+    "/system/backups/restore/upload",
     {
       params: appParam,
       body: t.Object({ file: t.File() }),
-      detail: { summary: 'Upload and restore backup archive', tags: ['Servarr - System'] },
+      detail: {
+        summary: "Upload and restore backup archive",
+        tags: ["Servarr - System"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.uploadBackupRestore(app, user.id, body.file)
+      return await ServarrExtendedServ.uploadBackupRestore(
+        app,
+        user.id,
+        body.file
+      )
     }
   )
   .post(
-    '/system/backups/restore/:id',
+    "/system/backups/restore/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
-      detail: { summary: 'Restore existing backup', tags: ['Servarr - System'] },
+      detail: {
+        summary: "Restore existing backup",
+        tags: ["Servarr - System"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, id }, session: userSession }) => {
@@ -924,13 +1158,16 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/system/backups/:id/download',
+    "/system/backups/:id/download",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
-      detail: { summary: 'Download backup archive', tags: ['Servarr - System'] },
+      detail: {
+        summary: "Download backup archive",
+        tags: ["Servarr - System"],
+      },
     },
     async ({ params: { app, id }, session: userSession }) => {
       const user = userSession.requireUser()
@@ -938,13 +1175,13 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .delete(
-    '/system/backups/:id',
+    "/system/backups/:id",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         id: t.Numeric(),
       }),
-      detail: { summary: 'Delete backup archive', tags: ['Servarr - System'] },
+      detail: { summary: "Delete backup archive", tags: ["Servarr - System"] },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app, id }, session: userSession }) => {
@@ -953,10 +1190,10 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .post(
-    '/system/restart',
+    "/system/restart",
     {
       params: appParam,
-      detail: { summary: 'Restart *arr instance', tags: ['Servarr - System'] },
+      detail: { summary: "Restart *arr instance", tags: ["Servarr - System"] },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -965,10 +1202,10 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .post(
-    '/system/shutdown',
+    "/system/shutdown",
     {
       params: appParam,
-      detail: { summary: 'Shutdown *arr instance', tags: ['Servarr - System'] },
+      detail: { summary: "Shutdown *arr instance", tags: ["Servarr - System"] },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, session: userSession }) => {
@@ -977,7 +1214,7 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/log',
+    "/log",
     {
       params: appParam,
       query: t.Optional(
@@ -989,7 +1226,10 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
           level: t.Optional(t.String()),
         })
       ),
-      detail: { summary: 'Get paginated system event logs', tags: ['Servarr - System'] },
+      detail: {
+        summary: "Get paginated system event logs",
+        tags: ["Servarr - System"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -998,11 +1238,11 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/log/file',
+    "/log/file",
     {
       params: appParam,
       query: t.Optional(t.Object({ update: t.Optional(t.Boolean()) })),
-      detail: { summary: 'List log files', tags: ['Servarr - System'] },
+      detail: { summary: "List log files", tags: ["Servarr - System"] },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, query, session: userSession }) => {
@@ -1015,14 +1255,17 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/log/file/:filename/download',
+    "/log/file/:filename/download",
     {
       params: t.Object({
-        app: t.Union([t.Literal('radarr'), t.Literal('sonarr')]),
+        app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
         filename: t.String(),
       }),
       query: t.Optional(t.Object({ update: t.Optional(t.Boolean()) })),
-      detail: { summary: 'Download log file contents', tags: ['Servarr - System'] },
+      detail: {
+        summary: "Download log file contents",
+        tags: ["Servarr - System"],
+      },
     },
     async ({ params: { app, filename }, query, session: userSession }) => {
       const user = userSession.requireUser()
@@ -1035,7 +1278,7 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
     }
   )
   .get(
-    '/filesystem',
+    "/filesystem",
     {
       params: appParam,
       query: t.Optional(
@@ -1045,20 +1288,30 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: '/:app' })
           allowFoldersWithoutTrailingSlashes: t.Optional(t.Boolean()),
         })
       ),
-      detail: { summary: 'Browse remote *arr server filesystem', tags: ['Servarr - Tools'] },
+      detail: {
+        summary: "Browse remote *arr server filesystem",
+        tags: ["Servarr - Tools"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.browseFilesystem(app, user.id, query ?? {})
+      return await ServarrExtendedServ.browseFilesystem(
+        app,
+        user.id,
+        query ?? {}
+      )
     }
   )
   .get(
-    '/filesystem/mediafiles',
+    "/filesystem/mediafiles",
     {
       params: appParam,
       query: t.Object({ path: t.String() }),
-      detail: { summary: 'List media files in server directory', tags: ['Servarr - Tools'] },
+      detail: {
+        summary: "List media files in server directory",
+        tags: ["Servarr - Tools"],
+      },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
     async ({ params: { app }, query, session: userSession }) => {

@@ -22,4 +22,3 @@ export function useEleuthiaSidebarConfig(
 }
 
 export const eleuthiaSidebarConfig: SidebarConfig = []
-

@@ -130,11 +130,12 @@ export function getKiroshiSidebarConfig(
   ]
 }
 
-export function useKiroshiSidebarConfig(session: Session | null): SidebarConfig {
+export function useKiroshiSidebarConfig(
+  session: Session | null
+): SidebarConfig {
   return useMemo(() => getKiroshiSidebarConfig(session), [session])
 }
 
 // Aliases for backwards compatibility
 export const getSearchSidebarConfig = getKiroshiSidebarConfig
 export const useSearchSidebarConfig = useKiroshiSidebarConfig
-

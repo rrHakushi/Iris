@@ -62,8 +62,7 @@ import {
 const DIFF_TONE_CLASSES: Record<ActivityDiffPill["tone"], string> = {
   success:
     "border-emerald-500/25 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
-  danger:
-    "border-rose-500/25 bg-rose-500/12 text-rose-600 dark:text-rose-400",
+  danger: "border-rose-500/25 bg-rose-500/12 text-rose-600 dark:text-rose-400",
   warning:
     "border-amber-500/25 bg-amber-500/12 text-amber-600 dark:text-amber-400",
   score:
@@ -111,7 +110,9 @@ function CompactAuthorTrigger({
 }) {
   const profile = buildAuthorProfile(user)
   const nameStyle = getDisplayNameStyleCss(profile.displayNameStyle)
-  const effectClasses = getDisplayNameEffectClasses(profile.displayNameStyle?.effect)
+  const effectClasses = getDisplayNameEffectClasses(
+    profile.displayNameStyle?.effect
+  )
   const displayName = user.displayName || user.username
   const avatarSrc = resolveCoverUrl(user.avatarUrl, API_URL)
   const frameSrc = resolveCoverUrl(user.avatarFrame, API_URL)
@@ -160,7 +161,7 @@ function CompactAuthorTrigger({
             src={frameSrc}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -top-[15%] -start-[15%] z-10 size-[130%] max-w-none select-none object-contain"
+            className="pointer-events-none absolute -start-[15%] -top-[15%] z-10 size-[130%] max-w-none object-contain select-none"
           />
         )}
       </span>
@@ -297,7 +298,7 @@ function MediaTitleNode({
     return (
       <Link
         href={href}
-        className="font-semibold text-foreground hover:text-primary hover:underline underline-offset-2"
+        className="font-semibold text-foreground underline-offset-2 hover:text-primary hover:underline"
       >
         {title}
       </Link>
@@ -319,7 +320,8 @@ function ActivityHeadline({
 
   if (
     item.type === "LIST_ITEM_ADDED" &&
-    (meta?.summaryKind === "BULK_IMPORT" || meta?.summaryKind === "CONNECTION_SYNC")
+    (meta?.summaryKind === "BULK_IMPORT" ||
+      meta?.summaryKind === "CONNECTION_SYNC")
   ) {
     return (
       <span className="font-semibold text-foreground">
@@ -333,7 +335,9 @@ function ActivityHeadline({
       return (
         <>
           <span className="text-muted-foreground">unlocked badge </span>
-          <span className="font-semibold text-foreground">{meta.badgeName}</span>
+          <span className="font-semibold text-foreground">
+            {meta.badgeName}
+          </span>
         </>
       )
     }
@@ -354,8 +358,7 @@ function ActivityHeadline({
       meta?.targetMediaType,
       meta?.targetMediaId
     )
-    const sourceTitle =
-      meta?.mediaTitle || meta?.itemTitle || "a title"
+    const sourceTitle = meta?.mediaTitle || meta?.itemTitle || "a title"
     return (
       <>
         <span className="text-muted-foreground">recommended </span>
@@ -444,7 +447,7 @@ function ActivityHeadline({
         {meta?.friendId ? (
           <Link
             href={`/eleuthia/users/${encodeURIComponent(meta.friendId)}`}
-            className="font-semibold text-foreground hover:text-primary hover:underline underline-offset-2"
+            className="font-semibold text-foreground underline-offset-2 hover:text-primary hover:underline"
           >
             {friendLabel}
           </Link>
@@ -508,9 +511,7 @@ function ActivityHeadline({
   }
 
   return (
-    <span className="text-foreground">
-      {item.title || "Updated activity"}
-    </span>
+    <span className="text-foreground">{item.title || "Updated activity"}</span>
   )
 }
 
@@ -736,7 +737,7 @@ export function ActivityCard({
           {/* Header Row: Author + Action + Timestamp + Privacy */}
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1 text-[13px] leading-snug">
-              <span className="inline-flex items-center align-middle me-1.5">
+              <span className="me-1.5 inline-flex items-center align-middle">
                 <CompactAuthorTrigger
                   user={item.user}
                   viewerUserId={viewerUserId}
@@ -760,7 +761,7 @@ export function ActivityCard({
                 <button
                   type="button"
                   tabIndex={0}
-                  className="cursor-default rounded-sm text-[11px] tabular-nums text-muted-foreground outline-none hover:text-foreground focus-visible:underline"
+                  className="cursor-default rounded-sm text-[11px] text-muted-foreground tabular-nums outline-none hover:text-foreground focus-visible:underline"
                 >
                   <time dateTime={item.createdAt}>
                     {formatRelativeTime(item.createdAt)}
@@ -776,7 +777,7 @@ export function ActivityCard({
             (mediaTypeBadge && item.type !== "STATUS_POST")) && (
             <div className="flex flex-wrap items-center gap-1.5">
               {mediaTypeBadge && item.type !== "STATUS_POST" && (
-                <span className="inline-flex items-center rounded-md border border-border/50 bg-background/60 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <span className="inline-flex items-center rounded-md border border-border/50 bg-background/60 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                   {mediaTypeBadge}
                 </span>
               )}
@@ -816,7 +817,7 @@ export function ActivityCard({
               ) : (
                 <p
                   className={cn(
-                    "whitespace-pre-wrap break-words leading-relaxed",
+                    "leading-relaxed break-words whitespace-pre-wrap",
                     item.type === "STATUS_POST"
                       ? "text-sm text-foreground"
                       : "text-xs text-muted-foreground"
@@ -878,7 +879,7 @@ export function ActivityCard({
                     size="icon-xs"
                     disabled={deleting}
                     aria-label="Delete activity"
-                    className="text-muted-foreground/70 opacity-100 transition-opacity hover:text-destructive sm:opacity-0 sm:group-hover/activity:opacity-100 focus-visible:opacity-100"
+                    className="text-muted-foreground/70 opacity-100 transition-opacity hover:text-destructive focus-visible:opacity-100 sm:opacity-0 sm:group-hover/activity:opacity-100"
                   >
                     {deleting ? (
                       <IconLoader2 className="size-3.5 animate-spin" />
@@ -937,11 +938,11 @@ export function ActivityCard({
                         viewerUserId={viewerUserId}
                         size="sm"
                       />
-                      <span className="text-[11px] tabular-nums text-muted-foreground">
+                      <span className="text-[11px] text-muted-foreground tabular-nums">
                         {formatRelativeTime(reply.createdAt)}
                       </span>
                     </div>
-                    <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-foreground/90">
+                    <p className="text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground/90">
                       {reply.content}
                     </p>
                   </div>
@@ -954,7 +955,7 @@ export function ActivityCard({
                       disabled={deletingReplyId === reply.id}
                       onPress={() => void handleDeleteReply(reply.id)}
                       aria-label="Delete reply"
-                      className="shrink-0 text-muted-foreground/60 opacity-100 transition-opacity hover:text-destructive sm:opacity-0 sm:group-hover/reply:opacity-100 focus-visible:opacity-100"
+                      className="shrink-0 text-muted-foreground/60 opacity-100 transition-opacity hover:text-destructive focus-visible:opacity-100 sm:opacity-0 sm:group-hover/reply:opacity-100"
                     >
                       {deletingReplyId === reply.id ? (
                         <IconLoader2 className="size-3 animate-spin" />

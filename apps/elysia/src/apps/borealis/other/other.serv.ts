@@ -1,4 +1,4 @@
-import { BaseBorealisMediaService } from '../_shared/base-media.serv'
+import { BaseBorealisMediaService } from "../_shared/base-media.serv"
 import {
   prisma,
   and,
@@ -7,50 +7,55 @@ import {
   countOf,
   toDate,
   type MediaType,
-} from '@NamelessLiberty/db'
+} from "@NamelessLiberty/db"
 import {
   BadRequest,
   Forbidden,
   NotFound,
   Conflict,
-} from '../../../core/errors/http-errors'
-import { uploadPublicAsset } from '../../../core/utils/s3'
-import { EleuthiaNotificationsServ } from '../../eleuthia/notifications/notifications.serv'
-import { getProfileCustomization } from '@NamelessLiberty/shared'
-import { cache } from '../../../core/utils/cache'
+} from "../../../core/errors/http-errors"
+import { uploadPublicAsset } from "../../../core/utils/s3"
+import { EleuthiaNotificationsServ } from "../../eleuthia/notifications/notifications.serv"
+import { getProfileCustomization } from "@NamelessLiberty/shared"
+import { cache } from "../../../core/utils/cache"
 import {
   buildOtherScalarData,
   resolveOtherRelations,
   syncOtherRelations,
-} from './other-relations.helper'
+} from "./other-relations.helper"
 import type {
   CreateOtherBody,
   UpdateOtherBody,
   OtherCatalogQuery,
   OtherFriendsQuery,
   OtherPeopleQuery,
-} from './other.model'
+} from "./other.model"
 
 function parseList(val?: unknown): string[] {
-  if (!val || typeof val !== 'string') return []
+  if (!val || typeof val !== "string") return []
   return val
-    .split(',')
+    .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
 }
 
 function validateProgressFields(
-  progressFields?: Array<{ key: string; label: string; unit?: string; max?: number }>,
+  progressFields?: Array<{
+    key: string
+    label: string
+    unit?: string
+    max?: number
+  }>,
   incrementFieldKey?: string | null
 ) {
   if (!progressFields) return
   if (!Array.isArray(progressFields) || progressFields.length === 0) {
-    throw new BadRequest('At least 1 progress field is required')
+    throw new BadRequest("At least 1 progress field is required")
   }
   const keys = new Set<string>()
   for (const f of progressFields) {
     const k = f.key?.trim()
-    if (!k) throw new BadRequest('Progress field key cannot be empty')
+    if (!k) throw new BadRequest("Progress field key cannot be empty")
     if (keys.has(k)) throw new BadRequest(`Duplicate progress field key: ${k}`)
     keys.add(k)
   }
@@ -80,8 +85,8 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
       .filter((y) => Number.isFinite(y))
     const season = query?.season?.trim()
     const isAdult = query?.isAdult?.trim().toLowerCase()
-    const sortBy = query?.sortBy ?? 'popularity'
-    const sortOrder = query?.sortOrder ?? (sortBy === 'title' ? 'asc' : 'desc')
+    const sortBy = query?.sortBy ?? "popularity"
+    const sortOrder = query?.sortOrder ?? (sortBy === "title" ? "asc" : "desc")
 
     let q = prisma.orm.public.Other.where({ isPublished: true })
     if (search) {
@@ -115,52 +120,53 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
     if (season) {
       q = q.where({ seasonSeason: season as any })
     }
-    if (isAdult === 'sfw' || isAdult === 'false') {
+    if (isAdult === "sfw" || isAdult === "false") {
       q = q.where({ isAdult: false })
-    } else if (isAdult === 'nsfw' || isAdult === 'true') {
+    } else if (isAdult === "nsfw" || isAdult === "true") {
       q = q.where({ isAdult: true })
     }
     if (query?.cursor) {
       q = q.where((m) =>
-        sortOrder === 'asc' ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)
+        sortOrder === "asc" ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)
       )
     }
 
     let itemsQ = q
-    if (sortBy === 'score') {
+    if (sortBy === "score") {
       itemsQ = itemsQ.orderBy([
         (x) =>
-          sortOrder === 'asc'
-            ? x.averageScore.asc({ nulls: 'last' })
-            : x.averageScore.desc({ nulls: 'last' }),
+          sortOrder === "asc"
+            ? x.averageScore.asc({ nulls: "last" })
+            : x.averageScore.desc({ nulls: "last" }),
         (x) => x.id.asc(),
       ])
-    } else if (sortBy === 'title') {
-      itemsQ = itemsQ.orderBy([
-        (x) => (sortOrder === 'desc' ? x.titlePrimary.desc() : x.titlePrimary.asc()),
-        (x) => x.id.asc(),
-      ])
-    } else if (sortBy === 'releaseDate') {
+    } else if (sortBy === "title") {
       itemsQ = itemsQ.orderBy([
         (x) =>
-          sortOrder === 'asc'
-            ? x.startDateYear.asc({ nulls: 'last' })
-            : x.startDateYear.desc({ nulls: 'last' }),
+          sortOrder === "desc" ? x.titlePrimary.desc() : x.titlePrimary.asc(),
         (x) => x.id.asc(),
       ])
-    } else if (sortBy === 'favorites') {
+    } else if (sortBy === "releaseDate") {
       itemsQ = itemsQ.orderBy([
-        (x) => (sortOrder === 'asc' ? x.favorites.asc() : x.favorites.desc()),
+        (x) =>
+          sortOrder === "asc"
+            ? x.startDateYear.asc({ nulls: "last" })
+            : x.startDateYear.desc({ nulls: "last" }),
         (x) => x.id.asc(),
       ])
-    } else if (sortBy === 'updatedAt') {
+    } else if (sortBy === "favorites") {
       itemsQ = itemsQ.orderBy([
-        (x) => (sortOrder === 'asc' ? x.updatedAt.asc() : x.updatedAt.desc()),
+        (x) => (sortOrder === "asc" ? x.favorites.asc() : x.favorites.desc()),
+        (x) => x.id.asc(),
+      ])
+    } else if (sortBy === "updatedAt") {
+      itemsQ = itemsQ.orderBy([
+        (x) => (sortOrder === "asc" ? x.updatedAt.asc() : x.updatedAt.desc()),
         (x) => x.id.asc(),
       ])
     } else {
       itemsQ = itemsQ.orderBy([
-        (x) => (sortOrder === 'asc' ? x.popularity.asc() : x.popularity.desc()),
+        (x) => (sortOrder === "asc" ? x.popularity.asc() : x.popularity.desc()),
         (x) => x.id.asc(),
       ])
     }
@@ -170,8 +176,12 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
       itemsQ
         .offset(skip)
         .limit(limit)
-        .include('genres', (g) => g.include('genre', (ge) => ge.select('id', 'name')))
-        .include('tags', (t) => t.include('tag', (te) => te.select('id', 'name')))
+        .include("genres", (g) =>
+          g.include("genre", (ge) => ge.select("id", "name"))
+        )
+        .include("tags", (t) =>
+          t.include("tag", (te) => te.select("id", "name"))
+        )
         .all(),
     ])
 
@@ -191,7 +201,7 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
         bannerImage: m.bannerImage ?? null,
         description: m.description ?? null,
         format: m.format ?? null,
-        status: m.status ?? 'UNKNOWN',
+        status: m.status ?? "UNKNOWN",
         isPublished: m.isPublished,
         isAdult: Boolean(m.isAdult),
         startDateYear: m.startDateYear ?? null,
@@ -204,8 +214,12 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
         averageScore: m.averageScore ?? null,
         popularity: m.popularity ?? 0,
         favorites: m.favorites ?? 0,
-        genres: (m.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => g.genre.name),
-        tags: (m.tags || []).filter((t: any) => Boolean(t.tag)).map((t: any) => t.tag.name),
+        genres: (m.genres || [])
+          .filter((g: any) => Boolean(g.genre))
+          .map((g: any) => g.genre.name),
+        tags: (m.tags || [])
+          .filter((t: any) => Boolean(t.tag))
+          .map((t: any) => t.tag.name),
       })),
       total,
       page,
@@ -221,30 +235,39 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
    */
   public static async getFilters() {
     return cache.getOrSet(
-      'borealis:filters:other',
+      "borealis:filters:other",
       async () => {
-        const [formats, statuses, years, seasons, allGenres, allTags] = await Promise.all([
-          prisma.orm.public.Other.where({ isPublished: true })
-            .groupBy('format')
-            .aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Other.where({ isPublished: true })
-            .groupBy('status')
-            .aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Other.where({ isPublished: true })
-            .groupBy('startDateYear')
-            .aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Other.where({ isPublished: true })
-            .groupBy('seasonSeason')
-            .aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Genre.select('id', 'name')
-            .include('others', (o) => o.where((x) => x.other.some((ot) => ot.isPublished.eq(true))).count())
-            .orderBy((g) => g.name.asc())
-            .all(),
-          prisma.orm.public.Tag.select('id', 'name')
-            .include('others', (o) => o.where((x) => x.other.some((ot) => ot.isPublished.eq(true))).count())
-            .orderBy((t) => t.name.asc())
-            .all(),
-        ])
+        const [formats, statuses, years, seasons, allGenres, allTags] =
+          await Promise.all([
+            prisma.orm.public.Other.where({ isPublished: true })
+              .groupBy("format")
+              .aggregate((a) => ({ count: a.count() })),
+            prisma.orm.public.Other.where({ isPublished: true })
+              .groupBy("status")
+              .aggregate((a) => ({ count: a.count() })),
+            prisma.orm.public.Other.where({ isPublished: true })
+              .groupBy("startDateYear")
+              .aggregate((a) => ({ count: a.count() })),
+            prisma.orm.public.Other.where({ isPublished: true })
+              .groupBy("seasonSeason")
+              .aggregate((a) => ({ count: a.count() })),
+            prisma.orm.public.Genre.select("id", "name")
+              .include("others", (o) =>
+                o
+                  .where((x) => x.other.some((ot) => ot.isPublished.eq(true)))
+                  .count()
+              )
+              .orderBy((g) => g.name.asc())
+              .all(),
+            prisma.orm.public.Tag.select("id", "name")
+              .include("others", (o) =>
+                o
+                  .where((x) => x.other.some((ot) => ot.isPublished.eq(true)))
+                  .count()
+              )
+              .orderBy((t) => t.name.asc())
+              .all(),
+          ])
 
         return {
           success: true,
@@ -278,8 +301,12 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
    */
   public static async getTaxonomy() {
     const [genres, tags] = await Promise.all([
-      prisma.orm.public.Genre.select('id', 'name', 'slug').orderBy((g) => g.name.asc()).all(),
-      prisma.orm.public.Tag.select('id', 'name', 'slug', 'category').orderBy((t) => t.name.asc()).all(),
+      prisma.orm.public.Genre.select("id", "name", "slug")
+        .orderBy((g) => g.name.asc())
+        .all(),
+      prisma.orm.public.Tag.select("id", "name", "slug", "category")
+        .orderBy((t) => t.name.asc())
+        .all(),
     ])
     return {
       success: true,
@@ -305,13 +332,19 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
   /**
    * Create a new custom item.
    */
-  public static async createItem(userId: string, body: CreateOtherBody, isAdmin: boolean) {
+  public static async createItem(
+    userId: string,
+    body: CreateOtherBody,
+    isAdmin: boolean
+  ) {
     if (!isAdmin) {
       const existingCount = await countOf(
         prisma.orm.public.Other.where({ creatorId: userId })
       )
       if (existingCount >= 500) {
-        throw new Forbidden('You have reached the maximum limit of 500 custom items.')
+        throw new Forbidden(
+          "You have reached the maximum limit of 500 custom items."
+        )
       }
     }
 
@@ -333,25 +366,37 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
   /**
    * Fetch a single custom item with full metadata & one-way sections.
    */
-  public static async getItem(otherId: number, currentUserId?: string, isAdmin = false) {
+  public static async getItem(
+    otherId: number,
+    currentUserId?: string,
+    isAdmin = false
+  ) {
     const item: any = await prisma.orm.public.Other.where({ id: otherId })
-      .include('creator', (u) => u.select('id', 'username', 'customization'))
-      .include('genres', (g) => g.include('genre', (ge) => ge.select('id', 'name', 'slug')))
-      .include('tags', (t) =>
-        t.include('tag', (te) => te.select('id', 'name', 'slug', 'category', 'description'))
+      .include("creator", (u) => u.select("id", "username", "customization"))
+      .include("genres", (g) =>
+        g.include("genre", (ge) => ge.select("id", "name", "slug"))
       )
-      .include('studios', (s) => s.include('studio'))
-      .include('characters', (c) =>
+      .include("tags", (t) =>
+        t.include("tag", (te) =>
+          te.select("id", "name", "slug", "category", "description")
+        )
+      )
+      .include("studios", (s) => s.include("studio"))
+      .include("characters", (c) =>
         c
-          .include('character')
-          .include('actor', (a) => a.select('id', 'namePrimary', 'nameNative', 'image'))
+          .include("character")
+          .include("actor", (a) =>
+            a.select("id", "namePrimary", "nameNative", "image")
+          )
       )
-      .include('staff', (s) =>
-        s.include('person', (p) => p.select('id', 'namePrimary', 'nameNative', 'image'))
+      .include("staff", (s) =>
+        s.include("person", (p) =>
+          p.select("id", "namePrimary", "nameNative", "image")
+        )
       )
-      .include('seasons')
-      .include('episodes')
-      .include('tracks')
+      .include("seasons")
+      .include("episodes")
+      .include("tracks")
       .first()
 
     if (!item) {
@@ -359,7 +404,7 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
     }
 
     if (!item.isPublished && item.creatorId !== currentUserId && !isAdmin) {
-      throw new Forbidden('This custom item is private.')
+      throw new Forbidden("This custom item is private.")
     }
 
     const relations = await resolveOtherRelations(otherId)
@@ -421,7 +466,10 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
 
     const galleryImages = Array.isArray(item.images)
       ? item.images
-      : item.images?.gallery ?? item.images?.backdrops ?? item.images?.posters ?? []
+      : (item.images?.gallery ??
+        item.images?.backdrops ??
+        item.images?.posters ??
+        [])
     const hasImages =
       (Array.isArray(galleryImages) && galleryImages.length > 0) ||
       Boolean(item.coverImage) ||
@@ -470,16 +518,24 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
     body: UpdateOtherBody,
     isAdmin = false
   ) {
-    const existing: any = await prisma.orm.public.Other.where({ id: otherId }).first()
+    const existing: any = await prisma.orm.public.Other.where({
+      id: otherId,
+    }).first()
     if (!existing) {
       throw new NotFound(`Other item #${otherId} not found`)
     }
     if (existing.creatorId !== userId && !isAdmin) {
-      throw new Forbidden('You do not have permission to edit this custom item.')
+      throw new Forbidden(
+        "You do not have permission to edit this custom item."
+      )
     }
 
-    if (body.progressFields !== undefined || body.incrementFieldKey !== undefined) {
-      const nextFields = (body.progressFields ?? existing.progressFields) as any[]
+    if (
+      body.progressFields !== undefined ||
+      body.incrementFieldKey !== undefined
+    ) {
+      const nextFields = (body.progressFields ??
+        existing.progressFields) as any[]
       const nextInc =
         body.incrementFieldKey !== undefined
           ? body.incrementFieldKey
@@ -517,7 +573,7 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
     // Notify other users tracking this published item
     if (existing.isPublished) {
       const trackers = await prisma.orm.public.OtherList.where({ otherId })
-        .select('userId')
+        .select("userId")
         .all()
       const notifyTargets = trackers
         .map((t) => t.userId)
@@ -527,14 +583,14 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
           notifyTargets.map((targetUid) =>
             EleuthiaNotificationsServ.createNotification({
               userId: targetUid,
-              app: 'borealis',
-              category: 'other_item_updated',
-              type: 'INFO',
+              app: "borealis",
+              category: "other_item_updated",
+              type: "INFO",
               content: {
-                title: 'Tracked Custom Item Updated',
+                title: "Tracked Custom Item Updated",
                 body: `"${existing.titlePrimary}" was updated by its creator. You can fork a personal snapshot if needed.`,
                 link: `/borealis/other/${otherId}`,
-                metadata: { otherId, kind: 'other_item_updated' },
+                metadata: { otherId, kind: "other_item_updated" },
               },
             })
           )
@@ -548,80 +604,100 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
   /**
    * Delete a custom item. Blocked if tracked, favorited, or custom-listed by other users.
    */
-  public static async deleteItem(userId: string, otherId: number, isAdmin = false) {
-    const existing = await prisma.orm.public.Other.where({ id: otherId }).first()
+  public static async deleteItem(
+    userId: string,
+    otherId: number,
+    isAdmin = false
+  ) {
+    const existing = await prisma.orm.public.Other.where({
+      id: otherId,
+    }).first()
     if (!existing) {
       throw new NotFound(`Other item #${otherId} not found`)
     }
     if (existing.creatorId !== userId && !isAdmin) {
-      throw new Forbidden('You do not have permission to delete this custom item.')
+      throw new Forbidden(
+        "You do not have permission to delete this custom item."
+      )
     }
 
-    const [otherUsersLists, otherUsersFavorites, otherUsersCustomLists] = await Promise.all([
-      countOf(
-        prisma.orm.public.OtherList.where((l) =>
-          and(l.otherId.eq(otherId), not(l.userId.eq(existing.creatorId)))
-        )
-      ),
-      countOf(
-        prisma.orm.public.Favorite.where((f) =>
-          and(
-            f.type.eq('OTHER'),
-            f.targetId.eq(otherId),
-            not(f.userId.eq(existing.creatorId))
+    const [otherUsersLists, otherUsersFavorites, otherUsersCustomLists] =
+      await Promise.all([
+        countOf(
+          prisma.orm.public.OtherList.where((l) =>
+            and(l.otherId.eq(otherId), not(l.userId.eq(existing.creatorId)))
           )
-        )
-      ),
-      countOf(
-        prisma.orm.public.CustomListEntry.where((c) =>
-          and(
-            c.otherId.eq(otherId),
-            c.customList.some((cl) => not(cl.userId.eq(existing.creatorId)))
+        ),
+        countOf(
+          prisma.orm.public.Favorite.where((f) =>
+            and(
+              f.type.eq("OTHER"),
+              f.targetId.eq(otherId),
+              not(f.userId.eq(existing.creatorId))
+            )
           )
-        )
-      ),
-    ])
+        ),
+        countOf(
+          prisma.orm.public.CustomListEntry.where((c) =>
+            and(
+              c.otherId.eq(otherId),
+              c.customList.some((cl) => not(cl.userId.eq(existing.creatorId)))
+            )
+          )
+        ),
+      ])
 
-    if (otherUsersLists > 0 || otherUsersFavorites > 0 || otherUsersCustomLists > 0) {
+    if (
+      otherUsersLists > 0 ||
+      otherUsersFavorites > 0 ||
+      otherUsersCustomLists > 0
+    ) {
       throw new Conflict(
-        'Cannot delete this item because other users are tracking, favoriting, or listing it.'
+        "Cannot delete this item because other users are tracking, favoriting, or listing it."
       )
     }
 
     await prisma.transaction(async (tx) => {
       await tx.orm.public.OtherList.where({ otherId }).delete()
-      await tx.orm.public.Favorite.where({ type: 'OTHER', targetId: otherId }).delete()
+      await tx.orm.public.Favorite.where({
+        type: "OTHER",
+        targetId: otherId,
+      }).delete()
       await tx.orm.public.CustomListEntry.where({ otherId }).delete()
       await tx.orm.public.Other.where({ id: otherId }).delete()
     })
 
     return {
       success: true,
-      message: 'Custom item deleted successfully.',
+      message: "Custom item deleted successfully.",
     }
   }
 
   /**
    * Fork a custom item (from preUpdateSnapshot or current version) into the caller's private copy.
    */
-  public static async forkItem(userId: string, otherId: number, isAdmin = false) {
+  public static async forkItem(
+    userId: string,
+    otherId: number,
+    isAdmin = false
+  ) {
     const source: any = await prisma.orm.public.Other.where({ id: otherId })
-      .include('genres')
-      .include('tags')
-      .include('characters')
-      .include('staff')
-      .include('studios')
-      .include('relations')
-      .include('seasons')
-      .include('episodes')
-      .include('tracks')
+      .include("genres")
+      .include("tags")
+      .include("characters")
+      .include("staff")
+      .include("studios")
+      .include("relations")
+      .include("seasons")
+      .include("episodes")
+      .include("tracks")
       .first()
 
     if (!source) {
       throw new NotFound(`Other item #${otherId} not found`)
     }
     if (!source.isPublished && source.creatorId !== userId && !isAdmin) {
-      throw new Forbidden('You cannot fork a private item.')
+      throw new Forbidden("You cannot fork a private item.")
     }
 
     const snap: any = source.preUpdateSnapshot || {}
@@ -639,7 +715,7 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
         bannerImage: snap.bannerImage ?? source.bannerImage,
         format: snap.format ?? source.format,
         source: source.source,
-        status: (snap.status ?? source.status ?? 'UNKNOWN') as any,
+        status: (snap.status ?? source.status ?? "UNKNOWN") as any,
         startDate: source.startDate,
         endDate: source.endDate,
         startDateYear: source.startDateYear,
@@ -717,7 +793,10 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
       })
 
       for (const g of source.genres || []) {
-        await tx.orm.public.OtherGenre.create({ otherId: created.id, genreId: g.genreId })
+        await tx.orm.public.OtherGenre.create({
+          otherId: created.id,
+          genreId: g.genreId,
+        })
       }
       for (const t of source.tags || []) {
         await tx.orm.public.OtherTag.create({
@@ -809,7 +888,9 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
     }).first()
 
     if (existingListEntry) {
-      await prisma.orm.public.OtherList.where({ id: existingListEntry.id }).delete()
+      await prisma.orm.public.OtherList.where({
+        id: existingListEntry.id,
+      }).delete()
       await prisma.orm.public.OtherList.create({
         userId,
         otherId: forkedId,
@@ -835,18 +916,19 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
   public static async uploadAsset(
     userId: string,
     file: File,
-    type: 'cover' | 'banner' | 'gallery'
+    type: "cover" | "banner" | "gallery"
   ) {
     const buffer = Buffer.from(await file.arrayBuffer())
     if (buffer.byteLength > 10 * 1024 * 1024) {
-      throw new BadRequest('File must be smaller than 10MB')
+      throw new BadRequest("File must be smaller than 10MB")
     }
-    const ext = file.type === 'image/webp' ? 'webp' : file.name.split('.').pop() || 'webp'
+    const ext =
+      file.type === "image/webp" ? "webp" : file.name.split(".").pop() || "webp"
     const key = `borealis/other/${userId}/${type}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
     const { publicUrl } = await uploadPublicAsset({
       key,
       body: buffer,
-      contentType: file.type || 'image/webp',
+      contentType: file.type || "image/webp",
     })
     return {
       success: true,
@@ -859,8 +941,10 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
    */
   public static async getSimilar(otherId: number, limit = 24) {
     const source: any = await prisma.orm.public.Other.where({ id: otherId })
-      .include('genres', (g) => g.include('genre', (ge) => ge.select('id', 'name')))
-      .include('tags', (t) => t.include('tag', (te) => te.select('id', 'name')))
+      .include("genres", (g) =>
+        g.include("genre", (ge) => ge.select("id", "name"))
+      )
+      .include("tags", (t) => t.include("tag", (te) => te.select("id", "name")))
       .first()
 
     if (!source) {
@@ -877,8 +961,10 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
     const candidates: any[] = await prisma.orm.public.Other.where((o) =>
       and(o.isPublished.eq(true), not(o.id.eq(otherId)))
     )
-      .include('genres', (g) => g.include('genre', (ge) => ge.select('id', 'name')))
-      .include('tags')
+      .include("genres", (g) =>
+        g.include("genre", (ge) => ge.select("id", "name"))
+      )
+      .include("tags")
       .orderBy((o) => o.popularity.desc())
       .limit(120)
       .all()
@@ -906,24 +992,28 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
       success: true,
       items: scored.map(({ item: m }) => ({
         id: m.id,
-        type: 'other',
+        type: "other",
         format: m.format ?? null,
         coverImage: m.coverImage ?? null,
         bannerImage: m.bannerImage ?? null,
         description: m.description ?? null,
-        status: m.status ?? 'UNKNOWN',
+        status: m.status ?? "UNKNOWN",
         titlePrimary: m.titlePrimary,
         titleSecondary: m.titleSecondary ?? null,
         titleNative: m.titleNative ?? null,
         startDateYear: m.startDateYear ?? null,
         averageScore: m.averageScore ?? null,
-        genres: (m.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => g.genre.name),
+        genres: (m.genres || [])
+          .filter((g: any) => Boolean(g.genre))
+          .map((g: any) => g.genre.name),
       })),
     }
   }
 
   public static async getRelations(otherId: number) {
-    const exists = await prisma.orm.public.Other.where({ id: otherId }).select('id').first()
+    const exists = await prisma.orm.public.Other.where({ id: otherId })
+      .select("id")
+      .first()
     if (!exists) throw new NotFound(`Other item #${otherId} not found`)
     const relations = await resolveOtherRelations(otherId)
     return { success: true, relations }
@@ -931,11 +1021,13 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
 
   public static async getCharacters(otherId: number) {
     const item = await prisma.orm.public.Other.where({ id: otherId })
-      .select('id')
-      .include('characters', (c) =>
+      .select("id")
+      .include("characters", (c) =>
         c
-          .include('character')
-          .include('actor', (a) => a.select('id', 'namePrimary', 'nameNative', 'image'))
+          .include("character")
+          .include("actor", (a) =>
+            a.select("id", "namePrimary", "nameNative", "image")
+          )
       )
       .first()
     if (!item) throw new NotFound(`Other item #${otherId} not found`)
@@ -953,9 +1045,11 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
 
   public static async getStaff(otherId: number) {
     const item = await prisma.orm.public.Other.where({ id: otherId })
-      .select('id')
-      .include('staff', (s) =>
-        s.include('person', (p) => p.select('id', 'namePrimary', 'nameNative', 'image'))
+      .select("id")
+      .include("staff", (s) =>
+        s.include("person", (p) =>
+          p.select("id", "namePrimary", "nameNative", "image")
+        )
       )
       .first()
     if (!item) throw new NotFound(`Other item #${otherId} not found`)
@@ -972,9 +1066,13 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
   }
 
   public static async getEpisodes(otherId: number) {
-    const exists = await prisma.orm.public.Other.where({ id: otherId }).select('id').first()
+    const exists = await prisma.orm.public.Other.where({ id: otherId })
+      .select("id")
+      .first()
     if (!exists) throw new NotFound(`Other item #${otherId} not found`)
-    const episodes = await prisma.orm.public.OtherEpisode.where({ otherId }).all()
+    const episodes = await prisma.orm.public.OtherEpisode.where({
+      otherId,
+    }).all()
     episodes.sort((a, b) => {
       const sa = a.seasonNumber ?? 1
       const sb = b.seasonNumber ?? 1
@@ -985,7 +1083,9 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
   }
 
   public static async getSeasons(otherId: number) {
-    const exists = await prisma.orm.public.Other.where({ id: otherId }).select('id').first()
+    const exists = await prisma.orm.public.Other.where({ id: otherId })
+      .select("id")
+      .first()
     if (!exists) throw new NotFound(`Other item #${otherId} not found`)
     const seasons = await prisma.orm.public.OtherSeason.where({ otherId })
       .orderBy((s) => s.seasonNumber.asc())
@@ -995,7 +1095,7 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
 
   public static async getImages(otherId: number) {
     const item = await prisma.orm.public.Other.where({ id: otherId })
-      .select('id', 'coverImage', 'bannerImage', 'images')
+      .select("id", "coverImage", "bannerImage", "images")
       .first()
     if (!item) throw new NotFound(`Other item #${otherId} not found`)
     return {
@@ -1003,7 +1103,9 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
       images: {
         coverImage: item.coverImage ?? null,
         bannerImage: item.bannerImage ?? null,
-        ...(typeof item.images === 'object' && item.images && !Array.isArray(item.images)
+        ...(typeof item.images === "object" &&
+        item.images &&
+        !Array.isArray(item.images)
           ? item.images
           : { gallery: Array.isArray(item.images) ? item.images : [] }),
       },
@@ -1013,12 +1115,12 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
   public static async getStats(otherId: number) {
     const item = await prisma.orm.public.Other.where({ id: otherId })
       .select(
-        'id',
-        'averageScore',
-        'popularity',
-        'favorites',
-        'statusDistribution',
-        'scoreDistribution'
+        "id",
+        "averageScore",
+        "popularity",
+        "favorites",
+        "statusDistribution",
+        "scoreDistribution"
       )
       .first()
     if (!item) throw new NotFound(`Other item #${otherId} not found`)
@@ -1043,7 +1145,7 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
     const friendships = await prisma.orm.public.Friend.where((f) =>
       or(f.userId.eq(currentUserId), f.friendId.eq(currentUserId))
     )
-      .select('userId', 'friendId')
+      .select("userId", "friendId")
       .all()
     const friendIds = friendships.map((f) =>
       f.userId === currentUserId ? f.friendId : f.userId
@@ -1053,7 +1155,7 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
     const entries = await prisma.orm.public.OtherList.where((l) =>
       and(l.otherId.eq(otherId), l.userId.in(friendIds), l.private.eq(false))
     )
-      .include('user', (u) => u.select('id', 'username', 'customization'))
+      .include("user", (u) => u.select("id", "username", "customization"))
       .orderBy((l) => l.updatedAt.desc())
       .all()
 
@@ -1070,8 +1172,8 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
           updatedAt: toDate(e.updatedAt).toISOString(),
           user: {
             id: e.user?.id ?? e.userId,
-            username: e.user?.username ?? 'Unknown',
-            displayName: profile.displayName || e.user?.username || 'Unknown',
+            username: e.user?.username ?? "Unknown",
+            displayName: profile.displayName || e.user?.username || "Unknown",
             avatarUrl: profile.avatarUrl || null,
           },
         }
@@ -1090,7 +1192,7 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
     const [total, entries] = await Promise.all([
       countOf(q),
       q
-        .include('user', (u) => u.select('id', 'username', 'customization'))
+        .include("user", (u) => u.select("id", "username", "customization"))
         .orderBy((l) => l.updatedAt.desc())
         .offset(skip)
         .limit(limit)
@@ -1116,8 +1218,8 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
           updatedAt: toDate(e.updatedAt).toISOString(),
           user: {
             id: e.user?.id ?? e.userId,
-            username: e.user?.username ?? 'Unknown',
-            displayName: profile.displayName || e.user?.username || 'Unknown',
+            username: e.user?.username ?? "Unknown",
+            displayName: profile.displayName || e.user?.username || "Unknown",
             avatarUrl: profile.avatarUrl || null,
           },
         }
@@ -1130,9 +1232,9 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
    */
   public static async getRecommendations(otherId: number) {
     const recs = await prisma.orm.public.MediaRecommendation.where((r) =>
-      and(r.sourceType.eq('OTHER' as MediaType), r.sourceId.eq(otherId))
+      and(r.sourceType.eq("OTHER" as MediaType), r.sourceId.eq(otherId))
     )
-      .include('user', (u: any) => u.select('id', 'username', 'customization'))
+      .include("user", (u: any) => u.select("id", "username", "customization"))
       .orderBy((r) => r.score.desc())
       .all()
 
@@ -1153,8 +1255,8 @@ export class BorealisOtherServ extends BaseBorealisMediaService {
           createdAt: toDate(r.createdAt).toISOString(),
           user: {
             id: r.user?.id || r.userId,
-            username: r.user?.username || 'Unknown',
-            displayName: profile.displayName || r.user?.username || 'Unknown',
+            username: r.user?.username || "Unknown",
+            displayName: profile.displayName || r.user?.username || "Unknown",
             avatarUrl: profile.avatarUrl || null,
           },
         }

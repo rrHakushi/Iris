@@ -1,6 +1,13 @@
 "use client"
 
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 
 import { normalizeBorealisData } from "../normalizers"
 import { StatusBadge } from "../status-badge"
@@ -51,7 +58,9 @@ export function BorealisCard({
   priority = false,
   children,
 }: BorealisCardProps) {
-  const normalized = normalizeBorealisData(type, data, href, { titlePreference })
+  const normalized = normalizeBorealisData(type, data, href, {
+    titlePreference,
+  })
   if (progress) {
     normalized.progress = progress
   }

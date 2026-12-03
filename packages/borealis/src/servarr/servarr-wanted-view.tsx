@@ -133,7 +133,14 @@ export function ServarrWantedView({ provider }: ServarrWantedViewProps) {
 
   useServarrRealtime({
     app: provider === "RADARR" ? "radarr" : "sonarr",
-    topics: ["movie", "series", "episode", "moviefile", "episodefile", "command"],
+    topics: [
+      "movie",
+      "series",
+      "episode",
+      "moviefile",
+      "episodefile",
+      "command",
+    ],
     onSync: () => {
       invalidateDedup(`servarr:${provider}:wanted`)
       void fetchWanted(true)

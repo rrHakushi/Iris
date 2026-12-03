@@ -1,9 +1,9 @@
-import { Elysia, t } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaOAuthModel } from './oauth.model'
-import { EleuthiaOAuthServ } from './oauth.serv'
+import { Elysia, t } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { EleuthiaOAuthModel } from "./oauth.model"
+import { EleuthiaOAuthServ } from "./oauth.serv"
 
-export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
+export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
   .use(session())
 
   // ===========================================================================
@@ -12,13 +12,14 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // GET /eleuthia/oauth/authorize
   .get(
-    '/authorize',
+    "/authorize",
     {
       query: EleuthiaOAuthModel.authorizeQuery,
       detail: {
-        summary: 'OAuth authorization endpoint (consent / prompt)',
-        description: 'Validates client application credentials and returns details for the user consent screen.',
-        tags: ['Eleuthia OAuth Provider'],
+        summary: "OAuth authorization endpoint (consent / prompt)",
+        description:
+          "Validates client application credentials and returns details for the user consent screen.",
+        tags: ["Eleuthia OAuth Provider"],
       },
       response: {
         200: EleuthiaOAuthModel.authorizeGetResponse,
@@ -35,13 +36,14 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // POST /eleuthia/oauth/authorize
   .post(
-    '/authorize',
+    "/authorize",
     {
       body: EleuthiaOAuthModel.authorizeBody,
       detail: {
-        summary: 'Process OAuth authorization grant',
-        description: 'Records user approval and issues an authorization code redirecting to the application callback.',
-        tags: ['Eleuthia OAuth Provider'],
+        summary: "Process OAuth authorization grant",
+        description:
+          "Records user approval and issues an authorization code redirecting to the application callback.",
+        tags: ["Eleuthia OAuth Provider"],
       },
       response: {
         200: EleuthiaOAuthModel.authorizePostResponse,
@@ -59,13 +61,14 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // POST /eleuthia/oauth/token
   .post(
-    '/token',
+    "/token",
     {
       body: EleuthiaOAuthModel.tokenBody,
       detail: {
-        summary: 'Exchange authorization code for token',
-        description: 'RFC 6749 Token endpoint supporting authorization_code, refresh_token, and client_credentials grants.',
-        tags: ['Eleuthia OAuth Provider'],
+        summary: "Exchange authorization code for token",
+        description:
+          "RFC 6749 Token endpoint supporting authorization_code, refresh_token, and client_credentials grants.",
+        tags: ["Eleuthia OAuth Provider"],
       },
       response: {
         200: EleuthiaOAuthModel.tokenResponse,
@@ -75,19 +78,20 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
       },
     },
     async ({ body, request }) => {
-      const authHeader = request.headers.get('authorization')
+      const authHeader = request.headers.get("authorization")
       return await EleuthiaOAuthServ.postToken(body, authHeader)
     }
   )
 
   // GET /eleuthia/oauth/userinfo
   .get(
-    '/userinfo',
+    "/userinfo",
     {
       detail: {
-        summary: 'Get userinfo profile for access token',
-        description: 'OpenID Connect UserInfo endpoint returning identity profile claims.',
-        tags: ['Eleuthia OAuth Provider'],
+        summary: "Get userinfo profile for access token",
+        description:
+          "OpenID Connect UserInfo endpoint returning identity profile claims.",
+        tags: ["Eleuthia OAuth Provider"],
       },
       response: {
         200: EleuthiaOAuthModel.userinfoResponse,
@@ -103,13 +107,14 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // POST /eleuthia/oauth/revoke
   .post(
-    '/revoke',
+    "/revoke",
     {
       body: EleuthiaOAuthModel.revokeBody,
       detail: {
-        summary: 'Revoke OAuth token',
-        description: 'RFC 7009 Token Revocation endpoint to invalidate access or refresh tokens.',
-        tags: ['Eleuthia OAuth Provider'],
+        summary: "Revoke OAuth token",
+        description:
+          "RFC 7009 Token Revocation endpoint to invalidate access or refresh tokens.",
+        tags: ["Eleuthia OAuth Provider"],
       },
       response: {
         200: EleuthiaOAuthModel.revokeResponse,
@@ -124,13 +129,14 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // POST /eleuthia/oauth/introspect
   .post(
-    '/introspect',
+    "/introspect",
     {
       body: EleuthiaOAuthModel.introspectBody,
       detail: {
-        summary: 'Introspect OAuth token',
-        description: 'RFC 7662 Token Introspection endpoint returning token active state, scopes, and identity metadata.',
-        tags: ['Eleuthia OAuth Provider'],
+        summary: "Introspect OAuth token",
+        description:
+          "RFC 7662 Token Introspection endpoint returning token active state, scopes, and identity metadata.",
+        tags: ["Eleuthia OAuth Provider"],
       },
       response: {
         200: EleuthiaOAuthModel.introspectResponse,
@@ -144,13 +150,14 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // POST /eleuthia/oauth/register
   .post(
-    '/register',
+    "/register",
     {
       body: EleuthiaOAuthModel.registerClientBody,
       detail: {
-        summary: 'Dynamic client registration',
-        description: 'RFC 7591 Dynamic Client Registration endpoint for automated application registration.',
-        tags: ['Eleuthia OAuth Provider'],
+        summary: "Dynamic client registration",
+        description:
+          "RFC 7591 Dynamic Client Registration endpoint for automated application registration.",
+        tags: ["Eleuthia OAuth Provider"],
       },
       response: {
         200: EleuthiaOAuthModel.registerClientResponse,
@@ -170,12 +177,13 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // GET /eleuthia/oauth/apps
   .get(
-    '/apps',
+    "/apps",
     {
       detail: {
-        summary: 'List registered OAuth applications',
-        description: 'Lists all OAuth client applications registered by the authenticated user.',
-        tags: ['Eleuthia OAuth Apps'],
+        summary: "List registered OAuth applications",
+        description:
+          "Lists all OAuth client applications registered by the authenticated user.",
+        tags: ["Eleuthia OAuth Apps"],
       },
       response: {
         200: EleuthiaOAuthModel.listAppsResponse,
@@ -190,13 +198,14 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // POST /eleuthia/oauth/apps
   .post(
-    '/apps',
+    "/apps",
     {
       body: EleuthiaOAuthModel.createAppBody,
       detail: {
-        summary: 'Create new OAuth application',
-        description: 'Registers a new OAuth client application and returns its credentials.',
-        tags: ['Eleuthia OAuth Apps'],
+        summary: "Create new OAuth application",
+        description:
+          "Registers a new OAuth client application and returns its credentials.",
+        tags: ["Eleuthia OAuth Apps"],
       },
       response: {
         200: EleuthiaOAuthModel.createAppResponse,
@@ -213,15 +222,16 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // GET /eleuthia/oauth/apps/:id
   .get(
-    '/apps/:id',
+    "/apps/:id",
     {
       params: t.Object({
-        id: t.String({ description: 'Application database ID or Client ID' }),
+        id: t.String({ description: "Application database ID or Client ID" }),
       }),
       detail: {
-        summary: 'Get OAuth application details',
-        description: 'Retrieves metadata for an application owned by the authenticated user.',
-        tags: ['Eleuthia OAuth Apps'],
+        summary: "Get OAuth application details",
+        description:
+          "Retrieves metadata for an application owned by the authenticated user.",
+        tags: ["Eleuthia OAuth Apps"],
       },
       response: {
         200: EleuthiaOAuthModel.appDetailsResponse,
@@ -237,16 +247,17 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // PATCH /eleuthia/oauth/apps/:id
   .patch(
-    '/apps/:id',
+    "/apps/:id",
     {
       params: t.Object({
-        id: t.String({ description: 'Application database ID or Client ID' }),
+        id: t.String({ description: "Application database ID or Client ID" }),
       }),
       body: EleuthiaOAuthModel.updateAppBody,
       detail: {
-        summary: 'Update OAuth application',
-        description: 'Modifies application configuration, redirect URIs, or display information.',
-        tags: ['Eleuthia OAuth Apps'],
+        summary: "Update OAuth application",
+        description:
+          "Modifies application configuration, redirect URIs, or display information.",
+        tags: ["Eleuthia OAuth Apps"],
       },
       response: {
         200: EleuthiaOAuthModel.appDetailsResponse,
@@ -264,16 +275,17 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // PUT /eleuthia/oauth/apps/:id
   .put(
-    '/apps/:id',
+    "/apps/:id",
     {
       params: t.Object({
-        id: t.String({ description: 'Application database ID or Client ID' }),
+        id: t.String({ description: "Application database ID or Client ID" }),
       }),
       body: EleuthiaOAuthModel.updateAppBody,
       detail: {
-        summary: 'Update OAuth application',
-        description: 'Modifies application configuration, redirect URIs, or display information.',
-        tags: ['Eleuthia OAuth Apps'],
+        summary: "Update OAuth application",
+        description:
+          "Modifies application configuration, redirect URIs, or display information.",
+        tags: ["Eleuthia OAuth Apps"],
       },
       response: {
         200: EleuthiaOAuthModel.appDetailsResponse,
@@ -291,15 +303,16 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // DELETE /eleuthia/oauth/apps/:id
   .delete(
-    '/apps/:id',
+    "/apps/:id",
     {
       params: t.Object({
-        id: t.String({ description: 'Application database ID or Client ID' }),
+        id: t.String({ description: "Application database ID or Client ID" }),
       }),
       detail: {
-        summary: 'Delete OAuth application',
-        description: 'Permanently deletes an OAuth application and revokes all issued tokens.',
-        tags: ['Eleuthia OAuth Apps'],
+        summary: "Delete OAuth application",
+        description:
+          "Permanently deletes an OAuth application and revokes all issued tokens.",
+        tags: ["Eleuthia OAuth Apps"],
       },
       response: {
         200: EleuthiaOAuthModel.deleteAppResponse,
@@ -315,15 +328,16 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // POST /eleuthia/oauth/apps/:id/regenerate-secret
   .post(
-    '/apps/:id/regenerate-secret',
+    "/apps/:id/regenerate-secret",
     {
       params: t.Object({
-        id: t.String({ description: 'Application database ID or Client ID' }),
+        id: t.String({ description: "Application database ID or Client ID" }),
       }),
       detail: {
-        summary: 'Regenerate OAuth application client secret',
-        description: 'Invalidates existing client secret and generates a new secret.',
-        tags: ['Eleuthia OAuth Apps'],
+        summary: "Regenerate OAuth application client secret",
+        description:
+          "Invalidates existing client secret and generates a new secret.",
+        tags: ["Eleuthia OAuth Apps"],
       },
       response: {
         200: EleuthiaOAuthModel.regenerateSecretResponse,
@@ -343,12 +357,13 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // GET /eleuthia/oauth/authorizations
   .get(
-    '/authorizations',
+    "/authorizations",
     {
       detail: {
-        summary: 'List user authorized OAuth applications',
-        description: 'Lists all third-party applications the authenticated user has granted access to.',
-        tags: ['Eleuthia OAuth Grants'],
+        summary: "List user authorized OAuth applications",
+        description:
+          "Lists all third-party applications the authenticated user has granted access to.",
+        tags: ["Eleuthia OAuth Grants"],
       },
       response: {
         200: EleuthiaOAuthModel.listAuthorizationsResponse,
@@ -363,15 +378,18 @@ export const eleuthiaOAuth = new Elysia({ prefix: '/eleuthia/oauth' })
 
   // DELETE /eleuthia/oauth/authorizations/:id
   .delete(
-    '/authorizations/:id',
+    "/authorizations/:id",
     {
       params: t.Object({
-        id: t.String({ description: 'Authorization ID or Client ID to revoke' }),
+        id: t.String({
+          description: "Authorization ID or Client ID to revoke",
+        }),
       }),
       detail: {
-        summary: 'Revoke authorized OAuth application',
-        description: 'Revokes access for a third-party application and invalidates all associated tokens.',
-        tags: ['Eleuthia OAuth Grants'],
+        summary: "Revoke authorized OAuth application",
+        description:
+          "Revokes access for a third-party application and invalidates all associated tokens.",
+        tags: ["Eleuthia OAuth Grants"],
       },
       response: {
         200: EleuthiaOAuthModel.revokeAuthorizationResponse,

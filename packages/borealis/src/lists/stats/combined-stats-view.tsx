@@ -33,7 +33,10 @@ export interface CombinedStatsViewProps {
   username: string
 }
 
-const MEDIA_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const MEDIA_ICONS: Record<
+  string,
+  React.ComponentType<{ className?: string }>
+> = {
   anime: IconDeviceTv,
   manga: IconBook2,
   movie: IconMovie,
@@ -55,7 +58,10 @@ const MEDIA_NAMES: Record<string, string> = {
   other: "Other",
 }
 
-const combinedStatsClientCache = new Map<string, { data: any; timestamp: number }>()
+const combinedStatsClientCache = new Map<
+  string,
+  { data: any; timestamp: number }
+>()
 const combinedStatsInFlightRequests = new Map<string, Promise<any>>()
 const CLIENT_CACHE_TTL_MS = 30_000
 
@@ -194,7 +200,7 @@ export function CombinedStatsView({
   const hoursConsumed = Math.round((overview.totalTimeMinutes / 60) * 10) / 10
   const monthsConsumed = (overview.daysConsumed / 30.4375).toFixed(1)
   const monthsPlanned = (overview.daysPlanned / 30.4375).toFixed(1)
-  const hoursPlanned = Math.round((overview.daysPlanned * 24) * 10) / 10
+  const hoursPlanned = Math.round(overview.daysPlanned * 24 * 10) / 10
 
   const kpiCards = [
     {
@@ -220,7 +226,8 @@ export function CombinedStatsView({
     },
     {
       label: "Mean Score",
-      value: overview.meanScore > 0 ? `${overview.meanScore.toFixed(1)}/10` : "—",
+      value:
+        overview.meanScore > 0 ? `${overview.meanScore.toFixed(1)}/10` : "—",
       subtext: `From ${overview.scoredCount.toLocaleString()} rated`,
       icon: IconStar,
       iconColor: "text-yellow-500",
@@ -269,7 +276,10 @@ export function CombinedStatsView({
                 <span className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   {card.value}
                 </span>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground" title={card.subtext}>
+                <p
+                  className="mt-0.5 truncate text-xs text-muted-foreground"
+                  title={card.subtext}
+                >
                   {card.subtext}
                 </p>
               </div>
@@ -296,42 +306,43 @@ export function CombinedStatsView({
               {breakdown.map((item: any) => {
                 const IconComp = MEDIA_ICONS[item.mediaType] || IconStack2
                 const label = MEDIA_NAMES[item.mediaType] || item.mediaType
-              return (
-                <div
-                  key={item.mediaType}
-                  className="flex flex-col justify-between rounded-xl border border-border/40 bg-background/40 p-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-foreground capitalize">
-                      {label}
-                    </span>
-                    <IconComp className="size-3.5 text-primary" />
-                  </div>
-
-                  <div className="mt-2 space-y-1">
-                    <div className="flex items-baseline justify-between text-xs">
-                      <span className="font-semibold text-foreground">
-                        {item.count.toLocaleString()}
+                return (
+                  <div
+                    key={item.mediaType}
+                    className="flex flex-col justify-between rounded-xl border border-border/40 bg-background/40 p-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-foreground capitalize">
+                        {label}
                       </span>
-                      <span className="text-[11px] text-muted-foreground">
-                        {item.hours}h
+                      <IconComp className="size-3.5 text-primary" />
+                    </div>
+
+                    <div className="mt-2 space-y-1">
+                      <div className="flex items-baseline justify-between text-xs">
+                        <span className="font-semibold text-foreground">
+                          {item.count.toLocaleString()}
+                        </span>
+                        <span className="text-[11px] text-muted-foreground">
+                          {item.hours}h
+                        </span>
+                      </div>
+                      <Progress
+                        value={item.percentage}
+                        aria-label={`${label}: ${item.count.toLocaleString()} titles (${item.percentage}%)`}
+                        className="h-1"
+                      />
+                      <span className="block text-end text-[10px] text-muted-foreground">
+                        {item.percentage}%
                       </span>
                     </div>
-                    <Progress
-                      value={item.percentage}
-                      aria-label={`${label}: ${item.count.toLocaleString()} titles (${item.percentage}%)`}
-                      className="h-1"
-                    />
-                    <span className="block text-end text-[10px] text-muted-foreground">
-                      {item.percentage}%
-                    </span>
                   </div>
-                </div>
-              )
-            })}
-          </div>
-        </Card>
-      )})()}
+                )
+              })}
+            </div>
+          </Card>
+        )
+      })()}
 
       {/* 3. Charts Row: Score Distribution & Status Distribution */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

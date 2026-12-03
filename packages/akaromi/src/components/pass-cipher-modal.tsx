@@ -2,10 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react"
 import { usePass } from "@NamelessLiberty/akaromi/context/pass-context"
-import {
-  Sheet,
-  SheetTitle,
-} from "@workspace/ui/components/sheet"
+import { Sheet, SheetTitle } from "@workspace/ui/components/sheet"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
@@ -32,7 +29,10 @@ import {
   IconCopy,
   IconX,
 } from "@tabler/icons-react"
-import { generateSshKeypair, type SshKeyAlgorithm } from "@NamelessLiberty/akaromi/lib/pass-ssh"
+import {
+  generateSshKeypair,
+  type SshKeyAlgorithm,
+} from "@NamelessLiberty/akaromi/lib/pass-ssh"
 import { parseOtpAuthUri } from "@NamelessLiberty/akaromi/lib/pass-totp"
 import { BITWARDEN_MATCH_LABELS } from "@NamelessLiberty/akaromi/lib/pass-matching"
 import { calculatePasswordEntropy } from "@NamelessLiberty/akaromi/lib/pass-generator"
@@ -261,8 +261,6 @@ export function PassCipherModal({
     setUris(next)
   }
 
-
-
   // Generate SSH Keypair
   const handleGenerateSsh = async () => {
     setIsGeneratingSsh(true)
@@ -414,17 +412,18 @@ export function PassCipherModal({
     }
   }
 
-
-
   return (
     <Sheet
       isOpen={open}
       onOpenChange={onOpenChange}
       side="right"
       showCloseButton={false}
-      className="h-full w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl xl:max-w-4xl border-s border-border bg-card p-0 shadow-2xl"
+      className="h-full w-full border-s border-border bg-card p-0 shadow-2xl sm:max-w-xl md:max-w-2xl lg:max-w-3xl xl:max-w-4xl"
     >
-      <form onSubmit={handleSave} className="flex h-full flex-col overflow-hidden">
+      <form
+        onSubmit={handleSave}
+        className="flex h-full flex-col overflow-hidden"
+      >
         {/* Top Header matching extension modal-sheet-header */}
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-border/80 px-4 sm:px-6">
           <Button
@@ -467,7 +466,6 @@ export function PassCipherModal({
 
         {/* Scrollable Form Body */}
         <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-
           {/* Title Card */}
           <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card/60 p-3.5 shadow-xs">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted/60 text-foreground">
@@ -491,13 +489,15 @@ export function PassCipherModal({
             <div className="space-y-4">
               {/* Credentials Card */}
               <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                   Credentials
                 </span>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">Username</Label>
+                    <Label className="text-xs text-muted-foreground">
+                      Username
+                    </Label>
                     <Input
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
@@ -506,7 +506,9 @@ export function PassCipherModal({
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">Email</Label>
+                    <Label className="text-xs text-muted-foreground">
+                      Email
+                    </Label>
                     <Input
                       type="email"
                       value={email}
@@ -520,11 +522,17 @@ export function PassCipherModal({
                 {/* Password Input + Generator + Strength Shield */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs text-muted-foreground">Password</Label>
+                    <Label className="text-xs text-muted-foreground">
+                      Password
+                    </Label>
                     {password && (
                       <div className="flex items-center gap-1 font-mono text-[11px] font-medium text-foreground">
                         <IconShieldCheck className="size-3.5" />
-                        <span>{pwdEntropy.score === 4 ? "100/100" : `${pwdEntropy.score * 25}/100`}</span>
+                        <span>
+                          {pwdEntropy.score === 4
+                            ? "100/100"
+                            : `${pwdEntropy.score * 25}/100`}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -620,7 +628,12 @@ export function PassCipherModal({
                   onClick={() =>
                     setAdditionalPasswords([
                       ...additionalPasswords,
-                      { id: crypto.randomUUID(), name: "", value: "", show: false },
+                      {
+                        id: crypto.randomUUID(),
+                        name: "",
+                        value: "",
+                        show: false,
+                      },
                     ])
                   }
                   className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
@@ -632,7 +645,7 @@ export function PassCipherModal({
 
               {/* 2-Step Verification (TOTP) Card */}
               <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                   2-Step Verification (TOTP)
                 </span>
                 <Input
@@ -645,7 +658,7 @@ export function PassCipherModal({
 
               {/* Websites Card */}
               <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                   Websites
                 </span>
                 <div className="space-y-2">
@@ -661,7 +674,10 @@ export function PassCipherModal({
                       <select
                         value={u.match || "BASE_DOMAIN"}
                         onChange={(e) =>
-                          handleMatchChange(i, e.target.value as BitwardenUriMatch)
+                          handleMatchChange(
+                            i,
+                            e.target.value as BitwardenUriMatch
+                          )
                         }
                         className="h-9 rounded-xl border border-border bg-background px-2 text-xs text-foreground focus:outline-hidden"
                       >
@@ -698,7 +714,7 @@ export function PassCipherModal({
               {/* Passkey Card (only if item has an existing passkey) */}
               {isEditing && passkey && (
                 <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                     Passkey
                   </span>
                   <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/30 p-3">
@@ -733,7 +749,7 @@ export function PassCipherModal({
           {/* ======================================================== */}
           {subtype === "note" && (
             <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 Secure Note Content
               </span>
               <Textarea
@@ -741,7 +757,7 @@ export function PassCipherModal({
                 onChange={(e) => setNoteContent(e.target.value)}
                 placeholder="Write your encrypted notes here..."
                 rows={10}
-                className="resize-y rounded-xl font-mono text-xs blur-[3px] focus:blur-none transition-all duration-200"
+                className="resize-y rounded-xl font-mono text-xs blur-[3px] transition-all duration-200 focus:blur-none"
               />
             </div>
           )}
@@ -752,18 +768,23 @@ export function PassCipherModal({
           {subtype === "card" && (
             <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                   Card Details
                 </span>
                 {cardBrand && (
-                  <Badge variant="outline" className="border-border text-[11px] font-semibold text-primary">
+                  <Badge
+                    variant="outline"
+                    className="border-border text-[11px] font-semibold text-primary"
+                  >
                     {cardBrand}
                   </Badge>
                 )}
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Cardholder Name</Label>
+                <Label className="text-xs text-muted-foreground">
+                  Cardholder Name
+                </Label>
                 <Input
                   value={cardHolder}
                   onChange={(e) => setCardHolder(e.target.value)}
@@ -773,7 +794,9 @@ export function PassCipherModal({
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Card Number</Label>
+                <Label className="text-xs text-muted-foreground">
+                  Card Number
+                </Label>
                 <Input
                   value={cardNumber}
                   onChange={(e) => setCardNumber(e.target.value)}
@@ -784,7 +807,9 @@ export function PassCipherModal({
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Expires</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    Expires
+                  </Label>
                   <Input
                     value={cardExp}
                     onChange={(e) => setCardExp(e.target.value)}
@@ -795,7 +820,9 @@ export function PassCipherModal({
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Security Code</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    Security Code
+                  </Label>
                   <div className="relative">
                     <Input
                       type={showCardCvv ? "text" : "password"}
@@ -820,7 +847,9 @@ export function PassCipherModal({
                 </div>
 
                 <div className="col-span-2 space-y-1 sm:col-span-1">
-                  <Label className="text-xs text-muted-foreground">Card PIN (Opt)</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    Card PIN (Opt)
+                  </Label>
                   <div className="relative">
                     <Input
                       type={showCardPin ? "text" : "password"}
@@ -853,7 +882,7 @@ export function PassCipherModal({
           {subtype === "ssh" && (
             <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                   SSH Keypair
                 </span>
                 <Button
@@ -865,15 +894,21 @@ export function PassCipherModal({
                   className="h-7 gap-1 rounded-xl text-xs"
                 >
                   <IconSparkles className="size-3.5" />
-                  <span>{isGeneratingSsh ? "Generating..." : "Generate in Browser"}</span>
+                  <span>
+                    {isGeneratingSsh ? "Generating..." : "Generate in Browser"}
+                  </span>
                 </Button>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Algorithm</Label>
+                <Label className="text-xs text-muted-foreground">
+                  Algorithm
+                </Label>
                 <select
                   value={sshAlgorithm}
-                  onChange={(e) => setSshAlgorithm(e.target.value as SshKeyAlgorithm)}
+                  onChange={(e) =>
+                    setSshAlgorithm(e.target.value as SshKeyAlgorithm)
+                  }
                   className="h-9 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground focus:outline-hidden"
                 >
                   <option value="ED25519">ED25519 (Recommended)</option>
@@ -883,7 +918,9 @@ export function PassCipherModal({
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Public Key</Label>
+                <Label className="text-xs text-muted-foreground">
+                  Public Key
+                </Label>
                 <Textarea
                   value={publicKey}
                   onChange={(e) => setPublicKey(e.target.value)}
@@ -895,7 +932,9 @@ export function PassCipherModal({
 
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs text-muted-foreground">Private Key (PEM)</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    Private Key (PEM)
+                  </Label>
                   <button
                     type="button"
                     onClick={() => setShowPrivateKey(!showPrivateKey)}
@@ -932,7 +971,9 @@ export function PassCipherModal({
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Passphrase (Optional)</Label>
+                <Label className="text-xs text-muted-foreground">
+                  Passphrase (Optional)
+                </Label>
                 <Input
                   type="password"
                   value={passphrase}
@@ -949,12 +990,14 @@ export function PassCipherModal({
           {/* ======================================================== */}
           {subtype === "identity" && (
             <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 Personal Identity
               </span>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Full Name</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    Full Name
+                  </Label>
                   <Input
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
@@ -975,7 +1018,9 @@ export function PassCipherModal({
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Phone Number</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    Phone Number
+                  </Label>
                   <Input
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -984,7 +1029,9 @@ export function PassCipherModal({
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">Company</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    Company
+                  </Label>
                   <Input
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
@@ -1010,7 +1057,7 @@ export function PassCipherModal({
           {/* ======================================================== */}
           {(subtype === "other" || subtype === "login") && (
             <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 Custom Fields
               </span>
               <div className="space-y-2">
@@ -1056,7 +1103,9 @@ export function PassCipherModal({
                     <button
                       type="button"
                       onClick={() =>
-                        setCustomFields(customFields.filter((_, idx) => idx !== i))
+                        setCustomFields(
+                          customFields.filter((_, idx) => idx !== i)
+                        )
                       }
                       className="p-1 text-destructive hover:opacity-80"
                     >
@@ -1086,7 +1135,7 @@ export function PassCipherModal({
           {/* Notes Card (Except note subtype which already has its main note editor) */}
           {subtype !== "note" && (
             <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 Notes
               </span>
 
@@ -1096,7 +1145,7 @@ export function PassCipherModal({
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional encrypted notes..."
                   rows={3}
-                  className="rounded-xl text-xs blur-[3px] focus:blur-none transition-all duration-200"
+                  className="rounded-xl text-xs blur-[3px] transition-all duration-200 focus:blur-none"
                 />
               </div>
             </div>

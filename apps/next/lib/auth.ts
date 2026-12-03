@@ -47,9 +47,13 @@ export async function auth(): Promise<Session | null> {
         name: (payload.username as string) ?? (payload.name as string) ?? null,
         username: (payload.username as string) ?? null,
         email: (payload.email as string) ?? null,
-        permissions: Array.isArray(payload.permissions) ? (payload.permissions as number[]) : [],
+        permissions: Array.isArray(payload.permissions)
+          ? (payload.permissions as number[])
+          : [],
       },
-      expires: payload.exp ? new Date(payload.exp * 1000).toISOString() : undefined,
+      expires: payload.exp
+        ? new Date(payload.exp * 1000).toISOString()
+        : undefined,
     }
   } catch {
     return null

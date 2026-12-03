@@ -106,7 +106,10 @@ export function useServarrRealtime({
     })
 
     const unsubStatus = subscribe("servarr:status", (msg) => {
-      const payload = msg.data as { app?: string; status?: "connected" | "disconnected" }
+      const payload = msg.data as {
+        app?: string
+        status?: "connected" | "disconnected"
+      }
       if (payload?.app === app && payload.status) {
         setRealtimeStatus(payload.status)
       }
@@ -138,4 +141,3 @@ export function useServarrRealtime({
     isLive: isConnected && realtimeStatus === "connected",
   }
 }
-

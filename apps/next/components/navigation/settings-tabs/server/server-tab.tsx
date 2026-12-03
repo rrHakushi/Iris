@@ -94,7 +94,10 @@ const ALL_STAGES: Array<{
   { key: "anime", label: "Anime", icon: IconSparkles },
 ]
 
-function formatElapsed(startIso: string | null, endIso: string | null): string | null {
+function formatElapsed(
+  startIso: string | null,
+  endIso: string | null
+): string | null {
   if (!startIso) return null
   const start = new Date(startIso).getTime()
   const end = endIso ? new Date(endIso).getTime() : Date.now()
@@ -159,7 +162,10 @@ export function ServerSettingsTab({
   setFooterContent,
 }: SettingsTabProps): React.JSX.Element {
   const { user } = useUser()
-  const isAdmin = hasPermission(user?.permissions ?? null, IRISFlags.ADMINISTRATOR)
+  const isAdmin = hasPermission(
+    user?.permissions ?? null,
+    IRISFlags.ADMINISTRATOR
+  )
 
   const [progress, setProgress] = useState<ProgressSnapshot | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -175,30 +181,35 @@ export function ServerSettingsTab({
     setFooterContent?.(null)
   }, [setFooterContent])
 
-  const fetchStatus = useCallback(async (silent = false) => {
-    if (!isAdmin) {
-      setIsLoading(false)
-      return
-    }
-    try {
-      const res = await (elysia as any).borealis.admin["media-update"].status.get()
-      if (res.error) {
-        if (!silent) {
-          toast.error("Failed to fetch server media update status")
-        }
+  const fetchStatus = useCallback(
+    async (silent = false) => {
+      if (!isAdmin) {
+        setIsLoading(false)
         return
       }
-      if (res.data?.progress) {
-        setProgress(res.data.progress as ProgressSnapshot)
+      try {
+        const res = await (elysia as any).borealis.admin[
+          "media-update"
+        ].status.get()
+        if (res.error) {
+          if (!silent) {
+            toast.error("Failed to fetch server media update status")
+          }
+          return
+        }
+        if (res.data?.progress) {
+          setProgress(res.data.progress as ProgressSnapshot)
+        }
+      } catch {
+        if (!silent) {
+          toast.error("Failed to connect to server")
+        }
+      } finally {
+        setIsLoading(false)
       }
-    } catch {
-      if (!silent) {
-        toast.error("Failed to connect to server")
-      }
-    } finally {
-      setIsLoading(false)
-    }
-  }, [isAdmin])
+    },
+    [isAdmin]
+  )
 
   // Initial fetch
   useEffect(() => {
@@ -251,11 +262,15 @@ export function ServerSettingsTab({
           ? {}
           : { only: orderedSelection }
 
-      const res = await (elysia as any).borealis.admin["media-update"].start.post(body)
+      const res = await (elysia as any).borealis.admin[
+        "media-update"
+      ].start.post(body)
       if (res.error) {
         const msg =
-          (res.error?.value as { detail?: string; message?: string } | undefined)
-            ?.detail ||
+          (
+            res.error?.value as
+              { detail?: string; message?: string } | undefined
+          )?.detail ||
           (res.error?.value as { message?: string } | undefined)?.message ||
           "Failed to start media update"
         toast.error(msg)
@@ -279,7 +294,9 @@ export function ServerSettingsTab({
   const handleCancel = async () => {
     setIsCancelling(true)
     try {
-      const res = await (elysia as any).borealis.admin["media-update"].cancel.post()
+      const res = await (elysia as any).borealis.admin[
+        "media-update"
+      ].cancel.post()
       if (res.error) {
         toast.error("Failed to cancel media update")
         return
@@ -296,7 +313,8 @@ export function ServerSettingsTab({
   }
 
   const elapsed = useMemo(
-    () => formatElapsed(progress?.startedAt ?? null, progress?.finishedAt ?? null),
+    () =>
+      formatElapsed(progress?.startedAt ?? null, progress?.finishedAt ?? null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [progress?.startedAt, progress?.finishedAt, progress?.totals.processed]
   )
@@ -309,7 +327,8 @@ export function ServerSettingsTab({
           Administrator Access Required
         </p>
         <p className="text-xs text-muted-foreground">
-          Only server administrators can view or trigger server maintenance tasks.
+          Only server administrators can view or trigger server maintenance
+          tasks.
         </p>
       </div>
     )
@@ -336,9 +355,9 @@ export function ServerSettingsTab({
             </Badge>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Trigger background server maintenance jobs and monitor live progress.
-            Jobs run directly inside the Elysia server and continue even if you
-            close this window.
+            Trigger background server maintenance jobs and monitor live
+            progress. Jobs run directly inside the Elysia server and continue
+            even if you close this window.
           </p>
         </div>
         <Button
@@ -383,7 +402,9 @@ export function ServerSettingsTab({
               >
                 <IconPlayerStop className="size-3.5" />
                 <span>
-                  {progress?.status === "stopping" ? "Stopping…" : "Stop Update"}
+                  {progress?.status === "stopping"
+                    ? "Stopping…"
+                    : "Stop Update"}
                 </span>
               </Button>
             ) : (
@@ -452,8 +473,8 @@ export function ServerSettingsTab({
                 className="gap-2"
               >
                 <ProgressLabel className="text-xs font-medium text-foreground">
-                  Overall Progress ({progress.totals.processed.toLocaleString()} /{" "}
-                  {progress.totals.total.toLocaleString()})
+                  Overall Progress ({progress.totals.processed.toLocaleString()}{" "}
+                  / {progress.totals.total.toLocaleString()})
                 </ProgressLabel>
                 <ProgressValue className="text-xs font-semibold text-foreground tabular-nums">
                   {() => `${progress.totals.percent.toFixed(1)}%`}
@@ -488,7 +509,8 @@ export function ServerSettingsTab({
                 </span>
                 {elapsed && (
                   <span className="ms-auto">
-                    Elapsed: <strong className="text-foreground">{elapsed}</strong>
+                    Elapsed:{" "}
+                    <strong className="text-foreground">{elapsed}</strong>
                   </span>
                 )}
               </div>
@@ -498,7 +520,8 @@ export function ServerSettingsTab({
                 <div className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs">
                   <Spinner className="size-3.5 shrink-0 text-primary" />
                   <span className="shrink-0 font-mono text-[11px] font-semibold text-primary">
-                    [{progress.currentItem.mediaType} {progress.currentItem.index}/
+                    [{progress.currentItem.mediaType}{" "}
+                    {progress.currentItem.index}/
                     {progress.currentItem.stageTotal}]
                   </span>
                   <span className="truncate font-medium text-foreground">
@@ -529,7 +552,10 @@ export function ServerSettingsTab({
               if (!stage) return null
               const pct =
                 stage.total > 0
-                  ? Math.min(100, Math.round((stage.processed / stage.total) * 100))
+                  ? Math.min(
+                      100,
+                      Math.round((stage.processed / stage.total) * 100)
+                    )
                   : stage.status === "completed"
                     ? 100
                     : 0

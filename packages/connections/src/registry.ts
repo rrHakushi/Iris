@@ -3,7 +3,7 @@ import type {
   ConnectionProvider,
   ConnectionProviderAdapter,
   ProviderCapability,
-} from "./types/index.js";
+} from "./types/index.js"
 import {
   AniListAdapter,
   BangumiAdapter,
@@ -19,50 +19,55 @@ import {
   MangaBakaAdapter,
   TraktAdapter,
   DiscordAdapter,
-} from "./providers/index.js";
+} from "./providers/index.js"
 
 export interface ProviderMetadata {
-  provider: ConnectionProvider;
-  name: string;
-  category: ConnectionCategory;
-  description: string;
-  iconUrl: string;
-  iconName?: string;
-  accentColor?: string;
-  websiteUrl: string;
-  defaultHostUrl?: string | null;
-  capabilities: ProviderCapability;
-  isConfigured: boolean;
+  provider: ConnectionProvider
+  name: string
+  category: ConnectionCategory
+  description: string
+  iconUrl: string
+  iconName?: string
+  accentColor?: string
+  websiteUrl: string
+  defaultHostUrl?: string | null
+  capabilities: ProviderCapability
+  isConfigured: boolean
 }
 
-const adapterInstances = new Map<ConnectionProvider, ConnectionProviderAdapter>();
+const adapterInstances = new Map<
+  ConnectionProvider,
+  ConnectionProviderAdapter
+>()
 
-export function registerConnectionAdapter(adapter: ConnectionProviderAdapter): void {
-  adapterInstances.set(adapter.provider, adapter);
+export function registerConnectionAdapter(
+  adapter: ConnectionProviderAdapter
+): void {
+  adapterInstances.set(adapter.provider, adapter)
 
   if (!adapter.isConfigured()) {
-    const missing = adapter.getMissingEnvVars();
+    const missing = adapter.getMissingEnvVars()
     console.warn(
       `\x1b[33m[Connections]\x1b[0m \x1b[31m[DISABLED]\x1b[0m Provider \x1b[1m${adapter.provider}\x1b[0m is disabled — missing required env: \x1b[33m${missing.join(", ")}\x1b[0m`
-    );
+    )
   }
 }
 
 // Pre-register default standard adapters
-registerConnectionAdapter(new AniListAdapter());
-registerConnectionAdapter(new MyAnimeListAdapter());
-registerConnectionAdapter(new SimklAdapter());
-registerConnectionAdapter(new BangumiAdapter());
-registerConnectionAdapter(new RiotGamesAdapter());
-registerConnectionAdapter(new RadarrAdapter());
-registerConnectionAdapter(new SonarrAdapter());
-registerConnectionAdapter(new DeezerAdapter());
-registerConnectionAdapter(new LastFmAdapter());
-registerConnectionAdapter(new HikkaAdapter());
-registerConnectionAdapter(new MangaUpdatesAdapter());
-registerConnectionAdapter(new MangaBakaAdapter());
-registerConnectionAdapter(new TraktAdapter());
-registerConnectionAdapter(new DiscordAdapter());
+registerConnectionAdapter(new AniListAdapter())
+registerConnectionAdapter(new MyAnimeListAdapter())
+registerConnectionAdapter(new SimklAdapter())
+registerConnectionAdapter(new BangumiAdapter())
+registerConnectionAdapter(new RiotGamesAdapter())
+registerConnectionAdapter(new RadarrAdapter())
+registerConnectionAdapter(new SonarrAdapter())
+registerConnectionAdapter(new DeezerAdapter())
+registerConnectionAdapter(new LastFmAdapter())
+registerConnectionAdapter(new HikkaAdapter())
+registerConnectionAdapter(new MangaUpdatesAdapter())
+registerConnectionAdapter(new MangaBakaAdapter())
+registerConnectionAdapter(new TraktAdapter())
+registerConnectionAdapter(new DiscordAdapter())
 
 /**
  * Retrieves the adapter implementation for a given provider.
@@ -71,47 +76,53 @@ registerConnectionAdapter(new DiscordAdapter());
 export function getConnectionAdapter(
   provider: ConnectionProvider
 ): ConnectionProviderAdapter {
-  const adapter = adapterInstances.get(provider);
+  const adapter = adapterInstances.get(provider)
   if (!adapter) {
-    throw new Error(`Unsupported connection provider: "${provider}"`);
+    throw new Error(`Unsupported connection provider: "${provider}"`)
   }
-  return adapter;
+  return adapter
 }
 
 /**
  * Validates and logs the configuration status of all registered connection providers.
  */
 export function validateConnectionEnvironment(): {
-  configured: ConnectionProvider[];
-  disabled: Array<{ provider: ConnectionProvider; missingEnvVars: string[] }>;
+  configured: ConnectionProvider[]
+  disabled: Array<{ provider: ConnectionProvider; missingEnvVars: string[] }>
 } {
-  const configured: ConnectionProvider[] = [];
-  const disabled: Array<{ provider: ConnectionProvider; missingEnvVars: string[] }> = [];
+  const configured: ConnectionProvider[] = []
+  const disabled: Array<{
+    provider: ConnectionProvider
+    missingEnvVars: string[]
+  }> = []
 
   for (const [provider, adapter] of adapterInstances.entries()) {
     if (adapter.isConfigured()) {
-      configured.push(provider);
+      configured.push(provider)
     } else {
       disabled.push({
         provider,
         missingEnvVars: adapter.getMissingEnvVars(),
-      });
+      })
     }
   }
 
-  return { configured, disabled };
+  return { configured, disabled }
 }
 
 /**
  * Lists all supported providers with metadata and configuration status for UI rendering.
  */
 export function getSupportedProviders(): ProviderMetadata[] {
-  const definitions: Array<Omit<ProviderMetadata, "capabilities" | "isConfigured" | "iconUrl">> = [
+  const definitions: Array<
+    Omit<ProviderMetadata, "capabilities" | "isConfigured" | "iconUrl">
+  > = [
     {
       provider: "ANILIST",
       name: "AniList",
       category: "TRACKING",
-      description: "Track anime & manga, sync watchlists, and share progress via AniList API.",
+      description:
+        "Track anime & manga, sync watchlists, and share progress via AniList API.",
       websiteUrl: "https://anilist.co",
       accentColor: "#02A9FF",
     },
@@ -119,7 +130,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "MAL",
       name: "MyAnimeList",
       category: "TRACKING",
-      description: "Sync your anime and manga list with MyAnimeList official OAuth2 API.",
+      description:
+        "Sync your anime and manga list with MyAnimeList official OAuth2 API.",
       websiteUrl: "https://myanimelist.net",
       accentColor: "#2E51A2",
     },
@@ -127,7 +139,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "SIMKL",
       name: "Simkl",
       category: "TRACKING",
-      description: "Track TV shows, movies, and anime in one place with automated scrobbling.",
+      description:
+        "Track TV shows, movies, and anime in one place with automated scrobbling.",
       websiteUrl: "https://simkl.com",
       accentColor: "#000000",
     },
@@ -135,7 +148,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "BANGUMI",
       name: "Bangumi (番组计划)",
       category: "TRACKING",
-      description: "Sync your ACG ratings, episodes, and subject collections with Bangumi.",
+      description:
+        "Sync your ACG ratings, episodes, and subject collections with Bangumi.",
       websiteUrl: "https://bgm.tv",
       accentColor: "#F09199",
     },
@@ -143,7 +157,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "DEEZER",
       name: "Deezer",
       category: "MUSIC",
-      description: "Import playlists, sync favorite music, and discover tracks with Deezer.",
+      description:
+        "Import playlists, sync favorite music, and discover tracks with Deezer.",
       websiteUrl: "https://www.deezer.com",
       accentColor: "#A238FF",
     },
@@ -151,7 +166,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "LASTFM",
       name: "Last.fm",
       category: "MUSIC",
-      description: "Scrobble playback progress, synchronize listening history and top tracks via Last.fm.",
+      description:
+        "Scrobble playback progress, synchronize listening history and top tracks via Last.fm.",
       websiteUrl: "https://www.last.fm",
       accentColor: "#D51007",
     },
@@ -167,7 +183,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "RADARR",
       name: "Radarr",
       category: "SERVARR",
-      description: "Connect your Radarr instance to search, monitor, and manage movie collections.",
+      description:
+        "Connect your Radarr instance to search, monitor, and manage movie collections.",
       websiteUrl: "https://radarr.video",
       accentColor: "#FFC230",
     },
@@ -175,7 +192,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "SONARR",
       name: "Sonarr",
       category: "SERVARR",
-      description: "Connect your Sonarr instance to search, monitor, and manage TV series downloads.",
+      description:
+        "Connect your Sonarr instance to search, monitor, and manage TV series downloads.",
       websiteUrl: "https://sonarr.tv",
       accentColor: "#00CDF0",
     },
@@ -183,7 +201,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "HIKKA",
       name: "Hikka",
       category: "TRACKING",
-      description: "Track anime & manga, sync watchlists and reading progress with Hikka.",
+      description:
+        "Track anime & manga, sync watchlists and reading progress with Hikka.",
       websiteUrl: "https://hikka.io",
       accentColor: "#7C3AED",
     },
@@ -191,7 +210,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "MANGAUPDATES",
       name: "MangaUpdates",
       category: "TRACKING",
-      description: "Sync manga reading lists, chapters, and releases with MangaUpdates (Baka-Updates).",
+      description:
+        "Sync manga reading lists, chapters, and releases with MangaUpdates (Baka-Updates).",
       websiteUrl: "https://www.mangaupdates.com",
       accentColor: "#0091FF",
     },
@@ -199,7 +219,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "MANGABAKA",
       name: "MangaBaka",
       category: "TRACKING",
-      description: "Community-driven manga and light novel database & reading tracker.",
+      description:
+        "Community-driven manga and light novel database & reading tracker.",
       websiteUrl: "https://mangabaka.org",
       accentColor: "#10B981",
     },
@@ -207,7 +228,8 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "TRAKT",
       name: "Trakt.tv",
       category: "TRACKING",
-      description: "Track movies and TV shows, sync watch history, ratings, and episode progress.",
+      description:
+        "Track movies and TV shows, sync watch history, ratings, and episode progress.",
       websiteUrl: "https://trakt.tv",
       accentColor: "#ED1C24",
     },
@@ -215,20 +237,21 @@ export function getSupportedProviders(): ProviderMetadata[] {
       provider: "DISCORD",
       name: "Discord",
       category: "SOCIAL",
-      description: "Link your Discord account to connect your profile and Lynx bot features with Eleuthia.",
+      description:
+        "Link your Discord account to connect your profile and Lynx bot features with Eleuthia.",
       websiteUrl: "https://discord.com",
       accentColor: "#5865F2",
     },
-  ];
+  ]
 
   return definitions.map((def) => {
-    const adapter = getConnectionAdapter(def.provider);
+    const adapter = getConnectionAdapter(def.provider)
     return {
       ...def,
       iconUrl: adapter.iconUrl,
       defaultHostUrl: adapter.defaultHostUrl || null,
       capabilities: adapter.capabilities,
       isConfigured: adapter.isConfigured(),
-    };
-  });
+    }
+  })
 }

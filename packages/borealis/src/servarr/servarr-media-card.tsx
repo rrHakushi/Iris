@@ -143,13 +143,15 @@ function ServarrCardHoverPopover({
         maxHeight: `${coords.maxHeight}px`,
         zIndex: 9999,
       }}
-      className="flex w-80 max-w-[calc(100vw-24px)] sm:w-96 flex-col overflow-y-auto overscroll-contain rounded-2xl border border-frost bg-frost text-primary shadow-2xl backdrop-blur-2xl animate-in fade-in-0 zoom-in-95 duration-150 select-text [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent]"
+      className="border-frost bg-frost flex w-80 max-w-[calc(100vw-24px)] animate-in [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent] flex-col overflow-y-auto overscroll-contain rounded-2xl border text-primary shadow-2xl backdrop-blur-2xl duration-150 fade-in-0 select-text zoom-in-95 sm:w-96"
     >
       {/* Invisible Hover Bridge spanning the 14px gap */}
       <div
         className={cn(
-          "absolute top-0 bottom-0 pointer-events-auto bg-transparent z-0",
-          coords.placement === "right" ? "-left-[14px] w-[14px]" : "-right-[14px] w-[14px]"
+          "pointer-events-auto absolute top-0 bottom-0 z-0 bg-transparent",
+          coords.placement === "right"
+            ? "-left-[14px] w-[14px]"
+            : "-right-[14px] w-[14px]"
         )}
         aria-hidden="true"
       />
@@ -167,7 +169,7 @@ function ServarrCardHoverPopover({
 
       <div className="flex flex-col gap-3 p-4">
         <div className="flex flex-col gap-0.5">
-          <h4 className="line-clamp-2 font-mono text-sm sm:text-base font-extrabold text-foreground">
+          <h4 className="line-clamp-2 font-mono text-sm font-extrabold text-foreground sm:text-base">
             {data.href && data.href !== "#" ? (
               <Link
                 href={data.href}
@@ -188,7 +190,7 @@ function ServarrCardHoverPopover({
 
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
           {details?.format && (
-            <span className="inline-flex items-center rounded-md border border-frost bg-frost px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground uppercase">
+            <span className="border-frost bg-frost inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground uppercase">
               {details.format}
             </span>
           )}

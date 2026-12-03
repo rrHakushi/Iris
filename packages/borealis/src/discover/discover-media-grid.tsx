@@ -6,7 +6,11 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
+import {
+  BorealisCard,
+  BorealisCardGroup,
+  type BorealisEntityType,
+} from "@NamelessLiberty/borealis"
 import type { DiscoverCategory, DiscoverItem } from "./discover-types"
 
 export interface DiscoverMediaGridProps {
@@ -76,14 +80,14 @@ export function DiscoverMediaGrid({
     return (
       <div
         className={cn(
-          "grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 sm:gap-4 w-full",
+          "grid w-full grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-4",
           className
         )}
       >
         {Array.from({ length: 24 }).map((_, i) => (
           <div
             key={i}
-            className="flex flex-col gap-2 rounded-2xl border border-frost bg-frost p-2 shadow-xs backdrop-blur-md"
+            className="border-frost bg-frost flex flex-col gap-2 rounded-2xl border p-2 shadow-xs backdrop-blur-md"
           >
             <Skeleton
               className={cn(

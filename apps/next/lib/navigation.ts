@@ -1,4 +1,7 @@
-import { hasPermission, type IRISBitFieldResolvable } from "@NamelessLiberty/permissions"
+import {
+  hasPermission,
+  type IRISBitFieldResolvable,
+} from "@NamelessLiberty/permissions"
 import type {
   SidebarConfig,
   SidebarSection,
@@ -32,10 +35,18 @@ function filterChildrenRecursive(
   return children
     .filter((child) => hasAccess(userPermissions, child.permissions))
     .map((child) => {
-      if (child.children && child.children.length > 0 && depth < MAX_SIDEBAR_DEPTH) {
+      if (
+        child.children &&
+        child.children.length > 0 &&
+        depth < MAX_SIDEBAR_DEPTH
+      ) {
         return {
           ...child,
-          children: filterChildrenRecursive(child.children, userPermissions, depth + 1),
+          children: filterChildrenRecursive(
+            child.children,
+            userPermissions,
+            depth + 1
+          ),
         }
       }
       if (child.children && depth >= MAX_SIDEBAR_DEPTH) {
@@ -77,7 +88,11 @@ export function filterSidebarConfig(
           if (item.children && item.children.length > 0) {
             return {
               ...item,
-              children: filterChildrenRecursive(item.children, userPermissions, 2),
+              children: filterChildrenRecursive(
+                item.children,
+                userPermissions,
+                2
+              ),
             }
           }
 
@@ -236,7 +251,11 @@ export interface ApplySidebarCustomizationOptions {
 export function applySidebarCustomization(
   baseConfig: SidebarConfig,
   customization?: AppSidebarCustomization,
-  allAppConfigs?: Array<{ appId: string; appName: string; config: SidebarConfig }>,
+  allAppConfigs?: Array<{
+    appId: string
+    appName: string
+    config: SidebarConfig
+  }>,
   options?: ApplySidebarCustomizationOptions
 ): SidebarConfig {
   if (!baseConfig || baseConfig.length === 0) return []
@@ -371,7 +390,11 @@ export function applySidebarCustomization(
         if (remainingItems.length === 0 && primaryItem.children) {
           primaryItem.children.forEach((ch) => {
             const k = getItemKey(ch)
-            if (!childKeysSeen.has(k) && (!customization.hiddenItems || !customization.hiddenItems.includes(k))) {
+            if (
+              !childKeysSeen.has(k) &&
+              (!customization.hiddenItems ||
+                !customization.hiddenItems.includes(k))
+            ) {
               childKeysSeen.add(k)
               folderChildren.push(ch)
             }
@@ -424,7 +447,10 @@ export function applySidebarCustomization(
       sec.items.forEach((it) => {
         const itKey = getItemKey(it)
         const override = itemOverrides[itKey]
-        if (override?.sectionKey && override.sectionKey !== getSectionKey(sec)) {
+        if (
+          override?.sectionKey &&
+          override.sectionKey !== getSectionKey(sec)
+        ) {
           movedItems.push({ item: it, targetSecKey: override.sectionKey })
         } else {
           remainingItems.push(it)
@@ -465,7 +491,11 @@ export function applySidebarCustomization(
         // Fallback: put back into first section
         if (sections[0]) {
           const itKey = getItemKey(item)
-          if (!sections[0].items.some((existing) => getItemKey(existing) === itKey)) {
+          if (
+            !sections[0].items.some(
+              (existing) => getItemKey(existing) === itKey
+            )
+          ) {
             sections[0].items.push(item)
           }
         }
@@ -498,7 +528,8 @@ export function applySidebarCustomization(
       })
 
       // Preserve special mobile view sections starting with #$, sections with items, preserveEmptySections option, or custom sections
-      if (options?.preserveEmptySections || secKey.startsWith("group-sec:")) return true
+      if (options?.preserveEmptySections || secKey.startsWith("group-sec:"))
+        return true
       return sec.items.length > 0 || sec.section?.toLowerCase().startsWith("#$")
     })
   }
@@ -754,11 +785,12 @@ export function hasActiveDescendant(
           ? child.isActive
           : isRouteActive(pathname, child.href, searchParams)
       if (childSelfActive) return true
-      if (hasActiveDescendant(child, pathname, searchParams, maxDepth, depth + 1)) {
+      if (
+        hasActiveDescendant(child, pathname, searchParams, maxDepth, depth + 1)
+      ) {
         return true
       }
     }
   }
   return false
 }
-

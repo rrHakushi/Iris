@@ -1,16 +1,18 @@
-import type { CacheOptions, RedisConfig } from '../types.js';
+import type { CacheOptions, RedisConfig } from "../types.js"
 /**
  * Fully resolved and normalized cache options with guaranteed defaults.
  */
-export interface ResolvedCacheOptions extends Required<Omit<CacheOptions, 'redis' | 'logger'>> {
-    /**
-     * Normalized Redis connection configuration.
-     */
-    redis: RedisConfig;
-    /**
-     * Custom logger or boolean flag.
-     */
-    logger: CacheOptions['logger'];
+export interface ResolvedCacheOptions extends Required<
+  Omit<CacheOptions, "redis" | "logger">
+> {
+  /**
+   * Normalized Redis connection configuration.
+   */
+  redis: RedisConfig
+  /**
+   * Custom logger or boolean flag.
+   */
+  logger: CacheOptions["logger"]
 }
 /**
  * Resolves Redis and Cache configuration by merging explicitly provided options
@@ -30,4 +32,6 @@ export interface ResolvedCacheOptions extends Required<Omit<CacheOptions, 'redis
  * console.log(config.redis.host);
  * ```
  */
-export declare function resolveCacheOptions(options?: CacheOptions): ResolvedCacheOptions;
+export declare function resolveCacheOptions(
+  options?: CacheOptions
+): ResolvedCacheOptions

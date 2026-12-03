@@ -1,9 +1,9 @@
-import { t, type UnwrapSchema } from 'elysia'
+import { t, type UnwrapSchema } from "elysia"
 
 export const ServarrModel = {
   appParam: t.Object({
-    app: t.Union([t.Literal('radarr'), t.Literal('sonarr')], {
-      description: 'Servarr application (radarr or sonarr)',
+    app: t.Union([t.Literal("radarr"), t.Literal("sonarr")], {
+      description: "Servarr application (radarr or sonarr)",
     }),
   }),
 
@@ -16,7 +16,7 @@ export const ServarrModel = {
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
       sortDirection: t.Optional(
-        t.Union([t.Literal('ascending'), t.Literal('descending')])
+        t.Union([t.Literal("ascending"), t.Literal("descending")])
       ),
     })
   ),
@@ -57,10 +57,10 @@ export const ServarrModel = {
   commandBody: t.Object({
     command: t.Optional(
       t.Union([
-        t.Literal('refresh'),
-        t.Literal('rssSync'),
-        t.Literal('searchMissing'),
-        t.Literal('custom'),
+        t.Literal("refresh"),
+        t.Literal("rssSync"),
+        t.Literal("searchMissing"),
+        t.Literal("custom"),
       ])
     ),
     name: t.Optional(t.String()),
@@ -127,7 +127,7 @@ export const ServarrModel = {
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
       sortDirection: t.Optional(
-        t.Union([t.Literal('ascending'), t.Literal('descending')])
+        t.Union([t.Literal("ascending"), t.Literal("descending")])
       ),
       eventType: t.Optional(t.Numeric()),
       movieId: t.Optional(t.Numeric()),
@@ -264,11 +264,7 @@ export const ServarrModel = {
     qualityProfileId: t.Optional(t.Number()),
     minimumAvailability: t.Optional(t.String()),
     seriesType: t.Optional(
-      t.Union([
-        t.Literal('standard'),
-        t.Literal('daily'),
-        t.Literal('anime'),
-      ])
+      t.Union([t.Literal("standard"), t.Literal("daily"), t.Literal("anime")])
     ),
     seasonFolder: t.Optional(t.Boolean()),
     rootFolderPath: t.Optional(t.String()),
@@ -332,7 +328,7 @@ export const ServarrModel = {
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
       sortDirection: t.Optional(
-        t.Union([t.Literal('ascending'), t.Literal('descending')])
+        t.Union([t.Literal("ascending"), t.Literal("descending")])
       ),
     })
   ),
@@ -448,7 +444,7 @@ export const ServarrModel = {
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
       sortDirection: t.Optional(
-        t.Union([t.Literal('ascending'), t.Literal('descending')])
+        t.Union([t.Literal("ascending"), t.Literal("descending")])
       ),
       monitored: t.Optional(t.Union([t.Boolean(), t.String()])),
     })
@@ -469,7 +465,7 @@ export const ServarrModel = {
   // 14. Radarr Specific (Movies & Feeds)
   // ===========================================================================
   idParam: t.Object({
-    id: t.Numeric({ description: 'Resource ID' }),
+    id: t.Numeric({ description: "Resource ID" }),
   }),
 
   radarrMovieFeedItem: t.Object({
@@ -553,7 +549,7 @@ export const ServarrModel = {
     imdbId: t.Optional(t.String()),
     year: t.Optional(t.Number()),
     monitored: t.Boolean(),
-    seriesType: t.Union([t.Literal('anime'), t.Literal('standard')]),
+    seriesType: t.Union([t.Literal("anime"), t.Literal("standard")]),
     seasonFolder: t.Boolean(),
   }),
 
@@ -564,7 +560,7 @@ export const ServarrModel = {
       imdbId: t.Optional(t.String()),
       year: t.Optional(t.Number()),
       monitored: t.Boolean(),
-      seriesType: t.Union([t.Literal('anime'), t.Literal('standard')]),
+      seriesType: t.Union([t.Literal("anime"), t.Literal("standard")]),
       seasonFolder: t.Boolean(),
     })
   ),
@@ -623,7 +619,7 @@ export const ServarrModel = {
       code: t.String(),
       instance: t.Optional(t.String()),
     },
-    { description: 'Authentication required' }
+    { description: "Authentication required" }
   ),
 
   validationError: t.Object(
@@ -635,23 +631,22 @@ export const ServarrModel = {
       code: t.String(),
       instance: t.Optional(t.String()),
     },
-    { description: 'Validation error' }
+    { description: "Validation error" }
   ),
 } as const
 
 export const SERVARR_QUALITY_PROFILES: { id: number; name: string }[] = [
   {
     id: 1,
-    name: 'Any',
+    name: "Any",
   },
 ]
 
 export const SERVARR_SYSTEM_STATUS = {
-  version: '3.0.0',
-  appName: 'IRIS',
+  version: "3.0.0",
+  appName: "IRIS",
 }
 
 export type ServarrModel = {
   [k in keyof typeof ServarrModel]: UnwrapSchema<(typeof ServarrModel)[k]>
 }
-

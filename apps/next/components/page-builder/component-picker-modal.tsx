@@ -84,7 +84,11 @@ export function ComponentPickerModal({
     const q = trimmedQuery.toLowerCase()
     return COMPONENT_PRESETS.filter((item) => {
       // When typing a search query, search across all preset categories so matches aren't hidden by an active filter pill
-      if (!q && selectedCategory !== "all" && item.category !== selectedCategory) {
+      if (
+        !q &&
+        selectedCategory !== "all" &&
+        item.category !== selectedCategory
+      ) {
         return false
       }
       if (!q) return true
@@ -213,11 +217,13 @@ export function ComponentPickerModal({
                 {cat.label}
               </button>
             ))}
-            {trimmedQuery && selectedCategory !== "all" && selectedCategory !== "icons" && (
-              <span className="ms-auto text-[10px] text-muted-foreground">
-                Searching all presets
-              </span>
-            )}
+            {trimmedQuery &&
+              selectedCategory !== "all" &&
+              selectedCategory !== "icons" && (
+                <span className="ms-auto text-[10px] text-muted-foreground">
+                  Searching all presets
+                </span>
+              )}
           </div>
         </div>
 
@@ -256,7 +262,8 @@ export function ComponentPickerModal({
               </div>
               {matchingIcons.length > 120 && (
                 <p className="text-center text-[11px] text-muted-foreground">
-                  Showing first 120 of {matchingIcons.length} icons. Refine search to narrow down.
+                  Showing first 120 of {matchingIcons.length} icons. Refine
+                  search to narrow down.
                 </p>
               )}
               {matchingIcons.length === 0 && (
@@ -322,10 +329,14 @@ export function ComponentPickerModal({
                       component
                     </p>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      Resolved directly from the IRIS registry, HTML tags, or Tabler icons.
+                      Resolved directly from the IRIS registry, HTML tags, or
+                      Tabler icons.
                     </p>
                   </div>
-                  <Badge variant="outline" className="shrink-0 font-mono text-[10px]">
+                  <Badge
+                    variant="outline"
+                    className="shrink-0 font-mono text-[10px]"
+                  >
                     Custom
                   </Badge>
                 </button>
@@ -333,7 +344,8 @@ export function ComponentPickerModal({
 
               {filteredItems.length === 0 && !customResolvedType && (
                 <div className="p-8 text-center text-xs text-muted-foreground">
-                  No components matching &quot;{searchQuery}&quot;. Try searching a category or switch to Icons.
+                  No components matching &quot;{searchQuery}&quot;. Try
+                  searching a category or switch to Icons.
                 </div>
               )}
             </div>

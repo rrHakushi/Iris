@@ -1,19 +1,22 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaNotificationsModel } from './notifications.model'
-import { EleuthiaNotificationsServ } from './notifications.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { EleuthiaNotificationsModel } from "./notifications.model"
+import { EleuthiaNotificationsServ } from "./notifications.serv"
 
-export const eleuthiaNotifications = new Elysia({ prefix: '/eleuthia/notifications' })
+export const eleuthiaNotifications = new Elysia({
+  prefix: "/eleuthia/notifications",
+})
   .use(session())
 
   // --- 1. GET /eleuthia/notifications (Get notifications - 10 per page default) ---
   .get(
-    '/',
+    "/",
     {
       query: EleuthiaNotificationsModel.listNotificationsQuery,
       detail: {
-        summary: 'Get paginated encrypted notifications for authenticated user (10 per page default)',
-        tags: ['Eleuthia Notifications'],
+        summary:
+          "Get paginated encrypted notifications for authenticated user (10 per page default)",
+        tags: ["Eleuthia Notifications"],
       },
       response: {
         200: EleuthiaNotificationsModel.listNotificationsResponse,
@@ -29,12 +32,13 @@ export const eleuthiaNotifications = new Elysia({ prefix: '/eleuthia/notificatio
 
   // --- 2. DELETE /eleuthia/notifications (Delete all notifications) ---
   .delete(
-    '/',
+    "/",
     {
       query: EleuthiaNotificationsModel.deleteNotificationsQuery,
       detail: {
-        summary: 'Delete all (or only read) notifications for authenticated user',
-        tags: ['Eleuthia Notifications'],
+        summary:
+          "Delete all (or only read) notifications for authenticated user",
+        tags: ["Eleuthia Notifications"],
       },
       response: {
         200: EleuthiaNotificationsModel.deleteNotificationsResponse,
@@ -44,17 +48,20 @@ export const eleuthiaNotifications = new Elysia({ prefix: '/eleuthia/notificatio
     },
     async ({ query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaNotificationsServ.deleteAllNotifications(user.id, query)
+      return await EleuthiaNotificationsServ.deleteAllNotifications(
+        user.id,
+        query
+      )
     }
   )
 
   // --- 3. POST /eleuthia/notifications/read (Mark all notifications as read) ---
   .post(
-    '/read',
+    "/read",
     {
       detail: {
-        summary: 'Mark all unread notifications as read for authenticated user',
-        tags: ['Eleuthia Notifications'],
+        summary: "Mark all unread notifications as read for authenticated user",
+        tags: ["Eleuthia Notifications"],
       },
       response: {
         200: EleuthiaNotificationsModel.readAllResponse,
@@ -69,12 +76,13 @@ export const eleuthiaNotifications = new Elysia({ prefix: '/eleuthia/notificatio
 
   // --- 4. POST /eleuthia/notifications/:notificationId/read (Mark single notification as read) ---
   .post(
-    '/:notificationId/read',
+    "/:notificationId/read",
     {
       params: EleuthiaNotificationsModel.notificationParam,
       detail: {
-        summary: 'Mark a single notification as read strictly by notification ID (UUID)',
-        tags: ['Eleuthia Notifications'],
+        summary:
+          "Mark a single notification as read strictly by notification ID (UUID)",
+        tags: ["Eleuthia Notifications"],
       },
       response: {
         200: EleuthiaNotificationsModel.readSingleResponse,
@@ -94,13 +102,14 @@ export const eleuthiaNotifications = new Elysia({ prefix: '/eleuthia/notificatio
 
   // --- 5. POST /eleuthia/notifications/:notificationId/action (Execute action on notification) ---
   .post(
-    '/:notificationId/action',
+    "/:notificationId/action",
     {
       params: EleuthiaNotificationsModel.notificationParam,
       body: EleuthiaNotificationsModel.actionBody,
       detail: {
-        summary: 'Execute an interactive action on a notification strictly by notification ID (UUID)',
-        tags: ['Eleuthia Notifications'],
+        summary:
+          "Execute an interactive action on a notification strictly by notification ID (UUID)",
+        tags: ["Eleuthia Notifications"],
       },
       response: {
         200: EleuthiaNotificationsModel.actionResponse,
@@ -122,12 +131,13 @@ export const eleuthiaNotifications = new Elysia({ prefix: '/eleuthia/notificatio
 
   // --- 6. GET /eleuthia/notifications/:notificationId (Get single notification details) ---
   .get(
-    '/:notificationId',
+    "/:notificationId",
     {
       params: EleuthiaNotificationsModel.notificationParam,
       detail: {
-        summary: 'Get single encrypted notification details strictly by notification ID (UUID)',
-        tags: ['Eleuthia Notifications'],
+        summary:
+          "Get single encrypted notification details strictly by notification ID (UUID)",
+        tags: ["Eleuthia Notifications"],
       },
       response: {
         200: EleuthiaNotificationsModel.singleNotificationResponse,
@@ -147,12 +157,13 @@ export const eleuthiaNotifications = new Elysia({ prefix: '/eleuthia/notificatio
 
   // --- 7. DELETE /eleuthia/notifications/:notificationId (Delete single notification) ---
   .delete(
-    '/:notificationId',
+    "/:notificationId",
     {
       params: EleuthiaNotificationsModel.notificationParam,
       detail: {
-        summary: 'Delete single notification strictly by notification ID (UUID)',
-        tags: ['Eleuthia Notifications'],
+        summary:
+          "Delete single notification strictly by notification ID (UUID)",
+        tags: ["Eleuthia Notifications"],
       },
       response: {
         200: EleuthiaNotificationsModel.deleteSingleNotificationResponse,

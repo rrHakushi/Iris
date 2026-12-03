@@ -93,17 +93,9 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({
 
   return (
     <>
-      <div
-        className={cn(
-          "flex gap-3.5 w-full items-start",
-          className
-        )}
-      >
+      <div className={cn("flex w-full items-start gap-3.5", className)}>
         {columns.map((columnImages, colIndex) => (
-          <div
-            key={colIndex}
-            className="flex-1 flex flex-col gap-3.5 min-w-0"
-          >
+          <div key={colIndex} className="flex min-w-0 flex-1 flex-col gap-3.5">
             {columnImages.map((res, itemIndex) => {
               const imgUrl = res.img_src || res.thumbnail || ""
               const ratio = parseAspectRatio(res.resolution)
@@ -113,16 +105,16 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({
                   key={`${res.url}-${itemIndex}`}
                   type="button"
                   onClick={() => handleOpenLightbox(res)}
-                  className="group relative block w-full overflow-hidden rounded-xl border border-border/40 bg-card text-start transition-all duration-200 hover:border-primary/50 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer shrink-0"
+                  className="group relative block w-full shrink-0 cursor-pointer overflow-hidden rounded-xl border border-border/40 bg-card text-start transition-all duration-200 hover:border-primary/50 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                 >
                   <div
-                    className="relative w-full bg-muted/30 overflow-hidden"
+                    className="relative w-full overflow-hidden bg-muted/30"
                     style={ratio ? { aspectRatio: String(ratio) } : undefined}
                   >
                     <img
                       src={imgUrl}
                       alt={res.title}
-                      className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       loading="lazy"
                       onError={(e) => {
                         const parentBtn = e.currentTarget.closest("button")
@@ -132,8 +124,8 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({
                   </div>
 
                   {/* Hover overlay hint */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100 flex items-end p-2.5 pointer-events-none">
-                    <span className="text-[11px] text-white font-medium line-clamp-1 drop-shadow-xs">
+                  <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/75 via-black/10 to-transparent p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                    <span className="line-clamp-1 text-[11px] font-medium text-white drop-shadow-xs">
                       {res.title}
                     </span>
                   </div>

@@ -46,17 +46,11 @@ import {
   type BorealisCardSavePayload,
 } from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
-import {
-  toNormalizedMedia,
-  toMediaListEntry,
-} from "./media-list-grid"
+import { toNormalizedMedia, toMediaListEntry } from "./media-list-grid"
 import type { MediaListType, ListEntryData } from "./types"
 
 const MediaListModal = dynamic(
-  () =>
-    import("../media/list/media-list-modal").then(
-      (m) => m.MediaListModal
-    ),
+  () => import("../media/list/media-list-modal").then((m) => m.MediaListModal),
   { ssr: false }
 )
 
@@ -397,9 +391,7 @@ function WatchingCategorySection({
               onStatusChange={(newStatus) =>
                 onStatusChange(item, newStatus, type)
               }
-              onScoreChange={(newScore) =>
-                onScoreChange(item, newScore, type)
-              }
+              onScoreChange={(newScore) => onScoreChange(item, newScore, type)}
               onSaveEntry={
                 onSaveEntry
                   ? (payload) => onSaveEntry(item, payload, type)
@@ -693,13 +685,41 @@ export function WatchingDashboard(): React.JSX.Element {
       if (cached && Date.now() - cached.timestamp < WATCHING_CACHE_TTL_MS) {
         const lists = cached.lists
         return {
-          anime: { items: (lists.anime as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          tv: { items: (lists.tv as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          movie: { items: (lists.movie as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          manga: { items: (lists.manga as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          game: { items: (lists.game as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          book: { items: (lists.book as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          other: { items: (lists.other as ListEntryData[]) || [], isLoaded: true, isLoading: false },
+          anime: {
+            items: (lists.anime as ListEntryData[]) || [],
+            isLoaded: true,
+            isLoading: false,
+          },
+          tv: {
+            items: (lists.tv as ListEntryData[]) || [],
+            isLoaded: true,
+            isLoading: false,
+          },
+          movie: {
+            items: (lists.movie as ListEntryData[]) || [],
+            isLoaded: true,
+            isLoading: false,
+          },
+          manga: {
+            items: (lists.manga as ListEntryData[]) || [],
+            isLoaded: true,
+            isLoading: false,
+          },
+          game: {
+            items: (lists.game as ListEntryData[]) || [],
+            isLoaded: true,
+            isLoading: false,
+          },
+          book: {
+            items: (lists.book as ListEntryData[]) || [],
+            isLoaded: true,
+            isLoading: false,
+          },
+          other: {
+            items: (lists.other as ListEntryData[]) || [],
+            isLoaded: true,
+            isLoading: false,
+          },
         }
       }
     }
@@ -733,83 +753,181 @@ export function WatchingDashboard(): React.JSX.Element {
   // ---------------------------------------------------------------------------
   // Fetch All Watching Categories at Once (with in-flight deduplication & caching)
   // ---------------------------------------------------------------------------
-  const fetchAllCategories = useCallback(async (forceRefresh = false) => {
-    if (!userId) return
+  const fetchAllCategories = useCallback(
+    async (forceRefresh = false) => {
+      if (!userId) return
 
-    if (!forceRefresh) {
-      const cached = watchingClientCache.get(userId)
-      if (cached && Date.now() - cached.timestamp < WATCHING_CACHE_TTL_MS) {
-        const lists = cached.lists
-        setCategoryData({
-          anime: { items: (lists.anime as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          tv: { items: (lists.tv as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          movie: { items: (lists.movie as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          manga: { items: (lists.manga as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          game: { items: (lists.game as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          book: { items: (lists.book as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          other: { items: (lists.other as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-        })
-        return
+      if (!forceRefresh) {
+        const cached = watchingClientCache.get(userId)
+        if (cached && Date.now() - cached.timestamp < WATCHING_CACHE_TTL_MS) {
+          const lists = cached.lists
+          setCategoryData({
+            anime: {
+              items: (lists.anime as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            tv: {
+              items: (lists.tv as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            movie: {
+              items: (lists.movie as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            manga: {
+              items: (lists.manga as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            game: {
+              items: (lists.game as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            book: {
+              items: (lists.book as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            other: {
+              items: (lists.other as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+          })
+          return
+        }
+
+        const inFlight = watchingInFlightRequests.get(userId)
+        if (inFlight) {
+          try {
+            const res = await inFlight
+            if (res?.data?.success && res.data.lists) {
+              const lists = res.data.lists
+              setCategoryData({
+                anime: {
+                  items: (lists.anime as ListEntryData[]) || [],
+                  isLoaded: true,
+                  isLoading: false,
+                },
+                tv: {
+                  items: (lists.tv as ListEntryData[]) || [],
+                  isLoaded: true,
+                  isLoading: false,
+                },
+                movie: {
+                  items: (lists.movie as ListEntryData[]) || [],
+                  isLoaded: true,
+                  isLoading: false,
+                },
+                manga: {
+                  items: (lists.manga as ListEntryData[]) || [],
+                  isLoaded: true,
+                  isLoading: false,
+                },
+                game: {
+                  items: (lists.game as ListEntryData[]) || [],
+                  isLoaded: true,
+                  isLoading: false,
+                },
+                book: {
+                  items: (lists.book as ListEntryData[]) || [],
+                  isLoaded: true,
+                  isLoading: false,
+                },
+                other: {
+                  items: (lists.other as ListEntryData[]) || [],
+                  isLoaded: true,
+                  isLoading: false,
+                },
+              })
+            }
+          } catch {}
+          return
+        }
       }
 
-      const inFlight = watchingInFlightRequests.get(userId)
-      if (inFlight) {
-        try {
-          const res = await inFlight
-          if (res?.data?.success && res.data.lists) {
-            const lists = res.data.lists
-            setCategoryData({
-              anime: { items: (lists.anime as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-              tv: { items: (lists.tv as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-              movie: { items: (lists.movie as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-              manga: { items: (lists.manga as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-              game: { items: (lists.game as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-              book: { items: (lists.book as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-              other: { items: (lists.other as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-            })
-          }
-        } catch {}
-        return
-      }
-    }
-
-    setCategoryData((prev) => {
-      const next = { ...prev }
-      for (const k of DEFAULT_CATEGORY_ORDER) {
-        next[k] = { ...next[k], isLoading: true }
-      }
-      return next
-    })
-
-    const promise = (async () => {
-      return await (elysia.borealis.lists as any).watching.get({
-        query: { userId, limit: 100 },
+      setCategoryData((prev) => {
+        const next = { ...prev }
+        for (const k of DEFAULT_CATEGORY_ORDER) {
+          next[k] = { ...next[k], isLoading: true }
+        }
+        return next
       })
-    })().finally(() => {
-      watchingInFlightRequests.delete(userId)
-    })
 
-    watchingInFlightRequests.set(userId, promise)
-
-    try {
-      const res = await promise
-
-      if (res?.data?.success && res.data.lists) {
-        watchingClientCache.set(userId, {
-          lists: res.data.lists,
-          timestamp: Date.now(),
+      const promise = (async () => {
+        return await (elysia.borealis.lists as any).watching.get({
+          query: { userId, limit: 100 },
         })
-        const lists = res.data.lists
-        setCategoryData({
-          anime: { items: (lists.anime as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          tv: { items: (lists.tv as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          movie: { items: (lists.movie as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          manga: { items: (lists.manga as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          game: { items: (lists.game as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          book: { items: (lists.book as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-          other: { items: (lists.other as ListEntryData[]) || [], isLoaded: true, isLoading: false },
-        })
-      } else {
+      })().finally(() => {
+        watchingInFlightRequests.delete(userId)
+      })
+
+      watchingInFlightRequests.set(userId, promise)
+
+      try {
+        const res = await promise
+
+        if (res?.data?.success && res.data.lists) {
+          watchingClientCache.set(userId, {
+            lists: res.data.lists,
+            timestamp: Date.now(),
+          })
+          const lists = res.data.lists
+          setCategoryData({
+            anime: {
+              items: (lists.anime as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            tv: {
+              items: (lists.tv as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            movie: {
+              items: (lists.movie as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            manga: {
+              items: (lists.manga as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            game: {
+              items: (lists.game as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            book: {
+              items: (lists.book as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+            other: {
+              items: (lists.other as ListEntryData[]) || [],
+              isLoaded: true,
+              isLoading: false,
+            },
+          })
+        } else {
+          setCategoryData((prev) => {
+            const next = { ...prev }
+            for (const k of DEFAULT_CATEGORY_ORDER) {
+              next[k] = { ...next[k], isLoaded: true, isLoading: false }
+            }
+            return next
+          })
+        }
+      } catch (err) {
+        console.error(
+          "[WatchingDashboard] Failed to fetch all watching media:",
+          err
+        )
         setCategoryData((prev) => {
           const next = { ...prev }
           for (const k of DEFAULT_CATEGORY_ORDER) {
@@ -818,17 +936,9 @@ export function WatchingDashboard(): React.JSX.Element {
           return next
         })
       }
-    } catch (err) {
-      console.error("[WatchingDashboard] Failed to fetch all watching media:", err)
-      setCategoryData((prev) => {
-        const next = { ...prev }
-        for (const k of DEFAULT_CATEGORY_ORDER) {
-          next[k] = { ...next[k], isLoaded: true, isLoading: false }
-        }
-        return next
-      })
-    }
-  }, [userId])
+    },
+    [userId]
+  )
 
   const fetchCategory = useCallback(
     async (type: WatchingMediaListType) => {
@@ -1077,7 +1187,9 @@ export function WatchingDashboard(): React.JSX.Element {
           const nextProg = (item.entry.progress ?? 0) + count
           const isCompleted = maxCount && maxCount > 0 && nextProg >= maxCount
           toast.success(
-            isCompleted ? "Completed book!" : `Chapter ${nextProg} marked as read`
+            isCompleted
+              ? "Completed book!"
+              : `Chapter ${nextProg} marked as read`
           )
         } else if (type === "other") {
           const { error } = await elysia.borealis.lists
@@ -1161,17 +1273,25 @@ export function WatchingDashboard(): React.JSX.Element {
 
       const m: any = item.media ?? {}
       const epMax =
-        newStatus === "COMPLETED" && typeof m.episodeCount === "number" && m.episodeCount > 0
+        newStatus === "COMPLETED" &&
+        typeof m.episodeCount === "number" &&
+        m.episodeCount > 0
           ? m.episodeCount
           : undefined
       const chMax =
-        newStatus === "COMPLETED" && typeof m.chapterCount === "number" && m.chapterCount > 0
+        newStatus === "COMPLETED" &&
+        typeof m.chapterCount === "number" &&
+        m.chapterCount > 0
           ? m.chapterCount
-          : newStatus === "COMPLETED" && typeof m.pageCount === "number" && m.pageCount > 0
+          : newStatus === "COMPLETED" &&
+              typeof m.pageCount === "number" &&
+              m.pageCount > 0
             ? m.pageCount
             : undefined
       const volMax =
-        newStatus === "COMPLETED" && typeof m.volumeCount === "number" && m.volumeCount > 0
+        newStatus === "COMPLETED" &&
+        typeof m.volumeCount === "number" &&
+        m.volumeCount > 0
           ? m.volumeCount
           : undefined
 
@@ -1179,8 +1299,16 @@ export function WatchingDashboard(): React.JSX.Element {
       handleEntryUpdated(entryId, {
         status: newStatus,
         ...(epMax !== undefined ? { progress: epMax } : {}),
-        ...(chMax !== undefined ? { chaptersProgress: chMax, progressChapters: chMax, progress: chMax } : {}),
-        ...(volMax !== undefined ? { volumesProgress: volMax, progressVolumes: volMax } : {}),
+        ...(chMax !== undefined
+          ? {
+              chaptersProgress: chMax,
+              progressChapters: chMax,
+              progress: chMax,
+            }
+          : {}),
+        ...(volMax !== undefined
+          ? { volumesProgress: volMax, progressVolumes: volMax }
+          : {}),
       } as any)
 
       try {
@@ -1189,7 +1317,10 @@ export function WatchingDashboard(): React.JSX.Element {
           case "anime":
             res = await elysia.borealis.lists
               .anime({ animeId: numMediaId })
-              .post({ status: newStatus, ...(epMax !== undefined ? { progress: epMax } : {}) })
+              .post({
+                status: newStatus,
+                ...(epMax !== undefined ? { progress: epMax } : {}),
+              })
             break
           case "manga":
             res = await elysia.borealis.lists
@@ -1206,9 +1337,10 @@ export function WatchingDashboard(): React.JSX.Element {
               .post({ status: newStatus })
             break
           case "tv":
-            res = await elysia.borealis.lists
-              .tv({ tvId: numMediaId })
-              .post({ status: newStatus, ...(epMax !== undefined ? { progress: epMax } : {}) })
+            res = await elysia.borealis.lists.tv({ tvId: numMediaId }).post({
+              status: newStatus,
+              ...(epMax !== undefined ? { progress: epMax } : {}),
+            })
             break
           case "game":
             res = await elysia.borealis.lists
@@ -1232,9 +1364,7 @@ export function WatchingDashboard(): React.JSX.Element {
         }
 
         if (res?.error) {
-          throw new Error(
-            res.error.value?.message || "Failed to update status"
-          )
+          throw new Error(res.error.value?.message || "Failed to update status")
         }
         toast.success(
           `Status changed to ${getMediaListStatusText(newStatus, mediaType)}`
@@ -1276,25 +1406,39 @@ export function WatchingDashboard(): React.JSX.Element {
 
         switch (mediaType) {
           case "anime":
-            res = await elysia.borealis.lists.anime({ animeId: numMediaId }).post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists
+              .anime({ animeId: numMediaId })
+              .post({ score: newScore ?? 0 })
             break
           case "manga":
-            res = await elysia.borealis.lists.manga({ mangaId: numMediaId }).post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists
+              .manga({ mangaId: numMediaId })
+              .post({ score: newScore ?? 0 })
             break
           case "movie":
-            res = await elysia.borealis.lists.movies({ movieId: numMediaId }).post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists
+              .movies({ movieId: numMediaId })
+              .post({ score: newScore ?? 0 })
             break
           case "tv":
-            res = await elysia.borealis.lists.tv({ tvId: numMediaId }).post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists
+              .tv({ tvId: numMediaId })
+              .post({ score: newScore ?? 0 })
             break
           case "game":
-            res = await elysia.borealis.lists.games({ gameId: numMediaId }).post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists
+              .games({ gameId: numMediaId })
+              .post({ score: newScore ?? 0 })
             break
           case "book":
-            res = await elysia.borealis.lists.books({ bookId: numMediaId }).post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists
+              .books({ bookId: numMediaId })
+              .post({ score: newScore ?? 0 })
             break
           case "other":
-            res = await elysia.borealis.lists.other({ otherId: numMediaId }).post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists
+              .other({ otherId: numMediaId })
+              .post({ score: newScore ?? 0 })
             break
         }
 

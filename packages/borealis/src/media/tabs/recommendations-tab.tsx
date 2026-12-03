@@ -59,7 +59,8 @@ export function RecommendationsMediaTab({
   media,
 }: RecommendationsMediaTabProps): React.JSX.Element {
   const { data: session, status: authStatus } = useSession()
-  const isAuthenticated = authStatus === "authenticated" && Boolean(session?.user?.id)
+  const isAuthenticated =
+    authStatus === "authenticated" && Boolean(session?.user?.id)
 
   const [modalOpen, setModalOpen] = useState(false)
   const [friends, setFriends] = useState<FriendItem[]>([])
@@ -143,7 +144,8 @@ export function RecommendationsMediaTab({
         setSelectedFriendIds([])
         setRecommendMessage("")
       } else {
-        const err = (res.error as any)?.value?.message || "Failed to send recommendation"
+        const err =
+          (res.error as any)?.value?.message || "Failed to send recommendation"
         toast.error(err)
       }
     } catch {
@@ -156,7 +158,7 @@ export function RecommendationsMediaTab({
   return (
     <div className="space-y-6">
       {/* Top Banner Action Bar */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-primary/30 bg-linear-to-r from-primary/10 via-card/70 to-card/40 p-5 sm:flex-row sm:items-center sm:justify-between shadow-sm backdrop-blur-md">
+      <div className="flex flex-col gap-4 rounded-2xl border border-primary/30 bg-linear-to-r from-primary/10 via-card/70 to-card/40 p-5 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <IconSparkles className="size-5 text-primary" />
@@ -164,8 +166,10 @@ export function RecommendationsMediaTab({
               Recommend to Friends
             </h3>
           </div>
-          <p className="text-xs text-muted-foreground max-w-xl">
-            Share &ldquo;{media.titlePrimary}&rdquo; directly with your friends. We&apos;ll notify them with your personal score, progress, and thoughts!
+          <p className="max-w-xl text-xs text-muted-foreground">
+            Share &ldquo;{media.titlePrimary}&rdquo; directly with your friends.
+            We&apos;ll notify them with your personal score, progress, and
+            thoughts!
           </p>
         </div>
 
@@ -235,7 +239,8 @@ export function RecommendationsMediaTab({
             Community Recommendations
           </h3>
           <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-            Cross-media recommendations and user-voted pairings will appear here.
+            Cross-media recommendations and user-voted pairings will appear
+            here.
           </p>
         </div>
       )}
@@ -247,7 +252,7 @@ export function RecommendationsMediaTab({
         <Dialog
           isOpen={modalOpen}
           onOpenChange={setModalOpen}
-          className="max-w-lg rounded-3xl p-0 overflow-hidden"
+          className="max-w-lg overflow-hidden rounded-3xl p-0"
         >
           <header className="border-b border-border/60 bg-card/60 p-5 pe-12 backdrop-blur-xl">
             <div className="flex items-center justify-between">
@@ -259,7 +264,7 @@ export function RecommendationsMediaTab({
                   <DialogTitle className="font-heading text-base font-bold text-foreground">
                     Recommend to Friends
                   </DialogTitle>
-                  <DialogDescription className="text-xs text-muted-foreground line-clamp-1">
+                  <DialogDescription className="line-clamp-1 text-xs text-muted-foreground">
                     {media.titlePrimary}
                   </DialogDescription>
                 </div>
@@ -267,15 +272,18 @@ export function RecommendationsMediaTab({
             </div>
           </header>
 
-          <form onSubmit={handleSendRecommendation} className="p-5 space-y-4">
+          <form onSubmit={handleSendRecommendation} className="space-y-4 p-5">
             {/* Friends Selector Header */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconUsers className="size-3.5 text-primary" />
                   <span>Select Friends</span>
                   {selectedFriendIds.length > 0 && (
-                    <Badge variant="default" className="h-4 px-1.5 text-[10px] font-bold">
+                    <Badge
+                      variant="default"
+                      className="h-4 px-1.5 text-[10px] font-bold"
+                    >
                       {selectedFriendIds.length} selected
                     </Badge>
                   )}
@@ -317,7 +325,7 @@ export function RecommendationsMediaTab({
               )}
 
               {/* Friends Checkable List */}
-              <div className="max-h-48 overflow-y-auto space-y-1.5 rounded-2xl border border-border/60 bg-muted/20 p-2 scrollbar-none">
+              <div className="max-h-48 scrollbar-none space-y-1.5 overflow-y-auto rounded-2xl border border-border/60 bg-muted/20 p-2">
                 {isLoadingFriends ? (
                   <div className="py-6 text-center text-xs text-muted-foreground">
                     Loading friends...
@@ -333,7 +341,9 @@ export function RecommendationsMediaTab({
                 ) : (
                   filteredFriends.map((f) => {
                     const isSelected = selectedFriendIds.includes(f.friendId)
-                    const profile = getProfileCustomization(f.user.customization)
+                    const profile = getProfileCustomization(
+                      f.user.customization
+                    )
                     const nameToShow = profile.displayName || f.user.username
 
                     return (
@@ -345,10 +355,10 @@ export function RecommendationsMediaTab({
                           "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl p-2 text-start transition-colors",
                           isSelected
                             ? "border border-primary/40 bg-primary/15 font-semibold text-primary"
-                            : "border border-border/40 bg-card/60 text-foreground hover:bg-card hover:border-border"
+                            : "border border-border/40 bg-card/60 text-foreground hover:border-border hover:bg-card"
                         )}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="flex min-w-0 items-center gap-2.5">
                           <div className="relative size-8 shrink-0 overflow-hidden rounded-full border border-border bg-card">
                             {profile.avatarUrl ? (
                               <Image
@@ -366,11 +376,12 @@ export function RecommendationsMediaTab({
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-bold leading-tight">
+                            <p className="truncate text-xs leading-tight font-bold">
                               {nameToShow}
                             </p>
-                            <p className="font-mono text-[10px] text-muted-foreground leading-tight">
-                              @{f.user.username} {f.nickname && `• ${f.nickname}`}
+                            <p className="font-mono text-[10px] leading-tight text-muted-foreground">
+                              @{f.user.username}{" "}
+                              {f.nickname && `• ${f.nickname}`}
                             </p>
                           </div>
                         </div>
@@ -404,13 +415,15 @@ export function RecommendationsMediaTab({
                 rows={3}
                 placeholder="Why do you recommend this title? (e.g. Amazing soundtrack and emotional story arc!)"
                 value={recommendMessage}
-                onChange={(e) => setRecommendMessage(e.target.value.slice(0, 250))}
-                className="w-full rounded-2xl border border-border bg-background p-3 text-xs outline-hidden focus:border-primary/60 focus:ring-1 focus:ring-primary/40 resize-none"
+                onChange={(e) =>
+                  setRecommendMessage(e.target.value.slice(0, 250))
+                }
+                className="w-full resize-none rounded-2xl border border-border bg-background p-3 text-xs outline-hidden focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
               />
             </div>
 
             {/* Action Footer */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/40">
+            <div className="flex items-center justify-end gap-2 border-t border-border/40 pt-2">
               <Button
                 type="button"
                 variant="outline"
@@ -424,7 +437,7 @@ export function RecommendationsMediaTab({
                 type="submit"
                 size="sm"
                 isDisabled={isSending || selectedFriendIds.length === 0}
-                className="cursor-pointer rounded-xl font-bold text-xs"
+                className="cursor-pointer rounded-xl text-xs font-bold"
               >
                 <IconSend className="mr-1.5 size-3.5" />
                 <span>

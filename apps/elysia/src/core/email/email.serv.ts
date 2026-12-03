@@ -1,5 +1,5 @@
-import { BaseService } from '../base/base.serv'
-import { addEmailJob } from './email.queue'
+import { BaseService } from "../base/base.serv"
+import { addEmailJob } from "./email.queue"
 
 /**
  * Application service for queuing transactional emails (MFA codes, password resets, raw emails).
@@ -7,16 +7,20 @@ import { addEmailJob } from './email.queue'
  */
 export class EmailServiceImpl extends BaseService {
   constructor() {
-    super('EmailService')
+    super("EmailService")
   }
 
   /**
    * Enqueues an MFA verification email job.
    */
-  public async sendMfaCodeEmail(email: string, code: string, expiryMinutes = 5): Promise<void> {
+  public async sendMfaCodeEmail(
+    email: string,
+    code: string,
+    expiryMinutes = 5
+  ): Promise<void> {
     // Step 1: Push MFA verification template job onto email-queue
     await addEmailJob({
-      type: 'mfa-verification',
+      type: "mfa-verification",
       to: email,
       code,
       expiryMinutes,
@@ -33,7 +37,7 @@ export class EmailServiceImpl extends BaseService {
   ): Promise<void> {
     // Step 1: Push password reset template job onto email-queue
     await addEmailJob({
-      type: 'password-reset',
+      type: "password-reset",
       to: email,
       resetUrl,
       expiryMinutes,
@@ -51,7 +55,7 @@ export class EmailServiceImpl extends BaseService {
   }): Promise<void> {
     // Step 1: Push raw email job onto email-queue
     await addEmailJob({
-      type: 'raw',
+      type: "raw",
       ...params,
     })
   }
@@ -63,11 +67,19 @@ export const emailServ = new EmailServiceImpl()
  * Static compatibility facade preserving existing callers (`EmailService.send*`).
  */
 export abstract class EmailService {
-  static async sendMfaCodeEmail(email: string, code: string, expiryMinutes = 5): Promise<void> {
+  static async sendMfaCodeEmail(
+    email: string,
+    code: string,
+    expiryMinutes = 5
+  ): Promise<void> {
     return await emailServ.sendMfaCodeEmail(email, code, expiryMinutes)
   }
 
-  static async sendMfaVerificationEmail(email: string, code: string, expiryMinutes = 5): Promise<void> {
+  static async sendMfaVerificationEmail(
+    email: string,
+    code: string,
+    expiryMinutes = 5
+  ): Promise<void> {
     return await emailServ.sendMfaCodeEmail(email, code, expiryMinutes)
   }
 
@@ -76,7 +88,11 @@ export abstract class EmailService {
     resetUrl: string,
     expiryMinutes = 15
   ): Promise<void> {
-    return await emailServ.sendPasswordResetEmail(email, resetUrl, expiryMinutes)
+    return await emailServ.sendPasswordResetEmail(
+      email,
+      resetUrl,
+      expiryMinutes
+    )
   }
 
   static async sendRawEmail(params: {

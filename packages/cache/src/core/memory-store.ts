@@ -1,5 +1,5 @@
-import { LRUCache } from 'lru-cache';
-import type { ICacheStore, MemoryConfig, SerializableValue } from '../types.js';
+import { LRUCache } from "lru-cache"
+import type { ICacheStore, MemoryConfig, SerializableValue } from "../types.js"
 
 /**
  * Internal container record used for storing items in the LRU cache.
@@ -8,7 +8,7 @@ interface MemoryRecord {
   /**
    * The actual stored value.
    */
-  value: SerializableValue;
+  value: SerializableValue
 }
 
 /**
@@ -26,32 +26,32 @@ export class MemoryStore implements ICacheStore {
   /**
    * Name identifier for the store.
    */
-  public readonly name = 'memory' as const;
+  public readonly name = "memory" as const
 
   /**
    * Internal LRUCache instance.
    */
-  private readonly cache: LRUCache<string, MemoryRecord>;
+  private readonly cache: LRUCache<string, MemoryRecord>
 
   /**
    * Default time-to-live in milliseconds.
    */
-  private readonly defaultTtlMs: number;
+  private readonly defaultTtlMs: number
 
   /**
    * Constructs a new MemoryStore.
    * @param config - Memory cache configuration options
    */
   constructor(config: MemoryConfig = {}) {
-    const maxItems = config.maxItems ?? 5000;
-    const defaultTtlSeconds = config.defaultTtlSeconds ?? 300;
-    this.defaultTtlMs = defaultTtlSeconds * 1000;
+    const maxItems = config.maxItems ?? 5000
+    const defaultTtlSeconds = config.defaultTtlSeconds ?? 300
+    this.defaultTtlMs = defaultTtlSeconds * 1000
 
     this.cache = new LRUCache<string, MemoryRecord>({
       max: maxItems,
       ttl: this.defaultTtlMs > 0 ? this.defaultTtlMs : undefined,
       updateAgeOnGet: config.updateAgeOnGet ?? false,
-    });
+    })
   }
 
   /**
@@ -61,11 +61,11 @@ export class MemoryStore implements ICacheStore {
    * @returns Stored value or null if not found or expired
    */
   public async get<T = SerializableValue>(key: string): Promise<T | null> {
-    const entry = this.cache.get(key);
+    const entry = this.cache.get(key)
     if (!entry) {
-      return null;
+      return null
     }
-    return entry.value as T;
+    return entry.value as T
   }
 
   /**
@@ -78,14 +78,15 @@ export class MemoryStore implements ICacheStore {
   public async set<T = SerializableValue>(
     key: string,
     value: T,
-    ttlSeconds?: number,
+    ttlSeconds?: number
   ): Promise<void> {
-    const ttlMs = ttlSeconds !== undefined ? ttlSeconds * 1000 : this.defaultTtlMs;
+    const ttlMs =
+      ttlSeconds !== undefined ? ttlSeconds * 1000 : this.defaultTtlMs
     this.cache.set(
       key,
       { value: value as SerializableValue },
-      { ttl: ttlMs > 0 ? ttlMs : undefined },
-    );
+      { ttl: ttlMs > 0 ? ttlMs : undefined }
+    )
   }
 
   /**
@@ -95,15 +96,15 @@ export class MemoryStore implements ICacheStore {
    */
   public async del(key: string | string[]): Promise<number> {
     if (Array.isArray(key)) {
-      let count = 0;
+      let count = 0
       for (const k of key) {
         if (this.cache.delete(k)) {
-          count++;
+          count++
         }
       }
-      return count;
+      return count
     }
-    return this.cache.delete(key) ? 1 : 0;
+    return this.cache.delete(key) ? 1 : 0
   }
 
   /**
@@ -112,7 +113,7 @@ export class MemoryStore implements ICacheStore {
    * @returns True if key exists
    */
   public async has(key: string): Promise<boolean> {
-    return this.cache.has(key);
+    return this.cache.has(key)
   }
 
   /**
@@ -121,11 +122,13 @@ export class MemoryStore implements ICacheStore {
    * @param keys - Array of cache keys
    * @returns Array of cached values or nulls
    */
-  public async mget<T = SerializableValue>(keys: string[]): Promise<(T | null)[]> {
+  public async mget<T = SerializableValue>(
+    keys: string[]
+  ): Promise<(T | null)[]> {
     return keys.map((key) => {
-      const entry = this.cache.get(key);
-      return entry ? (entry.value as T) : null;
-    });
+      const entry = this.cache.get(key)
+      return entry ? (entry.value as T) : null
+    })
   }
 
   /**
@@ -134,16 +137,18 @@ export class MemoryStore implements ICacheStore {
    * @param entries - Array of entries containing key, value, and optional TTL
    */
   public async mset<T = SerializableValue>(
-    entries: Array<{ key: string; value: T; ttlSeconds?: number }>,
+    entries: Array<{ key: string; value: T; ttlSeconds?: number }>
   ): Promise<void> {
     for (const entry of entries) {
       const ttlMs =
-        entry.ttlSeconds !== undefined ? entry.ttlSeconds * 1000 : this.defaultTtlMs;
+        entry.ttlSeconds !== undefined
+          ? entry.ttlSeconds * 1000
+          : this.defaultTtlMs
       this.cache.set(
         entry.key,
         { value: entry.value as SerializableValue },
-        { ttl: ttlMs > 0 ? ttlMs : undefined },
-      );
+        { ttl: ttlMs > 0 ? ttlMs : undefined }
+      )
     }
   }
 
@@ -154,28 +159,26 @@ export class MemoryStore implements ICacheStore {
    */
   public async clear(pattern?: string): Promise<void> {
     if (!pattern) {
-      this.cache.clear();
-      return;
+      this.cache.clear()
+      return
     }
 
     // Convert simple redis pattern (e.g. `user:*`) to RegExp
     const regexPattern =
-      '^' +
-      pattern
-        .replace(/[-[\]{}()+?.,\\^$|#\s]/g, '\\$&')
-        .replace(/\*/g, '.*') +
-      '$';
-    const regex = new RegExp(regexPattern);
+      "^" +
+      pattern.replace(/[-[\]{}()+?.,\\^$|#\s]/g, "\\$&").replace(/\*/g, ".*") +
+      "$"
+    const regex = new RegExp(regexPattern)
 
-    const keysToDelete: string[] = [];
+    const keysToDelete: string[] = []
     for (const key of this.cache.keys()) {
       if (regex.test(key)) {
-        keysToDelete.push(key);
+        keysToDelete.push(key)
       }
     }
 
     for (const key of keysToDelete) {
-      this.cache.delete(key);
+      this.cache.delete(key)
     }
   }
 
@@ -184,20 +187,20 @@ export class MemoryStore implements ICacheStore {
    * @returns Always resolves to true
    */
   public async isHealthy(): Promise<boolean> {
-    return true;
+    return true
   }
 
   /**
    * Closes the memory store and frees all stored memory.
    */
   public async close(): Promise<void> {
-    this.cache.clear();
+    this.cache.clear()
   }
 
   /**
    * Current number of entries in memory cache.
    */
   public get size(): number {
-    return this.cache.size;
+    return this.cache.size
   }
 }

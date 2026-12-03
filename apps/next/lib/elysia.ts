@@ -16,7 +16,9 @@ export function getApiUrl(): string {
 export const API_URL =
   typeof window !== "undefined"
     ? `${window.location.origin}/elysia`
-    : (typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL) || ""
+    : (typeof Bun !== "undefined"
+        ? Bun.env.ELYSIA_URL
+        : process.env.ELYSIA_URL) || ""
 
 let browserClient: ReturnType<typeof treaty<App>> | null = null
 
@@ -54,5 +56,3 @@ export const elysia: ReturnType<typeof treaty<App>> = new Proxy(
 )
 
 export type ElysiaClient = ReturnType<typeof treaty<App>>
-
-

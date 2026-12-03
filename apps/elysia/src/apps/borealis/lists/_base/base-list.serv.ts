@@ -1,11 +1,11 @@
-import { BaseService } from '../../../../core/base/base.serv'
-import { assertSafeExternalUrl } from '../../../../core/utils/network'
+import { BaseService } from "../../../../core/base/base.serv"
+import { assertSafeExternalUrl } from "../../../../core/utils/network"
 
 /**
  * Abstract base service for Borealis user list CRUD, sync, and import/export workflows.
  */
 export abstract class BaseBorealisListService extends BaseService {
-  protected constructor(loggerName = 'BorealisListsServ') {
+  protected constructor(loggerName = "BorealisListsServ") {
     super(loggerName)
   }
 

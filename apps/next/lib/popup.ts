@@ -91,4 +91,3 @@ export function irisAlert(options: AlertOptions): Promise<void> {
     })
   })
 }
-

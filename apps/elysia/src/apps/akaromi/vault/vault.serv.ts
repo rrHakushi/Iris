@@ -1,6 +1,6 @@
-import { prisma, toDate, type PassCipherType } from '@NamelessLiberty/db'
-import { BaseService } from '../../../core/base/base.serv'
-import { AkaromiCiphersServ } from '../ciphers/ciphers.serv'
+import { prisma, toDate, type PassCipherType } from "@NamelessLiberty/db"
+import { BaseService } from "../../../core/base/base.serv"
+import { AkaromiCiphersServ } from "../ciphers/ciphers.serv"
 
 export interface ImportCipherItem {
   type: PassCipherType
@@ -18,7 +18,7 @@ export interface ImportVaultBody {
  */
 export class AkaromiVaultService extends BaseService {
   constructor() {
-    super('Akaromi:Vault')
+    super("Akaromi:Vault")
   }
 
   /**
@@ -36,9 +36,7 @@ export class AkaromiVaultService extends BaseService {
       query = query.where((c) => c.updatedAt.gte(sinceDate))
     }
 
-    const rawCiphers = await query
-      .orderBy((c) => c.updatedAt.desc())
-      .all()
+    const rawCiphers = await query.orderBy((c) => c.updatedAt.desc()).all()
 
     // Step 3: Partition soft-deleted cipher IDs for client-side trash reconciliation
     const deletedCipherIds = rawCiphers
@@ -58,10 +56,17 @@ export class AkaromiVaultService extends BaseService {
    */
   public async exportVault(userId: string) {
     // Step 1: Query all active (non-deleted) ciphers ordered chronologically
-    const ciphers = await prisma.orm.public.PassCipher
-      .where({ userId })
+    const ciphers = await prisma.orm.public.PassCipher.where({ userId })
       .where((c) => c.deletedAt.isNull())
-      .select('id', 'type', 'favorite', 'encryptedTitle', 'encryptedData', 'createdAt', 'updatedAt')
+      .select(
+        "id",
+        "type",
+        "favorite",
+        "encryptedTitle",
+        "encryptedData",
+        "createdAt",
+        "updatedAt"
+      )
       .orderBy((c) => c.createdAt.asc())
       .all()
 
@@ -71,7 +76,7 @@ export class AkaromiVaultService extends BaseService {
       exportedAt: new Date().toISOString(),
       ciphers: ciphers.map((c) => ({
         id: c.id,
-        type: c.type as 'LOGIN' | 'SSH_KEY',
+        type: c.type as "LOGIN" | "SSH_KEY",
         favorite: c.favorite,
         encryptedTitle: c.encryptedTitle,
         encryptedData: c.encryptedData,

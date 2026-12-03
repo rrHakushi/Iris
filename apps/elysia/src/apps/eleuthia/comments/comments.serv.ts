@@ -1,18 +1,22 @@
-import { prisma, and, or, countOf, toDate } from '@NamelessLiberty/db'
-import { getProfileCustomization } from '@NamelessLiberty/shared'
-import { IRISBitField, IRISFlags } from '@NamelessLiberty/permissions'
-import { BaseService } from '../../../core/base/base.serv'
-import { NotFound, BadRequest, Forbidden } from '../../../core/errors/http-errors'
+import { prisma, and, or, countOf, toDate } from "@NamelessLiberty/db"
+import { getProfileCustomization } from "@NamelessLiberty/shared"
+import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
+import { BaseService } from "../../../core/base/base.serv"
+import {
+  NotFound,
+  BadRequest,
+  Forbidden,
+} from "../../../core/errors/http-errors"
 
 export const VALID_MEDIA_TYPES = [
-  'anime',
-  'manga',
-  'movie',
-  'tv',
-  'game',
-  'book',
-  'music',
-  'other',
+  "anime",
+  "manga",
+  "movie",
+  "tv",
+  "game",
+  "book",
+  "music",
+  "other",
 ] as const
 
 export type ValidMediaType = (typeof VALID_MEDIA_TYPES)[number]
@@ -28,12 +32,12 @@ export class EleuthiaCommentsServ extends BaseService {
   }) {
     const profile = getProfileCustomization(user.customization)
     const trimmedDisplayName =
-      typeof profile.displayName === 'string' ? profile.displayName.trim() : ''
+      typeof profile.displayName === "string" ? profile.displayName.trim() : ""
 
     return {
       id: user.id,
       username: user.username,
-      displayName: trimmedDisplayName !== '' ? trimmedDisplayName : null,
+      displayName: trimmedDisplayName !== "" ? trimmedDisplayName : null,
       avatarUrl: profile.avatarUrl ?? null,
       avatarFrame: profile.avatarFrame ?? null,
       bannerUrl: profile.bannerUrl ?? null,
@@ -133,17 +137,19 @@ export class EleuthiaCommentsServ extends BaseService {
     const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
     const skip = (page - 1) * limit
 
-    const profileOwner = await prisma.orm.public.User.where({ id: targetUserId.trim() })
-      .select('id')
+    const profileOwner = await prisma.orm.public.User.where({
+      id: targetUserId.trim(),
+    })
+      .select("id")
       .first()
 
     if (!profileOwner) {
-      throw new NotFound('User not found')
+      throw new NotFound("User not found")
     }
 
     const commentQuery = prisma.orm.public.ListComment.where({
       listOwnerId: profileOwner.id,
-      mediaType: 'profile',
+      mediaType: "profile",
     })
 
     const [total, rawComments] = await Promise.all([
@@ -152,8 +158,8 @@ export class EleuthiaCommentsServ extends BaseService {
         .orderBy((c) => c.createdAt.desc())
         .offset(skip)
         .limit(limit)
-        .include('author')
-        .include('reply', (r) => r.include('author'))
+        .include("author")
+        .include("reply", (r) => r.include("author"))
         .all(),
     ])
 
@@ -185,14 +191,15 @@ export class EleuthiaCommentsServ extends BaseService {
   ) {
     const trimmed = body.content.trim()
     if (!trimmed) {
-      throw new BadRequest('Comment content cannot be empty.')
+      throw new BadRequest("Comment content cannot be empty.")
     }
 
-    const profileOwner = await prisma.orm.public.User.where({ id: targetUserId.trim() })
-      .first()
+    const profileOwner = await prisma.orm.public.User.where({
+      id: targetUserId.trim(),
+    }).first()
 
     if (!profileOwner) {
-      throw new NotFound('User not found')
+      throw new NotFound("User not found")
     }
 
     // Check block relationship
@@ -204,7 +211,7 @@ export class EleuthiaCommentsServ extends BaseService {
     ).first()
 
     if (isBlocked) {
-      throw new BadRequest('Cannot comment on profile due to user block.')
+      throw new BadRequest("Cannot comment on profile due to user block.")
     }
 
     // Check privacy settings
@@ -212,13 +219,13 @@ export class EleuthiaCommentsServ extends BaseService {
     const allowComments =
       ownerCustom.privacy?.allowComments ||
       (profileOwner.customization as any)?.privacy?.allowComments ||
-      'public'
+      "public"
 
-    if (allowComments === 'disabled') {
-      throw new BadRequest('This user has disabled comments on their profile.')
+    if (allowComments === "disabled") {
+      throw new BadRequest("This user has disabled comments on their profile.")
     }
 
-    if (allowComments === 'friends' && authorId !== profileOwner.id) {
+    if (allowComments === "friends" && authorId !== profileOwner.id) {
       const areFriends = await prisma.orm.public.Friend.where((f) =>
         or(
           and(f.userId.eq(profileOwner.id), f.friendId.eq(authorId)),
@@ -226,25 +233,27 @@ export class EleuthiaCommentsServ extends BaseService {
         )
       ).first()
       if (!areFriends) {
-        throw new BadRequest('Only friends can comment on this user profile.')
+        throw new BadRequest("Only friends can comment on this user profile.")
       }
     }
 
     const created = await prisma.orm.public.ListComment.create({
       listOwnerId: profileOwner.id,
-      mediaType: 'profile',
+      mediaType: "profile",
       authorId,
       content: trimmed,
       isSpoiler: Boolean(body.isSpoiler),
     })
 
-    const rawComment = await prisma.orm.public.ListComment.where({ id: created.id })
-      .include('author')
-      .include('reply', (r) => r.include('author'))
+    const rawComment = await prisma.orm.public.ListComment.where({
+      id: created.id,
+    })
+      .include("author")
+      .include("reply", (r) => r.include("author"))
       .first()
 
     if (!rawComment) {
-      throw new NotFound('Failed to create comment')
+      throw new NotFound("Failed to create comment")
     }
 
     return {
@@ -264,7 +273,7 @@ export class EleuthiaCommentsServ extends BaseService {
     const normMediaType = mediaType.trim().toLowerCase()
     if (!VALID_MEDIA_TYPES.includes(normMediaType as ValidMediaType)) {
       throw new BadRequest(
-        `Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(', ')}`
+        `Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(", ")}`
       )
     }
 
@@ -272,12 +281,14 @@ export class EleuthiaCommentsServ extends BaseService {
     const limit = Math.max(1, Math.min(50, query?.limit ?? 10))
     const skip = (page - 1) * limit
 
-    const listOwner = await prisma.orm.public.User.where({ id: targetUserId.trim() })
-      .select('id')
+    const listOwner = await prisma.orm.public.User.where({
+      id: targetUserId.trim(),
+    })
+      .select("id")
       .first()
 
     if (!listOwner) {
-      throw new NotFound('User not found')
+      throw new NotFound("User not found")
     }
 
     const commentQuery = prisma.orm.public.ListComment.where({
@@ -291,8 +302,8 @@ export class EleuthiaCommentsServ extends BaseService {
         .orderBy((c) => c.createdAt.desc())
         .offset(skip)
         .limit(limit)
-        .include('author')
-        .include('reply', (r) => r.include('author'))
+        .include("author")
+        .include("reply", (r) => r.include("author"))
         .all(),
     ])
 
@@ -326,21 +337,23 @@ export class EleuthiaCommentsServ extends BaseService {
     const normMediaType = mediaType.trim().toLowerCase()
     if (!VALID_MEDIA_TYPES.includes(normMediaType as ValidMediaType)) {
       throw new BadRequest(
-        `Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(', ')}`
+        `Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(", ")}`
       )
     }
 
     const trimmed = body.content.trim()
     if (!trimmed) {
-      throw new BadRequest('Comment content cannot be empty.')
+      throw new BadRequest("Comment content cannot be empty.")
     }
 
-    const listOwner = await prisma.orm.public.User.where({ id: targetUserId.trim() })
-      .select('id')
+    const listOwner = await prisma.orm.public.User.where({
+      id: targetUserId.trim(),
+    })
+      .select("id")
       .first()
 
     if (!listOwner) {
-      throw new NotFound('User not found')
+      throw new NotFound("User not found")
     }
 
     // Check block relationship
@@ -352,7 +365,7 @@ export class EleuthiaCommentsServ extends BaseService {
     ).first()
 
     if (isBlocked) {
-      throw new BadRequest('Cannot comment on list due to user block.')
+      throw new BadRequest("Cannot comment on list due to user block.")
     }
 
     const created = await prisma.orm.public.ListComment.create({
@@ -363,13 +376,15 @@ export class EleuthiaCommentsServ extends BaseService {
       isSpoiler: Boolean(body.isSpoiler),
     })
 
-    const rawComment = await prisma.orm.public.ListComment.where({ id: created.id })
-      .include('author')
-      .include('reply', (r) => r.include('author'))
+    const rawComment = await prisma.orm.public.ListComment.where({
+      id: created.id,
+    })
+      .include("author")
+      .include("reply", (r) => r.include("author"))
       .first()
 
     if (!rawComment) {
-      throw new NotFound('Failed to create comment')
+      throw new NotFound("Failed to create comment")
     }
 
     return {
@@ -386,18 +401,22 @@ export class EleuthiaCommentsServ extends BaseService {
     user: { id: string; permissions: number[] },
     commentId: string
   ) {
-    const comment = await prisma.orm.public.ListComment.where({ id: commentId.trim() }).first()
+    const comment = await prisma.orm.public.ListComment.where({
+      id: commentId.trim(),
+    }).first()
 
     if (!comment) {
-      throw new NotFound('Comment not found')
+      throw new NotFound("Comment not found")
     }
 
     const isAuthor = comment.authorId === user.id
     const isOwner = comment.listOwnerId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
+    const isAdmin = new IRISBitField(user.permissions).has(
+      IRISFlags.ADMINISTRATOR
+    )
 
     if (!isAuthor && !isOwner && !isAdmin) {
-      throw new Forbidden('You do not have permission to delete this comment')
+      throw new Forbidden("You do not have permission to delete this comment")
     }
 
     await prisma.orm.public.ListComment.where({ id: comment.id }).delete()
@@ -405,7 +424,7 @@ export class EleuthiaCommentsServ extends BaseService {
     return {
       success: true,
       id: comment.id,
-      message: 'Comment deleted successfully',
+      message: "Comment deleted successfully",
     }
   }
 
@@ -419,26 +438,28 @@ export class EleuthiaCommentsServ extends BaseService {
   ) {
     const trimmed = body.content.trim()
     if (!trimmed) {
-      throw new BadRequest('Reply content cannot be empty.')
+      throw new BadRequest("Reply content cannot be empty.")
     }
 
-    const comment = await prisma.orm.public.ListComment.where({ id: commentId.trim() })
-      .include('reply')
+    const comment = await prisma.orm.public.ListComment.where({
+      id: commentId.trim(),
+    })
+      .include("reply")
       .first()
 
     if (!comment) {
-      throw new NotFound('Comment not found')
+      throw new NotFound("Comment not found")
     }
 
     // Only list or profile owner can post a direct reply
     if (comment.listOwnerId !== authorId) {
       throw new Forbidden(
-        'Only the list or profile owner can reply to comments on their profile or list.'
+        "Only the list or profile owner can reply to comments on their profile or list."
       )
     }
 
     if (comment.reply) {
-      throw new BadRequest('A reply already exists for this comment.')
+      throw new BadRequest("A reply already exists for this comment.")
     }
 
     const created = await prisma.orm.public.ListCommentReply.create({
@@ -447,12 +468,14 @@ export class EleuthiaCommentsServ extends BaseService {
       content: trimmed,
     })
 
-    const rawReply = await prisma.orm.public.ListCommentReply.where({ id: created.id })
-      .include('author')
+    const rawReply = await prisma.orm.public.ListCommentReply.where({
+      id: created.id,
+    })
+      .include("author")
       .first()
 
     if (!rawReply) {
-      throw new NotFound('Failed to create reply')
+      throw new NotFound("Failed to create reply")
     }
 
     return {
@@ -470,20 +493,24 @@ export class EleuthiaCommentsServ extends BaseService {
     commentId: string,
     replyId: string
   ) {
-    const reply = await prisma.orm.public.ListCommentReply.where({ id: replyId.trim() })
-      .include('comment')
+    const reply = await prisma.orm.public.ListCommentReply.where({
+      id: replyId.trim(),
+    })
+      .include("comment")
       .first()
 
     if (!reply || reply.commentId !== commentId.trim()) {
-      throw new NotFound('Reply not found')
+      throw new NotFound("Reply not found")
     }
 
     const isAuthor = reply.authorId === user.id
     const isOwner = reply.comment.listOwnerId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
+    const isAdmin = new IRISBitField(user.permissions).has(
+      IRISFlags.ADMINISTRATOR
+    )
 
     if (!isAuthor && !isOwner && !isAdmin) {
-      throw new Forbidden('You do not have permission to delete this reply')
+      throw new Forbidden("You do not have permission to delete this reply")
     }
 
     await prisma.orm.public.ListCommentReply.where({ id: reply.id }).delete()
@@ -491,7 +518,7 @@ export class EleuthiaCommentsServ extends BaseService {
     return {
       success: true,
       id: reply.id,
-      message: 'Reply deleted successfully',
+      message: "Reply deleted successfully",
     }
   }
 
@@ -507,32 +534,38 @@ export class EleuthiaCommentsServ extends BaseService {
   ) {
     const trimmed = body.content.trim()
     if (!trimmed) {
-      throw new BadRequest('Reply content cannot be empty.')
+      throw new BadRequest("Reply content cannot be empty.")
     }
 
-    const reply = await prisma.orm.public.ListCommentReply.where({ id: replyId.trim() }).first()
+    const reply = await prisma.orm.public.ListCommentReply.where({
+      id: replyId.trim(),
+    }).first()
 
     if (!reply || reply.commentId !== commentId.trim()) {
-      throw new NotFound('Reply not found')
+      throw new NotFound("Reply not found")
     }
 
     const isAuthor = reply.authorId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
+    const isAdmin = new IRISBitField(user.permissions).has(
+      IRISFlags.ADMINISTRATOR
+    )
 
     if (!isAuthor && !isAdmin) {
-      throw new Forbidden('You do not have permission to update this reply')
+      throw new Forbidden("You do not have permission to update this reply")
     }
 
     await prisma.orm.public.ListCommentReply.where({ id: reply.id }).update({
       content: trimmed,
     })
 
-    const updated = await prisma.orm.public.ListCommentReply.where({ id: reply.id })
-      .include('author')
+    const updated = await prisma.orm.public.ListCommentReply.where({
+      id: reply.id,
+    })
+      .include("author")
       .first()
 
     if (!updated) {
-      throw new NotFound('Reply not found')
+      throw new NotFound("Reply not found")
     }
 
     return {

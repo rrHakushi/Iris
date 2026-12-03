@@ -181,9 +181,7 @@ export const IrisSidebarUserCard = React.forwardRef<
           <span
             className={cn(
               "truncate text-xs font-bold",
-              activeNameplate
-                ? "text-white drop-shadow-md"
-                : "text-foreground",
+              activeNameplate ? "text-white drop-shadow-md" : "text-foreground",
               effectClasses
             )}
             style={customStyle}

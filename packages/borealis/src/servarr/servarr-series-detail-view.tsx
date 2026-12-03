@@ -118,7 +118,9 @@ export function ServarrSeriesDetailView({
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [borealisHref, setBorealisHref] = useState<string | null>(null)
-  const [qualityProfiles, setQualityProfiles] = useState<{ id: number; name: string }[]>([])
+  const [qualityProfiles, setQualityProfiles] = useState<
+    { id: number; name: string }[]
+  >([])
   const [editForm, setEditForm] = useState<{
     monitored: boolean
     qualityProfileId: number

@@ -1,9 +1,13 @@
-import { Elysia } from 'elysia'
-import { bearer } from '@elysia/bearer'
-import { prisma as defaultPrisma, type PrismaClient, toDate } from '@NamelessLiberty/db'
-import { Unauthorized } from '../errors/http-errors'
-import { hashApiKey, verifyJwtToken } from '../utils/auth-crypto'
-import { cache } from '../utils/cache'
+import { Elysia } from "elysia"
+import { bearer } from "@elysia/bearer"
+import {
+  prisma as defaultPrisma,
+  type PrismaClient,
+  toDate,
+} from "@NamelessLiberty/db"
+import { Unauthorized } from "../errors/http-errors"
+import { hashApiKey, verifyJwtToken } from "../utils/auth-crypto"
+import { cache } from "../utils/cache"
 
 export type DatabaseClient = PrismaClient
 
@@ -31,10 +35,12 @@ const USER_SESSION_CACHE_TTL_SECONDS = 30
 const API_KEY_CACHE_TTL_SECONDS = 300
 
 function isTestMode(): boolean {
-  return Bun.env.BUN_ENV === 'test' || Bun.env.NODE_ENV === 'test'
+  return Bun.env.BUN_ENV === "test" || Bun.env.NODE_ENV === "test"
 }
 
-export async function invalidateUserSessionCache(userId: string): Promise<void> {
+export async function invalidateUserSessionCache(
+  userId: string
+): Promise<void> {
   await cache.del(`session:user:${userId}`)
 }
 
@@ -59,7 +65,7 @@ export class Session {
 
   requireUser(): SessionUser {
     if (!this.user) {
-      throw new Unauthorized('Authentication required')
+      throw new Unauthorized("Authentication required")
     }
     return this.user
   }
@@ -67,10 +73,10 @@ export class Session {
 
 function extractSessionCookie(cookieHeader: string | null): string | null {
   if (!cookieHeader) return null
-  const parts = cookieHeader.split(';')
+  const parts = cookieHeader.split(";")
   for (const part of parts) {
     const trimmed = part.trim()
-    if (trimmed.startsWith('session=')) {
+    if (trimmed.startsWith("session=")) {
       try {
         return decodeURIComponent(trimmed.slice(8))
       } catch {
@@ -86,9 +92,13 @@ async function getCachedSessionUser(
   prisma: DatabaseClient
 ): Promise<CachedSessionUser | null> {
   const fetcher = async (): Promise<CachedSessionUser | null> => {
-    const dbUser = await prisma.orm.public.User
-      .select('id', 'username', 'email', 'permissions', 'passwordChangedAt')
-      .first({ id: userId })
+    const dbUser = await prisma.orm.public.User.select(
+      "id",
+      "username",
+      "email",
+      "permissions",
+      "passwordChangedAt"
+    ).first({ id: userId })
     if (!dbUser) return null
     return {
       id: dbUser.id,
@@ -115,9 +125,8 @@ async function getCachedApiKeyRecord(
   prisma: DatabaseClient
 ): Promise<CachedApiKeyRecord | null> {
   const fetcher = async (): Promise<CachedApiKeyRecord | null> => {
-    const rec = await prisma.orm.public.ApiKey
-      .where({ id: keyId })
-      .select('id', 'hash', 'expiresAt')
+    const rec = await prisma.orm.public.ApiKey.where({ id: keyId })
+      .select("id", "hash", "expiresAt")
       .first()
     if (!rec) return null
     return {
@@ -152,7 +161,7 @@ export async function resolveSessionFromRequest(
   injectedBearer?: string,
   injectedSessionCookie?: string
 ): Promise<{ user: SessionUser | null; token: string | null }> {
-  const authHeader = request.headers.get('authorization')
+  const authHeader = request.headers.get("authorization")
   let rawToken: string | null = null
   let fromBearerOrCookie = false
 
@@ -160,7 +169,7 @@ export async function resolveSessionFromRequest(
   if (injectedBearer && injectedBearer.trim().length > 0) {
     rawToken = injectedBearer.trim()
     fromBearerOrCookie = true
-  } else if (authHeader?.startsWith('Bearer ')) {
+  } else if (authHeader?.startsWith("Bearer ")) {
     rawToken = authHeader.slice(7).trim()
     fromBearerOrCookie = true
   }
@@ -171,7 +180,7 @@ export async function resolveSessionFromRequest(
       rawToken = injectedSessionCookie.trim()
       fromBearerOrCookie = true
     } else {
-      const cookieToken = extractSessionCookie(request.headers.get('cookie'))
+      const cookieToken = extractSessionCookie(request.headers.get("cookie"))
       if (cookieToken) {
         rawToken = cookieToken
         fromBearerOrCookie = true
@@ -181,12 +190,12 @@ export async function resolveSessionFromRequest(
 
   // 3. Fallback to API Key headers if no Bearer/Cookie token
   const apiKeyHeader =
-    request.headers.get('x-api-key') ||
-    request.headers.get('apikey') ||
-    request.headers.get('x-api') ||
-    (authHeader?.startsWith('ApiKey ') ? authHeader.slice(7).trim() : null)
+    request.headers.get("x-api-key") ||
+    request.headers.get("apikey") ||
+    request.headers.get("x-api") ||
+    (authHeader?.startsWith("ApiKey ") ? authHeader.slice(7).trim() : null)
 
-  const candidateJwt = rawToken || (apiKeyHeader?.trim() || null)
+  const candidateJwt = rawToken || apiKeyHeader?.trim() || null
 
   if (candidateJwt) {
     try {
@@ -194,7 +203,7 @@ export async function resolveSessionFromRequest(
 
       if (payload) {
         // Signed API Key JWT
-        if (payload.type === 'apikey' && typeof payload.keyId === 'string') {
+        if (payload.type === "apikey" && typeof payload.keyId === "string") {
           const cachedKey = await getCachedApiKeyRecord(payload.keyId, prisma)
           if (
             cachedKey &&
@@ -204,9 +213,9 @@ export async function resolveSessionFromRequest(
             return {
               user: {
                 id: String(payload.id),
-                username: String(payload.username ?? '').trim(),
+                username: String(payload.username ?? "").trim(),
                 email:
-                  typeof payload.email === 'string' && payload.email.length > 0
+                  typeof payload.email === "string" && payload.email.length > 0
                     ? payload.email
                     : null,
                 permissions: Array.isArray(payload.permissions)
@@ -220,11 +229,11 @@ export async function resolveSessionFromRequest(
         }
 
         // Standard User Session JWT
-        if (typeof payload.id === 'string' && payload.id.length > 0) {
+        if (typeof payload.id === "string" && payload.id.length > 0) {
           const dbUser = await getCachedSessionUser(payload.id, prisma)
           if (dbUser) {
             let isRevoked = false
-            if (dbUser.passwordChangedAt && typeof payload.iat === 'number') {
+            if (dbUser.passwordChangedAt && typeof payload.iat === "number") {
               const pwdChangedSeconds = Math.floor(
                 toDate(dbUser.passwordChangedAt).getTime() / 1000
               )
@@ -255,10 +264,11 @@ export async function resolveSessionFromRequest(
     // 4. OAuth 2.0 opaque Bearer Token fallback (skip if token came from cookie)
     if (fromBearerOrCookie && rawToken) {
       try {
-        const oauthToken = await prisma.orm.public.OAuthAccessToken
-          .where({ token: rawToken })
-          .include('user', (u) =>
-            u.select('id', 'username', 'email', 'permissions')
+        const oauthToken = await prisma.orm.public.OAuthAccessToken.where({
+          token: rawToken,
+        })
+          .include("user", (u) =>
+            u.select("id", "username", "email", "permissions")
           )
           .first()
 
@@ -290,9 +300,9 @@ export interface SessionPluginOptions {
 }
 
 function createSessionPlugin(prismaClient: DatabaseClient = defaultPrisma) {
-  return new Elysia({ name: 'iris-session' })
+  return new Elysia({ name: "iris-session" })
     .use(bearer())
-    .derive('global', async ({ request, bearer: bearerToken, cookie }) => {
+    .derive("global", async ({ request, bearer: bearerToken, cookie }) => {
       const { user, token } = await resolveSessionFromRequest(
         request,
         prismaClient,

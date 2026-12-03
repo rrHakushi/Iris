@@ -1,8 +1,8 @@
-import { LogFactory } from '@NamelessLiberty/logger'
-import type { BaseBullMQWorker } from './base.wrk'
-import type { BaseBullMQQueue } from './base.queue'
+import { LogFactory } from "@NamelessLiberty/logger"
+import type { BaseBullMQWorker } from "./base.wrk"
+import type { BaseBullMQQueue } from "./base.queue"
 
-const logger = new LogFactory('BullMQ:Registry')
+const logger = new LogFactory("BullMQ:Registry")
 
 /**
  * Coordinates primary-only BullMQ worker startup and graceful shutdown across the cluster.

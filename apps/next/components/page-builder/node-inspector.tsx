@@ -57,12 +57,48 @@ export interface NodeInspectorContentProps {
   compact?: boolean
 }
 
-const CALLOUT_VARIANTS = ["info", "tip", "warning", "danger", "destructive", "note"]
+const CALLOUT_VARIANTS = [
+  "info",
+  "tip",
+  "warning",
+  "danger",
+  "destructive",
+  "note",
+]
 const ALERT_VARIANTS = ["default", "destructive"]
-const BADGE_VARIANTS = ["default", "secondary", "outline", "destructive", "ghost", "link"]
-const BUTTON_VARIANTS = ["default", "secondary", "outline", "ghost", "destructive", "link"]
-const BUTTON_SIZES = ["xs", "sm", "default", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"]
-const GENERIC_VARIANTS = ["default", "secondary", "outline", "ghost", "destructive"]
+const BADGE_VARIANTS = [
+  "default",
+  "secondary",
+  "outline",
+  "destructive",
+  "ghost",
+  "link",
+]
+const BUTTON_VARIANTS = [
+  "default",
+  "secondary",
+  "outline",
+  "ghost",
+  "destructive",
+  "link",
+]
+const BUTTON_SIZES = [
+  "xs",
+  "sm",
+  "default",
+  "lg",
+  "icon",
+  "icon-xs",
+  "icon-sm",
+  "icon-lg",
+]
+const GENERIC_VARIANTS = [
+  "default",
+  "secondary",
+  "outline",
+  "ghost",
+  "destructive",
+]
 const GENERIC_SIZES = ["xs", "sm", "default", "lg"]
 const AVATAR_SIZES = ["sm", "default", "lg"]
 
@@ -70,7 +106,10 @@ const QUICK_TAILWIND_CLASSES = [
   { label: "Flex Row", value: "flex flex-wrap items-center gap-2" },
   { label: "2-Col Grid", value: "grid grid-cols-1 md:grid-cols-2 gap-4" },
   { label: "3-Col Grid", value: "grid grid-cols-1 md:grid-cols-3 gap-4" },
-  { label: "Card Surface", value: "rounded-2xl border border-border/60 bg-card p-5" },
+  {
+    label: "Card Surface",
+    value: "rounded-2xl border border-border/60 bg-card p-5",
+  },
   { label: "Space Y", value: "space-y-4" },
   { label: "Center Text", value: "text-center" },
   { label: "Max Width", value: "max-w-4xl mx-auto" },
@@ -265,7 +304,9 @@ export function NodeInspectorContent({
     [selectedNode?.props]
   )
   const [propsDraft, setPropsDraft] = React.useState(serializedNodeProps)
-  const [propsJsonError, setPropsJsonError] = React.useState<string | null>(null)
+  const [propsJsonError, setPropsJsonError] = React.useState<string | null>(
+    null
+  )
   const lastCommittedPropsRef = React.useRef<string>(serializedNodeProps)
   const lastPathKeyRef = React.useRef<string>(pathKey)
 
@@ -483,7 +524,13 @@ export function NodeInspectorContent({
             { id: "styling", label: "Style", icon: IconPalette },
             { id: "props", label: "Props JSON", icon: IconCode },
             ...(onUpdateMeta
-              ? [{ id: "page" as const, label: "Page", icon: IconFileDescription }]
+              ? [
+                  {
+                    id: "page" as const,
+                    label: "Page",
+                    icon: IconFileDescription,
+                  },
+                ]
               : []),
           ] as const
         ).map((tab) => {
@@ -508,7 +555,9 @@ export function NodeInspectorContent({
       </div>
 
       {/* Scrollable Body */}
-      <div className={`min-h-0 flex-1 space-y-5 overflow-y-auto ${paddingClass}`}>
+      <div
+        className={`min-h-0 flex-1 space-y-5 overflow-y-auto ${paddingClass}`}
+      >
         {activeTab === "content" && (
           <div className="space-y-4">
             {/* Component Type & Key */}
@@ -549,7 +598,9 @@ export function NodeInspectorContent({
                 </label>
                 <Input
                   value={
-                    selectedNode.key !== undefined ? String(selectedNode.key) : ""
+                    selectedNode.key !== undefined
+                      ? String(selectedNode.key)
+                      : ""
                   }
                   onChange={(e) => {
                     const keyVal = e.target.value
@@ -567,8 +618,9 @@ export function NodeInspectorContent({
             {/* Void / Text / CodeBlock Editor */}
             {isVoidElement ? (
               <div className="rounded-xl border border-border/60 bg-muted/30 p-3 text-[11px] text-muted-foreground">
-                <code>&lt;{lowerType}&gt;</code> is an HTML void element and cannot
-                contain inner text or child elements. Configure its attributes below.
+                <code>&lt;{lowerType}&gt;</code> is an HTML void element and
+                cannot contain inner text or child elements. Configure its
+                attributes below.
               </div>
             ) : nodeType === "CodeBlock" ? (
               <div className="space-y-3">
@@ -609,7 +661,10 @@ export function NodeInspectorContent({
                     onChange={(e) => {
                       const codeVal = e.target.value
                       onUpdateNode(selectedPath, (node) => {
-                        const nextProps = { ...(node.props || {}), code: codeVal }
+                        const nextProps = {
+                          ...(node.props || {}),
+                          code: codeVal,
+                        }
                         const clone: IrisNode = { ...node, props: nextProps }
                         if (typeof clone.children === "string") {
                           delete clone.children
@@ -619,7 +674,7 @@ export function NodeInspectorContent({
                       })
                     }}
                     placeholder="Paste or edit code..."
-                    className="h-36 field-sizing-fixed font-mono text-xs leading-relaxed"
+                    className="field-sizing-fixed h-36 font-mono text-xs leading-relaxed"
                     spellCheck={false}
                   />
                 </div>
@@ -640,28 +695,29 @@ export function NodeInspectorContent({
                   This node renders nested child components. Select a child on
                   the canvas to edit its text.
                 </p>
-                {selectedNode.text !== undefined && selectedNode.text !== "" && (
-                  <div className="space-y-1.5 border-t border-border/50 pt-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                        Legacy `text` prop overrides children
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateNode(selectedPath, (node) => {
-                            const clone = { ...node }
-                            delete clone.text
-                            return clone
-                          })
-                        }
-                        className="text-[11px] font-semibold text-primary hover:underline"
-                      >
-                        Clear text override
-                      </button>
+                {selectedNode.text !== undefined &&
+                  selectedNode.text !== "" && (
+                    <div className="space-y-1.5 border-t border-border/50 pt-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                          Legacy `text` prop overrides children
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateNode(selectedPath, (node) => {
+                              const clone = { ...node }
+                              delete clone.text
+                              return clone
+                            })
+                          }
+                          className="text-[11px] font-semibold text-primary hover:underline"
+                        >
+                          Clear text override
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
               </div>
             ) : (
               <div className="space-y-1.5">
@@ -682,7 +738,7 @@ export function NodeInspectorContent({
                     )
                   }}
                   placeholder="Enter text content..."
-                  className="h-24 field-sizing-fixed text-xs leading-relaxed"
+                  className="field-sizing-fixed h-24 text-xs leading-relaxed"
                 />
               </div>
             )}
@@ -700,7 +756,9 @@ export function NodeInspectorContent({
                         key={v}
                         size="xs"
                         variant={
-                          (props.variant || "info") === v ? "default" : "outline"
+                          (props.variant || "info") === v
+                            ? "default"
+                            : "outline"
                         }
                         onPress={() => setProp("variant", v)}
                         className="text-[11px]"
@@ -764,7 +822,10 @@ export function NodeInspectorContent({
                       lowerType === "a" ? props.href || "" : props.src || ""
                     )}
                     onChange={(e) =>
-                      setProp(lowerType === "a" ? "href" : "src", e.target.value)
+                      setProp(
+                        lowerType === "a" ? "href" : "src",
+                        e.target.value
+                      )
                     }
                     placeholder="https://..."
                     className="h-8 font-mono text-xs"
@@ -876,9 +937,7 @@ export function NodeInspectorContent({
                     const num = Number(e.target.value)
                     setProp(
                       "value",
-                      Number.isFinite(num)
-                        ? Math.max(0, Math.min(100, num))
-                        : 0
+                      Number.isFinite(num) ? Math.max(0, Math.min(100, num)) : 0
                     )
                   }}
                   className="h-8 font-mono text-xs"
@@ -893,7 +952,9 @@ export function NodeInspectorContent({
                 </label>
                 <Input
                   value={String(props.defaultSelectedKey || "")}
-                  onChange={(e) => setProp("defaultSelectedKey", e.target.value)}
+                  onChange={(e) =>
+                    setProp("defaultSelectedKey", e.target.value)
+                  }
                   placeholder="e.g. overview"
                   className="h-8 font-mono text-xs"
                 />
@@ -932,7 +993,9 @@ export function NodeInspectorContent({
                         <Button
                           key={opt}
                           size="xs"
-                          variant={props.variant === opt ? "default" : "outline"}
+                          variant={
+                            props.variant === opt ? "default" : "outline"
+                          }
                           onPress={() =>
                             setProp(
                               "variant",
@@ -960,7 +1023,10 @@ export function NodeInspectorContent({
                           size="xs"
                           variant={props.size === opt ? "default" : "outline"}
                           onPress={() =>
-                            setProp("size", props.size === opt ? undefined : opt)
+                            setProp(
+                              "size",
+                              props.size === opt ? undefined : opt
+                            )
                           }
                           className="text-[11px] uppercase"
                         >
@@ -995,7 +1061,7 @@ export function NodeInspectorContent({
                 value={String(props.className || "")}
                 onChange={(e) => setProp("className", e.target.value)}
                 placeholder="e.g. p-6 rounded-2xl border bg-card space-y-4"
-                className="h-20 field-sizing-fixed font-mono text-xs leading-relaxed"
+                className="field-sizing-fixed h-20 font-mono text-xs leading-relaxed"
                 spellCheck={false}
               />
 
@@ -1074,7 +1140,7 @@ export function NodeInspectorContent({
             <Textarea
               value={propsDraft}
               onChange={(e) => handleRawPropsChange(e.target.value)}
-              className="h-64 field-sizing-fixed font-mono text-xs leading-relaxed"
+              className="field-sizing-fixed h-64 font-mono text-xs leading-relaxed"
               spellCheck={false}
             />
           </div>
@@ -1114,7 +1180,7 @@ export function NodeInspectorContent({
                   }))
                 }}
                 placeholder="Concise summary of this documentation page..."
-                className="h-24 field-sizing-fixed text-xs leading-relaxed"
+                className="field-sizing-fixed h-24 text-xs leading-relaxed"
               />
             </div>
 

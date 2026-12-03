@@ -28,14 +28,14 @@ export const KiroshiAnswersCard = memo(function KiroshiAnswersCard({
   }
 
   return (
-    <div className={cn("space-y-3 min-w-0 w-full", className)}>
+    <div className={cn("w-full min-w-0 space-y-3", className)}>
       {answers.map((ans, idx) => (
         <div
           key={idx}
-          className="relative rounded-2xl border border-primary/25 bg-primary/5 p-4 sm:p-5 text-start shadow-xs backdrop-blur-sm space-y-2 min-w-0 w-full overflow-hidden transition-all duration-200 hover:border-primary/40"
+          className="relative w-full min-w-0 space-y-2 overflow-hidden rounded-2xl border border-primary/25 bg-primary/5 p-4 text-start shadow-xs backdrop-blur-sm transition-all duration-200 hover:border-primary/40 sm:p-5"
         >
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-primary uppercase">
               <IconSparkles className="size-4 shrink-0" />
               <span>Quick Answer</span>
             </div>
@@ -53,7 +53,7 @@ export const KiroshiAnswersCard = memo(function KiroshiAnswersCard({
               )}
             </button>
           </div>
-          <p className="text-sm sm:text-base leading-relaxed text-foreground/95 break-words">
+          <p className="text-sm leading-relaxed break-words text-foreground/95 sm:text-base">
             {ans}
           </p>
         </div>

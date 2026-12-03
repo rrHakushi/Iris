@@ -12,7 +12,9 @@ export interface IrisAppMenuProps {
   className?: string
 }
 
-export function IrisAppMenu({ className }: IrisAppMenuProps = {}): React.JSX.Element {
+export function IrisAppMenu({
+  className,
+}: IrisAppMenuProps = {}): React.JSX.Element {
   const t = useTranslations("navigation.appMenu")
   const irisApps = useIrisApps()
   const pathname = usePathname() || "/"

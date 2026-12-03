@@ -1,10 +1,5 @@
 export type ListStatus =
-  | "IN_PROGRESS"
-  | "ON_HOLD"
-  | "DROPPED"
-  | "COMPLETED"
-  | "PLANNED"
-  | "MAYBE"
+  "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
 
 /**
  * Direct canonical English mapping for user list status.
@@ -23,11 +18,12 @@ export const MediaListStatusText: Record<ListStatus, string> = {
 /**
  * Normalizes any raw user list status string into a canonical ListStatus key.
  */
-export function normalizeListStatus(
-  status?: string | null
-): ListStatus | null {
+export function normalizeListStatus(status?: string | null): ListStatus | null {
   if (!status) return null
-  const norm = String(status).toUpperCase().trim().replace(/[\s-]+/g, "_")
+  const norm = String(status)
+    .toUpperCase()
+    .trim()
+    .replace(/[\s-]+/g, "_")
 
   switch (norm) {
     case "IN_PROGRESS":
@@ -63,9 +59,10 @@ export function normalizeListStatus(
 /**
  * Returns the contextual action verb for IN_PROGRESS based on mediaType.
  */
-export function getInProgressVerb(
-  mediaType?: string | null
-): { text: string; i18nKey: string } {
+export function getInProgressVerb(mediaType?: string | null): {
+  text: string
+  i18nKey: string
+} {
   const normType = (mediaType || "").toLowerCase().trim()
 
   if (
@@ -149,4 +146,3 @@ export function getMediaListStatusText(
 
   return defaultText
 }
-

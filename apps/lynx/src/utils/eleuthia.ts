@@ -1,69 +1,75 @@
-import { ChatInputCommandInteraction, EmbedBuilder, MessageFlags, User } from "discord.js";
-import { and } from "@NamelessLiberty/db";
-import { client } from "../index";
+import {
+  ChatInputCommandInteraction,
+  EmbedBuilder,
+  MessageFlags,
+  User,
+} from "discord.js"
+import { and } from "@NamelessLiberty/db"
+import { client } from "../index"
 
 export function getWebBaseUrl(): string | null {
-  return process.env.NEXT_PUBLIC_URL?.replace(/\/+$/, "") || null;
+  return process.env.NEXT_PUBLIC_URL?.replace(/\/+$/, "") || null
 }
 
 export function getElysiaCandidateUrls(): string[] {
-  const candidates: string[] = [];
+  const candidates: string[] = []
   if (process.env.ELYSIA_URL) {
-    candidates.push(process.env.ELYSIA_URL.replace(/\/+$/, ""));
+    candidates.push(process.env.ELYSIA_URL.replace(/\/+$/, ""))
   }
-  candidates.push("http://localhost:4000");
-  const web = getWebBaseUrl();
+  candidates.push("http://localhost:4000")
+  const web = getWebBaseUrl()
   if (web) {
-    candidates.push(`${web}/elysia`);
+    candidates.push(`${web}/elysia`)
   }
-  return Array.from(new Set(candidates));
+  return Array.from(new Set(candidates))
 }
 
 export async function resolveEleuthiaTarget(
-  interaction: ChatInputCommandInteraction,
+  interaction: ChatInputCommandInteraction
 ): Promise<{
-  discordUser: User;
-  eleuthiaUserId: string;
-  username: string;
-  customization: Record<string, unknown> | null;
-  createdAt: Date;
+  discordUser: User
+  eleuthiaUserId: string
+  username: string
+  customization: Record<string, unknown> | null
+  createdAt: Date
 } | null> {
-  const targetDiscordUser = interaction.options.getUser("user") || interaction.user;
+  const targetDiscordUser =
+    interaction.options.getUser("user") || interaction.user
 
   const conn = await client.prisma.orm.public.Connection.where((c) =>
     and(
       c.provider.eq("DISCORD"),
       c.externalId.eq(targetDiscordUser.id),
-      c.status.eq("CONNECTED"),
-    ),
-  ).first();
+      c.status.eq("CONNECTED")
+    )
+  ).first()
 
   if (!conn) {
-    const isSelf = targetDiscordUser.id === interaction.user.id;
+    const isSelf = targetDiscordUser.id === interaction.user.id
     const embed = new EmbedBuilder()
       .setColor("Red")
       .setTitle("Not Connected to Eleuthia")
       .setDescription(
         isSelf
           ? "Your Discord account is not linked to an Eleuthia account yet.\nRun `/eleuthia connect` to link it."
-          : `**${targetDiscordUser.username}** has not linked their Discord account to Eleuthia yet.`,
+          : `**${targetDiscordUser.username}** has not linked their Discord account to Eleuthia yet.`
       )
       .setTimestamp()
       .setFooter({
         text: `Requested by ${interaction.user.username}`,
         iconURL: interaction.user.displayAvatarURL(),
-      });
+      })
 
     await interaction.reply({
       embeds: [embed],
       flags: MessageFlags.Ephemeral,
-    });
-    return null;
+    })
+    return null
   }
 
   const user = await client.prisma.orm.public.User.where((u) =>
-    u.id.eq(conn.userId),
-  ).first();
+    u.id.eq(conn.userId)
+  ).first()
 
   if (!user) {
     const embed = new EmbedBuilder()
@@ -74,13 +80,13 @@ export async function resolveEleuthiaTarget(
       .setFooter({
         text: `Requested by ${interaction.user.username}`,
         iconURL: interaction.user.displayAvatarURL(),
-      });
+      })
 
     await interaction.reply({
       embeds: [embed],
       flags: MessageFlags.Ephemeral,
-    });
-    return null;
+    })
+    return null
   }
 
   return {
@@ -92,41 +98,44 @@ export async function resolveEleuthiaTarget(
         ? (user.customization as Record<string, unknown>)
         : null,
     createdAt: new Date(user.createdAt as unknown as string | number | Date),
-  };
+  }
 }
 
 export async function fetchElysiaJson<T>(apiPath: string): Promise<T | null> {
   for (const baseUrl of getElysiaCandidateUrls()) {
     try {
-      const url = `${baseUrl}${apiPath}`;
+      const url = `${baseUrl}${apiPath}`
       const res = await globalThis.fetch(url, {
         headers: { Accept: "application/json" },
-      });
+      })
       if (!res.ok) {
-        console.warn(`[EleuthiaFetch] ${url} returned HTTP ${res.status}`);
-        continue;
+        console.warn(`[EleuthiaFetch] ${url} returned HTTP ${res.status}`)
+        continue
       }
-      return (await res.json()) as T;
+      return (await res.json()) as T
     } catch (err) {
-      console.warn(`[EleuthiaFetch] Failed ${baseUrl}${apiPath}:`, err);
+      console.warn(`[EleuthiaFetch] Failed ${baseUrl}${apiPath}:`, err)
     }
   }
-  return null;
+  return null
 }
 
 export function isValidHttpUrl(url: unknown): url is string {
-  if (typeof url !== "string" || !url.trim()) return false;
+  if (typeof url !== "string" || !url.trim()) return false
   try {
-    const parsed = new URL(url);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
+    const parsed = new URL(url)
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
   } catch {
-    return false;
+    return false
   }
 }
 
-export function truncateText(text: string | undefined | null, maxLength: number): string {
-  if (!text) return "";
-  const str = String(text).replace(/\s+/g, " ").trim();
-  if (str.length <= maxLength) return str;
-  return `${str.slice(0, Math.max(0, maxLength - 3))}...`;
+export function truncateText(
+  text: string | undefined | null,
+  maxLength: number
+): string {
+  if (!text) return ""
+  const str = String(text).replace(/\s+/g, " ").trim()
+  if (str.length <= maxLength) return str
+  return `${str.slice(0, Math.max(0, maxLength - 3))}...`
 }

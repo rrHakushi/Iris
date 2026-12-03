@@ -214,7 +214,17 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
   // ---------------------------------------------------------------------------
   // 1. Fetch Filter Facets & Counts
   // ---------------------------------------------------------------------------
-  const getMediaCategory = (cat: string): "anime" | "manga" | "movies" | "tv" | "games" | "books" | "music" | "other" => {
+  const getMediaCategory = (
+    cat: string
+  ):
+    | "anime"
+    | "manga"
+    | "movies"
+    | "tv"
+    | "games"
+    | "books"
+    | "music"
+    | "other" => {
     const c = cat.toLowerCase()
     if (c === "movie" || c === "movies") return "movies"
     if (c === "game" || c === "games") return "games"
@@ -236,7 +246,9 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
 
   const getStudioAnimationFilter = (formats: string[]): boolean | undefined => {
     if (!formats || formats.length === 0) return undefined
-    const hasAnimation = formats.some((f) => f.toLowerCase().includes("animation"))
+    const hasAnimation = formats.some((f) =>
+      f.toLowerCase().includes("animation")
+    )
     const hasOther = formats.some(
       (f) => f.toLowerCase().includes("other") || f.toLowerCase() === "studio"
     )
@@ -288,10 +300,10 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
     raw: x,
     genres: Array.isArray(x.genres)
       ? x.genres
-        .map((g: any) =>
-          typeof g === "string" ? g : g?.name || g?.genre?.name || ""
-        )
-        .filter(Boolean)
+          .map((g: any) =>
+            typeof g === "string" ? g : g?.name || g?.genre?.name || ""
+          )
+          .filter(Boolean)
       : [],
     releaseYear: x.year ?? x.releaseYear ?? x.seasonYear,
     seasonSeason: x.season ?? x.seasonSeason,
@@ -364,7 +376,9 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
           }
         } else {
           const targetCat = getMediaCategory(category)
-          const { data, error } = await (elysia.borealis as any)[targetCat].filters.get()
+          const { data, error } = await (elysia.borealis as any)[
+            targetCat
+          ].filters.get()
 
           if (!error && data && data.success) {
             setFacets({
@@ -503,22 +517,26 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
           }
         } else {
           const targetCat = getMediaCategory(category)
-          const { data, error } = await (elysia.borealis as any)[targetCat].get({
-            query: {
-              page: 1,
-              limit: 50,
-              statuses: statusParam,
-              formats: formatsParam,
-              genres: genresParam,
-              years: yearsParam,
-              sortBy: sortBy as any,
-              sortOrder: sortOrder as any,
-              search: cleanSearch || undefined,
-            },
-          })
+          const { data, error } = await (elysia.borealis as any)[targetCat].get(
+            {
+              query: {
+                page: 1,
+                limit: 50,
+                statuses: statusParam,
+                formats: formatsParam,
+                genres: genresParam,
+                years: yearsParam,
+                sortBy: sortBy as any,
+                sortOrder: sortOrder as any,
+                search: cleanSearch || undefined,
+              },
+            }
+          )
 
           if (!error && data && data.success) {
-            const pageHasMore = Boolean(data.pagination?.hasMore ?? (data as any).hasMore)
+            const pageHasMore = Boolean(
+              data.pagination?.hasMore ?? (data as any).hasMore
+            )
             setItems((data.items || []).map(mapMediaItem))
             setNextCursor(pageHasMore ? 2 : null)
             setHasMore(pageHasMore)
@@ -670,7 +688,9 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
 
         if (!error && data && data.success) {
           const newItems = (data.items || []).map(mapMediaItem)
-          const pageHasMore = Boolean(data.pagination?.hasMore ?? (data as any).hasMore)
+          const pageHasMore = Boolean(
+            data.pagination?.hasMore ?? (data as any).hasMore
+          )
           setItems((prev) => appendUniqueItems(prev, newItems))
           setNextCursor(pageHasMore ? pageToFetch + 1 : null)
           setHasMore(pageHasMore)

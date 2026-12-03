@@ -24,7 +24,7 @@ export function getTesseractSidebarConfig(
           icon: <IconHome className="size-4 shrink-0" />,
           position: 1,
         },
-      ]
+      ],
     },
     {
       section: "",

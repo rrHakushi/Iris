@@ -7,7 +7,12 @@
 
   if (window !== window.top) return
 
-  const ext = typeof browser !== "undefined" ? browser : (typeof chrome !== "undefined" ? chrome : global.browser || global.chrome)
+  const ext =
+    typeof browser !== "undefined"
+      ? browser
+      : typeof chrome !== "undefined"
+        ? chrome
+        : global.browser || global.chrome
   global.AkaromiExt = ext
 
   const inputIconMap = new Map()
@@ -18,7 +23,13 @@
   let portalContainer = null
 
   function getOrCreatePortalRoot() {
-    if (portalHost && portalHost.isConnected && portalShadow && portalContainer && portalContainer.isConnected) {
+    if (
+      portalHost &&
+      portalHost.isConnected &&
+      portalShadow &&
+      portalContainer &&
+      portalContainer.isConnected
+    ) {
       return portalContainer
     }
 
@@ -37,7 +48,11 @@
     if (!portalShadow) {
       portalShadow = portalHost.attachShadow({ mode: "closed" })
 
-      const cssFiles = ["content/badge.css", "content/menu.css", "content/passkey.css"]
+      const cssFiles = [
+        "content/badge.css",
+        "content/menu.css",
+        "content/passkey.css",
+      ]
       for (const cssPath of cssFiles) {
         const link = document.createElement("link")
         link.rel = "stylesheet"
@@ -83,16 +98,22 @@
     getRoot: getOrCreatePortalRoot,
     getShadowRoot: () => portalShadow,
     getHost: () => portalHost,
-    isHost: (el) => Boolean(el && portalHost && (el === portalHost || portalHost.contains(el))),
+    isHost: (el) =>
+      Boolean(
+        el && portalHost && (el === portalHost || portalHost.contains(el))
+      ),
   }
 
-    // Step 2: Trailing Button Collision Avoidance & Absolute Positioning
+  // Step 2: Trailing Button Collision Avoidance & Absolute Positioning
   // Step 2.1: Native Eye Icon Collision Detection & Viewport Tracking
   function getTrailingButtonOffset(input, icon, rect) {
     let offset = 26
     try {
       const style = window.getComputedStyle(input)
-      const paddingRight = parseFloat(style.paddingRight) || parseFloat(style.paddingInlineEnd) || 0
+      const paddingRight =
+        parseFloat(style.paddingRight) ||
+        parseFloat(style.paddingInlineEnd) ||
+        0
       if (paddingRight >= 28) {
         offset = Math.max(offset, paddingRight + 4)
       }
@@ -103,7 +124,8 @@
           'button, svg, [role="button"], a, [class*="eye" i], [class*="show" i], [class*="toggle" i], [class*="reveal" i], [class*="icon" i]'
         )
         for (const el of candidates) {
-          if (el === icon || el.contains(icon) || (icon && icon.contains(el))) continue
+          if (el === icon || el.contains(icon) || (icon && icon.contains(el)))
+            continue
           const elRect = el.getBoundingClientRect()
           if (
             elRect.width > 0 &&
@@ -127,7 +149,11 @@
   function updateIconPosition(input, icon) {
     if (!input || !icon) return
     const rect = input.getBoundingClientRect()
-    if (rect.width === 0 || rect.height === 0 || !document.body.contains(input)) {
+    if (
+      rect.width === 0 ||
+      rect.height === 0 ||
+      !document.body.contains(input)
+    ) {
       icon.style.display = "none"
       return
     }
@@ -253,7 +279,10 @@
 
   function updateAllVisibleIcons() {
     inputIconMap.forEach((icon, input) => {
-      if (icon.classList.contains("visible") || document.activeElement === input) {
+      if (
+        icon.classList.contains("visible") ||
+        document.activeElement === input
+      ) {
         updateIconPosition(input, icon)
       }
     })
@@ -268,7 +297,9 @@
     cleanupRemovedInputs,
     updateIconPosition,
     updateAllVisibleIcons,
-    setActiveDropdownTarget: (target) => { activeDropdownTarget = target },
+    setActiveDropdownTarget: (target) => {
+      activeDropdownTarget = target
+    },
     getActiveDropdownTarget: () => activeDropdownTarget,
     getIconForInput: (input) => inputIconMap.get(input),
   }

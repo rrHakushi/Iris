@@ -23,7 +23,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} && (psql -U $${POSTGRES_USER} -d $${POSTGRES_DB} -tc \"SELECT 1 FROM pg_database WHERE datname = 'infisical'\" | grep -q 1 || psql -U $${POSTGRES_USER} -d $${POSTGRES_DB} -c \"CREATE DATABASE infisical\")",
+          'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} && (psql -U $${POSTGRES_USER} -d $${POSTGRES_DB} -tc "SELECT 1 FROM pg_database WHERE datname = ''infisical''" | grep -q 1 || psql -U $${POSTGRES_USER} -d $${POSTGRES_DB} -c "CREATE DATABASE infisical")',
         ]
       interval: 5s
       timeout: 5s
@@ -36,7 +36,14 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--requirepass",
+        "${REDIS_PASSWORD}",
+      ]
     volumes:
       - redis_data:/data
     networks:

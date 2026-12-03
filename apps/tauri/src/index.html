@@ -30,7 +30,12 @@
         flex-direction: column;
         background: var(--bg);
         color: var(--text);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
       }
 
       .titlebar {
@@ -232,23 +237,115 @@
   <body>
     <header class="titlebar">
       <div class="titlebar-group">
-        <button id="tb-back" type="button" class="tb-btn" title="Back" aria-label="Back" disabled>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+        <button
+          id="tb-back"
+          type="button"
+          class="tb-btn"
+          title="Back"
+          aria-label="Back"
+          disabled
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12l14 0" />
+            <path d="M5 12l6 6" />
+            <path d="M5 12l6 -6" />
+          </svg>
         </button>
-        <button id="tb-forward" type="button" class="tb-btn" title="Forward" aria-label="Forward" disabled>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg>
+        <button
+          id="tb-forward"
+          type="button"
+          class="tb-btn"
+          title="Forward"
+          aria-label="Forward"
+          disabled
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12l14 0" />
+            <path d="M13 18l6 -6" />
+            <path d="M13 6l6 6" />
+          </svg>
         </button>
       </div>
       <div class="titlebar-drag" data-tauri-drag-region>NamelessLiberty</div>
       <div class="titlebar-group">
-        <button id="tb-min" type="button" class="tb-btn" title="Minimize" aria-label="Minimize">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l14 0"/></svg>
+        <button
+          id="tb-min"
+          type="button"
+          class="tb-btn"
+          title="Minimize"
+          aria-label="Minimize"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12l14 0" />
+          </svg>
         </button>
-        <button id="tb-max" type="button" class="tb-btn" title="Maximize" aria-label="Maximize">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+        <button
+          id="tb-max"
+          type="button"
+          class="tb-btn"
+          title="Maximize"
+          aria-label="Maximize"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+          </svg>
         </button>
-        <button id="tb-close" type="button" class="tb-btn close" title="Close" aria-label="Close">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg>
+        <button
+          id="tb-close"
+          type="button"
+          class="tb-btn close"
+          title="Close"
+          aria-label="Close"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M18 6l-12 12" />
+            <path d="M6 6l12 12" />
+          </svg>
         </button>
       </div>
     </header>
@@ -268,12 +365,17 @@
           <span class="badge">SERVER UNREACHABLE</span>
           <h1>Can't reach this server</h1>
           <p id="unreachable-reason" class="subtitle">
-            The configured server did not respond. Make sure it is running or update the server URL.
+            The configured server did not respond. Make sure it is running or
+            update the server URL.
           </p>
           <div id="unreachable-url" class="url-pill"></div>
           <div class="actions">
-            <button id="retry-btn" type="button" class="btn btn-primary">Retry</button>
-            <button id="change-url-btn" type="button" class="btn btn-secondary">Change Server</button>
+            <button id="retry-btn" type="button" class="btn btn-primary">
+              Retry
+            </button>
+            <button id="change-url-btn" type="button" class="btn btn-secondary">
+              Change Server
+            </button>
           </div>
         </section>
 
@@ -281,7 +383,8 @@
         <section id="view-setup" class="hidden">
           <h1>NamelessLiberty</h1>
           <p class="subtitle">
-            Enter the URL of your IRIS / Next.js server to connect. This will be saved for future launches.
+            Enter the URL of your IRIS / Next.js server to connect. This will be
+            saved for future launches.
           </p>
 
           <form id="server-form">
@@ -296,7 +399,11 @@
             />
 
             <div class="presets">
-              <button type="button" class="preset-btn" data-url="http://localhost:3000">
+              <button
+                type="button"
+                class="preset-btn"
+                data-url="http://localhost:3000"
+              >
                 Local Dev (localhost:3000)
               </button>
             </div>
@@ -332,11 +439,21 @@
       const invoke = () => window.__TAURI__?.core?.invoke
       const getWin = () => window.__TAURI__?.window?.getCurrentWindow?.()
 
-      document.getElementById("tb-back")?.addEventListener("click", () => window.history.back())
-      document.getElementById("tb-forward")?.addEventListener("click", () => window.history.forward())
-      document.getElementById("tb-min")?.addEventListener("click", () => getWin()?.minimize())
-      document.getElementById("tb-max")?.addEventListener("click", () => getWin()?.toggleMaximize())
-      document.getElementById("tb-close")?.addEventListener("click", () => getWin()?.close())
+      document
+        .getElementById("tb-back")
+        ?.addEventListener("click", () => window.history.back())
+      document
+        .getElementById("tb-forward")
+        ?.addEventListener("click", () => window.history.forward())
+      document
+        .getElementById("tb-min")
+        ?.addEventListener("click", () => getWin()?.minimize())
+      document
+        .getElementById("tb-max")
+        ?.addEventListener("click", () => getWin()?.toggleMaximize())
+      document
+        .getElementById("tb-close")
+        ?.addEventListener("click", () => getWin()?.close())
 
       function showView(name) {
         viewConnecting.classList.toggle("hidden", name !== "connecting")
@@ -395,7 +512,8 @@
         try {
           await call("save_and_connect", { url: input.value })
         } catch (err) {
-          const msg = typeof err === "string" ? err : "Failed to connect to server."
+          const msg =
+            typeof err === "string" ? err : "Failed to connect to server."
           if (msg.includes("unreachable")) {
             unreachableUrlEl.textContent = input.value.trim()
             unreachableReasonEl.textContent = msg

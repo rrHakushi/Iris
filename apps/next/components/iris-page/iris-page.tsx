@@ -273,38 +273,38 @@ export function IrisPage({
                     isDisabled={editDisabled || isAcquiringEdit}
                     aria-label={editDisabled ? editDisabledReason : undefined}
                     className="gap-1.5 text-xs text-muted-foreground shadow-xs hover:text-foreground"
-                  onPress={async () => {
-                    if (onEdit) {
-                      onEdit()
-                      return
-                    }
-                    if (editHref) {
-                      if (editHref.startsWith("/")) {
-                        router.push(editHref)
-                      } else {
-                        window.location.href = editHref
+                    onPress={async () => {
+                      if (onEdit) {
+                        onEdit()
+                        return
                       }
-                      return
-                    }
-                    if (beforeEdit) {
-                      setIsAcquiringEdit(true)
-                      try {
-                        const allowed = await beforeEdit()
-                        if (!allowed) return
-                      } finally {
-                        setIsAcquiringEdit(false)
+                      if (editHref) {
+                        if (editHref.startsWith("/")) {
+                          router.push(editHref)
+                        } else {
+                          window.location.href = editHref
+                        }
+                        return
                       }
-                    }
-                    setIsEditing(true)
-                  }}
-                >
-                  <IconPencil className="size-3.5" />
-                  <span>
-                    {editDisabled && editDisabledReason
-                      ? editDisabledReason
-                      : "Edit Document"}
-                  </span>
-                </Button>
+                      if (beforeEdit) {
+                        setIsAcquiringEdit(true)
+                        try {
+                          const allowed = await beforeEdit()
+                          if (!allowed) return
+                        } finally {
+                          setIsAcquiringEdit(false)
+                        }
+                      }
+                      setIsEditing(true)
+                    }}
+                  >
+                    <IconPencil className="size-3.5" />
+                    <span>
+                      {editDisabled && editDisabledReason
+                        ? editDisabledReason
+                        : "Edit Document"}
+                    </span>
+                  </Button>
                 </span>
               )}
             </div>

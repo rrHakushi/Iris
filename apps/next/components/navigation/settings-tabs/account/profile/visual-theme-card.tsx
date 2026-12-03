@@ -63,7 +63,7 @@ export function VisualThemeCard({
               size="sm"
               disabled={disabled}
               onClick={handleReset}
-              className="h-7 gap-1 rounded-lg px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+              className="h-7 cursor-pointer gap-1 rounded-lg px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
             >
               <IconRotate2 className="size-3" />
               Reset to Default
@@ -86,7 +86,7 @@ export function VisualThemeCard({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="relative flex items-center shrink-0">
+          <div className="relative flex shrink-0 items-center">
             <input
               type="color"
               disabled={disabled}
@@ -126,7 +126,7 @@ export function VisualThemeCard({
                 disabled={disabled}
                 onClick={handleReset}
                 aria-label="Reset to default color"
-                className="h-8 gap-1 rounded-xl px-2.5 text-xs font-medium cursor-pointer"
+                className="h-8 cursor-pointer gap-1 rounded-xl px-2.5 text-xs font-medium"
               >
                 <IconRotate2 className="size-3.5" />
                 <span className="hidden sm:inline">Reset</span>
@@ -135,7 +135,8 @@ export function VisualThemeCard({
           )}
         </div>
         <p className="text-[11px] text-muted-foreground">
-          Choose any custom accent color to highlight your profile cards, tags, and badges.
+          Choose any custom accent color to highlight your profile cards, tags,
+          and badges.
         </p>
       </CardContent>
     </Card>

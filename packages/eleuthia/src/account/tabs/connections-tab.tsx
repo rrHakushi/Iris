@@ -1,7 +1,13 @@
 "use client"
 
 import React from "react"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@workspace/ui/components/card"
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@workspace/ui/components/card"
 import { Badge } from "@workspace/ui/components/badge"
 import {
   IconLink,
@@ -37,7 +43,8 @@ export function ConnectionsTab({
               Connected Third-Party Services
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
-              External platforms and accounts linked to @{username}&apos;s profile.
+              External platforms and accounts linked to @{username}&apos;s
+              profile.
             </CardDescription>
           </CardHeader>
 
@@ -55,7 +62,11 @@ export function ConnectionsTab({
                   >
                     <div className="flex items-center gap-3">
                       <div className="flex size-9 items-center justify-center rounded-xl border border-border/50 bg-card p-1.5 shadow-2xs">
-                        <ProviderIcon provider={conn.provider} iconUrl={conn.iconUrl} className="size-5" />
+                        <ProviderIcon
+                          provider={conn.provider}
+                          iconUrl={conn.iconUrl}
+                          className="size-5"
+                        />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">

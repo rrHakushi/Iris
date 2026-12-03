@@ -15,10 +15,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import type { NormalizedMediaData } from "../media/media-types"
 
 const MediaListModal = dynamic(
-  () =>
-    import("../media/list/media-list-modal").then(
-      (m) => m.MediaListModal
-    ),
+  () => import("../media/list/media-list-modal").then((m) => m.MediaListModal),
   { ssr: false }
 )
 import {
@@ -33,7 +30,12 @@ import {
   type ListFilterFacets,
   MEDIA_CATEGORIES,
 } from "./types"
-import { BorealisCard, BorealisCardGroup, BorealisSectionHeader, type ListStatus } from "@NamelessLiberty/borealis"
+import {
+  BorealisCard,
+  BorealisCardGroup,
+  BorealisSectionHeader,
+  type ListStatus,
+} from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 
 export function MediaListCardSkeleton({
@@ -42,7 +44,7 @@ export function MediaListCardSkeleton({
   isMusic?: boolean
 }): React.JSX.Element {
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-xl border border-border/40 bg-card/60 animate-pulse">
+    <div className="relative flex animate-pulse flex-col overflow-hidden rounded-xl border border-border/40 bg-card/60">
       <div
         className={cn(
           "w-full bg-muted/60",
@@ -74,7 +76,10 @@ export interface MediaListGridProps {
   onIncrementProgress?: (item: ListEntryData, count: number) => Promise<void>
   onIncrementVolume?: (item: ListEntryData, count: number) => Promise<void>
   onStatusChange?: (item: ListEntryData, newStatus: ListStatus) => Promise<void>
-  onScoreChange?: (item: ListEntryData, newScore: number | null) => Promise<void>
+  onScoreChange?: (
+    item: ListEntryData,
+    newScore: number | null
+  ) => Promise<void>
   mediaTitlePreference?: "primary" | "secondary" | "native"
   searchQuery?: string
   facets?: ListFilterFacets
@@ -211,10 +216,7 @@ export function toMediaListEntry(
     e.relistens ??
     0
   const history = parseRewatchHistory(
-    e.rewatchHistory ??
-      e.rereadHistory ??
-      e.replayHistory ??
-      e.listenHistory
+    e.rewatchHistory ?? e.rereadHistory ?? e.replayHistory ?? e.listenHistory
   )
   return {
     id: entry.id,
@@ -253,8 +255,14 @@ interface MemoizedMediaListCardProps {
   onStatusChange?: (item: ListEntryData, newStatus: ListStatus) => Promise<void>
   onIncrementProgress?: (item: ListEntryData, count: number) => Promise<void>
   onIncrementVolume?: (item: ListEntryData, count: number) => Promise<void>
-  onScoreChange?: (item: ListEntryData, newScore: number | null) => Promise<void>
-  onItemUpdated?: (entryId: number, updatedEntry: MediaListEntryData | null) => void
+  onScoreChange?: (
+    item: ListEntryData,
+    newScore: number | null
+  ) => Promise<void>
+  onItemUpdated?: (
+    entryId: number,
+    updatedEntry: MediaListEntryData | null
+  ) => void
 }
 
 /**
@@ -325,7 +333,9 @@ const MemoizedMediaListCard = React.memo(function MemoizedMediaListCard({
       size={viewMode === "compact" ? "sm" : "md"}
       canEdit={isOwner}
       onEdit={isOwner ? handleEdit : undefined}
-      onStatusChange={isOwner && onStatusChange ? handleStatusChange : undefined}
+      onStatusChange={
+        isOwner && onStatusChange ? handleStatusChange : undefined
+      }
       onIncrement={isOwner && onIncrementProgress ? handleIncrement : undefined}
       onIncrementVolume={
         isOwner && onIncrementVolume ? handleIncrementVolume : undefined
@@ -334,7 +344,7 @@ const MemoizedMediaListCard = React.memo(function MemoizedMediaListCard({
       onSaveEntry={isOwner ? handleSaveEntry : undefined}
       priority={priority}
       className={cn(
-        "[content-visibility:auto] [contain-intrinsic-size:auto_280px]",
+        "[contain-intrinsic-size:auto_280px] [content-visibility:auto]",
         !inCarousel && "w-full"
       )}
     />
@@ -361,7 +371,10 @@ interface LibraryStatusSectionProps {
   onStatusChange?: (item: ListEntryData, newStatus: ListStatus) => Promise<void>
   onIncrementProgress?: (item: ListEntryData, count: number) => Promise<void>
   onIncrementVolume?: (item: ListEntryData, count: number) => Promise<void>
-  onScoreChange?: (item: ListEntryData, newScore: number | null) => Promise<void>
+  onScoreChange?: (
+    item: ListEntryData,
+    newScore: number | null
+  ) => Promise<void>
   onItemUpdated?: (
     entryId: number,
     updatedEntry: MediaListEntryData | null
@@ -409,7 +422,7 @@ function LibraryStatusSection({
               variant="ghost"
               size="sm"
               onClick={() => setIsExpanded((prev) => !prev)}
-              className="h-7 gap-1.5 px-2 text-xs text-zinc-400 hover:text-zinc-100 cursor-pointer"
+              className="h-7 cursor-pointer gap-1.5 px-2 text-xs text-zinc-400 hover:text-zinc-100"
             >
               {isExpanded ? (
                 <>
@@ -488,7 +501,9 @@ export const MediaListGrid = React.memo(function MediaListGrid({
   // Edit Modal State
   const [editingItem, setEditingItem] = useState<ListEntryData | null>(null)
   // Collapsed sections in grouped view
-  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({})
+  const [collapsedSections, setCollapsedSections] = useState<
+    Record<string, boolean>
+  >({})
 
   const toggleSection = useCallback((key: string) => {
     setCollapsedSections((prev) => ({
@@ -689,7 +704,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
     return (
       <div
         className={cn(
-          "grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3 sm:gap-4 w-full",
+          "grid w-full grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-4",
           className
         )}
       >
@@ -703,8 +718,8 @@ export const MediaListGrid = React.memo(function MediaListGrid({
   // Empty State with Frosted Glass Container
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-frost bg-frost/60 p-12 text-center backdrop-blur-xl shadow-xl">
-        <div className="flex size-14 items-center justify-center rounded-2xl border border-frost bg-zinc-900/80 text-zinc-400">
+      <div className="border-frost bg-frost/60 flex flex-col items-center justify-center rounded-2xl border p-12 text-center shadow-xl backdrop-blur-xl">
+        <div className="border-frost flex size-14 items-center justify-center rounded-2xl border bg-zinc-900/80 text-zinc-400">
           <IconInbox className="size-7" />
         </div>
         <h3 className="mt-4 font-heading text-base font-semibold text-zinc-100">

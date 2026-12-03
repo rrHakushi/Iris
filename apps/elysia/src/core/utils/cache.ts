@@ -10,7 +10,9 @@ const redisHost = Bun.env.REDIS_HOST
 const redisPort = Bun.env.REDIS_PORT
 
 if (!isTestEnv && (!redisHost || !redisPort)) {
-  throw new Error("Missing required Redis environment variable(s): REDIS_HOST and/or REDIS_PORT")
+  throw new Error(
+    "Missing required Redis environment variable(s): REDIS_HOST and/or REDIS_PORT"
+  )
 }
 
 export const cache = new CacheManager({

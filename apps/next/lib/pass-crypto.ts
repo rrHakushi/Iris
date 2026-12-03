@@ -152,10 +152,7 @@ export function setupPinUnlock(
 /**
  * Unlocks the vault key using a PIN and saved PIN unlock data.
  */
-export function unlockWithPin(
-  pin: string,
-  pinData: PinUnlockData
-): Uint8Array {
+export function unlockWithPin(pin: string, pinData: PinUnlockData): Uint8Array {
   if (
     !pinData?.saltHex ||
     !pinData?.ivHex ||
@@ -191,4 +188,3 @@ export function unlockWithPin(
     throw new Error("Incorrect PIN")
   }
 }
-

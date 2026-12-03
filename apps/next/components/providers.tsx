@@ -20,9 +20,7 @@ const IrisDevTools =
   process.env.NODE_ENV === "development"
     ? dynamic(
         () =>
-          import("@/components/dev/iris-dev-tools").then(
-            (m) => m.IrisDevTools
-          ),
+          import("@/components/dev/iris-dev-tools").then((m) => m.IrisDevTools),
         { ssr: false }
       )
     : () => null
@@ -81,9 +79,7 @@ export function Providers({
                 <DirectionProvider direction="ltr">
                   <IrisSidebarProvider>{children}</IrisSidebarProvider>
                   <Toaster closeButton position="top-center" />
-                  {process.env.NODE_ENV === "development" && (
-                    <IrisDevTools />
-                  )}
+                  {process.env.NODE_ENV === "development" && <IrisDevTools />}
                 </DirectionProvider>
               </NotificationProvider>
             </WebSocketProvider>

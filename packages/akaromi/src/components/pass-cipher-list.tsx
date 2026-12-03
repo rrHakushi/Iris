@@ -103,7 +103,8 @@ export function PassCipherList({
     }
 
     filtered = filtered.filter((c) => {
-      const subtype = c.data?.itemType || (c.type === "SSH_KEY" ? "ssh" : "login")
+      const subtype =
+        c.data?.itemType || (c.type === "SSH_KEY" ? "ssh" : "login")
       const title = (c.title || "").toLowerCase()
       const notes = ((c.data as any)?.notes || "").toLowerCase()
 
@@ -127,9 +128,13 @@ export function PassCipherList({
       }
 
       const cardNumber =
-        subtype === "card" ? ((c.data as DecryptedCardData).cardNumber || "").toLowerCase() : ""
+        subtype === "card"
+          ? ((c.data as DecryptedCardData).cardNumber || "").toLowerCase()
+          : ""
       const fingerprint =
-        subtype === "ssh" ? ((c.data as DecryptedSshKeyData).fingerprint || "").toLowerCase() : ""
+        subtype === "ssh"
+          ? ((c.data as DecryptedSshKeyData).fingerprint || "").toLowerCase()
+          : ""
 
       return tokens.every((tok) => {
         if (tok.startsWith("user:") || tok.startsWith("username:")) {
@@ -140,7 +145,11 @@ export function PassCipherList({
           const v = tok.replace(/^email:/, "")
           return matchesPattern(email, v) || matchesPattern(username, v)
         }
-        if (tok.startsWith("domain:") || tok.startsWith("url:") || tok.startsWith("host:")) {
+        if (
+          tok.startsWith("domain:") ||
+          tok.startsWith("url:") ||
+          tok.startsWith("host:")
+        ) {
           const v = tok.replace(/^(domain|url|host):/, "")
           return !v || uris.some((u) => matchesPattern(u, v))
         }
@@ -170,9 +179,13 @@ export function PassCipherList({
   const sorted = [...filtered].sort((a, b) => {
     switch (sortOption) {
       case "title_asc":
-        return a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
+        return a.title.localeCompare(b.title, undefined, {
+          sensitivity: "base",
+        })
       case "title_desc":
-        return b.title.localeCompare(a.title, undefined, { sensitivity: "base" })
+        return b.title.localeCompare(a.title, undefined, {
+          sensitivity: "base",
+        })
       case "updated":
       case "recent_used":
         return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
@@ -204,7 +217,7 @@ export function PassCipherList({
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col border-e border-border/80 bg-background">
       {/* List Sub-bar: Section Name, Count & Sort */}
-      <div className="flex h-11 shrink-0 items-center justify-between border-b border-border/80 px-4 bg-card/20">
+      <div className="flex h-11 shrink-0 items-center justify-between border-b border-border/80 bg-card/20 px-4">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-foreground">
             {activeFilter === "favorites"
@@ -247,8 +260,8 @@ export function PassCipherList({
                 className="fixed inset-0 z-40"
                 onClick={() => setShowSortMenu(false)}
               />
-              <div className="absolute end-0 top-8 z-50 w-52 rounded-2xl border border-border bg-popover p-1.5 shadow-xl animate-in fade-in-0 zoom-in-95">
-                <span className="block px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <div className="absolute end-0 top-8 z-50 w-52 animate-in rounded-2xl border border-border bg-popover p-1.5 shadow-xl fade-in-0 zoom-in-95">
+                <span className="block px-3 py-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                   SORT BY
                 </span>
                 {SORT_OPTIONS.map((opt) => {
@@ -260,7 +273,7 @@ export function PassCipherList({
                         setSortOption(opt.id)
                         setShowSortMenu(false)
                       }}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors cursor-pointer ${
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors ${
                         isSelected
                           ? "bg-muted/80 font-semibold text-foreground"
                           : "text-foreground hover:bg-muted/50"
@@ -268,7 +281,7 @@ export function PassCipherList({
                     >
                       <span>{opt.label}</span>
                       {isSelected && (
-                        <IconCheck className="size-3.5 text-foreground shrink-0 ms-2" />
+                        <IconCheck className="ms-2 size-3.5 shrink-0 text-foreground" />
                       )}
                     </button>
                   )
@@ -280,8 +293,8 @@ export function PassCipherList({
       </div>
 
       {/* Search Filter Syntax Chips */}
-      <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border/60 bg-card/10 px-3 py-1.5 scrollbar-none">
-        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider shrink-0 me-0.5">
+      <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto border-b border-border/60 bg-card/10 px-3 py-1.5">
+        <span className="me-0.5 shrink-0 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
           Filter:
         </span>
         {[
@@ -304,9 +317,9 @@ export function PassCipherList({
                 }
               }}
               className={cn(
-                "inline-flex h-5 items-center rounded-md border px-1.5 font-mono text-[10px] transition-colors shrink-0 cursor-pointer",
+                "inline-flex h-5 shrink-0 cursor-pointer items-center rounded-md border px-1.5 font-mono text-[10px] transition-colors",
                 isActive
-                  ? "border-primary bg-primary text-primary-foreground font-semibold"
+                  ? "border-primary bg-primary font-semibold text-primary-foreground"
                   : "border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
@@ -318,7 +331,7 @@ export function PassCipherList({
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="text-[10px] text-muted-foreground hover:text-foreground underline underline-offset-2 shrink-0 ms-1 cursor-pointer"
+            className="ms-1 shrink-0 cursor-pointer text-[10px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
             Clear
           </button>
@@ -332,7 +345,9 @@ export function PassCipherList({
             <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-muted/50">
               <IconSearch className="size-6 text-muted-foreground/60" />
             </div>
-            <p className="text-sm font-semibold text-foreground">No items found</p>
+            <p className="text-sm font-semibold text-foreground">
+              No items found
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {isTrashView
                 ? "Your trash is completely clean."

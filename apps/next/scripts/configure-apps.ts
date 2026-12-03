@@ -119,9 +119,7 @@ function main() {
       disabledPkgNames
     )
   ) {
-    console.log(
-      `  - Removed disabled dependencies from apps/next/package.json`
-    )
+    console.log(`  - Removed disabled dependencies from apps/next/package.json`)
   }
 
   const packagesDir = path.join(REPO_ROOT, "packages")

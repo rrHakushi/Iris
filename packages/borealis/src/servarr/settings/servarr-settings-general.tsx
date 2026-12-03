@@ -6,7 +6,12 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { Badge } from "@workspace/ui/components/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { IconCopy, IconPlus, IconTrash } from "@tabler/icons-react"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
@@ -56,7 +61,7 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
             value={newTag}
             onChange={(e) => setNewTag(e.target.value)}
             placeholder="New tag label"
-            className="max-w-xs bg-zinc-950 border-zinc-800"
+            className="max-w-xs border-zinc-800 bg-zinc-950"
           />
           <Button onPress={handleAdd} className="gap-1.5">
             <IconPlus className="size-4" />
@@ -166,9 +171,7 @@ export function ServarrSettingsConfigForm({
                 </Label>
                 <Switch
                   isSelected={val}
-                  onChange={(v) =>
-                    setData((p: any) => ({ ...p, [key]: v }))
-                  }
+                  onChange={(v) => setData((p: any) => ({ ...p, [key]: v }))}
                 />
               </div>
             )
@@ -202,7 +205,7 @@ export function ServarrSettingsConfigForm({
                           : e.target.value,
                     }))
                   }
-                  className="flex-1 bg-zinc-950 border-zinc-800 text-xs"
+                  className="flex-1 border-zinc-800 bg-zinc-950 text-xs"
                 />
                 {isApiKey && (
                   <Button

@@ -109,9 +109,9 @@ export function DirectSendDialog({
 
   const isOwnAutoAcceptPeer = Boolean(
     targetPeer &&
-      currentUserId &&
-      targetPeer.user?.id === currentUserId &&
-      autoAcceptOwnDevices
+    currentUserId &&
+    targetPeer.user?.id === currentUserId &&
+    autoAcceptOwnDevices
   )
 
   const folderInputAttrs = {
@@ -135,9 +135,7 @@ export function DirectSendDialog({
                 deviceType={targetPeer.deviceType}
                 className="size-4 text-lime-500"
               />
-              <span>
-                {t("directSend.title", { peer: targetPeer.alias })}
-              </span>
+              <span>{t("directSend.title", { peer: targetPeer.alias })}</span>
             </DialogTitle>
             <DialogDescription>
               {isOwnAutoAcceptPeer ? (
@@ -320,4 +318,3 @@ export function DirectSendDialog({
     </Dialog>
   )
 }
-

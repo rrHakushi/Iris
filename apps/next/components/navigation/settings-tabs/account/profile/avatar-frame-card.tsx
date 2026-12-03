@@ -88,8 +88,7 @@ export function AvatarFrameCard({
       return
     }
 
-    const itemTitle =
-      type === "avatar" ? t("profilePicture") : t("avatarFrame")
+    const itemTitle = type === "avatar" ? t("profilePicture") : t("avatarFrame")
 
     // If SVG, skip cropping
     if (file.type === "image/svg+xml") {
@@ -154,7 +153,7 @@ export function AvatarFrameCard({
                 onChange={(e) => handleFileSelect(e, "avatar")}
               />
 
-              <span className="text-xs font-semibold text-foreground truncate">
+              <span className="truncate text-xs font-semibold text-foreground">
                 {t("profilePicture")}
               </span>
 
@@ -181,7 +180,7 @@ export function AvatarFrameCard({
                           disabled={disabled}
                           onClick={() => avatarInputRef.current?.click()}
                           aria-label="Change Image"
-                          className="flex size-7.5 items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background cursor-pointer"
+                          className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                         >
                           <IconUpload className="size-3.5" />
                         </button>
@@ -195,7 +194,7 @@ export function AvatarFrameCard({
                             handleDownload(avatarUrl, t("profilePicture"))
                           }
                           aria-label="Download Image"
-                          className="flex size-7.5 items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background cursor-pointer"
+                          className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                         >
                           <IconDownload className="size-3.5" />
                         </button>
@@ -212,7 +211,7 @@ export function AvatarFrameCard({
                             )
                           }}
                           aria-label="Remove Image"
-                          className="flex size-7.5 items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15 cursor-pointer"
+                          className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15"
                         >
                           <IconTrash className="size-3.5" />
                         </button>
@@ -225,10 +224,12 @@ export function AvatarFrameCard({
                     type="button"
                     disabled={disabled}
                     onClick={() => avatarInputRef.current?.click()}
-                    className="flex size-full flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-muted-foreground transition-all hover:border-primary/50 hover:bg-muted/40 hover:text-foreground cursor-pointer"
+                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-muted-foreground transition-all hover:border-primary/50 hover:bg-muted/40 hover:text-foreground"
                   >
                     <IconUpload className="size-4 text-muted-foreground" />
-                    <span className="text-[11px] font-medium">Upload Image</span>
+                    <span className="text-[11px] font-medium">
+                      Upload Image
+                    </span>
                   </button>
                 )}
               </div>
@@ -244,7 +245,7 @@ export function AvatarFrameCard({
                 onChange={(e) => handleFileSelect(e, "avatarFrame")}
               />
 
-              <span className="text-xs font-semibold text-foreground truncate">
+              <span className="truncate text-xs font-semibold text-foreground">
                 {t("avatarFrame")}
               </span>
 
@@ -289,7 +290,7 @@ export function AvatarFrameCard({
                           disabled={disabled}
                           onClick={() => frameInputRef.current?.click()}
                           aria-label="Change Frame"
-                          className="flex size-7.5 items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background cursor-pointer"
+                          className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                         >
                           <IconUpload className="size-3.5" />
                         </button>
@@ -303,7 +304,7 @@ export function AvatarFrameCard({
                             handleDownload(avatarFrame, t("avatarFrame"))
                           }
                           aria-label="Download Frame"
-                          className="flex size-7.5 items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background cursor-pointer"
+                          className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                         >
                           <IconDownload className="size-3.5" />
                         </button>
@@ -320,7 +321,7 @@ export function AvatarFrameCard({
                             )
                           }}
                           aria-label="Remove Frame"
-                          className="flex size-7.5 items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15 cursor-pointer"
+                          className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15"
                         >
                           <IconTrash className="size-3.5" />
                         </button>
@@ -333,10 +334,12 @@ export function AvatarFrameCard({
                     type="button"
                     disabled={disabled}
                     onClick={() => frameInputRef.current?.click()}
-                    className="flex size-full flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-muted-foreground transition-all hover:border-primary/50 hover:bg-muted/40 hover:text-foreground cursor-pointer"
+                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-muted-foreground transition-all hover:border-primary/50 hover:bg-muted/40 hover:text-foreground"
                   >
                     <IconUpload className="size-4 text-muted-foreground" />
-                    <span className="text-[11px] font-medium">Upload Frame</span>
+                    <span className="text-[11px] font-medium">
+                      Upload Frame
+                    </span>
                   </button>
                 )}
               </div>

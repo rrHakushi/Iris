@@ -1,6 +1,11 @@
-import { Queue, QueueEvents, type JobsOptions, type RepeatOptions } from 'bullmq'
-import { LogFactory } from '@NamelessLiberty/logger'
-import { attachBullMQErrorHandler, getBullMQConnectionOptions } from './redis'
+import {
+  Queue,
+  QueueEvents,
+  type JobsOptions,
+  type RepeatOptions,
+} from "bullmq"
+import { LogFactory } from "@NamelessLiberty/logger"
+import { attachBullMQErrorHandler, getBullMQConnectionOptions } from "./redis"
 
 export interface BaseQueueConfig {
   queueName: string
@@ -26,7 +31,7 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
     this.defaultJobOptions = {
       attempts: 3,
       backoff: {
-        type: 'exponential',
+        type: "exponential",
         delay: 2000,
       },
       removeOnComplete: { count: 200, age: 86400 },
@@ -89,17 +94,21 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
   ) {
     // Step 1: Normalize timezone default to UTC for deterministic cluster scheduling
     const normalizedRepeat: RepeatOptions = {
-      tz: 'UTC',
+      tz: "UTC",
       ...repeat,
     }
 
     // Step 2: Register repeatable job with deterministic jobId
-    return await this.getQueue().add(name as any, data as any, {
-      ...this.defaultJobOptions,
-      ...opts,
-      jobId,
-      repeat: normalizedRepeat,
-    } as any)
+    return await this.getQueue().add(
+      name as any,
+      data as any,
+      {
+        ...this.defaultJobOptions,
+        ...opts,
+        jobId,
+        repeat: normalizedRepeat,
+      } as any
+    )
   }
 
   /**

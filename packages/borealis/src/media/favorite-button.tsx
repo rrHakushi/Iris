@@ -218,7 +218,10 @@ export function FavoriteButton({
             },
           })
         )
-        toast.success(data.message || `Added ${title || `${type} #${numericTargetId}`} to favorites`)
+        toast.success(
+          data.message ||
+            `Added ${title || `${type} #${numericTargetId}`} to favorites`
+        )
       } else {
         const { data, error } = await elysia.eleuthia
           .favorites({ category })({ targetId: numericTargetId })
@@ -239,7 +242,10 @@ export function FavoriteButton({
             },
           })
         )
-        toast.success(data.message || `Removed ${title || `${type} #${numericTargetId}`} from favorites`)
+        toast.success(
+          data.message ||
+            `Removed ${title || `${type} #${numericTargetId}`} from favorites`
+        )
       }
     } catch {
       setIsFavorited(previousState)

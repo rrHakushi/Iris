@@ -192,8 +192,7 @@ export function PageBuilder({
   // Sync code JSON text only when entering Code mode or when schema changes outside the code editor
   React.useEffect(() => {
     const formatted = JSON.stringify(schema, null, 2)
-    const enteredCodeMode =
-      mode === "code" && prevModeRef.current !== "code"
+    const enteredCodeMode = mode === "code" && prevModeRef.current !== "code"
     const changedExternally =
       mode === "code" && formatted !== lastCommittedCodeRef.current
 
@@ -266,7 +265,9 @@ export function PageBuilder({
     setFuture((f) => [current, ...f.slice(0, 29)])
     setSchema(previous)
     historyMetaRef.current = { timestamp: 0 }
-    setSelectedPath((prevPath) => clampValidPath(getSafeRoot(previous), prevPath))
+    setSelectedPath((prevPath) =>
+      clampValidPath(getSafeRoot(previous), prevPath)
+    )
     toast.info("Undone")
   }, [past])
 
@@ -497,8 +498,7 @@ export function PageBuilder({
       setImportError(null)
       toast.success("Document schema imported")
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Invalid JSON syntax"
+      const message = err instanceof Error ? err.message : "Invalid JSON syntax"
       setImportError(message)
       toast.error(`Import failed: ${message}`)
     }
@@ -676,7 +676,7 @@ export function PageBuilder({
     <div
       className={`flex w-full flex-col overflow-hidden bg-background text-foreground ${
         embedded
-          ? "relative h-full min-h-[540px] max-h-[calc(100svh-1rem)] flex-1 rounded-[min(var(--radius-4xl),24px)] border border-border/60 shadow-lg"
+          ? "relative h-full max-h-[calc(100svh-1rem)] min-h-[540px] flex-1 rounded-[min(var(--radius-4xl),24px)] border border-border/60 shadow-lg"
           : "h-svh"
       }`}
     >
@@ -871,7 +871,10 @@ export function PageBuilder({
               size="xs"
               variant={isInspectorOpen ? "secondary" : "outline"}
               onPress={() => {
-                if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+                if (
+                  typeof window !== "undefined" &&
+                  window.innerWidth >= 1024
+                ) {
                   setIsInspectorOpen((prev) => !prev)
                 } else {
                   setIsMobilePropertiesOpen(true)
@@ -1103,7 +1106,7 @@ export function PageBuilder({
                 <Textarea
                   value={codeJsonText}
                   onChange={handleCodeJsonChange}
-                  className="h-full w-full field-sizing-fixed resize-none overflow-auto rounded-xl border border-input/60 bg-muted/20 p-4 font-mono text-xs leading-relaxed whitespace-pre focus-visible:ring-primary"
+                  className="field-sizing-fixed h-full w-full resize-none overflow-auto rounded-xl border border-input/60 bg-muted/20 p-4 font-mono text-xs leading-relaxed whitespace-pre focus-visible:ring-primary"
                   spellCheck={false}
                   aria-label="Raw JSON Schema Editor"
                 />
@@ -1156,7 +1159,7 @@ export function PageBuilder({
                 if (importError) setImportError(null)
               }}
               placeholder='Paste JSON schema here... { "title": "My Document", "root": { ... } }'
-              className="h-64 field-sizing-fixed rounded-xl font-mono text-xs"
+              className="field-sizing-fixed h-64 rounded-xl font-mono text-xs"
               spellCheck={false}
               aria-label="Paste JSON Schema"
             />

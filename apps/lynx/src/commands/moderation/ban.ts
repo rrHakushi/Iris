@@ -4,19 +4,19 @@ import {
   EmbedBuilder,
   MessageFlags,
   User,
-} from "discord.js";
-import { Command } from "../../structures/Command";
-import { client } from "../../index";
+} from "discord.js"
+import { Command } from "../../structures/Command"
+import { client } from "../../index"
 
 const errorEmbed = new EmbedBuilder()
   .setColor("Red")
   .setTimestamp()
-  .setTitle("Error");
+  .setTitle("Error")
 
 const successEmbed = new EmbedBuilder()
   .setColor("Green")
   .setTimestamp()
-  .setTitle("Success");
+  .setTitle("Success")
 
 export default class BanCommand extends Command {
   constructor() {
@@ -66,61 +66,61 @@ Ban a member from the server.
 ### Details
 - Requires 'Ban Members' permission.
 - \`deleteMessages\` can be 'none', '1hour', '6hours', '12hours', '1day', '3days', or '7days'.`,
-    });
+    })
   }
 
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {
-    const user: User = interaction.options.getUser("user")!;
-    const reason: string | null = interaction.options.getString("reason");
-    const duration: number | null = interaction.options.getInteger("duration");
+    const user: User = interaction.options.getUser("user")!
+    const reason: string | null = interaction.options.getString("reason")
+    const duration: number | null = interaction.options.getInteger("duration")
 
     errorEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
       iconURL: interaction.user.displayAvatarURL(),
-    });
+    })
     successEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
       iconURL: interaction.user.displayAvatarURL(),
-    });
+    })
 
     if (!user) {
-      errorEmbed.setDescription("Please provide a valid user.");
+      errorEmbed.setDescription("Please provide a valid user.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
 
     if (user.id === interaction.user.id) {
-      errorEmbed.setDescription("You cannot ban yourself.");
+      errorEmbed.setDescription("You cannot ban yourself.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
 
     if (user.id === client.user?.id) {
-      errorEmbed.setDescription("I cannot ban myself.");
+      errorEmbed.setDescription("I cannot ban myself.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
 
     if (user.bot) {
-      errorEmbed.setDescription("I cannot ban a bot.");
+      errorEmbed.setDescription("I cannot ban a bot.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
 
     if (!interaction.guild?.members.cache.get(user.id)?.kickable) {
-      errorEmbed.setDescription("I cannot ban this user.");
+      errorEmbed.setDescription("I cannot ban this user.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
 
     try {
@@ -138,20 +138,20 @@ Ban a member from the server.
             ? new Date(Date.now() + duration * 60 * 60 * 1000)
             : null,
         }),
-      ]);
+      ])
       successEmbed.setDescription(
-        `Successfully banned ${user.tag} for ${reason ?? "No reason provided"}`,
-      );
+        `Successfully banned ${user.tag} for ${reason ?? "No reason provided"}`
+      )
 
       interaction.reply({
         embeds: [successEmbed],
-      });
+      })
     } catch (error) {
-      errorEmbed.setDescription("An error occurred while banning the user.");
+      errorEmbed.setDescription("An error occurred while banning the user.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
-      });
+      })
     }
   }
 }

@@ -9,9 +9,7 @@
 // Step 1: Local Encrypted Cache Decryption
 // Step 1.1: Fast Offline Cache Decryption Pipeline
 async function decryptCachedVault(vaultKey) {
-  const sData = await storage.get([
-    "cachedEncryptedCiphers",
-  ])
+  const sData = await storage.get(["cachedEncryptedCiphers"])
   const rawCiphers = sData.cachedEncryptedCiphers || []
 
   if (rawCiphers.length === 0) {
@@ -142,9 +140,25 @@ async function syncVault(options = {}) {
         const decryptedList = []
         for (const c of rawCiphers) {
           try {
-            const title = await IrisCrypto.decryptVaultData(c.encryptedTitle, inMemoryVaultKey)
-            const data = await IrisCrypto.decryptVaultObject(c.encryptedData, inMemoryVaultKey)
-            decryptedList.push({ id: c.id, type: c.type, title, favorite: c.favorite, reprompt: c.reprompt, data, deletedAt: c.deletedAt, createdAt: c.createdAt, updatedAt: c.updatedAt })
+            const title = await IrisCrypto.decryptVaultData(
+              c.encryptedTitle,
+              inMemoryVaultKey
+            )
+            const data = await IrisCrypto.decryptVaultObject(
+              c.encryptedData,
+              inMemoryVaultKey
+            )
+            decryptedList.push({
+              id: c.id,
+              type: c.type,
+              title,
+              favorite: c.favorite,
+              reprompt: c.reprompt,
+              data,
+              deletedAt: c.deletedAt,
+              createdAt: c.createdAt,
+              updatedAt: c.updatedAt,
+            })
           } catch {}
         }
         inMemoryCiphers = decryptedList

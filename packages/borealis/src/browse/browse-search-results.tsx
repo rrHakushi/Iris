@@ -6,8 +6,15 @@ import { IconSearchOff, IconMusic, IconDisc } from "@tabler/icons-react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
-import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
-import type { BrowseCategory, VisitedMediaItem } from "@NamelessLiberty/borealis/lib/browse-history"
+import {
+  BorealisCard,
+  BorealisCardGroup,
+  type BorealisEntityType,
+} from "@NamelessLiberty/borealis"
+import type {
+  BrowseCategory,
+  VisitedMediaItem,
+} from "@NamelessLiberty/borealis/lib/browse-history"
 
 export interface SearchResultItem {
   id: number | string
@@ -67,11 +74,11 @@ export function BrowseSearchResults({
   if (isLoading) {
     return (
       <section aria-label="Search Results Loading" className={className}>
-        <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4 w-full">
+        <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
           {Array.from({ length: 14 }).map((_, i) => (
             <div
               key={i}
-              className="flex flex-col gap-2 rounded-2xl border border-frost bg-frost p-2 shadow-xs backdrop-blur-md"
+              className="border-frost bg-frost flex flex-col gap-2 rounded-2xl border p-2 shadow-xs backdrop-blur-md"
             >
               <Skeleton
                 className={cn(
@@ -135,8 +142,7 @@ export function BrowseSearchResults({
         status: item.status ?? null,
         year: item.year ?? null,
         seasonYear:
-          item.seasonYear ??
-          (typeof item.year === "number" ? item.year : null),
+          item.seasonYear ?? (typeof item.year === "number" ? item.year : null),
         averageScore: item.averageScore ?? null,
         chapterCount: item.chapterCount ?? null,
         episodeCount: item.episodeCount ?? null,

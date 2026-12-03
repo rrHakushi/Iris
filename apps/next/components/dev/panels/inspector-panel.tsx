@@ -122,7 +122,9 @@ export function InspectorPanel() {
   } | null>(null)
   const [inspected, setInspected] = useState<InspectedElementInfo | null>(null)
   const [copiedClasses, setCopiedClasses] = useState(false)
-  const [cssTokens, setCssTokens] = useState<Array<{ name: string; value: string }>>([])
+  const [cssTokens, setCssTokens] = useState<
+    Array<{ name: string; value: string }>
+  >([])
 
   const readTokens = useCallback(() => {
     if (typeof window === "undefined") return
@@ -379,7 +381,8 @@ export function InspectorPanel() {
         </div>
       ) : (
         <div className="rounded-lg border border-dashed border-border/70 p-4 text-center font-mono text-xs text-muted-foreground">
-          Click &quot;Pick Element&quot; and click any element on the page to inspect its classes, dimensions, and computed styles.
+          Click &quot;Pick Element&quot; and click any element on the page to
+          inspect its classes, dimensions, and computed styles.
         </div>
       )}
 
@@ -427,7 +430,7 @@ export function InspectorPanel() {
               height: hoverBox.height,
             }}
           >
-            <div className="absolute -top-5 start-0 rounded bg-sky-500 px-1.5 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap text-black shadow">
+            <div className="absolute start-0 -top-5 rounded bg-sky-500 px-1.5 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap text-black shadow">
               {hoverBox.label}
             </div>
           </div>,

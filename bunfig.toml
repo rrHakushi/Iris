@@ -3,3 +3,108 @@ exact = false
 
 [test]
 root = "."
+
+[fmt]
+endOfLine = "lf"
+semi = false
+singleQuote = false
+tabWidth = 2
+trailingComma = "es5"
+printWidth = 80
+ignorePatterns = [
+  "dist/",
+  "node_modules/",
+  ".next/",
+  ".turbo/",
+  "coverage/",
+  "pnpm-lock.yaml",
+  ".pnpm-store/",
+  "releases/",
+  "Docs/",
+  "apps/elysia-old/",
+  ".agents/",
+  ".vscode/",
+]
+
+[fmt.sortTailwindcss]
+stylesheet = "packages/ui/src/styles/globals.css"
+functions = ["cn", "cva"]
+
+[lint]
+ignorePatterns = [
+  "dist/**",
+  ".next/**",
+  "**/.turbo/**",
+  "**/coverage/**",
+  "Docs/**",
+  "releases/**",
+  "apps/elysia-old/**",
+  ".agents/**",
+  ".vscode/**",
+]
+
+[lint.rules]
+# Core ESLint rules
+"block-scoped-var" = "error"
+"camelcase" = "warn"
+"default-case" = "error"
+"default-case-last" = "error"
+"default-param-last" = "error"
+"dot-notation" = "error"
+"eqeqeq" = "error"
+"for-direction" = "error"
+"func-names" = "warn"
+"grouped-accessor-pairs" = "error"
+"logical-assignment-operators" = "error"
+"max-classes-per-file" = ["warn", 1]
+"max-lines-per-function" = [
+  "warn",
+  { max = 100, skipBlankLines = true, skipComments = true },
+]
+"new-cap" = "error"
+"no-alert" = "error"
+"no-array-constructor" = "error"
+"no-async-promise-executor" = "error"
+"no-case-declarations" = "error"
+"no-debugger" = "error"
+"no-duplicate-imports" = "error"
+"no-empty" = "error"
+"no-empty-function" = "warn"
+"no-eq-null" = "error"
+"no-eval" = "error"
+"no-invalid-regexp" = "error"
+"no-invalid-this" = "error"
+"no-lone-blocks" = "error"
+"no-magic-numbers" = [
+  "warn",
+  { ignore = [-1, 0, 1, 2], ignoreArrayIndexes = true },
+]
+"no-multi-assign" = "error"
+"no-multi-str" = "error"
+"no-var" = "error"
+"prefer-const" = "error"
+
+# TypeScript rules
+"@typescript-eslint/no-explicit-any" = "warn"
+"@typescript-eslint/no-unused-vars" = [
+  "warn",
+  { argsIgnorePattern = "^_", varsIgnorePattern = "^_" },
+]
+
+# React & JSX Accessibility rules
+"jsx-a11y/alt-text" = "error"
+"react/jsx-key" = "error"
+"react-hooks/rules-of-hooks" = "error"
+"react-hooks/exhaustive-deps" = "warn"
+
+# Next.js rules
+"@next/next/no-async-client-component" = "error"
+"@next/next/no-head-element" = "error"
+"@next/next/no-html-link-for-pages" = "error"
+"@next/next/no-img-element" = "warn"
+"@next/next/no-sync-scripts" = "error"
+
+# Import rules
+"import/consistent-type-specifier-style" = ["error", "prefer-top-level"]
+"import/first" = "error"
+"import/no-duplicates" = "error"

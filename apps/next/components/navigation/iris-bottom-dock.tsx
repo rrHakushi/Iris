@@ -17,7 +17,10 @@ import type {
 import { IconLayoutGrid, IconX } from "@tabler/icons-react"
 import { IrisMobileLauncher } from "./iris-mobile-launcher"
 import { useUser } from "@/context/user-context"
-import { getDockCustomization, type CustomDockGroup } from "@NamelessLiberty/shared"
+import {
+  getDockCustomization,
+  type CustomDockGroup,
+} from "@NamelessLiberty/shared"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { useAllAppSidebarConfigs } from "@/config/sidebars"
 import { renderDockGroupIcon } from "@/config/dock-group-icons"
@@ -221,8 +224,9 @@ export function IrisBottomDock({
     if (typeof window !== "undefined") {
       try {
         const stored =
-          localStorage.getItem(`iris-phone-dock-custom-groups-${activeAppId}`) ||
-          localStorage.getItem("iris-phone-dock-custom-groups")
+          localStorage.getItem(
+            `iris-phone-dock-custom-groups-${activeAppId}`
+          ) || localStorage.getItem("iris-phone-dock-custom-groups")
         if (stored) return JSON.parse(stored)
       } catch {
         // ignore
@@ -306,8 +310,9 @@ export function IrisBottomDock({
           setLocalMap(null)
         }
         const storedGroups =
-          localStorage.getItem(`iris-phone-dock-custom-groups-${activeAppId}`) ||
-          localStorage.getItem("iris-phone-dock-custom-groups")
+          localStorage.getItem(
+            `iris-phone-dock-custom-groups-${activeAppId}`
+          ) || localStorage.getItem("iris-phone-dock-custom-groups")
         setLocalGroups(storedGroups ? JSON.parse(storedGroups) : [])
       } catch {
         // ignore
@@ -489,7 +494,6 @@ export function IrisBottomDock({
 
   const rawItems = phoneSection?.items ?? []
 
-
   // Lookup helper across active config and all registered apps
   const lookupItem = (
     key: string | null | undefined
@@ -580,7 +584,8 @@ export function IrisBottomDock({
 
   const checkActive = (item: SidebarItem) => {
     if (item.isActive !== undefined) return item.isActive
-    if (!item.href && (!item.children || item.children.length === 0)) return false
+    if (!item.href && (!item.children || item.children.length === 0))
+      return false
 
     const isDirectActive = isRouteActive(pathname, item.href, searchParams)
     const isChildActive =

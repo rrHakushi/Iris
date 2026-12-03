@@ -39,7 +39,8 @@ export function normalizeServarrBorealisData(
   options: NormalizeServarrCardOptions
 ): BorealisNormalizedData {
   const { app, kind, preferBanner = false } = options
-  const id = item?.id ?? item?.tmdbId ?? item?.tvdbId ?? item?.title ?? "unknown"
+  const id =
+    item?.id ?? item?.tmdbId ?? item?.tvdbId ?? item?.title ?? "unknown"
 
   const poster = pickImageUrl(item, "poster")
   const fanart = pickImageUrl(item, "fanart")

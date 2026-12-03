@@ -211,9 +211,9 @@ export function SidebarCanvasEditor({
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
   >({})
-  const [openFolderItems, setOpenFolderItems] = useState<Record<string, boolean>>(
-    {}
-  )
+  const [openFolderItems, setOpenFolderItems] = useState<
+    Record<string, boolean>
+  >({})
 
   // Inventory search filter state
   const [inventorySearch, setInventorySearch] = useState("")
@@ -292,15 +292,24 @@ export function SidebarCanvasEditor({
     // 1. App shortcuts from all registered apps
     allAppConfigs.forEach((app) => {
       app.config.forEach((section) => {
-        if (isMobileOrPhone(section.section) || isMobileOrPhone(section.dataKey)) return
+        if (
+          isMobileOrPhone(section.section) ||
+          isMobileOrPhone(section.dataKey)
+        )
+          return
 
         section.items.forEach((item: SidebarItem) => {
           if ((item.position ?? 0) < 0) return
-          if (isMobileOrPhone(item.dataKey) || isMobileOrPhone(item.label)) return
+          if (isMobileOrPhone(item.dataKey) || isMobileOrPhone(item.label))
+            return
           if (!item.label || item.label.trim() === "") return
 
           const mainKey = getItemKey(item)
-          if (mainKey && !seen.has(mainKey) && !activeSidebarItemKeys.has(mainKey)) {
+          if (
+            mainKey &&
+            !seen.has(mainKey) &&
+            !activeSidebarItemKeys.has(mainKey)
+          ) {
             seen.add(mainKey)
             list.push({
               key: mainKey,
@@ -362,7 +371,10 @@ export function SidebarCanvasEditor({
     }
 
     // 4. Hidden base sections available to restore from inventory
-    if (customization.hiddenSections && customization.hiddenSections.length > 0) {
+    if (
+      customization.hiddenSections &&
+      customization.hiddenSections.length > 0
+    ) {
       customization.hiddenSections.forEach((hSecKey) => {
         if (isMobileOrPhone(hSecKey)) return
 
@@ -388,7 +400,14 @@ export function SidebarCanvasEditor({
     }
 
     return list
-  }, [allAppConfigs, customization.customGroups, customization.customLinks, customization.hiddenSections, activeSidebarItemKeys, t])
+  }, [
+    allAppConfigs,
+    customization.customGroups,
+    customization.customLinks,
+    customization.hiddenSections,
+    activeSidebarItemKeys,
+    t,
+  ])
 
   // Filtered inventory items: EXCLUDE items already present in the active sidebar and blank items
   const filteredInventory = useMemo(() => {
@@ -516,7 +535,9 @@ export function SidebarCanvasEditor({
             : sourceSection
               ? sourceSection.items.map((it) => getItemKey(it))
               : []
-        newItemOrder[sourceSectionKey] = currentSourceItems.filter((k) => k !== itemKey)
+        newItemOrder[sourceSectionKey] = currentSourceItems.filter(
+          (k) => k !== itemKey
+        )
       }
     }
 
@@ -527,7 +548,10 @@ export function SidebarCanvasEditor({
       if (toSecIdx >= 0) {
         insertIdx = position === "after" ? toSecIdx + 1 : toSecIdx
       } else {
-        insertIdx = targetSectionIndex !== undefined ? targetSectionIndex : updatedSectionOrder.length
+        insertIdx =
+          targetSectionIndex !== undefined
+            ? targetSectionIndex
+            : updatedSectionOrder.length
       }
     } else if (targetSectionIndex !== undefined) {
       insertIdx = targetSectionIndex
@@ -535,7 +559,8 @@ export function SidebarCanvasEditor({
       insertIdx = updatedSectionOrder.length
     }
 
-    if (insertIdx > updatedSectionOrder.length) insertIdx = updatedSectionOrder.length
+    if (insertIdx > updatedSectionOrder.length)
+      insertIdx = updatedSectionOrder.length
     if (insertIdx < 0) insertIdx = 0
     updatedSectionOrder.splice(insertIdx, 0, secKey)
 
@@ -550,9 +575,16 @@ export function SidebarCanvasEditor({
         }
         return cg
       })
-      .filter((cg) => `group-sec:${cg.id}` === secKey || cg.label.trim() !== "" || cg.itemKeys.length > 0)
+      .filter(
+        (cg) =>
+          `group-sec:${cg.id}` === secKey ||
+          cg.label.trim() !== "" ||
+          cg.itemKeys.length > 0
+      )
 
-    const activeGroupSecKeys = new Set(updatedGroups.map((g) => `group-sec:${g.id}`))
+    const activeGroupSecKeys = new Set(
+      updatedGroups.map((g) => `group-sec:${g.id}`)
+    )
     const finalSectionOrder = updatedSectionOrder.filter(
       (sKey) => !sKey.startsWith("group-sec:") || activeGroupSecKeys.has(sKey)
     )
@@ -620,7 +652,9 @@ export function SidebarCanvasEditor({
         ...customization,
         customGroups: updatedGroups,
       })
-      toast.success(newTitle ? `Renamed to "${newTitle}"` : "Section converted to single")
+      toast.success(
+        newTitle ? `Renamed to "${newTitle}"` : "Section converted to single"
+      )
     } else {
       toast.info("Base section titles are system defaults")
     }
@@ -761,7 +795,9 @@ export function SidebarCanvasEditor({
           : sourceSection
             ? sourceSection.items.map((it) => getItemKey(it))
             : []
-      newItemOrder[sourceSectionKey] = currentSourceItems.filter((k) => k !== key)
+      newItemOrder[sourceSectionKey] = currentSourceItems.filter(
+        (k) => k !== key
+      )
     }
 
     // Remove from target if already present (reordering within section)
@@ -777,10 +813,12 @@ export function SidebarCanvasEditor({
       if (toItemIdx >= 0) {
         insertIdx = position === "after" ? toItemIdx + 1 : toItemIdx
       } else {
-        insertIdx = targetIndex !== undefined ? targetIndex : newTargetItems.length
+        insertIdx =
+          targetIndex !== undefined ? targetIndex : newTargetItems.length
       }
     } else {
-      insertIdx = targetIndex !== undefined ? targetIndex : newTargetItems.length
+      insertIdx =
+        targetIndex !== undefined ? targetIndex : newTargetItems.length
     }
 
     if (insertIdx > newTargetItems.length) insertIdx = newTargetItems.length
@@ -810,7 +848,9 @@ export function SidebarCanvasEditor({
     updatedCustomGroups = updatedCustomGroups.filter(
       (cg) => cg.label.trim() !== "" || cg.itemKeys.length > 0
     )
-    const activeGroupKeys = new Set(updatedCustomGroups.map((g) => `group-sec:${g.id}`))
+    const activeGroupKeys = new Set(
+      updatedCustomGroups.map((g) => `group-sec:${g.id}`)
+    )
     const finalSectionOrder = (customization.sectionOrder || []).filter(
       (sKey) => !sKey.startsWith("group-sec:") || activeGroupKeys.has(sKey)
     )
@@ -854,9 +894,7 @@ export function SidebarCanvasEditor({
     }
 
     const hidden = customization.hiddenSections || []
-    const updatedHidden = hidden.includes(secKey)
-      ? hidden
-      : [...hidden, secKey]
+    const updatedHidden = hidden.includes(secKey) ? hidden : [...hidden, secKey]
 
     const updatedOrder = (customization.sectionOrder || []).filter(
       (k) => k !== secKey
@@ -874,10 +912,17 @@ export function SidebarCanvasEditor({
   }
 
   // --- Section Merge Handlers ---
-  const handleStartMergeSections = (sourceSecKey: string, targetSecKey: string) => {
+  const handleStartMergeSections = (
+    sourceSecKey: string,
+    targetSecKey: string
+  ) => {
     if (sourceSecKey === targetSecKey) return
-    const sourceSec = configuredSections.find((s) => getSectionKey(s) === sourceSecKey)
-    const targetSec = configuredSections.find((s) => getSectionKey(s) === targetSecKey)
+    const sourceSec = configuredSections.find(
+      (s) => getSectionKey(s) === sourceSecKey
+    )
+    const targetSec = configuredSections.find(
+      (s) => getSectionKey(s) === targetSecKey
+    )
     if (!sourceSec || !targetSec) return
 
     const sourceTitle = sourceSec.section?.trim() || "Section"
@@ -895,8 +940,12 @@ export function SidebarCanvasEditor({
   const handleConfirmMergeSections = () => {
     if (!mergeSectionsModal) return
     const { sourceSecKey, targetSecKey, sourceTitle } = mergeSectionsModal
-    const sourceSec = configuredSections.find((s) => getSectionKey(s) === sourceSecKey)
-    const targetSec = configuredSections.find((s) => getSectionKey(s) === targetSecKey)
+    const sourceSec = configuredSections.find(
+      (s) => getSectionKey(s) === sourceSecKey
+    )
+    const targetSec = configuredSections.find(
+      (s) => getSectionKey(s) === targetSecKey
+    )
     if (!sourceSec || !targetSec) {
       setMergeSectionsModal(null)
       return
@@ -1009,9 +1058,7 @@ export function SidebarCanvasEditor({
     if (!mergeModal) return
 
     const { sourceItem, targetItem, targetSectionKey } = mergeModal
-    const title =
-      mergeGroupName.trim() ||
-      `${targetItem.label || "Section"}`
+    const title = mergeGroupName.trim() || `${targetItem.label || "Section"}`
 
     const newItemOrder = { ...(customization.itemOrder || {}) }
     const newItemOverrides = { ...(customization.itemOverrides || {}) }
@@ -1063,11 +1110,17 @@ export function SidebarCanvasEditor({
         )
 
         const cleanGroups = updatedGroups.filter(
-          (cg) => cg.id === existingGroupId || cg.label.trim() !== "" || cg.itemKeys.length > 0
+          (cg) =>
+            cg.id === existingGroupId ||
+            cg.label.trim() !== "" ||
+            cg.itemKeys.length > 0
         )
-        const activeGroupSecKeys = new Set(cleanGroups.map((g) => `group-sec:${g.id}`))
+        const activeGroupSecKeys = new Set(
+          cleanGroups.map((g) => `group-sec:${g.id}`)
+        )
         const finalSectionOrder = (customization.sectionOrder || []).filter(
-          (sKey) => !sKey.startsWith("group-sec:") || activeGroupSecKeys.has(sKey)
+          (sKey) =>
+            !sKey.startsWith("group-sec:") || activeGroupSecKeys.has(sKey)
         )
 
         onChangeCustomization({
@@ -1127,7 +1180,9 @@ export function SidebarCanvasEditor({
       newItemOverrides[sourceItem.key] = { sectionKey: secKey }
       newItemOverrides[targetItem.key] = { sectionKey: secKey }
 
-      const activeGroupSecKeys = new Set(updatedGroups.map((g) => `group-sec:${g.id}`))
+      const activeGroupSecKeys = new Set(
+        updatedGroups.map((g) => `group-sec:${g.id}`)
+      )
       const finalSectionOrder = updatedSectionOrder.filter(
         (sKey) => !sKey.startsWith("group-sec:") || activeGroupSecKeys.has(sKey)
       )
@@ -1177,7 +1232,9 @@ export function SidebarCanvasEditor({
       return {
         ...cg,
         itemKeys: cg.itemKeys.filter(
-          (k) => k !== sourceItem.key && (!isTargetExistingFolder ? k !== targetItem.key : true)
+          (k) =>
+            k !== sourceItem.key &&
+            (!isTargetExistingFolder ? k !== targetItem.key : true)
         ),
       }
     })
@@ -1189,7 +1246,9 @@ export function SidebarCanvasEditor({
         icon: "folder",
         type: "folder",
         itemKeys: [targetItem.key, sourceItem.key],
-        targetSectionKey: targetSectionKey.startsWith("group-sec:") ? undefined : targetSectionKey,
+        targetSectionKey: targetSectionKey.startsWith("group-sec:")
+          ? undefined
+          : targetSectionKey,
       }
       updatedGroups = [...updatedGroups, newGroup]
     }
@@ -1197,14 +1256,16 @@ export function SidebarCanvasEditor({
     // Remove sourceItem from standalone item orders
     Object.keys(newItemOrder).forEach((sKey) => {
       if (newItemOrder[sKey]) {
-        newItemOrder[sKey] = newItemOrder[sKey]!.filter((k) => k !== sourceItem.key)
+        newItemOrder[sKey] = newItemOrder[sKey]!.filter(
+          (k) => k !== sourceItem.key
+        )
       }
     })
 
     // If target section was an unnamed section or has targetItem, update its order
     if (newItemOrder[targetSectionKey]) {
-      newItemOrder[targetSectionKey] = newItemOrder[targetSectionKey]!.map((k) =>
-        k === targetItem.key ? `group-folder:${folderGroupId}` : k
+      newItemOrder[targetSectionKey] = newItemOrder[targetSectionKey]!.map(
+        (k) => (k === targetItem.key ? `group-folder:${folderGroupId}` : k)
       )
     }
 
@@ -1393,7 +1454,9 @@ export function SidebarCanvasEditor({
 
     if (!targetGroup) {
       // Find the base item in configuredSections to get its primary key and children
-      const targetSec = configuredSections.find((s) => getSectionKey(s) === secKey)
+      const targetSec = configuredSections.find(
+        (s) => getSectionKey(s) === secKey
+      )
       const targetItem = targetSec?.items.find(
         (it) => getItemKey(it) === arrowMenuItemKey
       )
@@ -1410,7 +1473,9 @@ export function SidebarCanvasEditor({
           icon: "folder",
           type: "folder",
           itemKeys: initialKeys,
-          targetSectionKey: secKey.startsWith("group-sec:") ? undefined : secKey,
+          targetSectionKey: secKey.startsWith("group-sec:")
+            ? undefined
+            : secKey,
         }
         isNewGroup = true
       }
@@ -1484,7 +1549,9 @@ export function SidebarCanvasEditor({
       if (cg.id === folderId) return updatedGroup
       return {
         ...cg,
-        itemKeys: cg.itemKeys.filter((k) => (isInternalMove ? true : k !== sourceItemKey)),
+        itemKeys: cg.itemKeys.filter((k) =>
+          isInternalMove ? true : k !== sourceItemKey
+        ),
       }
     })
 
@@ -1496,7 +1563,9 @@ export function SidebarCanvasEditor({
     if (!isInternalMove) {
       Object.keys(newItemOrder).forEach((sKey) => {
         if (newItemOrder[sKey]) {
-          newItemOrder[sKey] = newItemOrder[sKey]!.filter((k) => k !== sourceItemKey)
+          newItemOrder[sKey] = newItemOrder[sKey]!.filter(
+            (k) => k !== sourceItemKey
+          )
         }
       })
     }
@@ -1505,7 +1574,9 @@ export function SidebarCanvasEditor({
       const currentItemsInSec =
         newItemOrder[secKey] !== undefined
           ? [...newItemOrder[secKey]]
-          : (configuredSections.find((s) => getSectionKey(s) === secKey)?.items.map((it) => getItemKey(it)) || [])
+          : configuredSections
+              .find((s) => getSectionKey(s) === secKey)
+              ?.items.map((it) => getItemKey(it)) || []
       newItemOrder[secKey] = currentItemsInSec.map((k) =>
         k === arrowMenuItemKey ? `group-folder:${folderId}` : k
       )
@@ -1526,7 +1597,9 @@ export function SidebarCanvasEditor({
       hiddenItems: newHiddenItems,
     })
 
-    toast.success(isInternalMove ? "Arrow menu reordered" : "Added to arrow menu")
+    toast.success(
+      isInternalMove ? "Arrow menu reordered" : "Added to arrow menu"
+    )
   }
 
   // --- Drop on Inventory dropzone (removes item or section from sidebar) ---
@@ -1612,7 +1685,7 @@ export function SidebarCanvasEditor({
       className={cn(
         "flex h-full w-full flex-col gap-3 rounded-2xl border border-border/70 bg-card/60 p-4 shadow-xs transition-all",
         dropTarget?.type === "inventory-dropzone" &&
-          "ring-2 ring-destructive/60 border-destructive/60 bg-destructive/5"
+          "border-destructive/60 bg-destructive/5 ring-2 ring-destructive/60"
       )}
     >
       {/* Header & Search Bar */}
@@ -1623,7 +1696,7 @@ export function SidebarCanvasEditor({
             <span className="text-xs font-semibold">{t("inventory")}</span>
           </div>
           {dragged && (
-            <span className="text-[11px] text-destructive font-medium flex items-center gap-1 animate-pulse select-none">
+            <span className="flex animate-pulse items-center gap-1 text-[11px] font-medium text-destructive select-none">
               <IconTrash className="size-3.5" />
               <span>{t("dropToRemove")}</span>
             </span>
@@ -1643,7 +1716,7 @@ export function SidebarCanvasEditor({
             <button
               type="button"
               onClick={() => setInventorySearch("")}
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
             >
               <IconX className="size-3" />
             </button>
@@ -1654,10 +1727,10 @@ export function SidebarCanvasEditor({
       {/* Inventory Items List / Grid */}
       <div
         className={cn(
-          "grid gap-2 overflow-y-auto no-scrollbar",
+          "no-scrollbar grid gap-2 overflow-y-auto",
           isHorizontal
-            ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 max-h-[380px]"
-            : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 max-h-[500px]"
+            ? "max-h-[380px] grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+            : "max-h-[500px] grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
         )}
       >
         {filteredInventory.length === 0 ? (
@@ -1680,15 +1753,15 @@ export function SidebarCanvasEditor({
                 }
                 onDragEnd={handleDragEnd}
                 className={cn(
-                  "group/inv relative flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-background/80 p-2.5 text-start transition-all select-none cursor-grab active:cursor-grabbing hover:border-primary/50 hover:bg-muted/30 hover:shadow-2xs",
-                  dragged?.key === item.key && "opacity-30 border-dashed"
+                  "group/inv relative flex cursor-grab items-center justify-between gap-2 rounded-xl border border-border/50 bg-background/80 p-2.5 text-start transition-all select-none hover:border-primary/50 hover:bg-muted/30 hover:shadow-2xs active:cursor-grabbing",
+                  dragged?.key === item.key && "border-dashed opacity-30"
                 )}
               >
-                <div className="flex items-center gap-2 truncate min-w-0">
-                  <IconGripVertical className="size-3 text-muted-foreground/40 opacity-0 group-hover/inv:opacity-100 transition-opacity shrink-0" />
+                <div className="flex min-w-0 items-center gap-2 truncate">
+                  <IconGripVertical className="size-3 shrink-0 text-muted-foreground/40 opacity-0 transition-opacity group-hover/inv:opacity-100" />
 
                   {item.icon ? (
-                    <span className="size-4 shrink-0 text-muted-foreground flex items-center justify-center">
+                    <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
                       {item.icon}
                     </span>
                   ) : item.type === "group" ? (
@@ -1697,23 +1770,23 @@ export function SidebarCanvasEditor({
                     <IconLink className="size-4 shrink-0 text-primary" />
                   )}
 
-                  <div className="flex flex-col truncate min-w-0">
-                    <span className="text-xs font-semibold text-foreground truncate">
+                  <div className="flex min-w-0 flex-col truncate">
+                    <span className="truncate text-xs font-semibold text-foreground">
                       {item.label}
                     </span>
-                    <span className="text-[10px] text-muted-foreground/80 truncate">
+                    <span className="truncate text-[10px] text-muted-foreground/80">
                       {item.appName}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex shrink-0 items-center gap-1">
                   <Button
                     type="button"
                     variant="outline"
                     size="icon"
                     onPress={() => handleQuickAddFromInventory(item.key)}
-                    className="size-6 rounded-lg text-primary hover:bg-primary/10 cursor-pointer"
+                    className="size-6 cursor-pointer rounded-lg text-primary hover:bg-primary/10"
                     aria-label={t("dropToAdd")}
                   >
                     <IconPlus className="size-3" />
@@ -1735,10 +1808,10 @@ export function SidebarCanvasEditor({
       <div className="relative flex h-[620px] w-full flex-col overflow-hidden rounded-2xl border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-sm">
         <Sidebar
           collapsible="none"
-          className="h-full w-full bg-transparent flex flex-col"
+          className="flex h-full w-full flex-col bg-transparent"
         >
           {/* Real IrisAppMenu in real SidebarHeader */}
-          <SidebarHeader className="border-b border-sidebar-border/60 p-2 shrink-0">
+          <SidebarHeader className="shrink-0 border-b border-sidebar-border/60 p-2">
             <IrisAppMenu />
           </SidebarHeader>
 
@@ -1770,7 +1843,7 @@ export function SidebarCanvasEditor({
                 handleDropToNewSection(payload)
               }
             }}
-            className="no-scrollbar p-2 space-y-2 flex-1 overflow-y-auto"
+            className="no-scrollbar flex-1 space-y-2 overflow-y-auto p-2"
           >
             {configuredSections.map((section, sIdx) => {
               const secKey = getSectionKey(section)
@@ -1815,7 +1888,12 @@ export function SidebarCanvasEditor({
                         payload = JSON.parse(raw)
                       } catch {}
                     }
-                    if (payload && payload.type === "section" && payload.key === secKey) return
+                    if (
+                      payload &&
+                      payload.type === "section" &&
+                      payload.key === secKey
+                    )
+                      return
 
                     const rect = e.currentTarget.getBoundingClientRect()
                     const relY = (e.clientY - rect.top) / rect.height
@@ -1853,14 +1931,20 @@ export function SidebarCanvasEditor({
                         payload = JSON.parse(raw)
                       } catch {}
                     }
-                    if (payload && payload.type === "section" && payload.key === secKey) return
+                    if (
+                      payload &&
+                      payload.type === "section" &&
+                      payload.key === secKey
+                    )
+                      return
                     handleDropOnSection(e, secKey, undefined, payload, pos)
                   }}
                   className={cn(
                     "space-y-1 rounded-xl p-1 transition-all duration-150",
                     isSecBefore && "border-t-2 border-t-primary",
                     isSecAfter && "border-b-2 border-b-primary",
-                    isSecInside && "ring-2 ring-primary ring-dashed bg-primary/5"
+                    isSecInside &&
+                      "ring-dashed bg-primary/5 ring-2 ring-primary"
                   )}
                 >
                   {section.section && (
@@ -1878,12 +1962,12 @@ export function SidebarCanvasEditor({
                       className="group/section flex w-full cursor-grab items-center justify-between px-2 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase transition-colors select-none hover:text-foreground active:cursor-grabbing"
                     >
                       <div className="flex items-center gap-1.5 truncate">
-                        <IconGripVertical className="size-3 text-muted-foreground/60 opacity-0 group-hover/section:opacity-100 transition-opacity shrink-0" />
+                        <IconGripVertical className="size-3 shrink-0 text-muted-foreground/60 opacity-0 transition-opacity group-hover/section:opacity-100" />
                         <span className="truncate">{section.section}</span>
                         {isSecInside && (
                           <Badge
                             variant="secondary"
-                            className="h-4 px-1 text-[8px] bg-primary/30 text-primary border border-primary/40 font-bold uppercase animate-pulse"
+                            className="h-4 animate-pulse border border-primary/40 bg-primary/30 px-1 text-[8px] font-bold text-primary uppercase"
                           >
                             Merge
                           </Badge>
@@ -1891,7 +1975,7 @@ export function SidebarCanvasEditor({
                         {isCustomSec && (
                           <Badge
                             variant="secondary"
-                            className="h-3.5 px-1 text-[8px] uppercase tracking-normal"
+                            className="h-3.5 px-1 text-[8px] tracking-normal uppercase"
                           >
                             {t("customBadge")}
                           </Badge>
@@ -1903,8 +1987,13 @@ export function SidebarCanvasEditor({
                           <>
                             <button
                               type="button"
-                              onClick={() => handleStartRenameSection(secKey, section.section || "")}
-                              className="cursor-pointer p-0.5 text-muted-foreground hover:text-foreground opacity-0 group-hover/section:opacity-100 transition-opacity"
+                              onClick={() =>
+                                handleStartRenameSection(
+                                  secKey,
+                                  section.section || ""
+                                )
+                              }
+                              className="cursor-pointer p-0.5 text-muted-foreground opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-foreground"
                               title="Rename Section"
                             >
                               <IconPencil className="size-3" />
@@ -1912,7 +2001,7 @@ export function SidebarCanvasEditor({
                             <button
                               type="button"
                               onClick={() => handleRemoveSection(secKey)}
-                              className="cursor-pointer p-0.5 text-muted-foreground hover:text-destructive opacity-0 group-hover/section:opacity-100 transition-opacity"
+                              className="cursor-pointer p-0.5 text-muted-foreground opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-destructive"
                               title={t("removeFromSidebar")}
                             >
                               <IconTrash className="size-3" />
@@ -1922,7 +2011,7 @@ export function SidebarCanvasEditor({
                           <button
                             type="button"
                             onClick={() => handleRemoveSection(secKey)}
-                            className="cursor-pointer p-0.5 text-muted-foreground hover:text-destructive opacity-0 group-hover/section:opacity-100 transition-opacity"
+                            className="cursor-pointer p-0.5 text-muted-foreground opacity-0 transition-opacity group-hover/section:opacity-100 hover:text-destructive"
                             title={t("removeFromSidebar")}
                             aria-label={t("removeFromSidebar")}
                           >
@@ -1948,9 +2037,9 @@ export function SidebarCanvasEditor({
                   {isExpanded && (
                     <SidebarMenu
                       className={cn(
-                        "gap-1 rounded-2xl border border-border/50 bg-card/50 p-1.5 shadow-xs transition-all min-h-[44px]",
+                        "min-h-[44px] gap-1 rounded-2xl border border-border/50 bg-card/50 p-1.5 shadow-xs transition-all",
                         section.items.length === 0 &&
-                          "border-dashed border-border/80 bg-muted/20 flex items-center justify-center py-3"
+                          "flex items-center justify-center border-dashed border-border/80 bg-muted/20 py-3"
                       )}
                     >
                       {section.items.length === 0 ? (
@@ -1967,8 +2056,7 @@ export function SidebarCanvasEditor({
                           const hasChildren = !!(
                             item.children && item.children.length > 0
                           )
-                          const isFolderOpen =
-                            openFolderItems[itemKey] ?? false
+                          const isFolderOpen = openFolderItems[itemKey] ?? false
                           const isItemTarget =
                             dropTarget?.type === "item" &&
                             dropTarget.key === itemKey
@@ -2000,8 +2088,10 @@ export function SidebarCanvasEditor({
                                 if (!dragged) return
                                 if (dragged.key === itemKey) return
 
-                                const rect = e.currentTarget.getBoundingClientRect()
-                                const relY = (e.clientY - rect.top) / rect.height
+                                const rect =
+                                  e.currentTarget.getBoundingClientRect()
+                                const relY =
+                                  (e.clientY - rect.top) / rect.height
                                 let pos: "before" | "after" | "inside"
                                 if (relY < 0.25) pos = "before"
                                 else if (relY > 0.75) pos = "after"
@@ -2023,7 +2113,9 @@ export function SidebarCanvasEditor({
                                 e.stopPropagation()
 
                                 const pos = dropTarget?.position
-                                const raw = e.dataTransfer?.getData("application/iris-dnd")
+                                const raw = e.dataTransfer?.getData(
+                                  "application/iris-dnd"
+                                )
                                 let payload: DragPayload | null = dragged
                                 if (raw) {
                                   try {
@@ -2031,12 +2123,21 @@ export function SidebarCanvasEditor({
                                   } catch {}
                                 }
 
-                                if (!payload || (payload.type !== "sidebar-item" && payload.type !== "inventory-item")) return
-                                 if (payload.key === itemKey) return
+                                if (
+                                  !payload ||
+                                  (payload.type !== "sidebar-item" &&
+                                    payload.type !== "inventory-item")
+                                )
+                                  return
+                                if (payload.key === itemKey) return
 
                                 if (pos === "inside") {
                                   if (hasChildren) {
-                                    handleDropChildOnArrowMenu(itemKey, secKey, payload.key)
+                                    handleDropChildOnArrowMenu(
+                                      itemKey,
+                                      secKey,
+                                      payload.key
+                                    )
                                     setDragged(null)
                                     setDropTarget(null)
                                     return
@@ -2053,33 +2154,43 @@ export function SidebarCanvasEditor({
                                     targetSectionKey: secKey,
                                   })
                                   setMergeGroupName("")
-                                  setMergeGroupType(section.section ? "section" : "folder")
+                                  setMergeGroupType(
+                                    section.section ? "section" : "folder"
+                                  )
                                   setDragged(null)
                                   setDropTarget(null)
                                   return
                                 }
 
-                                const insertIdx = pos === "after" ? itemIdx + 1 : itemIdx
-                                handleDropOnSection(e, secKey, insertIdx, payload, pos, itemKey)
+                                const insertIdx =
+                                  pos === "after" ? itemIdx + 1 : itemIdx
+                                handleDropOnSection(
+                                  e,
+                                  secKey,
+                                  insertIdx,
+                                  payload,
+                                  pos,
+                                  itemKey
+                                )
                               }}
                               className={cn(
-                                "group/item relative flex flex-col rounded-xl transition-all duration-150 cursor-grab active:cursor-grabbing",
+                                "group/item relative flex cursor-grab flex-col rounded-xl transition-all duration-150 active:cursor-grabbing",
                                 isBeforeTarget && "border-t-2 border-t-primary",
                                 isAfterTarget && "border-b-2 border-b-primary",
                                 isMergeTarget &&
-                                  "ring-2 ring-primary bg-primary/20 scale-[1.02] shadow-xs",
+                                  "scale-[1.02] bg-primary/20 shadow-xs ring-2 ring-primary",
                                 isItemTarget &&
                                   !isMergeTarget &&
                                   !isBeforeTarget &&
                                   !isAfterTarget &&
-                                  "ring-2 ring-primary bg-primary/10",
+                                  "bg-primary/10 ring-2 ring-primary",
                                 dragged?.key === itemKey &&
-                                  "opacity-30 border-dashed"
+                                  "border-dashed opacity-30"
                               )}
                             >
                               <div className="relative flex w-full items-center">
                                 <SidebarMenuButton
-                                  className="w-full justify-between gap-2 pe-7 hover:bg-muted/80 cursor-grab active:cursor-grabbing"
+                                  className="w-full cursor-grab justify-between gap-2 pe-7 hover:bg-muted/80 active:cursor-grabbing"
                                   onClick={
                                     hasChildren
                                       ? () => toggleFolderItem(itemKey)
@@ -2087,9 +2198,11 @@ export function SidebarCanvasEditor({
                                   }
                                 >
                                   <span className="flex min-w-0 flex-1 items-center gap-2">
-                                    <IconGripVertical className="size-3 text-muted-foreground/40 opacity-0 group-hover/item:opacity-100 transition-opacity shrink-0" />
+                                    <IconGripVertical className="size-3 shrink-0 text-muted-foreground/40 opacity-0 transition-opacity group-hover/item:opacity-100" />
                                     {item.icon ? (
-                                      <span className="shrink-0">{item.icon}</span>
+                                      <span className="shrink-0">
+                                        {item.icon}
+                                      </span>
                                     ) : isCustomFolder ? (
                                       <IconFolders className="size-4 shrink-0 text-primary" />
                                     ) : isCustomLink ? (
@@ -2097,13 +2210,15 @@ export function SidebarCanvasEditor({
                                     ) : (
                                       <IconFolder className="size-4 shrink-0" />
                                     )}
-                                    <span className="truncate">{item.label}</span>
+                                    <span className="truncate">
+                                      {item.label}
+                                    </span>
                                   </span>
 
                                   {isMergeTarget && (
                                     <Badge
                                       variant="secondary"
-                                      className="h-4 px-1 text-[8px] bg-primary/30 text-primary border border-primary/40 font-bold uppercase animate-pulse"
+                                      className="h-4 animate-pulse border border-primary/40 bg-primary/30 px-1 text-[8px] font-bold text-primary uppercase"
                                     >
                                       Merge
                                     </Badge>
@@ -2147,9 +2262,17 @@ export function SidebarCanvasEditor({
                                           section.section || ""
                                         )
                                       }
-                                      className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 group-hover/item:opacity-100 hover:text-foreground transition-all"
-                                      title={section.section ? "Rename Section" : "Name Section"}
-                                      aria-label={section.section ? "Rename Section" : "Name Section"}
+                                      className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 transition-all group-hover/item:opacity-100 hover:text-foreground"
+                                      title={
+                                        section.section
+                                          ? "Rename Section"
+                                          : "Name Section"
+                                      }
+                                      aria-label={
+                                        section.section
+                                          ? "Rename Section"
+                                          : "Name Section"
+                                      }
                                     >
                                       <IconPencil className="size-3.5" />
                                     </button>
@@ -2164,7 +2287,7 @@ export function SidebarCanvasEditor({
                                         secKey
                                       )
                                     }
-                                    className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 group-hover/item:opacity-100 hover:bg-destructive/10 hover:text-destructive transition-all"
+                                    className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 transition-all group-hover/item:opacity-100 hover:bg-destructive/10 hover:text-destructive"
                                     title={t("removeFromSidebar")}
                                     aria-label={t("removeFromSidebar")}
                                   >
@@ -2178,9 +2301,15 @@ export function SidebarCanvasEditor({
                                 <SidebarMenuSub className="ms-3.5 me-0 mt-1 border-s border-sidebar-border/60 ps-2 pe-0">
                                   {item.children!.map((child, cIdx) => {
                                     const childKey = getItemKey(child)
-                                    const isChildTarget = dropTarget?.type === "item" && dropTarget.key === childKey
-                                    const isBefore = isChildTarget && dropTarget.position === "before"
-                                    const isAfter = isChildTarget && dropTarget.position === "after"
+                                    const isChildTarget =
+                                      dropTarget?.type === "item" &&
+                                      dropTarget.key === childKey
+                                    const isBefore =
+                                      isChildTarget &&
+                                      dropTarget.position === "before"
+                                    const isAfter =
+                                      isChildTarget &&
+                                      dropTarget.position === "after"
 
                                     return (
                                       <SidebarMenuSubItem
@@ -2200,26 +2329,47 @@ export function SidebarCanvasEditor({
                                           e.preventDefault()
                                           e.stopPropagation()
                                           e.dataTransfer.dropEffect = "move"
-                                          if (dragged && dragged.key === childKey) return
+                                          if (
+                                            dragged &&
+                                            dragged.key === childKey
+                                          )
+                                            return
 
-                                          const rect = e.currentTarget.getBoundingClientRect()
-                                          const relY = (e.clientY - rect.top) / rect.height
-                                          const pos = relY < 0.5 ? "before" : "after"
-                                          if (dropTarget?.key !== childKey || dropTarget?.position !== pos) {
-                                            setDropTarget({ type: "item", key: childKey, position: pos })
+                                          const rect =
+                                            e.currentTarget.getBoundingClientRect()
+                                          const relY =
+                                            (e.clientY - rect.top) / rect.height
+                                          const pos =
+                                            relY < 0.5 ? "before" : "after"
+                                          if (
+                                            dropTarget?.key !== childKey ||
+                                            dropTarget?.position !== pos
+                                          ) {
+                                            setDropTarget({
+                                              type: "item",
+                                              key: childKey,
+                                              position: pos,
+                                            })
                                           }
                                         }}
                                         onDrop={(e) => {
                                           e.preventDefault()
                                           e.stopPropagation()
-                                          const raw = e.dataTransfer?.getData("application/iris-dnd")
-                                          let payload: DragPayload | null = dragged
+                                          const raw = e.dataTransfer?.getData(
+                                            "application/iris-dnd"
+                                          )
+                                          let payload: DragPayload | null =
+                                            dragged
                                           if (raw) {
                                             try {
                                               payload = JSON.parse(raw)
                                             } catch {}
                                           }
-                                          if (!payload || payload.key === childKey) return
+                                          if (
+                                            !payload ||
+                                            payload.key === childKey
+                                          )
+                                            return
                                           handleDropChildOnArrowMenu(
                                             itemKey,
                                             secKey,
@@ -2230,14 +2380,17 @@ export function SidebarCanvasEditor({
                                         }}
                                         className={cn(
                                           "group/subitem relative flex items-center justify-between rounded-lg transition-all",
-                                          isBefore && "border-t-2 border-t-primary",
-                                          isAfter && "border-b-2 border-b-primary",
-                                          dragged?.key === childKey && "opacity-30 border border-dashed border-primary"
+                                          isBefore &&
+                                            "border-t-2 border-t-primary",
+                                          isAfter &&
+                                            "border-b-2 border-b-primary",
+                                          dragged?.key === childKey &&
+                                            "border border-dashed border-primary opacity-30"
                                         )}
                                       >
                                         <SidebarMenuSubButton className="w-full justify-between gap-2 text-xs">
                                           <span className="flex min-w-0 flex-1 items-center gap-2">
-                                            <IconGripVertical className="size-3 text-muted-foreground/40 opacity-0 group-hover/subitem:opacity-100 transition-opacity shrink-0" />
+                                            <IconGripVertical className="size-3 shrink-0 text-muted-foreground/40 opacity-0 transition-opacity group-hover/subitem:opacity-100" />
                                             {child.icon && (
                                               <span className="size-3.5 shrink-0">
                                                 {child.icon}
@@ -2254,9 +2407,12 @@ export function SidebarCanvasEditor({
                                             type="button"
                                             onClick={(e) => {
                                               e.stopPropagation()
-                                              handlePromoteToPrimary(itemKey, childKey)
+                                              handlePromoteToPrimary(
+                                                itemKey,
+                                                childKey
+                                              )
                                             }}
-                                            className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 group-hover/subitem:opacity-100 hover:text-primary transition-all"
+                                            className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 transition-all group-hover/subitem:opacity-100 hover:text-primary"
                                             title="Make primary item"
                                             aria-label="Make primary item"
                                           >
@@ -2266,9 +2422,12 @@ export function SidebarCanvasEditor({
                                             type="button"
                                             onClick={(e) => {
                                               e.stopPropagation()
-                                              handleRemoveItemFromSidebar(childKey, secKey)
+                                              handleRemoveItemFromSidebar(
+                                                childKey,
+                                                secKey
+                                              )
                                             }}
-                                            className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 group-hover/subitem:opacity-100 hover:text-destructive transition-all"
+                                            className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 transition-all group-hover/subitem:opacity-100 hover:text-destructive"
                                             title={t("removeFromSidebar")}
                                             aria-label={t("removeFromSidebar")}
                                           >
@@ -2285,14 +2444,21 @@ export function SidebarCanvasEditor({
                                       e.preventDefault()
                                       e.stopPropagation()
                                       e.dataTransfer.dropEffect = "move"
-                                      if (dropTarget?.key !== `${itemKey}-sub-end`) {
-                                        setDropTarget({ type: "item", key: `${itemKey}-sub-end` })
+                                      if (
+                                        dropTarget?.key !== `${itemKey}-sub-end`
+                                      ) {
+                                        setDropTarget({
+                                          type: "item",
+                                          key: `${itemKey}-sub-end`,
+                                        })
                                       }
                                     }}
                                     onDrop={(e) => {
                                       e.preventDefault()
                                       e.stopPropagation()
-                                      const raw = e.dataTransfer?.getData("application/iris-dnd")
+                                      const raw = e.dataTransfer?.getData(
+                                        "application/iris-dnd"
+                                      )
                                       let payload: DragPayload | null = dragged
                                       if (raw) {
                                         try {
@@ -2300,12 +2466,16 @@ export function SidebarCanvasEditor({
                                         } catch {}
                                       }
                                       if (!payload) return
-                                      handleDropChildOnArrowMenu(itemKey, secKey, payload.key)
+                                      handleDropChildOnArrowMenu(
+                                        itemKey,
+                                        secKey,
+                                        payload.key
+                                      )
                                     }}
                                     className={cn(
-                                      "flex items-center justify-center gap-1 rounded-xl border border-dashed py-1 text-[11px] transition-all select-none cursor-default my-0.5",
+                                      "my-0.5 flex cursor-default items-center justify-center gap-1 rounded-xl border border-dashed py-1 text-[11px] transition-all select-none",
                                       dropTarget?.key === `${itemKey}-sub-end`
-                                        ? "border-primary bg-primary/10 text-primary font-semibold ring-2 ring-primary"
+                                        ? "border-primary bg-primary/10 font-semibold text-primary ring-2 ring-primary"
                                         : "border-border/40 text-muted-foreground/50 hover:border-border hover:text-muted-foreground"
                                     )}
                                   >
@@ -2323,11 +2493,10 @@ export function SidebarCanvasEditor({
                 </SidebarGroup>
               )
             })}
-
           </SidebarContent>
 
           {/* Real SidebarFooter with IrisUserMenu */}
-          <SidebarFooter className="border-t border-sidebar-border/60 p-2 shrink-0">
+          <SidebarFooter className="shrink-0 border-t border-sidebar-border/60 p-2">
             <IrisUserMenu />
           </SidebarFooter>
         </Sidebar>
@@ -2339,7 +2508,7 @@ export function SidebarCanvasEditor({
   // RENDER ACTUAL HORIZONTAL IRIS HEADER / NAVBAR
   // ==============================================================
   const renderActualHorizontalNavbar = (
-    <div className="flex flex-col gap-2.5 w-full">
+    <div className="flex w-full flex-col gap-2.5">
       <header
         onDragOver={(e) => {
           if (e.target === e.currentTarget) {
@@ -2408,7 +2577,7 @@ export function SidebarCanvasEditor({
               handleDropToNewSection(payload)
             }
           }}
-          className="flex min-w-0 flex-1 items-center justify-start overflow-x-auto no-scrollbar scrollbar-none px-2 py-1 mx-2 scroll-smooth"
+          className="mx-2 no-scrollbar flex min-w-0 flex-1 scrollbar-none items-center justify-start overflow-x-auto scroll-smooth px-2 py-1"
         >
           <div
             onDragOver={(e) => {
@@ -2434,547 +2603,951 @@ export function SidebarCanvasEditor({
                 handleDropToNewSection(payload)
               }
             }}
-            className="flex items-center gap-1 rounded-2xl border border-border/60 bg-muted/30 p-1 shadow-2xs backdrop-blur-md shrink-0 mx-auto"
+            className="mx-auto flex shrink-0 items-center gap-1 rounded-2xl border border-border/60 bg-muted/30 p-1 shadow-2xs backdrop-blur-md"
           >
-          {configuredSections.map((section: SidebarSection) => {
-            const secKey = getSectionKey(section)
-            if (section.section?.startsWith("#$")) return null
+            {configuredSections.map((section: SidebarSection) => {
+              const secKey = getSectionKey(section)
+              if (section.section?.startsWith("#$")) return null
 
-            const isCustomSec = secKey.startsWith("group-sec:")
-            const visibleItems = section.items.filter(
-              (item: SidebarItem) => (item.position ?? 0) >= 0
-            )
+              const isCustomSec = secKey.startsWith("group-sec:")
+              const visibleItems = section.items.filter(
+                (item: SidebarItem) => (item.position ?? 0) >= 0
+              )
 
-            const hasSectionTitle = Boolean(
-              section.section && section.section.trim() !== ""
-            )
+              const hasSectionTitle = Boolean(
+                section.section && section.section.trim() !== ""
+              )
 
-            const isSecBeforeTarget =
-              dropTarget?.type === "section-zone" &&
-              dropTarget.key === secKey &&
-              dropTarget.position === "before"
-            const isSecAfterTarget =
-              dropTarget?.type === "section-zone" &&
-              dropTarget.key === secKey &&
-              dropTarget.position === "after"
-            const isSecInsideTarget =
-              dropTarget?.type === "section-zone" &&
-              dropTarget.key === secKey &&
-              (!dropTarget.position || dropTarget.position === "inside")
+              const isSecBeforeTarget =
+                dropTarget?.type === "section-zone" &&
+                dropTarget.key === secKey &&
+                dropTarget.position === "before"
+              const isSecAfterTarget =
+                dropTarget?.type === "section-zone" &&
+                dropTarget.key === secKey &&
+                dropTarget.position === "after"
+              const isSecInsideTarget =
+                dropTarget?.type === "section-zone" &&
+                dropTarget.key === secKey &&
+                (!dropTarget.position || dropTarget.position === "inside")
 
-            // CASE 1: Dropdown by section (if label not empty, e.g. Library, Servarr)
-            if (hasSectionTitle) {
-              const isSectionActive = visibleItems.some((item) => {
-                if (item.isActive) return true
-                if (isRouteActive(pathname, item.href)) return true
-                if (item.children?.some((c) => isRouteActive(pathname, c.href)))
-                  return true
-                return false
-              })
+              // CASE 1: Dropdown by section (if label not empty, e.g. Library, Servarr)
+              if (hasSectionTitle) {
+                const isSectionActive = visibleItems.some((item) => {
+                  if (item.isActive) return true
+                  if (isRouteActive(pathname, item.href)) return true
+                  if (
+                    item.children?.some((c) => isRouteActive(pathname, c.href))
+                  )
+                    return true
+                  return false
+                })
 
-              return (
-                <div
-                  key={secKey}
-                  draggable={true}
-                  onDragStart={(e) => {
-                    handleDragStart(e, {
-                      type: "section",
-                      key: secKey,
-                      label: section.section!,
-                    })
-                  }}
-                  onDragEnd={handleDragEnd}
-                  onDragOver={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    e.dataTransfer.dropEffect = "move"
-
-                    const raw = e.dataTransfer?.getData("application/iris-dnd")
-                    let payload: DragPayload | null = dragged
-                    if (raw) {
-                      try {
-                        payload = JSON.parse(raw)
-                      } catch {}
-                    }
-                    if (payload && payload.type === "section" && payload.key === secKey) return
-
-                    const rect = e.currentTarget.getBoundingClientRect()
-                    const relX = (e.clientX - rect.left) / rect.width
-                    let pos: "before" | "after" | "inside"
-                    if (payload?.type === "section") {
-                      if (relX < 0.25) pos = "before"
-                      else if (relX > 0.75) pos = "after"
-                      else pos = "inside"
-                    } else {
-                      if (relX < 0.25) pos = "before"
-                      else if (relX > 0.75) pos = "after"
-                      else pos = "inside"
-                    }
-
-                    if (
-                      dropTarget?.key !== secKey ||
-                      dropTarget?.type !== "section-zone" ||
-                      dropTarget?.position !== pos
-                    ) {
-                      setDropTarget({
-                        type: "section-zone",
-                        key: secKey,
-                        position: pos,
-                      })
-                    }
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    const pos = dropTarget?.position
-                    const raw = e.dataTransfer?.getData("application/iris-dnd")
-                    let payload: DragPayload | null = dragged
-                    if (raw) {
-                      try {
-                        payload = JSON.parse(raw)
-                      } catch {}
-                    }
-                    if (payload && payload.type === "section" && payload.key === secKey) return
-                    handleDropOnSection(e, secKey, undefined, payload, pos)
-                  }}
-                  className={cn(
-                    "group/sec flex items-center rounded-xl transition-all duration-200 border cursor-grab active:cursor-grabbing",
-                    isSectionActive
-                      ? "border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground border-transparent",
-                    openDropdownSecKey === secKey && "bg-muted/80 text-foreground",
-                    isSecBeforeTarget && "border-s-2 border-s-primary",
-                    isSecAfterTarget && "border-e-2 border-e-primary",
-                    isSecInsideTarget && "ring-2 ring-primary ring-dashed bg-primary/10",
-                    dragged?.type === "section" && dragged.key === secKey && "opacity-30 border border-dashed border-primary"
-                  )}
-                >
-                  {/* Grip Handle for Section Dragging */}
+                return (
                   <div
-                    className="flex items-center ps-2 pe-0.5 py-1.5 text-muted-foreground/40 hover:text-foreground select-none pointer-events-none"
-                    title="Drag to reorder section"
-                  >
-                    <IconGripVertical className="size-3" />
-                  </div>
-
-                  <PopoverTrigger
-                    isOpen={openDropdownSecKey === secKey}
-                    onOpenChange={(isOpen) => {
-                      if (!isOpen && dragged) return
-                      setOpenDropdownSecKey(isOpen ? secKey : null)
+                    key={secKey}
+                    draggable={true}
+                    onDragStart={(e) => {
+                      handleDragStart(e, {
+                        type: "section",
+                        key: secKey,
+                        label: section.section!,
+                      })
                     }}
+                    onDragEnd={handleDragEnd}
+                    onDragOver={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      e.dataTransfer.dropEffect = "move"
+
+                      const raw = e.dataTransfer?.getData(
+                        "application/iris-dnd"
+                      )
+                      let payload: DragPayload | null = dragged
+                      if (raw) {
+                        try {
+                          payload = JSON.parse(raw)
+                        } catch {}
+                      }
+                      if (
+                        payload &&
+                        payload.type === "section" &&
+                        payload.key === secKey
+                      )
+                        return
+
+                      const rect = e.currentTarget.getBoundingClientRect()
+                      const relX = (e.clientX - rect.left) / rect.width
+                      let pos: "before" | "after" | "inside"
+                      if (payload?.type === "section") {
+                        if (relX < 0.25) pos = "before"
+                        else if (relX > 0.75) pos = "after"
+                        else pos = "inside"
+                      } else {
+                        if (relX < 0.25) pos = "before"
+                        else if (relX > 0.75) pos = "after"
+                        else pos = "inside"
+                      }
+
+                      if (
+                        dropTarget?.key !== secKey ||
+                        dropTarget?.type !== "section-zone" ||
+                        dropTarget?.position !== pos
+                      ) {
+                        setDropTarget({
+                          type: "section-zone",
+                          key: secKey,
+                          position: pos,
+                        })
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      const pos = dropTarget?.position
+                      const raw = e.dataTransfer?.getData(
+                        "application/iris-dnd"
+                      )
+                      let payload: DragPayload | null = dragged
+                      if (raw) {
+                        try {
+                          payload = JSON.parse(raw)
+                        } catch {}
+                      }
+                      if (
+                        payload &&
+                        payload.type === "section" &&
+                        payload.key === secKey
+                      )
+                        return
+                      handleDropOnSection(e, secKey, undefined, payload, pos)
+                    }}
+                    className={cn(
+                      "group/sec flex cursor-grab items-center rounded-xl border transition-all duration-200 active:cursor-grabbing",
+                      isSectionActive
+                        ? "border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20"
+                        : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                      openDropdownSecKey === secKey &&
+                        "bg-muted/80 text-foreground",
+                      isSecBeforeTarget && "border-s-2 border-s-primary",
+                      isSecAfterTarget && "border-e-2 border-e-primary",
+                      isSecInsideTarget &&
+                        "ring-dashed bg-primary/10 ring-2 ring-primary",
+                      dragged?.type === "section" &&
+                        dragged.key === secKey &&
+                        "border border-dashed border-primary opacity-30"
+                    )}
                   >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-none px-1.5 py-1.5 text-xs font-semibold whitespace-nowrap bg-transparent hover:bg-transparent shadow-none border-none text-inherit h-auto"
+                    {/* Grip Handle for Section Dragging */}
+                    <div
+                      className="pointer-events-none flex items-center py-1.5 ps-2 pe-0.5 text-muted-foreground/40 select-none hover:text-foreground"
+                      title="Drag to reorder section"
                     >
-                      <span>{section.section}</span>
-                      {isSecInsideTarget && (
-                        <Badge
-                          variant="secondary"
-                          className="h-4 px-1 text-[8px] bg-primary/30 text-primary border border-primary/40 font-bold uppercase animate-pulse ms-1"
-                        >
-                          Merge
-                        </Badge>
-                      )}
-                      <IconChevronDown
-                        className={cn(
-                          "size-3.5 opacity-60 transition-transform duration-200",
-                          openDropdownSecKey === secKey && "rotate-180"
-                        )}
-                      />
-                    </Button>
+                      <IconGripVertical className="size-3" />
+                    </div>
 
-                    <Popover
-                      placement="bottom start"
-                      offset={8}
-                      isNonModal={true}
-                      className="z-50 min-w-56 w-auto origin-(--trigger-anchor-point) flex flex-col gap-1 rounded-2xl border border-border/70 bg-popover/90 p-2 text-popover-foreground shadow-xl backdrop-blur-2xl backdrop-saturate-150 outline-hidden"
+                    <PopoverTrigger
+                      isOpen={openDropdownSecKey === secKey}
+                      onOpenChange={(isOpen) => {
+                        if (!isOpen && dragged) return
+                        setOpenDropdownSecKey(isOpen ? secKey : null)
+                      }}
                     >
-                      <div
-                        onDragOver={(e) => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          e.dataTransfer.dropEffect = "move"
-                        }}
-                        onDrop={(e) => {
-                          e.preventDefault()
-                          e.stopPropagation()
-                          handleDropOnSection(e, secKey)
-                        }}
-                        className="flex flex-col gap-1 w-full"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        className="flex h-auto shrink-0 cursor-pointer items-center gap-1.5 rounded-none border-none bg-transparent px-1.5 py-1.5 text-xs font-semibold whitespace-nowrap text-inherit shadow-none hover:bg-transparent"
                       >
-                        <div className="flex items-center justify-between px-2 py-1">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase select-none truncate">
-                              {section.section}
-                            </span>
-                            {isCustomSec && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  handleStartRenameSection(secKey, section.section || "")
-                                }}
-                                className="cursor-pointer rounded p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                                title="Rename Section"
-                                aria-label="Rename Section"
-                              >
-                                <IconPencil className="size-3" />
-                              </button>
-                            )}
-                          </div>
-                          <Badge variant="outline" className="text-[9px] shrink-0">
-                            {visibleItems.length} items
-                          </Badge>
-                        </div>
-                        <div className="h-px w-full bg-border/60 my-0.5" />
-
-                        {visibleItems.length === 0 ? (
-                          <div
-                            onDragOver={(e) => {
-                              e.preventDefault()
-                              e.stopPropagation()
-                              e.dataTransfer.dropEffect = "move"
-                              if (dropTarget?.key !== `${secKey}-empty`) {
-                                setDropTarget({ type: "item", key: `${secKey}-empty` })
-                              }
-                            }}
-                            onDrop={(e) => {
-                              e.preventDefault()
-                              e.stopPropagation()
-                              handleDropOnSection(e, secKey, 0)
-                            }}
-                            className={cn(
-                              "flex flex-col items-center justify-center gap-1.5 px-3 py-6 text-center text-xs rounded-xl border border-dashed transition-all",
-                              dropTarget?.key === `${secKey}-empty`
-                                ? "border-primary bg-primary/10 text-primary font-semibold ring-2 ring-primary"
-                                : "border-border/60 text-muted-foreground/60 italic"
-                            )}
+                        <span>{section.section}</span>
+                        {isSecInsideTarget && (
+                          <Badge
+                            variant="secondary"
+                            className="ms-1 h-4 animate-pulse border border-primary/40 bg-primary/30 px-1 text-[8px] font-bold text-primary uppercase"
                           >
-                            <IconInbox className="size-4 opacity-60" />
-                            <span>{t("dropToAdd")}</span>
-                          </div>
-                        ) : (
-                          <div className="flex flex-col gap-0.5 max-h-60 overflow-y-auto no-scrollbar">
-                            {visibleItems.map((item, itemIdx) => {
-                              const itemKey = getItemKey(item)
-                              const hasChildren = Boolean(
-                                item.children && item.children.length > 0
-                              )
-                              const isItemActive = isRouteActive(pathname, item.href)
-                              const isItemTarget =
-                                dropTarget?.type === "item" && dropTarget.key === itemKey
-                              const isMergeTarget = isItemTarget && dropTarget.position === "inside"
-                              const isBeforeTarget = isItemTarget && dropTarget.position === "before"
-                              const isAfterTarget = isItemTarget && dropTarget.position === "after"
+                            Merge
+                          </Badge>
+                        )}
+                        <IconChevronDown
+                          className={cn(
+                            "size-3.5 opacity-60 transition-transform duration-200",
+                            openDropdownSecKey === secKey && "rotate-180"
+                          )}
+                        />
+                      </Button>
 
-                              return (
-                                <div
-                                  key={itemKey}
-                                  draggable={true}
-                                  onDragStart={(e) => {
+                      <Popover
+                        placement="bottom start"
+                        offset={8}
+                        isNonModal={true}
+                        className="z-50 flex w-auto min-w-56 origin-(--trigger-anchor-point) flex-col gap-1 rounded-2xl border border-border/70 bg-popover/90 p-2 text-popover-foreground shadow-xl outline-hidden backdrop-blur-2xl backdrop-saturate-150"
+                      >
+                        <div
+                          onDragOver={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            e.dataTransfer.dropEffect = "move"
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            handleDropOnSection(e, secKey)
+                          }}
+                          className="flex w-full flex-col gap-1"
+                        >
+                          <div className="flex items-center justify-between px-2 py-1">
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <span className="truncate text-[10px] font-bold tracking-wider text-muted-foreground uppercase select-none">
+                                {section.section}
+                              </span>
+                              {isCustomSec && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
                                     e.stopPropagation()
-                                    handleDragStart(e, {
-                                      type: "sidebar-item",
-                                      key: itemKey,
-                                      sourceSectionKey: secKey,
-                                      label: item.label,
-                                    })
+                                    handleStartRenameSection(
+                                      secKey,
+                                      section.section || ""
+                                    )
                                   }}
-                                  onDragEnd={handleDragEnd}
-                                  onDragOver={(e) => {
-                                    e.preventDefault()
-                                    e.stopPropagation()
-                                    e.dataTransfer.dropEffect = "move"
-
-                                    if (!dragged) return
-                                    if (dragged.key === itemKey) return
-
-                                    const rect = e.currentTarget.getBoundingClientRect()
-                                    const relY = (e.clientY - rect.top) / rect.height
-                                    let pos: "before" | "after" | "inside"
-                                    if (relY < 0.25) pos = "before"
-                                    else if (relY > 0.75) pos = "after"
-                                    else pos = "inside"
-
-                                    if (dropTarget?.key !== itemKey || dropTarget?.position !== pos) {
-                                      setDropTarget({ type: "item", key: itemKey, position: pos })
-                                    }
-                                  }}
-                                  onDrop={(e) => {
-                                    e.preventDefault()
-                                    e.stopPropagation()
-
-                                    const pos = dropTarget?.position
-                                    const raw = e.dataTransfer?.getData("application/iris-dnd")
-                                    let payload: DragPayload | null = dragged
-                                    if (raw) {
-                                      try {
-                                        payload = JSON.parse(raw)
-                                      } catch {}
-                                    }
-
-                                    if (!payload || (payload.type !== "sidebar-item" && payload.type !== "inventory-item")) return
-                                     if (payload.key === itemKey) return
-
-                                    if (pos === "inside") {
-                                      if (hasChildren) {
-                                        handleDropChildOnArrowMenu(itemKey, secKey, payload.key)
-                                        setDragged(null)
-                                        setDropTarget(null)
-                                        return
-                                      }
-                                      setMergeModal({
-                                        sourceItem: {
-                                          key: payload.key,
-                                          label: payload.label || payload.key,
-                                        },
-                                        targetItem: {
-                                          key: itemKey,
-                                          label: item.label,
-                                        },
-                                        targetSectionKey: secKey,
-                                      })
-                                      setMergeGroupName("")
-                                      setMergeGroupType("section")
-                                      setDragged(null)
-                                      setDropTarget(null)
-                                      return
-                                    }
-
-                                    const insertIdx = pos === "after" ? itemIdx + 1 : itemIdx
-                                    handleDropOnSection(e, secKey, insertIdx, payload, pos, itemKey)
-                                  }}
-                                  className={cn(
-                                    "group/ditem flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs hover:bg-muted/60 transition-all select-none cursor-grab active:cursor-grabbing",
-                                    isBeforeTarget && "border-t-2 border-t-primary",
-                                    isAfterTarget && "border-b-2 border-b-primary",
-                                    isMergeTarget && "ring-2 ring-primary bg-primary/20 scale-[1.02] shadow-xs",
-                                    isItemTarget && !isMergeTarget && !isBeforeTarget && !isAfterTarget && "ring-2 ring-primary bg-primary/15",
-                                    dragged?.key === itemKey && "opacity-30 border border-dashed border-primary"
-                                  )}
+                                  className="cursor-pointer rounded p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                  title="Rename Section"
+                                  aria-label="Rename Section"
                                 >
-                                  <div className="flex items-center gap-2 truncate min-w-0">
-                                    <IconGripVertical className="size-3 text-muted-foreground/40 opacity-0 group-hover/ditem:opacity-100 transition-opacity shrink-0" />
-                                    {item.icon && (
-                                      <span className="size-3.5 shrink-0 text-muted-foreground">
-                                        {item.icon}
-                                      </span>
-                                    )}
-                                    <span
-                                      className={cn(
-                                        "truncate font-medium",
-                                        isItemActive && "text-primary font-bold"
-                                      )}
-                                    >
-                                      {item.label}
-                                    </span>
-                                  </div>
+                                  <IconPencil className="size-3" />
+                                </button>
+                              )}
+                            </div>
+                            <Badge
+                              variant="outline"
+                              className="shrink-0 text-[9px]"
+                            >
+                              {visibleItems.length} items
+                            </Badge>
+                          </div>
+                          <div className="my-0.5 h-px w-full bg-border/60" />
 
-                                  <div className="flex items-center gap-1 shrink-0">
-                                    {isMergeTarget && (
-                                      <Badge variant="secondary" className="h-4 px-1 text-[8px] bg-primary/30 text-primary border border-primary/40 font-bold uppercase animate-pulse">
-                                        Merge
-                                      </Badge>
-                                    )}
-                                    {item.badge && !isMergeTarget && (
-                                      <Badge
-                                        variant="secondary"
-                                        className="h-4 px-1.5 text-[9px]"
-                                      >
-                                        {item.badge}
-                                      </Badge>
-                                    )}
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        handleRemoveItemFromSidebar(itemKey, secKey)
-                                      }}
-                                      className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 group-hover/ditem:opacity-100 hover:bg-destructive/10 hover:text-destructive transition-all"
-                                      title={t("removeFromSidebar")}
-                                      aria-label={t("removeFromSidebar")}
-                                    >
-                                      <IconX className="size-3.5" />
-                                    </button>
-                                  </div>
-                                </div>
-                              )
-                            })}
-
-                            {/* Dropzone at bottom of dropdown list to append */}
+                          {visibleItems.length === 0 ? (
                             <div
                               onDragOver={(e) => {
                                 e.preventDefault()
                                 e.stopPropagation()
                                 e.dataTransfer.dropEffect = "move"
-                                if (dropTarget?.key !== `${secKey}-bottom`) {
-                                  setDropTarget({ type: "item", key: `${secKey}-bottom` })
+                                if (dropTarget?.key !== `${secKey}-empty`) {
+                                  setDropTarget({
+                                    type: "item",
+                                    key: `${secKey}-empty`,
+                                  })
                                 }
                               }}
                               onDrop={(e) => {
                                 e.preventDefault()
                                 e.stopPropagation()
-                                const raw = e.dataTransfer?.getData("application/iris-dnd")
-                                let payload: DragPayload | null = dragged
-                                if (raw) {
-                                  try {
-                                    payload = JSON.parse(raw)
-                                  } catch {}
-                                }
-                                handleDropOnSection(e, secKey, visibleItems.length, payload)
+                                handleDropOnSection(e, secKey, 0)
                               }}
                               className={cn(
-                                "flex items-center justify-center gap-1 rounded-xl border border-dashed py-1.5 mt-1 text-[11px] transition-all select-none cursor-default",
-                                dropTarget?.key === `${secKey}-bottom`
-                                  ? "border-primary bg-primary/10 text-primary font-semibold ring-2 ring-primary"
-                                  : "border-border/40 text-muted-foreground/50 hover:border-border hover:text-muted-foreground"
+                                "flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-3 py-6 text-center text-xs transition-all",
+                                dropTarget?.key === `${secKey}-empty`
+                                  ? "border-primary bg-primary/10 font-semibold text-primary ring-2 ring-primary"
+                                  : "border-border/60 text-muted-foreground/60 italic"
                               )}
                             >
-                              <IconPlus className="size-3" />
+                              <IconInbox className="size-4 opacity-60" />
                               <span>{t("dropToAdd")}</span>
                             </div>
-                          </div>
-                        )}
-                      </div>
-                    </Popover>
-                  </PopoverTrigger>
+                          ) : (
+                            <div className="no-scrollbar flex max-h-60 flex-col gap-0.5 overflow-y-auto">
+                              {visibleItems.map((item, itemIdx) => {
+                                const itemKey = getItemKey(item)
+                                const hasChildren = Boolean(
+                                  item.children && item.children.length > 0
+                                )
+                                const isItemActive = isRouteActive(
+                                  pathname,
+                                  item.href
+                                )
+                                const isItemTarget =
+                                  dropTarget?.type === "item" &&
+                                  dropTarget.key === itemKey
+                                const isMergeTarget =
+                                  isItemTarget &&
+                                  dropTarget.position === "inside"
+                                const isBeforeTarget =
+                                  isItemTarget &&
+                                  dropTarget.position === "before"
+                                const isAfterTarget =
+                                  isItemTarget &&
+                                  dropTarget.position === "after"
 
-                  {/* Rename section button */}
-                  {isCustomSec && (
+                                return (
+                                  <div
+                                    key={itemKey}
+                                    draggable={true}
+                                    onDragStart={(e) => {
+                                      e.stopPropagation()
+                                      handleDragStart(e, {
+                                        type: "sidebar-item",
+                                        key: itemKey,
+                                        sourceSectionKey: secKey,
+                                        label: item.label,
+                                      })
+                                    }}
+                                    onDragEnd={handleDragEnd}
+                                    onDragOver={(e) => {
+                                      e.preventDefault()
+                                      e.stopPropagation()
+                                      e.dataTransfer.dropEffect = "move"
+
+                                      if (!dragged) return
+                                      if (dragged.key === itemKey) return
+
+                                      const rect =
+                                        e.currentTarget.getBoundingClientRect()
+                                      const relY =
+                                        (e.clientY - rect.top) / rect.height
+                                      let pos: "before" | "after" | "inside"
+                                      if (relY < 0.25) pos = "before"
+                                      else if (relY > 0.75) pos = "after"
+                                      else pos = "inside"
+
+                                      if (
+                                        dropTarget?.key !== itemKey ||
+                                        dropTarget?.position !== pos
+                                      ) {
+                                        setDropTarget({
+                                          type: "item",
+                                          key: itemKey,
+                                          position: pos,
+                                        })
+                                      }
+                                    }}
+                                    onDrop={(e) => {
+                                      e.preventDefault()
+                                      e.stopPropagation()
+
+                                      const pos = dropTarget?.position
+                                      const raw = e.dataTransfer?.getData(
+                                        "application/iris-dnd"
+                                      )
+                                      let payload: DragPayload | null = dragged
+                                      if (raw) {
+                                        try {
+                                          payload = JSON.parse(raw)
+                                        } catch {}
+                                      }
+
+                                      if (
+                                        !payload ||
+                                        (payload.type !== "sidebar-item" &&
+                                          payload.type !== "inventory-item")
+                                      )
+                                        return
+                                      if (payload.key === itemKey) return
+
+                                      if (pos === "inside") {
+                                        if (hasChildren) {
+                                          handleDropChildOnArrowMenu(
+                                            itemKey,
+                                            secKey,
+                                            payload.key
+                                          )
+                                          setDragged(null)
+                                          setDropTarget(null)
+                                          return
+                                        }
+                                        setMergeModal({
+                                          sourceItem: {
+                                            key: payload.key,
+                                            label: payload.label || payload.key,
+                                          },
+                                          targetItem: {
+                                            key: itemKey,
+                                            label: item.label,
+                                          },
+                                          targetSectionKey: secKey,
+                                        })
+                                        setMergeGroupName("")
+                                        setMergeGroupType("section")
+                                        setDragged(null)
+                                        setDropTarget(null)
+                                        return
+                                      }
+
+                                      const insertIdx =
+                                        pos === "after" ? itemIdx + 1 : itemIdx
+                                      handleDropOnSection(
+                                        e,
+                                        secKey,
+                                        insertIdx,
+                                        payload,
+                                        pos,
+                                        itemKey
+                                      )
+                                    }}
+                                    className={cn(
+                                      "group/ditem flex cursor-grab items-center justify-between rounded-xl px-2.5 py-1.5 text-xs transition-all select-none hover:bg-muted/60 active:cursor-grabbing",
+                                      isBeforeTarget &&
+                                        "border-t-2 border-t-primary",
+                                      isAfterTarget &&
+                                        "border-b-2 border-b-primary",
+                                      isMergeTarget &&
+                                        "scale-[1.02] bg-primary/20 shadow-xs ring-2 ring-primary",
+                                      isItemTarget &&
+                                        !isMergeTarget &&
+                                        !isBeforeTarget &&
+                                        !isAfterTarget &&
+                                        "bg-primary/15 ring-2 ring-primary",
+                                      dragged?.key === itemKey &&
+                                        "border border-dashed border-primary opacity-30"
+                                    )}
+                                  >
+                                    <div className="flex min-w-0 items-center gap-2 truncate">
+                                      <IconGripVertical className="size-3 shrink-0 text-muted-foreground/40 opacity-0 transition-opacity group-hover/ditem:opacity-100" />
+                                      {item.icon && (
+                                        <span className="size-3.5 shrink-0 text-muted-foreground">
+                                          {item.icon}
+                                        </span>
+                                      )}
+                                      <span
+                                        className={cn(
+                                          "truncate font-medium",
+                                          isItemActive &&
+                                            "font-bold text-primary"
+                                        )}
+                                      >
+                                        {item.label}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex shrink-0 items-center gap-1">
+                                      {isMergeTarget && (
+                                        <Badge
+                                          variant="secondary"
+                                          className="h-4 animate-pulse border border-primary/40 bg-primary/30 px-1 text-[8px] font-bold text-primary uppercase"
+                                        >
+                                          Merge
+                                        </Badge>
+                                      )}
+                                      {item.badge && !isMergeTarget && (
+                                        <Badge
+                                          variant="secondary"
+                                          className="h-4 px-1.5 text-[9px]"
+                                        >
+                                          {item.badge}
+                                        </Badge>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation()
+                                          handleRemoveItemFromSidebar(
+                                            itemKey,
+                                            secKey
+                                          )
+                                        }}
+                                        className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 transition-all group-hover/ditem:opacity-100 hover:bg-destructive/10 hover:text-destructive"
+                                        title={t("removeFromSidebar")}
+                                        aria-label={t("removeFromSidebar")}
+                                      >
+                                        <IconX className="size-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                )
+                              })}
+
+                              {/* Dropzone at bottom of dropdown list to append */}
+                              <div
+                                onDragOver={(e) => {
+                                  e.preventDefault()
+                                  e.stopPropagation()
+                                  e.dataTransfer.dropEffect = "move"
+                                  if (dropTarget?.key !== `${secKey}-bottom`) {
+                                    setDropTarget({
+                                      type: "item",
+                                      key: `${secKey}-bottom`,
+                                    })
+                                  }
+                                }}
+                                onDrop={(e) => {
+                                  e.preventDefault()
+                                  e.stopPropagation()
+                                  const raw = e.dataTransfer?.getData(
+                                    "application/iris-dnd"
+                                  )
+                                  let payload: DragPayload | null = dragged
+                                  if (raw) {
+                                    try {
+                                      payload = JSON.parse(raw)
+                                    } catch {}
+                                  }
+                                  handleDropOnSection(
+                                    e,
+                                    secKey,
+                                    visibleItems.length,
+                                    payload
+                                  )
+                                }}
+                                className={cn(
+                                  "mt-1 flex cursor-default items-center justify-center gap-1 rounded-xl border border-dashed py-1.5 text-[11px] transition-all select-none",
+                                  dropTarget?.key === `${secKey}-bottom`
+                                    ? "border-primary bg-primary/10 font-semibold text-primary ring-2 ring-primary"
+                                    : "border-border/40 text-muted-foreground/50 hover:border-border hover:text-muted-foreground"
+                                )}
+                              >
+                                <IconPlus className="size-3" />
+                                <span>{t("dropToAdd")}</span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </Popover>
+                    </PopoverTrigger>
+
+                    {/* Rename section button */}
+                    {isCustomSec && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleStartRenameSection(
+                            secKey,
+                            section.section || ""
+                          )
+                        }}
+                        className="cursor-pointer rounded p-1 text-muted-foreground/40 opacity-0 transition-all group-hover/sec:opacity-100 hover:text-foreground"
+                        title="Rename Section"
+                        aria-label="Rename Section"
+                      >
+                        <IconPencil className="size-3" />
+                      </button>
+                    )}
+
+                    {/* Remove section button */}
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation()
-                        handleStartRenameSection(secKey, section.section || "")
+                        handleRemoveSection(secKey)
                       }}
-                      className="cursor-pointer rounded p-1 text-muted-foreground/40 opacity-0 group-hover/sec:opacity-100 hover:text-foreground transition-all"
-                      title="Rename Section"
-                      aria-label="Rename Section"
+                      className="cursor-pointer rounded p-1 pe-2 text-muted-foreground/40 opacity-0 transition-all group-hover/sec:opacity-100 hover:text-destructive"
+                      title={t("removeFromSidebar")}
+                      aria-label={t("removeFromSidebar")}
                     >
-                      <IconPencil className="size-3" />
+                      <IconX className="size-3" />
                     </button>
-                  )}
-
-                  {/* Remove section button */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleRemoveSection(secKey)
-                    }}
-                    className="cursor-pointer rounded p-1 pe-2 text-muted-foreground/40 opacity-0 group-hover/sec:opacity-100 hover:text-destructive transition-all"
-                    title={t("removeFromSidebar")}
-                    aria-label={t("removeFromSidebar")}
-                  >
-                    <IconX className="size-3" />
-                  </button>
-                </div>
-              )
-            }
-
-            // CASE 2: Section label is empty -> Render items directly as pills in the segmented bar (e.g. Home, Browse, Calendar)
-            return visibleItems.map((item, itemIdx) => {
-              const itemKey = getItemKey(item)
-              const hasChildren = Boolean(
-                item.children && item.children.length > 0
-              )
-              const isChildActive =
-                hasChildren &&
-                item.children!.some((c) => isRouteActive(pathname, c.href))
-              const isDirectActive =
-                item.isActive !== undefined
-                  ? item.isActive
-                  : isRouteActive(pathname, item.href)
-              const isActive = isDirectActive || isChildActive
-              const isItemTarget =
-                dropTarget?.type === "item" && dropTarget.key === itemKey
-              const isMergeTarget = isItemTarget && dropTarget.position === "inside"
-              const isBeforeTarget = isItemTarget && dropTarget.position === "before"
-              const isAfterTarget = isItemTarget && dropTarget.position === "after"
-
-              const handlePillDragOver = (e: React.DragEvent) => {
-                e.preventDefault()
-                e.stopPropagation()
-                e.dataTransfer.dropEffect = "move"
-
-                if (dragged && dragged.key === itemKey) return
-
-                const rect = e.currentTarget.getBoundingClientRect()
-                const relX = (e.clientX - rect.left) / rect.width
-                let pos: "before" | "after" | "inside"
-                if (dragged?.type === "section") {
-                  if (relX < 0.25) pos = "before"
-                  else if (relX > 0.75) pos = "after"
-                  else pos = "inside"
-                } else {
-                  if (relX < 0.25) pos = "before"
-                  else if (relX > 0.75) pos = "after"
-                  else pos = "inside"
-                }
-
-                if (dropTarget?.key !== itemKey || dropTarget?.position !== pos) {
-                  setDropTarget({ type: "item", key: itemKey, position: pos })
-                }
+                  </div>
+                )
               }
 
-              const handlePillDrop = (e: React.DragEvent) => {
-                e.preventDefault()
-                e.stopPropagation()
+              // CASE 2: Section label is empty -> Render items directly as pills in the segmented bar (e.g. Home, Browse, Calendar)
+              return visibleItems.map((item, itemIdx) => {
+                const itemKey = getItemKey(item)
+                const hasChildren = Boolean(
+                  item.children && item.children.length > 0
+                )
+                const isChildActive =
+                  hasChildren &&
+                  item.children!.some((c) => isRouteActive(pathname, c.href))
+                const isDirectActive =
+                  item.isActive !== undefined
+                    ? item.isActive
+                    : isRouteActive(pathname, item.href)
+                const isActive = isDirectActive || isChildActive
+                const isItemTarget =
+                  dropTarget?.type === "item" && dropTarget.key === itemKey
+                const isMergeTarget =
+                  isItemTarget && dropTarget.position === "inside"
+                const isBeforeTarget =
+                  isItemTarget && dropTarget.position === "before"
+                const isAfterTarget =
+                  isItemTarget && dropTarget.position === "after"
 
-                const pos = dropTarget?.position
-                const raw = e.dataTransfer?.getData("application/iris-dnd")
-                let payload: DragPayload | null = dragged
-                if (raw) {
-                  try {
-                    payload = JSON.parse(raw)
-                  } catch {}
+                const handlePillDragOver = (e: React.DragEvent) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  e.dataTransfer.dropEffect = "move"
+
+                  if (dragged && dragged.key === itemKey) return
+
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  const relX = (e.clientX - rect.left) / rect.width
+                  let pos: "before" | "after" | "inside"
+                  if (dragged?.type === "section") {
+                    if (relX < 0.25) pos = "before"
+                    else if (relX > 0.75) pos = "after"
+                    else pos = "inside"
+                  } else {
+                    if (relX < 0.25) pos = "before"
+                    else if (relX > 0.75) pos = "after"
+                    else pos = "inside"
+                  }
+
+                  if (
+                    dropTarget?.key !== itemKey ||
+                    dropTarget?.position !== pos
+                  ) {
+                    setDropTarget({ type: "item", key: itemKey, position: pos })
+                  }
                 }
 
-                if (!payload) return
-                if (payload.key === itemKey) return
+                const handlePillDrop = (e: React.DragEvent) => {
+                  e.preventDefault()
+                  e.stopPropagation()
 
-                if (payload.type === "section") {
-                  if (payload.key === secKey) return
-                  handleDropOnSection(e, secKey, undefined, payload, pos)
-                  return
-                }
+                  const pos = dropTarget?.position
+                  const raw = e.dataTransfer?.getData("application/iris-dnd")
+                  let payload: DragPayload | null = dragged
+                  if (raw) {
+                    try {
+                      payload = JSON.parse(raw)
+                    } catch {}
+                  }
 
-                if (payload.type !== "sidebar-item" && payload.type !== "inventory-item") return
+                  if (!payload) return
+                  if (payload.key === itemKey) return
 
-                if (pos === "inside") {
-                  if (hasChildren) {
-                    handleDropChildOnArrowMenu(itemKey, secKey, payload.key)
+                  if (payload.type === "section") {
+                    if (payload.key === secKey) return
+                    handleDropOnSection(e, secKey, undefined, payload, pos)
+                    return
+                  }
+
+                  if (
+                    payload.type !== "sidebar-item" &&
+                    payload.type !== "inventory-item"
+                  )
+                    return
+
+                  if (pos === "inside") {
+                    if (hasChildren) {
+                      handleDropChildOnArrowMenu(itemKey, secKey, payload.key)
+                      setDragged(null)
+                      setDropTarget(null)
+                      return
+                    }
+                    setMergeModal({
+                      sourceItem: {
+                        key: payload.key,
+                        label: payload.label || payload.key,
+                      },
+                      targetItem: {
+                        key: itemKey,
+                        label: item.label,
+                      },
+                      targetSectionKey: secKey,
+                    })
+                    setMergeGroupName("")
+                    setMergeGroupType("folder")
                     setDragged(null)
                     setDropTarget(null)
                     return
                   }
-                  setMergeModal({
-                    sourceItem: {
-                      key: payload.key,
-                      label: payload.label || payload.key,
-                    },
-                    targetItem: {
-                      key: itemKey,
-                      label: item.label,
-                    },
-                    targetSectionKey: secKey,
-                  })
-                  setMergeGroupName("")
-                  setMergeGroupType("folder")
-                  setDragged(null)
-                  setDropTarget(null)
-                  return
+
+                  const insertIdx = pos === "after" ? itemIdx + 1 : itemIdx
+                  handleDropOnSection(
+                    e,
+                    secKey,
+                    insertIdx,
+                    payload,
+                    pos,
+                    itemKey
+                  )
                 }
 
-                const insertIdx = pos === "after" ? itemIdx + 1 : itemIdx
-                handleDropOnSection(e, secKey, insertIdx, payload, pos, itemKey)
-              }
+                if (hasChildren) {
+                  return (
+                    <div
+                      key={itemKey}
+                      draggable={true}
+                      onDragStart={(e) =>
+                        handleDragStart(e, {
+                          type: "sidebar-item",
+                          key: itemKey,
+                          sourceSectionKey: secKey,
+                          label: item.label,
+                        })
+                      }
+                      onDragEnd={handleDragEnd}
+                      onDragOver={handlePillDragOver}
+                      onDrop={handlePillDrop}
+                      className={cn(
+                        "group flex shrink-0 cursor-grab items-center rounded-xl border transition-all duration-200 active:cursor-grabbing",
+                        isActive
+                          ? "border-primary/40 bg-primary/15 text-primary shadow-xs ring-1 ring-primary/20"
+                          : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                        isBeforeTarget && "border-s-2 border-s-primary",
+                        isAfterTarget && "border-e-2 border-e-primary",
+                        isMergeTarget &&
+                          "scale-[1.03] bg-primary/25 shadow-xs ring-2 ring-primary",
+                        isItemTarget &&
+                          !isMergeTarget &&
+                          !isBeforeTarget &&
+                          !isAfterTarget &&
+                          "bg-primary/20 ring-2 ring-primary",
+                        dragged?.key === itemKey &&
+                          "border border-dashed border-primary opacity-30"
+                      )}
+                    >
+                      <div className="flex cursor-pointer items-center gap-1.5 rounded-s-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors">
+                        {item.icon && (
+                          <span className="size-3.5 shrink-0">{item.icon}</span>
+                        )}
+                        <span>{item.label}</span>
+                        {isMergeTarget && (
+                          <Badge
+                            variant="secondary"
+                            className="h-4 animate-pulse border border-primary/40 bg-primary/30 px-1 text-[8px] font-bold text-primary uppercase"
+                          >
+                            {hasChildren ? "Add" : "Merge"}
+                          </Badge>
+                        )}
+                      </div>
 
-              if (hasChildren) {
+                      <span
+                        className={cn(
+                          "h-3.5 w-px shrink-0 transition-colors",
+                          isActive ? "bg-primary/30" : "bg-border/60"
+                        )}
+                      />
+
+                      <PopoverTrigger>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className={cn(
+                            "flex h-7 w-6 cursor-pointer items-center justify-center rounded-none p-0 transition-colors",
+                            isActive
+                              ? "text-primary hover:bg-primary/20"
+                              : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                          )}
+                          aria-label={`${item.label} options`}
+                        >
+                          <IconChevronDown className="size-3.5 opacity-70" />
+                        </Button>
+                        <Popover
+                          placement="bottom start"
+                          offset={8}
+                          isNonModal={true}
+                          className="z-50 flex w-auto min-w-48 origin-(--trigger-anchor-point) flex-col gap-0.5 rounded-2xl border border-border/70 bg-popover/95 p-1.5 text-popover-foreground shadow-xl outline-hidden backdrop-blur-2xl backdrop-saturate-150"
+                        >
+                          {item.children!.map((child, cIdx) => {
+                            const childKey = getItemKey(child)
+                            const isSubActive = isRouteActive(
+                              pathname,
+                              child.href
+                            )
+                            const isChildTarget =
+                              dropTarget?.type === "item" &&
+                              dropTarget.key === childKey
+                            const isBefore =
+                              isChildTarget && dropTarget.position === "before"
+                            const isAfter =
+                              isChildTarget && dropTarget.position === "after"
+
+                            return (
+                              <div
+                                key={childKey || cIdx}
+                                draggable={true}
+                                onDragStart={(e) => {
+                                  e.stopPropagation()
+                                  handleDragStart(e, {
+                                    type: "sidebar-item",
+                                    key: childKey,
+                                    sourceSectionKey: secKey,
+                                    label: child.label,
+                                  })
+                                }}
+                                onDragEnd={handleDragEnd}
+                                onDragOver={(e) => {
+                                  e.preventDefault()
+                                  e.stopPropagation()
+                                  e.dataTransfer.dropEffect = "move"
+                                  if (dragged && dragged.key === childKey)
+                                    return
+
+                                  const rect =
+                                    e.currentTarget.getBoundingClientRect()
+                                  const relY =
+                                    (e.clientY - rect.top) / rect.height
+                                  const pos = relY < 0.5 ? "before" : "after"
+                                  if (
+                                    dropTarget?.key !== childKey ||
+                                    dropTarget?.position !== pos
+                                  ) {
+                                    setDropTarget({
+                                      type: "item",
+                                      key: childKey,
+                                      position: pos,
+                                    })
+                                  }
+                                }}
+                                onDrop={(e) => {
+                                  e.preventDefault()
+                                  e.stopPropagation()
+                                  const raw = e.dataTransfer?.getData(
+                                    "application/iris-dnd"
+                                  )
+                                  let payload: DragPayload | null = dragged
+                                  if (raw) {
+                                    try {
+                                      payload = JSON.parse(raw)
+                                    } catch {}
+                                  }
+                                  if (!payload || payload.key === childKey)
+                                    return
+                                  handleDropChildOnArrowMenu(
+                                    itemKey,
+                                    secKey,
+                                    payload.key,
+                                    childKey,
+                                    dropTarget?.position
+                                  )
+                                  setDragged(null)
+                                  setDropTarget(null)
+                                }}
+                                className={cn(
+                                  "group/citem relative flex cursor-grab items-center justify-between rounded-xl px-2.5 py-1.5 text-xs transition-all select-none hover:bg-muted/60 active:cursor-grabbing",
+                                  isBefore && "border-t-2 border-t-primary",
+                                  isAfter && "border-b-2 border-b-primary",
+                                  isSubActive &&
+                                    "bg-primary/10 font-bold text-primary",
+                                  dragged?.key === childKey &&
+                                    "border border-dashed border-primary opacity-30"
+                                )}
+                              >
+                                <span className="flex min-w-0 flex-1 items-center gap-2">
+                                  <IconGripVertical className="size-3 shrink-0 text-muted-foreground/40 opacity-0 transition-opacity group-hover/citem:opacity-100" />
+                                  {child.icon && (
+                                    <span className="size-3.5 shrink-0">
+                                      {child.icon}
+                                    </span>
+                                  )}
+                                  <span className="truncate">
+                                    {child.label}
+                                  </span>
+                                </span>
+                                <div className="ms-2 flex shrink-0 items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      handlePromoteToPrimary(itemKey, childKey)
+                                    }}
+                                    className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 transition-all group-hover/citem:opacity-100 hover:text-primary"
+                                    title="Make main item"
+                                    aria-label="Make main item"
+                                  >
+                                    <IconArrowsExchange className="size-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      handleRemoveItemFromSidebar(
+                                        childKey,
+                                        secKey
+                                      )
+                                    }}
+                                    className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 transition-all group-hover/citem:opacity-100 hover:bg-destructive/10 hover:text-destructive"
+                                    title={t("removeFromSidebar")}
+                                    aria-label={t("removeFromSidebar")}
+                                  >
+                                    <IconX className="size-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            )
+                          })}
+
+                          {/* Dropzone at bottom of arrow menu popover to append items */}
+                          <div
+                            onDragOver={(e) => {
+                              e.preventDefault()
+                              e.stopPropagation()
+                              e.dataTransfer.dropEffect = "move"
+                              if (
+                                dropTarget?.key !== `${itemKey}-popover-end`
+                              ) {
+                                setDropTarget({
+                                  type: "item",
+                                  key: `${itemKey}-popover-end`,
+                                })
+                              }
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault()
+                              e.stopPropagation()
+                              const raw = e.dataTransfer?.getData(
+                                "application/iris-dnd"
+                              )
+                              let payload: DragPayload | null = dragged
+                              if (raw) {
+                                try {
+                                  payload = JSON.parse(raw)
+                                } catch {}
+                              }
+                              if (!payload) return
+                              handleDropChildOnArrowMenu(
+                                itemKey,
+                                secKey,
+                                payload.key
+                              )
+                              setDragged(null)
+                              setDropTarget(null)
+                            }}
+                            className={cn(
+                              "my-0.5 flex cursor-default items-center justify-center gap-1 rounded-xl border border-dashed py-1 text-[11px] transition-all select-none",
+                              dropTarget?.key === `${itemKey}-popover-end`
+                                ? "border-primary bg-primary/10 font-semibold text-primary ring-2 ring-primary"
+                                : "border-border/40 text-muted-foreground/50 hover:border-border hover:text-muted-foreground"
+                            )}
+                          >
+                            <IconPlus className="size-3" />
+                            <span>{t("dropToAdd")}</span>
+                          </div>
+                        </Popover>
+                      </PopoverTrigger>
+
+                      {isCustomSec && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleStartRenameSection(
+                              secKey,
+                              section.section || ""
+                            )
+                          }}
+                          className="cursor-pointer rounded p-1 text-muted-foreground/40 opacity-0 transition-all group-hover:opacity-100 hover:text-foreground"
+                          title={
+                            section.section ? "Rename Section" : "Name Section"
+                          }
+                          aria-label={
+                            section.section ? "Rename Section" : "Name Section"
+                          }
+                        >
+                          <IconPencil className="size-3" />
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleRemoveItemFromSidebar(itemKey, secKey)
+                        }}
+                        className="cursor-pointer rounded p-1 pe-1.5 text-muted-foreground/40 opacity-0 transition-all group-hover:opacity-100 hover:text-destructive"
+                        title={t("removeFromSidebar")}
+                        aria-label={t("removeFromSidebar")}
+                      >
+                        <IconX className="size-3" />
+                      </button>
+                    </div>
+                  )
+                }
+
+                // Simple direct pill (like Home, Calendar)
                 return (
                   <div
                     key={itemKey}
@@ -2991,218 +3564,63 @@ export function SidebarCanvasEditor({
                     onDragOver={handlePillDragOver}
                     onDrop={handlePillDrop}
                     className={cn(
-                      "group flex shrink-0 items-center rounded-xl transition-all duration-200 border cursor-grab active:cursor-grabbing",
+                      "group flex shrink-0 cursor-grab items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 select-none active:cursor-grabbing",
                       isActive
-                        ? "border-primary/40 bg-primary/15 text-primary shadow-xs ring-1 ring-primary/20"
-                        : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                        ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20"
+                        : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                       isBeforeTarget && "border-s-2 border-s-primary",
                       isAfterTarget && "border-e-2 border-e-primary",
-                      isMergeTarget && "ring-2 ring-primary bg-primary/25 scale-[1.03] shadow-xs",
-                      isItemTarget && !isMergeTarget && !isBeforeTarget && !isAfterTarget && "ring-2 ring-primary bg-primary/20",
-                      dragged?.key === itemKey && "opacity-30 border border-dashed border-primary"
+                      isMergeTarget &&
+                        "scale-[1.03] bg-primary/25 shadow-xs ring-2 ring-primary",
+                      isItemTarget &&
+                        !isMergeTarget &&
+                        !isBeforeTarget &&
+                        !isAfterTarget &&
+                        "bg-primary/20 ring-2 ring-primary",
+                      dragged?.key === itemKey &&
+                        "border border-dashed border-primary opacity-30"
                     )}
                   >
-                    <div className="flex cursor-pointer items-center gap-1.5 rounded-s-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors">
-                      {item.icon && (
-                        <span className="size-3.5 shrink-0">{item.icon}</span>
-                      )}
-                      <span>{item.label}</span>
-                      {isMergeTarget && (
-                        <Badge variant="secondary" className="h-4 px-1 text-[8px] bg-primary/30 text-primary border border-primary/40 font-bold uppercase animate-pulse">
-                          {hasChildren ? "Add" : "Merge"}
-                        </Badge>
-                      )}
-                    </div>
-
-                    <span
-                      className={cn(
-                        "h-3.5 w-px shrink-0 transition-colors",
-                        isActive ? "bg-primary/30" : "bg-border/60"
-                      )}
-                    />
-
-                    <PopoverTrigger>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className={cn(
-                          "flex h-7 w-6 cursor-pointer items-center justify-center rounded-none p-0 transition-colors",
-                          isActive
-                            ? "hover:bg-primary/20 text-primary"
-                            : "hover:bg-muted/80 text-muted-foreground hover:text-foreground"
-                        )}
-                        aria-label={`${item.label} options`}
+                    {item.icon && (
+                      <span className="size-3.5 shrink-0">{item.icon}</span>
+                    )}
+                    <span>{item.label}</span>
+                    {isMergeTarget && (
+                      <Badge
+                        variant="secondary"
+                        className="h-4 animate-pulse border border-primary/40 bg-primary/30 px-1 text-[8px] font-bold text-primary uppercase"
                       >
-                        <IconChevronDown className="size-3.5 opacity-70" />
-                      </Button>
-                      <Popover
-                        placement="bottom start"
-                        offset={8}
-                        isNonModal={true}
-                        className="z-50 min-w-48 w-auto origin-(--trigger-anchor-point) flex flex-col gap-0.5 rounded-2xl border border-border/70 bg-popover/95 p-1.5 text-popover-foreground shadow-xl backdrop-blur-2xl backdrop-saturate-150 outline-hidden"
-                      >
-                        {item.children!.map((child, cIdx) => {
-                          const childKey = getItemKey(child)
-                          const isSubActive = isRouteActive(pathname, child.href)
-                          const isChildTarget = dropTarget?.type === "item" && dropTarget.key === childKey
-                          const isBefore = isChildTarget && dropTarget.position === "before"
-                          const isAfter = isChildTarget && dropTarget.position === "after"
-
-                          return (
-                            <div
-                              key={childKey || cIdx}
-                              draggable={true}
-                              onDragStart={(e) => {
-                                e.stopPropagation()
-                                handleDragStart(e, {
-                                  type: "sidebar-item",
-                                  key: childKey,
-                                  sourceSectionKey: secKey,
-                                  label: child.label,
-                                })
-                              }}
-                              onDragEnd={handleDragEnd}
-                              onDragOver={(e) => {
-                                e.preventDefault()
-                                e.stopPropagation()
-                                e.dataTransfer.dropEffect = "move"
-                                if (dragged && dragged.key === childKey) return
-
-                                const rect = e.currentTarget.getBoundingClientRect()
-                                const relY = (e.clientY - rect.top) / rect.height
-                                const pos = relY < 0.5 ? "before" : "after"
-                                if (dropTarget?.key !== childKey || dropTarget?.position !== pos) {
-                                  setDropTarget({ type: "item", key: childKey, position: pos })
-                                }
-                              }}
-                              onDrop={(e) => {
-                                e.preventDefault()
-                                e.stopPropagation()
-                                const raw = e.dataTransfer?.getData("application/iris-dnd")
-                                let payload: DragPayload | null = dragged
-                                if (raw) {
-                                  try {
-                                    payload = JSON.parse(raw)
-                                  } catch {}
-                                }
-                                if (!payload || payload.key === childKey) return
-                                handleDropChildOnArrowMenu(
-                                  itemKey,
-                                  secKey,
-                                  payload.key,
-                                  childKey,
-                                  dropTarget?.position
-                                )
-                                setDragged(null)
-                                setDropTarget(null)
-                              }}
-                              className={cn(
-                                "group/citem relative flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs select-none hover:bg-muted/60 transition-all cursor-grab active:cursor-grabbing",
-                                isBefore && "border-t-2 border-t-primary",
-                                isAfter && "border-b-2 border-b-primary",
-                                isSubActive && "bg-primary/10 font-bold text-primary",
-                                dragged?.key === childKey && "opacity-30 border border-dashed border-primary"
-                              )}
-                            >
-                              <span className="flex items-center gap-2 min-w-0 flex-1">
-                                <IconGripVertical className="size-3 text-muted-foreground/40 opacity-0 group-hover/citem:opacity-100 transition-opacity shrink-0" />
-                                {child.icon && (
-                                  <span className="size-3.5 shrink-0">
-                                    {child.icon}
-                                  </span>
-                                )}
-                                <span className="truncate">{child.label}</span>
-                              </span>
-                              <div className="flex items-center gap-0.5 shrink-0 ms-2">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    handlePromoteToPrimary(itemKey, childKey)
-                                  }}
-                                  className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 group-hover/citem:opacity-100 hover:text-primary transition-all"
-                                  title="Make main item"
-                                  aria-label="Make main item"
-                                >
-                                  <IconArrowsExchange className="size-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    handleRemoveItemFromSidebar(childKey, secKey)
-                                  }}
-                                  className="cursor-pointer rounded p-0.5 text-muted-foreground opacity-0 group-hover/citem:opacity-100 hover:text-destructive hover:bg-destructive/10 transition-all"
-                                  title={t("removeFromSidebar")}
-                                  aria-label={t("removeFromSidebar")}
-                                >
-                                  <IconX className="size-3.5" />
-                                </button>
-                              </div>
-                            </div>
-                          )
-                        })}
-
-                        {/* Dropzone at bottom of arrow menu popover to append items */}
-                        <div
-                          onDragOver={(e) => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            e.dataTransfer.dropEffect = "move"
-                            if (dropTarget?.key !== `${itemKey}-popover-end`) {
-                              setDropTarget({ type: "item", key: `${itemKey}-popover-end` })
-                            }
-                          }}
-                          onDrop={(e) => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            const raw = e.dataTransfer?.getData("application/iris-dnd")
-                            let payload: DragPayload | null = dragged
-                            if (raw) {
-                              try {
-                                payload = JSON.parse(raw)
-                              } catch {}
-                            }
-                            if (!payload) return
-                            handleDropChildOnArrowMenu(itemKey, secKey, payload.key)
-                            setDragged(null)
-                            setDropTarget(null)
-                          }}
-                          className={cn(
-                            "flex items-center justify-center gap-1 rounded-xl border border-dashed py-1 text-[11px] transition-all select-none cursor-default my-0.5",
-                            dropTarget?.key === `${itemKey}-popover-end`
-                              ? "border-primary bg-primary/10 text-primary font-semibold ring-2 ring-primary"
-                              : "border-border/40 text-muted-foreground/50 hover:border-border hover:text-muted-foreground"
-                          )}
-                        >
-                          <IconPlus className="size-3" />
-                          <span>{t("dropToAdd")}</span>
-                        </div>
-                      </Popover>
-                    </PopoverTrigger>
-
+                        Merge
+                      </Badge>
+                    )}
                     {isCustomSec && (
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation()
-                          handleStartRenameSection(secKey, section.section || "")
+                          handleStartRenameSection(
+                            secKey,
+                            section.section || ""
+                          )
                         }}
-                        className="cursor-pointer rounded p-1 text-muted-foreground/40 opacity-0 group-hover:opacity-100 hover:text-foreground transition-all"
-                        title={section.section ? "Rename Section" : "Name Section"}
-                        aria-label={section.section ? "Rename Section" : "Name Section"}
+                        className="ms-0.5 cursor-pointer rounded p-0.5 text-muted-foreground/40 opacity-0 transition-all group-hover:opacity-100 hover:text-foreground"
+                        title={
+                          section.section ? "Rename Section" : "Name Section"
+                        }
+                        aria-label={
+                          section.section ? "Rename Section" : "Name Section"
+                        }
                       >
                         <IconPencil className="size-3" />
                       </button>
                     )}
-
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation()
                         handleRemoveItemFromSidebar(itemKey, secKey)
                       }}
-                      className="cursor-pointer rounded p-1 pe-1.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 hover:text-destructive transition-all"
+                      className="ms-0.5 cursor-pointer rounded p-0.5 text-muted-foreground/40 opacity-0 transition-all group-hover:opacity-100 hover:text-destructive"
                       title={t("removeFromSidebar")}
                       aria-label={t("removeFromSidebar")}
                     >
@@ -3210,140 +3628,80 @@ export function SidebarCanvasEditor({
                     </button>
                   </div>
                 )
-              }
+              })
+            })}
+          </div>
+        </nav>
+      </header>
 
-              // Simple direct pill (like Home, Calendar)
-              return (
-                <div
-                  key={itemKey}
-                  draggable={true}
-                  onDragStart={(e) =>
-                    handleDragStart(e, {
-                      type: "sidebar-item",
-                      key: itemKey,
-                      sourceSectionKey: secKey,
-                      label: item.label,
-                    })
-                  }
-                  onDragEnd={handleDragEnd}
-                  onDragOver={handlePillDragOver}
-                  onDrop={handlePillDrop}
-                  className={cn(
-                    "group flex shrink-0 cursor-grab items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 select-none active:cursor-grabbing",
-                    isActive
-                      ? "border border-primary/40 bg-primary/15 font-bold text-primary shadow-xs ring-1 ring-primary/20"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground border border-transparent",
-                    isBeforeTarget && "border-s-2 border-s-primary",
-                    isAfterTarget && "border-e-2 border-e-primary",
-                    isMergeTarget && "ring-2 ring-primary bg-primary/25 scale-[1.03] shadow-xs",
-                    isItemTarget && !isMergeTarget && !isBeforeTarget && !isAfterTarget && "ring-2 ring-primary bg-primary/20",
-                    dragged?.key === itemKey && "opacity-30 border border-dashed border-primary"
-                  )}
-                >
-                  {item.icon && (
-                    <span className="size-3.5 shrink-0">{item.icon}</span>
-                  )}
-                  <span>{item.label}</span>
-                  {isMergeTarget && (
-                    <Badge variant="secondary" className="h-4 px-1 text-[8px] bg-primary/30 text-primary border border-primary/40 font-bold uppercase animate-pulse">
-                      Merge
-                    </Badge>
-                  )}
-                  {isCustomSec && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleStartRenameSection(secKey, section.section || "")
-                      }}
-                      className="cursor-pointer rounded p-0.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 hover:text-foreground transition-all ms-0.5"
-                      title={section.section ? "Rename Section" : "Name Section"}
-                      aria-label={section.section ? "Rename Section" : "Name Section"}
-                    >
-                      <IconPencil className="size-3" />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleRemoveItemFromSidebar(itemKey, secKey)
-                    }}
-                    className="cursor-pointer rounded p-0.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 hover:text-destructive transition-all ms-0.5"
-                    title={t("removeFromSidebar")}
-                    aria-label={t("removeFromSidebar")}
-                  >
-                    <IconX className="size-3" />
-                  </button>
-                </div>
-              )
-            })
-          })}
-        </div>
-      </nav>
-    </header>
-
-    {/* Slider when there are too many items in the editor */}
-    {navScrollState.hasOverflow && (
-      <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-border/60 bg-card/60 backdrop-blur-md text-xs shadow-2xs">
-        <div className="flex items-center gap-1.5 text-muted-foreground shrink-0 select-none">
-          <IconArrowsHorizontal className="size-3.5 text-primary" />
-          <span className="text-[11px] font-medium">Scroll items</span>
-        </div>
-
-        <div className="flex items-center gap-2 flex-1 max-w-md mx-auto">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            className="size-6 cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
-            onPress={() =>
-              editorNavRef.current?.scrollBy({ left: -160, behavior: "smooth" })
-            }
-            aria-label="Scroll left"
-          >
-            <IconChevronLeft className="size-3.5" />
-          </Button>
-
-          <div className="flex-1">
-            <Slider
-              aria-label="Scroll navbar items"
-              minValue={0}
-              maxValue={navScrollState.maxScroll}
-              value={navScrollState.scrollLeft}
-              onChange={(val) => {
-                if (editorNavRef.current) {
-                  const v = Array.isArray(val) ? val[0] : val
-                  editorNavRef.current.scrollLeft = v
-                }
-              }}
-              className="w-full cursor-pointer"
-            />
+      {/* Slider when there are too many items in the editor */}
+      {navScrollState.hasOverflow && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/60 px-3 py-2 text-xs shadow-2xs backdrop-blur-md">
+          <div className="flex shrink-0 items-center gap-1.5 text-muted-foreground select-none">
+            <IconArrowsHorizontal className="size-3.5 text-primary" />
+            <span className="text-[11px] font-medium">Scroll items</span>
           </div>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            className="size-6 cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
-            onPress={() =>
-              editorNavRef.current?.scrollBy({ left: 160, behavior: "smooth" })
-            }
-            aria-label="Scroll right"
-          >
-            <IconChevronRight className="size-3.5" />
-          </Button>
-        </div>
+          <div className="mx-auto flex max-w-md flex-1 items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="size-6 cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
+              onPress={() =>
+                editorNavRef.current?.scrollBy({
+                  left: -160,
+                  behavior: "smooth",
+                })
+              }
+              aria-label="Scroll left"
+            >
+              <IconChevronLeft className="size-3.5" />
+            </Button>
 
-        <div className="text-[10px] text-muted-foreground shrink-0 select-none tabular-nums font-mono">
-          {Math.round(
-            (navScrollState.scrollLeft / (navScrollState.maxScroll || 1)) * 100
-          )}
-          %
+            <div className="flex-1">
+              <Slider
+                aria-label="Scroll navbar items"
+                minValue={0}
+                maxValue={navScrollState.maxScroll}
+                value={navScrollState.scrollLeft}
+                onChange={(val) => {
+                  if (editorNavRef.current) {
+                    const v = Array.isArray(val) ? val[0] : val
+                    editorNavRef.current.scrollLeft = v
+                  }
+                }}
+                className="w-full cursor-pointer"
+              />
+            </div>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className="size-6 cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
+              onPress={() =>
+                editorNavRef.current?.scrollBy({
+                  left: 160,
+                  behavior: "smooth",
+                })
+              }
+              aria-label="Scroll right"
+            >
+              <IconChevronRight className="size-3.5" />
+            </Button>
+          </div>
+
+          <div className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums select-none">
+            {Math.round(
+              (navScrollState.scrollLeft / (navScrollState.maxScroll || 1)) *
+                100
+            )}
+            %
+          </div>
         </div>
-      </div>
-    )}
-  </div>
+      )}
+    </div>
   )
 
   return (
@@ -3356,7 +3714,10 @@ export function SidebarCanvasEditor({
               e.preventDefault()
               e.dataTransfer.dropEffect = "move"
               if (dropTarget?.key !== "new-section-dropzone-top") {
-                setDropTarget({ type: "section-zone", key: "new-section-dropzone-top" })
+                setDropTarget({
+                  type: "section-zone",
+                  key: "new-section-dropzone-top",
+                })
               }
             }}
             onDrop={(e) => {
@@ -3373,7 +3734,8 @@ export function SidebarCanvasEditor({
             }}
             className={cn(
               "rounded-xl transition-all",
-              dropTarget?.key === "new-section-dropzone-top" && "ring-2 ring-primary scale-105"
+              dropTarget?.key === "new-section-dropzone-top" &&
+                "scale-105 ring-2 ring-primary"
             )}
           >
             <Button
@@ -3432,7 +3794,7 @@ export function SidebarCanvasEditor({
               - If right: Inventory on Left and Actual sidebar on Right (1 side)!
       */}
       {isHorizontal ? (
-        <div className="flex flex-col gap-5 w-full">
+        <div className="flex w-full flex-col gap-5">
           {/* Top: Actual IRIS Navbar */}
           <div className="w-full">{renderActualHorizontalNavbar}</div>
 
@@ -3440,28 +3802,28 @@ export function SidebarCanvasEditor({
           <div className="w-full">{renderInventoryPanel}</div>
         </div>
       ) : (
-        <div className="flex flex-col lg:flex-row gap-6 items-start w-full">
+        <div className="flex w-full flex-col items-start gap-6 lg:flex-row">
           {isRight ? (
             <>
               {/* Inventory on Left */}
-              <div className="flex-1 w-full order-1 min-w-0">
+              <div className="order-1 w-full min-w-0 flex-1">
                 {renderInventoryPanel}
               </div>
 
               {/* Actual IRIS Sidebar on Right */}
-              <div className="w-full lg:w-[300px] shrink-0 order-2">
+              <div className="order-2 w-full shrink-0 lg:w-[300px]">
                 {renderActualVerticalSidebar}
               </div>
             </>
           ) : (
             <>
               {/* Actual IRIS Sidebar on Left */}
-              <div className="w-full lg:w-[300px] shrink-0 order-1">
+              <div className="order-1 w-full shrink-0 lg:w-[300px]">
                 {renderActualVerticalSidebar}
               </div>
 
               {/* Inventory on Right */}
-              <div className="flex-1 w-full order-2 min-w-0">
+              <div className="order-2 w-full min-w-0 flex-1">
                 {renderInventoryPanel}
               </div>
             </>
@@ -3482,9 +3844,16 @@ export function SidebarCanvasEditor({
             <IconFolders className="size-5 text-primary" />
             <span>Create Named Section</span>
           </DialogTitle>
-          <p className="text-xs text-muted-foreground mt-1">
-            Group <strong className="text-foreground">{mergeModal?.targetItem.label}</strong> and{" "}
-            <strong className="text-foreground">{mergeModal?.sourceItem.label}</strong> into a named section. You can rename this section anytime.
+          <p className="mt-1 text-xs text-muted-foreground">
+            Group{" "}
+            <strong className="text-foreground">
+              {mergeModal?.targetItem.label}
+            </strong>{" "}
+            and{" "}
+            <strong className="text-foreground">
+              {mergeModal?.sourceItem.label}
+            </strong>{" "}
+            into a named section. You can rename this section anytime.
           </p>
         </DialogHeader>
 
@@ -3524,16 +3893,16 @@ export function SidebarCanvasEditor({
                 type="button"
                 onClick={() => setMergeGroupType("section")}
                 className={cn(
-                  "flex flex-col items-start gap-1.5 rounded-xl border p-3 text-start transition-all cursor-pointer select-none",
+                  "flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border p-3 text-start transition-all select-none",
                   mergeGroupType === "section"
                     ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary"
-                    : "border-border/60 hover:bg-muted/40 text-muted-foreground"
+                    : "border-border/60 text-muted-foreground hover:bg-muted/40"
                 )}
               >
                 <div className="flex items-center gap-2">
                   <div
                     className={cn(
-                      "p-1.5 rounded-lg",
+                      "rounded-lg p-1.5",
                       mergeGroupType === "section"
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted text-muted-foreground"
@@ -3555,16 +3924,16 @@ export function SidebarCanvasEditor({
                 type="button"
                 onClick={() => setMergeGroupType("folder")}
                 className={cn(
-                  "flex flex-col items-start gap-1.5 rounded-xl border p-3 text-start transition-all cursor-pointer select-none",
+                  "flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border p-3 text-start transition-all select-none",
                   mergeGroupType === "folder"
                     ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary"
-                    : "border-border/60 hover:bg-muted/40 text-muted-foreground"
+                    : "border-border/60 text-muted-foreground hover:bg-muted/40"
                 )}
               >
                 <div className="flex items-center gap-2">
                   <div
                     className={cn(
-                      "p-1.5 rounded-lg",
+                      "rounded-lg p-1.5",
                       mergeGroupType === "folder"
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted text-muted-foreground"
@@ -3599,7 +3968,9 @@ export function SidebarCanvasEditor({
               size="sm"
               className="cursor-pointer text-xs font-semibold"
             >
-              {mergeGroupType === "folder" ? "Create Arrow Menu" : "Create Section"}
+              {mergeGroupType === "folder"
+                ? "Create Arrow Menu"
+                : "Create Section"}
             </Button>
           </DialogFooter>
         </form>
@@ -3618,7 +3989,7 @@ export function SidebarCanvasEditor({
             <IconFolders className="size-5 text-primary" />
             <span>Merge Sections</span>
           </DialogTitle>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="mt-1 text-xs text-muted-foreground">
             Merge all items from{" "}
             <strong className="text-foreground">
               {mergeSectionsModal?.sourceTitle}
@@ -3654,15 +4025,18 @@ export function SidebarCanvasEditor({
               {mergeSectionsModal?.targetTitle && (
                 <button
                   type="button"
-                  onClick={() => setMergedSectionName(mergeSectionsModal.targetTitle)}
-                  className="cursor-pointer rounded-lg border border-border/60 bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                  onClick={() =>
+                    setMergedSectionName(mergeSectionsModal.targetTitle)
+                  }
+                  className="cursor-pointer rounded-lg border border-border/60 bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   Keep "{mergeSectionsModal.targetTitle}"
                 </button>
               )}
               {mergeSectionsModal?.sourceTitle &&
                 mergeSectionsModal?.targetTitle &&
-                mergeSectionsModal.sourceTitle !== mergeSectionsModal.targetTitle && (
+                mergeSectionsModal.sourceTitle !==
+                  mergeSectionsModal.targetTitle && (
                   <button
                     type="button"
                     onClick={() =>
@@ -3670,9 +4044,10 @@ export function SidebarCanvasEditor({
                         `${mergeSectionsModal.targetTitle} & ${mergeSectionsModal.sourceTitle}`
                       )
                     }
-                    className="cursor-pointer rounded-lg border border-border/60 bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                    className="cursor-pointer rounded-lg border border-border/60 bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
-                    Combine: "{mergeSectionsModal.targetTitle} & {mergeSectionsModal.sourceTitle}"
+                    Combine: "{mergeSectionsModal.targetTitle} &{" "}
+                    {mergeSectionsModal.sourceTitle}"
                   </button>
                 )}
             </div>
@@ -3716,8 +4091,9 @@ export function SidebarCanvasEditor({
             <IconFolders className="size-5 text-primary" />
             <span>Add New Section</span>
           </DialogTitle>
-          <p className="text-xs text-muted-foreground mt-1">
-            Create a new section in your sidebar to organize items and shortcuts.
+          <p className="mt-1 text-xs text-muted-foreground">
+            Create a new section in your sidebar to organize items and
+            shortcuts.
           </p>
         </DialogHeader>
 
@@ -3780,8 +4156,9 @@ export function SidebarCanvasEditor({
             <IconPencil className="size-5 text-primary" />
             <span>Rename Section</span>
           </DialogTitle>
-          <p className="text-xs text-muted-foreground mt-1">
-            Change the name of this navigation section, or leave it blank to display as standalone items.
+          <p className="mt-1 text-xs text-muted-foreground">
+            Change the name of this navigation section, or leave it blank to
+            display as standalone items.
           </p>
         </DialogHeader>
 

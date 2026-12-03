@@ -7,13 +7,16 @@ import { AlgoCodeInput } from "../algo-code-input"
 import type { AlgoNodeFieldsProps } from "./types"
 
 export function AlgCallNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
-  const patch = (fields: Partial<typeof node>) => onChange({ ...node, ...fields })
+  const patch = (fields: Partial<typeof node>) =>
+    onChange({ ...node, ...fields })
 
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-muted-foreground">Title</label>
+          <label className="text-[11px] font-medium text-muted-foreground">
+            Title
+          </label>
           <Input
             value={node.title ?? ""}
             onChange={(e) => patch({ title: e.target.value })}
@@ -22,7 +25,9 @@ export function AlgCallNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
           />
         </div>
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-muted-foreground">Assign Result To</label>
+          <label className="text-[11px] font-medium text-muted-foreground">
+            Assign Result To
+          </label>
           <Input
             value={node.assignTo ?? ""}
             onChange={(e) => patch({ assignTo: e.target.value })}
@@ -31,7 +36,9 @@ export function AlgCallNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
           />
         </div>
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-muted-foreground">Target Algorithm / URI</label>
+          <label className="text-[11px] font-medium text-muted-foreground">
+            Target Algorithm / URI
+          </label>
           <Input
             value={node.targetAlg ?? ""}
             onChange={(e) => patch({ targetAlg: e.target.value })}
@@ -52,7 +59,9 @@ export function AlgCallNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
       />
 
       <div className="space-y-1">
-        <label className="text-[11px] font-medium text-muted-foreground">Description</label>
+        <label className="text-[11px] font-medium text-muted-foreground">
+          Description
+        </label>
         <Textarea
           value={node.description ?? ""}
           onChange={(e) => patch({ description: e.target.value })}

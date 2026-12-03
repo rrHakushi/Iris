@@ -45,12 +45,7 @@ export function damerauLevenshtein(a: string, b: string): number {
         dp[i]![j - 1]! + 1, // insertion
         dp[i - 1]![j - 1]! + cost // substitution
       )
-      if (
-        i > 1 &&
-        j > 1 &&
-        a[i - 1] === b[j - 2] &&
-        a[i - 2] === b[j - 1]
-      ) {
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
         best = Math.min(best, dp[i - 2]![j - 2]! + 1) // transposition
       }
       dp[i]![j] = best
@@ -127,10 +122,16 @@ export function fuzzyMatchScore(
       // Whole-string fuzzy fallback for short single/merged-word queries (e.g. "frieran")
       if (queryTokens.length === 1 && compactQuery.length >= 4) {
         const wholeMax = maxEditsForLength(compactQuery.length)
-        if (Math.abs(compactCandidate.length - compactQuery.length) <= wholeMax) {
+        if (
+          Math.abs(compactCandidate.length - compactQuery.length) <= wholeMax
+        ) {
           const dist = damerauLevenshtein(compactQuery, compactCandidate)
           if (dist <= wholeMax) {
-            return (1 - dist / Math.max(compactQuery.length, compactCandidate.length)) * 0.75
+            return (
+              (1 -
+                dist / Math.max(compactQuery.length, compactCandidate.length)) *
+              0.75
+            )
           }
         }
       }

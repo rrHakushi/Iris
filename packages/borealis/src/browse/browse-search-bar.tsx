@@ -240,7 +240,10 @@ export function BrowseSearchBar({
               )}
             >
               {isSearchingExternal ? (
-                <IconLoader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
+                <IconLoader2
+                  className="size-4 animate-spin text-primary"
+                  aria-hidden="true"
+                />
               ) : isExternalDisabled ? (
                 <IconCheck className="size-4 text-primary" aria-hidden="true" />
               ) : (

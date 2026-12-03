@@ -106,7 +106,10 @@ export function ConnectionSettingsDialog({
 
       if (error || !data?.success) {
         const errorMsg =
-          error && typeof error.value === "object" && error.value && "message" in error.value
+          error &&
+          typeof error.value === "object" &&
+          error.value &&
+          "message" in error.value
             ? String((error.value as { message?: unknown }).message)
             : "Failed to resync profile data"
         throw new Error(errorMsg)
@@ -146,7 +149,10 @@ export function ConnectionSettingsDialog({
 
       if (error) {
         const errorMsg =
-          error && typeof error.value === "object" && error.value && "message" in error.value
+          error &&
+          typeof error.value === "object" &&
+          error.value &&
+          "message" in error.value
             ? String((error.value as { message?: unknown }).message)
             : "Failed to save settings"
         throw new Error(errorMsg)
@@ -177,7 +183,10 @@ export function ConnectionSettingsDialog({
 
       if (error) {
         const errorMsg =
-          error && typeof error.value === "object" && error.value && "message" in error.value
+          error &&
+          typeof error.value === "object" &&
+          error.value &&
+          "message" in error.value
             ? String((error.value as { message?: unknown }).message)
             : "Failed to disconnect"
         throw new Error(errorMsg)

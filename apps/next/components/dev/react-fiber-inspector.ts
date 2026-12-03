@@ -87,7 +87,9 @@ function isHiddenHostFiber(fiber: RawFiber): boolean {
   return false
 }
 
-function getComponentFunction(fiber: RawFiber): ((...args: unknown[]) => unknown) | null {
+function getComponentFunction(
+  fiber: RawFiber
+): ((...args: unknown[]) => unknown) | null {
   const t = fiber.type ?? fiber.elementType
   if (typeof t === "function") return t as (...args: unknown[]) => unknown
   if (t && typeof t === "object") {
@@ -165,7 +167,8 @@ function getComponentName(fiber: RawFiber): string | null {
       type?: { displayName?: string; name?: string }
     }
     if (obj.displayName) return obj.displayName
-    if (obj.render) return obj.render.displayName || obj.render.name || "ForwardRef"
+    if (obj.render)
+      return obj.render.displayName || obj.render.name || "ForwardRef"
     if (obj.type) return obj.type.displayName || obj.type.name || "Memo"
   }
   return null
@@ -411,10 +414,14 @@ export function findReactRootFiber(): RawFiber | null {
     for (const key of Object.keys(rec)) {
       if (key.startsWith("__reactContainer$")) {
         const container = rec[key] as
-          | { stateNode?: { current?: RawFiber } }
-          | RawFiber
-        if (container && typeof container === "object" && "stateNode" in container) {
-          const sn = (container as { stateNode?: { current?: RawFiber } }).stateNode
+          { stateNode?: { current?: RawFiber } } | RawFiber
+        if (
+          container &&
+          typeof container === "object" &&
+          "stateNode" in container
+        ) {
+          const sn = (container as { stateNode?: { current?: RawFiber } })
+            .stateNode
           if (sn?.current) return sn.current
         }
         return container as RawFiber
@@ -449,10 +456,7 @@ function findActivePageFiber(root: RawFiber): RawFiber {
       return
     }
 
-    if (
-      name === "ClientPageRoot" ||
-      name === "InnerLayoutRouter"
-    ) {
+    if (name === "ClientPageRoot" || name === "InnerLayoutRouter") {
       if (depth >= deepestDepth) {
         deepestDepth = depth
         deepestPageBoundary = fiber

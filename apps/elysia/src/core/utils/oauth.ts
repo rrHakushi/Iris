@@ -1,18 +1,18 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
 
 /**
  * Standard advertised OAuth 2.0 and OpenID Connect (OIDC) scopes.
  * Note: Under the "allow everything" policy, all scopes are permitted without restriction.
  */
 export const SUPPORTED_SCOPES = [
-  'identify',
-  'profile',
-  'email',
-  'lists:read',
-  'lists:write',
-  'activity:read',
-  'activity:write',
-  'offline_access',
+  "identify",
+  "profile",
+  "email",
+  "lists:read",
+  "lists:write",
+  "activity:read",
+  "activity:write",
+  "offline_access",
 ] as const
 
 export type IrisScope = (typeof SUPPORTED_SCOPES)[number]
@@ -38,21 +38,21 @@ export function parseScopes(scopeString?: string | null): string[] {
  * Generates a public Client ID for registered OAuth applications.
  */
 export function generateClientId(): string {
-  return `iris_app_${randomBytes(16).toString('hex')}`
+  return `iris_app_${randomBytes(16).toString("hex")}`
 }
 
 /**
  * Generates a secure random Client Secret.
  */
 export function generateClientSecret(): string {
-  return `iris_sec_${randomBytes(32).toString('base64url')}`
+  return `iris_sec_${randomBytes(32).toString("base64url")}`
 }
 
 /**
  * Computes a SHA-256 digest of the client secret for database storage.
  */
 export function hashClientSecret(secret: string): string {
-  return createHash('sha256').update(secret.trim()).digest('hex')
+  return createHash("sha256").update(secret.trim()).digest("hex")
 }
 
 /**
@@ -64,8 +64,8 @@ export function verifyClientSecret(
 ): boolean {
   try {
     const submittedHash = hashClientSecret(submittedSecret)
-    const a = Buffer.from(submittedHash, 'hex')
-    const b = Buffer.from(storedHash, 'hex')
+    const a = Buffer.from(submittedHash, "hex")
+    const b = Buffer.from(storedHash, "hex")
     if (a.length !== b.length) return false
     return timingSafeEqual(a, b)
   } catch {
@@ -79,17 +79,17 @@ export function verifyClientSecret(
 export function verifyPkceChallenge(
   codeVerifier: string,
   codeChallenge: string,
-  method: 'S256' | 'plain' = 'S256'
+  method: "S256" | "plain" = "S256"
 ): boolean {
   if (!codeVerifier || !codeChallenge) return false
 
-  if (method === 'plain') {
+  if (method === "plain") {
     return codeVerifier.trim() === codeChallenge.trim()
   }
 
-  const hashed = createHash('sha256')
+  const hashed = createHash("sha256")
     .update(codeVerifier.trim())
-    .digest('base64url')
+    .digest("base64url")
 
   return hashed === codeChallenge.trim()
 }
@@ -97,8 +97,8 @@ export function verifyPkceChallenge(
 /**
  * Generates an opaque, cryptographically secure bearer token or code with a custom prefix.
  */
-export function generateSecureToken(prefix = '', bytes = 32): string {
-  return `${prefix}${randomBytes(bytes).toString('base64url')}`
+export function generateSecureToken(prefix = "", bytes = 32): string {
+  return `${prefix}${randomBytes(bytes).toString("base64url")}`
 }
 
 /**
@@ -107,7 +107,7 @@ export function generateSecureToken(prefix = '', bytes = 32): string {
 export function getIssuerUrl(): string {
   const url = Bun.env.NEXT_PUBLIC_URL
   if (!url) {
-    throw new Error('Missing required environment variable: NEXT_PUBLIC_URL')
+    throw new Error("Missing required environment variable: NEXT_PUBLIC_URL")
   }
-  return url.replace(/\/+$/, '')
+  return url.replace(/\/+$/, "")
 }

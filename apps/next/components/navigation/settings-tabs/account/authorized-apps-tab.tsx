@@ -177,7 +177,8 @@ export function AuthorizedAppsSettingsTab({
 
             const appName = item.appName || item.client?.name || item.clientId
             const appLogo = item.appLogo || item.client?.logoUrl || null
-            const websiteUrl = item.websiteUrl || item.client?.websiteUrl || null
+            const websiteUrl =
+              item.websiteUrl || item.client?.websiteUrl || null
             const isTrusted = item.client?.isTrusted || false
 
             let hostname = ""
@@ -255,7 +256,8 @@ export function AuthorizedAppsSettingsTab({
                 <div className="flex items-center justify-between border-t border-border/40 pt-1 text-[11px] text-muted-foreground">
                   <span>
                     Authorized on {formattedDate}
-                    {lastUsedFormatted && ` • Last active: ${lastUsedFormatted}`}
+                    {lastUsedFormatted &&
+                      ` • Last active: ${lastUsedFormatted}`}
                   </span>
                 </div>
               </div>

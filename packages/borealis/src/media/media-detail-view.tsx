@@ -20,8 +20,15 @@ import { FriendsMediaTab } from "./tabs/friends-tab"
 import { PeopleTab } from "./tabs/people-tab"
 import { RecommendationsMediaTab } from "./tabs/recommendations-tab"
 import { MediaFooter } from "./media-footer"
-import { useMediaSection, pickList, type MediaSection } from "./use-media-section"
-import { addBrowseVisitToStore, type BrowseCategory } from "@NamelessLiberty/borealis/lib/browse-history"
+import {
+  useMediaSection,
+  pickList,
+  type MediaSection,
+} from "./use-media-section"
+import {
+  addBrowseVisitToStore,
+  type BrowseCategory,
+} from "@NamelessLiberty/borealis/lib/browse-history"
 import type {
   MediaTabItem,
   MediaTabKey,
@@ -121,10 +128,7 @@ export function MediaDetailView({
         Boolean(media.tracks && media.tracks.length > 0))
 
     const year =
-      media.seasonYear ??
-      media.startDateYear ??
-      media.releaseDateYear ??
-      null
+      media.seasonYear ?? media.startDateYear ?? media.releaseDateYear ?? null
 
     addBrowseVisitToStore(media.category as BrowseCategory, {
       id: media.id,
@@ -177,7 +181,8 @@ export function MediaDetailView({
     if (
       cat === "anime" ||
       cat === "manga" ||
-      (cat === "other" && (media.hasRelations || (media.relations?.length ?? 0) > 0))
+      (cat === "other" &&
+        (media.hasRelations || (media.relations?.length ?? 0) > 0))
     ) {
       tabs.push({ key: "relations", label: "Relations" })
     }
@@ -196,7 +201,8 @@ export function MediaDetailView({
     }
     if (
       (cat !== "other" && !isMusic) ||
-      (cat === "other" && (media.hasCharacters || (media.characters?.length ?? 0) > 0))
+      (cat === "other" &&
+        (media.hasCharacters || (media.characters?.length ?? 0) > 0))
     ) {
       tabs.push({ key: "characters", label: "Characters" })
     }
@@ -224,10 +230,7 @@ export function MediaDetailView({
     ) {
       tabs.push({ key: "images", label: "Images" })
     }
-    if (
-      !isMusic &&
-      (media.hasTrailers || (media.trailers?.length ?? 0) > 0)
-    ) {
+    if (!isMusic && (media.hasTrailers || (media.trailers?.length ?? 0) > 0)) {
       tabs.push({ key: "trailers", label: "Trailers" })
     }
     tabs.push(

@@ -1,19 +1,19 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { EleuthiaApiKeysModel } from './apikeys.model'
-import { EleuthiaApiKeysServ } from './apikeys.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { EleuthiaApiKeysModel } from "./apikeys.model"
+import { EleuthiaApiKeysServ } from "./apikeys.serv"
 
-export const eleuthiaApiKeys = new Elysia({ prefix: '/eleuthia/auth/apikeys' })
+export const eleuthiaApiKeys = new Elysia({ prefix: "/eleuthia/auth/apikeys" })
   .use(session())
 
   // GET /eleuthia/auth/apikeys
   .get(
-    '',
+    "",
     {
       query: EleuthiaApiKeysModel.listQuery,
       detail: {
-        summary: 'Get all API keys (10 per page)',
-        tags: ['Eleuthia API Keys'],
+        summary: "Get all API keys (10 per page)",
+        tags: ["Eleuthia API Keys"],
       },
       response: {
         200: EleuthiaApiKeysModel.listResponse,
@@ -29,12 +29,12 @@ export const eleuthiaApiKeys = new Elysia({ prefix: '/eleuthia/auth/apikeys' })
 
   // POST /eleuthia/auth/apikeys
   .post(
-    '',
+    "",
     {
       body: EleuthiaApiKeysModel.createBody,
       detail: {
-        summary: 'Create API key',
-        tags: ['Eleuthia API Keys'],
+        summary: "Create API key",
+        tags: ["Eleuthia API Keys"],
       },
       response: {
         200: EleuthiaApiKeysModel.createResponse,
@@ -51,13 +51,13 @@ export const eleuthiaApiKeys = new Elysia({ prefix: '/eleuthia/auth/apikeys' })
 
   // PATCH /eleuthia/auth/apikeys/:keyId
   .patch(
-    '/:keyId',
+    "/:keyId",
     {
       params: EleuthiaApiKeysModel.keyParams,
       body: EleuthiaApiKeysModel.updateBody,
       detail: {
-        summary: 'Update API key',
-        tags: ['Eleuthia API Keys'],
+        summary: "Update API key",
+        tags: ["Eleuthia API Keys"],
       },
       response: {
         200: EleuthiaApiKeysModel.updateResponse,
@@ -75,12 +75,12 @@ export const eleuthiaApiKeys = new Elysia({ prefix: '/eleuthia/auth/apikeys' })
 
   // DELETE /eleuthia/auth/apikeys/:keyId
   .delete(
-    '/:keyId',
+    "/:keyId",
     {
       params: EleuthiaApiKeysModel.keyParams,
       detail: {
-        summary: 'Delete API key',
-        tags: ['Eleuthia API Keys'],
+        summary: "Delete API key",
+        tags: ["Eleuthia API Keys"],
       },
       response: {
         200: EleuthiaApiKeysModel.deleteResponse,
@@ -97,12 +97,12 @@ export const eleuthiaApiKeys = new Elysia({ prefix: '/eleuthia/auth/apikeys' })
 
   // POST /eleuthia/auth/apikeys/:keyId/regenerate
   .post(
-    '/:keyId/regenerate',
+    "/:keyId/regenerate",
     {
       params: EleuthiaApiKeysModel.keyParams,
       detail: {
-        summary: 'Regenerate API key',
-        tags: ['Eleuthia API Keys'],
+        summary: "Regenerate API key",
+        tags: ["Eleuthia API Keys"],
       },
       response: {
         200: EleuthiaApiKeysModel.regenerateResponse,

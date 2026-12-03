@@ -1,19 +1,22 @@
-import { BaseService } from '../../../core/base/base.serv'
-import { prisma } from '@NamelessLiberty/db'
-import { LogFactory, c } from '@NamelessLiberty/logger'
-import { cache } from '../../../core/utils/cache'
-import { MediaQueueManager } from '../sync/media.queue'
+import { BaseService } from "../../../core/base/base.serv"
+import { prisma } from "@NamelessLiberty/db"
+import { LogFactory, c } from "@NamelessLiberty/logger"
+import { cache } from "../../../core/utils/cache"
+import { MediaQueueManager } from "../sync/media.queue"
 import {
   anilistProvider,
   tvdbProvider,
   igdbProvider,
   googleBooksProvider,
   deezerProvider,
-} from '../providers'
-import { MediaPreviewSyncer, type PreviewResult } from '../sync/media-preview.syncer'
-import { resolveCharacterDescriptionLinks } from '../_shared/character-description.helper'
+} from "../providers"
+import {
+  MediaPreviewSyncer,
+  type PreviewResult,
+} from "../sync/media-preview.syncer"
+import { resolveCharacterDescriptionLinks } from "../_shared/character-description.helper"
 
-const logger = new LogFactory('Borealis:ExternalSearch')
+const logger = new LogFactory("Borealis:ExternalSearch")
 const SEARCH_THROTTLE_TTL_SECONDS = 300 // 5 minutes
 
 export class BorealisExternalSearchServ extends BaseService {
@@ -39,32 +42,34 @@ export class BorealisExternalSearchServ extends BaseService {
       const isThrottled = await cache.get<boolean>(throttleKey)
       if (isThrottled) {
         logger.info(
-          `${c.dim('⏩ [Search Throttled]')}: Search for ${c.cyan(normalizedCategory)}: "${c.yellow(cleanQuery)}" throttled (cached within 5m)`
+          `${c.dim("⏩ [Search Throttled]")}: Search for ${c.cyan(normalizedCategory)}: "${c.yellow(cleanQuery)}" throttled (cached within 5m)`
         )
         return []
       }
     }
 
     // Set 5-minute throttle key
-    await cache.set(throttleKey, true, SEARCH_THROTTLE_TTL_SECONDS).catch(() => {})
+    await cache
+      .set(throttleKey, true, SEARCH_THROTTLE_TTL_SECONDS)
+      .catch(() => {})
 
     logger.info(
-      `${c.cyan('🔍 [External Search]')} Querying providers for ${c.bold(normalizedCategory)}: "${c.yellow(cleanQuery)}" (limit=${limit})...`
+      `${c.cyan("🔍 [External Search]")} Querying providers for ${c.bold(normalizedCategory)}: "${c.yellow(cleanQuery)}" (limit=${limit})...`
     )
     const results: PreviewResult[] = []
 
     switch (normalizedCategory) {
-      case 'anime': {
+      case "anime": {
         const items = await anilistProvider.searchAnime(cleanQuery, limit)
         logger.info(
-          `${c.magenta('📡 [AniList]')} Received ${c.bold(String(items.length))} anime search results for "${c.yellow(cleanQuery)}"`
+          `${c.magenta("📡 [AniList]")} Received ${c.bold(String(items.length))} anime search results for "${c.yellow(cleanQuery)}"`
         )
         for (const item of items) {
           try {
             const stub = await MediaPreviewSyncer.upsertAnimeSearchPreview(item)
             results.push(stub)
             if (stub.queuedForFetch !== false) {
-              await MediaQueueManager.enqueueMediaUpdate('ANIME', stub.id, {
+              await MediaQueueManager.enqueueMediaUpdate("ANIME", stub.id, {
                 externalId: stub.externalId,
                 priority: 2,
                 depth: 0,
@@ -73,24 +78,24 @@ export class BorealisExternalSearchServ extends BaseService {
             }
           } catch (err: any) {
             logger.warn(
-              `${c.red('⚠️ [Anime Preview Error]')}: Failed for AniList #${item.id}: ${err?.message || err}`
+              `${c.red("⚠️ [Anime Preview Error]")}: Failed for AniList #${item.id}: ${err?.message || err}`
             )
           }
         }
         break
       }
 
-      case 'manga': {
+      case "manga": {
         const items = await anilistProvider.searchManga(cleanQuery, limit)
         logger.info(
-          `${c.magenta('📡 [AniList]')} Received ${c.bold(String(items.length))} manga search results for "${c.yellow(cleanQuery)}"`
+          `${c.magenta("📡 [AniList]")} Received ${c.bold(String(items.length))} manga search results for "${c.yellow(cleanQuery)}"`
         )
         for (const item of items) {
           try {
             const stub = await MediaPreviewSyncer.upsertMangaSearchPreview(item)
             results.push(stub)
             if (stub.queuedForFetch !== false) {
-              await MediaQueueManager.enqueueMediaUpdate('MANGA', stub.id, {
+              await MediaQueueManager.enqueueMediaUpdate("MANGA", stub.id, {
                 externalId: stub.externalId,
                 priority: 2,
                 depth: 0,
@@ -99,24 +104,24 @@ export class BorealisExternalSearchServ extends BaseService {
             }
           } catch (err: any) {
             logger.warn(
-              `${c.red('⚠️ [Manga Preview Error]')}: Failed for AniList #${item.id}: ${err?.message || err}`
+              `${c.red("⚠️ [Manga Preview Error]")}: Failed for AniList #${item.id}: ${err?.message || err}`
             )
           }
         }
         break
       }
 
-      case 'tv': {
+      case "tv": {
         const items = await tvdbProvider.searchTvSeries(cleanQuery, limit)
         logger.info(
-          `${c.blue('📡 [TheTVDB]')} Received ${c.bold(String(items.length))} TV series search results for "${c.yellow(cleanQuery)}"`
+          `${c.blue("📡 [TheTVDB]")} Received ${c.bold(String(items.length))} TV series search results for "${c.yellow(cleanQuery)}"`
         )
         for (const item of items) {
           try {
             const stub = await MediaPreviewSyncer.upsertTvSearchPreview(item)
             results.push(stub)
             if (stub.queuedForFetch !== false) {
-              await MediaQueueManager.enqueueMediaUpdate('TV', stub.id, {
+              await MediaQueueManager.enqueueMediaUpdate("TV", stub.id, {
                 externalId: stub.externalId,
                 priority: 2,
                 depth: 0,
@@ -125,24 +130,24 @@ export class BorealisExternalSearchServ extends BaseService {
             }
           } catch (err: any) {
             logger.warn(
-              `${c.red('⚠️ [TV Preview Error]')}: Failed to upsert TV preview: ${err?.message || err}`
+              `${c.red("⚠️ [TV Preview Error]")}: Failed to upsert TV preview: ${err?.message || err}`
             )
           }
         }
         break
       }
 
-      case 'movies': {
+      case "movies": {
         const items = await tvdbProvider.searchMovies(cleanQuery, limit)
         logger.info(
-          `${c.blue('📡 [TheTVDB]')} Received ${c.bold(String(items.length))} movie search results for "${c.yellow(cleanQuery)}"`
+          `${c.blue("📡 [TheTVDB]")} Received ${c.bold(String(items.length))} movie search results for "${c.yellow(cleanQuery)}"`
         )
         for (const item of items) {
           try {
             const stub = await MediaPreviewSyncer.upsertMovieSearchPreview(item)
             results.push(stub)
             if (stub.queuedForFetch !== false) {
-              await MediaQueueManager.enqueueMediaUpdate('MOVIE', stub.id, {
+              await MediaQueueManager.enqueueMediaUpdate("MOVIE", stub.id, {
                 externalId: stub.externalId,
                 priority: 2,
                 depth: 0,
@@ -151,24 +156,24 @@ export class BorealisExternalSearchServ extends BaseService {
             }
           } catch (err: any) {
             logger.warn(
-              `${c.red('⚠️ [Movie Preview Error]')}: Failed to upsert Movie preview: ${err?.message || err}`
+              `${c.red("⚠️ [Movie Preview Error]")}: Failed to upsert Movie preview: ${err?.message || err}`
             )
           }
         }
         break
       }
 
-      case 'games': {
+      case "games": {
         const items = await igdbProvider.searchGames(cleanQuery, limit)
         logger.info(
-          `${c.magenta('📡 [IGDB]')} Received ${c.bold(String(items.length))} game search results for "${c.yellow(cleanQuery)}"`
+          `${c.magenta("📡 [IGDB]")} Received ${c.bold(String(items.length))} game search results for "${c.yellow(cleanQuery)}"`
         )
         for (const item of items) {
           try {
             const stub = await MediaPreviewSyncer.upsertGameSearchPreview(item)
             results.push(stub)
             if (stub.queuedForFetch !== false) {
-              await MediaQueueManager.enqueueMediaUpdate('GAME', stub.id, {
+              await MediaQueueManager.enqueueMediaUpdate("GAME", stub.id, {
                 externalId: stub.externalId,
                 priority: 2,
                 depth: 0,
@@ -177,24 +182,24 @@ export class BorealisExternalSearchServ extends BaseService {
             }
           } catch (err: any) {
             logger.warn(
-              `${c.red('⚠️ [Game Preview Error]')}: Failed to upsert Game preview: ${err?.message || err}`
+              `${c.red("⚠️ [Game Preview Error]")}: Failed to upsert Game preview: ${err?.message || err}`
             )
           }
         }
         break
       }
 
-      case 'books': {
+      case "books": {
         const items = await googleBooksProvider.searchBooks(cleanQuery, limit)
         logger.info(
-          `${c.yellow('📡 [Google Books]')} Received ${c.bold(String(items.length))} book search results for "${c.yellow(cleanQuery)}"`
+          `${c.yellow("📡 [Google Books]")} Received ${c.bold(String(items.length))} book search results for "${c.yellow(cleanQuery)}"`
         )
         for (const item of items) {
           try {
             const stub = await MediaPreviewSyncer.upsertBookSearchPreview(item)
             results.push(stub)
             if (stub.queuedForFetch !== false) {
-              await MediaQueueManager.enqueueMediaUpdate('BOOK', stub.id, {
+              await MediaQueueManager.enqueueMediaUpdate("BOOK", stub.id, {
                 externalId: stub.externalId,
                 priority: 2,
                 depth: 0,
@@ -203,29 +208,30 @@ export class BorealisExternalSearchServ extends BaseService {
             }
           } catch (err: any) {
             logger.warn(
-              `${c.red('⚠️ [Book Preview Error]')}: Failed to upsert Book preview: ${err?.message || err}`
+              `${c.red("⚠️ [Book Preview Error]")}: Failed to upsert Book preview: ${err?.message || err}`
             )
           }
         }
         break
       }
 
-      case 'music': {
+      case "music": {
         const [tracks, albums] = await Promise.all([
           deezerProvider.searchTracks(cleanQuery, Math.ceil(limit / 2)),
           deezerProvider.searchAlbums(cleanQuery, Math.ceil(limit / 2)),
         ])
 
         logger.info(
-          `${c.cyan('📡 [Deezer]')} Received ${c.bold(String(tracks.length))} tracks and ${c.bold(String(albums.length))} albums for "${c.yellow(cleanQuery)}"`
+          `${c.cyan("📡 [Deezer]")} Received ${c.bold(String(tracks.length))} tracks and ${c.bold(String(albums.length))} albums for "${c.yellow(cleanQuery)}"`
         )
 
         for (const track of tracks) {
           try {
-            const stub = await MediaPreviewSyncer.upsertMusicTrackSearchPreview(track)
+            const stub =
+              await MediaPreviewSyncer.upsertMusicTrackSearchPreview(track)
             results.push(stub)
             if (stub.queuedForFetch !== false) {
-              await MediaQueueManager.enqueueMediaUpdate('MUSIC', stub.id, {
+              await MediaQueueManager.enqueueMediaUpdate("MUSIC", stub.id, {
                 externalId: stub.externalId,
                 priority: 2,
                 depth: 0,
@@ -234,17 +240,18 @@ export class BorealisExternalSearchServ extends BaseService {
             }
           } catch (err: any) {
             logger.warn(
-              `${c.red('⚠️ [Music Track Error]')}: Failed to upsert track preview: ${err?.message || err}`
+              `${c.red("⚠️ [Music Track Error]")}: Failed to upsert track preview: ${err?.message || err}`
             )
           }
         }
 
         for (const album of albums) {
           try {
-            const stub = await MediaPreviewSyncer.upsertMusicAlbumSearchPreview(album)
+            const stub =
+              await MediaPreviewSyncer.upsertMusicAlbumSearchPreview(album)
             results.push(stub)
             if (stub.queuedForFetch !== false) {
-              await MediaQueueManager.enqueueMediaUpdate('MUSIC', stub.id, {
+              await MediaQueueManager.enqueueMediaUpdate("MUSIC", stub.id, {
                 externalId: stub.externalId,
                 priority: 2,
                 depth: 0,
@@ -253,26 +260,26 @@ export class BorealisExternalSearchServ extends BaseService {
             }
           } catch (err: any) {
             logger.warn(
-              `${c.red('⚠️ [Music Album Error]')}: Failed to upsert album preview: ${err?.message || err}`
+              `${c.red("⚠️ [Music Album Error]")}: Failed to upsert album preview: ${err?.message || err}`
             )
           }
         }
         break
       }
 
-      case 'characters': {
+      case "characters": {
         const items = await anilistProvider.searchCharacters(cleanQuery, limit)
         logger.info(
-          `${c.magenta('📡 [AniList]')} Received ${c.bold(String(items.length))} character search results for "${c.yellow(cleanQuery)}"`
+          `${c.magenta("📡 [AniList]")} Received ${c.bold(String(items.length))} character search results for "${c.yellow(cleanQuery)}"`
         )
         const syncedCharacterIds: number[] = []
         const knownAnilistToLocal = new Map<number, number>()
         for (const item of items) {
           try {
             const charImage = item.image?.large || item.image?.medium || null
-            let existing = await prisma.orm.public.Character
-              .where({ anilistId: item.id })
-              .first()
+            let existing = await prisma.orm.public.Character.where({
+              anilistId: item.id,
+            }).first()
             if (!existing) {
               existing = await prisma.orm.public.Character.create({
                 anilistId: item.id,
@@ -292,12 +299,14 @@ export class BorealisExternalSearchServ extends BaseService {
             knownAnilistToLocal.set(item.id, existing.id)
             results.push({
               ...existing,
-              mediaType: 'characters' as any,
+              mediaType: "characters" as any,
               externalId: item.id,
               queuedForFetch: false,
             } as any)
           } catch (err: any) {
-            logger.warn(`${c.red('⚠️ [Character Preview Error]')}: ${err?.message || err}`)
+            logger.warn(
+              `${c.red("⚠️ [Character Preview Error]")}: ${err?.message || err}`
+            )
           }
         }
         if (syncedCharacterIds.length > 0) {
@@ -315,18 +324,18 @@ export class BorealisExternalSearchServ extends BaseService {
         break
       }
 
-      case 'people':
-      case 'staff': {
+      case "people":
+      case "staff": {
         const items = await anilistProvider.searchStaff(cleanQuery, limit)
         logger.info(
-          `${c.magenta('📡 [AniList]')} Received ${c.bold(String(items.length))} staff search results for "${c.yellow(cleanQuery)}"`
+          `${c.magenta("📡 [AniList]")} Received ${c.bold(String(items.length))} staff search results for "${c.yellow(cleanQuery)}"`
         )
         for (const item of items) {
           try {
             const staffImage = item.image?.large || item.image?.medium || null
-            let existing = await prisma.orm.public.Person
-              .where({ anilistId: item.id })
-              .first()
+            let existing = await prisma.orm.public.Person.where({
+              anilistId: item.id,
+            }).first()
             if (!existing) {
               existing = await prisma.orm.public.Person.create({
                 anilistId: item.id,
@@ -341,12 +350,14 @@ export class BorealisExternalSearchServ extends BaseService {
             }
             results.push({
               ...existing,
-              mediaType: 'people' as any,
+              mediaType: "people" as any,
               externalId: item.id,
               queuedForFetch: false,
             } as any)
           } catch (err: any) {
-            logger.warn(`${c.red('⚠️ [Staff Preview Error]')}: ${err?.message || err}`)
+            logger.warn(
+              `${c.red("⚠️ [Staff Preview Error]")}: ${err?.message || err}`
+            )
           }
         }
         break
@@ -354,13 +365,13 @@ export class BorealisExternalSearchServ extends BaseService {
 
       default:
         logger.info(
-          `${c.yellow('⚠️ [External Search Skipped]')}: Category ${c.bold(category)} is not applicable for external provider search`
+          `${c.yellow("⚠️ [External Search Skipped]")}: Category ${c.bold(category)} is not applicable for external provider search`
         )
         break
     }
 
     logger.info(
-      `${c.green(c.bold('✨ [Search Enqueue Complete]'))}: Enqueued ${c.bold(String(results.length))} external items for ${c.cyan(normalizedCategory)}: "${c.yellow(cleanQuery)}"`
+      `${c.green(c.bold("✨ [Search Enqueue Complete]"))}: Enqueued ${c.bold(String(results.length))} external items for ${c.cyan(normalizedCategory)}: "${c.yellow(cleanQuery)}"`
     )
     return results
   }

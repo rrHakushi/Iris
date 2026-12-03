@@ -74,8 +74,6 @@ export function IrisNotificationsModal({
     return () => setIsModalOpen(false)
   }, [open, setIsModalOpen, refresh])
 
-
-
   // Action form state per notification item
   const [actionFormState, setActionFormState] = useState<
     Record<
@@ -99,8 +97,6 @@ export function IrisNotificationsModal({
       filters.search.trim() !== ""
     )
   }, [filters])
-
-
 
   const formatTimeAgo = (dateStr: string) => {
     try {
@@ -338,7 +334,13 @@ export function IrisNotificationsModal({
                         <IconCheck className="size-3.5 text-primary" />
                       )}
                     </DropdownMenuItem>
-                    {["Eleuthia", "Borealis", "Akaromi", "Kiroshi", "System"].map((appVal) => {
+                    {[
+                      "Eleuthia",
+                      "Borealis",
+                      "Akaromi",
+                      "Kiroshi",
+                      "System",
+                    ].map((appVal) => {
                       const isSelected = filters.apps.includes(appVal)
                       return (
                         <DropdownMenuItem
@@ -627,8 +629,6 @@ export function IrisNotificationsModal({
           </div>
         </div>
 
-
-
         {/* ========================================================================= */}
         {/* 4. NOTIFICATIONS LIST VIEW                                                */}
         {/* ========================================================================= */}
@@ -670,7 +670,7 @@ export function IrisNotificationsModal({
                 <div
                   key={item.id}
                   className={cn(
-                    "group relative rounded-2xl border p-4 transition-all duration-150 [content-visibility:auto] [contain-intrinsic-size:auto_140px] sm:p-5",
+                    "group relative rounded-2xl border p-4 transition-all duration-150 [contain-intrinsic-size:auto_140px] [content-visibility:auto] sm:p-5",
                     item.isRead
                       ? "border-border/40 bg-card/40 hover:border-border/80"
                       : "border-primary/40 bg-card shadow-xs ring-1 ring-primary/20 hover:border-primary/60",
@@ -1193,8 +1193,9 @@ export function IrisNotificationsModal({
                     /* Decryption Error State */
                     <div className="flex items-center gap-2 rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive">
                       <IconAlertTriangle className="size-4 shrink-0" />
-                      <span className="text-[11px] font-medium leading-tight">
-                        Unable to decrypt notification (legacy or mismatched encryption key)
+                      <span className="text-[11px] leading-tight font-medium">
+                        Unable to decrypt notification (legacy or mismatched
+                        encryption key)
                       </span>
                     </div>
                   ) : (

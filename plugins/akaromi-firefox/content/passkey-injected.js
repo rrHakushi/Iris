@@ -2,7 +2,7 @@
  * Akaromi — In-Page WebAuthn Passkey Interceptor
  * Runs in page context to mediate navigator.credentials.create and get
  */
-; (function () {
+;(function () {
   if (window.__AKAROMI_PASSKEY_INJECTED__) return
   window.__AKAROMI_PASSKEY_INJECTED__ = true
 
@@ -13,7 +13,7 @@
     ? navigator.credentials.get.bind(navigator.credentials)
     : null
 
-    // Step 1: Main-World Credential API Interception
+  // Step 1: Main-World Credential API Interception
   // Step 1.1: navigator.credentials Monkeypatching & Platform Authenticator Spoofing
   // Ensure PublicKeyCredential platform authenticator is reported as available
   if (window.PublicKeyCredential) {
@@ -28,7 +28,7 @@
             return true
           }
       }
-    } catch (e) { }
+    } catch (e) {}
   }
 
   // Helper to convert ArrayBuffer or Uint8Array to Base64URL
@@ -143,8 +143,7 @@
           if (isCanceled || !isSuccess || !res) {
             reject(
               new DOMException(
-                errMsg ||
-                "The operation either timed out or was not allowed.",
+                errMsg || "The operation either timed out or was not allowed.",
                 "NotAllowedError"
               )
             )
@@ -182,7 +181,7 @@
                 responseObj,
                 window.AuthenticatorAttestationResponse.prototype
               )
-            } catch (e) { }
+            } catch (e) {}
           }
 
           const cred = {
@@ -218,7 +217,7 @@
           if (window.PublicKeyCredential) {
             try {
               Object.setPrototypeOf(cred, window.PublicKeyCredential.prototype)
-            } catch (e) { }
+            } catch (e) {}
           }
 
           resolve(cred)
@@ -307,8 +306,7 @@
           if (isCanceled || !isSuccess || !res) {
             reject(
               new DOMException(
-                errMsg ||
-                "The operation either timed out or was not allowed.",
+                errMsg || "The operation either timed out or was not allowed.",
                 "NotAllowedError"
               )
             )
@@ -336,7 +334,7 @@
                 responseObj,
                 window.AuthenticatorAssertionResponse.prototype
               )
-            } catch (e) { }
+            } catch (e) {}
           }
 
           const cred = {
@@ -368,7 +366,7 @@
           if (window.PublicKeyCredential) {
             try {
               Object.setPrototypeOf(cred, window.PublicKeyCredential.prototype)
-            } catch (e) { }
+            } catch (e) {}
           }
 
           resolve(cred)

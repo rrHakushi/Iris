@@ -176,7 +176,8 @@ export interface ThemeSongsData {
 
 export interface NormalizedMediaData {
   id: number
-  category: "anime" | "movies" | "tv" | "manga" | "books" | "games" | "music" | "other"
+  category:
+    "anime" | "movies" | "tv" | "manga" | "books" | "games" | "music" | "other"
   titlePrimary: string
   titleSecondary: string | null
   titleNative: string | null

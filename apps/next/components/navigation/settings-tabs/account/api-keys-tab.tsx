@@ -169,7 +169,9 @@ export function ApiKeysSettingsTab({
     setRegeneratingId(id)
 
     try {
-      const res = await elysia.eleuthia.auth.apikeys({ keyId: id }).regenerate.post()
+      const res = await elysia.eleuthia.auth
+        .apikeys({ keyId: id })
+        .regenerate.post()
 
       if (res.error || !res.data) {
         const errorData = res.error?.value as { message?: string } | undefined
@@ -180,7 +182,9 @@ export function ApiKeysSettingsTab({
 
       // Update state
       setApiKeys((prev) =>
-        prev.map((k) => (k.id === id ? { ...k, ...(apiKey as unknown as ApiKeyItem) } : k))
+        prev.map((k) =>
+          k.id === id ? { ...k, ...(apiKey as unknown as ApiKeyItem) } : k
+        )
       )
       setRevealedRawKey(rawKey)
       setRevealedApiKey(apiKey as unknown as ApiKeyItem)

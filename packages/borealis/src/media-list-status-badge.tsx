@@ -19,10 +19,7 @@ import {
   normalizeListStatus,
   type ListStatus,
 } from "./media-list-status-text"
-import {
-  getMediaListStatusColor,
-  getMediaListStatusDotBg,
-} from "./status"
+import { getMediaListStatusColor, getMediaListStatusDotBg } from "./status"
 
 export interface MediaListStatusBadgeProps {
   status?: ListStatus | string | null
@@ -87,7 +84,7 @@ export function MediaListStatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border border-frost bg-frost font-mono font-bold uppercase backdrop-blur-md shadow-xs select-none transition-colors",
+        "border-frost bg-frost inline-flex items-center gap-1.5 rounded-md border font-mono font-bold uppercase shadow-xs backdrop-blur-md transition-colors select-none",
         color,
         size === "sm" && "px-1.5 py-0.5 text-[10px]",
         size === "md" && "px-2 py-1 text-xs",
@@ -107,4 +104,3 @@ export function MediaListStatusBadge({
     </span>
   )
 }
-

@@ -34,7 +34,10 @@ import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 import { DynamicIcon } from "@/components/iris-page/registry"
 import { elysia } from "@/lib/elysia"
-import { extractApiErrorMessage, type ReliquaryDocDetail } from "./reliquary-types"
+import {
+  extractApiErrorMessage,
+  type ReliquaryDocDetail,
+} from "./reliquary-types"
 
 function cloneTree(nodes: ReliquarySidebarNode[]): ReliquarySidebarNode[] {
   return nodes.map((n) => ({
@@ -44,7 +47,10 @@ function cloneTree(nodes: ReliquarySidebarNode[]): ReliquarySidebarNode[] {
 }
 
 function generateClientNodeId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID()
   }
   return `node-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
@@ -65,7 +71,9 @@ function moveSiblingInTree(
     return copy
   }
   return nodes.map((n) =>
-    n.children ? { ...n, children: moveSiblingInTree(n.children, nodeId, direction) } : n
+    n.children
+      ? { ...n, children: moveSiblingInTree(n.children, nodeId, direction) }
+      : n
   )
 }
 
@@ -79,7 +87,9 @@ function indentNodeInTree(
     const [moved] = copy.splice(idx, 1)
     const prevSibling = copy[idx - 1]!
     prevSibling.children = [...(prevSibling.children ?? []), moved!]
-    return validateSidebarTreeDepth(copy, RELIQUARY_MAX_SIDEBAR_DEPTH).valid ? copy : nodes
+    return validateSidebarTreeDepth(copy, RELIQUARY_MAX_SIDEBAR_DEPTH).valid
+      ? copy
+      : nodes
   }
   return nodes.map((n) =>
     n.children ? { ...n, children: indentNodeInTree(n.children, nodeId) } : n
@@ -198,7 +208,12 @@ function insertNodeRelativeInTree(
       return { nodes: copy, inserted: true }
     }
     if (node.children && node.children.length > 0) {
-      const res = insertNodeRelativeInTree(node.children, targetId, position, item)
+      const res = insertNodeRelativeInTree(
+        node.children,
+        targetId,
+        position,
+        item
+      )
       if (res.inserted) {
         const copy = [...nodes]
         copy[i] = { ...node, children: res.nodes }
@@ -233,7 +248,10 @@ function moveNodeByDragDrop(
   )
   if (!inserted) return { nodes }
 
-  const depthCheck = validateSidebarTreeDepth(nextTree, RELIQUARY_MAX_SIDEBAR_DEPTH)
+  const depthCheck = validateSidebarTreeDepth(
+    nextTree,
+    RELIQUARY_MAX_SIDEBAR_DEPTH
+  )
   if (!depthCheck.valid) {
     return { nodes, errorReason: depthCheck.reason }
   }
@@ -262,7 +280,8 @@ export function BookStructureDialog({
   const [newFolderName, setNewFolderName] = useState("")
   const [editingNodeId, setEditingNodeId] = useState<string | null>(null)
   const [editingLabel, setEditingLabel] = useState("")
-  const [confirmDeleteNode, setConfirmDeleteNode] = useState<ReliquarySidebarNode | null>(null)
+  const [confirmDeleteNode, setConfirmDeleteNode] =
+    useState<ReliquarySidebarNode | null>(null)
   const [saving, setSaving] = useState(false)
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const [dropTarget, setDropTarget] = useState<{
@@ -467,7 +486,8 @@ export function BookStructureDialog({
               isDragging && "opacity-45",
               activeDrop === "before" && "border-t-2 border-t-primary",
               activeDrop === "after" && "border-b-2 border-b-primary",
-              activeDrop === "inside" && "border-primary bg-primary/10 ring-1 ring-primary"
+              activeDrop === "inside" &&
+                "border-primary bg-primary/10 ring-1 ring-primary"
             )}
           >
             <IconGripVertical
@@ -476,7 +496,9 @@ export function BookStructureDialog({
             />
             <span className="shrink-0 text-muted-foreground">
               <DynamicIcon
-                name={node.icon || (node.pageId ? "IconFileText" : "IconFolder")}
+                name={
+                  node.icon || (node.pageId ? "IconFileText" : "IconFolder")
+                }
                 size={15}
               />
             </span>
@@ -535,7 +557,9 @@ export function BookStructureDialog({
                 variant="ghost"
                 aria-label={t("moveUp")}
                 isDisabled={index === 0}
-                onPress={() => setTree((prev) => moveSiblingInTree(prev, node.id, -1))}
+                onPress={() =>
+                  setTree((prev) => moveSiblingInTree(prev, node.id, -1))
+                }
               >
                 <IconArrowUp className="size-3.5" />
               </Button>
@@ -545,7 +569,9 @@ export function BookStructureDialog({
                 variant="ghost"
                 aria-label={t("moveDown")}
                 isDisabled={index === nodes.length - 1}
-                onPress={() => setTree((prev) => moveSiblingInTree(prev, node.id, 1))}
+                onPress={() =>
+                  setTree((prev) => moveSiblingInTree(prev, node.id, 1))
+                }
               >
                 <IconArrowDown className="size-3.5" />
               </Button>
@@ -555,7 +581,9 @@ export function BookStructureDialog({
                 variant="ghost"
                 aria-label={t("outdent")}
                 isDisabled={depth <= 1}
-                onPress={() => setTree((prev) => outdentNodeInTree(prev, node.id))}
+                onPress={() =>
+                  setTree((prev) => outdentNodeInTree(prev, node.id))
+                }
               >
                 <IconArrowLeft className="size-3.5" />
               </Button>
@@ -565,7 +593,9 @@ export function BookStructureDialog({
                 variant="ghost"
                 aria-label={t("indent")}
                 isDisabled={index === 0 || depth >= RELIQUARY_MAX_SIDEBAR_DEPTH}
-                onPress={() => setTree((prev) => indentNodeInTree(prev, node.id))}
+                onPress={() =>
+                  setTree((prev) => indentNodeInTree(prev, node.id))
+                }
               >
                 <IconArrowRight className="size-3.5" />
               </Button>
@@ -610,7 +640,12 @@ export function BookStructureDialog({
             placeholder={t("folderPlaceholder")}
             className="h-8 text-xs"
           />
-          <Button type="submit" size="sm" variant="outline" className="gap-1.5 shrink-0">
+          <Button
+            type="submit"
+            size="sm"
+            variant="outline"
+            className="shrink-0 gap-1.5"
+          >
             <IconFolderPlus className="size-3.5" />
             <span>{t("addFolder")}</span>
           </Button>
@@ -649,7 +684,11 @@ export function BookStructureDialog({
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" onPress={() => onOpenChange(false)}>
+        <Button
+          type="button"
+          variant="outline"
+          onPress={() => onOpenChange(false)}
+        >
           {t("cancel")}
         </Button>
         <Button type="button" isDisabled={saving} onPress={handleSave}>

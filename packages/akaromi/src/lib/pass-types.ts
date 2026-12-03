@@ -1,11 +1,6 @@
 export type PassCipherType = "LOGIN" | "SSH_KEY"
 export type AkaromiSubtype =
-  | "login"
-  | "note"
-  | "card"
-  | "ssh"
-  | "identity"
-  | "other"
+  "login" | "note" | "card" | "ssh" | "identity" | "other"
 
 export type PassRepromptType = "NONE" | "REQUIRE_MASTER_PASSWORD"
 export type SshAlgorithm = "ED25519" | "RSA_2048" | "RSA_4096"
@@ -145,11 +140,9 @@ export interface DecryptedCipher {
   updatedAt: string
 }
 
-
 export interface PinUnlockData {
   saltHex: string
   ivHex: string
   authTagHex: string
   cipherHex: string
 }
-

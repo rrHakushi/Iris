@@ -1,11 +1,11 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
-import { createHash, randomBytes } from 'node:crypto'
-import { Elysia } from 'elysia'
-import { eleuthiaOAuthDiscovery } from '../../src/apps/eleuthia/oauth/oauth-discovery.ctrl'
-import { eleuthiaOAuth } from '../../src/apps/eleuthia/oauth/oauth.ctrl'
-import { isHttpError } from '../../src/core/errors/http-errors'
-import { signUserJwt, hashPassword } from '../../src/core/utils/auth-crypto'
-import { prisma } from '@NamelessLiberty/db'
+import { describe, expect, it, beforeEach } from "bun:test"
+import { createHash, randomBytes } from "node:crypto"
+import { Elysia } from "elysia"
+import { eleuthiaOAuthDiscovery } from "../../src/apps/eleuthia/oauth/oauth-discovery.ctrl"
+import { eleuthiaOAuth } from "../../src/apps/eleuthia/oauth/oauth.ctrl"
+import { isHttpError } from "../../src/core/errors/http-errors"
+import { signUserJwt, hashPassword } from "../../src/core/utils/auth-crypto"
+import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for OAuth 2.0 / OIDC
@@ -79,18 +79,18 @@ let mockConsents: MockConsent[] = []
 function setupPrismaMock() {
   mockUsers = [
     {
-      id: 'user-alice-123',
-      username: 'alice',
-      email: 'alice@example.com',
-      passwordHash: '',
+      id: "user-alice-123",
+      username: "alice",
+      email: "alice@example.com",
+      passwordHash: "",
       permissions: [1],
       passwordChangedAt: null,
     },
     {
-      id: 'user-bob-456',
-      username: 'bob',
-      email: 'bob@example.com',
-      passwordHash: '',
+      id: "user-bob-456",
+      username: "bob",
+      email: "bob@example.com",
+      passwordHash: "",
       permissions: [0],
       passwordChangedAt: null,
     },
@@ -104,7 +104,10 @@ function setupPrismaMock() {
 
   // User queries
   ;((prisma as any).user.findUnique as any) = async ({ where }: any) => {
-    return mockUsers.find((u) => u.id === where.id || u.email === where.email) || null
+    return (
+      mockUsers.find((u) => u.id === where.id || u.email === where.email) ||
+      null
+    )
   }
   ;((prisma as any).user.findFirst as any) = async () => {
     return mockUsers[0] || null
@@ -112,7 +115,11 @@ function setupPrismaMock() {
 
   // OAuthClient queries
   ;((prisma as any).oAuthClient.findUnique as any) = async ({ where }: any) => {
-    return mockClients.find((c) => c.id === where.id || c.clientId === where.clientId) || null
+    return (
+      mockClients.find(
+        (c) => c.id === where.id || c.clientId === where.clientId
+      ) || null
+    )
   }
   ;((prisma as any).oAuthClient.findFirst as any) = async ({ where }: any) => {
     return (
@@ -120,14 +127,18 @@ function setupPrismaMock() {
         if (where.userId && c.userId !== where.userId) return false
         if (where.clientId && c.clientId !== where.clientId) return false
         if (where.OR) {
-          return where.OR.some((cond: any) => cond.id === c.id || cond.clientId === c.clientId)
+          return where.OR.some(
+            (cond: any) => cond.id === c.id || cond.clientId === c.clientId
+          )
         }
         return true
       }) || null
     )
   }
   ;((prisma as any).oAuthClient.findMany as any) = async ({ where }: any) => {
-    return mockClients.filter((c) => (where?.userId ? c.userId === where.userId : true))
+    return mockClients.filter((c) =>
+      where?.userId ? c.userId === where.userId : true
+    )
   }
   ;((prisma as any).oAuthClient.create as any) = async ({ data }: any) => {
     const newClient: MockOAuthClient = {
@@ -145,9 +156,12 @@ function setupPrismaMock() {
     mockClients.push(newClient)
     return newClient
   }
-  ;((prisma as any).oAuthClient.update as any) = async ({ where, data }: any) => {
+  ;((prisma as any).oAuthClient.update as any) = async ({
+    where,
+    data,
+  }: any) => {
     const client = mockClients.find((c) => c.id === where.id)
-    if (!client) throw new Error('Client not found')
+    if (!client) throw new Error("Client not found")
     Object.assign(client, data, { updatedAt: new Date() })
     return client
   }
@@ -158,14 +172,18 @@ function setupPrismaMock() {
   }
 
   // OAuthAuthorizationCode queries
-  ;((prisma as any).oAuthAuthorizationCode.findUnique as any) = async ({ where }: any) => {
+  ;((prisma as any).oAuthAuthorizationCode.findUnique as any) = async ({
+    where,
+  }: any) => {
     const code = mockCodes.find((c) => c.code === where.code)
     if (!code) return null
     const client = mockClients.find((c) => c.id === code.clientId)!
     const user = mockUsers.find((u) => u.id === code.userId)!
     return { ...code, client, user }
   }
-  ;((prisma as any).oAuthAuthorizationCode.create as any) = async ({ data }: any) => {
+  ;((prisma as any).oAuthAuthorizationCode.create as any) = async ({
+    data,
+  }: any) => {
     const newCode: MockAuthCode = {
       id: `code-${Date.now()}`,
       usedAt: null,
@@ -174,15 +192,21 @@ function setupPrismaMock() {
     mockCodes.push(newCode)
     return newCode
   }
-  ;((prisma as any).oAuthAuthorizationCode.update as any) = async ({ where, data }: any) => {
+  ;((prisma as any).oAuthAuthorizationCode.update as any) = async ({
+    where,
+    data,
+  }: any) => {
     const code = mockCodes.find((c) => c.id === where.id)
-    if (!code) throw new Error('Code not found')
+    if (!code) throw new Error("Code not found")
     Object.assign(code, data)
     return code
   }
 
   // OAuthAccessToken queries
-  ;((prisma as any).oAuthAccessToken.findUnique as any) = async ({ where, include }: any) => {
+  ;((prisma as any).oAuthAccessToken.findUnique as any) = async ({
+    where,
+    include,
+  }: any) => {
     const token = mockAccessTokens.find((t) => t.token === where.token)
     if (!token) return null
     if (include?.client) {
@@ -204,7 +228,10 @@ function setupPrismaMock() {
     mockAccessTokens.push(newToken)
     return newToken
   }
-  ;((prisma as any).oAuthAccessToken.updateMany as any) = async ({ where, data }: any) => {
+  ;((prisma as any).oAuthAccessToken.updateMany as any) = async ({
+    where,
+    data,
+  }: any) => {
     let count = 0
     for (const t of mockAccessTokens) {
       if (where.token && t.token !== where.token) continue
@@ -217,7 +244,10 @@ function setupPrismaMock() {
   }
 
   // OAuthRefreshToken queries
-  ;((prisma as any).oAuthRefreshToken.findUnique as any) = async ({ where, include }: any) => {
+  ;((prisma as any).oAuthRefreshToken.findUnique as any) = async ({
+    where,
+    include,
+  }: any) => {
     const token = mockRefreshTokens.find((t) => t.token === where.token)
     if (!token) return null
     if (include?.client) {
@@ -226,7 +256,9 @@ function setupPrismaMock() {
     }
     return { ...token }
   }
-  ;((prisma as any).oAuthRefreshToken.create as any) = async ({ data }: any) => {
+  ;((prisma as any).oAuthRefreshToken.create as any) = async ({
+    data,
+  }: any) => {
     const newToken: MockToken = {
       id: `rt-${Date.now()}`,
       revokedAt: null,
@@ -235,13 +267,19 @@ function setupPrismaMock() {
     mockRefreshTokens.push(newToken)
     return newToken
   }
-  ;((prisma as any).oAuthRefreshToken.update as any) = async ({ where, data }: any) => {
+  ;((prisma as any).oAuthRefreshToken.update as any) = async ({
+    where,
+    data,
+  }: any) => {
     const token = mockRefreshTokens.find((t) => t.id === where.id)
-    if (!token) throw new Error('Token not found')
+    if (!token) throw new Error("Token not found")
     Object.assign(token, data)
     return token
   }
-  ;((prisma as any).oAuthRefreshToken.updateMany as any) = async ({ where, data }: any) => {
+  ;((prisma as any).oAuthRefreshToken.updateMany as any) = async ({
+    where,
+    data,
+  }: any) => {
     let count = 0
     for (const t of mockRefreshTokens) {
       if (where.token && t.token !== where.token) continue
@@ -254,9 +292,15 @@ function setupPrismaMock() {
   }
 
   // OAuthConsent queries
-  ;((prisma as any).oAuthConsent.upsert as any) = async ({ where, create, update }: any) => {
+  ;((prisma as any).oAuthConsent.upsert as any) = async ({
+    where,
+    create,
+    update,
+  }: any) => {
     const existing = mockConsents.find(
-      (c) => c.userId === where.userId_clientId.userId && c.clientId === where.userId_clientId.clientId
+      (c) =>
+        c.userId === where.userId_clientId.userId &&
+        c.clientId === where.userId_clientId.clientId
     )
     if (existing) {
       Object.assign(existing, update, { updatedAt: new Date() })
@@ -317,79 +361,83 @@ const app = new Elysia()
   .use(eleuthiaOAuthDiscovery)
   .use(eleuthiaOAuth)
 
-describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
+describe("Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite", () => {
   let aliceToken: string
   let bobToken: string
-  const testPassword = 'AliceSuperPassword123!'
+  const testPassword = "AliceSuperPassword123!"
 
   beforeEach(async () => {
     setupPrismaMock()
 
-    const aliceUser = mockUsers.find((u) => u.id === 'user-alice-123')!
+    const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
     aliceUser.passwordHash = await hashPassword(testPassword)
 
     aliceToken = await signUserJwt({
-      id: 'user-alice-123',
-      username: 'alice',
-      email: 'alice@example.com',
+      id: "user-alice-123",
+      username: "alice",
+      email: "alice@example.com",
     })
 
     bobToken = await signUserJwt({
-      id: 'user-bob-456',
-      username: 'bob',
-      email: 'bob@example.com',
+      id: "user-bob-456",
+      username: "bob",
+      email: "bob@example.com",
     })
   })
 
   // ===========================================================================
   // 1. Discovery Endpoints (RFC Root Endpoints)
   // ===========================================================================
-  describe('OpenID Connect & OAuth 2.0 Discovery', () => {
-    it('GET /.well-known/openid-configuration returns valid OIDC discovery document', async () => {
+  describe("OpenID Connect & OAuth 2.0 Discovery", () => {
+    it("GET /.well-known/openid-configuration returns valid OIDC discovery document", async () => {
       const res = await app.handle(
-        new Request('http://localhost/.well-known/openid-configuration')
+        new Request("http://localhost/.well-known/openid-configuration")
       )
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.issuer).toBeDefined()
-      expect(data.authorization_endpoint).toContain('/eleuthia/oauth/authorize')
-      expect(data.token_endpoint).toContain('/eleuthia/oauth/token')
-      expect(data.userinfo_endpoint).toContain('/eleuthia/oauth/userinfo')
-      expect(data.revocation_endpoint).toContain('/eleuthia/oauth/revoke')
-      expect(data.introspection_endpoint).toContain('/eleuthia/oauth/introspect')
-      expect(data.registration_endpoint).toContain('/eleuthia/oauth/register')
-      expect(data.code_challenge_methods_supported).toContain('S256')
-      expect(data.scopes_supported).toContain('identify')
-      expect(data.scopes_supported).toContain('profile')
+      expect(data.authorization_endpoint).toContain("/eleuthia/oauth/authorize")
+      expect(data.token_endpoint).toContain("/eleuthia/oauth/token")
+      expect(data.userinfo_endpoint).toContain("/eleuthia/oauth/userinfo")
+      expect(data.revocation_endpoint).toContain("/eleuthia/oauth/revoke")
+      expect(data.introspection_endpoint).toContain(
+        "/eleuthia/oauth/introspect"
+      )
+      expect(data.registration_endpoint).toContain("/eleuthia/oauth/register")
+      expect(data.code_challenge_methods_supported).toContain("S256")
+      expect(data.scopes_supported).toContain("identify")
+      expect(data.scopes_supported).toContain("profile")
     })
 
-    it('GET /.well-known/oauth-authorization-server returns valid RFC 8414 metadata', async () => {
+    it("GET /.well-known/oauth-authorization-server returns valid RFC 8414 metadata", async () => {
       const res = await app.handle(
-        new Request('http://localhost/.well-known/oauth-authorization-server')
+        new Request("http://localhost/.well-known/oauth-authorization-server")
       )
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.issuer).toBeDefined()
-      expect(data.authorization_endpoint).toContain('/eleuthia/oauth/authorize')
-      expect(data.token_endpoint).toContain('/eleuthia/oauth/token')
-      expect(data.revocation_endpoint).toContain('/eleuthia/oauth/revoke')
-      expect(data.introspection_endpoint).toContain('/eleuthia/oauth/introspect')
+      expect(data.authorization_endpoint).toContain("/eleuthia/oauth/authorize")
+      expect(data.token_endpoint).toContain("/eleuthia/oauth/token")
+      expect(data.revocation_endpoint).toContain("/eleuthia/oauth/revoke")
+      expect(data.introspection_endpoint).toContain(
+        "/eleuthia/oauth/introspect"
+      )
     })
   })
 
   // ===========================================================================
   // 2. Dynamic Client Registration (RFC 7591)
   // ===========================================================================
-  describe('POST /eleuthia/oauth/register', () => {
-    it('creates a new OAuth application dynamically and issues credentials', async () => {
+  describe("POST /eleuthia/oauth/register", () => {
+    it("creates a new OAuth application dynamically and issues credentials", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/register', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/oauth/register", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            client_name: 'Test Client App',
-            redirect_uris: ['https://clientapp.test/callback'],
-            scope: 'identify profile lists:read',
+            client_name: "Test Client App",
+            redirect_uris: ["https://clientapp.test/callback"],
+            scope: "identify profile lists:read",
           }),
         })
       )
@@ -397,29 +445,29 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       const data = await res.json()
       expect(data.client_id).toMatch(/^iris_app_/)
       expect(data.client_secret).toMatch(/^iris_sec_/)
-      expect(data.client_name).toBe('Test Client App')
-      expect(data.redirect_uris).toEqual(['https://clientapp.test/callback'])
+      expect(data.client_name).toBe("Test Client App")
+      expect(data.redirect_uris).toEqual(["https://clientapp.test/callback"])
     })
   })
 
   // ===========================================================================
   // 3. OAuth Authorization Flow with PKCE
   // ===========================================================================
-  describe('OAuth 2.0 Authorization Endpoint Flow', () => {
+  describe("OAuth 2.0 Authorization Endpoint Flow", () => {
     let clientId: string
     let clientSecret: string
-    const redirectUri = 'https://clientapp.test/callback'
+    const redirectUri = "https://clientapp.test/callback"
     let codeVerifier: string
     let codeChallenge: string
 
     beforeEach(async () => {
       // Register test client app
       const regRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/register', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/oauth/register", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            client_name: 'PKCE Client App',
+            client_name: "PKCE Client App",
             redirect_uris: [redirectUri],
           }),
         })
@@ -429,11 +477,13 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       clientSecret = regData.client_secret
 
       // Generate PKCE code_verifier and S256 code_challenge
-      codeVerifier = randomBytes(32).toString('base64url')
-      codeChallenge = createHash('sha256').update(codeVerifier).digest('base64url')
+      codeVerifier = randomBytes(32).toString("base64url")
+      codeChallenge = createHash("sha256")
+        .update(codeVerifier)
+        .digest("base64url")
     })
 
-    it('GET /eleuthia/oauth/authorize fails (404) for unknown client', async () => {
+    it("GET /eleuthia/oauth/authorize fails (404) for unknown client", async () => {
       const res = await app.handle(
         new Request(
           `http://localhost/eleuthia/oauth/authorize?client_id=iris_app_unknown&redirect_uri=${encodeURIComponent(
@@ -444,7 +494,7 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       expect(res.status).toBe(404)
     })
 
-    it('GET /eleuthia/oauth/authorize fails (400) for unregistered redirect_uri', async () => {
+    it("GET /eleuthia/oauth/authorize fails (400) for unregistered redirect_uri", async () => {
       const res = await app.handle(
         new Request(
           `http://localhost/eleuthia/oauth/authorize?client_id=${clientId}&redirect_uri=https://malicious.test/hack`
@@ -452,10 +502,10 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       )
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.detail).toContain('redirect URI')
+      expect(data.detail).toContain("redirect URI")
     })
 
-    it('GET /eleuthia/oauth/authorize succeeds and returns client details and requested scopes', async () => {
+    it("GET /eleuthia/oauth/authorize succeeds and returns client details and requested scopes", async () => {
       const res = await app.handle(
         new Request(
           `http://localhost/eleuthia/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(
@@ -470,16 +520,16 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       const data = await res.json()
       expect(data.success).toBe(true)
       expect(data.client.clientId).toBe(clientId)
-      expect(data.state).toBe('xyz123')
-      expect(data.currentUser.username).toBe('alice')
-      expect(data.requestedScopes).toContain('identify')
+      expect(data.state).toBe("xyz123")
+      expect(data.currentUser.username).toBe("alice")
+      expect(data.requestedScopes).toContain("identify")
     })
 
-    it('POST /eleuthia/oauth/authorize fails (401) when user is unauthenticated', async () => {
+    it("POST /eleuthia/oauth/authorize fails (401) when user is unauthenticated", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/authorize', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/oauth/authorize", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({
             client_id: clientId,
             redirect_uri: redirectUri,
@@ -489,21 +539,21 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       expect(res.status).toBe(401)
     })
 
-    it('POST /eleuthia/oauth/authorize approves grant and issues single-use authorization code', async () => {
+    it("POST /eleuthia/oauth/authorize approves grant and issues single-use authorization code", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/authorize', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/oauth/authorize", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
             client_id: clientId,
             redirect_uri: redirectUri,
-            scope: 'identify profile email lists:write',
-            state: 'state_token_777',
+            scope: "identify profile email lists:write",
+            state: "state_token_777",
             code_challenge: codeChallenge,
-            code_challenge_method: 'S256',
+            code_challenge_method: "S256",
           }),
         })
       )
@@ -511,25 +561,27 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       const data = await res.json()
       expect(data.success).toBe(true)
       expect(data.code).toMatch(/^iris_code_/)
-      expect(data.redirectUrl).toContain('code=' + encodeURIComponent(data.code))
-      expect(data.redirectUrl).toContain('state=state_token_777')
+      expect(data.redirectUrl).toContain(
+        "code=" + encodeURIComponent(data.code)
+      )
+      expect(data.redirectUrl).toContain("state=state_token_777")
     })
 
-    it('Full authorization_code token exchange flow with PKCE and UserInfo retrieval', async () => {
+    it("Full authorization_code token exchange flow with PKCE and UserInfo retrieval", async () => {
       // 1. Authorize and obtain code
       const authRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/authorize', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/oauth/authorize", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
             client_id: clientId,
             redirect_uri: redirectUri,
-            scope: 'identify profile email',
+            scope: "identify profile email",
             code_challenge: codeChallenge,
-            code_challenge_method: 'S256',
+            code_challenge_method: "S256",
           }),
         })
       )
@@ -538,11 +590,11 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
 
       // 2. Exchange code at /eleuthia/oauth/token (with correct code_verifier and client_secret)
       const tokenRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/token', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/oauth/token", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            grant_type: 'authorization_code',
+            grant_type: "authorization_code",
             client_id: clientId,
             client_secret: clientSecret,
             code: authCode,
@@ -554,42 +606,42 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       expect(tokenRes.status).toBe(200)
       const tokenData = await tokenRes.json()
       expect(tokenData.access_token).toMatch(/^iris_at_/)
-      expect(tokenData.token_type).toBe('Bearer')
+      expect(tokenData.token_type).toBe("Bearer")
       expect(tokenData.refresh_token).toMatch(/^iris_rt_/)
       expect(tokenData.expires_in).toBeGreaterThan(0)
 
       // 3. UserInfo using issued access_token
       const userinfoRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/userinfo', {
+        new Request("http://localhost/eleuthia/oauth/userinfo", {
           headers: { authorization: `Bearer ${tokenData.access_token}` },
         })
       )
       expect(userinfoRes.status).toBe(200)
       const userinfoData = await userinfoRes.json()
-      expect(userinfoData.sub).toBe('user-alice-123')
-      expect(userinfoData.username).toBe('alice')
-      expect(userinfoData.email).toBe('alice@example.com')
+      expect(userinfoData.sub).toBe("user-alice-123")
+      expect(userinfoData.username).toBe("alice")
+      expect(userinfoData.email).toBe("alice@example.com")
 
       // 4. Introspect active access token
       const introRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/introspect', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/oauth/introspect", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({ token: tokenData.access_token }),
         })
       )
       expect(introRes.status).toBe(200)
       const introData = await introRes.json()
       expect(introData.active).toBe(true)
-      expect(introData.sub).toBe('user-alice-123')
+      expect(introData.sub).toBe("user-alice-123")
 
       // 5. Replay Attack Prevention: Using same authCode again must fail
       const replayRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/token', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/oauth/token", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            grant_type: 'authorization_code',
+            grant_type: "authorization_code",
             client_id: clientId,
             client_secret: clientSecret,
             code: authCode,
@@ -602,11 +654,11 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
 
       // 6. Refresh Token flow: Exchange refresh_token for fresh access token
       const refreshRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/token', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/oauth/token", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            grant_type: 'refresh_token',
+            grant_type: "refresh_token",
             refresh_token: tokenData.refresh_token,
           }),
         })
@@ -617,9 +669,9 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
 
       // 7. Revoke Token: Revoke access token
       const revokeRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/revoke', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/oauth/revoke", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({ token: tokenData.access_token }),
         })
       )
@@ -627,9 +679,9 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
 
       // Introspect again -> now inactive
       const postRevokeIntro = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/introspect', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/oauth/introspect", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({ token: tokenData.access_token }),
         })
       )
@@ -641,21 +693,21 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
   // ===========================================================================
   // 4. Developer Apps Management
   // ===========================================================================
-  describe('Developer Apps Management (/eleuthia/oauth/apps)', () => {
+  describe("Developer Apps Management (/eleuthia/oauth/apps)", () => {
     let createdAppId: string
 
-    it('POST /eleuthia/oauth/apps creates new application with plaintext secret returned once', async () => {
+    it("POST /eleuthia/oauth/apps creates new application with plaintext secret returned once", async () => {
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/apps', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/oauth/apps", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            name: 'Alice Dev App',
-            description: 'My custom developer app',
-            redirectUris: ['https://alice.app/callback'],
+            name: "Alice Dev App",
+            description: "My custom developer app",
+            redirectUris: ["https://alice.app/callback"],
           }),
         })
       )
@@ -663,28 +715,28 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       const data = await res.json()
       expect(data.client.clientId).toMatch(/^iris_app_/)
       expect(data.client.clientSecret).toMatch(/^iris_sec_/)
-      expect(data.client.name).toBe('Alice Dev App')
+      expect(data.client.name).toBe("Alice Dev App")
       createdAppId = data.client.id
     })
 
-    it('GET /eleuthia/oauth/apps lists developer applications', async () => {
+    it("GET /eleuthia/oauth/apps lists developer applications", async () => {
       // Create an app first
       await app.handle(
-        new Request('http://localhost/eleuthia/oauth/apps', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/oauth/apps", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            name: 'Alice App 2',
-            redirectUris: ['https://alice2.app/callback'],
+            name: "Alice App 2",
+            redirectUris: ["https://alice2.app/callback"],
           }),
         })
       )
 
       const res = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/apps', {
+        new Request("http://localhost/eleuthia/oauth/apps", {
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
@@ -695,88 +747,97 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       expect(data.clients[0].clientSecret).toBeUndefined()
     })
 
-    it('GET /eleuthia/oauth/apps/:id returns details of single app', async () => {
+    it("GET /eleuthia/oauth/apps/:id returns details of single app", async () => {
       const createRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/apps', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/oauth/apps", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            name: 'Target App',
-            redirectUris: ['https://target.app/cb'],
+            name: "Target App",
+            redirectUris: ["https://target.app/cb"],
           }),
         })
       )
       const createData = await createRes.json()
 
       const res = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/apps/${createData.client.id}`, {
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
+        new Request(
+          `http://localhost/eleuthia/oauth/apps/${createData.client.id}`,
+          {
+            headers: { authorization: `Bearer ${aliceToken}` },
+          }
+        )
       )
       expect(res.status).toBe(200)
       const data = await res.json()
-      expect(data.client.name).toBe('Target App')
+      expect(data.client.name).toBe("Target App")
     })
 
-    it('PATCH /eleuthia/oauth/apps/:id updates application configuration', async () => {
+    it("PATCH /eleuthia/oauth/apps/:id updates application configuration", async () => {
       const createRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/apps', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/oauth/apps", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            name: 'Original App Name',
-            redirectUris: ['https://orig.app/cb'],
+            name: "Original App Name",
+            redirectUris: ["https://orig.app/cb"],
           }),
         })
       )
       const createData = await createRes.json()
 
       const updateRes = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/apps/${createData.client.id}`, {
-          method: 'PATCH',
-          headers: {
-            'content-type': 'application/json',
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            name: 'Updated App Name',
-            description: 'New Description',
-          }),
-        })
+        new Request(
+          `http://localhost/eleuthia/oauth/apps/${createData.client.id}`,
+          {
+            method: "PATCH",
+            headers: {
+              "content-type": "application/json",
+              authorization: `Bearer ${aliceToken}`,
+            },
+            body: JSON.stringify({
+              name: "Updated App Name",
+              description: "New Description",
+            }),
+          }
+        )
       )
       expect(updateRes.status).toBe(200)
       const updateData = await updateRes.json()
-      expect(updateData.client.name).toBe('Updated App Name')
-      expect(updateData.client.description).toBe('New Description')
+      expect(updateData.client.name).toBe("Updated App Name")
+      expect(updateData.client.description).toBe("New Description")
     })
 
-    it('POST /eleuthia/oauth/apps/:id/regenerate-secret rotates client secret', async () => {
+    it("POST /eleuthia/oauth/apps/:id/regenerate-secret rotates client secret", async () => {
       const createRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/apps', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/oauth/apps", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            name: 'Rotate App',
-            redirectUris: ['https://rotate.app/cb'],
+            name: "Rotate App",
+            redirectUris: ["https://rotate.app/cb"],
           }),
         })
       )
       const createData = await createRes.json()
 
       const res = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/apps/${createData.client.id}/regenerate-secret`, {
-          method: 'POST',
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
+        new Request(
+          `http://localhost/eleuthia/oauth/apps/${createData.client.id}/regenerate-secret`,
+          {
+            method: "POST",
+            headers: { authorization: `Bearer ${aliceToken}` },
+          }
+        )
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -784,35 +845,41 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
       expect(data.clientSecret).not.toBe(createData.client.clientSecret)
     })
 
-    it('DELETE /eleuthia/oauth/apps/:id permanently deletes application', async () => {
+    it("DELETE /eleuthia/oauth/apps/:id permanently deletes application", async () => {
       const createRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/apps', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/oauth/apps", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
-            name: 'To Delete App',
-            redirectUris: ['https://del.app/cb'],
+            name: "To Delete App",
+            redirectUris: ["https://del.app/cb"],
           }),
         })
       )
       const createData = await createRes.json()
 
       const delRes = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/apps/${createData.client.id}`, {
-          method: 'DELETE',
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
+        new Request(
+          `http://localhost/eleuthia/oauth/apps/${createData.client.id}`,
+          {
+            method: "DELETE",
+            headers: { authorization: `Bearer ${aliceToken}` },
+          }
+        )
       )
       expect(delRes.status).toBe(200)
 
       // Confirm 404
       const getRes = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/apps/${createData.client.id}`, {
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
+        new Request(
+          `http://localhost/eleuthia/oauth/apps/${createData.client.id}`,
+          {
+            headers: { authorization: `Bearer ${aliceToken}` },
+          }
+        )
       )
       expect(getRes.status).toBe(404)
     })
@@ -821,66 +888,75 @@ describe('Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite', () => {
   // ===========================================================================
   // 5. User Authorizations Management
   // ===========================================================================
-  describe('User Authorizations Grants Management', () => {
-    it('GET /eleuthia/oauth/authorizations and DELETE /eleuthia/oauth/authorizations/:id', async () => {
+  describe("User Authorizations Grants Management", () => {
+    it("GET /eleuthia/oauth/authorizations and DELETE /eleuthia/oauth/authorizations/:id", async () => {
       // 1. Create client and authorize consent
       const regRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/register', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
+        new Request("http://localhost/eleuthia/oauth/register", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            client_name: 'Third-Party Reader',
-            redirect_uris: ['https://thirdparty.test/cb'],
+            client_name: "Third-Party Reader",
+            redirect_uris: ["https://thirdparty.test/cb"],
           }),
         })
       )
       const regData = await regRes.json()
 
       await app.handle(
-        new Request('http://localhost/eleuthia/oauth/authorize', {
-          method: 'POST',
+        new Request("http://localhost/eleuthia/oauth/authorize", {
+          method: "POST",
           headers: {
-            'content-type': 'application/json',
+            "content-type": "application/json",
             authorization: `Bearer ${aliceToken}`,
           },
           body: JSON.stringify({
             client_id: regData.client_id,
-            redirect_uri: 'https://thirdparty.test/cb',
-            scope: 'identify profile lists:read',
+            redirect_uri: "https://thirdparty.test/cb",
+            scope: "identify profile lists:read",
           }),
         })
       )
 
       // 2. Query authorizations
       const authsRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/authorizations', {
+        new Request("http://localhost/eleuthia/oauth/authorizations", {
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       expect(authsRes.status).toBe(200)
       const authsData = await authsRes.json()
       expect(authsData.authorizations.length).toBeGreaterThanOrEqual(1)
-      const grant = authsData.authorizations.find((a: any) => a.clientId === regData.client_id)
+      const grant = authsData.authorizations.find(
+        (a: any) => a.clientId === regData.client_id
+      )
       expect(grant).toBeDefined()
-      expect(grant.appName).toBe('Third-Party Reader')
+      expect(grant.appName).toBe("Third-Party Reader")
 
       // 3. Revoke authorization
       const revRes = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/authorizations/${grant.id}`, {
-          method: 'DELETE',
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
+        new Request(
+          `http://localhost/eleuthia/oauth/authorizations/${grant.id}`,
+          {
+            method: "DELETE",
+            headers: { authorization: `Bearer ${aliceToken}` },
+          }
+        )
       )
       expect(revRes.status).toBe(200)
 
       // Confirm revoked
       const afterRes = await app.handle(
-        new Request('http://localhost/eleuthia/oauth/authorizations', {
+        new Request("http://localhost/eleuthia/oauth/authorizations", {
           headers: { authorization: `Bearer ${aliceToken}` },
         })
       )
       const afterData = await afterRes.json()
-      expect(afterData.authorizations.find((a: any) => a.clientId === regData.client_id)).toBeUndefined()
+      expect(
+        afterData.authorizations.find(
+          (a: any) => a.clientId === regData.client_id
+        )
+      ).toBeUndefined()
     })
   })
 })

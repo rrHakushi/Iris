@@ -123,7 +123,10 @@ export function loadTablerIconCatalog(): Promise<void> {
     catalogPromise = import("@tabler/icons-react")
       .then((mod) => {
         for (const [exportName, Component] of Object.entries(mod)) {
-          if (!exportName.startsWith("Icon") || !isValidIconComponent(Component)) {
+          if (
+            !exportName.startsWith("Icon") ||
+            !isValidIconComponent(Component)
+          ) {
             continue
           }
           registerIcon(exportName, Component)

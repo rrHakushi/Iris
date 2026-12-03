@@ -7,12 +7,11 @@ import {
   Events,
   MessageFlags,
   PermissionsBitField,
-} from "discord.js";
-import { Event } from "../structures/Event";
-import { LynxClient } from "../client/client";
-import { Command } from "../structures/Command";
-import { rewindBuffer } from "../services/rewindBufferService";
-
+} from "discord.js"
+import { Event } from "../structures/Event"
+import { LynxClient } from "../client/client"
+import { Command } from "../structures/Command"
+import { rewindBuffer } from "../services/rewindBufferService"
 
 export default class CommandHandlerEvent extends Event {
   constructor(client: LynxClient) {
@@ -29,16 +28,16 @@ Triggered by interaction creation.
 - Dispatches slash commands and subcommands.
 - Handles permissions and cooldowns.
 - Logs command usage.`,
-    });
+    })
   }
 
   public async eventExecute(
-    interaction: ChatInputCommandInteraction | AutocompleteInteraction,
+    interaction: ChatInputCommandInteraction | AutocompleteInteraction
   ) {
     if (interaction.isChatInputCommand()) {
       const command: Command | undefined = this.client.commands.get(
-        interaction.commandName,
-      );
+        interaction.commandName
+      )
 
       if (!command) {
         const embed = new EmbedBuilder()
@@ -49,14 +48,14 @@ Triggered by interaction creation.
           .setFooter({
             text: `Requested by ${interaction.user.username}`,
             iconURL: interaction.user.displayAvatarURL(),
-          });
+          })
 
         await interaction.reply({
           embeds: [embed],
           flags: MessageFlags.Ephemeral,
-        });
-        this.client.commands.delete(interaction.commandName);
-        return;
+        })
+        this.client.commands.delete(interaction.commandName)
+        return
       }
 
       if (interaction.channel?.isDMBased() && !command.allowDm) {
@@ -68,71 +67,71 @@ Triggered by interaction creation.
           .setFooter({
             text: `Requested by ${interaction.user.username}`,
             iconURL: interaction.user.displayAvatarURL(),
-          });
+          })
 
         interaction.reply({
           embeds: [embed],
           flags: MessageFlags.Ephemeral,
-        });
-        return;
+        })
+        return
       }
 
       // Check if user has permissions
-      const member = interaction.guild?.members.cache.get(interaction.user.id);
+      const member = interaction.guild?.members.cache.get(interaction.user.id)
 
       if (member) {
         // it works idc
         const hasPerms = command.userPermissions.every((p) =>
           //@ts-ignore
-          member.permissions.has(PermissionsBitField.Flags[p]),
-        );
+          member.permissions.has(PermissionsBitField.Flags[p])
+        )
         const embed = new EmbedBuilder()
           .setTitle(`You do not have permission to use this command!`)
           .setDescription(
             `You need the following permissions to use this command: ${command.userPermissions.join(
-              ", ",
-            )}`,
+              ", "
+            )}`
           )
           .setColor("Red")
           .setTimestamp()
           .setFooter({
             text: `Requested by ${interaction.user.username}`,
             iconURL: interaction.user.displayAvatarURL(),
-          });
+          })
 
         if (!hasPerms) {
           interaction.reply({
             embeds: [embed],
             flags: MessageFlags.Ephemeral,
-          });
-          return;
+          })
+          return
         }
       }
 
       // check if Lynx has permissions
-      const lynx = interaction.guild?.members.me;
+      const lynx = interaction.guild?.members.me
 
       if (lynx) {
         const embed = new EmbedBuilder()
           .setTitle(`I dont have required permissions to use this command!`)
           .setDescription(
             `I need the following permissions to use this command: ${command.clientPermissions.join(
-              ", ",
-            )}`,
+              ", "
+            )}`
           )
           .setColor("Red")
           .setTimestamp()
           .setFooter({
             text: `Requested by ${interaction.user.username}`,
             iconURL: interaction.user.displayAvatarURL(),
-          });
+          })
 
         if (!lynx.permissions.has(command.clientPermissions)) {
           interaction.reply({
             embeds: [embed],
             flags: MessageFlags.Ephemeral,
-          });
-          return;
+          })
+          return
         }
       }
 
@@ -149,17 +148,17 @@ Triggered by interaction creation.
           .setFooter({
             text: `Requested by ${interaction.user.username}`,
             iconURL: interaction.user.displayAvatarURL(),
-          });
+          })
 
         return interaction.reply({
           embeds: [embed],
           flags: MessageFlags.Ephemeral,
-        });
+        })
       }
 
       const isNSFW =
         interaction.channel?.type === ChannelType.GuildText &&
-        interaction.channel.nsfw;
+        interaction.channel.nsfw
       if (command.nsfw && !isNSFW) {
         const embed = new EmbedBuilder()
           .setTitle("This command can only be used in an NSFW channel.")
@@ -168,12 +167,12 @@ Triggered by interaction creation.
           .setFooter({
             text: `Requested by ${interaction.user.username}`,
             iconURL: interaction.user.displayAvatarURL(),
-          });
+          })
 
         return interaction.reply({
           embeds: [embed],
           flags: MessageFlags.Ephemeral,
-        });
+        })
       }
 
       // bypass cooldowns for owner and filtered users
@@ -181,95 +180,99 @@ Triggered by interaction creation.
         interaction.user.id !== this.client.owner &&
         !command.cooldownFilteredUsers.includes(interaction.user.id)
       ) {
-        const cooldownKey = `lynx:cooldown:${command.name}:${interaction.user.id}`;
-        const now = Date.now();
-        const cooldownAmount = command.cooldown * 1000;
-        const expiresAt = await this.client.cache.get<number>(cooldownKey);
+        const cooldownKey = `lynx:cooldown:${command.name}:${interaction.user.id}`
+        const now = Date.now()
+        const cooldownAmount = command.cooldown * 1000
+        const expiresAt = await this.client.cache.get<number>(cooldownKey)
 
         if (expiresAt && now < expiresAt) {
           const embed = new EmbedBuilder()
             .setTitle("Cooldown")
             .setDescription(
-              `You are on cooldown for ${((expiresAt - now) / 1000).toFixed(1)} seconds`,
+              `You are on cooldown for ${((expiresAt - now) / 1000).toFixed(1)} seconds`
             )
             .setColor("Red")
             .setTimestamp()
             .setFooter({
               text: `Requested by ${interaction.user.username}`,
               iconURL: interaction.user.displayAvatarURL(),
-            });
+            })
 
           interaction.reply({
             embeds: [embed],
             flags: MessageFlags.Ephemeral,
-          });
-          return;
+          })
+          return
         }
 
         await this.client.cache.set(
           cooldownKey,
           now + cooldownAmount,
-          command.cooldown,
-        );
+          command.cooldown
+        )
       }
 
       try {
-        const subCommandGroup = interaction.options.getSubcommandGroup(false);
+        const subCommandGroup = interaction.options.getSubcommandGroup(false)
         const subCommand = `${interaction.commandName}${
           subCommandGroup ? `.${subCommandGroup}` : ""
-        }.${interaction.options.getSubcommand(false) || ""}`;
+        }.${interaction.options.getSubcommand(false) || ""}`
 
-        const subCommandExec = this.client.subCommands.get(subCommand);
+        const subCommandExec = this.client.subCommands.get(subCommand)
 
         if (interaction.guildId) {
-          rewindBuffer.recordCommandUsage(interaction.guildId, interaction.user.id, interaction.commandName);
+          rewindBuffer.recordCommandUsage(
+            interaction.guildId,
+            interaction.user.id,
+            interaction.commandName
+          )
         }
 
         // Await subcommand if it exists
         if (subCommandExec) {
-          subCommandExec.slashCommandExecute(interaction);
+          subCommandExec.slashCommandExecute(interaction)
         }
 
         // Await main command execution
-        return command?.slashCommandExecute(interaction);
+        return command?.slashCommandExecute(interaction)
 
         //return command?.slashCommandExecute(interaction) || this.client.subCommands?.get(subCommand)?.slashCommandExecute(interaction)
       } catch (e) {
         this.logger.error(
-          `Error while executing slash command ${interaction.commandName}: ${e}`,
-        );
+          `Error while executing slash command ${interaction.commandName}: ${e}`
+        )
       }
     }
 
     if (interaction.isAutocomplete()) {
-      const command = this.client.commands.get(interaction.commandName);
+      const command = this.client.commands.get(interaction.commandName)
 
       if (!command) {
         this.logger.error(
-          `No command matching ${interaction.commandName} was found.`,
-        );
-        return;
+          `No command matching ${interaction.commandName} was found.`
+        )
+        return
       }
 
       try {
-        const subCommandGroup = interaction.options.getSubcommandGroup(false);
-        const subCommandName = interaction.options.getSubcommand(false);
+        const subCommandGroup = interaction.options.getSubcommandGroup(false)
+        const subCommandName = interaction.options.getSubcommand(false)
         const subCommandKey = subCommandName
           ? `${interaction.commandName}${subCommandGroup ? `.${subCommandGroup}` : ""}.${subCommandName}`
-          : null;
+          : null
         const subCommandExec = subCommandKey
           ? this.client.subCommands.get(subCommandKey)
-          : undefined;
+          : undefined
 
         if (subCommandExec) {
-          await subCommandExec.autoComplete(interaction);
+          await subCommandExec.autoComplete(interaction)
         } else {
-          await command.autoComplete(interaction);
+          await command.autoComplete(interaction)
         }
       } catch (error) {
         this.logger.error(
-          `Error while executing autocomplete command ${interaction.commandName}: ${error}`,
-        );
+          `Error while executing autocomplete command ${interaction.commandName}: ${error}`
+        )
       }
     }
   }

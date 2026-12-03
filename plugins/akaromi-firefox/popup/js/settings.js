@@ -15,7 +15,9 @@
   const selectAutoLock = document.getElementById("select-auto-lock")
   const toggleDefaultPm = document.getElementById("toggle-default-pm")
   const settingServerUrl = document.getElementById("setting-server-url")
-  const btnSaveSettingsServer = document.getElementById("btn-save-settings-server")
+  const btnSaveSettingsServer = document.getElementById(
+    "btn-save-settings-server"
+  )
 
   // PIN Elements
   const togglePinUnlock = document.getElementById("toggle-pin-unlock")
@@ -26,7 +28,9 @@
   const pinSetupNew = document.getElementById("pin-setup-new")
   const pinSetupConfirm = document.getElementById("pin-setup-confirm")
   const pinSetupError = document.getElementById("pin-setup-error")
-  const btnTogglePinSetupEye = document.getElementById("btn-toggle-pin-setup-eye")
+  const btnTogglePinSetupEye = document.getElementById(
+    "btn-toggle-pin-setup-eye"
+  )
   const btnPinSetupCancel = document.getElementById("btn-pin-setup-cancel")
 
   // Drawer Elements
@@ -44,7 +48,7 @@
   // ----------------------------------------------------
   // Drawer Interactions
   // ----------------------------------------------------
-    // Step 1: Navigation Drawer & User Profile
+  // Step 1: Navigation Drawer & User Profile
   // Step 1.1: Sliding Drawer Animation, Lock, Sync & Logout Triggers
   async function openDrawer() {
     if (drawerBackdrop) drawerBackdrop.style.display = "block"
@@ -80,7 +84,8 @@
       const aboutVersion = document.getElementById("about-extension-version")
       const drawerVersion = document.getElementById("drawer-version-label")
       if (aboutName && manifest.name) aboutName.textContent = manifest.name
-      if (aboutVersion && manifest.version) aboutVersion.textContent = `Version ${manifest.version}`
+      if (aboutVersion && manifest.version)
+        aboutVersion.textContent = `Version ${manifest.version}`
       if (drawerVersion && manifest.version) {
         drawerVersion.textContent = `${manifest.name || "Akaromi"} v${manifest.version}`
       }
@@ -100,7 +105,10 @@
       ])
 
       if (selectAutoLock) {
-        const val = data.autoLockMinutes !== undefined ? String(data.autoLockMinutes) : "15"
+        const val =
+          data.autoLockMinutes !== undefined
+            ? String(data.autoLockMinutes)
+            : "15"
         selectAutoLock.value = val
       }
 
@@ -112,8 +120,12 @@
         settingServerUrl.value = data.serverUrl || "http://localhost:4000"
       }
 
-      const status = await ext.runtime.sendMessage({ action: "GET_STATUS" }).catch(() => null)
-      const isPinEnabled = status ? Boolean(status.pinUnlockEnabled) : Boolean(data.pinUnlockEnabled)
+      const status = await ext.runtime
+        .sendMessage({ action: "GET_STATUS" })
+        .catch(() => null)
+      const isPinEnabled = status
+        ? Boolean(status.pinUnlockEnabled)
+        : Boolean(data.pinUnlockEnabled)
 
       if (togglePinUnlock) {
         togglePinUnlock.checked = isPinEnabled
@@ -140,12 +152,14 @@
   btnSettingsClose?.addEventListener("click", closeSettings)
 
   // Auto-lock option
-    // Step 2: Security Preferences Configuration
+  // Step 2: Security Preferences Configuration
   // Step 2.1: Auto-Lock Timeout, Clipboard Countdown & Default PM Handover
   selectAutoLock?.addEventListener("change", async (e) => {
     const minutes = parseInt(e.target.value, 10)
     await storage.set({ autoLockMinutes: minutes })
-    ext.runtime.sendMessage({ action: "SET_AUTO_LOCK", payload: { minutes } }).catch(() => {})
+    ext.runtime
+      .sendMessage({ action: "SET_AUTO_LOCK", payload: { minutes } })
+      .catch(() => {})
     showToast("Auto-lock timer updated")
   })
 
@@ -153,10 +167,12 @@
   toggleDefaultPm?.addEventListener("change", async (e) => {
     const isDefault = e.target.checked
     await storage.set({ isDefaultPasswordManager: isDefault })
-    ext.runtime.sendMessage({
-      action: "SET_DEFAULT_PM",
-      payload: { isDefault },
-    }).catch(() => {})
+    ext.runtime
+      .sendMessage({
+        action: "SET_DEFAULT_PM",
+        payload: { isDefault },
+      })
+      .catch(() => {})
     showToast(isDefault ? "Set as default manager" : "Disabled default manager")
   })
 
@@ -170,9 +186,15 @@
       if (settingServerUrl) settingServerUrl.value = normalized
 
       if (currentServerUrl !== normalized) {
-        const status = await ext.runtime.sendMessage({ action: "GET_STATUS" }).catch(() => null)
+        const status = await ext.runtime
+          .sendMessage({ action: "GET_STATUS" })
+          .catch(() => null)
         if (status?.isAuthenticated) {
-          if (!confirm("Changing the server URL will log out of your current session. Continue?")) {
+          if (
+            !confirm(
+              "Changing the server URL will log out of your current session. Continue?"
+            )
+          ) {
             await IrisApi.setServerUrl(currentServerUrl).catch(() => {})
             if (settingServerUrl) settingServerUrl.value = currentServerUrl
             return
@@ -188,7 +210,8 @@
       }
 
       await storage.set({ serverUrl: normalized })
-      if (drawerUserServer) drawerUserServer.textContent = normalized.replace(/^https?:\/\//, "")
+      if (drawerUserServer)
+        drawerUserServer.textContent = normalized.replace(/^https?:\/\//, "")
       showToast("Server URL saved")
     } catch (err) {
       showToast(err.message || "Invalid server URL")
@@ -227,7 +250,8 @@
     closePinSetupModal()
     // If PIN was not enabled, revert toggle
     ext.runtime.sendMessage({ action: "GET_STATUS" }, (resp) => {
-      if (togglePinUnlock) togglePinUnlock.checked = Boolean(resp?.pinUnlockEnabled)
+      if (togglePinUnlock)
+        togglePinUnlock.checked = Boolean(resp?.pinUnlockEnabled)
     })
   })
 
@@ -244,7 +268,7 @@
     }
   })
 
-    // Step 3: Cryptographic PIN Setup & Deconfiguration
+  // Step 3: Cryptographic PIN Setup & Deconfiguration
   // Step 3.1: PIN Setup Modal, Change & Removal Workflows
   formPinSetup?.addEventListener("submit", async (e) => {
     e.preventDefault()
@@ -261,7 +285,8 @@
     }
     if (typeof IrisCrypto !== "undefined" && IrisCrypto.isWeakPin?.(pin)) {
       if (pinSetupError) {
-        pinSetupError.textContent = "PIN is too predictable (avoid repeated or sequential digits)"
+        pinSetupError.textContent =
+          "PIN is too predictable (avoid repeated or sequential digits)"
         pinSetupError.style.display = "block"
       }
       return
@@ -321,7 +346,10 @@
     closeDrawer()
     showToast("Syncing vault...")
     try {
-      await ext.runtime.sendMessage({ action: "SYNC_VAULT", payload: { force: true } })
+      await ext.runtime.sendMessage({
+        action: "SYNC_VAULT",
+        payload: { force: true },
+      })
       await global.AkaromiVault?.loadVaultData()
       showToast("Vault up to date")
     } catch (err) {
@@ -334,18 +362,28 @@
     if (state) state.currentUser = user
 
     const customization = global.AkaromiCustomization
-    const profile = customization ? customization.getProfileCustomization(user.customization) : {}
+    const profile = customization
+      ? customization.getProfileCustomization(user.customization)
+      : {}
 
-    const nameToShow = profile.displayName || user.displayName || user.name || user.username || "Akaromi User"
+    const nameToShow =
+      profile.displayName ||
+      user.displayName ||
+      user.name ||
+      user.username ||
+      "Akaromi User"
     const initials = nameToShow.trim().charAt(0).toUpperCase() || "A"
     const statusText = profile.statusText || user.statusText || ""
-    const username = user.username ? `@${user.username}` : (user.email || "")
+    const username = user.username ? `@${user.username}` : user.email || ""
 
-    const activeNameplate = profile.nameplateUrl || user.sidebarCardBackgroundUrl || user.nameplateUrl
+    const activeNameplate =
+      profile.nameplateUrl || user.sidebarCardBackgroundUrl || user.nameplateUrl
     const avatarUrl = profile.avatarUrl || user.avatarUrl
     const avatarFrame = profile.avatarFrame || user.avatarFrame
 
-    const cleanServer = (serverUrl || "localhost:4000").replace(/^https?:\/\//, "").replace(/\/$/, "")
+    const cleanServer = (serverUrl || "localhost:4000")
+      .replace(/^https?:\/\//, "")
+      .replace(/\/$/, "")
 
     // 1. Nameplate Background & Overlay
     const nameplateEl = document.getElementById("user-card-nameplate")
@@ -354,7 +392,9 @@
 
     if (activeNameplate && customization) {
       const fullUrl = customization.resolveMediaUrl(activeNameplate, serverUrl)
-      const safeUrl = customization.sanitizeCssUrl ? customization.sanitizeCssUrl(fullUrl) : ""
+      const safeUrl = customization.sanitizeCssUrl
+        ? customization.sanitizeCssUrl(fullUrl)
+        : ""
       if (nameplateEl && safeUrl) {
         nameplateEl.style.backgroundImage = `url("${safeUrl}")`
         nameplateEl.style.display = "block"
@@ -394,7 +434,11 @@
       if (avatarFallback) avatarFallback.style.display = "flex"
     }
 
-    if (avatarFrame && customization && customization.isValidImageUrl(avatarFrame)) {
+    if (
+      avatarFrame &&
+      customization &&
+      customization.isValidImageUrl(avatarFrame)
+    ) {
       const fullFrame = customization.resolveMediaUrl(avatarFrame, serverUrl)
       if (avatarFrameEl) {
         avatarFrameEl.src = fullFrame
@@ -419,10 +463,14 @@
         for (const [prop, val] of Object.entries(cssStyles)) {
           nameEl.style[prop] = val
         }
-        const effectClass = customization.getDisplayNameEffectClasses(styleConfig.effect)
-        nameEl.className = `user-card-name ${activeNameplate ? "has-nameplate" : ""} ${effectClass}`.trim()
+        const effectClass = customization.getDisplayNameEffectClasses(
+          styleConfig.effect
+        )
+        nameEl.className =
+          `user-card-name ${activeNameplate ? "has-nameplate" : ""} ${effectClass}`.trim()
       } else {
-        nameEl.className = `user-card-name ${activeNameplate ? "has-nameplate" : ""}`.trim()
+        nameEl.className =
+          `user-card-name ${activeNameplate ? "has-nameplate" : ""}`.trim()
       }
     }
 

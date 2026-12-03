@@ -20,7 +20,13 @@ import {
 } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@workspace/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { cn } from "@workspace/ui/lib/utils"
@@ -67,7 +73,10 @@ const EMPTY_DOC: AlgoDocument = {
   steps: [],
 }
 
-const ALGO_KIND_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const ALGO_KIND_ICONS: Record<
+  string,
+  React.ComponentType<{ className?: string }>
+> = {
   IconPoint,
   IconListNumbers,
   IconGitBranch,
@@ -80,7 +89,13 @@ const ALGO_KIND_ICONS: Record<string, React.ComponentType<{ className?: string }
   IconCornerDownLeft,
 }
 
-function KindIcon({ iconName, className }: { iconName: string; className?: string }) {
+function KindIcon({
+  iconName,
+  className,
+}: {
+  iconName: string
+  className?: string
+}) {
   const Icon = ALGO_KIND_ICONS[iconName]
   if (!Icon) return null
   return <Icon className={className} />
@@ -95,10 +110,14 @@ export function AlgoBuilder({
   className,
 }: AlgoBuilderProps) {
   const isControlled = value !== undefined
-  const [internalDoc, setInternalDoc] = React.useState<AlgoDocument>(defaultValue ?? EMPTY_DOC)
+  const [internalDoc, setInternalDoc] = React.useState<AlgoDocument>(
+    defaultValue ?? EMPTY_DOC
+  )
   const doc = isControlled ? value : internalDoc
 
-  const [internalMode, setInternalMode] = React.useState<"render" | "edit">(propMode ?? "render")
+  const [internalMode, setInternalMode] = React.useState<"render" | "edit">(
+    propMode ?? "render"
+  )
   React.useEffect(() => {
     if (propMode !== undefined) setInternalMode(propMode)
   }, [propMode])
@@ -106,9 +125,13 @@ export function AlgoBuilder({
   const activeMode = allowModeToggle ? internalMode : (propMode ?? internalMode)
 
   const [history, setHistory] = React.useState<AlgoDocument[]>([])
-  const [collapsedIds, setCollapsedIds] = React.useState<Set<string>>(() => new Set())
+  const [collapsedIds, setCollapsedIds] = React.useState<Set<string>>(
+    () => new Set()
+  )
   const [editingId, setEditingId] = React.useState<string | null>(null)
-  const [clipboardNode, setClipboardNode] = React.useState<AlgoNode | null>(null)
+  const [clipboardNode, setClipboardNode] = React.useState<AlgoNode | null>(
+    null
+  )
   const [showJsonPanel, setShowJsonPanel] = React.useState(false)
   const [jsonDraft, setJsonDraft] = React.useState("")
   const [jsonError, setJsonError] = React.useState<string | null>(null)
@@ -145,9 +168,13 @@ export function AlgoBuilder({
   }
 
   const handleExpandAll = () => setCollapsedIds(new Set())
-  const handleCollapseAll = () => setCollapsedIds(new Set(collectAllNodeIds(doc.steps)))
+  const handleCollapseAll = () =>
+    setCollapsedIds(new Set(collectAllNodeIds(doc.steps)))
 
-  const handleAddRootStep = (kind: AlgoNodeKind, selectionMode?: "if_else" | "switch") => {
+  const handleAddRootStep = (
+    kind: AlgoNodeKind,
+    selectionMode?: "if_else" | "switch"
+  ) => {
     const node = createDefaultAlgoNode(kind)
     if (kind === "selection" && selectionMode) {
       node.selectionMode = selectionMode
@@ -200,7 +227,10 @@ export function AlgoBuilder({
     updateSteps(deleteNodeFromTree(doc.steps, id))
   }
 
-  const handlePasteSibling = (targetId: string, position: "before" | "after") => {
+  const handlePasteSibling = (
+    targetId: string,
+    position: "before" | "after"
+  ) => {
     if (!clipboardNode) return
     const cloned = cloneWithNewIds(clipboardNode)
     updateSteps(insertSiblingInTree(doc.steps, targetId, position, cloned))
@@ -251,7 +281,9 @@ export function AlgoBuilder({
                 />
                 <Input
                   value={doc.description ?? ""}
-                  onChange={(e) => commitDoc({ ...doc, description: e.target.value })}
+                  onChange={(e) =>
+                    commitDoc({ ...doc, description: e.target.value })
+                  }
                   placeholder="Brief algorithm description..."
                   className="h-8 text-xs text-muted-foreground"
                 />
@@ -259,12 +291,14 @@ export function AlgoBuilder({
             ) : (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle className="text-lg text-start">
+                  <CardTitle className="text-start text-lg">
                     {doc.title || "Algorithm Specification"}
                   </CardTitle>
                 </div>
                 {doc.description && (
-                  <CardDescription className="text-start">{doc.description}</CardDescription>
+                  <CardDescription className="text-start">
+                    {doc.description}
+                  </CardDescription>
                 )}
               </>
             )}
@@ -363,13 +397,17 @@ export function AlgoBuilder({
               </div>
             </div>
             <Textarea
-              value={activeMode === "edit" ? jsonDraft : JSON.stringify(doc, null, 2)}
+              value={
+                activeMode === "edit" ? jsonDraft : JSON.stringify(doc, null, 2)
+              }
               onChange={(e) => setJsonDraft(e.target.value)}
               readOnly={activeMode !== "edit"}
               rows={10}
               className="font-mono text-xs"
             />
-            {jsonError && <p className="text-xs text-destructive">{jsonError}</p>}
+            {jsonError && (
+              <p className="text-xs text-destructive">{jsonError}</p>
+            )}
           </div>
         )}
       </CardHeader>
@@ -393,7 +431,9 @@ export function AlgoBuilder({
                 siblingCount={doc.steps.length}
                 hasClipboard={clipboardNode !== null}
                 onToggleCollapse={handleToggleCollapse}
-                onToggleEdit={(id) => setEditingId((prev) => (prev === id ? null : id))}
+                onToggleEdit={(id) =>
+                  setEditingId((prev) => (prev === id ? null : id))
+                }
                 onUpdateNode={(id, updated) =>
                   updateSteps(updateNodeInTree(doc.steps, id, () => updated))
                 }
@@ -401,8 +441,12 @@ export function AlgoBuilder({
                   if (editingId === id) setEditingId(null)
                   updateSteps(deleteNodeFromTree(doc.steps, id))
                 }}
-                onDuplicateNode={(id) => updateSteps(duplicateNodeInTree(doc.steps, id))}
-                onMoveNode={(id, dir) => updateSteps(moveNodeInTree(doc.steps, id, dir))}
+                onDuplicateNode={(id) =>
+                  updateSteps(duplicateNodeInTree(doc.steps, id))
+                }
+                onMoveNode={(id, dir) =>
+                  updateSteps(moveNodeInTree(doc.steps, id, dir))
+                }
                 onInsertSibling={handleInsertSibling}
                 onCutNode={handleCutNode}
                 onPasteSibling={handlePasteSibling}

@@ -255,19 +255,24 @@ export const BOOKMARK_COLOR_PRESETS: Array<{
   value: string
   bgClass: string
 }> = [
-    { id: "indigo", name: "Indigo", value: "#6366f1", bgClass: "bg-indigo-500" },
-    { id: "rose", name: "Rose", value: "#f43f5e", bgClass: "bg-rose-500" },
-    { id: "fuchsia", name: "Fuchsia", value: "#d800a6", bgClass: "bg-fuchsia-600" },
-    { id: "violet", name: "Violet", value: "#8b5cf6", bgClass: "bg-violet-500" },
-    { id: "cyan", name: "Cyan", value: "#06b6d4", bgClass: "bg-cyan-500" },
-    { id: "sky", name: "Sky", value: "#38bdf8", bgClass: "bg-sky-400" },
-    {
-      id: "emerald",
-      name: "Emerald",
-      value: "#10b981",
-      bgClass: "bg-emerald-500",
-    },
-    { id: "amber", name: "Amber", value: "#f59e0b", bgClass: "bg-amber-500" },
-    { id: "crimson", name: "Crimson", value: "#ef4444", bgClass: "bg-red-500" },
-    { id: "mauve", name: "Mauve", value: "#94a3b8", bgClass: "bg-slate-400" },
-  ]
+  { id: "indigo", name: "Indigo", value: "#6366f1", bgClass: "bg-indigo-500" },
+  { id: "rose", name: "Rose", value: "#f43f5e", bgClass: "bg-rose-500" },
+  {
+    id: "fuchsia",
+    name: "Fuchsia",
+    value: "#d800a6",
+    bgClass: "bg-fuchsia-600",
+  },
+  { id: "violet", name: "Violet", value: "#8b5cf6", bgClass: "bg-violet-500" },
+  { id: "cyan", name: "Cyan", value: "#06b6d4", bgClass: "bg-cyan-500" },
+  { id: "sky", name: "Sky", value: "#38bdf8", bgClass: "bg-sky-400" },
+  {
+    id: "emerald",
+    name: "Emerald",
+    value: "#10b981",
+    bgClass: "bg-emerald-500",
+  },
+  { id: "amber", name: "Amber", value: "#f59e0b", bgClass: "bg-amber-500" },
+  { id: "crimson", name: "Crimson", value: "#ef4444", bgClass: "bg-red-500" },
+  { id: "mauve", name: "Mauve", value: "#94a3b8", bgClass: "bg-slate-400" },
+]

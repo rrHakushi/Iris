@@ -1,7 +1,7 @@
-import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { EventEmitter } from 'node:events'
-import Redis from 'ioredis'
-import { prisma } from '@NamelessLiberty/db'
+import { randomBytes, timingSafeEqual } from "node:crypto"
+import { EventEmitter } from "node:events"
+import Redis from "ioredis"
+import { prisma } from "@NamelessLiberty/db"
 import {
   getProfileCustomization,
   type TesseractClientSignal,
@@ -10,22 +10,22 @@ import {
   type TesseractPeerUser,
   type TesseractRoomInfo,
   type TesseractServerEvent,
-} from '@NamelessLiberty/shared'
-import { LogFactory } from '@NamelessLiberty/logger'
-import { resolveSessionFromRequest } from '../../../core/plugins/session'
+} from "@NamelessLiberty/shared"
+import { LogFactory } from "@NamelessLiberty/logger"
+import { resolveSessionFromRequest } from "../../../core/plugins/session"
 import {
   extractTrustedClientIp,
   isPrivateOrLoopbackIp,
   normalizeIpAddress,
-} from '../../../core/utils/network'
+} from "../../../core/utils/network"
 
 export { isPrivateOrLoopbackIp, normalizeIpAddress }
 
-const logger = new LogFactory('Elysia:Tesseract')
+const logger = new LogFactory("Elysia:Tesseract")
 
 const PEER_TTL_SECONDS = 45
 const PEER_HASH_TTL_SECONDS = 60 * 60 * 24
-const REDIS_BUS_CHANNEL = 'tesseract:bus'
+const REDIS_BUS_CHANNEL = "tesseract:bus"
 
 export interface TesseractPeerTransport {
   send(serialized: string): void
@@ -43,7 +43,7 @@ export function isPrivateLanOrigin(originUrl: string): boolean {
   try {
     const parsed = new URL(originUrl)
     const host = parsed.hostname.toLowerCase()
-    if (host === 'localhost' || host.endsWith('.local')) {
+    if (host === "localhost" || host.endsWith(".local")) {
       return true
     }
     return isPrivateOrLoopbackIp(host)
@@ -55,80 +55,81 @@ export function isPrivateLanOrigin(originUrl: string): boolean {
 /**
  * Extracts client IP from forwarded headers only when the immediate peer is a trusted proxy.
  */
-export function extractClientIp(request: Request, remoteAddress?: string | null): string {
+export function extractClientIp(
+  request: Request,
+  remoteAddress?: string | null
+): string {
   // Step 1: Delegate to shared trusted-proxy IP extractor (prevents LAN lobby spoofing)
   const resolved = extractTrustedClientIp(request, remoteAddress)
-  return resolved === 'unknown' ? '' : resolved
+  return resolved === "unknown" ? "" : resolved
 }
-
-
 
 function getIpv6Prefix64(ip: string): string {
   // Expand :: shorthand enough to extract first 4 hextets for /64 subnet grouping
-  const halves = ip.split('::')
+  const halves = ip.split("::")
   if (halves.length === 1) {
     return ip
-      .split(':')
+      .split(":")
       .slice(0, 4)
-      .map((h) => h.padStart(4, '0'))
-      .join(':')
+      .map((h) => h.padStart(4, "0"))
+      .join(":")
   }
-  const left = (halves[0] || '').split(':').filter(Boolean)
-  const right = (halves[1] || '').split(':').filter(Boolean)
+  const left = (halves[0] || "").split(":").filter(Boolean)
+  const right = (halves[1] || "").split(":").filter(Boolean)
   const missing = Math.max(0, 8 - left.length - right.length)
-  const full = [...left, ...Array(missing).fill('0'), ...right]
+  const full = [...left, ...Array(missing).fill("0"), ...right]
   return full
     .slice(0, 4)
-    .map((h) => h.padStart(4, '0'))
-    .join(':')
+    .map((h) => h.padStart(4, "0"))
+    .join(":")
 }
 
 export function resolveLanLobbyId(rawIp: string): {
   roomId: string
-  lanScope: 'lan' | 'nat'
+  lanScope: "lan" | "nat"
 } {
   const ip = normalizeIpAddress(rawIp)
   if (!ip) {
     return {
       roomId: `lan:isolated:${crypto.randomUUID()}`,
-      lanScope: 'nat',
+      lanScope: "nat",
     }
   }
 
   if (isPrivateOrLoopbackIp(ip)) {
     return {
-      roomId: 'lan:local',
-      lanScope: 'lan',
+      roomId: "lan:local",
+      lanScope: "lan",
     }
   }
 
-  if (ip.includes(':')) {
+  if (ip.includes(":")) {
     return {
       roomId: `lan:nat:${getIpv6Prefix64(ip)}`,
-      lanScope: 'nat',
+      lanScope: "nat",
     }
   }
 
   return {
     roomId: `lan:nat:${ip}`,
-    lanScope: 'nat',
+    lanScope: "nat",
   }
 }
 
-function sanitizeAlias(raw?: string | null, fallback = 'LAN Device'): string {
-  const cleaned = (raw || '').replace(/[\r\n\t]+/g, ' ').trim()
+function sanitizeAlias(raw?: string | null, fallback = "LAN Device"): string {
+  const cleaned = (raw || "").replace(/[\r\n\t]+/g, " ").trim()
   if (!cleaned) return fallback
   return cleaned.slice(0, 40)
 }
 
 function sanitizeClientId(raw?: string | null): string | undefined {
-  const cleaned = (raw || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64)
+  const cleaned = (raw || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64)
   return cleaned || undefined
 }
 
 function normalizeDeviceType(raw?: string | null): TesseractDeviceType {
-  if (raw === 'mobile' || raw === 'tablet' || raw === 'desktop') return raw
-  return 'desktop'
+  if (raw === "mobile" || raw === "tablet" || raw === "desktop") return raw
+  return "desktop"
 }
 
 function getRoomPeersKey(roomId: string): string {
@@ -149,7 +150,9 @@ interface TesseractStore {
   getPeerRoomId(peerId: string): Promise<string | null>
   removePeer(roomId: string, peerId: string): Promise<void>
   refreshPeerAlive(peerId: string, roomId: string): Promise<void>
-  listAlivePeers(roomId: string): Promise<{ alive: TesseractPeer[]; prunedPeerIds: string[] }>
+  listAlivePeers(
+    roomId: string
+  ): Promise<{ alive: TesseractPeer[]; prunedPeerIds: string[] }>
   setSseSecret(peerId: string, secret: string): Promise<void>
   getSseSecret(peerId: string): Promise<string | null>
   deleteSseSecret(peerId: string): Promise<void>
@@ -163,7 +166,7 @@ class MemoryTesseractStore implements TesseractStore {
   private emitter = new EventEmitter()
 
   constructor(onBus: (envelope: BusEnvelope) => void) {
-    this.emitter.on('bus', onBus)
+    this.emitter.on("bus", onBus)
   }
 
   reset() {
@@ -248,7 +251,7 @@ class MemoryTesseractStore implements TesseractStore {
   }
 
   async publishBus(envelope: BusEnvelope): Promise<void> {
-    this.emitter.emit('bus', envelope)
+    this.emitter.emit("bus", envelope)
   }
 }
 
@@ -278,14 +281,14 @@ class RedisTesseractStore implements TesseractStore {
     this.pub = new Redis(common)
     this.sub = new Redis(common)
 
-    this.pub.on('error', (err) => {
+    this.pub.on("error", (err) => {
       logger.warn(`Tesseract Redis pub error: ${err.message}`)
     })
-    this.sub.on('error', (err) => {
+    this.sub.on("error", (err) => {
       logger.warn(`Tesseract Redis sub error: ${err.message}`)
     })
 
-    this.sub.on('message', (channel, message) => {
+    this.sub.on("message", (channel, message) => {
       if (channel !== REDIS_BUS_CHANNEL) return
       try {
         const envelope = JSON.parse(message) as BusEnvelope
@@ -302,7 +305,7 @@ class RedisTesseractStore implements TesseractStore {
       .multi()
       .hset(peersKey, peer.peerId, JSON.stringify(peer))
       .expire(peersKey, PEER_HASH_TTL_SECONDS)
-      .set(getPeerAliveKey(peer.peerId), roomId, 'EX', PEER_TTL_SECONDS)
+      .set(getPeerAliveKey(peer.peerId), roomId, "EX", PEER_TTL_SECONDS)
       .exec()
   }
 
@@ -332,7 +335,7 @@ class RedisTesseractStore implements TesseractStore {
   async refreshPeerAlive(peerId: string, roomId: string): Promise<void> {
     await this.pub
       .multi()
-      .set(getPeerAliveKey(peerId), roomId, 'EX', PEER_TTL_SECONDS)
+      .set(getPeerAliveKey(peerId), roomId, "EX", PEER_TTL_SECONDS)
       .expire(getRoomPeersKey(roomId), PEER_HASH_TTL_SECONDS)
       .exec()
   }
@@ -377,7 +380,12 @@ class RedisTesseractStore implements TesseractStore {
   }
 
   async setSseSecret(peerId: string, secret: string): Promise<void> {
-    await this.pub.set(getSseSecretKey(peerId), secret, 'EX', PEER_HASH_TTL_SECONDS)
+    await this.pub.set(
+      getSseSecretKey(peerId),
+      secret,
+      "EX",
+      PEER_HASH_TTL_SECONDS
+    )
   }
 
   async getSseSecret(peerId: string): Promise<string | null> {
@@ -432,9 +440,9 @@ export class TesseractServ {
 
     const onBus = (envelope: BusEnvelope) => this.handleBusEnvelope(envelope)
     const isTest =
-      Bun.env.BUN_ENV === 'test' ||
-      Bun.env.NODE_ENV === 'test' ||
-      process.env.NODE_ENV === 'test'
+      Bun.env.BUN_ENV === "test" ||
+      Bun.env.NODE_ENV === "test" ||
+      process.env.NODE_ENV === "test"
     const redisHost = Bun.env.REDIS_HOST
     const redisPort = Bun.env.REDIS_PORT
 
@@ -475,7 +483,7 @@ export class TesseractServ {
   public resetForTests(): void {
     for (const [peerId, session] of this.localPeers.entries()) {
       try {
-        session.transport.close?.(1000, 'Reset')
+        session.transport.close?.(1000, "Reset")
       } catch {}
       this.localPeers.delete(peerId)
     }
@@ -490,19 +498,19 @@ export class TesseractServ {
 
   private handleBusEnvelope(envelope: BusEnvelope): void {
     // Keep local peer metadata in sync when another cluster worker updates or disconnects a peer
-    if (envelope.event.event === 'peer:updated') {
+    if (envelope.event.event === "peer:updated") {
       const updatedPeer = envelope.event.data.peer
       const localSession = this.localPeers.get(updatedPeer.peerId)
       if (localSession) {
         localSession.peer = updatedPeer
       }
-    } else if (envelope.event.event === 'peer:left') {
+    } else if (envelope.event.event === "peer:left") {
       const leftPeerId = envelope.event.data.peerId
       const localSession = this.localPeers.get(leftPeerId)
       if (localSession) {
         this.localPeers.delete(leftPeerId)
         try {
-          localSession.transport.close?.(1000, 'Left')
+          localSession.transport.close?.(1000, "Left")
         } catch {}
       }
     }
@@ -524,13 +532,18 @@ export class TesseractServ {
     if (envelope.targetRoomId) {
       for (const session of this.localPeers.values()) {
         if (session.roomId !== envelope.targetRoomId) continue
-        if (envelope.excludePeerId && session.peer.peerId === envelope.excludePeerId) {
+        if (
+          envelope.excludePeerId &&
+          session.peer.peerId === envelope.excludePeerId
+        ) {
           continue
         }
         try {
           session.transport.send(serialized)
         } catch (err) {
-          logger.warn(`Failed broadcasting to peer ${session.peer.peerId}: ${err}`)
+          logger.warn(
+            `Failed broadcasting to peer ${session.peer.peerId}: ${err}`
+          )
         }
       }
     }
@@ -550,7 +563,7 @@ export class TesseractServ {
           await store.publishBus({
             targetRoomId: roomId,
             event: {
-              event: 'peer:left',
+              event: "peer:left",
               data: { peerId: prunedId },
               timestamp: Date.now(),
             },
@@ -571,9 +584,11 @@ export class TesseractServ {
       let avatarUrl: string | null = null
 
       try {
-        const dbUser = await prisma.orm.public.User
-          .select('id', 'username', 'customization')
-          .first({ id: user.id })
+        const dbUser = await prisma.orm.public.User.select(
+          "id",
+          "username",
+          "customization"
+        ).first({ id: user.id })
         if (dbUser) {
           const profile = getProfileCustomization(dbUser.customization)
           displayName = profile.displayName || dbUser.username
@@ -625,7 +640,8 @@ export class TesseractServ {
     const isCancelled = () =>
       Boolean(
         params.isAborted?.() ||
-          (params.transportKey && this.closedTransportKeys.has(params.transportKey))
+        (params.transportKey &&
+          this.closedTransportKeys.has(params.transportKey))
       )
 
     if (isCancelled()) return null
@@ -653,20 +669,22 @@ export class TesseractServ {
     const peerId = crypto.randomUUID()
     const deviceId = sanitizeClientId(params.deviceId)
     const defaultAlias = verifiedUser?.displayName
-      ? `${verifiedUser.displayName}'s ${params.os || 'Device'}`
-      : `${params.os || 'Local'} ${params.browser || 'Browser'}`
+      ? `${verifiedUser.displayName}'s ${params.os || "Device"}`
+      : `${params.os || "Local"} ${params.browser || "Browser"}`
 
     const peer: TesseractPeer = {
       peerId,
       deviceId,
       alias: sanitizeAlias(params.alias, defaultAlias),
       deviceType: normalizeDeviceType(params.deviceType),
-      os: (params.os || 'Unknown OS').slice(0, 32),
-      browser: (params.browser || 'Browser').slice(0, 32),
+      os: (params.os || "Unknown OS").slice(0, 32),
+      browser: (params.browser || "Browser").slice(0, 32),
       isAuthenticated: verifiedUser !== null,
       user: verifiedUser,
       // Only authenticated users may enable shelf download approval gating
-      requireShelfApproval: Boolean(verifiedUser && params.requireShelfApproval),
+      requireShelfApproval: Boolean(
+        verifiedUser && params.requireShelfApproval
+      ),
       joinedAt: Date.now(),
     }
 
@@ -674,7 +692,7 @@ export class TesseractServ {
 
     let sseSecret: string | undefined
     if (params.issueSseSecret) {
-      sseSecret = randomBytes(24).toString('hex')
+      sseSecret = randomBytes(24).toString("hex")
       await store.setSseSecret(peerId, sseSecret)
     }
 
@@ -702,7 +720,7 @@ export class TesseractServ {
       await store.publishBus({
         targetRoomId: roomInfo.roomId,
         event: {
-          event: 'peer:left',
+          event: "peer:left",
           data: { peerId: prunedId },
           timestamp: Date.now(),
         },
@@ -712,7 +730,7 @@ export class TesseractServ {
     const existingPeers = alive.filter((p) => p.peerId !== peerId)
 
     const joinedEvent: TesseractServerEvent = {
-      event: 'room:joined',
+      event: "room:joined",
       data: {
         selfPeerId: peerId,
         selfPeer: peer,
@@ -730,7 +748,7 @@ export class TesseractServ {
       targetRoomId: roomInfo.roomId,
       excludePeerId: peerId,
       event: {
-        event: 'peer:joined',
+        event: "peer:joined",
         data: { peer },
         timestamp: Date.now(),
       },
@@ -743,7 +761,10 @@ export class TesseractServ {
     return this.socketKeyToPeerId.get(key)
   }
 
-  public async verifySseSignalAccess(peerId: string, secret: string): Promise<boolean> {
+  public async verifySseSignalAccess(
+    peerId: string,
+    secret: string
+  ): Promise<boolean> {
     if (!peerId || !secret) return false
     const store = this.getStore()
     const expected = await store.getSseSecret(peerId)
@@ -754,7 +775,10 @@ export class TesseractServ {
     return timingSafeEqual(a, b)
   }
 
-  public async handleClientSignal(peerId: string, rawMessage: unknown): Promise<void> {
+  public async handleClientSignal(
+    peerId: string,
+    rawMessage: unknown
+  ): Promise<void> {
     const store = this.getStore()
     let session = this.localPeers.get(peerId)
     let peer: TesseractPeer | null = session?.peer ?? null
@@ -770,7 +794,7 @@ export class TesseractServ {
     if (!peer || !roomId) return
 
     let parsed: unknown = rawMessage
-    if (typeof rawMessage === 'string') {
+    if (typeof rawMessage === "string") {
       try {
         parsed = JSON.parse(rawMessage)
       } catch {
@@ -778,7 +802,7 @@ export class TesseractServ {
       }
     }
 
-    if (!parsed || typeof parsed !== 'object') return
+    if (!parsed || typeof parsed !== "object") return
     const msg = parsed as TesseractClientSignal
 
     const sendToSelf = async (event: TesseractServerEvent) => {
@@ -790,25 +814,28 @@ export class TesseractServ {
     }
 
     switch (msg.type) {
-      case 'ping': {
+      case "ping": {
         await store.refreshPeerAlive(peerId, roomId)
         await sendToSelf({
-          event: 'pong',
+          event: "pong",
           data: { timestamp: Date.now() },
           timestamp: Date.now(),
         })
         return
       }
 
-      case 'leave': {
+      case "leave": {
         await this.disconnectPeer(peerId)
         return
       }
 
-      case 'peer:update': {
+      case "peer:update": {
         const updated: TesseractPeer = {
           ...peer,
-          alias: msg.alias !== undefined ? sanitizeAlias(msg.alias, peer.alias) : peer.alias,
+          alias:
+            msg.alias !== undefined
+              ? sanitizeAlias(msg.alias, peer.alias)
+              : peer.alias,
           requireShelfApproval:
             msg.requireShelfApproval !== undefined
               ? Boolean(peer.isAuthenticated && msg.requireShelfApproval)
@@ -821,7 +848,7 @@ export class TesseractServ {
         await store.publishBus({
           targetRoomId: roomId,
           event: {
-            event: 'peer:updated',
+            event: "peer:updated",
             data: { peer: updated },
             timestamp: Date.now(),
           },
@@ -829,28 +856,28 @@ export class TesseractServ {
         return
       }
 
-      case 'rtc:offer':
-      case 'rtc:answer':
-      case 'rtc:ice': {
-        if (!msg.toPeerId || typeof msg.toPeerId !== 'string') return
+      case "rtc:offer":
+      case "rtc:answer":
+      case "rtc:ice": {
+        if (!msg.toPeerId || typeof msg.toPeerId !== "string") return
         const target = await store.getPeer(roomId, msg.toPeerId)
         if (!target) return
 
         const event: TesseractServerEvent =
-          msg.type === 'rtc:offer'
+          msg.type === "rtc:offer"
             ? {
-                event: 'rtc:offer',
+                event: "rtc:offer",
                 data: { fromPeerId: peerId, sdp: msg.sdp },
                 timestamp: Date.now(),
               }
-            : msg.type === 'rtc:answer'
+            : msg.type === "rtc:answer"
               ? {
-                  event: 'rtc:answer',
+                  event: "rtc:answer",
                   data: { fromPeerId: peerId, sdp: msg.sdp },
                   timestamp: Date.now(),
                 }
               : {
-                  event: 'rtc:ice',
+                  event: "rtc:ice",
                   data: { fromPeerId: peerId, candidate: msg.candidate },
                   timestamp: Date.now(),
                 }
@@ -862,26 +889,29 @@ export class TesseractServ {
         return
       }
 
-      case 'relay:ctrl':
-      case 'relay:xfer': {
-        if (!msg.toPeerId || typeof msg.toPeerId !== 'string') return
+      case "relay:ctrl":
+      case "relay:xfer": {
+        if (!msg.toPeerId || typeof msg.toPeerId !== "string") return
         const target = await store.getPeer(roomId, msg.toPeerId)
         if (!target) return
 
         const event: TesseractServerEvent =
-          msg.type === 'relay:ctrl'
+          msg.type === "relay:ctrl"
             ? {
-                event: 'relay:ctrl',
-                data: { fromPeerId: peerId, payload: String(msg.payload ?? '') },
+                event: "relay:ctrl",
+                data: {
+                  fromPeerId: peerId,
+                  payload: String(msg.payload ?? ""),
+                },
                 timestamp: Date.now(),
               }
             : {
-                event: 'relay:xfer',
+                event: "relay:xfer",
                 data: {
                   fromPeerId: peerId,
-                  transferId: String(msg.transferId ?? ''),
-                  frameType: msg.frameType === 'chunk' ? 'chunk' : 'header',
-                  data: String(msg.data ?? ''),
+                  transferId: String(msg.transferId ?? ""),
+                  frameType: msg.frameType === "chunk" ? "chunk" : "header",
+                  data: String(msg.data ?? ""),
                 },
                 timestamp: Date.now(),
               }
@@ -893,14 +923,14 @@ export class TesseractServ {
         return
       }
 
-      case 'direct:offer': {
+      case "direct:offer": {
         // Server-side enforcement: Direct Send is strictly for logged-in IRIS users
         if (!peer.isAuthenticated || !peer.user) {
           await sendToSelf({
-            event: 'room:error',
+            event: "room:error",
             data: {
-              code: 'UNAUTHORIZED',
-              message: 'Sign in to an IRIS account to use Direct Send.',
+              code: "UNAUTHORIZED",
+              message: "Sign in to an IRIS account to use Direct Send.",
             },
             timestamp: Date.now(),
           })
@@ -914,7 +944,7 @@ export class TesseractServ {
         await store.publishBus({
           targetPeerId: msg.toPeerId,
           event: {
-            event: 'direct:offer',
+            event: "direct:offer",
             data: {
               offerId: String(msg.offerId).slice(0, 64),
               fromPeerId: peerId,
@@ -933,7 +963,7 @@ export class TesseractServ {
         return
       }
 
-      case 'direct:response': {
+      case "direct:response": {
         if (!msg.toPeerId || !msg.offerId) return
         const target = await store.getPeer(roomId, msg.toPeerId)
         if (!target) return
@@ -941,7 +971,7 @@ export class TesseractServ {
         await store.publishBus({
           targetPeerId: msg.toPeerId,
           event: {
-            event: 'direct:response',
+            event: "direct:response",
             data: {
               offerId: String(msg.offerId).slice(0, 64),
               fromPeerId: peerId,
@@ -957,9 +987,11 @@ export class TesseractServ {
     }
   }
 
-  public async disconnectPeer(peerIdOrTransportKey: string | object): Promise<void> {
+  public async disconnectPeer(
+    peerIdOrTransportKey: string | object
+  ): Promise<void> {
     let peerId: string | undefined
-    if (typeof peerIdOrTransportKey === 'string') {
+    if (typeof peerIdOrTransportKey === "string") {
       peerId = peerIdOrTransportKey
     } else {
       this.closedTransportKeys.add(peerIdOrTransportKey)
@@ -990,7 +1022,7 @@ export class TesseractServ {
       targetRoomId: roomId,
       excludePeerId: peerId,
       event: {
-        event: 'peer:left',
+        event: "peer:left",
         data: { peerId },
         timestamp: Date.now(),
       },

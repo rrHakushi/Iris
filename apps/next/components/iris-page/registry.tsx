@@ -104,7 +104,8 @@ const Carousel = dynamic(
   { ssr: false }
 )
 const CarouselContent = dynamic(
-  () => import("@workspace/ui/components/carousel").then((m) => m.CarouselContent),
+  () =>
+    import("@workspace/ui/components/carousel").then((m) => m.CarouselContent),
   { ssr: false }
 )
 const CarouselItem = dynamic(
@@ -112,7 +113,8 @@ const CarouselItem = dynamic(
   { ssr: false }
 )
 const CarouselPrevious = dynamic(
-  () => import("@workspace/ui/components/carousel").then((m) => m.CarouselPrevious),
+  () =>
+    import("@workspace/ui/components/carousel").then((m) => m.CarouselPrevious),
   { ssr: false }
 )
 const CarouselNext = dynamic(
@@ -128,7 +130,8 @@ const ChartTooltip = dynamic(
   { ssr: false }
 )
 const ChartTooltipContent = dynamic(
-  () => import("@workspace/ui/components/chart").then((m) => m.ChartTooltipContent),
+  () =>
+    import("@workspace/ui/components/chart").then((m) => m.ChartTooltipContent),
   { ssr: false }
 )
 const ChartLegend = dynamic(
@@ -136,7 +139,8 @@ const ChartLegend = dynamic(
   { ssr: false }
 )
 const ChartLegendContent = dynamic(
-  () => import("@workspace/ui/components/chart").then((m) => m.ChartLegendContent),
+  () =>
+    import("@workspace/ui/components/chart").then((m) => m.ChartLegendContent),
   { ssr: false }
 )
 const ChartStyle = dynamic(
@@ -196,11 +200,13 @@ const CommandItem = dynamic(
   { ssr: false }
 )
 const CommandShortcut = dynamic(
-  () => import("@workspace/ui/components/command").then((m) => m.CommandShortcut),
+  () =>
+    import("@workspace/ui/components/command").then((m) => m.CommandShortcut),
   { ssr: false }
 )
 const CommandSeparator = dynamic(
-  () => import("@workspace/ui/components/command").then((m) => m.CommandSeparator),
+  () =>
+    import("@workspace/ui/components/command").then((m) => m.CommandSeparator),
   { ssr: false }
 )
 import {
@@ -365,15 +371,20 @@ import {
   RadioGroupItem,
 } from "@workspace/ui/components/radio-group"
 const ResizablePanelGroup = dynamic(
-  () => import("@workspace/ui/components/resizable").then((m) => m.ResizablePanelGroup),
+  () =>
+    import("@workspace/ui/components/resizable").then(
+      (m) => m.ResizablePanelGroup
+    ),
   { ssr: false }
 )
 const ResizablePanel = dynamic(
-  () => import("@workspace/ui/components/resizable").then((m) => m.ResizablePanel),
+  () =>
+    import("@workspace/ui/components/resizable").then((m) => m.ResizablePanel),
   { ssr: false }
 )
 const ResizableHandle = dynamic(
-  () => import("@workspace/ui/components/resizable").then((m) => m.ResizableHandle),
+  () =>
+    import("@workspace/ui/components/resizable").then((m) => m.ResizableHandle),
   { ssr: false }
 )
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
@@ -463,8 +474,11 @@ export function DynamicIcon({
   [key: string]: any
 }) {
   const initialIcon = resolveTablerIcon(name)
-  const catalogLoaded = useTablerIconCatalogLoaded(!initialIcon && Boolean(name))
-  const IconComponent = initialIcon || (catalogLoaded ? resolveTablerIcon(name) : undefined)
+  const catalogLoaded = useTablerIconCatalogLoaded(
+    !initialIcon && Boolean(name)
+  )
+  const IconComponent =
+    initialIcon || (catalogLoaded ? resolveTablerIcon(name) : undefined)
 
   if (!IconComponent) {
     return (
@@ -666,8 +680,9 @@ export const Callout: React.FC<CalloutProps> = ({
 
   return (
     <div
-      className={`my-4 flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed ${variantStyles[variant] || variantStyles.info
-        } ${className || ""}`}
+      className={`my-4 flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed ${
+        variantStyles[variant] || variantStyles.info
+      } ${className || ""}`}
       {...props}
     >
       <IconComp className="mt-0.5 size-5 shrink-0 opacity-90" />
@@ -730,8 +745,9 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
 
   return (
     <div
-      className={`my-4 overflow-hidden rounded-2xl border border-border/80 bg-muted/40 shadow-xs ${className || ""
-        }`}
+      className={`my-4 overflow-hidden rounded-2xl border border-border/80 bg-muted/40 shadow-xs ${
+        className || ""
+      }`}
       {...props}
     >
       {(filename || language) && (

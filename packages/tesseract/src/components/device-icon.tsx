@@ -23,4 +23,3 @@ export function DeviceTypeIcon({
   }
   return <IconDeviceDesktop className={className} />
 }
-

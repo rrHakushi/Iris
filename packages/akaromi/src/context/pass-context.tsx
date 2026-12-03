@@ -53,9 +53,7 @@ export interface PassContextValue {
   unlockVault: (
     password: string
   ) => Promise<{ success: boolean; error?: string }>
-  unlockWithPin: (
-    pin: string
-  ) => Promise<{ success: boolean; error?: string }>
+  unlockWithPin: (pin: string) => Promise<{ success: boolean; error?: string }>
   isPinUnlockAvailable: boolean
   setupPin: (pin: string) => Promise<{ success: boolean; error?: string }>
   disablePin: () => Promise<void>
@@ -118,7 +116,8 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   const [sortOption, setSortOptionState] = useState<PassSortOption>("title_asc")
 
   // PIN state
-  const [isPinUnlockAvailable, setIsPinUnlockAvailable] = useState<boolean>(false)
+  const [isPinUnlockAvailable, setIsPinUnlockAvailable] =
+    useState<boolean>(false)
 
   // Settings
   const [autoLockTimeout, setAutoLockTimeoutState] = useState<number>(15) // 15 mins default
@@ -228,7 +227,10 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
       for (const c of rawCiphers) {
         try {
           const title = decryptVaultData(c.encryptedTitle, vaultKey)
-          const data = decryptVaultObject<DecryptedCipherData>(c.encryptedData, vaultKey)
+          const data = decryptVaultObject<DecryptedCipherData>(
+            c.encryptedData,
+            vaultKey
+          )
           // Ensure itemType is normalized
           if (!data.itemType) {
             data.itemType = c.type === "SSH_KEY" ? "ssh" : "login"
@@ -322,16 +324,28 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
 
     const resetTimer = () => {
       clearTimeout(timeoutId)
-      timeoutId = setTimeout(() => {
-        lockVault()
-        toast.info("Vault locked due to inactivity")
-      }, autoLockTimeout * 60 * 1000)
+      timeoutId = setTimeout(
+        () => {
+          lockVault()
+          toast.info("Vault locked due to inactivity")
+        },
+        autoLockTimeout * 60 * 1000
+      )
     }
 
     resetTimer()
 
-    const events = ["mousemove", "keydown", "touchstart", "pointerdown", "click", "scroll"]
-    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }))
+    const events = [
+      "mousemove",
+      "keydown",
+      "touchstart",
+      "pointerdown",
+      "click",
+      "scroll",
+    ]
+    events.forEach((ev) =>
+      window.addEventListener(ev, resetTimer, { passive: true })
+    )
 
     return () => {
       clearTimeout(timeoutId)
@@ -348,19 +362,25 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
-      const failedCount = Number(sessionStorage.getItem(PIN_ATTEMPTS_KEY) || "0")
+      const failedCount = Number(
+        sessionStorage.getItem(PIN_ATTEMPTS_KEY) || "0"
+      )
       if (failedCount >= MAX_PIN_ATTEMPTS) {
         await deletePinUnlockRecord(userId)
         setIsPinUnlockAvailable(false)
         return {
           success: false,
-          error: "Too many failed attempts. PIN unlock disabled. Enter your account password.",
+          error:
+            "Too many failed attempts. PIN unlock disabled. Enter your account password.",
         }
       }
 
       const pinRecord = await getPinUnlockRecord(userId)
       if (!pinRecord) {
-        return { success: false, error: "PIN unlock not configured on this device." }
+        return {
+          success: false,
+          error: "PIN unlock not configured on this device.",
+        }
       }
 
       const secretKey = unlockWithPinCrypto(pin, pinRecord)
@@ -368,7 +388,10 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
 
       const unlockRes = await encryption.unlockWithSecretKey(secretKey)
       if (!unlockRes.success) {
-        return { success: false, error: unlockRes.error || "Failed to initialize vault" }
+        return {
+          success: false,
+          error: unlockRes.error || "Failed to initialize vault",
+        }
       }
 
       setIsAkaromiLocked(false)
@@ -376,7 +399,8 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
       setVaultKey(derived)
       return { success: true }
     } catch (err: any) {
-      const currentFailed = Number(sessionStorage.getItem(PIN_ATTEMPTS_KEY) || "0") + 1
+      const currentFailed =
+        Number(sessionStorage.getItem(PIN_ATTEMPTS_KEY) || "0") + 1
       sessionStorage.setItem(PIN_ATTEMPTS_KEY, String(currentFailed))
       const remaining = MAX_PIN_ATTEMPTS - currentFailed
 
@@ -385,7 +409,8 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
         setIsPinUnlockAvailable(false)
         return {
           success: false,
-          error: "Maximum failed attempts exceeded. PIN unlock reset. Please unlock with account password.",
+          error:
+            "Maximum failed attempts exceeded. PIN unlock reset. Please unlock with account password.",
         }
       }
 
@@ -401,7 +426,10 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
     pin: string
   ): Promise<{ success: boolean; error?: string }> => {
     if (!encryption.secretKey || !userId) {
-      return { success: false, error: "Vault must be unlocked with account password first" }
+      return {
+        success: false,
+        error: "Vault must be unlocked with account password first",
+      }
     }
     if (!pin || pin.length < 4) {
       return { success: false, error: "PIN must be at least 4 digits" }
@@ -479,8 +507,11 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
     if (!vaultKey) return null
 
     try {
-      const itemSubtype = (data.payload as any).itemType || (data.type === "SSH_KEY" ? "ssh" : "login")
-      const backendType: PassCipherType = itemSubtype === "ssh" ? "SSH_KEY" : "LOGIN"
+      const itemSubtype =
+        (data.payload as any).itemType ||
+        (data.type === "SSH_KEY" ? "ssh" : "login")
+      const backendType: PassCipherType =
+        itemSubtype === "ssh" ? "SSH_KEY" : "LOGIN"
 
       const encryptedTitle = encryptVaultData(data.title, vaultKey)
       const encryptedData = encryptVaultObject(data.payload, vaultKey)
@@ -637,9 +668,11 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   // Restore Cipher
   const restoreCipher = async (id: string): Promise<boolean> => {
     try {
-      const res = await elysia.akaromi.ciphers({
-        cipherId: id,
-      }).restore.post()
+      const res = await elysia.akaromi
+        .ciphers({
+          cipherId: id,
+        })
+        .restore.post()
       if (res?.data?.success) {
         setCiphers((prev) =>
           prev.map((c) => (c.id === id ? { ...c, deletedAt: null } : c))

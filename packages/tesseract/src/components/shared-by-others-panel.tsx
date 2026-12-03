@@ -43,7 +43,10 @@ import {
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { cn } from "@workspace/ui/lib/utils"
 import { useTesseract } from "@NamelessLiberty/tesseract/context/tesseract-context"
-import { copyTextToClipboard, formatBytes } from "@NamelessLiberty/tesseract/lib/device-info"
+import {
+  copyTextToClipboard,
+  formatBytes,
+} from "@NamelessLiberty/tesseract/lib/device-info"
 import { supportsDirectoryPicker } from "@NamelessLiberty/tesseract/lib/download-writer"
 import type {
   RemoteFolderItem,
@@ -81,9 +84,7 @@ export function SharedByOthersPanel() {
   } = useTesseract()
 
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set())
-  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(
-    new Set()
-  )
+  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set())
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [dirPickerSupported] = useState(() => supportsDirectoryPicker())
 
@@ -154,7 +155,10 @@ export function SharedByOthersPanel() {
     })
   }
 
-  const getFolderSelectionState = (peerId: string, folder: RemoteFolderItem) => {
+  const getFolderSelectionState = (
+    peerId: string,
+    folder: RemoteFolderItem
+  ) => {
     if (folder.files.length === 0) {
       return { allSelected: false, indeterminate: false }
     }
@@ -258,8 +262,7 @@ export function SharedByOthersPanel() {
               variant={myDevicesOnly ? "default" : "outline"}
               onClick={() => setMyDevicesOnly(!myDevicesOnly)}
               className={cn(
-                myDevicesOnly &&
-                  "bg-lime-500 text-zinc-950 hover:bg-lime-400"
+                myDevicesOnly && "bg-lime-500 text-zinc-950 hover:bg-lime-400"
               )}
             >
               <IconDevices data-icon="inline-start" className="size-3.5" />
@@ -688,7 +691,7 @@ export function SharedByOthersPanel() {
                                     {item.title}
                                   </p>
                                 )}
-                                <p className="line-clamp-3 break-all text-xs text-muted-foreground">
+                                <p className="line-clamp-3 text-xs break-all text-muted-foreground">
                                   {item.content}
                                 </p>
                               </div>
@@ -726,9 +729,7 @@ export function SharedByOthersPanel() {
                                     className="inline-flex h-6 items-center gap-1 rounded-2xl border border-border px-2 text-xs font-medium text-foreground hover:bg-muted"
                                   >
                                     <IconExternalLink className="size-3.5" />
-                                    <span>
-                                      {t("sharedByOthers.openLink")}
-                                    </span>
+                                    <span>{t("sharedByOthers.openLink")}</span>
                                   </a>
                                 )}
                             </div>

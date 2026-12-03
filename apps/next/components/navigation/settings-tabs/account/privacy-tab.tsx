@@ -8,7 +8,6 @@ export function PrivacySettingsTab({}: SettingsTabProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.privacy")
 
   return (
-    <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50">
-    </div>
+    <div className="w-full flex-1 animate-in space-y-6 pb-6 duration-200 fade-in-50"></div>
   )
 }

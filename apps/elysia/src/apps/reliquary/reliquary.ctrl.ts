@@ -1,18 +1,19 @@
-import { Elysia, t } from 'elysia'
-import { session } from '../../core/plugins/session'
-import { ReliquaryModel } from './reliquary.model'
-import { ReliquaryServ } from './reliquary.serv'
+import { Elysia, t } from "elysia"
+import { session } from "../../core/plugins/session"
+import { ReliquaryModel } from "./reliquary.model"
+import { ReliquaryServ } from "./reliquary.serv"
 
-export const reliquary = new Elysia({ prefix: '/reliquary' })
+export const reliquary = new Elysia({ prefix: "/reliquary" })
   .use(session())
 
   // --- 1. GET /reliquary/home ---
   .get(
-    '/home',
+    "/home",
     {
       detail: {
-        summary: 'Get recently visited, bookmarked, and owned/shared Reliquary documents',
-        tags: ['Reliquary'],
+        summary:
+          "Get recently visited, bookmarked, and owned/shared Reliquary documents",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.homeResponse,
@@ -27,12 +28,13 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 2. GET /reliquary/users/search ---
   .get(
-    '/users/search',
+    "/users/search",
     {
       query: ReliquaryModel.userSearchQuery,
       detail: {
-        summary: 'Search IRIS users by username to invite as Reliquary collaborators',
-        tags: ['Reliquary'],
+        summary:
+          "Search IRIS users by username to invite as Reliquary collaborators",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.userSearchResponse,
@@ -48,12 +50,12 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 3. GET /reliquary/docs ---
   .get(
-    '/docs',
+    "/docs",
     {
       query: ReliquaryModel.browseDocsQuery,
       detail: {
-        summary: 'Browse and title-search accessible Reliquary books',
-        tags: ['Reliquary'],
+        summary: "Browse and title-search accessible Reliquary books",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.browseDocsResponse,
@@ -68,12 +70,12 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 4. POST /reliquary/docs ---
   .post(
-    '/docs',
+    "/docs",
     {
       body: ReliquaryModel.createDocBody,
       detail: {
-        summary: 'Create a new Reliquary Main Doc (UUID v7)',
-        tags: ['Reliquary'],
+        summary: "Create a new Reliquary Main Doc (UUID v7)",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.docResponse,
@@ -90,12 +92,13 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 5. GET /reliquary/docs/:docId ---
   .get(
-    '/docs/:docId',
+    "/docs/:docId",
     {
       params: ReliquaryModel.docParam,
       detail: {
-        summary: 'Get a Reliquary Main Doc landing schema and 5-level sidebar tree',
-        tags: ['Reliquary'],
+        summary:
+          "Get a Reliquary Main Doc landing schema and 5-level sidebar tree",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.docResponse,
@@ -111,13 +114,13 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 6. PATCH /reliquary/docs/:docId ---
   .patch(
-    '/docs/:docId',
+    "/docs/:docId",
     {
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.updateDocMetaBody,
       detail: {
-        summary: 'Update Main Doc metadata and visibility (Creator or Admin)',
-        tags: ['Reliquary'],
+        summary: "Update Main Doc metadata and visibility (Creator or Admin)",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.docResponse,
@@ -136,13 +139,13 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 7. PUT /reliquary/docs/:docId/schema ---
   .put(
-    '/docs/:docId/schema',
+    "/docs/:docId/schema",
     {
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.updateDocSchemaBody,
       detail: {
-        summary: 'Save Main Doc landing IrisPage schema',
-        tags: ['Reliquary'],
+        summary: "Save Main Doc landing IrisPage schema",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.docResponse,
@@ -161,13 +164,13 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 8. PUT /reliquary/docs/:docId/sidebar ---
   .put(
-    '/docs/:docId/sidebar',
+    "/docs/:docId/sidebar",
     {
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.updateSidebarBody,
       detail: {
-        summary: 'Update 5-level sidebarConfig tree and synchronized pageIds',
-        tags: ['Reliquary'],
+        summary: "Update 5-level sidebarConfig tree and synchronized pageIds",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.docResponse,
@@ -187,12 +190,12 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 9. DELETE /reliquary/docs/:docId ---
   .delete(
-    '/docs/:docId',
+    "/docs/:docId",
     {
       params: ReliquaryModel.docParam,
       detail: {
-        summary: 'Delete a Reliquary Main Doc (Creator or Admin)',
-        tags: ['Reliquary'],
+        summary: "Delete a Reliquary Main Doc (Creator or Admin)",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.deleteResponse,
@@ -209,13 +212,14 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 10. POST /reliquary/docs/:docId/pages ---
   .post(
-    '/docs/:docId/pages',
+    "/docs/:docId/pages",
     {
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.createPageBody,
       detail: {
-        summary: 'Create a sub-doc page (UUID v7) and insert into sidebarConfig',
-        tags: ['Reliquary'],
+        summary:
+          "Create a sub-doc page (UUID v7) and insert into sidebarConfig",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.createPageResponse,
@@ -235,12 +239,12 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 11. GET /reliquary/docs/:docId/pages/:pageId ---
   .get(
-    '/docs/:docId/pages/:pageId',
+    "/docs/:docId/pages/:pageId",
     {
       params: ReliquaryModel.pageParam,
       detail: {
-        summary: 'Get a sub-doc IrisPage schema and lock state',
-        tags: ['Reliquary'],
+        summary: "Get a sub-doc IrisPage schema and lock state",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.pageResponse,
@@ -250,19 +254,23 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
     },
     async ({ params, session: userSession }) => {
       const currentUser = userSession.getUser()
-      return await ReliquaryServ.getPage(currentUser, params.docId, params.pageId)
+      return await ReliquaryServ.getPage(
+        currentUser,
+        params.docId,
+        params.pageId
+      )
     }
   )
 
   // --- 12. PUT /reliquary/docs/:docId/pages/:pageId ---
   .put(
-    '/docs/:docId/pages/:pageId',
+    "/docs/:docId/pages/:pageId",
     {
       params: ReliquaryModel.pageParam,
       body: ReliquaryModel.updatePageBody,
       detail: {
-        summary: 'Update a sub-doc page title, icon, or IrisPage schema',
-        tags: ['Reliquary'],
+        summary: "Update a sub-doc page title, icon, or IrisPage schema",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.pageResponse,
@@ -276,18 +284,24 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ReliquaryServ.updatePage(user, params.docId, params.pageId, body)
+      return await ReliquaryServ.updatePage(
+        user,
+        params.docId,
+        params.pageId,
+        body
+      )
     }
   )
 
   // --- 13. DELETE /reliquary/docs/:docId/pages/:pageId ---
   .delete(
-    '/docs/:docId/pages/:pageId',
+    "/docs/:docId/pages/:pageId",
     {
       params: ReliquaryModel.pageParam,
       detail: {
-        summary: 'Delete a sub-doc page and promote child sidebar nodes up one level',
-        tags: ['Reliquary'],
+        summary:
+          "Delete a sub-doc page and promote child sidebar nodes up one level",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.deletePageResponse,
@@ -305,12 +319,12 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 14. POST /reliquary/docs/:docId/bookmark ---
   .post(
-    '/docs/:docId/bookmark',
+    "/docs/:docId/bookmark",
     {
       params: ReliquaryModel.docParam,
       detail: {
-        summary: 'Bookmark a Reliquary Main Doc',
-        tags: ['Reliquary'],
+        summary: "Bookmark a Reliquary Main Doc",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.bookmarkResponse,
@@ -327,12 +341,12 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 15. DELETE /reliquary/docs/:docId/bookmark ---
   .delete(
-    '/docs/:docId/bookmark',
+    "/docs/:docId/bookmark",
     {
       params: ReliquaryModel.docParam,
       detail: {
-        summary: 'Remove bookmark from a Reliquary Main Doc',
-        tags: ['Reliquary'],
+        summary: "Remove bookmark from a Reliquary Main Doc",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.bookmarkResponse,
@@ -349,12 +363,12 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 16. GET /reliquary/docs/:docId/collaborators ---
   .get(
-    '/docs/:docId/collaborators',
+    "/docs/:docId/collaborators",
     {
       params: ReliquaryModel.docParam,
       detail: {
-        summary: 'List Main Doc collaborators (Creator or Admin)',
-        tags: ['Reliquary'],
+        summary: "List Main Doc collaborators (Creator or Admin)",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.collaboratorsResponse,
@@ -371,13 +385,14 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 17. POST /reliquary/docs/:docId/collaborators ---
   .post(
-    '/docs/:docId/collaborators',
+    "/docs/:docId/collaborators",
     {
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.collaboratorBody,
       detail: {
-        summary: 'Add or update a collaborator role on a Main Doc (Creator or Admin)',
-        tags: ['Reliquary'],
+        summary:
+          "Add or update a collaborator role on a Main Doc (Creator or Admin)",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.collaboratorResponse,
@@ -396,12 +411,12 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 18. DELETE /reliquary/docs/:docId/collaborators/:userId ---
   .delete(
-    '/docs/:docId/collaborators/:userId',
+    "/docs/:docId/collaborators/:userId",
     {
       params: ReliquaryModel.collaboratorParam,
       detail: {
-        summary: 'Remove a collaborator from a Main Doc (Creator or Admin)',
-        tags: ['Reliquary'],
+        summary: "Remove a collaborator from a Main Doc (Creator or Admin)",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.deleteResponse,
@@ -412,19 +427,23 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ReliquaryServ.removeCollaborator(user, params.docId, params.userId)
+      return await ReliquaryServ.removeCollaborator(
+        user,
+        params.docId,
+        params.userId
+      )
     }
   )
 
   // --- 19. POST /reliquary/docs/:docId/locks/acquire ---
   .post(
-    '/docs/:docId/locks/acquire',
+    "/docs/:docId/locks/acquire",
     {
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.lockBody,
       detail: {
-        summary: 'Acquire a 2-minute edit lease on a Main Doc or sub-page',
-        tags: ['Reliquary'],
+        summary: "Acquire a 2-minute edit lease on a Main Doc or sub-page",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.lockResponse,
@@ -443,13 +462,13 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 20. POST /reliquary/docs/:docId/locks/heartbeat ---
   .post(
-    '/docs/:docId/locks/heartbeat',
+    "/docs/:docId/locks/heartbeat",
     {
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.lockBody,
       detail: {
-        summary: 'Extend an active edit lease while PageBuilder remains open',
-        tags: ['Reliquary'],
+        summary: "Extend an active edit lease while PageBuilder remains open",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.lockResponse,
@@ -468,13 +487,13 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 21. POST /reliquary/docs/:docId/locks/release ---
   .post(
-    '/docs/:docId/locks/release',
+    "/docs/:docId/locks/release",
     {
       params: ReliquaryModel.docParam,
       body: t.Optional(ReliquaryModel.lockBody),
       detail: {
-        summary: 'Release an active edit lease held by the caller',
-        tags: ['Reliquary'],
+        summary: "Release an active edit lease held by the caller",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.lockResponse,
@@ -491,13 +510,13 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
 
   // --- 22. POST /reliquary/docs/:docId/locks/force-unlock ---
   .post(
-    '/docs/:docId/locks/force-unlock',
+    "/docs/:docId/locks/force-unlock",
     {
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.lockBody,
       detail: {
-        summary: 'Force release an active edit lease (Creator or Admin)',
-        tags: ['Reliquary'],
+        summary: "Force release an active edit lease (Creator or Admin)",
+        tags: ["Reliquary"],
       },
       response: {
         200: ReliquaryModel.lockResponse,
@@ -508,7 +527,11 @@ export const reliquary = new Elysia({ prefix: '/reliquary' })
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ReliquaryServ.forceUnlockLock(user, params.docId, body.pageId)
+      return await ReliquaryServ.forceUnlockLock(
+        user,
+        params.docId,
+        body.pageId
+      )
     }
   )
 

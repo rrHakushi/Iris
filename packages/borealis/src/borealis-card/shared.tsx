@@ -1,6 +1,13 @@
 "use client"
 
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 
 import {
   IconBuildingSkyscraper,
@@ -48,18 +55,30 @@ export function cleanMediaDescription(raw?: string | null): string | null {
 export function getEntityFallbackIcon(type: BorealisEntityType) {
   switch (type) {
     case "character":
-      return <IconUserHeart className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return (
+        <IconUserHeart className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      )
     case "staff":
-      return <IconUserCheck className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return (
+        <IconUserCheck className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      )
     case "studio":
-      return <IconBuildingSkyscraper className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return (
+        <IconBuildingSkyscraper className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      )
     case "music":
-      return <IconDisc className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return (
+        <IconDisc className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      )
     case "movies":
     case "tv":
-      return <IconMovie className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return (
+        <IconMovie className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      )
     default:
-      return <IconPhotoOff className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      return (
+        <IconPhotoOff className="size-8 stroke-[1.5] text-muted-foreground/50" />
+      )
   }
 }
 
@@ -78,7 +97,10 @@ export function formatDateToYmd(val?: any): string {
   return ""
 }
 
-export function synthesizeWatchedEpisodes(seasonsList: any[], progressCount: number): any[] {
+export function synthesizeWatchedEpisodes(
+  seasonsList: any[],
+  progressCount: number
+): any[] {
   const regularSeasons = seasonsList.filter((s: any) => s.seasonNumber > 0)
   const list = regularSeasons.length > 0 ? regularSeasons : seasonsList
   if (list.length === 0 || progressCount <= 0) return []
@@ -101,4 +123,3 @@ export function synthesizeWatchedEpisodes(seasonsList: any[], progressCount: num
   }
   return synthesized
 }
-

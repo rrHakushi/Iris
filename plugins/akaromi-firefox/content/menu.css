@@ -18,8 +18,12 @@
   background: #000000 !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 12px !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace !important;
   color: #fafafa !important;
   font-size: 13px !important;
   overflow: hidden !important;
@@ -326,7 +330,10 @@ svg.akaromi-sub-chevron {
   fill: none !important;
   stroke-width: 2 !important;
   display: block !important;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.12s ease, color 0.12s ease !important;
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 0.12s ease,
+    color 0.12s ease !important;
 }
 
 .akaromi-dropdown-item.open .akaromi-sub-chevron,
@@ -444,7 +451,9 @@ svg.akaromi-sub-chevron {
   border-radius: 9999px !important;
   padding: 8px 18px !important;
   color: #fafafa !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace !important;
   font-size: 13px !important;
   font-weight: 500 !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
@@ -471,7 +480,9 @@ svg.akaromi-sub-chevron {
   position: fixed !important;
   border: 2px solid #38bdf8 !important;
   background: rgba(56, 189, 248, 0.08) !important;
-  box-shadow: 0 0 0 99999px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
+  box-shadow:
+    0 0 0 99999px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
   border-radius: 4px !important;
   pointer-events: none !important;
   box-sizing: border-box !important;
@@ -487,7 +498,8 @@ svg.akaromi-sub-chevron {
   background: oklch(0.09 0.003 285.885) !important;
   color: #38bdf8 !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
   font-size: 11px !important;
   font-weight: 600 !important;
   padding: 2px 6px !important;
@@ -508,12 +520,16 @@ svg.akaromi-sub-chevron {
   background: #000000 !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 12px !important;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(255, 255, 255, 0.05) !important;
   padding: 12px 14px !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace !important;
   color: #fafafa !important;
   user-select: none !important;
   -webkit-user-select: none !important;
@@ -521,7 +537,9 @@ svg.akaromi-sub-chevron {
   box-sizing: border-box !important;
   opacity: 0 !important;
   transform: translateY(12px) !important;
-  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .iris-totp-floating-widget.visible {
@@ -586,7 +604,9 @@ svg.akaromi-sub-chevron {
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 8px !important;
   padding: 8px 12px !important;
-  transition: background-color 0.2s ease, border-color 0.2s ease !important;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease !important;
 }
 
 @keyframes irisTotpPulse {
@@ -610,7 +630,8 @@ svg.akaromi-sub-chevron {
 }
 
 .iris-totp-widget-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
   font-size: 20px !important;
   font-weight: 700 !important;
   letter-spacing: 0.12em !important;
@@ -635,7 +656,9 @@ svg.akaromi-sub-chevron {
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
-  transition: background 0.15s ease, border-color 0.15s ease !important;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease !important;
 }
 
 .iris-totp-widget-copy-btn:hover {
@@ -653,7 +676,9 @@ svg.akaromi-sub-chevron {
   color: #38bdf8 !important;
   min-width: 26px !important;
   text-align: center !important;
-  transition: color 0.2s ease, background 0.2s ease !important;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease !important;
 }
 
 .iris-totp-widget-timer-badge.warning {
@@ -679,7 +704,9 @@ svg.akaromi-sub-chevron {
   height: 100% !important;
   background: #38bdf8 !important;
   border-radius: 9999px !important;
-  transition: width 0.95s linear, background-color 0.3s ease !important;
+  transition:
+    width 0.95s linear,
+    background-color 0.3s ease !important;
 }
 
 .iris-totp-widget-footer {
@@ -707,7 +734,9 @@ svg.akaromi-sub-chevron {
   font-weight: 600 !important;
   padding: 2px 6px !important;
   cursor: pointer !important;
-  transition: background 0.15s ease, color 0.15s ease !important;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease !important;
 }
 
 .iris-totp-quick-fill-btn:hover {

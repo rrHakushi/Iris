@@ -150,7 +150,8 @@ export function ProfileTab({
 
           if (type === "avatar") finalProfile.avatarUrl = data.url
           else if (type === "banner") finalProfile.bannerUrl = data.url
-          else if (type === "bannerOverlay") finalProfile.bannerOverlayUrl = data.url
+          else if (type === "bannerOverlay")
+            finalProfile.bannerOverlayUrl = data.url
           else if (type === "nameplate" || type === "sidebarBanner") {
             finalProfile.nameplateUrl = data.url
             finalProfile.sidebarBannerUrl = data.url

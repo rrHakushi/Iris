@@ -49,7 +49,10 @@ export interface SessionProviderProps {
   [key: string]: any
 }
 
-let cachedSessionResult: { session: Session | null; rawUser: Record<string, any> | null } | null = null
+let cachedSessionResult: {
+  session: Session | null
+  rawUser: Record<string, any> | null
+} | null = null
 let cachedSessionTimestamp = 0
 let inFlightSessionRequest: Promise<{
   session: Session | null
@@ -134,18 +137,19 @@ export function SessionProvider({
     () => cachedSessionResult?.rawUser ?? null
   )
   const [status, setStatus] = useState<SessionStatus>(() =>
-    initialSession || cachedSessionResult?.session
-      ? "authenticated"
-      : "loading"
+    initialSession || cachedSessionResult?.session ? "authenticated" : "loading"
   )
 
-  const fetchSession = useCallback(async (force = false): Promise<Session | null> => {
-    const result = await fetchSessionShared(force)
-    setRawUser(result.rawUser)
-    setSession(result.session)
-    setStatus(result.session ? "authenticated" : "unauthenticated")
-    return result.session
-  }, [])
+  const fetchSession = useCallback(
+    async (force = false): Promise<Session | null> => {
+      const result = await fetchSessionShared(force)
+      setRawUser(result.rawUser)
+      setSession(result.session)
+      setStatus(result.session ? "authenticated" : "unauthenticated")
+      return result.session
+    },
+    []
+  )
 
   useEffect(() => {
     fetchSession(false)
@@ -189,9 +193,7 @@ export function SessionProvider({
   )
 
   return (
-    <SessionContext.Provider value={value}>
-      {children}
-    </SessionContext.Provider>
+    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
   )
 }
 
@@ -250,7 +252,10 @@ export async function signIn(provider?: string, options?: any) {
           }
         }
 
-        if ((data as any).mfaRequired || (data as any).error === "MFA_REQUIRED") {
+        if (
+          (data as any).mfaRequired ||
+          (data as any).error === "MFA_REQUIRED"
+        ) {
           return {
             ok: false,
             mfaRequired: true,

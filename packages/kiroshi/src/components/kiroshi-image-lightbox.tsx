@@ -56,9 +56,9 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({
     <Dialog
       isOpen={open}
       onOpenChange={onOpenChange}
-      className="max-w-3xl overflow-hidden p-0 gap-0 border-border/70 bg-card/95 backdrop-blur-xl sm:max-w-3xl"
+      className="max-w-3xl gap-0 overflow-hidden border-border/70 bg-card/95 p-0 backdrop-blur-xl sm:max-w-3xl"
     >
-      <div className="relative flex max-h-[65vh] w-full items-center justify-center bg-black/40 overflow-hidden">
+      <div className="relative flex max-h-[65vh] w-full items-center justify-center overflow-hidden bg-black/40">
         {imageUrl && !imageError ? (
           <img
             src={imageUrl}
@@ -74,22 +74,22 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({
         )}
       </div>
 
-      <div className="p-4 sm:p-5 space-y-3">
+      <div className="space-y-3 p-4 sm:p-5">
         <DialogHeader className="space-y-1 text-start">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <IconWorld className="size-3.5 shrink-0" />
             <span className="font-mono">{domain}</span>
             {item.resolution && (
-              <Badge variant="outline" className="text-[10px] font-mono">
+              <Badge variant="outline" className="font-mono text-[10px]">
                 {item.resolution}
               </Badge>
             )}
           </div>
-          <DialogTitle className="text-base sm:text-lg font-semibold leading-snug">
+          <DialogTitle className="text-base leading-snug font-semibold sm:text-lg">
             {item.title}
           </DialogTitle>
           {item.content && (
-            <DialogDescription className="text-xs text-muted-foreground line-clamp-2">
+            <DialogDescription className="line-clamp-2 text-xs text-muted-foreground">
               {item.content}
             </DialogDescription>
           )}
@@ -127,7 +127,8 @@ export const KiroshiImageLightbox = memo(function KiroshiImageLightbox({
                 className={buttonVariants({
                   variant: "ghost",
                   size: "sm",
-                  className: "gap-1.5 text-xs text-muted-foreground hover:text-foreground",
+                  className:
+                    "gap-1.5 text-xs text-muted-foreground hover:text-foreground",
                 })}
               >
                 <span>Direct Image</span>

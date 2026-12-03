@@ -322,8 +322,7 @@ export function addBrowseVisitToStore(
     duration: item.duration ?? previousItem?.duration ?? null,
     audioPreviewUrl:
       item.audioPreviewUrl ?? previousItem?.audioPreviewUrl ?? null,
-    explicitLyrics:
-      item.explicitLyrics ?? previousItem?.explicitLyrics ?? null,
+    explicitLyrics: item.explicitLyrics ?? previousItem?.explicitLyrics ?? null,
     gender: item.gender ?? previousItem?.gender ?? null,
     age: item.age ?? previousItem?.age ?? null,
     raw: item.raw ?? previousItem?.raw,

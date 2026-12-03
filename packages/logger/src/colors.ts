@@ -86,7 +86,8 @@ export function formatTimestamp(date: Date = new Date()): string {
  */
 export function formatJsonString(data: unknown, indent = 2): string {
   try {
-    const raw = typeof data === "string" ? data : JSON.stringify(data, null, indent)
+    const raw =
+      typeof data === "string" ? data : JSON.stringify(data, null, indent)
     if (!isColorSupported) return raw
 
     return raw.replace(

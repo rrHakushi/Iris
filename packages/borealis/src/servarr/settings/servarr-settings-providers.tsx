@@ -6,7 +6,12 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { Badge } from "@workspace/ui/components/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
 import { Spinner } from "@workspace/ui/components/spinner"
 import {
   IconEdit,
@@ -39,7 +44,11 @@ export function ServarrSettingsProviders({
   const [schemas, setSchemas] = useState<any[]>([])
   const [config, setConfig] = useState<any>(null)
   const [remoteMaps, setRemoteMaps] = useState<any[]>([])
-  const [newMap, setNewMap] = useState({ host: "", remotePath: "", localPath: "" })
+  const [newMap, setNewMap] = useState({
+    host: "",
+    remotePath: "",
+    localPath: "",
+  })
   const [exclusions, setExclusions] = useState<any[]>([])
   const [modalItem, setModalItem] = useState<any | null | undefined>(undefined)
   const [fsOpen, setFsOpen] = useState(false)
@@ -61,8 +70,10 @@ export function ServarrSettingsProviders({
     }
 
     const results = await Promise.all(calls)
-    if (results[0].success && Array.isArray(results[0].data)) setItems(results[0].data)
-    if (results[1].success && Array.isArray(results[1].data)) setSchemas(results[1].data)
+    if (results[0].success && Array.isArray(results[0].data))
+      setItems(results[0].data)
+    if (results[1].success && Array.isArray(results[1].data))
+      setSchemas(results[1].data)
     if (results[2].success) setConfig(results[2].data)
     if (kind === "downloadclient" && results[3]?.success) {
       setRemoteMaps(Array.isArray(results[3].data) ? results[3].data : [])
@@ -114,15 +125,26 @@ export function ServarrSettingsProviders({
   return (
     <div className="space-y-6 text-start">
       <Card className="border-zinc-800 bg-zinc-900/50">
-        <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2">
-          <CardTitle className="text-sm text-zinc-200">{TITLES[kind]}</CardTitle>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-sm text-zinc-200">
+            {TITLES[kind]}
+          </CardTitle>
           <div className="flex items-center gap-2">
             {testResults && <Badge variant="secondary">{testResults}</Badge>}
-            <Button size="xs" variant="outline" onPress={handleTestAll} className="gap-1">
+            <Button
+              size="xs"
+              variant="outline"
+              onPress={handleTestAll}
+              className="gap-1"
+            >
               <IconPlugConnected className="size-3.5" />
               Test All
             </Button>
-            <Button size="xs" onPress={() => setModalItem(null)} className="gap-1">
+            <Button
+              size="xs"
+              onPress={() => setModalItem(null)}
+              className="gap-1"
+            >
               <IconPlus className="size-3.5" />
               Add {TITLES[kind].slice(0, -1)}
             </Button>
@@ -138,7 +160,8 @@ export function ServarrSettingsProviders({
                 <div className="font-semibold text-zinc-100">{item.name}</div>
                 <div className="text-zinc-400">
                   {item.implementationName || item.implementation}
-                  {item.priority !== undefined && ` · Priority ${item.priority}`}
+                  {item.priority !== undefined &&
+                    ` · Priority ${item.priority}`}
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -149,7 +172,9 @@ export function ServarrSettingsProviders({
                       : "secondary"
                   }
                 >
-                  {item.enable || item.enabled || item.enableRss ? "Active" : "Disabled"}
+                  {item.enable || item.enabled || item.enableRss
+                    ? "Active"
+                    : "Disabled"}
                 </Badge>
                 <Button
                   size="icon-xs"
@@ -211,7 +236,9 @@ export function ServarrSettingsProviders({
                     </Label>
                     <Input
                       type={typeof val === "number" ? "number" : "text"}
-                      value={val === null || val === undefined ? "" : String(val)}
+                      value={
+                        val === null || val === undefined ? "" : String(val)
+                      }
                       onChange={(e) =>
                         setConfig((p: any) => ({
                           ...p,
@@ -221,7 +248,7 @@ export function ServarrSettingsProviders({
                               : e.target.value,
                         }))
                       }
-                      className="bg-zinc-950 border-zinc-800 text-xs"
+                      className="border-zinc-800 bg-zinc-950 text-xs"
                     />
                   </div>
                 )
@@ -242,8 +269,10 @@ export function ServarrSettingsProviders({
               <Input
                 placeholder="Host (e.g. qbittorrent)"
                 value={newMap.host}
-                onChange={(e) => setNewMap((p) => ({ ...p, host: e.target.value }))}
-                className="bg-zinc-950 border-zinc-800 text-xs"
+                onChange={(e) =>
+                  setNewMap((p) => ({ ...p, host: e.target.value }))
+                }
+                className="border-zinc-800 bg-zinc-950 text-xs"
               />
               <Input
                 placeholder="Remote Path (/downloads)"
@@ -251,7 +280,7 @@ export function ServarrSettingsProviders({
                 onChange={(e) =>
                   setNewMap((p) => ({ ...p, remotePath: e.target.value }))
                 }
-                className="bg-zinc-950 border-zinc-800 text-xs"
+                className="border-zinc-800 bg-zinc-950 text-xs"
               />
               <div className="flex gap-1">
                 <Input
@@ -260,9 +289,13 @@ export function ServarrSettingsProviders({
                   onChange={(e) =>
                     setNewMap((p) => ({ ...p, localPath: e.target.value }))
                   }
-                  className="bg-zinc-950 border-zinc-800 text-xs"
+                  className="border-zinc-800 bg-zinc-950 text-xs"
                 />
-                <Button size="icon" variant="outline" onPress={() => setFsOpen(true)}>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  onPress={() => setFsOpen(true)}
+                >
                   <IconFolderOpen className="size-4" />
                 </Button>
               </div>
@@ -320,7 +353,8 @@ export function ServarrSettingsProviders({
                 className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5 text-xs"
               >
                 <span>
-                  {ex.movieTitle || ex.title} ({ex.movieYear || ex.tvdbId || ex.tmdbId})
+                  {ex.movieTitle || ex.title} (
+                  {ex.movieYear || ex.tvdbId || ex.tmdbId})
                 </span>
                 <Button
                   size="icon-xs"

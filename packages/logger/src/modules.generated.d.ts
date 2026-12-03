@@ -1,12 +1,12 @@
 // This file is auto-generated at runtime by @NamelessLiberty/logger. Do not edit manually.
 export interface KnownModules {
-  "ActivityServ": true
+  ActivityServ: true
   "Akaromi:Ciphers": true
   "Akaromi:Encryption": true
   "Akaromi:Vault": true
-  "AniList": true
-  "Api": true
-  "Auth": true
+  AniList: true
+  Api: true
+  Auth: true
   "Borealis:EntitySyncer": true
   "Borealis:ExternalSearch": true
   "Borealis:Freshness": true
@@ -33,46 +33,46 @@ export interface KnownModules {
   "BullMQ:Worker:connection-sync-trakt": true
   "BullMQ:Worker:email-queue": true
   "BullMQ:Worker:media-updates": true
-  "EleuthiaAuth": true
-  "EleuthiaBackupCodesServ": true
-  "EleuthiaEmail2faServ": true
-  "EleuthiaNotifications": true
-  "EleuthiaPasskeysServ": true
-  "EleuthiaTotpServ": true
-  "EleuthiaUsersServ": true
-  "Controller": true
-  "Database": true
-  "DevModule": true
-  "Elysia": true
+  EleuthiaAuth: true
+  EleuthiaBackupCodesServ: true
+  EleuthiaEmail2faServ: true
+  EleuthiaNotifications: true
+  EleuthiaPasskeysServ: true
+  EleuthiaTotpServ: true
+  EleuthiaUsersServ: true
+  Controller: true
+  Database: true
+  DevModule: true
+  Elysia: true
   "Elysia:Cluster": true
   "Elysia:Server": true
   "Elysia:Tesseract": true
   "Elysia:WebSocket": true
-  "ElysiaMain": true
-  "EmailService": true
+  ElysiaMain: true
+  EmailService: true
   "Kiroshi:History": true
   "Kiroshi:Search": true
   "Kiroshi:Settings": true
-  "Mailer": true
-  "MediaQueue": true
-  "MediaStatsServ": true
-  "NotificationService": true
-  "ProdModule": true
+  Mailer: true
+  MediaQueue: true
+  MediaStatsServ: true
+  NotificationService: true
+  ProdModule: true
   "Provider:AniList": true
   "Provider:AnimeMapping": true
   "Provider:Deezer": true
   "Provider:GoogleBooks": true
   "Provider:IGDB": true
   "Provider:TheTVDB": true
-  "PublicAssetsServ": true
-  "Reliquary": true
-  "Scoped": true
+  PublicAssetsServ: true
+  Reliquary: true
+  Scoped: true
   "Servarr:Realtime": true
-  "SubModule": true
-  "Test": true
-  "TestMediaService": true
-  "TestService": true
-  "UserMediaStatsServ": true
+  SubModule: true
+  Test: true
+  TestMediaService: true
+  TestService: true
+  UserMediaStatsServ: true
   "Worker:ConnectionSync": true
   "Worker:Email": true
   "Worker:Media": true

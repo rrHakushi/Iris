@@ -168,7 +168,7 @@ function formatPartialDate(
     "November",
     "December",
   ]
-  const monthName = month ? months[month - 1] ?? "" : ""
+  const monthName = month ? (months[month - 1] ?? "") : ""
   const dayStr = day ? `${day}` : ""
   const md = [monthName, dayStr].filter(Boolean).join(" ")
   if (md && year) return `${md}, ${year}`
@@ -249,7 +249,9 @@ function formatHeight(
 function extractGenreNames(genres: any): string[] {
   if (!Array.isArray(genres)) return []
   return genres
-    .map((g: any) => (typeof g === "string" ? g : g?.name || g?.genre?.name || ""))
+    .map((g: any) =>
+      typeof g === "string" ? g : g?.name || g?.genre?.name || ""
+    )
     .filter(Boolean)
 }
 
@@ -294,11 +296,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         person.dateOfBirthMonth,
         person.dateOfBirthDay
       ),
-    [
-      person.dateOfBirthYear,
-      person.dateOfBirthMonth,
-      person.dateOfBirthDay,
-    ]
+    [person.dateOfBirthYear, person.dateOfBirthMonth, person.dateOfBirthDay]
   )
 
   const formattedDeathDate = useMemo(
@@ -308,11 +306,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         person.dateOfDeathMonth,
         person.dateOfDeathDay
       ),
-    [
-      person.dateOfDeathYear,
-      person.dateOfDeathMonth,
-      person.dateOfDeathDay,
-    ]
+    [person.dateOfDeathYear, person.dateOfDeathMonth, person.dateOfDeathDay]
   )
 
   // Deduplicate and merge voiced characters by characterId
@@ -354,10 +348,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
     person.voicedCharacters.forEach((vc) => {
       if (!vc.character) return
       const type = vc.mediaType.toUpperCase() as
-        | "ANIME"
-        | "MOVIE"
-        | "TV"
-        | "BOOK"
+        "ANIME" | "MOVIE" | "TV" | "BOOK"
 
       const mediaObj = vc.anime || vc.movie || vc.tv || vc.book
       const mediaTitle =
@@ -476,11 +467,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         return
       }
       const type = ms.mediaType.toUpperCase() as
-        | "ANIME"
-        | "MANGA"
-        | "MOVIE"
-        | "TV"
-        | "BOOK"
+        "ANIME" | "MANGA" | "MOVIE" | "TV" | "BOOK"
       const key = `${type}-${ms.mediaId}`
       const roleLabel = formatStaffRoleLabel(ms.customRole || ms.role)
 
@@ -532,12 +519,9 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         mediaYear,
         mediaScore,
         mediaFormat,
-        episodeCount:
-          ms.anime?.episodeCount ?? ms.tv?.episodeCount ?? null,
-        chapterCount:
-          ms.manga?.chapterCount ?? ms.book?.chapterCount ?? null,
-        volumeCount:
-          ms.manga?.volumeCount ?? ms.book?.volumeCount ?? null,
+        episodeCount: ms.anime?.episodeCount ?? ms.tv?.episodeCount ?? null,
+        chapterCount: ms.manga?.chapterCount ?? ms.book?.chapterCount ?? null,
+        volumeCount: ms.manga?.volumeCount ?? ms.book?.volumeCount ?? null,
         popularity: (mediaObj as any)?.popularity ?? null,
         favorites: (mediaObj as any)?.favorites ?? null,
         genres: extractGenreNames((mediaObj as any)?.genres),
@@ -803,9 +787,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
     })
   }, [person.updatedAt])
 
-  const renderVoicedCard = (
-    item: (typeof deduplicatedVoicedRoles)[number]
-  ) => (
+  const renderVoicedCard = (item: (typeof deduplicatedVoicedRoles)[number]) => (
     <BorealisCard
       key={item.key}
       type="character"
@@ -828,9 +810,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
     />
   )
 
-  const renderStaffCard = (
-    item: (typeof deduplicatedStaffRoles)[number]
-  ) => {
+  const renderStaffCard = (item: (typeof deduplicatedStaffRoles)[number]) => {
     const rolesText = item.roles.join(", ")
     const subtext = [rolesText, item.mediaYear].filter(Boolean).join(" • ")
     return (
@@ -891,10 +871,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         favorites: album.favorites,
         genres: album.genres,
         subtext:
-          [
-            album.role !== "Artist" ? album.role : null,
-            album.releaseDateYear,
-          ]
+          [album.role !== "Artist" ? album.role : null, album.releaseDateYear]
             .filter(Boolean)
             .join(" • ") || "Album",
       }}
@@ -1118,10 +1095,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
               <div className="grid grid-cols-3 gap-2">
                 <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
                   <div className="flex items-center gap-1 text-primary">
-                    <IconHeartFilled
-                      className="size-3.5"
-                      aria-hidden="true"
-                    />
+                    <IconHeartFilled className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">
                       {typeof person.favorites === "number"
                         ? person.favorites.toLocaleString()
@@ -1135,10 +1109,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
 
                 <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
                   <div className="flex items-center gap-1 text-primary">
-                    <MiddleStatIcon
-                      className="size-3.5"
-                      aria-hidden="true"
-                    />
+                    <MiddleStatIcon className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">
                       {middleStatValue}
                     </span>
@@ -1150,10 +1121,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
 
                 <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
                   <div className="flex items-center gap-1 text-primary">
-                    <IconBriefcase
-                      className="size-3.5"
-                      aria-hidden="true"
-                    />
+                    <IconBriefcase className="size-3.5" aria-hidden="true" />
                     <span className="text-sm font-bold text-foreground tabular-nums">
                       {deduplicatedStaffRoles.length}
                     </span>
@@ -1269,17 +1237,16 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                     </div>
                   )}
 
-                  {hometownDisplay &&
-                    hometownDisplay !== person.birthPlace && (
-                      <div className="flex items-start justify-between gap-3 py-1.5">
-                        <span className="shrink-0 text-muted-foreground">
-                          Hometown
-                        </span>
-                        <span className="text-end font-medium text-foreground">
-                          {hometownDisplay}
-                        </span>
-                      </div>
-                    )}
+                  {hometownDisplay && hometownDisplay !== person.birthPlace && (
+                    <div className="flex items-start justify-between gap-3 py-1.5">
+                      <span className="shrink-0 text-muted-foreground">
+                        Hometown
+                      </span>
+                      <span className="text-end font-medium text-foreground">
+                        {hometownDisplay}
+                      </span>
+                    </div>
+                  )}
 
                   {person.yearsActive && person.yearsActive.length > 0 && (
                     <div className="flex items-center justify-between gap-3 py-1.5">

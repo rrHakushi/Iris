@@ -18,13 +18,13 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({
 
   return (
     <aside
-      className={cn("w-full lg:w-80 shrink-0 space-y-4", className)}
+      className={cn("w-full shrink-0 space-y-4 lg:w-80", className)}
       aria-label="Knowledge Panel"
     >
       {infoboxes.map((ib, idx) => (
         <div
           key={`${ib.infobox}-${idx}`}
-          className="rounded-2xl border border-border/60 bg-card p-4 space-y-3.5 text-start shadow-xs transition-colors"
+          className="space-y-3.5 rounded-2xl border border-border/60 bg-card p-4 text-start shadow-xs transition-colors"
         >
           {ib.img_src && (
             <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted/40">
@@ -45,9 +45,9 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({
               <IconInfoCircle className="size-3.5 shrink-0" />
               <span className="font-medium">Knowledge Panel</span>
             </div>
-            <h3 className="text-base font-bold leading-snug">{ib.infobox}</h3>
+            <h3 className="text-base leading-snug font-bold">{ib.infobox}</h3>
             {ib.content && (
-              <p className="mt-1 text-xs text-muted-foreground leading-relaxed line-clamp-6">
+              <p className="mt-1 line-clamp-6 text-xs leading-relaxed text-muted-foreground">
                 {ib.content}
               </p>
             )}
@@ -62,11 +62,13 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({
                 if (!label && !value) return null
                 return (
                   <div key={aIdx} className="flex justify-between gap-2">
-                    <span className="text-muted-foreground/80 shrink-0">
+                    <span className="shrink-0 text-muted-foreground/80">
                       {label}
                     </span>
-                    <span className="font-medium text-end break-all">
-                      {typeof value === "string" ? value : JSON.stringify(value)}
+                    <span className="text-end font-medium break-all">
+                      {typeof value === "string"
+                        ? value
+                        : JSON.stringify(value)}
                     </span>
                   </div>
                 )
@@ -75,7 +77,7 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({
           )}
 
           {ib.urls && ib.urls.length > 0 && (
-            <div className="border-t border-border/40 pt-3 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 border-t border-border/40 pt-3">
               {ib.urls.map((u, uIdx) => {
                 if (!u || !u.url) return null
                 return (
@@ -84,7 +86,7 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({
                     href={u.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-primary hover:underline inline-flex items-center gap-1 font-medium"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                   >
                     <span>{u.title || "Reference"}</span>
                     <IconExternalLink className="size-3" />

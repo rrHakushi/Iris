@@ -1,25 +1,25 @@
 {
-    "eleuthia": {
-        "enabled": true,
-        "auth": {
-            "register": {
-                "allowAccountCreation": true
-            }
-        }
-    },
-    "borealis": {
-        "enabled": true
-    },
-    "akaromi": {
-        "enabled": true
-    },
-    "kiroshi": {
-        "enabled": true
-    },
-    "reliquary": {
-        "enabled": true
-    },
-    "tesseract": {
-        "enabled": true
+  "eleuthia": {
+    "enabled": true,
+    "auth": {
+      "register": {
+        "allowAccountCreation": true
+      }
     }
+  },
+  "borealis": {
+    "enabled": true
+  },
+  "akaromi": {
+    "enabled": true
+  },
+  "kiroshi": {
+    "enabled": true
+  },
+  "reliquary": {
+    "enabled": true
+  },
+  "tesseract": {
+    "enabled": true
+  }
 }

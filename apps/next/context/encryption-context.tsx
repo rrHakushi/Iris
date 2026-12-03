@@ -103,7 +103,9 @@ export function EncryptionProvider({
       try {
         const [sessionSecret, cached] = await Promise.all([
           loadSessionSecretKey(userId || undefined),
-          !forceServer && userId ? getVaultRecord(userId) : Promise.resolve(null),
+          !forceServer && userId
+            ? getVaultRecord(userId)
+            : Promise.resolve(null),
         ])
 
         if (sessionSecret) {

@@ -34,7 +34,10 @@ import { CipherIcon } from "@NamelessLiberty/akaromi"
 import { PassCipherModal } from "@NamelessLiberty/akaromi"
 import { PassGeneratorDialog } from "@NamelessLiberty/akaromi"
 import { calculatePasswordEntropy } from "@NamelessLiberty/akaromi"
-import type { AkaromiSubtype, DecryptedLoginData } from "@NamelessLiberty/akaromi"
+import type {
+  AkaromiSubtype,
+  DecryptedLoginData,
+} from "@NamelessLiberty/akaromi"
 
 export default function AkaromiDashboardPage() {
   const router = useRouter()
@@ -59,7 +62,8 @@ export default function AkaromiDashboardPage() {
 
   // Modals state
   const [modalOpen, setModalOpen] = useState(false)
-  const [modalInitialSubtype, setModalInitialSubtype] = useState<AkaromiSubtype>("login")
+  const [modalInitialSubtype, setModalInitialSubtype] =
+    useState<AkaromiSubtype>("login")
   const [generatorOpen, setGeneratorOpen] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
 
@@ -112,7 +116,9 @@ export default function AkaromiDashboardPage() {
       setPassword("")
       toast.success("Vault unlocked")
     } else {
-      setUnlockError(result.error || "Incorrect account password. Please try again.")
+      setUnlockError(
+        result.error || "Incorrect account password. Please try again."
+      )
     }
   }
 
@@ -145,7 +151,8 @@ export default function AkaromiDashboardPage() {
 
     for (const c of activeCiphers) {
       if (c.favorite) favorites++
-      const subtype = c.data?.itemType || (c.type === "SSH_KEY" ? "ssh" : "login")
+      const subtype =
+        c.data?.itemType || (c.type === "SSH_KEY" ? "ssh" : "login")
 
       if (subtype === "login") {
         logins++
@@ -180,7 +187,10 @@ export default function AkaromiDashboardPage() {
   // Recent items
   const recentItems = useMemo(() => {
     return [...activeCiphers]
-      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+      .sort(
+        (a, b) =>
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      )
       .slice(0, 5)
   }, [activeCiphers])
 
@@ -219,7 +229,8 @@ export default function AkaromiDashboardPage() {
               Akaromi Vault
             </h1>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Unlock your encrypted vault to access your credentials, notes, and cards.
+              Unlock your encrypted vault to access your credentials, notes, and
+              cards.
             </p>
           </div>
 
@@ -241,7 +252,7 @@ export default function AkaromiDashboardPage() {
                     value={pin}
                     onChange={(e) => setPin(e.target.value)}
                     autoFocus
-                    className="h-12 rounded-2xl text-center text-lg tracking-widest pe-10"
+                    className="h-12 rounded-2xl pe-10 text-center text-lg tracking-widest"
                   />
                   <button
                     type="button"
@@ -274,7 +285,7 @@ export default function AkaromiDashboardPage() {
                     setUnlockMode("password")
                     setUnlockError(null)
                   }}
-                  className="text-xs text-muted-foreground transition-colors hover:text-foreground underline underline-offset-4"
+                  className="text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
                 >
                   Use Master Password instead
                 </button>
@@ -324,7 +335,7 @@ export default function AkaromiDashboardPage() {
                       setUnlockMode("pin")
                       setUnlockError(null)
                     }}
-                    className="text-xs text-muted-foreground transition-colors hover:text-foreground underline underline-offset-4"
+                    className="text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
                   >
                     Use PIN instead
                   </button>
@@ -348,12 +359,16 @@ export default function AkaromiDashboardPage() {
               <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 Dashboard
               </h1>
-              <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-[10px] font-semibold uppercase tracking-wider">
+              <Badge
+                variant="outline"
+                className="border-emerald-500/30 bg-emerald-500/10 text-[10px] font-semibold tracking-wider text-emerald-500 uppercase"
+              >
                 Vault Unlocked
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
-              Overview of your secure passwords, encrypted notes, and sensitive records.
+              Overview of your secure passwords, encrypted notes, and sensitive
+              records.
             </p>
           </div>
 
@@ -365,7 +380,9 @@ export default function AkaromiDashboardPage() {
               isDisabled={isSyncing}
               className="h-9 gap-1.5 rounded-full px-3 text-xs"
             >
-              <IconRefresh className={`size-3.5 ${isSyncing ? "animate-spin" : ""}`} />
+              <IconRefresh
+                className={`size-3.5 ${isSyncing ? "animate-spin" : ""}`}
+              />
               <span>Sync</span>
             </Button>
 
@@ -413,10 +430,14 @@ export default function AkaromiDashboardPage() {
             className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">All Items</span>
-              <IconShieldLock className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <span className="text-[11px] font-medium text-muted-foreground">
+                All Items
+              </span>
+              <IconShieldLock className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" />
             </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.total}</div>
+            <div className="mt-3 text-2xl font-bold text-foreground">
+              {counts.total}
+            </div>
           </Link>
 
           <Link
@@ -424,10 +445,14 @@ export default function AkaromiDashboardPage() {
             className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">Logins</span>
-              <IconKey className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <span className="text-[11px] font-medium text-muted-foreground">
+                Logins
+              </span>
+              <IconKey className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" />
             </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.logins}</div>
+            <div className="mt-3 text-2xl font-bold text-foreground">
+              {counts.logins}
+            </div>
           </Link>
 
           <Link
@@ -435,10 +460,14 @@ export default function AkaromiDashboardPage() {
             className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">Notes</span>
-              <IconNote className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <span className="text-[11px] font-medium text-muted-foreground">
+                Notes
+              </span>
+              <IconNote className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" />
             </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.notes}</div>
+            <div className="mt-3 text-2xl font-bold text-foreground">
+              {counts.notes}
+            </div>
           </Link>
 
           <Link
@@ -446,10 +475,14 @@ export default function AkaromiDashboardPage() {
             className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">Cards</span>
-              <IconCreditCard className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <span className="text-[11px] font-medium text-muted-foreground">
+                Cards
+              </span>
+              <IconCreditCard className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" />
             </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.cards}</div>
+            <div className="mt-3 text-2xl font-bold text-foreground">
+              {counts.cards}
+            </div>
           </Link>
 
           <Link
@@ -457,10 +490,14 @@ export default function AkaromiDashboardPage() {
             className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">Favorites</span>
-              <IconStar className="size-4 text-amber-500/80 group-hover:text-amber-500 transition-colors" />
+              <span className="text-[11px] font-medium text-muted-foreground">
+                Favorites
+              </span>
+              <IconStar className="size-4 text-amber-500/80 transition-colors group-hover:text-amber-500" />
             </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.favorites}</div>
+            <div className="mt-3 text-2xl font-bold text-foreground">
+              {counts.favorites}
+            </div>
           </Link>
 
           <Link
@@ -468,10 +505,14 @@ export default function AkaromiDashboardPage() {
             className="group flex flex-col justify-between rounded-2xl border border-border/70 bg-card/60 p-4 transition-all hover:border-border hover:bg-card hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">SSH Keys</span>
-              <IconTerminal2 className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <span className="text-[11px] font-medium text-muted-foreground">
+                SSH Keys
+              </span>
+              <IconTerminal2 className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" />
             </div>
-            <div className="mt-3 text-2xl font-bold text-foreground">{counts.ssh}</div>
+            <div className="mt-3 text-2xl font-bold text-foreground">
+              {counts.ssh}
+            </div>
           </Link>
         </div>
 
@@ -482,11 +523,13 @@ export default function AkaromiDashboardPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <IconStar className="size-4 text-amber-500" />
-                <h2 className="text-sm font-bold text-foreground">Favorite Logins</h2>
+                <h2 className="text-sm font-bold text-foreground">
+                  Favorite Logins
+                </h2>
               </div>
               <Link
                 href="/akaromi/vault/favorites"
-                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
                 <span>View all</span>
                 <IconArrowRight className="size-3" />
@@ -496,7 +539,9 @@ export default function AkaromiDashboardPage() {
             {favoriteItems.length === 0 ? (
               <div className="flex h-36 flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-4 text-center text-xs text-muted-foreground">
                 <span>No favorite items starred yet</span>
-                <span className="mt-1 text-[11px] text-muted-foreground/80">Star important logins in your vault for fast access</span>
+                <span className="mt-1 text-[11px] text-muted-foreground/80">
+                  Star important logins in your vault for fast access
+                </span>
               </div>
             ) : (
               <div className="space-y-1.5">
@@ -512,7 +557,7 @@ export default function AkaromiDashboardPage() {
                       }}
                       className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border/40 bg-card/80 p-3 transition-colors hover:border-border hover:bg-muted/40"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex min-w-0 items-center gap-3">
                         <CipherIcon item={item} size="md" />
                         <div className="min-w-0">
                           <div className="truncate text-xs font-semibold text-foreground">
@@ -524,12 +569,17 @@ export default function AkaromiDashboardPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <div
+                        className="flex shrink-0 items-center gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {username && (
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => copySensitiveText(username, "Username")}
+                            onClick={() =>
+                              copySensitiveText(username, "Username")
+                            }
                             className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
                             aria-label="Copy Username"
                           >
@@ -540,7 +590,9 @@ export default function AkaromiDashboardPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => copySensitiveText(login.password, "Password")}
+                            onClick={() =>
+                              copySensitiveText(login.password, "Password")
+                            }
                             className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
                             aria-label="Copy Password"
                           >
@@ -560,11 +612,13 @@ export default function AkaromiDashboardPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <IconShieldLock className="size-4 text-primary" />
-                <h2 className="text-sm font-bold text-foreground">Recently Modified</h2>
+                <h2 className="text-sm font-bold text-foreground">
+                  Recently Modified
+                </h2>
               </div>
               <Link
                 href="/akaromi/vault"
-                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
                 <span>Open Vault</span>
                 <IconArrowRight className="size-3" />
@@ -589,7 +643,7 @@ export default function AkaromiDashboardPage() {
                       }}
                       className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border/40 bg-card/80 p-3 transition-colors hover:border-border hover:bg-muted/40"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex min-w-0 items-center gap-3">
                         <CipherIcon item={item} size="md" />
                         <div className="min-w-0">
                           <div className="truncate text-xs font-semibold text-foreground">
@@ -601,12 +655,17 @@ export default function AkaromiDashboardPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <div
+                        className="flex shrink-0 items-center gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {username && (
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => copySensitiveText(username, "Username")}
+                            onClick={() =>
+                              copySensitiveText(username, "Username")
+                            }
                             className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
                             aria-label="Copy Username"
                           >
@@ -617,7 +676,9 @@ export default function AkaromiDashboardPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => copySensitiveText(login.password, "Password")}
+                            onClick={() =>
+                              copySensitiveText(login.password, "Password")
+                            }
                             className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
                             aria-label="Copy Password"
                           >

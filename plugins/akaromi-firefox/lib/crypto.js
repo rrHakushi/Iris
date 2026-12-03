@@ -33,7 +33,7 @@
   /**
    * Securely overwrites Uint8Array buffers in memory with zeroes
    */
-    // Step 1: Cryptographic Memory Zeroization & Ephemeral Key Generation
+  // Step 1: Cryptographic Memory Zeroization & Ephemeral Key Generation
   // Step 1.1: Secure In-Memory Buffer Overwriting
   IrisCrypto.zeroize = function (buf) {
     if (buf && (buf instanceof Uint8Array || ArrayBuffer.isView(buf))) {
@@ -58,7 +58,7 @@
    * Exactly matching apps/next/lib/encryption-vault.ts: decryptPrivateKeyClient()
    * and apps/elysia/src/utils/auth-crypto.ts: encryptPrivateKey()
    */
-    // Step 2: Key Derivation Pipelines (Scrypt & HKDF)
+  // Step 2: Key Derivation Pipelines (Scrypt & HKDF)
   // Step 2.1: Master Private Key Decryption via Scrypt + AES-256-GCM
   IrisCrypto.decryptPrivateKey = function (encryptedPayload, password) {
     if (!noble) throw new Error("Cryptographic module (noble) not loaded")
@@ -123,7 +123,7 @@
    * Format: ivHex:authTagHex:cipherHex
    * Exactly matching apps/next/lib/pass-crypto.ts: encryptVaultData()
    */
-    // Step 3: Authenticated Symmetrical Encryption & Decryption (AES-256-GCM)
+  // Step 3: Authenticated Symmetrical Encryption & Decryption (AES-256-GCM)
   // Step 3.1: Plaintext String Encryption & Tag Packing
   IrisCrypto.encryptVaultData = function (plainText, vaultKeyBytes) {
     if (!noble) throw new Error("Cryptographic module (noble) not loaded")
@@ -193,7 +193,7 @@
   /**
    * Unbiased random password generator
    */
-    // Step 5: Cryptographically Secure Credential Generators
+  // Step 5: Cryptographically Secure Credential Generators
   // Step 5.1: Unbiased Random Password Generator with Ambiguity Filter
   IrisCrypto.generatePassword = function (options = {}) {
     const {
@@ -703,7 +703,7 @@
   /**
    * Calculate Shannon entropy in bits
    */
-    // Step 6: Shannon Password Entropy & In-Browser SSH Keypair Generation
+  // Step 6: Shannon Password Entropy & In-Browser SSH Keypair Generation
   // Step 6.1: Shannon Entropy Calculation in Bits
   IrisCrypto.calculateEntropy = function (password) {
     if (!password) return 0
@@ -720,9 +720,13 @@
    * Generates Ed25519 or RSA SSH keypair in-browser using WebCrypto
    */
   // Step 6.2: OpenSSH-Compatible Ed25519 & RSA Keypair Generation
-  IrisCrypto.generateSshKeypair = async function (algorithm = "ED25519", comment = "user@iris") {
+  IrisCrypto.generateSshKeypair = async function (
+    algorithm = "ED25519",
+    comment = "user@iris"
+  ) {
     function encodeSshString(data) {
-      const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data
+      const bytes =
+        typeof data === "string" ? new TextEncoder().encode(data) : data
       const len = bytes.length
       const res = new Uint8Array(4 + len)
       res[0] = (len >>> 24) & 0xff
@@ -746,7 +750,8 @@
 
     function bytesToBase64(bytes) {
       let bin = ""
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
+      for (let i = 0; i < bytes.length; i++)
+        bin += String.fromCharCode(bytes[i])
       return btoa(bin)
     }
 
@@ -757,16 +762,29 @@
     }
 
     if (algorithm === "ED25519") {
-      const keyPair = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"])
-      const rawPublicKey = new Uint8Array(await crypto.subtle.exportKey("raw", keyPair.publicKey))
-      const pkcs8PrivateKey = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey)
+      const keyPair = await crypto.subtle.generateKey("Ed25519", true, [
+        "sign",
+        "verify",
+      ])
+      const rawPublicKey = new Uint8Array(
+        await crypto.subtle.exportKey("raw", keyPair.publicKey)
+      )
+      const pkcs8PrivateKey = await crypto.subtle.exportKey(
+        "pkcs8",
+        keyPair.privateKey
+      )
 
       const keyType = "ssh-ed25519"
-      const openSshBlob = concatArrays([encodeSshString(keyType), encodeSshString(rawPublicKey)])
+      const openSshBlob = concatArrays([
+        encodeSshString(keyType),
+        encodeSshString(rawPublicKey),
+      ])
       const publicKeyOpenSsh = `${keyType} ${bytesToBase64(openSshBlob)} ${comment}`
       const privateKeyPem = arrayBufferToPem(pkcs8PrivateKey, "PRIVATE KEY")
 
-      const hash = noble ? noble.sha256(openSshBlob) : new Uint8Array(await crypto.subtle.digest("SHA-256", openSshBlob))
+      const hash = noble
+        ? noble.sha256(openSshBlob)
+        : new Uint8Array(await crypto.subtle.digest("SHA-256", openSshBlob))
       const fingerprintSha256 = `SHA256:${bytesToBase64(hash).replace(/=+$/, "")}`
 
       return {
@@ -788,10 +806,15 @@
         ["sign", "verify"]
       )
       const pubJwk = await crypto.subtle.exportKey("jwk", keyPair.publicKey)
-      const pkcs8PrivateKey = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey)
+      const pkcs8PrivateKey = await crypto.subtle.exportKey(
+        "pkcs8",
+        keyPair.privateKey
+      )
 
       function base64UrlToBytes(b64u) {
-        const b64 = b64u.replace(/-/g, "+").replace(/_/g, "/") + "==".slice(0, (4 - (b64u.length % 4)) % 4)
+        const b64 =
+          b64u.replace(/-/g, "+").replace(/_/g, "/") +
+          "==".slice(0, (4 - (b64u.length % 4)) % 4)
         const bin = atob(b64)
         const out = new Uint8Array(bin.length)
         for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
@@ -823,7 +846,9 @@
 
       const publicKeyOpenSsh = `${keyType} ${bytesToBase64(sshRsaBlob)} ${comment}`
       const privateKeyPem = arrayBufferToPem(pkcs8PrivateKey, "PRIVATE KEY")
-      const hash = noble ? noble.sha256(sshRsaBlob) : new Uint8Array(await crypto.subtle.digest("SHA-256", sshRsaBlob))
+      const hash = noble
+        ? noble.sha256(sshRsaBlob)
+        : new Uint8Array(await crypto.subtle.digest("SHA-256", sshRsaBlob))
       const fingerprintSha256 = `SHA256:${bytesToBase64(hash).replace(/=+$/, "")}`
 
       return {
@@ -838,7 +863,7 @@
   /**
    * Set up PIN unlock: derives key via scrypt and encrypts the 256-bit vault key
    */
-    // Step 4: Cryptographic PIN Unlock Envelope
+  // Step 4: Cryptographic PIN Unlock Envelope
   // Step 4.1: PIN Scrypt Key Derivation & Vault Key Wrapping
   const PIN_SCRYPT_N = 65536
   const PIN_SCRYPT_R = 8
@@ -864,9 +889,12 @@
 
   IrisCrypto.setupPinUnlock = function (pin, vaultKey) {
     if (!noble) throw new Error("Cryptographic module not loaded")
-    if (!pin || pin.length < 4) throw new Error("PIN must be at least 4 characters")
+    if (!pin || pin.length < 4)
+      throw new Error("PIN must be at least 4 characters")
     if (IrisCrypto.isWeakPin(pin)) {
-      throw new Error("PIN is too predictable (avoid repeated or sequential digits)")
+      throw new Error(
+        "PIN is too predictable (avoid repeated or sequential digits)"
+      )
     }
 
     const salt = crypto.getRandomValues(new Uint8Array(16))
@@ -904,7 +932,12 @@
   // Step 4.2: PIN Unwrapping & Key Authentication
   IrisCrypto.unlockWithPin = function (pin, pinData) {
     if (!noble) throw new Error("Cryptographic module not loaded")
-    if (!pinData?.saltHex || !pinData?.ivHex || !pinData?.authTagHex || !pinData?.cipherHex) {
+    if (
+      !pinData?.saltHex ||
+      !pinData?.ivHex ||
+      !pinData?.authTagHex ||
+      !pinData?.cipherHex
+    ) {
       throw new Error("Invalid or missing PIN unlock data")
     }
 
@@ -916,9 +949,24 @@
       throw new Error("Invalid GCM envelope lengths")
     }
 
-    const kdfN = Number.isInteger(pinData.kdf?.N) && pinData.kdf.N >= 16384 && pinData.kdf.N <= 1048576 ? pinData.kdf.N : 16384
-    const kdfR = Number.isInteger(pinData.kdf?.r) && pinData.kdf.r >= 1 && pinData.kdf.r <= 32 ? pinData.kdf.r : 8
-    const kdfP = Number.isInteger(pinData.kdf?.p) && pinData.kdf.p >= 1 && pinData.kdf.p <= 8 ? pinData.kdf.p : 1
+    const kdfN =
+      Number.isInteger(pinData.kdf?.N) &&
+      pinData.kdf.N >= 16384 &&
+      pinData.kdf.N <= 1048576
+        ? pinData.kdf.N
+        : 16384
+    const kdfR =
+      Number.isInteger(pinData.kdf?.r) &&
+      pinData.kdf.r >= 1 &&
+      pinData.kdf.r <= 32
+        ? pinData.kdf.r
+        : 8
+    const kdfP =
+      Number.isInteger(pinData.kdf?.p) &&
+      pinData.kdf.p >= 1 &&
+      pinData.kdf.p <= 8
+        ? pinData.kdf.p
+        : 1
 
     const pinKey = noble.scrypt(pin.normalize("NFKC"), salt, {
       N: kdfN,

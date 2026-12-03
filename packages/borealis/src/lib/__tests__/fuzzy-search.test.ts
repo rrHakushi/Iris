@@ -31,9 +31,9 @@ describe("fuzzyMatchScore & matchesAnyFuzzy", () => {
   })
 
   it("matches titles with slight misspellings", () => {
-    expect(
-      matchesAnyFuzzy("Frieran", ["Frieren: Beyond Journey's End"])
-    ).toBe(true)
+    expect(matchesAnyFuzzy("Frieran", ["Frieren: Beyond Journey's End"])).toBe(
+      true
+    )
     expect(matchesAnyFuzzy("Sprited Away", ["Spirited Away"])).toBe(true)
     expect(matchesAnyFuzzy("Breking Bad", ["Breaking Bad"])).toBe(true)
     expect(matchesAnyFuzzy("Incpetion", ["Inception"])).toBe(true)

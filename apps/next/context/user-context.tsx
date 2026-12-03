@@ -192,12 +192,10 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       settings?: Record<string, unknown>
     }): Promise<FullUser | null> => {
       try {
-        const { data: resData, error: updateErr } = await elysia.eleuthia.users.me.patch(
-          data as any,
-          {
+        const { data: resData, error: updateErr } =
+          await elysia.eleuthia.users.me.patch(data as any, {
             fetch: { credentials: "include" },
-          }
-        )
+          })
 
         if (updateErr || !resData?.user) {
           throw new Error(
@@ -218,7 +216,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   )
 
   const updateProfile = useCallback(
-    async (patch: Partial<UserProfileCustomization>): Promise<FullUser | null> => {
+    async (
+      patch: Partial<UserProfileCustomization>
+    ): Promise<FullUser | null> => {
       const updatedCustomization = setProfileCustomization(
         userRef.current?.customization,
         patch
@@ -240,7 +240,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   )
 
   const updateSidebar = useCallback(
-    async (patch: Partial<UserSidebarCustomization>): Promise<FullUser | null> => {
+    async (
+      patch: Partial<UserSidebarCustomization>
+    ): Promise<FullUser | null> => {
       const updatedCustomization = setSidebarCustomization(
         userRef.current?.customization,
         patch
@@ -289,9 +291,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   )
 
   return (
-    <UserContext.Provider value={contextValue}>
-      {children}
-    </UserContext.Provider>
+    <UserContext.Provider value={contextValue}>{children}</UserContext.Provider>
   )
 }
 

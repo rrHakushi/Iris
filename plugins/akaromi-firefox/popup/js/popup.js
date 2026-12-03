@@ -30,13 +30,16 @@
   // ----------------------------------------------------
   // Search Bar
   // ----------------------------------------------------
-    // Step 1: Search Bar & Filter Chip Bindings
+  // Step 1: Search Bar & Filter Chip Bindings
   // Step 1.1: Real-Time Search Query Synchronization & Syntax Chip Injections
   vaultSearchInput?.addEventListener("input", (e) => {
     state.currentSearchQuery = e.target.value
-    if (btnSearchClear) btnSearchClear.style.display = state.currentSearchQuery ? "flex" : "none"
+    if (btnSearchClear)
+      btnSearchClear.style.display = state.currentSearchQuery ? "flex" : "none"
     global.AkaromiVault?.renderCiphersList()
-    storage.set({ akaromi_search_query: state.currentSearchQuery }).catch(() => {})
+    storage
+      .set({ akaromi_search_query: state.currentSearchQuery })
+      .catch(() => {})
   })
 
   btnSearchClear?.addEventListener("click", () => {
@@ -113,7 +116,10 @@
   btnHeaderSync?.addEventListener("click", async () => {
     showToast("Syncing...")
     try {
-      await ext.runtime.sendMessage({ action: "SYNC_VAULT", payload: { force: true } })
+      await ext.runtime.sendMessage({
+        action: "SYNC_VAULT",
+        payload: { force: true },
+      })
       await global.AkaromiVault?.loadVaultData()
       showToast("Vault synchronized")
     } catch (err) {
@@ -124,7 +130,7 @@
   // ----------------------------------------------------
   // Mobile Detail Navigation
   // ----------------------------------------------------
-    // Step 2: Mobile Responsive Navigation
+  // Step 2: Mobile Responsive Navigation
   // Step 2.1: Master List & Detail View Toggle
   btnMobileBack?.addEventListener("click", () => {
     if (itemDetailPane) itemDetailPane.classList.remove("active")
@@ -138,7 +144,10 @@
   }
 
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".add-menu-wrapper") && !e.target.closest(".sort-wrapper")) {
+    if (
+      !e.target.closest(".add-menu-wrapper") &&
+      !e.target.closest(".sort-wrapper")
+    ) {
       closeAllPopovers()
     }
   })
@@ -200,26 +209,46 @@
   // ----------------------------------------------------
   async function init() {
     try {
-      let tabs = await ext.tabs.query({ active: true, lastFocusedWindow: true }).catch(() => [])
+      let tabs = await ext.tabs
+        .query({ active: true, lastFocusedWindow: true })
+        .catch(() => [])
       if (!tabs || tabs.length === 0) {
-        tabs = await ext.tabs.query({ active: true, currentWindow: true }).catch(() => [])
+        tabs = await ext.tabs
+          .query({ active: true, currentWindow: true })
+          .catch(() => [])
       }
       if (!tabs || tabs.length === 0) {
         tabs = await ext.tabs.query({ active: true }).catch(() => [])
       }
-      state.currentTab = tabs?.find((t) => t.url && !t.url.startsWith("about:") && !t.url.startsWith("moz-extension:")) || tabs?.[0] || null
+      state.currentTab =
+        tabs?.find(
+          (t) =>
+            t.url &&
+            !t.url.startsWith("about:") &&
+            !t.url.startsWith("moz-extension:")
+        ) ||
+        tabs?.[0] ||
+        null
     } catch (e) {
       console.warn("[Akaromi] Tab query error:", e)
     }
 
     // Restore saved sort option
     try {
-      const saved = await storage.get(["akaromi_sort_option", "akaromi_search_query"])
+      const saved = await storage.get([
+        "akaromi_sort_option",
+        "akaromi_search_query",
+      ])
       if (saved?.akaromi_sort_option) {
         state.activeSortOption = saved.akaromi_sort_option
-        sortDropdownMenu?.querySelectorAll(".sort-dropdown-item").forEach((b) => {
-          b.classList.toggle("active", b.dataset.sort === state.activeSortOption)
-        })
+        sortDropdownMenu
+          ?.querySelectorAll(".sort-dropdown-item")
+          .forEach((b) => {
+            b.classList.toggle(
+              "active",
+              b.dataset.sort === state.activeSortOption
+            )
+          })
       }
       if (saved?.akaromi_search_query) {
         state.currentSearchQuery = saved.akaromi_search_query

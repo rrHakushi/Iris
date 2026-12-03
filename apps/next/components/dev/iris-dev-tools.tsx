@@ -28,12 +28,7 @@ if (typeof window !== "undefined") {
 }
 
 type DevToolTab =
-  | "network"
-  | "console"
-  | "state"
-  | "storage"
-  | "inspector"
-  | "seo"
+  "network" | "console" | "state" | "storage" | "inspector" | "seo"
 
 interface WindowRect {
   x: number
@@ -87,8 +82,7 @@ export function IrisDevTools() {
   const [hydrated, setHydrated] = useState(false)
 
   const { network, console: consoleLogs } = useDevLogs()
-  const { metadata, diagnostics, warnCount, refresh } =
-    usePageMetadata()
+  const { metadata, diagnostics, warnCount, refresh } = usePageMetadata()
 
   // Ensure interceptors are initialized
   useEffect(() => {
@@ -103,13 +97,29 @@ export function IrisDevTools() {
         const parsed = JSON.parse(raw)
         if (parsed.circlePos) {
           setCirclePos({
-            x: clamp(parsed.circlePos.x, 8, window.innerWidth - CIRCLE_SIZE - 8),
-            y: clamp(parsed.circlePos.y, 8, window.innerHeight - CIRCLE_SIZE - 8),
+            x: clamp(
+              parsed.circlePos.x,
+              8,
+              window.innerWidth - CIRCLE_SIZE - 8
+            ),
+            y: clamp(
+              parsed.circlePos.y,
+              8,
+              window.innerHeight - CIRCLE_SIZE - 8
+            ),
           })
         }
         if (parsed.winRect) {
-          const w = clamp(parsed.winRect.width, MIN_WIDTH, window.innerWidth - 16)
-          const h = clamp(parsed.winRect.height, MIN_HEIGHT, window.innerHeight - 16)
+          const w = clamp(
+            parsed.winRect.width,
+            MIN_WIDTH,
+            window.innerWidth - 16
+          )
+          const h = clamp(
+            parsed.winRect.height,
+            MIN_HEIGHT,
+            window.innerHeight - 16
+          )
           setWinRect({
             x: clamp(parsed.winRect.x, 8, window.innerWidth - w - 8),
             y: clamp(parsed.winRect.y, 8, window.innerHeight - h - 8),
@@ -143,7 +153,11 @@ export function IrisDevTools() {
   // Keyboard shortcut: Ctrl+Shift+D / Cmd+Shift+D
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "d") {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        e.key.toLowerCase() === "d"
+      ) {
         e.preventDefault()
         setIsOpen((v) => !v)
       }
@@ -276,7 +290,11 @@ export function IrisDevTools() {
         setWinRect((prev) => ({
           ...prev,
           width: clamp(origW + dx, MIN_WIDTH, window.innerWidth - prev.x - 8),
-          height: clamp(origH + dy, MIN_HEIGHT, window.innerHeight - prev.y - 8),
+          height: clamp(
+            origH + dy,
+            MIN_HEIGHT,
+            window.innerHeight - prev.y - 8
+          ),
         }))
       }
 
@@ -356,7 +374,7 @@ export function IrisDevTools() {
           type="button"
           onPointerDown={onCirclePointerDown}
           style={{ left: circlePos.x, top: circlePos.y }}
-          className="fixed z-50 flex size-11 cursor-grab items-center justify-center rounded-full border border-zinc-700/80 bg-zinc-950/90 text-zinc-100 shadow-xl backdrop-blur-md transition-transform hover:scale-105 hover:border-zinc-500 active:cursor-grabbing active:scale-95"
+          className="fixed z-50 flex size-11 cursor-grab items-center justify-center rounded-full border border-zinc-700/80 bg-zinc-950/90 text-zinc-100 shadow-xl backdrop-blur-md transition-transform hover:scale-105 hover:border-zinc-500 active:scale-95 active:cursor-grabbing"
           title="Open IRIS DevTools (Ctrl+Shift+D) — Drag to move"
           aria-label="Open IRIS DevTools"
         >
@@ -380,7 +398,12 @@ export function IrisDevTools() {
         <div
           style={
             isMaximized
-              ? { left: 12, top: 12, width: "calc(100vw - 24px)", height: "calc(100vh - 24px)" }
+              ? {
+                  left: 12,
+                  top: 12,
+                  width: "calc(100vw - 24px)",
+                  height: "calc(100vh - 24px)",
+                }
               : {
                   left: winRect.x,
                   top: winRect.y,
@@ -453,7 +476,7 @@ export function IrisDevTools() {
                 {tab.badge !== undefined && (
                   <span
                     className={cn(
-                      "rounded px-1 py-0.2 text-[9px] font-bold",
+                      "py-0.2 rounded px-1 text-[9px] font-bold",
                       tab.badgeTone === "rose"
                         ? "bg-rose-500/20 text-rose-400"
                         : tab.badgeTone === "amber"
@@ -489,7 +512,7 @@ export function IrisDevTools() {
           {!isMaximized && (
             <div
               onPointerDown={onResizePointerDown}
-              className="absolute bottom-0 end-0 size-4 cursor-nwse-resize"
+              className="absolute end-0 bottom-0 size-4 cursor-nwse-resize"
               title="Drag to resize"
             >
               <svg

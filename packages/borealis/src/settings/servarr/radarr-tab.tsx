@@ -3,17 +3,21 @@
 import React from "react"
 import Link from "next/link"
 import { ServarrSettingsShell } from "@NamelessLiberty/borealis"
-import {
-  IconMovie,
-  IconCloudDownload,
-  IconServer,
-} from "@tabler/icons-react"
+import { IconMovie, IconCloudDownload, IconServer } from "@tabler/icons-react"
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
 
 const RADARR_LINKS = [
   { href: "/borealis/servarr/radarr/movies", label: "Movies", icon: IconMovie },
-  { href: "/borealis/servarr/radarr/queue", label: "Queue", icon: IconCloudDownload },
-  { href: "/borealis/servarr/radarr/system", label: "System", icon: IconServer },
+  {
+    href: "/borealis/servarr/radarr/queue",
+    label: "Queue",
+    icon: IconCloudDownload,
+  },
+  {
+    href: "/borealis/servarr/radarr/system",
+    label: "System",
+    icon: IconServer,
+  },
 ]
 
 export function RadarrSettingsTab({}: SettingsTabProps): React.JSX.Element {

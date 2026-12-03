@@ -16,14 +16,14 @@ export const IRISFlags = {
    * Grants authorization to author, add, and save Elysia API calls in the IrisPage SDUI editor and page builder.
    */
   SDUI_ELYSIA_CALLS: 1n << 1n,
-} as const;
+} as const
 
 /**
  * String literal union of all valid permission flag keys.
  */
-export type IRISFlagKey = keyof typeof IRISFlags;
+export type IRISFlagKey = keyof typeof IRISFlags
 
 /**
  * BigInt union of all valid permission flag numeric values.
  */
-export type IRISFlagValue = (typeof IRISFlags)[IRISFlagKey];
+export type IRISFlagValue = (typeof IRISFlags)[IRISFlagKey]

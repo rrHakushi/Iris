@@ -97,8 +97,12 @@ export function ServarrSeriesManageView({
 
   // Extended mass edit & Season Pass state
   const app: ServarrApp = provider === "RADARR" ? "radarr" : "sonarr"
-  const [qualityProfiles, setQualityProfiles] = useState<{ id: number; name: string }[]>([])
-  const [rootFolders, setRootFolders] = useState<{ id: number; path: string }[]>([])
+  const [qualityProfiles, setQualityProfiles] = useState<
+    { id: number; name: string }[]
+  >([])
+  const [rootFolders, setRootFolders] = useState<
+    { id: number; path: string }[]
+  >([])
   const [tags, setTags] = useState<{ id: number; label: string }[]>([])
   const [bulkQualityId, setBulkQualityId] = useState<string>("")
   const [bulkRootFolder, setBulkRootFolder] = useState<string>("")
@@ -154,11 +158,18 @@ export function ServarrSeriesManageView({
     void (async () => {
       try {
         const [qpRes, rfRes, tagRes] = await Promise.all([
-          servarrRequest<{ id: number; name: string }[]>(app, "/rules/qualityprofile"),
-          servarrRequest<{ id: number; path: string }[]>(app, "/rules/rootfolder"),
+          servarrRequest<{ id: number; name: string }[]>(
+            app,
+            "/rules/qualityprofile"
+          ),
+          servarrRequest<{ id: number; path: string }[]>(
+            app,
+            "/rules/rootfolder"
+          ),
           servarrRequest<{ id: number; label: string }[]>(app, "/rules/tag"),
         ])
-        if (qpRes.ok && Array.isArray(qpRes.data)) setQualityProfiles(qpRes.data)
+        if (qpRes.ok && Array.isArray(qpRes.data))
+          setQualityProfiles(qpRes.data)
         if (rfRes.ok && Array.isArray(rfRes.data)) setRootFolders(rfRes.data)
         if (tagRes.ok && Array.isArray(tagRes.data)) setTags(tagRes.data)
       } catch {
@@ -662,7 +673,9 @@ export function ServarrSeriesManageView({
                   variant="outline"
                   disabled={!bulkQualityId || isBulkOperating}
                   onClick={() =>
-                    applyBulkEditorPatch({ qualityProfileId: Number(bulkQualityId) })
+                    applyBulkEditorPatch({
+                      qualityProfileId: Number(bulkQualityId),
+                    })
                   }
                   className="h-8 rounded-xl text-xs"
                 >
@@ -756,7 +769,9 @@ export function ServarrSeriesManageView({
               <div className="flex items-center gap-1">
                 <Select
                   selectedKey={bulkMinAvailability || null}
-                  onSelectionChange={(k) => setBulkMinAvailability(String(k ?? ""))}
+                  onSelectionChange={(k) =>
+                    setBulkMinAvailability(String(k ?? ""))
+                  }
                   placeholder="Min Availability"
                 >
                   <SelectTrigger className="h-8 w-36 rounded-xl text-xs">
@@ -822,7 +837,8 @@ export function ServarrSeriesManageView({
         <DialogHeader>
           <DialogTitle>Sonarr Season Pass</DialogTitle>
           <DialogDescription>
-            Apply a season &amp; episode monitoring preset to {selectedIds.size} selected series.
+            Apply a season &amp; episode monitoring preset to {selectedIds.size}{" "}
+            selected series.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
@@ -830,7 +846,9 @@ export function ServarrSeriesManageView({
             <Label className="text-xs">Monitoring Strategy</Label>
             <Select
               selectedKey={seasonPassMonitor}
-              onSelectionChange={(k) => setSeasonPassMonitor(String(k ?? "all"))}
+              onSelectionChange={(k) =>
+                setSeasonPassMonitor(String(k ?? "all"))
+              }
             >
               <SelectTrigger className="h-9 text-xs">
                 <SelectValue />

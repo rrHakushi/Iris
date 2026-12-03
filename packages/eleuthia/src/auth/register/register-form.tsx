@@ -22,7 +22,10 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { PasswordChecklist, type PasswordCriteria } from "@/components/shared/password-checklist"
+import {
+  PasswordChecklist,
+  type PasswordCriteria,
+} from "@/components/shared/password-checklist"
 
 interface RegisterFormProps {
   footer?: React.ReactNode
@@ -198,7 +201,10 @@ export function RegisterForm({ footer }: RegisterFormProps) {
         {/* Username Field */}
         <Field data-invalid={Boolean(fieldErrors.username)}>
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor="username" className="text-xs font-medium text-foreground/90 sm:text-sm">
+            <FieldLabel
+              htmlFor="username"
+              className="text-xs font-medium text-foreground/90 sm:text-sm"
+            >
               {t("username")}
             </FieldLabel>
             {fieldErrors.username && (
@@ -228,7 +234,10 @@ export function RegisterForm({ footer }: RegisterFormProps) {
         {/* Email Field */}
         <Field data-invalid={Boolean(fieldErrors.email)}>
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor="email" className="text-xs font-medium text-foreground/90 sm:text-sm">
+            <FieldLabel
+              htmlFor="email"
+              className="text-xs font-medium text-foreground/90 sm:text-sm"
+            >
               {t("email")}
             </FieldLabel>
             {fieldErrors.email && (
@@ -258,7 +267,10 @@ export function RegisterForm({ footer }: RegisterFormProps) {
         {/* Password Field */}
         <Field data-invalid={Boolean(fieldErrors.password)}>
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel htmlFor="password" className="text-xs font-medium text-foreground/90 sm:text-sm">
+            <FieldLabel
+              htmlFor="password"
+              className="text-xs font-medium text-foreground/90 sm:text-sm"
+            >
               {t("password")}
             </FieldLabel>
             {fieldErrors.password && (

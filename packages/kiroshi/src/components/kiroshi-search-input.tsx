@@ -86,7 +86,10 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
 
         if (res.data) {
           let list: string[] = []
-          if ("suggestions" in res.data && Array.isArray(res.data.suggestions)) {
+          if (
+            "suggestions" in res.data &&
+            Array.isArray(res.data.suggestions)
+          ) {
             list = res.data.suggestions.filter(
               (item): item is string => typeof item === "string"
             )
@@ -145,14 +148,10 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
 
     if (e.key === "ArrowDown") {
       e.preventDefault()
-      setFocusedIndex((prev) =>
-        prev < suggestions.length - 1 ? prev + 1 : 0
-      )
+      setFocusedIndex((prev) => (prev < suggestions.length - 1 ? prev + 1 : 0))
     } else if (e.key === "ArrowUp") {
       e.preventDefault()
-      setFocusedIndex((prev) =>
-        prev > 0 ? prev - 1 : suggestions.length - 1
-      )
+      setFocusedIndex((prev) => (prev > 0 ? prev - 1 : suggestions.length - 1))
     } else if (e.key === "Escape") {
       setShowSuggestions(false)
     }
@@ -181,7 +180,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
             className={cn(
               "shrink-0 text-muted-foreground transition-colors group-focus-within:text-primary",
               isHero
-                ? "ms-3.5 sm:ms-4.5 size-4.5 sm:size-5"
+                ? "ms-3.5 size-4.5 sm:ms-4.5 sm:size-5"
                 : "ms-3 size-4 text-muted-foreground/80"
             )}
           />
@@ -206,8 +205,8 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
             className={cn(
               "flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0",
               isHero
-                ? "h-12 sm:h-14 px-2.5 sm:px-3 text-sm sm:text-base placeholder:text-muted-foreground/60"
-                : "h-9 sm:h-10 px-2 text-xs sm:text-sm placeholder:text-muted-foreground/60"
+                ? "h-12 px-2.5 text-sm placeholder:text-muted-foreground/60 sm:h-14 sm:px-3 sm:text-base"
+                : "h-9 px-2 text-xs placeholder:text-muted-foreground/60 sm:h-10 sm:text-sm"
             )}
           />
 
@@ -232,7 +231,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
             <Button
               type="submit"
               size="icon"
-              className="me-2 size-8 sm:size-10 rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90 shrink-0"
+              className="me-2 size-8 shrink-0 rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90 sm:size-10"
               aria-label="Search"
             >
               <IconSearch className="size-4 sm:size-5" />
@@ -240,7 +239,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
           ) : (
             <button
               type="submit"
-              className="pe-3 ps-1 text-muted-foreground/80 transition-colors hover:text-primary"
+              className="ps-1 pe-3 text-muted-foreground/80 transition-colors hover:text-primary"
               aria-label="Search"
             >
               <IconSearch className="size-4" />
@@ -254,7 +253,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
         <div
           role="listbox"
           className={cn(
-            "absolute top-full z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-border/70 bg-popover/95 p-1 text-start shadow-xl backdrop-blur-md animate-in fade-in-50 zoom-in-95 duration-100",
+            "absolute top-full z-50 mt-1.5 w-full animate-in overflow-hidden rounded-xl border border-border/70 bg-popover/95 p-1 text-start shadow-xl backdrop-blur-md duration-100 fade-in-50 zoom-in-95",
             isHero ? "mt-2" : "mt-1"
           )}
         >
@@ -269,9 +268,9 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
                 onClick={() => handleSubmit(sug)}
                 onMouseEnter={() => setFocusedIndex(idx)}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors text-start",
+                  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm transition-colors",
                   isFocused
-                    ? "bg-accent text-accent-foreground font-medium"
+                    ? "bg-accent font-medium text-accent-foreground"
                     : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 )}
               >

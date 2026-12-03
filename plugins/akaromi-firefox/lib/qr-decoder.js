@@ -9,7 +9,7 @@
   /**
    * Scan an HTMLImageElement, ImageBitmap, OffscreenCanvas, or HTMLCanvasElement
    */
-    // Step 1: Image Source Ingestion & Native Acceleration
+  // Step 1: Image Source Ingestion & Native Acceleration
   // Step 1.1: Native BarcodeDetector Mediation & Canvas ImageData Extraction
   IrisQrDecoder.scanImage = async function (source) {
     if (!source) return null
@@ -32,7 +32,10 @@
     let imageData = null
     if (source instanceof ImageData) {
       imageData = source
-    } else if (typeof OffscreenCanvas !== "undefined" && (source.width || source.videoWidth)) {
+    } else if (
+      typeof OffscreenCanvas !== "undefined" &&
+      (source.width || source.videoWidth)
+    ) {
       const w = source.naturalWidth || source.videoWidth || source.width
       const h = source.naturalHeight || source.videoHeight || source.height
       if (w > 0 && h > 0) {
@@ -44,7 +47,8 @@
     } else if (typeof document !== "undefined") {
       const canvas = document.createElement("canvas")
       const w = source.naturalWidth || source.videoWidth || source.width || 300
-      const h = source.naturalHeight || source.videoHeight || source.height || 300
+      const h =
+        source.naturalHeight || source.videoHeight || source.height || 300
       canvas.width = w
       canvas.height = h
       const ctx = canvas.getContext("2d")
@@ -74,16 +78,66 @@
   // QR Code specification block and EC parameters table (versions 1-10)
   // [totalCodewords, [[ecCodewordsPerBlock, numBlocksGroup1, dataCodewordsGroup1, numBlocksGroup2, dataCodewordsGroup2], ... for L, M, Q, H]]
   const QR_BLOCK_TABLE = {
-    1: [[7, 1, 19], [10, 1, 16], [13, 1, 13], [17, 1, 9]],
-    2: [[10, 1, 34], [16, 1, 28], [22, 1, 22], [28, 1, 16]],
-    3: [[15, 1, 55], [26, 1, 44], [18, 2, 17], [22, 2, 13]],
-    4: [[20, 1, 80], [18, 2, 32], [26, 2, 24], [16, 4, 9]],
-    5: [[26, 1, 108], [24, 2, 43], [18, 2, 15, 2, 16], [22, 2, 11, 2, 12]],
-    6: [[18, 2, 68], [16, 4, 27], [24, 4, 19], [28, 4, 15]],
-    7: [[20, 2, 78], [18, 4, 31], [18, 2, 14, 4, 15], [26, 4, 13, 1, 14]],
-    8: [[24, 2, 97], [22, 2, 38, 2, 39], [22, 4, 18, 2, 19], [26, 4, 14, 2, 15]],
-    9: [[30, 2, 116], [22, 3, 36, 2, 37], [20, 4, 16, 4, 17], [24, 4, 12, 4, 13]],
-    10: [[18, 2, 68, 2, 69], [26, 4, 43, 1, 44], [24, 6, 19, 2, 20], [28, 6, 15, 2, 16]],
+    1: [
+      [7, 1, 19],
+      [10, 1, 16],
+      [13, 1, 13],
+      [17, 1, 9],
+    ],
+    2: [
+      [10, 1, 34],
+      [16, 1, 28],
+      [22, 1, 22],
+      [28, 1, 16],
+    ],
+    3: [
+      [15, 1, 55],
+      [26, 1, 44],
+      [18, 2, 17],
+      [22, 2, 13],
+    ],
+    4: [
+      [20, 1, 80],
+      [18, 2, 32],
+      [26, 2, 24],
+      [16, 4, 9],
+    ],
+    5: [
+      [26, 1, 108],
+      [24, 2, 43],
+      [18, 2, 15, 2, 16],
+      [22, 2, 11, 2, 12],
+    ],
+    6: [
+      [18, 2, 68],
+      [16, 4, 27],
+      [24, 4, 19],
+      [28, 4, 15],
+    ],
+    7: [
+      [20, 2, 78],
+      [18, 4, 31],
+      [18, 2, 14, 4, 15],
+      [26, 4, 13, 1, 14],
+    ],
+    8: [
+      [24, 2, 97],
+      [22, 2, 38, 2, 39],
+      [22, 4, 18, 2, 19],
+      [26, 4, 14, 2, 15],
+    ],
+    9: [
+      [30, 2, 116],
+      [22, 3, 36, 2, 37],
+      [20, 4, 16, 4, 17],
+      [24, 4, 12, 4, 13],
+    ],
+    10: [
+      [18, 2, 68, 2, 69],
+      [26, 4, 43, 1, 44],
+      [24, 6, 19, 2, 20],
+      [28, 6, 15, 2, 16],
+    ],
   }
 
   // Galois Field GF(256) for Reed-Solomon Error Correction
@@ -144,7 +198,10 @@
       }
 
       if (discrepancy !== 0) {
-        const factor = gfMul(discrepancy, GF256_EXP[255 - GF256_LOG[prevDiscrepancy]])
+        const factor = gfMul(
+          discrepancy,
+          GF256_EXP[255 - GF256_LOG[prevDiscrepancy]]
+        )
         const term = new Uint8Array(prevLocator.length + shift)
         for (let j = 0; j < prevLocator.length; j++) {
           term[j + shift] = gfMul(prevLocator[j], factor)
@@ -228,7 +285,12 @@
    * Pure JS QR Code Decoder Engine with Adaptive Thresholding & RS Correction
    */
   IrisQrDecoder.decodeImageData = function (imageData) {
-    if (!imageData || !imageData.data || imageData.width < 10 || imageData.height < 10) {
+    if (
+      !imageData ||
+      !imageData.data ||
+      imageData.width < 10 ||
+      imageData.height < 10
+    ) {
       return null
     }
 
@@ -247,10 +309,12 @@
       for (let x = 0; x < width; x++) {
         const idx = (rowOffset + x) * 4
         // Perceived luminance: 0.299 R + 0.587 G + 0.114 B
-        const g = (data[idx] * 77 + data[idx + 1] * 150 + data[idx + 2] * 29) >> 8
+        const g =
+          (data[idx] * 77 + data[idx + 1] * 150 + data[idx + 2] * 29) >> 8
         grays[rowOffset + x] = g
         rowSum += g
-        integral[intRowOffset + (x + 1)] = integral[prevIntRowOffset + (x + 1)] + rowSum
+        integral[intRowOffset + (x + 1)] =
+          integral[prevIntRowOffset + (x + 1)] + rowSum
       }
     }
 
@@ -277,7 +341,8 @@
           integral[y1 * (width + 1) + x1]
 
         const localAvg = sum / count
-        binarized[rowOffset + x] = grays[rowOffset + x] < localAvg * (1 - t) ? 1 : 0
+        binarized[rowOffset + x] =
+          grays[rowOffset + x] < localAvg * (1 - t) ? 1 : 0
       }
     }
 
@@ -312,30 +377,54 @@
     function checkVertical(startX, startY, maxCount, originalTotal) {
       const vState = [0, 0, 0, 0, 0]
       let y = startY
-      while (y >= 0 && getPixel(startX, y)) { vState[2]++; y-- }
+      while (y >= 0 && getPixel(startX, y)) {
+        vState[2]++
+        y--
+      }
       if (y < 0) return NaN
-      while (y >= 0 && !getPixel(startX, y) && vState[1] <= maxCount) { vState[1]++; y-- }
+      while (y >= 0 && !getPixel(startX, y) && vState[1] <= maxCount) {
+        vState[1]++
+        y--
+      }
       if (y < 0 || vState[1] > maxCount) return NaN
-      while (y >= 0 && getPixel(startX, y) && vState[0] <= maxCount) { vState[0]++; y-- }
+      while (y >= 0 && getPixel(startX, y) && vState[0] <= maxCount) {
+        vState[0]++
+        y--
+      }
       if (vState[0] > maxCount) return NaN
 
       y = startY + 1
-      while (y < height && getPixel(startX, y)) { vState[2]++; y++ }
+      while (y < height && getPixel(startX, y)) {
+        vState[2]++
+        y++
+      }
       if (y >= height) return NaN
-      while (y < height && !getPixel(startX, y) && vState[3] <= maxCount) { vState[3]++; y++ }
+      while (y < height && !getPixel(startX, y) && vState[3] <= maxCount) {
+        vState[3]++
+        y++
+      }
       if (y >= height || vState[3] > maxCount) return NaN
-      while (y < height && getPixel(startX, y) && vState[4] <= maxCount) { vState[4]++; y++ }
+      while (y < height && getPixel(startX, y) && vState[4] <= maxCount) {
+        vState[4]++
+        y++
+      }
       if (vState[4] > maxCount) return NaN
 
       const total = vState[0] + vState[1] + vState[2] + vState[3] + vState[4]
       if (5 * Math.abs(total - originalTotal) >= 2 * originalTotal) return NaN
 
-      return checkRatio(vState) ? y - vState[4] - vState[3] - vState[2] / 2.0 : NaN
+      return checkRatio(vState)
+        ? y - vState[4] - vState[3] - vState[2] / 2.0
+        : NaN
     }
 
     // Horizontal row scanning for finders
     for (let y = 0; y < height; y += 2) {
-      stateCount[0] = 0; stateCount[1] = 0; stateCount[2] = 0; stateCount[3] = 0; stateCount[4] = 0
+      stateCount[0] = 0
+      stateCount[1] = 0
+      stateCount[2] = 0
+      stateCount[3] = 0
+      stateCount[4] = 0
       let currentState = 0
 
       for (let x = 0; x < width; x++) {
@@ -346,22 +435,41 @@
           if ((currentState & 1) === 0) {
             if (currentState === 4) {
               if (checkRatio(stateCount)) {
-                const totalCount = stateCount[0] + stateCount[1] + stateCount[2] + stateCount[3] + stateCount[4]
-                const centerCol = x - stateCount[4] - stateCount[3] - stateCount[2] / 2.0
-                const centerRow = checkVertical(centerCol | 0, y, stateCount[2], totalCount)
+                const totalCount =
+                  stateCount[0] +
+                  stateCount[1] +
+                  stateCount[2] +
+                  stateCount[3] +
+                  stateCount[4]
+                const centerCol =
+                  x - stateCount[4] - stateCount[3] - stateCount[2] / 2.0
+                const centerRow = checkVertical(
+                  centerCol | 0,
+                  y,
+                  stateCount[2],
+                  totalCount
+                )
                 if (!isNaN(centerRow)) {
                   const estModuleSize = totalCount / 7.0
                   let found = false
                   for (let i = 0; i < possibleCenters.length; i++) {
                     const p = possibleCenters[i]
-                    if (Math.abs(p.y - centerRow) < estModuleSize * 1.5 && Math.abs(p.x - centerCol) < estModuleSize * 1.5) {
+                    if (
+                      Math.abs(p.y - centerRow) < estModuleSize * 1.5 &&
+                      Math.abs(p.x - centerCol) < estModuleSize * 1.5
+                    ) {
                       p.count++
                       found = true
                       break
                     }
                   }
                   if (!found) {
-                    possibleCenters.push({ x: centerCol, y: centerRow, size: estModuleSize, count: 1 })
+                    possibleCenters.push({
+                      x: centerCol,
+                      y: centerRow,
+                      size: estModuleSize,
+                      count: 1,
+                    })
                   }
                 }
               }
@@ -399,11 +507,17 @@
 
     let topLeft, topRight, bottomLeft
     if (d12 >= d01 && d12 >= d02) {
-      topLeft = patterns[0]; topRight = patterns[1]; bottomLeft = patterns[2]
+      topLeft = patterns[0]
+      topRight = patterns[1]
+      bottomLeft = patterns[2]
     } else if (d02 >= d01 && d02 >= d12) {
-      topLeft = patterns[1]; topRight = patterns[0]; bottomLeft = patterns[2]
+      topLeft = patterns[1]
+      topRight = patterns[0]
+      bottomLeft = patterns[2]
     } else {
-      topLeft = patterns[2]; topRight = patterns[0]; bottomLeft = patterns[1]
+      topLeft = patterns[2]
+      topRight = patterns[0]
+      bottomLeft = patterns[1]
     }
 
     // Orient top-right vs bottom-left via cross product
@@ -421,9 +535,13 @@
 
     const distTop = distance(topLeft, topRight)
     const distLeft = distance(topLeft, bottomLeft)
-    const dimEstimate = Math.round((distTop + distLeft) / (2 * avgModuleSize)) + 7
+    const dimEstimate =
+      Math.round((distTop + distLeft) / (2 * avgModuleSize)) + 7
 
-    const version = Math.max(1, Math.min(10, Math.round((dimEstimate - 17) / 4)))
+    const version = Math.max(
+      1,
+      Math.min(10, Math.round((dimEstimate - 17) / 4))
+    )
     const gridDimension = 4 * version + 17
 
     // 3. Grid Sampling with Finder Center Offset (+3.5 modules)
@@ -468,19 +586,29 @@
     const maskPattern = (formatInfo >> 10) & 0x07
 
     // Map 2-bit EC code to index in QR_BLOCK_TABLE: 0=L, 1=M, 2=Q, 3=H
-    const ecIndex = ecLevelCode === 1 ? 0 : ecLevelCode === 0 ? 1 : ecLevelCode === 3 ? 2 : 3
+    const ecIndex =
+      ecLevelCode === 1 ? 0 : ecLevelCode === 0 ? 1 : ecLevelCode === 3 ? 2 : 3
 
     function isMasked(row, col, pattern) {
       switch (pattern) {
-        case 0: return (row + col) % 2 === 0
-        case 1: return row % 2 === 0
-        case 2: return col % 3 === 0
-        case 3: return (row + col) % 3 === 0
-        case 4: return (((row / 2) | 0) + ((col / 3) | 0)) % 2 === 0
-        case 5: return ((row * col) % 2) + ((row * col) % 3) === 0
-        case 6: return (((row * col) % 2) + ((row * col) % 3)) % 2 === 0
-        case 7: return (((row + col) % 2) + ((row * col) % 3)) % 2 === 0
-        default: return false
+        case 0:
+          return (row + col) % 2 === 0
+        case 1:
+          return row % 2 === 0
+        case 2:
+          return col % 3 === 0
+        case 3:
+          return (row + col) % 3 === 0
+        case 4:
+          return (((row / 2) | 0) + ((col / 3) | 0)) % 2 === 0
+        case 5:
+          return ((row * col) % 2) + ((row * col) % 3) === 0
+        case 6:
+          return (((row * col) % 2) + ((row * col) % 3)) % 2 === 0
+        case 7:
+          return (((row + col) % 2) + ((row * col) % 3)) % 2 === 0
+        default:
+          return false
       }
     }
 
@@ -497,7 +625,11 @@
       for (const ar of alignmentCoords) {
         for (const ac of alignmentCoords) {
           // Avoid corners occupied by finders
-          if ((ar === 6 && ac === 6) || (ar === 6 && ac === dim - 7) || (ar === dim - 7 && ac === 6)) {
+          if (
+            (ar === 6 && ac === 6) ||
+            (ar === 6 && ac === dim - 7) ||
+            (ar === dim - 7 && ac === 6)
+          ) {
             continue
           }
           if (Math.abs(row - ar) <= 2 && Math.abs(col - ac) <= 2) {
@@ -631,7 +763,8 @@
         }
       } else if (mode === 2) {
         // Alphanumeric mode
-        const ALPHANUMERIC_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
+        const ALPHANUMERIC_CHARS =
+          "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
         const count = readBits(version <= 9 ? 9 : 11)
         for (let i = 0; i < count - 1; i += 2) {
           const val = readBits(11)

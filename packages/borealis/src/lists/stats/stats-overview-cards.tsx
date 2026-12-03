@@ -119,7 +119,7 @@ export function StatsOverviewCards({
         return (
           <Card
             key={card.label}
-            className="flex flex-col justify-between rounded-2xl border border-frost bg-frost/50 p-4 backdrop-blur-xl shadow-xs transition-all hover:border-frost-bright hover:bg-frost/70"
+            className="border-frost bg-frost/50 hover:border-frost-bright hover:bg-frost/70 flex flex-col justify-between rounded-2xl border p-4 shadow-xs backdrop-blur-xl transition-all"
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">

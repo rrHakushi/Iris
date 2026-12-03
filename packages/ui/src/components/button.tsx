@@ -46,7 +46,8 @@ const buttonVariants = cva(
 )
 
 export interface ButtonProps
-  extends Omit<ButtonPrimitiveProps, "className">,
+  extends
+    Omit<ButtonPrimitiveProps, "className">,
     React.RefAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   className?: string
@@ -74,7 +75,8 @@ function Button({
 }
 
 export interface LinkButtonProps
-  extends Omit<LinkPrimitiveProps, "className">,
+  extends
+    Omit<LinkPrimitiveProps, "className">,
     VariantProps<typeof buttonVariants> {
   className?: string
   disabled?: boolean

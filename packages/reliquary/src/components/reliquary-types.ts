@@ -135,7 +135,11 @@ export function flattenSidebarNodeOptions(
     if (depth <= maxSelectableDepth) {
       const displayLabel = prefix ? `${prefix} / ${node.label}` : node.label
       result.push({ id: node.id, label: displayLabel, depth })
-      if (node.children && node.children.length > 0 && depth < maxSelectableDepth) {
+      if (
+        node.children &&
+        node.children.length > 0 &&
+        depth < maxSelectableDepth
+      ) {
         result.push(
           ...flattenSidebarNodeOptions(
             node.children,

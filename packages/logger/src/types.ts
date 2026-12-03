@@ -3,14 +3,7 @@ import type { KnownModules as GeneratedModules } from "./modules.generated.js"
 export type LogLevel = "debug" | "info" | "warn" | "error" | "silent"
 
 export type TagColor =
-  | "blue"
-  | "yellow"
-  | "magenta"
-  | "green"
-  | "cyan"
-  | "red"
-  | "white"
-  | "gray"
+  "blue" | "yellow" | "magenta" | "green" | "cyan" | "red" | "white" | "gray"
 
 /**
  * Dynamic registry of module names generated at runtime when LogFactory is initialized.

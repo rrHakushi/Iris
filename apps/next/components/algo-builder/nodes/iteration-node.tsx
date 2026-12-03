@@ -15,10 +15,14 @@ export function IterationNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
     <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-muted-foreground">Loop Type</label>
+          <label className="text-[11px] font-medium text-muted-foreground">
+            Loop Type
+          </label>
           <select
             value={node.loopType ?? "for_each"}
-            onChange={(e) => patch({ loopType: e.target.value as AlgoNode["loopType"] })}
+            onChange={(e) =>
+              patch({ loopType: e.target.value as AlgoNode["loopType"] })
+            }
             className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs"
           >
             <option value="for_each">For Each</option>
@@ -29,7 +33,9 @@ export function IterationNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
         </div>
 
         <div className="space-y-1 sm:col-span-2">
-          <label className="text-[11px] font-medium text-muted-foreground">Title</label>
+          <label className="text-[11px] font-medium text-muted-foreground">
+            Title
+          </label>
           <Input
             value={node.title ?? ""}
             onChange={(e) => patch({ title: e.target.value })}
@@ -42,7 +48,9 @@ export function IterationNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
       {isForEach ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-muted-foreground">Iterator Var</label>
+            <label className="text-[11px] font-medium text-muted-foreground">
+              Iterator Var
+            </label>
             <Input
               value={node.iterator ?? ""}
               onChange={(e) => patch({ iterator: e.target.value })}
@@ -51,7 +59,9 @@ export function IterationNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-muted-foreground">Collection</label>
+            <label className="text-[11px] font-medium text-muted-foreground">
+              Collection
+            </label>
             <Input
               value={node.collection ?? ""}
               onChange={(e) => patch({ collection: e.target.value })}
@@ -73,7 +83,9 @@ export function IterationNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
       )}
 
       <div className="space-y-1">
-        <label className="text-[11px] font-medium text-muted-foreground">Description</label>
+        <label className="text-[11px] font-medium text-muted-foreground">
+          Description
+        </label>
         <Textarea
           value={node.description ?? ""}
           onChange={(e) => patch({ description: e.target.value })}

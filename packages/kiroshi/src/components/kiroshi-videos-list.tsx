@@ -20,7 +20,10 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({
   const formatBreadcrumb = (urlStr: string) => {
     try {
       const parsed = new URL(urlStr)
-      const pathname = parsed.pathname.replace(/^\/+/, "").split("/").filter(Boolean)
+      const pathname = parsed.pathname
+        .replace(/^\/+/, "")
+        .split("/")
+        .filter(Boolean)
       const pathParts = pathname.slice(0, 2).map((p) => decodeURIComponent(p))
       return [parsed.hostname.replace(/^www\./, ""), ...pathParts].join(" â€º ")
     } catch {
@@ -35,7 +38,8 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({
       const parsed = new Date(dateVal)
       return isNaN(parsed.getTime()) ? dateVal : parsed.toLocaleDateString()
     }
-    if (typeof dateVal === "number") return new Date(dateVal).toLocaleDateString()
+    if (typeof dateVal === "number")
+      return new Date(dateVal).toLocaleDateString()
     return null
   }
 
@@ -46,7 +50,7 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({
         return (
           <article
             key={`${res.url}-${i}`}
-            className="group relative flex flex-col sm:flex-row gap-3.5 rounded-2xl border border-border/40 bg-card/40 p-3.5 sm:p-4 transition-all duration-200 hover:border-primary/40 hover:bg-card/60"
+            className="group relative flex flex-col gap-3.5 rounded-2xl border border-border/40 bg-card/40 p-3.5 transition-all duration-200 hover:border-primary/40 hover:bg-card/60 sm:flex-row sm:p-4"
           >
             {thumb && (
               <a
@@ -62,7 +66,7 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({
                     thumbnail: thumb,
                   })
                 }
-                className="relative aspect-video w-full sm:w-52 shrink-0 overflow-hidden rounded-xl bg-muted/40 shadow-xs transition-transform duration-300 group-hover:scale-[1.02]"
+                className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-muted/40 shadow-xs transition-transform duration-300 group-hover:scale-[1.02] sm:w-52"
               >
                 <img
                   src={thumb}
@@ -78,12 +82,12 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({
               </a>
             )}
 
-            <div className="flex flex-1 flex-col justify-between space-y-1.5 min-w-0">
+            <div className="flex min-w-0 flex-1 flex-col justify-between space-y-1.5">
               <div className="space-y-1">
-                <div className="text-[11px] text-muted-foreground/80 font-mono break-all">
+                <div className="font-mono text-[11px] break-all text-muted-foreground/80">
                   {formatBreadcrumb(res.url)}
                 </div>
-                <h3 className="text-base font-semibold leading-snug">
+                <h3 className="text-base leading-snug font-semibold">
                   <a
                     href={res.url}
                     target="_blank"
@@ -97,14 +101,14 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({
                         thumbnail: thumb || undefined,
                       })
                     }
-                    className="text-foreground hover:text-primary transition-colors hover:underline inline-flex items-center gap-1.5"
+                    className="inline-flex items-center gap-1.5 text-foreground transition-colors hover:text-primary hover:underline"
                   >
                     <span>{res.title}</span>
-                    <IconExternalLink className="size-3.5 opacity-0 group-hover:opacity-70 transition-opacity" />
+                    <IconExternalLink className="size-3.5 opacity-0 transition-opacity group-hover:opacity-70" />
                   </a>
                 </h3>
                 {res.content && (
-                  <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                  <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {res.content}
                   </p>
                 )}
@@ -112,7 +116,10 @@ export const KiroshiVideosList = memo(function KiroshiVideosList({
 
               <div className="flex items-center gap-2 pt-1 text-[11px] text-muted-foreground">
                 {res.engine && (
-                  <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                  <Badge
+                    variant="secondary"
+                    className="px-1.5 py-0 text-[10px]"
+                  >
                     {res.engine}
                   </Badge>
                 )}

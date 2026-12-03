@@ -1,17 +1,17 @@
-import { CustomDecorator, SetMetadata } from "@nestjs/common";
-import { IRISBitFieldResolvable } from "../bitfield.js";
+import { CustomDecorator, SetMetadata } from "@nestjs/common"
+import { IRISBitFieldResolvable } from "../bitfield.js"
 
 /**
  * Metadata key used to store permission requirements on route handlers and controllers.
  */
-export const PERMISSIONS_KEY = "IRIS_PERMISSIONS_KEY";
+export const PERMISSIONS_KEY = "IRIS_PERMISSIONS_KEY"
 
 /**
  * Logical evaluation operator for multiple permission requirements.
  * - `'all'`: User must possess every specified permission.
  * - `'any'`: User must possess at least one specified permission.
  */
-export type PermissionOperator = "any" | "all";
+export type PermissionOperator = "any" | "all"
 
 /**
  * Metadata structure stored for route permission verification.
@@ -20,12 +20,12 @@ export interface PermissionsMetadata {
   /**
    * The list of permissions required to access the route.
    */
-  readonly flags: readonly IRISBitFieldResolvable[];
+  readonly flags: readonly IRISBitFieldResolvable[]
 
   /**
    * The logical operator applied when evaluating multiple permissions.
    */
-  readonly operator: PermissionOperator;
+  readonly operator: PermissionOperator
 }
 
 /**
@@ -47,21 +47,23 @@ export interface PermissionsMetadata {
  */
 export const RequirePermissions = (
   flags: readonly IRISBitFieldResolvable[] | IRISBitFieldResolvable,
-  operator: PermissionOperator = "all",
+  operator: PermissionOperator = "all"
 ): CustomDecorator<string> => {
-  const normalizedFlags: readonly IRISBitFieldResolvable[] = Array.isArray(flags)
+  const normalizedFlags: readonly IRISBitFieldResolvable[] = Array.isArray(
+    flags
+  )
     ? flags
-    : [flags];
+    : [flags]
 
   const metadata: PermissionsMetadata = {
     flags: normalizedFlags,
     operator,
-  };
+  }
 
-  return SetMetadata(PERMISSIONS_KEY, metadata);
-};
+  return SetMetadata(PERMISSIONS_KEY, metadata)
+}
 
 /**
  * Alias for `RequirePermissions`.
  */
-export const Permissions = RequirePermissions;
+export const Permissions = RequirePermissions

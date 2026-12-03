@@ -22,4 +22,3 @@ export function GeminiFullBackground(props: ReactiveBackgroundVariantProps) {
     />
   )
 }
-

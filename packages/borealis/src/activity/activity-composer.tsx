@@ -88,8 +88,11 @@ export function ActivityPostComposer({
               .map((r) => ({
                 id: Number(r.id),
                 mediaType: String(r.mediaType),
-                titlePrimary:
-                  String(r.titlePrimary || r.titleSecondary || `${r.mediaType} #${r.id}`),
+                titlePrimary: String(
+                  r.titlePrimary ||
+                    r.titleSecondary ||
+                    `${r.mediaType} #${r.id}`
+                ),
                 titleSecondary: r.titleSecondary ?? null,
                 coverImage: r.coverImage ?? null,
                 format: r.format ?? null,
@@ -348,7 +351,7 @@ export function ActivityPostComposer({
           </label>
         </div>
 
-        <div className="flex items-center gap-2.5 ms-auto">
+        <div className="ms-auto flex items-center gap-2.5">
           {content.length > 0 && (
             <span
               className={cn(
@@ -380,4 +383,3 @@ export function ActivityPostComposer({
     </div>
   )
 }
-

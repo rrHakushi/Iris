@@ -1,19 +1,19 @@
-import { Elysia } from 'elysia'
-import { session } from '../../../core/plugins/session'
-import { KiroshiHistoryModel } from './history.model'
-import { KiroshiHistoryServ } from './history.serv'
+import { Elysia } from "elysia"
+import { session } from "../../../core/plugins/session"
+import { KiroshiHistoryModel } from "./history.model"
+import { KiroshiHistoryServ } from "./history.serv"
 
-export const kiroshiHistory = new Elysia({ prefix: '/kiroshi/history' })
+export const kiroshiHistory = new Elysia({ prefix: "/kiroshi/history" })
   .use(session())
 
   // --- 1. GET /kiroshi/history (Get user web search history) ---
   .get(
-    '/',
+    "/",
     {
       query: KiroshiHistoryModel.historyQuery,
       detail: {
-        summary: 'Get decrypted web search history for the authenticated user',
-        tags: ['Kiroshi History'],
+        summary: "Get decrypted web search history for the authenticated user",
+        tags: ["Kiroshi History"],
       },
       response: {
         200: KiroshiHistoryModel.historyResponse,
@@ -29,12 +29,12 @@ export const kiroshiHistory = new Elysia({ prefix: '/kiroshi/history' })
 
   // --- 2. POST /kiroshi/history/track (Track clicked site, image, or video) ---
   .post(
-    '/track',
+    "/track",
     {
       body: KiroshiHistoryModel.trackClickBody,
       detail: {
-        summary: 'Track clicked site or media link in search history',
-        tags: ['Kiroshi History'],
+        summary: "Track clicked site or media link in search history",
+        tags: ["Kiroshi History"],
       },
       response: {
         200: KiroshiHistoryModel.trackClickResponse,
@@ -50,12 +50,13 @@ export const kiroshiHistory = new Elysia({ prefix: '/kiroshi/history' })
 
   // --- 2. DELETE /kiroshi/history (Clear all search history or by query ?id=) ---
   .delete(
-    '/',
+    "/",
     {
       query: KiroshiHistoryModel.historyDeleteQuery,
       detail: {
-        summary: 'Clear all user search history or delete specific entry if query ?id is provided',
-        tags: ['Kiroshi History'],
+        summary:
+          "Clear all user search history or delete specific entry if query ?id is provided",
+        tags: ["Kiroshi History"],
       },
       response: {
         200: KiroshiHistoryModel.deleteHistoryResponse,
@@ -75,12 +76,12 @@ export const kiroshiHistory = new Elysia({ prefix: '/kiroshi/history' })
 
   // --- 3. DELETE /kiroshi/history/:id (Delete individual search history item) ---
   .delete(
-    '/:id',
+    "/:id",
     {
       params: KiroshiHistoryModel.historyParam,
       detail: {
-        summary: 'Delete individual search history item by ID',
-        tags: ['Kiroshi History'],
+        summary: "Delete individual search history item by ID",
+        tags: ["Kiroshi History"],
       },
       response: {
         200: KiroshiHistoryModel.deleteHistoryResponse,

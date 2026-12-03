@@ -1,11 +1,13 @@
-import { t, type UnwrapSchema } from 'elysia'
+import { t, type UnwrapSchema } from "elysia"
 
 export const ActivityPaginationMetaSchema = t.Object({
-  page: t.Number({ description: 'Current page number' }),
-  limit: t.Number({ description: 'Items per page limit' }),
-  total: t.Number({ description: 'Total number of items' }),
-  totalPages: t.Number({ description: 'Total number of pages available' }),
-  hasMore: t.Boolean({ description: 'Whether additional pages exist beyond this one' }),
+  page: t.Number({ description: "Current page number" }),
+  limit: t.Number({ description: "Items per page limit" }),
+  total: t.Number({ description: "Total number of items" }),
+  totalPages: t.Number({ description: "Total number of pages available" }),
+  hasMore: t.Boolean({
+    description: "Whether additional pages exist beyond this one",
+  }),
 })
 
 export const ActivityAuthorPreviewSchema = t.Object({
@@ -66,18 +68,18 @@ export const EleuthiaActivityModel = {
   activityParam: t.Object({
     id: t.String({
       minLength: 1,
-      description: 'Activity log entry ID',
+      description: "Activity log entry ID",
     }),
   }),
 
   replyParam: t.Object({
     id: t.String({
       minLength: 1,
-      description: 'Activity log entry ID',
+      description: "Activity log entry ID",
     }),
     replyId: t.String({
       minLength: 1,
-      description: 'Activity reply ID',
+      description: "Activity reply ID",
     }),
   }),
 
@@ -90,7 +92,7 @@ export const EleuthiaActivityModel = {
     content: t.String({
       minLength: 1,
       maxLength: 2000,
-      description: 'Status post content',
+      description: "Status post content",
     }),
     isSpoiler: t.Optional(t.Boolean()),
     isPrivate: t.Optional(t.Boolean()),
@@ -119,7 +121,7 @@ export const EleuthiaActivityModel = {
     content: t.String({
       minLength: 1,
       maxLength: 1000,
-      description: 'Reply text content',
+      description: "Reply text content",
     }),
   }),
 
@@ -182,6 +184,7 @@ export const EleuthiaActivityModel = {
 } as const
 
 export type EleuthiaActivityModel = {
-  [k in keyof typeof EleuthiaActivityModel]: UnwrapSchema<(typeof EleuthiaActivityModel)[k]>
+  [k in keyof typeof EleuthiaActivityModel]: UnwrapSchema<
+    (typeof EleuthiaActivityModel)[k]
+  >
 }
-

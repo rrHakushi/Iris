@@ -1,16 +1,16 @@
-import { BaseService } from '../../../core/base/base.serv'
-import { prisma, and, or, countOf } from '@NamelessLiberty/db'
-import { NotFound } from '../../../core/errors/http-errors'
-import { resolveSingleCharacterDescription } from '../_shared/character-description.helper'
-import { cache } from '../../../core/utils/cache'
+import { BaseService } from "../../../core/base/base.serv"
+import { prisma, and, or, countOf } from "@NamelessLiberty/db"
+import { NotFound } from "../../../core/errors/http-errors"
+import { resolveSingleCharacterDescription } from "../_shared/character-description.helper"
+import { cache } from "../../../core/utils/cache"
 
 export interface CharacterCatalogQuery {
   page?: number
   limit?: number
   search?: string
   gender?: string
-  sortBy?: 'popularity' | 'favorites' | 'name'
-  sortOrder?: 'asc' | 'desc'
+  sortBy?: "popularity" | "favorites" | "name"
+  sortOrder?: "asc" | "desc"
 }
 
 export interface PersonCatalogQuery {
@@ -20,8 +20,8 @@ export interface PersonCatalogQuery {
   occupation?: string
   language?: string
   gender?: string
-  sortBy?: 'popularity' | 'favorites' | 'name'
-  sortOrder?: 'asc' | 'desc'
+  sortBy?: "popularity" | "favorites" | "name"
+  sortOrder?: "asc" | "desc"
 }
 
 export interface StudioCatalogQuery {
@@ -29,8 +29,8 @@ export interface StudioCatalogQuery {
   limit?: number
   search?: string
   isAnimationStudio?: boolean
-  sortBy?: 'popularity' | 'favorites' | 'name'
-  sortOrder?: 'asc' | 'desc'
+  sortBy?: "popularity" | "favorites" | "name"
+  sortOrder?: "asc" | "desc"
 }
 
 export class BorealisEntitiesServ extends BaseService {
@@ -45,8 +45,8 @@ export class BorealisEntitiesServ extends BaseService {
 
     const search = query?.search?.trim()
     const gender = query?.gender?.trim()
-    const sortBy = query?.sortBy ?? 'popularity'
-    const sortOrder = query?.sortOrder ?? (sortBy === 'name' ? 'asc' : 'desc')
+    const sortBy = query?.sortBy ?? "popularity"
+    const sortOrder = query?.sortOrder ?? (sortBy === "name" ? "asc" : "desc")
 
     let q = prisma.orm.public.Character
     if (search) {
@@ -62,14 +62,15 @@ export class BorealisEntitiesServ extends BaseService {
     }
 
     let itemsQ = q
-    if (sortBy === 'name') {
+    if (sortBy === "name") {
       itemsQ = itemsQ.orderBy([
-        (c) => sortOrder === 'desc' ? c.namePrimary.desc() : c.namePrimary.asc(),
+        (c) =>
+          sortOrder === "desc" ? c.namePrimary.desc() : c.namePrimary.asc(),
         (c) => c.id.asc(),
       ])
     } else {
       itemsQ = itemsQ.orderBy([
-        (c) => sortOrder === 'asc' ? c.favorites.asc() : c.favorites.desc(),
+        (c) => (sortOrder === "asc" ? c.favorites.asc() : c.favorites.desc()),
         (c) => c.id.asc(),
       ])
     }
@@ -80,17 +81,17 @@ export class BorealisEntitiesServ extends BaseService {
         .offset(skip)
         .limit(limit)
         .select(
-          'id',
-          'namePrimary',
-          'nameNative',
-          'image',
-          'gender',
-          'age',
-          'description',
-          'dateOfBirthYear',
-          'dateOfBirthMonth',
-          'dateOfBirthDay',
-          'favorites'
+          "id",
+          "namePrimary",
+          "nameNative",
+          "image",
+          "gender",
+          "age",
+          "description",
+          "dateOfBirthYear",
+          "dateOfBirthMonth",
+          "dateOfBirthDay",
+          "favorites"
         )
         .all(),
     ])
@@ -122,10 +123,12 @@ export class BorealisEntitiesServ extends BaseService {
 
   public static async getCharacterFilters() {
     return cache.getOrSet(
-      'borealis:filters:characters',
+      "borealis:filters:characters",
       async () => {
         const [genders, total] = await Promise.all([
-          prisma.orm.public.Character.groupBy('gender').aggregate((a) => ({ count: a.count() })),
+          prisma.orm.public.Character.groupBy("gender").aggregate((a) => ({
+            count: a.count(),
+          })),
           countOf(prisma.orm.public.Character),
         ])
 
@@ -143,122 +146,121 @@ export class BorealisEntitiesServ extends BaseService {
   }
 
   public static async getCharacterById(id: number) {
-    const character = await prisma.orm.public.Character
-      .where({ id })
-      .include('mediaCharacters', (mc) =>
+    const character = await prisma.orm.public.Character.where({ id })
+      .include("mediaCharacters", (mc) =>
         mc
-          .include('actor')
-          .include('anime', (a) =>
+          .include("actor")
+          .include("anime", (a) =>
             a
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'format',
-                'status',
-                'seasonYear',
-                'startDateYear',
-                'episodeCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "format",
+                "status",
+                "seasonYear",
+                "startDateYear",
+                "episodeCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('manga', (m) =>
+          .include("manga", (m) =>
             m
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'format',
-                'status',
-                'startDateYear',
-                'chapterCount',
-                'volumeCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "format",
+                "status",
+                "startDateYear",
+                "chapterCount",
+                "volumeCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('movie', (m) =>
+          .include("movie", (m) =>
             m
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'status',
-                'releaseDateYear',
-                'runtime',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "status",
+                "releaseDateYear",
+                "runtime",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('tv', (t) =>
+          .include("tv", (t) =>
             t
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'showType',
-                'status',
-                'firstAiredYear',
-                'episodeCount',
-                'seasonCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "showType",
+                "status",
+                "firstAiredYear",
+                "episodeCount",
+                "seasonCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('book', (b) =>
+          .include("book", (b) =>
             b
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'format',
-                'status',
-                'releaseDateYear',
-                'pageCount',
-                'chapterCount',
-                'volumeCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "format",
+                "status",
+                "releaseDateYear",
+                "pageCount",
+                "chapterCount",
+                "volumeCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
           .orderBy((m) => m.order.asc())
@@ -269,7 +271,8 @@ export class BorealisEntitiesServ extends BaseService {
       throw new NotFound(`Character with ID ${id} not found`)
     }
 
-    const resolvedDescription = await resolveSingleCharacterDescription(character)
+    const resolvedDescription =
+      await resolveSingleCharacterDescription(character)
 
     return {
       success: true,
@@ -293,8 +296,8 @@ export class BorealisEntitiesServ extends BaseService {
     const occupation = query?.occupation?.trim()
     const language = query?.language?.trim()
     const gender = query?.gender?.trim()
-    const sortBy = query?.sortBy ?? 'popularity'
-    const sortOrder = query?.sortOrder ?? (sortBy === 'name' ? 'asc' : 'desc')
+    const sortBy = query?.sortBy ?? "popularity"
+    const sortOrder = query?.sortOrder ?? (sortBy === "name" ? "asc" : "desc")
 
     let q = prisma.orm.public.Person
     if (search) {
@@ -318,14 +321,15 @@ export class BorealisEntitiesServ extends BaseService {
     }
 
     let itemsQ = q
-    if (sortBy === 'name') {
+    if (sortBy === "name") {
       itemsQ = itemsQ.orderBy([
-        (p) => sortOrder === 'desc' ? p.namePrimary.desc() : p.namePrimary.asc(),
+        (p) =>
+          sortOrder === "desc" ? p.namePrimary.desc() : p.namePrimary.asc(),
         (p) => p.id.asc(),
       ])
     } else {
       itemsQ = itemsQ.orderBy([
-        (p) => sortOrder === 'asc' ? p.favorites.asc() : p.favorites.desc(),
+        (p) => (sortOrder === "asc" ? p.favorites.asc() : p.favorites.desc()),
         (p) => p.id.asc(),
       ])
     }
@@ -336,21 +340,21 @@ export class BorealisEntitiesServ extends BaseService {
         .offset(skip)
         .limit(limit)
         .select(
-          'id',
-          'namePrimary',
-          'nameNative',
-          'image',
-          'primaryOccupations',
-          'language',
-          'gender',
-          'description',
-          'bloodType',
-          'homeTown',
-          'birthPlace',
-          'dateOfBirthYear',
-          'dateOfBirthMonth',
-          'dateOfBirthDay',
-          'favorites'
+          "id",
+          "namePrimary",
+          "nameNative",
+          "image",
+          "primaryOccupations",
+          "language",
+          "gender",
+          "description",
+          "bloodType",
+          "homeTown",
+          "birthPlace",
+          "dateOfBirthYear",
+          "dateOfBirthMonth",
+          "dateOfBirthDay",
+          "favorites"
         )
         .all(),
     ])
@@ -386,12 +390,16 @@ export class BorealisEntitiesServ extends BaseService {
 
   public static async getPeopleFilters() {
     return cache.getOrSet(
-      'borealis:filters:people',
+      "borealis:filters:people",
       async () => {
         const [languages, genders, occupationRows, total] = await Promise.all([
-          prisma.orm.public.Person.groupBy('language').aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Person.groupBy('gender').aggregate((a) => ({ count: a.count() })),
-          prisma.orm.public.Person.select('primaryOccupations').all(),
+          prisma.orm.public.Person.groupBy("language").aggregate((a) => ({
+            count: a.count(),
+          })),
+          prisma.orm.public.Person.groupBy("gender").aggregate((a) => ({
+            count: a.count(),
+          })),
+          prisma.orm.public.Person.select("primaryOccupations").all(),
           countOf(prisma.orm.public.Person),
         ])
 
@@ -425,275 +433,274 @@ export class BorealisEntitiesServ extends BaseService {
   }
 
   public static async getPersonById(id: number) {
-    const person = await prisma.orm.public.Person
-      .where({ id })
-      .include('voicedCharacters', (vc) =>
+    const person = await prisma.orm.public.Person.where({ id })
+      .include("voicedCharacters", (vc) =>
         vc
-          .include('character')
-          .include('anime', (a) =>
+          .include("character")
+          .include("anime", (a) =>
             a
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'format',
-                'status',
-                'seasonYear',
-                'startDateYear',
-                'episodeCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "format",
+                "status",
+                "seasonYear",
+                "startDateYear",
+                "episodeCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('movie', (m) =>
+          .include("movie", (m) =>
             m
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'status',
-                'releaseDateYear',
-                'runtime',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "status",
+                "releaseDateYear",
+                "runtime",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('tv', (t) =>
+          .include("tv", (t) =>
             t
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'showType',
-                'status',
-                'firstAiredYear',
-                'episodeCount',
-                'seasonCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "showType",
+                "status",
+                "firstAiredYear",
+                "episodeCount",
+                "seasonCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('book', (b) =>
+          .include("book", (b) =>
             b
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'format',
-                'status',
-                'releaseDateYear',
-                'pageCount',
-                'chapterCount',
-                'volumeCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "format",
+                "status",
+                "releaseDateYear",
+                "pageCount",
+                "chapterCount",
+                "volumeCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
           .orderBy((v) => v.order.asc())
       )
-      .include('mediaStaff', (ms) =>
+      .include("mediaStaff", (ms) =>
         ms
-          .include('anime', (a) =>
+          .include("anime", (a) =>
             a
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'format',
-                'status',
-                'seasonYear',
-                'startDateYear',
-                'episodeCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "format",
+                "status",
+                "seasonYear",
+                "startDateYear",
+                "episodeCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('manga', (m) =>
+          .include("manga", (m) =>
             m
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'format',
-                'status',
-                'startDateYear',
-                'chapterCount',
-                'volumeCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "format",
+                "status",
+                "startDateYear",
+                "chapterCount",
+                "volumeCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('movie', (m) =>
+          .include("movie", (m) =>
             m
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'status',
-                'releaseDateYear',
-                'runtime',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "status",
+                "releaseDateYear",
+                "runtime",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('tv', (t) =>
+          .include("tv", (t) =>
             t
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'showType',
-                'status',
-                'firstAiredYear',
-                'episodeCount',
-                'seasonCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "showType",
+                "status",
+                "firstAiredYear",
+                "episodeCount",
+                "seasonCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('book', (b) =>
+          .include("book", (b) =>
             b
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'coverImage',
-                'bannerImage',
-                'description',
-                'format',
-                'status',
-                'releaseDateYear',
-                'pageCount',
-                'chapterCount',
-                'volumeCount',
-                'averageScore',
-                'popularity',
-                'favorites'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "coverImage",
+                "bannerImage",
+                "description",
+                "format",
+                "status",
+                "releaseDateYear",
+                "pageCount",
+                "chapterCount",
+                "volumeCount",
+                "averageScore",
+                "popularity",
+                "favorites"
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
-          .include('music', (mu) =>
+          .include("music", (mu) =>
             mu
               .select(
-                'id',
-                'titlePrimary',
-                'titleSecondary',
-                'titleNative',
-                'coverImage',
-                'description',
-                'status',
-                'type',
-                'recordType',
-                'duration',
-                'listeners',
-                'playCount',
-                'popularity',
-                'favorites',
-                'releaseDateYear',
-                'albumId',
-                'trackPosition',
-                'artistName'
+                "id",
+                "titlePrimary",
+                "titleSecondary",
+                "titleNative",
+                "coverImage",
+                "description",
+                "status",
+                "type",
+                "recordType",
+                "duration",
+                "listeners",
+                "playCount",
+                "popularity",
+                "favorites",
+                "releaseDateYear",
+                "albumId",
+                "trackPosition",
+                "artistName"
               )
-              .include('album', (al) =>
-                al.select('id', 'titlePrimary', 'coverImage')
+              .include("album", (al) =>
+                al.select("id", "titlePrimary", "coverImage")
               )
-              .include('genres', (g) =>
-                g.include('genre', (ge) => ge.select('id', 'name'))
+              .include("genres", (g) =>
+                g.include("genre", (ge) => ge.select("id", "name"))
               )
           )
       )
-      .include('musicTracks', (mt) =>
+      .include("musicTracks", (mt) =>
         mt
           .select(
-            'id',
-            'titlePrimary',
-            'titleSecondary',
-            'titleNative',
-            'type',
-            'coverImage',
-            'description',
-            'status',
-            'duration',
-            'listeners',
-            'playCount',
-            'popularity',
-            'favorites',
-            'releaseDateYear',
-            'recordType',
-            'albumId',
-            'trackPosition',
-            'artistName'
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "type",
+            "coverImage",
+            "description",
+            "status",
+            "duration",
+            "listeners",
+            "playCount",
+            "popularity",
+            "favorites",
+            "releaseDateYear",
+            "recordType",
+            "albumId",
+            "trackPosition",
+            "artistName"
           )
-          .include('album', (al) =>
-            al.select('id', 'titlePrimary', 'coverImage')
+          .include("album", (al) =>
+            al.select("id", "titlePrimary", "coverImage")
           )
-          .include('genres', (g) =>
-            g.include('genre', (ge) => ge.select('id', 'name'))
+          .include("genres", (g) =>
+            g.include("genre", (ge) => ge.select("id", "name"))
           )
           .orderBy((m) => m.popularity.desc())
           .limit(50)
@@ -707,33 +714,32 @@ export class BorealisEntitiesServ extends BaseService {
     // Automatically aggregate artist music if present and not already linked
     let musicTracks = person.musicTracks
     if (musicTracks.length === 0 && person.namePrimary) {
-      musicTracks = await prisma.orm.public.Music
-        .where((m) => m.artistName.ilike(person.namePrimary!))
+      musicTracks = await prisma.orm.public.Music.where((m) =>
+        m.artistName.ilike(person.namePrimary!)
+      )
         .select(
-          'id',
-          'titlePrimary',
-          'titleSecondary',
-          'titleNative',
-          'type',
-          'coverImage',
-          'description',
-          'status',
-          'duration',
-          'listeners',
-          'playCount',
-          'popularity',
-          'favorites',
-          'releaseDateYear',
-          'recordType',
-          'albumId',
-          'trackPosition',
-          'artistName'
+          "id",
+          "titlePrimary",
+          "titleSecondary",
+          "titleNative",
+          "type",
+          "coverImage",
+          "description",
+          "status",
+          "duration",
+          "listeners",
+          "playCount",
+          "popularity",
+          "favorites",
+          "releaseDateYear",
+          "recordType",
+          "albumId",
+          "trackPosition",
+          "artistName"
         )
-        .include('album', (al) =>
-          al.select('id', 'titlePrimary', 'coverImage')
-        )
-        .include('genres', (g) =>
-          g.include('genre', (ge) => ge.select('id', 'name'))
+        .include("album", (al) => al.select("id", "titlePrimary", "coverImage"))
+        .include("genres", (g) =>
+          g.include("genre", (ge) => ge.select("id", "name"))
         )
         .orderBy((m) => m.popularity.desc())
         .limit(50)
@@ -760,26 +766,26 @@ export class BorealisEntitiesServ extends BaseService {
 
     const search = query?.search?.trim()
     const isAnimationStudio = query?.isAnimationStudio
-    const sortBy = query?.sortBy ?? 'popularity'
-    const sortOrder = query?.sortOrder ?? (sortBy === 'name' ? 'asc' : 'desc')
+    const sortBy = query?.sortBy ?? "popularity"
+    const sortOrder = query?.sortOrder ?? (sortBy === "name" ? "asc" : "desc")
 
     let q = prisma.orm.public.Studio
     if (search) {
       q = q.where((s) => s.name.ilike(`%${search}%`))
     }
-    if (typeof isAnimationStudio === 'boolean') {
+    if (typeof isAnimationStudio === "boolean") {
       q = q.where({ isAnimationStudio })
     }
 
     let itemsQ = q
-    if (sortBy === 'name') {
+    if (sortBy === "name") {
       itemsQ = itemsQ.orderBy([
-        (s) => sortOrder === 'desc' ? s.name.desc() : s.name.asc(),
+        (s) => (sortOrder === "desc" ? s.name.desc() : s.name.asc()),
         (s) => s.id.asc(),
       ])
     } else {
       itemsQ = itemsQ.orderBy([
-        (s) => sortOrder === 'asc' ? s.favorites.asc() : s.favorites.desc(),
+        (s) => (sortOrder === "asc" ? s.favorites.asc() : s.favorites.desc()),
         (s) => s.id.asc(),
       ])
     }
@@ -789,7 +795,7 @@ export class BorealisEntitiesServ extends BaseService {
       itemsQ
         .offset(skip)
         .limit(limit)
-        .select('id', 'name', 'isAnimationStudio', 'siteUrl', 'favorites')
+        .select("id", "name", "isAnimationStudio", "siteUrl", "favorites")
         .all(),
     ])
 
@@ -823,8 +829,8 @@ export class BorealisEntitiesServ extends BaseService {
     return {
       success: true,
       types: [
-        { value: 'Animation Studio', count: animationCount },
-        { value: 'Other Studio / Producer', count: otherCount },
+        { value: "Animation Studio", count: animationCount },
+        { value: "Other Studio / Producer", count: otherCount },
       ],
       total,
     }
@@ -838,83 +844,82 @@ export class BorealisEntitiesServ extends BaseService {
     }
 
     const [mediaStudioRecords, totalCreations] = await Promise.all([
-      prisma.orm.public.MediaStudio
-        .where({ studioId: id })
-        .include('anime', (a) =>
+      prisma.orm.public.MediaStudio.where({ studioId: id })
+        .include("anime", (a) =>
           a.select(
-            'id',
-            'titlePrimary',
-            'titleSecondary',
-            'titleNative',
-            'coverImage',
-            'bannerImage',
-            'format',
-            'seasonYear',
-            'startDateYear',
-            'averageScore',
-            'popularity',
-            'favorites',
-            'status'
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "format",
+            "seasonYear",
+            "startDateYear",
+            "averageScore",
+            "popularity",
+            "favorites",
+            "status"
           )
         )
-        .include('movie', (m) =>
+        .include("movie", (m) =>
           m.select(
-            'id',
-            'titlePrimary',
-            'titleSecondary',
-            'titleNative',
-            'coverImage',
-            'bannerImage',
-            'releaseDateYear',
-            'averageScore',
-            'popularity',
-            'favorites',
-            'status'
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "releaseDateYear",
+            "averageScore",
+            "popularity",
+            "favorites",
+            "status"
           )
         )
-        .include('tv', (t) =>
+        .include("tv", (t) =>
           t.select(
-            'id',
-            'titlePrimary',
-            'titleSecondary',
-            'titleNative',
-            'coverImage',
-            'bannerImage',
-            'firstAiredYear',
-            'averageScore',
-            'popularity',
-            'favorites',
-            'status'
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "firstAiredYear",
+            "averageScore",
+            "popularity",
+            "favorites",
+            "status"
           )
         )
-        .include('game', (g) =>
+        .include("game", (g) =>
           g.select(
-            'id',
-            'titlePrimary',
-            'titleSecondary',
-            'titleNative',
-            'coverImage',
-            'bannerImage',
-            'backgroundImage',
-            'releaseDateYear',
-            'averageScore',
-            'popularity',
-            'favorites',
-            'status'
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "titleNative",
+            "coverImage",
+            "bannerImage",
+            "backgroundImage",
+            "releaseDateYear",
+            "averageScore",
+            "popularity",
+            "favorites",
+            "status"
           )
         )
-        .include('book', (b) =>
+        .include("book", (b) =>
           b.select(
-            'id',
-            'titlePrimary',
-            'titleSecondary',
-            'coverImage',
-            'bannerImage',
-            'releaseDateYear',
-            'averageScore',
-            'popularity',
-            'favorites',
-            'status'
+            "id",
+            "titlePrimary",
+            "titleSecondary",
+            "coverImage",
+            "bannerImage",
+            "releaseDateYear",
+            "averageScore",
+            "popularity",
+            "favorites",
+            "status"
           )
         )
         .orderBy((ms) => ms.id.desc())
@@ -923,94 +928,96 @@ export class BorealisEntitiesServ extends BaseService {
       countOf(prisma.orm.public.MediaStudio.where({ studioId: id })),
     ])
 
-    const creations = mediaStudioRecords.map((record) => {
-      if (record.anime) {
-        return {
-          id: record.id,
-          mediaType: 'anime',
-          mediaId: record.anime.id,
-          titlePrimary: record.anime.titlePrimary,
-          titleSecondary: record.anime.titleSecondary,
-          titleNative: record.anime.titleNative,
-          coverImage: record.anime.coverImage,
-          bannerImage: record.anime.bannerImage,
-          format: String(record.anime.format),
-          year: record.anime.seasonYear ?? record.anime.startDateYear,
-          averageScore: record.anime.averageScore,
-          popularity: record.anime.popularity,
-          status: String(record.anime.status),
+    const creations = mediaStudioRecords
+      .map((record) => {
+        if (record.anime) {
+          return {
+            id: record.id,
+            mediaType: "anime",
+            mediaId: record.anime.id,
+            titlePrimary: record.anime.titlePrimary,
+            titleSecondary: record.anime.titleSecondary,
+            titleNative: record.anime.titleNative,
+            coverImage: record.anime.coverImage,
+            bannerImage: record.anime.bannerImage,
+            format: String(record.anime.format),
+            year: record.anime.seasonYear ?? record.anime.startDateYear,
+            averageScore: record.anime.averageScore,
+            popularity: record.anime.popularity,
+            status: String(record.anime.status),
+          }
         }
-      }
-      if (record.movie) {
-        return {
-          id: record.id,
-          mediaType: 'movie',
-          mediaId: record.movie.id,
-          titlePrimary: record.movie.titlePrimary,
-          titleSecondary: record.movie.titleSecondary,
-          titleNative: record.movie.titleNative,
-          coverImage: record.movie.coverImage,
-          bannerImage: record.movie.bannerImage,
-          format: 'MOVIE',
-          year: record.movie.releaseDateYear,
-          averageScore: record.movie.averageScore,
-          popularity: record.movie.popularity,
-          status: String(record.movie.status),
+        if (record.movie) {
+          return {
+            id: record.id,
+            mediaType: "movie",
+            mediaId: record.movie.id,
+            titlePrimary: record.movie.titlePrimary,
+            titleSecondary: record.movie.titleSecondary,
+            titleNative: record.movie.titleNative,
+            coverImage: record.movie.coverImage,
+            bannerImage: record.movie.bannerImage,
+            format: "MOVIE",
+            year: record.movie.releaseDateYear,
+            averageScore: record.movie.averageScore,
+            popularity: record.movie.popularity,
+            status: String(record.movie.status),
+          }
         }
-      }
-      if (record.tv) {
-        return {
-          id: record.id,
-          mediaType: 'tv',
-          mediaId: record.tv.id,
-          titlePrimary: record.tv.titlePrimary,
-          titleSecondary: record.tv.titleSecondary,
-          titleNative: record.tv.titleNative,
-          coverImage: record.tv.coverImage,
-          bannerImage: record.tv.bannerImage,
-          format: 'TV',
-          year: record.tv.firstAiredYear,
-          averageScore: record.tv.averageScore,
-          popularity: record.tv.popularity,
-          status: String(record.tv.status),
+        if (record.tv) {
+          return {
+            id: record.id,
+            mediaType: "tv",
+            mediaId: record.tv.id,
+            titlePrimary: record.tv.titlePrimary,
+            titleSecondary: record.tv.titleSecondary,
+            titleNative: record.tv.titleNative,
+            coverImage: record.tv.coverImage,
+            bannerImage: record.tv.bannerImage,
+            format: "TV",
+            year: record.tv.firstAiredYear,
+            averageScore: record.tv.averageScore,
+            popularity: record.tv.popularity,
+            status: String(record.tv.status),
+          }
         }
-      }
-      if (record.game) {
-        return {
-          id: record.id,
-          mediaType: 'game',
-          mediaId: record.game.id,
-          titlePrimary: record.game.titlePrimary,
-          titleSecondary: record.game.titleSecondary,
-          titleNative: record.game.titleNative,
-          coverImage: record.game.coverImage,
-          bannerImage: record.game.bannerImage || record.game.backgroundImage,
-          format: 'GAME',
-          year: record.game.releaseDateYear,
-          averageScore: record.game.averageScore,
-          popularity: record.game.popularity,
-          status: String(record.game.status),
+        if (record.game) {
+          return {
+            id: record.id,
+            mediaType: "game",
+            mediaId: record.game.id,
+            titlePrimary: record.game.titlePrimary,
+            titleSecondary: record.game.titleSecondary,
+            titleNative: record.game.titleNative,
+            coverImage: record.game.coverImage,
+            bannerImage: record.game.bannerImage || record.game.backgroundImage,
+            format: "GAME",
+            year: record.game.releaseDateYear,
+            averageScore: record.game.averageScore,
+            popularity: record.game.popularity,
+            status: String(record.game.status),
+          }
         }
-      }
-      if (record.book) {
-        return {
-          id: record.id,
-          mediaType: 'book',
-          mediaId: record.book.id,
-          titlePrimary: record.book.titlePrimary,
-          titleSecondary: record.book.titleSecondary,
-          titleNative: null,
-          coverImage: record.book.coverImage,
-          bannerImage: record.book.bannerImage,
-          format: 'BOOK',
-          year: record.book.releaseDateYear,
-          averageScore: record.book.averageScore,
-          popularity: record.book.popularity,
-          status: String(record.book.status),
+        if (record.book) {
+          return {
+            id: record.id,
+            mediaType: "book",
+            mediaId: record.book.id,
+            titlePrimary: record.book.titlePrimary,
+            titleSecondary: record.book.titleSecondary,
+            titleNative: null,
+            coverImage: record.book.coverImage,
+            bannerImage: record.book.bannerImage,
+            format: "BOOK",
+            year: record.book.releaseDateYear,
+            averageScore: record.book.averageScore,
+            popularity: record.book.popularity,
+            status: String(record.book.status),
+          }
         }
-      }
-      return null
-    }).filter(Boolean)
+        return null
+      })
+      .filter(Boolean)
 
     return {
       success: true,

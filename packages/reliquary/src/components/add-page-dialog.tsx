@@ -102,17 +102,23 @@ export function AddPageDialog({
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("pageTitle")}</label>
+          <label className="text-xs font-medium text-foreground">
+            {t("pageTitle")}
+          </label>
           <Input
             value={title}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setTitle(e.target.value)
+            }
             placeholder={t("pageTitlePlaceholder")}
             required
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("parentNode")}</label>
+          <label className="text-xs font-medium text-foreground">
+            {t("parentNode")}
+          </label>
           <Select
             selectedKey={parentNodeId}
             onSelectionChange={(k) => setParentNodeId(String(k))}
@@ -123,8 +129,8 @@ export function AddPageDialog({
                 {() =>
                   parentNodeId === ROOT_VALUE
                     ? t("rootLevel")
-                    : (parentOptions.find((o) => o.id === parentNodeId)?.label ??
-                      t("rootLevel"))
+                    : (parentOptions.find((o) => o.id === parentNodeId)
+                        ?.label ?? t("rootLevel"))
                 }
               </SelectValue>
             </SelectTrigger>
@@ -153,7 +159,9 @@ export function AddPageDialog({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">{t("icon")}</label>
+          <label className="text-xs font-medium text-foreground">
+            {t("icon")}
+          </label>
           <ReliquaryIconPicker value={icon} onChange={setIcon} />
         </div>
 

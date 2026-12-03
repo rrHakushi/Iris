@@ -29,7 +29,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@workspace/ui/components/tabs"
 import { elysia } from "@/lib/elysia"
 import { ReliquaryIconPicker } from "./icon-picker"
 import {
@@ -64,13 +69,15 @@ export function DocSettingsDialog({
   const [description, setDescription] = useState(doc.description ?? "")
   const [icon, setIcon] = useState(doc.icon ?? "IconBook")
   const [category, setCategory] = useState<ReliquaryCategory>(doc.category)
-  const [visibility, setVisibility] = useState<ReliquaryVisibility>(doc.visibility)
+  const [visibility, setVisibility] = useState<ReliquaryVisibility>(
+    doc.visibility
+  )
   const [tagsRaw, setTagsRaw] = useState(doc.tags.join(", "))
   const [saving, setSaving] = useState(false)
 
-  const [collaborators, setCollaborators] = useState<ReliquaryCollaboratorItem[]>(
-    doc.collaborators ?? []
-  )
+  const [collaborators, setCollaborators] = useState<
+    ReliquaryCollaboratorItem[]
+  >(doc.collaborators ?? [])
   const [userQuery, setUserQuery] = useState("")
   const [searchResults, setSearchResults] = useState<ReliquaryUserPreview[]>([])
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -91,7 +98,9 @@ export function DocSettingsDialog({
       .collaborators.get()
       .then((res) => {
         if (res.data?.collaborators) {
-          setCollaborators(res.data.collaborators as ReliquaryCollaboratorItem[])
+          setCollaborators(
+            res.data.collaborators as ReliquaryCollaboratorItem[]
+          )
         }
       })
       .catch(() => {})
@@ -219,7 +228,10 @@ export function DocSettingsDialog({
     }
   }
 
-  const existingIds = new Set([doc.creatorId, ...collaborators.map((c) => c.userId)])
+  const existingIds = new Set([
+    doc.creatorId,
+    ...collaborators.map((c) => c.userId),
+  ])
 
   return (
     <Dialog isOpen={open} onOpenChange={onOpenChange} className="sm:max-w-xl">
@@ -236,7 +248,10 @@ export function DocSettingsDialog({
           <TabsTrigger id="general" className="flex-1 cursor-pointer text-xs">
             {t("generalTab")}
           </TabsTrigger>
-          <TabsTrigger id="collaborators" className="flex-1 cursor-pointer text-xs">
+          <TabsTrigger
+            id="collaborators"
+            className="flex-1 cursor-pointer text-xs"
+          >
             {t("collaboratorsTab")}
           </TabsTrigger>
           <TabsTrigger id="danger" className="flex-1 cursor-pointer text-xs">
@@ -300,7 +315,9 @@ export function DocSettingsDialog({
 
               <Select
                 selectedKey={visibility}
-                onSelectionChange={(k) => setVisibility(k as ReliquaryVisibility)}
+                onSelectionChange={(k) =>
+                  setVisibility(k as ReliquaryVisibility)
+                }
                 className="w-full"
               >
                 <SelectTrigger className="w-full">
@@ -357,7 +374,7 @@ export function DocSettingsDialog({
               {t("inviteLabel")}
             </label>
             <div className="relative">
-              <IconSearch className="pointer-events-none absolute top-2.5 start-3 size-3.5 text-muted-foreground" />
+              <IconSearch className="pointer-events-none absolute start-3 top-2.5 size-3.5 text-muted-foreground" />
               <Input
                 value={userQuery}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -383,14 +400,18 @@ export function DocSettingsDialog({
                           type="button"
                           size="xs"
                           variant="outline"
-                          onPress={() => handleUpsertCollaborator(u.id, "VIEWER")}
+                          onPress={() =>
+                            handleUpsertCollaborator(u.id, "VIEWER")
+                          }
                         >
                           {t("roleViewer")}
                         </Button>
                         <Button
                           type="button"
                           size="xs"
-                          onPress={() => handleUpsertCollaborator(u.id, "EDITOR")}
+                          onPress={() =>
+                            handleUpsertCollaborator(u.id, "EDITOR")
+                          }
                           className="gap-1"
                         >
                           <IconUserPlus className="size-3" />
@@ -405,7 +426,9 @@ export function DocSettingsDialog({
 
           <div className="space-y-2">
             {collaborators.length === 0 ? (
-              <p className="text-xs text-muted-foreground">{t("noCollaborators")}</p>
+              <p className="text-xs text-muted-foreground">
+                {t("noCollaborators")}
+              </p>
             ) : (
               collaborators.map((c) => (
                 <div
@@ -415,7 +438,9 @@ export function DocSettingsDialog({
                   <div className="flex items-center gap-2">
                     <span className="font-medium">@{c.user.username}</span>
                     {c.user.displayName && (
-                      <span className="text-muted-foreground">({c.user.displayName})</span>
+                      <span className="text-muted-foreground">
+                        ({c.user.displayName})
+                      </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
@@ -433,7 +458,9 @@ export function DocSettingsDialog({
                         }
                         className="cursor-pointer"
                       >
-                        {c.role === "EDITOR" ? t("roleEditor") : t("roleViewer")}
+                        {c.role === "EDITOR"
+                          ? t("roleEditor")
+                          : t("roleViewer")}
                       </button>
                     </Badge>
                     <Button

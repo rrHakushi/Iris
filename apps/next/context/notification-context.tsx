@@ -516,10 +516,11 @@ export function NotificationProvider({
       )
       setUnreadCount(0)
 
-      const { data, error: apiError } = await elysia.eleuthia.notifications.read.post(
-        {},
-        { fetch: { credentials: "include" } }
-      )
+      const { data, error: apiError } =
+        await elysia.eleuthia.notifications.read.post(
+          {},
+          { fetch: { credentials: "include" } }
+        )
 
       return !apiError && Boolean(data?.success)
     } catch {
@@ -527,43 +528,50 @@ export function NotificationProvider({
     }
   }, [])
 
-  const deleteNotification = useCallback(async (id: string): Promise<boolean> => {
-    try {
-      const target = notificationsRef.current.find((n) => n.id === id)
-      setRawNotifications((prev) => prev.filter((n) => n.id !== id))
-      if (target && !target.isRead) {
-        setUnreadCount((prev) => Math.max(0, prev - 1))
+  const deleteNotification = useCallback(
+    async (id: string): Promise<boolean> => {
+      try {
+        const target = notificationsRef.current.find((n) => n.id === id)
+        setRawNotifications((prev) => prev.filter((n) => n.id !== id))
+        if (target && !target.isRead) {
+          setUnreadCount((prev) => Math.max(0, prev - 1))
+        }
+
+        const { data, error: apiError } = await elysia.eleuthia
+          .notifications({ notificationId: id })
+          .delete({}, { fetch: { credentials: "include" } })
+
+        return !apiError && Boolean(data?.success)
+      } catch {
+        return false
       }
+    },
+    []
+  )
 
-      const { data, error: apiError } = await elysia.eleuthia
-        .notifications({ notificationId: id })
-        .delete({}, { fetch: { credentials: "include" } })
+  const deleteAllNotifications = useCallback(
+    async (onlyRead = false): Promise<boolean> => {
+      try {
+        if (onlyRead) {
+          setRawNotifications((prev) => prev.filter((n) => !n.isRead))
+        } else {
+          setRawNotifications([])
+          setUnreadCount(0)
+        }
 
-      return !apiError && Boolean(data?.success)
-    } catch {
-      return false
-    }
-  }, [])
+        const { data, error: apiError } =
+          await elysia.eleuthia.notifications.delete(
+            { query: { onlyRead } },
+            { fetch: { credentials: "include" } }
+          )
 
-  const deleteAllNotifications = useCallback(async (onlyRead = false): Promise<boolean> => {
-    try {
-      if (onlyRead) {
-        setRawNotifications((prev) => prev.filter((n) => !n.isRead))
-      } else {
-        setRawNotifications([])
-        setUnreadCount(0)
+        return !apiError && Boolean(data?.success)
+      } catch {
+        return false
       }
-
-      const { data, error: apiError } = await elysia.eleuthia.notifications.delete(
-        { query: { onlyRead } },
-        { fetch: { credentials: "include" } }
-      )
-
-      return !apiError && Boolean(data?.success)
-    } catch {
-      return false
-    }
-  }, [])
+    },
+    []
+  )
 
   const updateFilter = useCallback(
     <K extends keyof NotificationFilterState>(
@@ -604,7 +612,8 @@ export function NotificationProvider({
           const appFilter = a.toLowerCase()
           const itemApp = item.app.toLowerCase()
           if (appFilter === itemApp) return true
-          if (appFilter === "eleuthia" && itemApp === "iris account") return true
+          if (appFilter === "eleuthia" && itemApp === "iris account")
+            return true
           if (appFilter === "borealis" && itemApp === "iris list") return true
           if (appFilter === "akaromi" && itemApp === "iris pass") return true
           if (appFilter === "kiroshi" && itemApp === "iris search") return true

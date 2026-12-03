@@ -57,9 +57,7 @@ export interface SharedLocalTextItem {
 }
 
 export type SharedLocalItem =
-  | SharedLocalFileItem
-  | SharedLocalFolderItem
-  | SharedLocalTextItem
+  SharedLocalFileItem | SharedLocalFolderItem | SharedLocalTextItem
 
 export interface RemoteFileEntry {
   id: string
@@ -148,4 +146,3 @@ export interface OutgoingTransferFileSpec {
   mimeType: string
   file: File
 }
-

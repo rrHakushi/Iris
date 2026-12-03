@@ -1,6 +1,6 @@
-import { Events } from "discord.js";
-import { LynxClient } from "../client/client";
-import { Event } from "../structures/Event";
+import { Events } from "discord.js"
+import { LynxClient } from "../client/client"
+import { Event } from "../structures/Event"
 
 export default class ErrorEvent extends Event {
   constructor(client: LynxClient) {
@@ -15,10 +15,10 @@ Triggered when the client encounters an error.
 
 ### Flow
 - Logs the error.`,
-    });
+    })
   }
 
   public async eventExecute(error: Error) {
-    this.logger.error(error);
+    this.logger.error(error)
   }
 }

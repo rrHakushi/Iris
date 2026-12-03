@@ -150,7 +150,8 @@ export function SocialLinksCard({
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-border/60 p-3 text-center text-xs text-muted-foreground/70">
-            No links added yet. Enter a website, social profile, or portfolio URL below.
+            No links added yet. Enter a website, social profile, or portfolio
+            URL below.
           </div>
         )}
 
@@ -178,7 +179,7 @@ export function SocialLinksCard({
                 className="h-8 text-xs"
               />
             </div>
-            <div className="sm:col-span-5 flex gap-2">
+            <div className="flex gap-2 sm:col-span-5">
               <Input
                 placeholder={
                   urlInput.trim()
@@ -188,7 +189,7 @@ export function SocialLinksCard({
                 value={labelInput}
                 onChange={(e) => setLabelInput(e.target.value)}
                 disabled={disabled}
-                className="h-8 text-xs flex-1"
+                className="h-8 flex-1 text-xs"
               />
               <Button
                 type="button"
