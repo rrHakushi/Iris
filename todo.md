@@ -1,6 +1,7 @@
 # NamelessLiberty
-
     - 
+    Before release update db
+    ALTER SEQUENCE prisma_contract.ledger_id_seq OWNED BY prisma_contract.ledger.id;
 
 # Borealis [Media tracker]
 
