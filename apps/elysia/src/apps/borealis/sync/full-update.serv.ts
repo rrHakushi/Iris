@@ -1,31 +1,17 @@
-import { prisma } from '@NamelessLiberty/db'
-import { LogFactory, c } from '@NamelessLiberty/logger'
-import { executeMediaUpdate, type MediaType } from './media.queue'
+import { prisma } from "@NamelessLiberty/db"
+import { LogFactory, c } from "@NamelessLiberty/logger"
+import { executeMediaUpdate, type MediaType } from "./media.queue"
 
-const logger = new LogFactory('Borealis:FullUpdate')
+const logger = new LogFactory("Borealis:FullUpdate")
 
 export type FullUpdateStageKey =
-  | 'books'
-  | 'games'
-  | 'tv'
-  | 'movies'
-  | 'manga'
-  | 'anime'
+  "books" | "games" | "tv" | "movies" | "manga" | "anime"
 
 export type FullUpdateRunStatus =
-  | 'idle'
-  | 'running'
-  | 'stopping'
-  | 'completed'
-  | 'cancelled'
-  | 'failed'
+  "idle" | "running" | "stopping" | "completed" | "cancelled" | "failed"
 
 export type FullUpdateStageStatus =
-  | 'pending'
-  | 'running'
-  | 'completed'
-  | 'skipped'
-  | 'cancelled'
+  "pending" | "running" | "completed" | "skipped" | "cancelled"
 
 export interface FullUpdateStageProgress {
   key: FullUpdateStageKey
@@ -52,7 +38,7 @@ export interface FullUpdateCurrentItem {
 
 export interface FullUpdateLogEntry {
   timestamp: string
-  level: 'info' | 'warn' | 'error'
+  level: "info" | "warn" | "error"
   message: string
 }
 
@@ -84,7 +70,9 @@ interface MediaTargetConfig {
   fetchBatch: (
     cursorId: number,
     batchSize: number
-  ) => Promise<Array<{ id: number; externalId: number | string | null; title: string }>>
+  ) => Promise<
+    Array<{ id: number; externalId: number | string | null; title: string }>
+  >
 }
 
 /**
@@ -93,14 +81,13 @@ interface MediaTargetConfig {
  */
 const MEDIA_TARGETS: MediaTargetConfig[] = [
   {
-    key: 'books',
-    mediaType: 'BOOK',
-    label: 'Books',
+    key: "books",
+    mediaType: "BOOK",
+    label: "Books",
     fetchBatch: async (cursorId, batchSize) => {
-      const rows = await prisma.orm.public.Book
-        .where((b) => b.id.gt(cursorId))
+      const rows = await prisma.orm.public.Book.where((b) => b.id.gt(cursorId))
         .orderBy((b) => b.id.asc())
-        .select('id', 'googleBookId', 'titlePrimary')
+        .select("id", "googleBookId", "titlePrimary")
         .limit(batchSize)
         .all()
       return rows.map((r) => ({
@@ -111,14 +98,13 @@ const MEDIA_TARGETS: MediaTargetConfig[] = [
     },
   },
   {
-    key: 'games',
-    mediaType: 'GAME',
-    label: 'Games',
+    key: "games",
+    mediaType: "GAME",
+    label: "Games",
     fetchBatch: async (cursorId, batchSize) => {
-      const rows = await prisma.orm.public.Game
-        .where((g) => g.id.gt(cursorId))
+      const rows = await prisma.orm.public.Game.where((g) => g.id.gt(cursorId))
         .orderBy((g) => g.id.asc())
-        .select('id', 'igdbId', 'titlePrimary')
+        .select("id", "igdbId", "titlePrimary")
         .limit(batchSize)
         .all()
       return rows.map((r) => ({
@@ -129,14 +115,13 @@ const MEDIA_TARGETS: MediaTargetConfig[] = [
     },
   },
   {
-    key: 'tv',
-    mediaType: 'TV',
-    label: 'TV Shows',
+    key: "tv",
+    mediaType: "TV",
+    label: "TV Shows",
     fetchBatch: async (cursorId, batchSize) => {
-      const rows = await prisma.orm.public.Tv
-        .where((t) => t.id.gt(cursorId))
+      const rows = await prisma.orm.public.Tv.where((t) => t.id.gt(cursorId))
         .orderBy((t) => t.id.asc())
-        .select('id', 'tvDBId', 'titlePrimary')
+        .select("id", "tvDBId", "titlePrimary")
         .limit(batchSize)
         .all()
       return rows.map((r) => ({
@@ -147,14 +132,13 @@ const MEDIA_TARGETS: MediaTargetConfig[] = [
     },
   },
   {
-    key: 'movies',
-    mediaType: 'MOVIE',
-    label: 'Movies',
+    key: "movies",
+    mediaType: "MOVIE",
+    label: "Movies",
     fetchBatch: async (cursorId, batchSize) => {
-      const rows = await prisma.orm.public.Movie
-        .where((m) => m.id.gt(cursorId))
+      const rows = await prisma.orm.public.Movie.where((m) => m.id.gt(cursorId))
         .orderBy((m) => m.id.asc())
-        .select('id', 'tvDBId', 'titlePrimary')
+        .select("id", "tvDBId", "titlePrimary")
         .limit(batchSize)
         .all()
       return rows.map((r) => ({
@@ -165,14 +149,13 @@ const MEDIA_TARGETS: MediaTargetConfig[] = [
     },
   },
   {
-    key: 'manga',
-    mediaType: 'MANGA',
-    label: 'Manga',
+    key: "manga",
+    mediaType: "MANGA",
+    label: "Manga",
     fetchBatch: async (cursorId, batchSize) => {
-      const rows = await prisma.orm.public.Manga
-        .where((m) => m.id.gt(cursorId))
+      const rows = await prisma.orm.public.Manga.where((m) => m.id.gt(cursorId))
         .orderBy((m) => m.id.asc())
-        .select('id', 'anilistId', 'titlePrimary')
+        .select("id", "anilistId", "titlePrimary")
         .limit(batchSize)
         .all()
       return rows.map((r) => ({
@@ -183,14 +166,13 @@ const MEDIA_TARGETS: MediaTargetConfig[] = [
     },
   },
   {
-    key: 'anime',
-    mediaType: 'ANIME',
-    label: 'Anime',
+    key: "anime",
+    mediaType: "ANIME",
+    label: "Anime",
     fetchBatch: async (cursorId, batchSize) => {
-      const rows = await prisma.orm.public.Anime
-        .where((a) => a.id.gt(cursorId))
+      const rows = await prisma.orm.public.Anime.where((a) => a.id.gt(cursorId))
         .orderBy((a) => a.id.asc())
-        .select('id', 'anilistId', 'titlePrimary')
+        .select("id", "anilistId", "titlePrimary")
         .limit(batchSize)
         .all()
       return rows.map((r) => ({
@@ -209,7 +191,7 @@ function createInitialStages(): FullUpdateStageProgress[] {
     key: t.key,
     mediaType: t.mediaType,
     label: t.label,
-    status: 'pending',
+    status: "pending",
     total: 0,
     processed: 0,
     synced: 0,
@@ -221,7 +203,11 @@ function createInitialStages(): FullUpdateStageProgress[] {
 }
 
 async function loadAllItems(target: MediaTargetConfig) {
-  const items: Array<{ id: number; externalId: number | string | null; title: string }> = []
+  const items: Array<{
+    id: number
+    externalId: number | string | null
+    title: string
+  }> = []
   let cursorId = 0
   const batchSize = 500
 
@@ -238,7 +224,7 @@ async function loadAllItems(target: MediaTargetConfig) {
 
 class BorealisFullUpdateManager {
   private runId: string | null = null
-  private status: FullUpdateRunStatus = 'idle'
+  private status: FullUpdateRunStatus = "idle"
   private startedAt: string | null = null
   private finishedAt: string | null = null
   private triggeredBy: string | null = null
@@ -249,7 +235,7 @@ class BorealisFullUpdateManager {
   private error: string | null = null
   private stopRequested = false
 
-  private pushLog(level: FullUpdateLogEntry['level'], message: string) {
+  private pushLog(level: FullUpdateLogEntry["level"], message: string) {
     this.recentLogs.push({
       timestamp: new Date().toISOString(),
       level,
@@ -278,7 +264,7 @@ class BorealisFullUpdateManager {
     const percent =
       total > 0
         ? Math.min(100, Math.round((processed / total) * 1000) / 10)
-        : this.status === 'completed'
+        : this.status === "completed"
           ? 100
           : 0
 
@@ -308,7 +294,7 @@ class BorealisFullUpdateManager {
     triggeredBy: string,
     options?: { only?: FullUpdateStageKey[] }
   ): { started: boolean; status: FullUpdateProgressSnapshot } {
-    if (this.status === 'running' || this.status === 'stopping') {
+    if (this.status === "running" || this.status === "stopping") {
       return { started: false, status: this.getStatus() }
     }
 
@@ -316,7 +302,7 @@ class BorealisFullUpdateManager {
       options?.only && options.only.length > 0 ? new Set(options.only) : null
 
     this.runId = `full-update-${Date.now()}`
-    this.status = 'running'
+    this.status = "running"
     this.startedAt = new Date().toISOString()
     this.finishedAt = null
     this.triggeredBy = triggeredBy
@@ -329,7 +315,7 @@ class BorealisFullUpdateManager {
       key: t.key,
       mediaType: t.mediaType,
       label: t.label,
-      status: allowedSet && !allowedSet.has(t.key) ? 'skipped' : 'pending',
+      status: allowedSet && !allowedSet.has(t.key) ? "skipped" : "pending",
       total: 0,
       processed: 0,
       synced: 0,
@@ -340,8 +326,12 @@ class BorealisFullUpdateManager {
     }))
 
     this.pushLog(
-      'info',
-      `Full media update triggered by ${triggeredBy} (${MEDIA_TARGETS.filter((t) => !allowedSet || allowedSet.has(t.key)).map((t) => t.key).join(' → ')})`
+      "info",
+      `Full media update triggered by ${triggeredBy} (${MEDIA_TARGETS.filter(
+        (t) => !allowedSet || allowedSet.has(t.key)
+      )
+        .map((t) => t.key)
+        .join(" → ")})`
     )
 
     void this.executeRun(allowedSet)
@@ -350,17 +340,24 @@ class BorealisFullUpdateManager {
   }
 
   public cancel(): { cancelled: boolean; status: FullUpdateProgressSnapshot } {
-    if (this.status !== 'running') {
+    if (this.status !== "running") {
       return { cancelled: false, status: this.getStatus() }
     }
     this.stopRequested = true
-    this.status = 'stopping'
-    this.pushLog('warn', 'Cancellation requested. Stopping after current item finishes...')
-    logger.warn(`${c.yellow('🛑 [FullUpdate]')} Cancellation requested by admin`)
+    this.status = "stopping"
+    this.pushLog(
+      "warn",
+      "Cancellation requested. Stopping after current item finishes..."
+    )
+    logger.warn(
+      `${c.yellow("🛑 [FullUpdate]")} Cancellation requested by admin`
+    )
     return { cancelled: true, status: this.getStatus() }
   }
 
-  private async executeRun(allowedSet: Set<FullUpdateStageKey> | null): Promise<void> {
+  private async executeRun(
+    allowedSet: Set<FullUpdateStageKey> | null
+  ): Promise<void> {
     try {
       const selectedTargets = MEDIA_TARGETS.filter(
         (t) => !allowedSet || allowedSet.has(t.key)
@@ -382,21 +379,21 @@ class BorealisFullUpdateManager {
       }
 
       logger.info(
-        `${c.cyan('🚀 [FullUpdate]')} Loaded counts across ${selectedTargets.length} media types; starting sequential execution...`
+        `${c.cyan("🚀 [FullUpdate]")} Loaded counts across ${selectedTargets.length} media types; starting sequential execution...`
       )
 
       for (const target of selectedTargets) {
         const stage = this.stages.find((s) => s.key === target.key)!
         if (this.stopRequested) {
-          stage.status = 'cancelled'
+          stage.status = "cancelled"
           continue
         }
 
         const items = stageItems.get(target.key) ?? []
         this.currentStageKey = target.key
-        stage.status = 'running'
+        stage.status = "running"
         stage.startedAt = new Date().toISOString()
-        this.pushLog('info', `Started ${target.label} (${items.length} items)`)
+        this.pushLog("info", `Started ${target.label} (${items.length} items)`)
 
         for (let i = 0; i < items.length; i++) {
           if (this.stopRequested) break
@@ -406,7 +403,8 @@ class BorealisFullUpdateManager {
             mediaType: target.mediaType,
             id: item.id,
             title: item.title,
-            externalId: item.externalId !== null ? String(item.externalId) : null,
+            externalId:
+              item.externalId !== null ? String(item.externalId) : null,
             index: i + 1,
             stageTotal: items.length,
           }
@@ -418,12 +416,18 @@ class BorealisFullUpdateManager {
           }
 
           try {
-            await executeMediaUpdate(target.mediaType, item.id, item.externalId, 0, 0)
+            await executeMediaUpdate(
+              target.mediaType,
+              item.id,
+              item.externalId,
+              0,
+              0
+            )
             stage.synced++
           } catch (err: any) {
             stage.failed++
             this.pushLog(
-              'error',
+              "error",
               `[${target.mediaType}] #${item.id} "${item.title}" failed: ${err?.message || String(err)}`
             )
           }
@@ -433,15 +437,15 @@ class BorealisFullUpdateManager {
 
         stage.finishedAt = new Date().toISOString()
         if (this.stopRequested) {
-          stage.status = 'cancelled'
+          stage.status = "cancelled"
           this.pushLog(
-            'warn',
+            "warn",
             `${target.label} stopped early (${stage.processed}/${stage.total} processed)`
           )
         } else {
-          stage.status = 'completed'
+          stage.status = "completed"
           this.pushLog(
-            'info',
+            "info",
             `Completed ${target.label}: ${stage.synced} synced, ${stage.skipped} skipped, ${stage.failed} failed`
           )
         }
@@ -452,20 +456,20 @@ class BorealisFullUpdateManager {
       this.finishedAt = new Date().toISOString()
 
       if (this.stopRequested) {
-        this.status = 'cancelled'
-        this.pushLog('warn', 'Full media update cancelled.')
+        this.status = "cancelled"
+        this.pushLog("warn", "Full media update cancelled.")
       } else {
-        this.status = 'completed'
-        this.pushLog('info', 'Full media update finished successfully.')
+        this.status = "completed"
+        this.pushLog("info", "Full media update finished successfully.")
       }
     } catch (err: any) {
       this.currentItem = null
       this.currentStageKey = null
       this.finishedAt = new Date().toISOString()
-      this.status = 'failed'
+      this.status = "failed"
       this.error = err?.message || String(err)
-      this.pushLog('error', `Fatal error: ${this.error}`)
-      logger.error(`${c.red('❌ [FullUpdate Fatal]')}: ${this.error}`)
+      this.pushLog("error", `Fatal error: ${this.error}`)
+      logger.error(`${c.red("❌ [FullUpdate Fatal]")}: ${this.error}`)
     }
   }
 }

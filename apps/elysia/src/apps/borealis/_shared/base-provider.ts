@@ -1,4 +1,4 @@
-import { LogFactory } from '@NamelessLiberty/logger'
+import { LogFactory } from "@NamelessLiberty/logger"
 
 /**
  * Abstract base class for external metadata providers (AniList, TVDB, IGDB, Deezer, Google Books, AnimeMapping).
@@ -34,7 +34,9 @@ export abstract class BaseMediaProvider {
       const data = (await response.json()) as T
       return { ok: true, status: response.status, data }
     } catch (err) {
-      this.logger.warn(`HTTP request failed for ${url}: ${err instanceof Error ? err.message : String(err)}`)
+      this.logger.warn(
+        `HTTP request failed for ${url}: ${err instanceof Error ? err.message : String(err)}`
+      )
       return { ok: false, status: 0, data: null }
     }
   }

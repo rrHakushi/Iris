@@ -1,8 +1,8 @@
-import { cache } from '../../../core/utils/cache'
-import { LogFactory, c } from '@NamelessLiberty/logger'
-import { BaseMediaProvider } from '../_shared/base-provider'
+import { cache } from "../../../core/utils/cache"
+import { LogFactory, c } from "@NamelessLiberty/logger"
+import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory('Borealis:Provider:AnimeMapping')
+const logger = new LogFactory("Borealis:Provider:AnimeMapping")
 
 export interface AnimeMappingEntry {
   anilistId?: number
@@ -25,7 +25,7 @@ export interface MangaMappingEntry {
 
 export class AnimeMappingProvider extends BaseMediaProvider {
   constructor() {
-    super('AnimeMapping')
+    super("AnimeMapping")
   }
   private anilistMap = new Map<number, any>()
   private malMap = new Map<number, any>()
@@ -50,37 +50,45 @@ export class AnimeMappingProvider extends BaseMediaProvider {
   private async loadData(): Promise<void> {
     try {
       // 1. Try Redis cache first
-      const CACHE_KEY_FRIBB = 'media-mapping:anime:fribb:v1'
-      const CACHE_KEY_BANGUMI = 'media-mapping:anime:bangumi:v1'
+      const CACHE_KEY_FRIBB = "media-mapping:anime:fribb:v1"
+      const CACHE_KEY_BANGUMI = "media-mapping:anime:bangumi:v1"
 
       let fribbData = await cache.get<any[]>(CACHE_KEY_FRIBB)
       let bangumiItems = await cache.get<any[]>(CACHE_KEY_BANGUMI)
 
       if (!fribbData) {
-        logger.info(`${c.cyan('📥 [Fribb Mapping]')}: Fetching anime-lists database from GitHub...`)
+        logger.info(
+          `${c.cyan("📥 [Fribb Mapping]")}: Fetching anime-lists database from GitHub...`
+        )
         const res = await fetch(
-          'https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json'
+          "https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json"
         )
         if (res.ok) {
           fribbData = (await res.json()) as any[]
           if (Array.isArray(fribbData)) {
             await cache.set(CACHE_KEY_FRIBB, fribbData, 86400 * 3) // 3 days TTL
-            logger.info(`${c.green('✅ [Fribb Mapping]')}: Cached ${fribbData.length} mappings`)
+            logger.info(
+              `${c.green("✅ [Fribb Mapping]")}: Cached ${fribbData.length} mappings`
+            )
           }
         }
       }
 
       if (!bangumiItems) {
-        logger.info(`${c.cyan('📥 [Bangumi Mapping]')}: Fetching bangumi-data database from GitHub...`)
+        logger.info(
+          `${c.cyan("📥 [Bangumi Mapping]")}: Fetching bangumi-data database from GitHub...`
+        )
         const res = await fetch(
-          'https://raw.githubusercontent.com/bangumi-data/bangumi-data/master/dist/data.json'
+          "https://raw.githubusercontent.com/bangumi-data/bangumi-data/master/dist/data.json"
         )
         if (res.ok) {
           const bgmJson = (await res.json()) as { items?: any[] }
           bangumiItems = bgmJson.items || []
           if (Array.isArray(bangumiItems)) {
             await cache.set(CACHE_KEY_BANGUMI, bangumiItems, 86400 * 3)
-            logger.info(`${c.green('✅ [Bangumi Mapping]')}: Cached ${bangumiItems.length} mappings`)
+            logger.info(
+              `${c.green("✅ [Bangumi Mapping]")}: Cached ${bangumiItems.length} mappings`
+            )
           }
         }
       }
@@ -95,25 +103,23 @@ export class AnimeMappingProvider extends BaseMediaProvider {
 
       if (Array.isArray(bangumiItems)) {
         for (const item of bangumiItems) {
-          const bgmSite = item.sites?.find((s: any) => s.site === 'bangumi')
+          const bgmSite = item.sites?.find((s: any) => s.site === "bangumi")
           const bgmId = bgmSite?.id ? parseInt(bgmSite.id, 10) : undefined
           if (!bgmId) continue
 
           const alSite = item.sites?.find(
-            (s: any) => s.site === 'aniList' || s.site === 'anilist'
+            (s: any) => s.site === "aniList" || s.site === "anilist"
           )
           if (alSite?.id)
             this.bangumiAnilistMap.set(parseInt(alSite.id, 10), bgmId)
 
-          const malSite = item.sites?.find((s: any) => s.site === 'mal')
+          const malSite = item.sites?.find((s: any) => s.site === "mal")
           if (malSite?.id)
             this.bangumiMalMap.set(parseInt(malSite.id, 10), bgmId)
         }
       }
     } catch (err: any) {
-      logger.warn(
-        `Failed to load remote mappings: ${err?.message || err}`
-      )
+      logger.warn(`Failed to load remote mappings: ${err?.message || err}`)
     }
   }
 
@@ -142,7 +148,7 @@ export class AnimeMappingProvider extends BaseMediaProvider {
       ? entry.imdb_id[0]
       : entry?.imdb_id
     const tmdbId =
-      typeof entry?.themoviedb_id === 'object'
+      typeof entry?.themoviedb_id === "object"
         ? entry.themoviedb_id?.tv || entry.themoviedb_id?.movie
         : entry?.themoviedb_id
 
@@ -163,7 +169,7 @@ export class AnimeMappingProvider extends BaseMediaProvider {
       imdbId: imdbId || undefined,
       tmdbId: tmdbId ? Number(tmdbId) : undefined,
       livechartId: entry?.livechart_id ? Number(entry.livechart_id) : undefined,
-      animePlanetId: entry?.['anime-planet_id'] || undefined,
+      animePlanetId: entry?.["anime-planet_id"] || undefined,
     }
   }
 
@@ -194,11 +200,11 @@ export class AnimeMappingProvider extends BaseMediaProvider {
       if (!searchTitle) return
       try {
         const res = await fetch(
-          'https://api.mangaupdates.com/v1/series/search',
+          "https://api.mangaupdates.com/v1/series/search",
           {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ search: searchTitle, stype: 'title' }),
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ search: searchTitle, stype: "title" }),
           }
         )
         if (res.ok) {
@@ -222,7 +228,7 @@ export class AnimeMappingProvider extends BaseMediaProvider {
       try {
         const res = await fetch(
           `https://kitsu.app/api/edge/manga?filter[text]=${encodeURIComponent(searchTitle)}&page[limit]=1`,
-          { headers: { Accept: 'application/vnd.api+json' } }
+          { headers: { Accept: "application/vnd.api+json" } }
         )
         if (res.ok) {
           const data = (await res.json()) as { data?: Array<{ id: string }> }
@@ -238,11 +244,11 @@ export class AnimeMappingProvider extends BaseMediaProvider {
       try {
         const bgmKeyword = identifiers.titleNative?.trim() || searchTitle
         if (!bgmKeyword) return
-        const res = await fetch('https://api.bgm.tv/v0/search/subjects', {
-          method: 'POST',
+        const res = await fetch("https://api.bgm.tv/v0/search/subjects", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            'User-Agent': 'IRIS-Media/1.0 (https://iris.app)',
+            "Content-Type": "application/json",
+            "User-Agent": "IRIS-Media/1.0 (https://iris.app)",
           },
           body: JSON.stringify({
             keyword: bgmKeyword,
@@ -269,4 +275,3 @@ export class AnimeMappingProvider extends BaseMediaProvider {
 }
 
 export const animeMappingProvider = new AnimeMappingProvider()
-

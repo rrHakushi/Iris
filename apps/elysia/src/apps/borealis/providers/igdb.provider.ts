@@ -1,7 +1,7 @@
-import { LogFactory } from '@NamelessLiberty/logger'
-import { BaseMediaProvider } from '../_shared/base-provider'
+import { LogFactory } from "@NamelessLiberty/logger"
+import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory('Borealis:Provider:IGDB')
+const logger = new LogFactory("Borealis:Provider:IGDB")
 
 export interface IgdbSearchPreview {
   id: number
@@ -36,15 +36,20 @@ export interface IgdbGamePayload {
   aggregated_rating?: number
   aggregated_rating_count?: number
   status?: number
-  websites?: Array<{ id: number; category?: number; type?: number | { id: number; type?: string }; url: string }>
+  websites?: Array<{
+    id: number
+    category?: number
+    type?: number | { id: number; type?: string }
+    url: string
+  }>
   alternative_names?: Array<{ id: number; name: string; comment?: string }>
 }
 
 export class IGDBProvider extends BaseMediaProvider {
   constructor() {
-    super('IGDB')
+    super("IGDB")
   }
-  private readonly baseUrl = 'https://api.igdb.com/v4'
+  private readonly baseUrl = "https://api.igdb.com/v4"
   private accessToken: string | null = null
   private tokenExpiresAt = 0
   private lastRequestTime = 0
@@ -53,7 +58,9 @@ export class IGDBProvider extends BaseMediaProvider {
   private getClientId(): string {
     const id = Bun.env.IGDB_CLIENT_ID
     if (!id) {
-      throw new Error('[IGDBProvider] Missing required environment variable: IGDB_CLIENT_ID')
+      throw new Error(
+        "[IGDBProvider] Missing required environment variable: IGDB_CLIENT_ID"
+      )
     }
     return id
   }
@@ -61,7 +68,9 @@ export class IGDBProvider extends BaseMediaProvider {
   private getClientSecret(): string {
     const secret = Bun.env.IGDB_CLIENT_SECRET
     if (!secret) {
-      throw new Error('[IGDBProvider] Missing required environment variable: IGDB_CLIENT_SECRET')
+      throw new Error(
+        "[IGDBProvider] Missing required environment variable: IGDB_CLIENT_SECRET"
+      )
     }
     return secret
   }
@@ -85,18 +94,25 @@ export class IGDBProvider extends BaseMediaProvider {
     const clientSecret = this.getClientSecret()
 
     if (!clientId || !clientSecret) {
-      throw new Error('[IGDBProvider] IGDB_CLIENT_ID or IGDB_CLIENT_SECRET is missing in environment')
+      throw new Error(
+        "[IGDBProvider] IGDB_CLIENT_ID or IGDB_CLIENT_SECRET is missing in environment"
+      )
     }
 
     const tokenUrl = `https://id.twitch.tv/oauth2/token?client_id=${clientId}&client_secret=${clientSecret}&grant_type=client_credentials`
-    const res = await fetch(tokenUrl, { method: 'POST' })
+    const res = await fetch(tokenUrl, { method: "POST" })
 
     if (!res.ok) {
-      const errText = await res.text().catch(() => '')
-      throw new Error(`[IGDBProvider] Twitch OAuth token failed HTTP ${res.status}: ${errText}`)
+      const errText = await res.text().catch(() => "")
+      throw new Error(
+        `[IGDBProvider] Twitch OAuth token failed HTTP ${res.status}: ${errText}`
+      )
     }
 
-    const json = (await res.json()) as { access_token: string; expires_in: number }
+    const json = (await res.json()) as {
+      access_token: string
+      expires_in: number
+    }
     this.accessToken = json.access_token
     this.tokenExpiresAt = now + (json.expires_in - 300) * 1000
     return this.accessToken
@@ -105,7 +121,10 @@ export class IGDBProvider extends BaseMediaProvider {
   /**
    * Searches IGDB for games by title/query.
    */
-  async searchGames(query: string, limit: number = 25): Promise<IgdbSearchPreview[]> {
+  async searchGames(
+    query: string,
+    limit: number = 25
+  ): Promise<IgdbSearchPreview[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -123,18 +142,18 @@ export class IGDBProvider extends BaseMediaProvider {
       `
 
       const res = await fetch(`${this.baseUrl}/games`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Client-ID': clientId,
+          "Client-ID": clientId,
           Authorization: `Bearer ${token}`,
-          'Content-Type': 'text/plain',
-          Accept: 'application/json',
+          "Content-Type": "text/plain",
+          Accept: "application/json",
         },
         body: igdbQuery,
       })
 
       if (res.status === 429) {
-        const retryAfter = Number(res.headers.get('Retry-After')) || 5
+        const retryAfter = Number(res.headers.get("Retry-After")) || 5
         logger.warn(`IGDB HTTP 429. Backing off for ${retryAfter}s...`)
         await new Promise((r) => setTimeout(r, retryAfter * 1000))
         return this.searchGames(query, limit)
@@ -145,7 +164,7 @@ export class IGDBProvider extends BaseMediaProvider {
       const items = (await res.json()) as IgdbSearchPreview[]
       if (!Array.isArray(items)) return []
 
-      return items.filter((g) => Boolean(g && typeof g.id === 'number'))
+      return items.filter((g) => Boolean(g && typeof g.id === "number"))
     } catch (err: any) {
       logger.error(`searchGames failed: ${err.message}`)
       return []
@@ -177,12 +196,12 @@ export class IGDBProvider extends BaseMediaProvider {
     `
 
     const res = await fetch(`${this.baseUrl}/games`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Client-ID': clientId,
+        "Client-ID": clientId,
         Authorization: `Bearer ${token}`,
-        'Content-Type': 'text/plain',
-        Accept: 'application/json',
+        "Content-Type": "text/plain",
+        Accept: "application/json",
       },
       body: query,
     })

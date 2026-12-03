@@ -1,23 +1,23 @@
-import { Elysia } from 'elysia'
-import { hasPermission, IRISFlags } from '@NamelessLiberty/permissions'
-import { session } from '../../../core/plugins/session'
-import { Forbidden } from '../../../core/errors/http-errors'
-import { BorealisFullUpdateModel } from './full-update.model'
-import { BorealisFullUpdateServ } from './full-update.serv'
+import { Elysia } from "elysia"
+import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
+import { session } from "../../../core/plugins/session"
+import { Forbidden } from "../../../core/errors/http-errors"
+import { BorealisFullUpdateModel } from "./full-update.model"
+import { BorealisFullUpdateServ } from "./full-update.serv"
 
 export const borealisFullUpdate = new Elysia({
-  prefix: '/borealis/admin/media-update',
+  prefix: "/borealis/admin/media-update",
 })
   .use(session())
 
   .get(
-    '/status',
+    "/status",
     {
       detail: {
-        summary: 'Get live full media update progress (Admin only)',
+        summary: "Get live full media update progress (Admin only)",
         description:
-          'Returns the current status, per-media-type progress, current item, and recent logs for the sequential full media update.',
-        tags: ['Borealis - Admin'],
+          "Returns the current status, per-media-type progress, current item, and recent logs for the sequential full media update.",
+        tags: ["Borealis - Admin"],
       },
       response: {
         200: BorealisFullUpdateModel.statusResponse,
@@ -26,7 +26,7 @@ export const borealisFullUpdate = new Elysia({
     async ({ session: userSession }) => {
       const user = userSession.requireUser()
       if (!hasPermission(user.permissions, IRISFlags.ADMINISTRATOR)) {
-        throw new Forbidden('Administrator permission required')
+        throw new Forbidden("Administrator permission required")
       }
 
       return {
@@ -37,14 +37,14 @@ export const borealisFullUpdate = new Elysia({
   )
 
   .post(
-    '/start',
+    "/start",
     {
       body: BorealisFullUpdateModel.startBody,
       detail: {
-        summary: 'Start sequential full media update (Admin only)',
+        summary: "Start sequential full media update (Admin only)",
         description:
-          'Starts an in-process sequential metadata update across books, games, tv, movies, manga, and anime.',
-        tags: ['Borealis - Admin'],
+          "Starts an in-process sequential metadata update across books, games, tv, movies, manga, and anime.",
+        tags: ["Borealis - Admin"],
       },
       response: {
         200: BorealisFullUpdateModel.startResponse,
@@ -53,7 +53,7 @@ export const borealisFullUpdate = new Elysia({
     async ({ session: userSession, body }) => {
       const user = userSession.requireUser()
       if (!hasPermission(user.permissions, IRISFlags.ADMINISTRATOR)) {
-        throw new Forbidden('Administrator permission required')
+        throw new Forbidden("Administrator permission required")
       }
 
       const result = BorealisFullUpdateServ.start(
@@ -70,13 +70,13 @@ export const borealisFullUpdate = new Elysia({
   )
 
   .post(
-    '/cancel',
+    "/cancel",
     {
       detail: {
-        summary: 'Cancel active full media update (Admin only)',
+        summary: "Cancel active full media update (Admin only)",
         description:
-          'Requests a graceful stop of the active full media update after the current item finishes.',
-        tags: ['Borealis - Admin'],
+          "Requests a graceful stop of the active full media update after the current item finishes.",
+        tags: ["Borealis - Admin"],
       },
       response: {
         200: BorealisFullUpdateModel.cancelResponse,
@@ -85,7 +85,7 @@ export const borealisFullUpdate = new Elysia({
     async ({ session: userSession }) => {
       const user = userSession.requireUser()
       if (!hasPermission(user.permissions, IRISFlags.ADMINISTRATOR)) {
-        throw new Forbidden('Administrator permission required')
+        throw new Forbidden("Administrator permission required")
       }
 
       const result = BorealisFullUpdateServ.cancel()

@@ -1,7 +1,7 @@
-import { LogFactory, c } from '@NamelessLiberty/logger'
-import { BaseMediaProvider } from '../_shared/base-provider'
+import { LogFactory, c } from "@NamelessLiberty/logger"
+import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory('Borealis:Provider:AniList')
+const logger = new LogFactory("Borealis:Provider:AniList")
 
 export interface AniListHeightValue {
   metric?: number | null
@@ -16,7 +16,7 @@ export interface AniListHeight {
 
 export interface AniListMediaRelationNode {
   id: number
-  type: 'ANIME' | 'MANGA'
+  type: "ANIME" | "MANGA"
   format?: string
   status?: string
   title: {
@@ -321,9 +321,9 @@ export interface AniListStaffPayload {
 
 export class AniListProvider extends BaseMediaProvider {
   constructor() {
-    super('AniList')
+    super("AniList")
   }
-  private readonly endpoint = 'https://graphql.anilist.co'
+  private readonly endpoint = "https://graphql.anilist.co"
   private lastRequestTime = 0
   private readonly minDelayMs = 2000 // ~30 requests/min safe pacing (AniList degraded rate limit)
   private rateLimitRemaining = 30
@@ -345,21 +345,24 @@ export class AniListProvider extends BaseMediaProvider {
     }
 
     try {
-      const res = await fetch('https://anilist.co/api/v2/oauth/token', {
-        method: 'POST',
+      const res = await fetch("https://anilist.co/api/v2/oauth/token", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
+          "Content-Type": "application/json",
+          Accept: "application/json",
         },
         body: JSON.stringify({
-          grant_type: 'client_credentials',
+          grant_type: "client_credentials",
           client_id: clientId,
           client_secret: clientSecret,
         }),
       })
 
       if (res.ok) {
-        const data = (await res.json()) as { access_token: string; expires_in: number }
+        const data = (await res.json()) as {
+          access_token: string
+          expires_in: number
+        }
         if (data.access_token) {
           this.appToken = data.access_token
           this.tokenExpiresAt = now + (data.expires_in || 31536000) * 1000
@@ -384,13 +387,18 @@ export class AniListProvider extends BaseMediaProvider {
 
     const currentNow = Date.now()
     if (this.rateLimitRemaining <= 2 && this.rateLimitResetTimestamp > 0) {
-      const waitMs = Math.max(0, this.rateLimitResetTimestamp * 1000 - currentNow + 1000)
+      const waitMs = Math.max(
+        0,
+        this.rateLimitResetTimestamp * 1000 - currentNow + 1000
+      )
       if (waitMs > 0 && waitMs < 120000) {
         const sec = (waitMs / 1000).toFixed(1)
         const now2 = Date.now()
         if (now2 - this.last429LogTime > 4000) {
           this.last429LogTime = now2
-          logger.warn(`AniList threshold reached (remaining: ${this.rateLimitRemaining}). Pausing for ${sec}s...`)
+          logger.warn(
+            `AniList threshold reached (remaining: ${this.rateLimitRemaining}). Pausing for ${sec}s...`
+          )
         }
         await new Promise((r) => setTimeout(r, waitMs))
       }
@@ -402,7 +410,10 @@ export class AniListProvider extends BaseMediaProvider {
     }
   }
 
-  private async executeGraphQL<T>(query: string, variables: Record<string, unknown>): Promise<T> {
+  private async executeGraphQL<T>(
+    query: string,
+    variables: Record<string, unknown>
+  ): Promise<T> {
     const queuePromise = this.requestQueue.then(async () => {
       return await this.performGraphQLRequest<T>(query, variables)
     })
@@ -410,30 +421,33 @@ export class AniListProvider extends BaseMediaProvider {
     return queuePromise
   }
 
-  private async performGraphQLRequest<T>(query: string, variables: Record<string, unknown>): Promise<T> {
+  private async performGraphQLRequest<T>(
+    query: string,
+    variables: Record<string, unknown>
+  ): Promise<T> {
     await this.waitForRateLimit()
 
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      'User-Agent': 'IRIS-Platform/1.0 (https://iris.app)',
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "User-Agent": "IRIS-Platform/1.0 (https://iris.app)",
     }
 
     const token = await this.getAppToken()
     if (token) {
-      headers['Authorization'] = `Bearer ${token}`
+      headers["Authorization"] = `Bearer ${token}`
     }
 
     const res = await fetch(this.endpoint, {
-      method: 'POST',
+      method: "POST",
       headers,
       body: JSON.stringify({ query, variables }),
     })
 
     this.lastRequestTime = Date.now()
 
-    const remainingHeader = res.headers.get('x-ratelimit-remaining')
-    const resetHeader = res.headers.get('x-ratelimit-reset')
+    const remainingHeader = res.headers.get("x-ratelimit-remaining")
+    const resetHeader = res.headers.get("x-ratelimit-reset")
     if (remainingHeader !== null) {
       const parsedRemaining = parseInt(remainingHeader, 10)
       if (!isNaN(parsedRemaining)) this.rateLimitRemaining = parsedRemaining
@@ -444,7 +458,7 @@ export class AniListProvider extends BaseMediaProvider {
     }
 
     if (res.status === 429) {
-      const retryAfter = Number(res.headers.get('Retry-After')) || 60
+      const retryAfter = Number(res.headers.get("Retry-After")) || 60
       this.pauseUntil = Date.now() + retryAfter * 1000
       logger.warn(`AniList HTTP 429. Pausing for ${retryAfter}s...`)
       await new Promise((r) => setTimeout(r, retryAfter * 1000))
@@ -456,13 +470,18 @@ export class AniListProvider extends BaseMediaProvider {
       throw new Error(`AniList GraphQL failed HTTP ${res.status}: ${text}`)
     }
 
-    const json = (await res.json()) as { data?: T; errors?: Array<{ message: string }> }
+    const json = (await res.json()) as {
+      data?: T
+      errors?: Array<{ message: string }>
+    }
     if (json.errors && json.errors.length > 0) {
-      throw new Error(`AniList GraphQL Error: ${json.errors[0]?.message || 'Unknown error'}`)
+      throw new Error(
+        `AniList GraphQL Error: ${json.errors[0]?.message || "Unknown error"}`
+      )
     }
 
     if (!json.data) {
-      throw new Error('AniList GraphQL response contained no data payload')
+      throw new Error("AniList GraphQL response contained no data payload")
     }
 
     return json.data
@@ -471,7 +490,10 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for anime by title/query and returns minimal search preview items.
    */
-  async searchAnime(query: string, limit: number = 25): Promise<AniListAnimeSearchPreview[]> {
+  async searchAnime(
+    query: string,
+    limit: number = 25
+  ): Promise<AniListAnimeSearchPreview[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -515,7 +537,10 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for manga by title/query and returns minimal search preview items.
    */
-  async searchManga(query: string, limit: number = 25): Promise<AniListMangaSearchPreview[]> {
+  async searchManga(
+    query: string,
+    limit: number = 25
+  ): Promise<AniListMangaSearchPreview[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -775,7 +800,10 @@ export class AniListProvider extends BaseMediaProvider {
       }
     `
 
-    const data = await this.executeGraphQL<{ Media: AniListAnimePayload }>(query, { id: anilistId })
+    const data = await this.executeGraphQL<{ Media: AniListAnimePayload }>(
+      query,
+      { id: anilistId }
+    )
     return data.Media
   }
 
@@ -928,14 +956,19 @@ export class AniListProvider extends BaseMediaProvider {
       }
     `
 
-    const data = await this.executeGraphQL<{ Media: AniListMangaPayload }>(query, { id: anilistId })
+    const data = await this.executeGraphQL<{ Media: AniListMangaPayload }>(
+      query,
+      { id: anilistId }
+    )
     return data.Media
   }
 
   /**
    * Fetches character details from AniList by ID with medium & large images.
    */
-  async fetchCharacter(anilistId: number): Promise<AniListCharacterPayload | null> {
+  async fetchCharacter(
+    anilistId: number
+  ): Promise<AniListCharacterPayload | null> {
     const query = `
       query GetCharacterDetails($id: Int) {
         Character(id: $id) {
@@ -979,10 +1012,14 @@ export class AniListProvider extends BaseMediaProvider {
     `
 
     try {
-      const data = await this.executeGraphQL<{ Character?: AniListCharacterPayload }>(query, { id: anilistId })
+      const data = await this.executeGraphQL<{
+        Character?: AniListCharacterPayload
+      }>(query, { id: anilistId })
       return data.Character || null
     } catch (err: any) {
-      logger.error(`fetchCharacter failed for AniList #${anilistId}: ${err.message}`)
+      logger.error(
+        `fetchCharacter failed for AniList #${anilistId}: ${err.message}`
+      )
       return null
     }
   }
@@ -990,7 +1027,10 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for characters by name/query with medium & large images.
    */
-  async searchCharacters(query: string, limit: number = 25): Promise<AniListCharacterPayload[]> {
+  async searchCharacters(
+    query: string,
+    limit: number = 25
+  ): Promise<AniListCharacterPayload[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -1089,10 +1129,15 @@ export class AniListProvider extends BaseMediaProvider {
     `
 
     try {
-      const data = await this.executeGraphQL<{ Staff?: AniListStaffPayload }>(query, { id: anilistId })
+      const data = await this.executeGraphQL<{ Staff?: AniListStaffPayload }>(
+        query,
+        { id: anilistId }
+      )
       return data.Staff || null
     } catch (err: any) {
-      logger.error(`fetchStaff failed for AniList #${anilistId}: ${err.message}`)
+      logger.error(
+        `fetchStaff failed for AniList #${anilistId}: ${err.message}`
+      )
       return null
     }
   }
@@ -1100,7 +1145,10 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for staff/people by name/query with medium & large images.
    */
-  async searchStaff(query: string, limit: number = 25): Promise<AniListStaffPayload[]> {
+  async searchStaff(
+    query: string,
+    limit: number = 25
+  ): Promise<AniListStaffPayload[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -1152,4 +1200,3 @@ export class AniListProvider extends BaseMediaProvider {
     }
   }
 }
-

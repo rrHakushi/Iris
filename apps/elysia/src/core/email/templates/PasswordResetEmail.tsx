@@ -59,8 +59,8 @@ export const PasswordResetEmail: React.FC<PasswordResetEmailProps> = ({
           {/* Alternative Link */}
           <Section style={fallbackSection}>
             <Text style={fallbackText}>
-              If the button above does not work, copy and paste this URL into your
-              browser:
+              If the button above does not work, copy and paste this URL into
+              your browser:
             </Text>
             <Text style={urlText}>{resetUrl}</Text>
           </Section>
@@ -68,9 +68,9 @@ export const PasswordResetEmail: React.FC<PasswordResetEmailProps> = ({
           {/* Footer Notice */}
           <Section style={footerSection}>
             <Text style={noticeText}>
-              <strong>Security Notice:</strong> If you did not request a password
-              reset, someone else may have entered your email by mistake. Your
-              password will remain unchanged.
+              <strong>Security Notice:</strong> If you did not request a
+              password reset, someone else may have entered your email by
+              mistake. Your password will remain unchanged.
             </Text>
             <Hr style={divider} />
             <Text style={copyrightText}>

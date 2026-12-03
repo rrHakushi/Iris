@@ -6,12 +6,12 @@
 export function getDomainConfig() {
   const urlStr = Bun.env.NEXT_PUBLIC_URL
   if (!urlStr) {
-    throw new Error('NEXT_PUBLIC_URL environment variable is required')
+    throw new Error("NEXT_PUBLIC_URL environment variable is required")
   }
 
   const url = new URL(urlStr)
   const hostname = url.hostname
-  const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1'
+  const isLocalhost = hostname === "localhost" || hostname === "127.0.0.1"
 
   /** WebAuthn RP_ID (hostname only, without port or protocol). */
   const rpId = hostname
@@ -22,11 +22,12 @@ export function getDomainConfig() {
    */
   let cookieDomain: string | undefined = undefined
   if (!isLocalhost) {
-    const parts = hostname.split('.')
-    cookieDomain = parts.length >= 2 ? `.${parts.slice(-2).join('.')}` : `.${hostname}`
+    const parts = hostname.split(".")
+    cookieDomain =
+      parts.length >= 2 ? `.${parts.slice(-2).join(".")}` : `.${hostname}`
   }
 
-  const isSecure = Bun.env.BUN_ENV === 'production' && !isLocalhost
+  const isSecure = Bun.env.BUN_ENV === "production" && !isLocalhost
 
   return {
     url: urlStr,

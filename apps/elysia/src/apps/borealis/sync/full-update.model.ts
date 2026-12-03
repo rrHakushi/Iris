@@ -1,12 +1,12 @@
-import { t, type UnwrapSchema } from 'elysia'
+import { t, type UnwrapSchema } from "elysia"
 
 const stageKeySchema = t.Union([
-  t.Literal('books'),
-  t.Literal('games'),
-  t.Literal('tv'),
-  t.Literal('movies'),
-  t.Literal('manga'),
-  t.Literal('anime'),
+  t.Literal("books"),
+  t.Literal("games"),
+  t.Literal("tv"),
+  t.Literal("movies"),
+  t.Literal("manga"),
+  t.Literal("anime"),
 ])
 
 const stageProgressSchema = t.Object({
@@ -14,11 +14,11 @@ const stageProgressSchema = t.Object({
   mediaType: t.String(),
   label: t.String(),
   status: t.Union([
-    t.Literal('pending'),
-    t.Literal('running'),
-    t.Literal('completed'),
-    t.Literal('skipped'),
-    t.Literal('cancelled'),
+    t.Literal("pending"),
+    t.Literal("running"),
+    t.Literal("completed"),
+    t.Literal("skipped"),
+    t.Literal("cancelled"),
   ]),
   total: t.Number(),
   processed: t.Number(),
@@ -32,12 +32,12 @@ const stageProgressSchema = t.Object({
 const progressSnapshotSchema = t.Object({
   runId: t.Nullable(t.String()),
   status: t.Union([
-    t.Literal('idle'),
-    t.Literal('running'),
-    t.Literal('stopping'),
-    t.Literal('completed'),
-    t.Literal('cancelled'),
-    t.Literal('failed'),
+    t.Literal("idle"),
+    t.Literal("running"),
+    t.Literal("stopping"),
+    t.Literal("completed"),
+    t.Literal("cancelled"),
+    t.Literal("failed"),
   ]),
   startedAt: t.Nullable(t.String()),
   finishedAt: t.Nullable(t.String()),
@@ -65,7 +65,11 @@ const progressSnapshotSchema = t.Object({
   recentLogs: t.Array(
     t.Object({
       timestamp: t.String(),
-      level: t.Union([t.Literal('info'), t.Literal('warn'), t.Literal('error')]),
+      level: t.Union([
+        t.Literal("info"),
+        t.Literal("warn"),
+        t.Literal("error"),
+      ]),
       message: t.String(),
     })
   ),

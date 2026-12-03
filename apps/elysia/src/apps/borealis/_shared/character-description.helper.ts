@@ -1,4 +1,4 @@
-import { prisma } from '@NamelessLiberty/db'
+import { prisma } from "@NamelessLiberty/db"
 
 const ANILIST_CHAR_URL_REGEX =
   /https?:\/\/(?:www\.)?anilist\.co\/character\/(\d+)(?:\/[^\s)"\]<>]*)?/gi
@@ -12,7 +12,7 @@ export function extractAniListCharacterIds(description: string): number[] {
 
   const ids = new Set<number>()
   for (const match of description.matchAll(ANILIST_CHAR_URL_REGEX)) {
-    const parsed = Number.parseInt(match[1] ?? '', 10)
+    const parsed = Number.parseInt(match[1] ?? "", 10)
     if (Number.isInteger(parsed) && parsed > 0) {
       ids.add(parsed)
     }
@@ -29,7 +29,11 @@ export function rewriteAniListCharacterUrls(
   description: string,
   anilistToLocalId: ReadonlyMap<number, number>
 ): string {
-  if (!description || anilistToLocalId.size === 0 || !ANILIST_CHAR_HINT_REGEX.test(description)) {
+  if (
+    !description ||
+    anilistToLocalId.size === 0 ||
+    !ANILIST_CHAR_HINT_REGEX.test(description)
+  ) {
     return description
   }
 
@@ -37,15 +41,16 @@ export function rewriteAniListCharacterUrls(
     ANILIST_CHAR_URL_REGEX,
     (fullUrl: string, idStr: string, offset: number, source: string) => {
       const targetAnilistId = Number.parseInt(idStr, 10)
-      if (!Number.isInteger(targetAnilistId) || targetAnilistId <= 0) return fullUrl
+      if (!Number.isInteger(targetAnilistId) || targetAnilistId <= 0)
+        return fullUrl
 
       const localId = anilistToLocalId.get(targetAnilistId)
       if (!localId) return fullUrl
 
       const insideMarkdownParens =
         offset > 0 &&
-        source[offset - 1] === '(' &&
-        source[offset + fullUrl.length] === ')'
+        source[offset - 1] === "(" &&
+        source[offset + fullUrl.length] === ")"
 
       if (!insideMarkdownParens) {
         const trailingMatch = fullUrl.match(/([.,!?;:]+)$/)
@@ -73,9 +78,10 @@ export async function resolveCharacterDescriptionLinks(
   )
   if (uniqueCharIds.length === 0) return updatedDescriptions
 
-  const chars = await prisma.orm.public.Character
-    .where((c) => c.id.in(uniqueCharIds))
-    .select('id', 'anilistId', 'description')
+  const chars = await prisma.orm.public.Character.where((c) =>
+    c.id.in(uniqueCharIds)
+  )
+    .select("id", "anilistId", "description")
     .all()
 
   const anilistToLocal = new Map<number, number>(knownAnilistToLocal)
@@ -86,10 +92,13 @@ export async function resolveCharacterDescriptionLinks(
     if (char.anilistId) {
       anilistToLocal.set(char.anilistId, char.id)
     }
-    if (!char.description || !ANILIST_CHAR_HINT_REGEX.test(char.description)) continue
+    if (!char.description || !ANILIST_CHAR_HINT_REGEX.test(char.description))
+      continue
 
     candidates.push({ id: char.id, description: char.description })
-    for (const targetAnilistId of extractAniListCharacterIds(char.description)) {
+    for (const targetAnilistId of extractAniListCharacterIds(
+      char.description
+    )) {
       if (!anilistToLocal.has(targetAnilistId)) {
         missingAnilistIds.add(targetAnilistId)
       }
@@ -99,9 +108,10 @@ export async function resolveCharacterDescriptionLinks(
   if (candidates.length === 0) return updatedDescriptions
 
   if (missingAnilistIds.size > 0) {
-    const targets = await prisma.orm.public.Character
-      .where((c) => c.anilistId.in(Array.from(missingAnilistIds)))
-      .select('id', 'anilistId')
+    const targets = await prisma.orm.public.Character.where((c) =>
+      c.anilistId.in(Array.from(missingAnilistIds))
+    )
+      .select("id", "anilistId")
       .all()
 
     for (const target of targets) {
@@ -112,10 +122,12 @@ export async function resolveCharacterDescriptionLinks(
   }
 
   for (const candidate of candidates) {
-    const updatedDesc = rewriteAniListCharacterUrls(candidate.description, anilistToLocal)
+    const updatedDesc = rewriteAniListCharacterUrls(
+      candidate.description,
+      anilistToLocal
+    )
     if (updatedDesc !== candidate.description) {
-      await prisma.orm.public.Character
-        .where({ id: candidate.id })
+      await prisma.orm.public.Character.where({ id: candidate.id })
         .update({ description: updatedDesc })
         .catch(() => {})
       updatedDescriptions.set(candidate.id, updatedDesc)
@@ -141,9 +153,10 @@ export async function resolveSingleCharacterDescription(character: {
   const targetAnilistIds = extractAniListCharacterIds(description)
   if (targetAnilistIds.length === 0) return description
 
-  const targets = await prisma.orm.public.Character
-    .where((c) => c.anilistId.in(targetAnilistIds))
-    .select('id', 'anilistId')
+  const targets = await prisma.orm.public.Character.where((c) =>
+    c.anilistId.in(targetAnilistIds)
+  )
+    .select("id", "anilistId")
     .all()
 
   if (targets.length === 0) return description
@@ -157,8 +170,7 @@ export async function resolveSingleCharacterDescription(character: {
 
   const updatedDesc = rewriteAniListCharacterUrls(description, anilistToLocal)
   if (updatedDesc !== description) {
-    await prisma.orm.public.Character
-      .where({ id: character.id })
+    await prisma.orm.public.Character.where({ id: character.id })
       .update({ description: updatedDesc })
       .catch(() => {})
   }

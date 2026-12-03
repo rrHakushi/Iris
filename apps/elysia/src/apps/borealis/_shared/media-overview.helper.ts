@@ -1,7 +1,11 @@
-import { prisma, and, type MediaType } from '@NamelessLiberty/db'
+import { prisma, and, type MediaType } from "@NamelessLiberty/db"
 
 /** Top 16 characters for a media overview (MAIN first). */
-export async function fetchTopCharacters(mediaType: string, id: number, limit = 16) {
+export async function fetchTopCharacters(
+  mediaType: string,
+  id: number,
+  limit = 16
+) {
   // media_character has one row per (character, voice actor), so rows != characters.
   // Collect DISTINCT characters: MAIN first, then fill remaining slots with the rest.
   const BATCH = 100
@@ -10,17 +14,16 @@ export async function fetchTopCharacters(mediaType: string, id: number, limit = 
 
   const collect = async (main: boolean) => {
     for (let offset = 0; result.length < limit; offset += BATCH) {
-      const rows = await prisma.orm.public.MediaCharacter
-        .where((mc) =>
-          and(
-            mc.mediaType.eq(mediaType as MediaType),
-            mc.mediaId.eq(id),
-            main ? mc.role.eq('MAIN' as any) : mc.role.neq('MAIN' as any)
-          )
+      const rows = await prisma.orm.public.MediaCharacter.where((mc) =>
+        and(
+          mc.mediaType.eq(mediaType as MediaType),
+          mc.mediaId.eq(id),
+          main ? mc.role.eq("MAIN" as any) : mc.role.neq("MAIN" as any)
         )
+      )
         .orderBy((mc) => mc.id.asc())
-        .include('character')
-        .include('actor')
+        .include("character")
+        .include("actor")
         .offset(offset)
         .limit(BATCH)
         .all()
@@ -82,11 +85,15 @@ function unwrap(v: any): any[] {
 }
 
 export function flattenGenres(rows: any[] | undefined) {
-  return (rows || []).flatMap((g: any) => unwrap(g.genre)).map((ge: any) => ({ id: ge.id, name: ge.name }))
+  return (rows || [])
+    .flatMap((g: any) => unwrap(g.genre))
+    .map((ge: any) => ({ id: ge.id, name: ge.name }))
 }
 
 export function flattenTags(rows: any[] | undefined) {
-  return (rows || []).flatMap((t: any) => unwrap(t.tag)).map((te: any) => ({ id: te.id, name: te.name }))
+  return (rows || [])
+    .flatMap((t: any) => unwrap(t.tag))
+    .map((te: any) => ({ id: te.id, name: te.name }))
 }
 
 /** Normalised similar/catalog item (spec fields only). */
@@ -110,6 +117,6 @@ export function similarItem(c: any, year: unknown, format: unknown) {
 
 /** Read a key out of a Jsonb `images` blob (object keyed by provider). */
 export function imageSource(images: any, key: string) {
-  if (!images || typeof images !== 'object') return null
+  if (!images || typeof images !== "object") return null
   return images[key] ?? null
 }

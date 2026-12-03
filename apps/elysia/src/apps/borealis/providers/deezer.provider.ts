@@ -1,7 +1,7 @@
-import { LogFactory } from '@NamelessLiberty/logger'
-import { BaseMediaProvider } from '../_shared/base-provider'
+import { LogFactory } from "@NamelessLiberty/logger"
+import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory('Borealis:Provider:Deezer')
+const logger = new LogFactory("Borealis:Provider:Deezer")
 
 export interface DeezerTrackPayload {
   id: number
@@ -46,9 +46,9 @@ export interface DeezerAlbumPayload {
 
 export class DeezerProvider extends BaseMediaProvider {
   constructor() {
-    super('Deezer')
+    super("Deezer")
   }
-  private readonly baseUrl = 'https://api.deezer.com'
+  private readonly baseUrl = "https://api.deezer.com"
   private lastRequestTime = 0
   private readonly minDelayMs = 100 // 10 req/s
 
@@ -64,16 +64,19 @@ export class DeezerProvider extends BaseMediaProvider {
   private async fetchJson<T>(endpoint: string): Promise<T | null> {
     await this.waitForRateLimit()
     try {
-      const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint}`
+      const url = endpoint.startsWith("http")
+        ? endpoint
+        : `${this.baseUrl}${endpoint}`
       const res = await fetch(url, {
         headers: {
-          'User-Agent': 'IRIS-Platform/1.0 (https://iris.app)',
-          Accept: 'application/json',
+          "User-Agent": "IRIS-Platform/1.0 (https://iris.app)",
+          Accept: "application/json",
         },
       })
       if (!res.ok) return null
       const data = await res.json()
-      if (typeof data === 'object' && data !== null && 'error' in data) return null
+      if (typeof data === "object" && data !== null && "error" in data)
+        return null
       return data as T
     } catch {
       return null

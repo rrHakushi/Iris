@@ -1,6 +1,6 @@
-import { BaseService } from '../../../core/base/base.serv'
-import { prisma, and, or, toDate } from '@NamelessLiberty/db'
-import { cache } from '../../../core/utils/cache'
+import { BaseService } from "../../../core/base/base.serv"
+import { prisma, and, or, toDate } from "@NamelessLiberty/db"
+import { cache } from "../../../core/utils/cache"
 
 export interface CalendarQuery {
   start?: string
@@ -10,13 +10,7 @@ export interface CalendarQuery {
 }
 
 export type CalendarMediaType =
-  | 'anime'
-  | 'manga'
-  | 'movie'
-  | 'tv'
-  | 'game'
-  | 'book'
-  | 'music'
+  "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music"
 
 export interface CalendarItem {
   id: string
@@ -52,16 +46,16 @@ export interface CalendarResponse {
 const CALENDAR_CACHE_TTL = 24 * 60 * 60 // 24 hours
 
 const TYPE_ALIAS_MAP: Record<string, CalendarMediaType> = {
-  movies: 'movie',
-  movie: 'movie',
-  games: 'game',
-  game: 'game',
-  books: 'book',
-  book: 'book',
-  anime: 'anime',
-  manga: 'manga',
-  tv: 'tv',
-  music: 'music',
+  movies: "movie",
+  movie: "movie",
+  games: "game",
+  game: "game",
+  books: "book",
+  book: "book",
+  anime: "anime",
+  manga: "manga",
+  tv: "tv",
+  music: "music",
 }
 
 export class BorealisCalendarServ extends BaseService {
@@ -79,8 +73,8 @@ export class BorealisCalendarServ extends BaseService {
     )
 
     const startParam =
-      typeof query?.start === 'string' ? query.start : undefined
-    const endParam = typeof query?.end === 'string' ? query.end : undefined
+      typeof query?.start === "string" ? query.start : undefined
+    const endParam = typeof query?.end === "string" ? query.end : undefined
 
     const startDate = startParam ? new Date(startParam) : defaultStart
     const endDate = endParam ? new Date(endParam) : defaultEnd
@@ -93,11 +87,11 @@ export class BorealisCalendarServ extends BaseService {
 
     // 2. Resolve requested types with normalization & aliases
     const typesParam =
-      typeof query?.types === 'string' ? query.types : undefined
+      typeof query?.types === "string" ? query.types : undefined
     const rawTypes = typesParam
       ? typesParam
           .toLowerCase()
-          .split(',')
+          .split(",")
           .map((t) => t.trim())
           .filter(Boolean)
           .map((t) => (TYPE_ALIAS_MAP[t] ?? t) as CalendarMediaType)
@@ -109,8 +103,8 @@ export class BorealisCalendarServ extends BaseService {
     // 3. Resolve list filter & authentication
     const onlyInLists =
       query?.onlyInLists === true ||
-      query?.onlyInLists === 'true' ||
-      query?.onlyInLists === '1'
+      query?.onlyInLists === "true" ||
+      query?.onlyInLists === "1"
 
     const currentUserId = userId ?? null
 
@@ -137,11 +131,11 @@ export class BorealisCalendarServ extends BaseService {
     }
 
     // 4. Cache resolution
-    const startKey = validStart.toISOString().split('T')[0]
-    const endKey = validEnd.toISOString().split('T')[0]
-    const typesKey = rawTypes.slice().sort().join(',') || 'all'
+    const startKey = validStart.toISOString().split("T")[0]
+    const endKey = validEnd.toISOString().split("T")[0]
+    const typesKey = rawTypes.slice().sort().join(",") || "all"
     const userScope =
-      onlyInLists && currentUserId ? `user:${currentUserId}` : 'public'
+      onlyInLists && currentUserId ? `user:${currentUserId}` : "public"
     const cacheKey = `calendar:${startKey}:${endKey}:${typesKey}:${userScope}`
 
     return await cache.getOrSet(
@@ -160,59 +154,59 @@ export class BorealisCalendarServ extends BaseService {
           userMusicIds,
         ] = currentUserId
           ? await Promise.all([
-              isRequested('anime')
+              isRequested("anime")
                 ? prisma.orm.public.AnimeList.where((l) =>
                     l.userId.eq(currentUserId)
                   )
-                    .select('animeId')
+                    .select("animeId")
                     .all()
                     .then((rows) => new Set(rows.map((r) => r.animeId)))
                 : Promise.resolve(new Set<number>()),
-              isRequested('manga')
+              isRequested("manga")
                 ? prisma.orm.public.MangaList.where((l) =>
                     l.userId.eq(currentUserId)
                   )
-                    .select('mangaId')
+                    .select("mangaId")
                     .all()
                     .then((rows) => new Set(rows.map((r) => r.mangaId)))
                 : Promise.resolve(new Set<number>()),
-              isRequested('game')
+              isRequested("game")
                 ? prisma.orm.public.GameList.where((l) =>
                     l.userId.eq(currentUserId)
                   )
-                    .select('gameId')
+                    .select("gameId")
                     .all()
                     .then((rows) => new Set(rows.map((r) => r.gameId)))
                 : Promise.resolve(new Set<number>()),
-              isRequested('book')
+              isRequested("book")
                 ? prisma.orm.public.BookList.where((l) =>
                     l.userId.eq(currentUserId)
                   )
-                    .select('bookId')
+                    .select("bookId")
                     .all()
                     .then((rows) => new Set(rows.map((r) => r.bookId)))
                 : Promise.resolve(new Set<number>()),
-              isRequested('movie')
+              isRequested("movie")
                 ? prisma.orm.public.MovieList.where((l) =>
                     l.userId.eq(currentUserId)
                   )
-                    .select('movieId')
+                    .select("movieId")
                     .all()
                     .then((rows) => new Set(rows.map((r) => r.movieId)))
                 : Promise.resolve(new Set<number>()),
-              isRequested('tv')
+              isRequested("tv")
                 ? prisma.orm.public.TvList.where((l) =>
                     l.userId.eq(currentUserId)
                   )
-                    .select('tvId')
+                    .select("tvId")
                     .all()
                     .then((rows) => new Set(rows.map((r) => r.tvId)))
                 : Promise.resolve(new Set<number>()),
-              isRequested('music')
+              isRequested("music")
                 ? prisma.orm.public.MusicList.where((l) =>
                     l.userId.eq(currentUserId)
                   )
-                    .select('musicId')
+                    .select("musicId")
                     .all()
                     .then((rows) => new Set(rows.map((r) => r.musicId)))
                 : Promise.resolve(new Set<number>()),
@@ -237,7 +231,7 @@ export class BorealisCalendarServ extends BaseService {
           musicList,
         ] = await Promise.all([
           // Anime: airing schedule
-          isRequested('anime') && (!onlyInLists || userAnimeIds.size > 0)
+          isRequested("anime") && (!onlyInLists || userAnimeIds.size > 0)
             ? (() => {
                 let q = prisma.orm.public.AnimeAiringSchedule.where((s) =>
                   and(s.airingAt.gte(validStart), s.airingAt.lte(validEnd))
@@ -246,16 +240,16 @@ export class BorealisCalendarServ extends BaseService {
                   q = q.where((s) => s.animeId.in(Array.from(userAnimeIds)))
                 }
                 return q
-                  .include('anime', (a) =>
+                  .include("anime", (a) =>
                     a.select(
-                      'id',
-                      'titlePrimary',
-                      'titleSecondary',
-                      'titleNative',
-                      'coverImage',
-                      'bannerImage',
-                      'format',
-                      'status'
+                      "id",
+                      "titlePrimary",
+                      "titleSecondary",
+                      "titleNative",
+                      "coverImage",
+                      "bannerImage",
+                      "format",
+                      "status"
                     )
                   )
                   .orderBy((s) => s.airingAt.asc())
@@ -265,7 +259,7 @@ export class BorealisCalendarServ extends BaseService {
             : Promise.resolve([]),
 
           // Manga: start dates / end dates
-          isRequested('manga') && (!onlyInLists || userMangaIds.size > 0)
+          isRequested("manga") && (!onlyInLists || userMangaIds.size > 0)
             ? (() => {
                 let q = prisma.orm.public.Manga.where((m) =>
                   or(
@@ -284,22 +278,22 @@ export class BorealisCalendarServ extends BaseService {
                 }
                 return q
                   .select(
-                    'id',
-                    'titlePrimary',
-                    'titleSecondary',
-                    'titleNative',
-                    'coverImage',
-                    'bannerImage',
-                    'format',
-                    'status',
-                    'startDateYear',
-                    'startDateMonth',
-                    'startDateDay',
-                    'endDateYear',
-                    'endDateMonth',
-                    'endDateDay',
-                    'chapterCount',
-                    'volumeCount'
+                    "id",
+                    "titlePrimary",
+                    "titleSecondary",
+                    "titleNative",
+                    "coverImage",
+                    "bannerImage",
+                    "format",
+                    "status",
+                    "startDateYear",
+                    "startDateMonth",
+                    "startDateDay",
+                    "endDateYear",
+                    "endDateMonth",
+                    "endDateDay",
+                    "chapterCount",
+                    "volumeCount"
                   )
                   .limit(200)
                   .all()
@@ -307,7 +301,7 @@ export class BorealisCalendarServ extends BaseService {
             : Promise.resolve([]),
 
           // Games: releaseDate with fallback to releaseDateYear/Month/Day
-          isRequested('game') && (!onlyInLists || userGameIds.size > 0)
+          isRequested("game") && (!onlyInLists || userGameIds.size > 0)
             ? (() => {
                 let q = prisma.orm.public.Game.where((g) =>
                   or(
@@ -326,18 +320,18 @@ export class BorealisCalendarServ extends BaseService {
                 }
                 return q
                   .select(
-                    'id',
-                    'titlePrimary',
-                    'titleSecondary',
-                    'titleNative',
-                    'coverImage',
-                    'bannerImage',
-                    'releaseDate',
-                    'releaseDateYear',
-                    'releaseDateMonth',
-                    'releaseDateDay',
-                    'platforms',
-                    'status'
+                    "id",
+                    "titlePrimary",
+                    "titleSecondary",
+                    "titleNative",
+                    "coverImage",
+                    "bannerImage",
+                    "releaseDate",
+                    "releaseDateYear",
+                    "releaseDateMonth",
+                    "releaseDateDay",
+                    "platforms",
+                    "status"
                   )
                   .limit(200)
                   .all()
@@ -345,7 +339,7 @@ export class BorealisCalendarServ extends BaseService {
             : Promise.resolve([]),
 
           // Books: releaseDate with fallback to releaseDateYear/Month/Day
-          isRequested('book') && (!onlyInLists || userBookIds.size > 0)
+          isRequested("book") && (!onlyInLists || userBookIds.size > 0)
             ? (() => {
                 let q = prisma.orm.public.Book.where((b) =>
                   or(
@@ -364,18 +358,18 @@ export class BorealisCalendarServ extends BaseService {
                 }
                 return q
                   .select(
-                    'id',
-                    'titlePrimary',
-                    'titleSecondary',
-                    'coverImage',
-                    'bannerImage',
-                    'releaseDate',
-                    'releaseDateYear',
-                    'releaseDateMonth',
-                    'releaseDateDay',
-                    'authors',
-                    'series',
-                    'format'
+                    "id",
+                    "titlePrimary",
+                    "titleSecondary",
+                    "coverImage",
+                    "bannerImage",
+                    "releaseDate",
+                    "releaseDateYear",
+                    "releaseDateMonth",
+                    "releaseDateDay",
+                    "authors",
+                    "series",
+                    "format"
                   )
                   .limit(200)
                   .all()
@@ -383,7 +377,7 @@ export class BorealisCalendarServ extends BaseService {
             : Promise.resolve([]),
 
           // Movies: releaseDateYear / month / day
-          isRequested('movie') && (!onlyInLists || userMovieIds.size > 0)
+          isRequested("movie") && (!onlyInLists || userMovieIds.size > 0)
             ? (() => {
                 let q = prisma.orm.public.Movie.where((m) =>
                   and(
@@ -396,17 +390,17 @@ export class BorealisCalendarServ extends BaseService {
                 }
                 return q
                   .select(
-                    'id',
-                    'titlePrimary',
-                    'titleSecondary',
-                    'titleNative',
-                    'coverImage',
-                    'bannerImage',
-                    'releaseDateYear',
-                    'releaseDateMonth',
-                    'releaseDateDay',
-                    'runtime',
-                    'status'
+                    "id",
+                    "titlePrimary",
+                    "titleSecondary",
+                    "titleNative",
+                    "coverImage",
+                    "bannerImage",
+                    "releaseDateYear",
+                    "releaseDateMonth",
+                    "releaseDateDay",
+                    "runtime",
+                    "status"
                   )
                   .limit(200)
                   .all()
@@ -414,7 +408,7 @@ export class BorealisCalendarServ extends BaseService {
             : Promise.resolve([]),
 
           // TV: tvEpisode airDate with season
-          isRequested('tv') && (!onlyInLists || userTvIds.size > 0)
+          isRequested("tv") && (!onlyInLists || userTvIds.size > 0)
             ? (() => {
                 let q = prisma.orm.public.TvEpisode.where((e) =>
                   and(e.airDate.gte(validStart), e.airDate.lte(validEnd))
@@ -423,19 +417,19 @@ export class BorealisCalendarServ extends BaseService {
                   q = q.where((e) => e.tvId.in(Array.from(userTvIds)))
                 }
                 return q
-                  .include('tv', (t) =>
+                  .include("tv", (t) =>
                     t.select(
-                      'id',
-                      'titlePrimary',
-                      'titleSecondary',
-                      'titleNative',
-                      'coverImage',
-                      'bannerImage',
-                      'status'
+                      "id",
+                      "titlePrimary",
+                      "titleSecondary",
+                      "titleNative",
+                      "coverImage",
+                      "bannerImage",
+                      "status"
                     )
                   )
-                  .include('season', (s) =>
-                    s.select('seasonNumber', 'titlePrimary')
+                  .include("season", (s) =>
+                    s.select("seasonNumber", "titlePrimary")
                   )
                   .orderBy((e) => e.airDate.asc())
                   .limit(200)
@@ -444,7 +438,7 @@ export class BorealisCalendarServ extends BaseService {
             : Promise.resolve([]),
 
           // Music: releaseDate with fallback to releaseDateYear/Month/Day
-          isRequested('music') && (!onlyInLists || userMusicIds.size > 0)
+          isRequested("music") && (!onlyInLists || userMusicIds.size > 0)
             ? (() => {
                 let q = prisma.orm.public.Music.where((m) =>
                   or(
@@ -463,17 +457,17 @@ export class BorealisCalendarServ extends BaseService {
                 }
                 return q
                   .select(
-                    'id',
-                    'titlePrimary',
-                    'titleSecondary',
-                    'coverImage',
-                    'releaseDate',
-                    'releaseDateYear',
-                    'releaseDateMonth',
-                    'releaseDateDay',
-                    'type',
-                    'artistName',
-                    'recordType'
+                    "id",
+                    "titlePrimary",
+                    "titleSecondary",
+                    "coverImage",
+                    "releaseDate",
+                    "releaseDateYear",
+                    "releaseDateMonth",
+                    "releaseDateDay",
+                    "type",
+                    "artistName",
+                    "recordType"
                   )
                   .limit(200)
                   .all()
@@ -486,7 +480,7 @@ export class BorealisCalendarServ extends BaseService {
           if (!schedule.anime) continue
           calendarItems.push({
             id: `anime-${schedule.id}`,
-            mediaType: 'anime',
+            mediaType: "anime",
             mediaId: schedule.anime.id,
             title: schedule.anime.titlePrimary,
             titleSecondary: schedule.anime.titleSecondary,
@@ -517,7 +511,7 @@ export class BorealisCalendarServ extends BaseService {
             if (startD >= validStart && startD <= validEnd) {
               calendarItems.push({
                 id: `manga-start-${manga.id}`,
-                mediaType: 'manga',
+                mediaType: "manga",
                 mediaId: manga.id,
                 title: manga.titlePrimary,
                 titleSecondary: manga.titleSecondary,
@@ -525,10 +519,10 @@ export class BorealisCalendarServ extends BaseService {
                 coverImage: manga.coverImage,
                 bannerImage: manga.bannerImage,
                 releaseDate: startD.toISOString(),
-                detail: 'Publishing Start',
+                detail: "Publishing Start",
                 format: manga.format,
                 status: manga.status,
-                eventKind: 'START',
+                eventKind: "START",
                 inUserList,
               })
             }
@@ -545,7 +539,7 @@ export class BorealisCalendarServ extends BaseService {
             if (endD >= validStart && endD <= validEnd) {
               calendarItems.push({
                 id: `manga-end-${manga.id}`,
-                mediaType: 'manga',
+                mediaType: "manga",
                 mediaId: manga.id,
                 title: manga.titlePrimary,
                 titleSecondary: manga.titleSecondary,
@@ -553,10 +547,10 @@ export class BorealisCalendarServ extends BaseService {
                 coverImage: manga.coverImage,
                 bannerImage: manga.bannerImage,
                 releaseDate: endD.toISOString(),
-                detail: 'Publishing End',
+                detail: "Publishing End",
                 format: manga.format,
                 status: manga.status,
-                eventKind: 'END',
+                eventKind: "END",
                 inUserList,
               })
             }
@@ -582,12 +576,12 @@ export class BorealisCalendarServ extends BaseService {
             const platforms = game.platforms as string[] | null
             const platformText =
               platforms && platforms.length > 0
-                ? platforms.slice(0, 2).join(', ')
-                : 'Game Launch'
+                ? platforms.slice(0, 2).join(", ")
+                : "Game Launch"
 
             calendarItems.push({
               id: `game-${game.id}`,
-              mediaType: 'game',
+              mediaType: "game",
               mediaId: game.id,
               title: game.titlePrimary,
               titleSecondary: game.titleSecondary,
@@ -622,11 +616,11 @@ export class BorealisCalendarServ extends BaseService {
             const authorText =
               authors && authors.length > 0
                 ? authors[0]
-                : book.series || 'Book Release'
+                : book.series || "Book Release"
 
             calendarItems.push({
               id: `book-${book.id}`,
-              mediaType: 'book',
+              mediaType: "book",
               mediaId: book.id,
               title: book.titlePrimary,
               titleSecondary: book.titleSecondary,
@@ -654,7 +648,7 @@ export class BorealisCalendarServ extends BaseService {
             if (rDate >= validStart && rDate <= validEnd) {
               calendarItems.push({
                 id: `movie-${movie.id}`,
-                mediaType: 'movie',
+                mediaType: "movie",
                 mediaId: movie.id,
                 title: movie.titlePrimary,
                 titleSecondary: movie.titleSecondary,
@@ -662,7 +656,7 @@ export class BorealisCalendarServ extends BaseService {
                 coverImage: movie.coverImage,
                 bannerImage: movie.bannerImage,
                 releaseDate: rDate.toISOString(),
-                detail: movie.runtime ? `${movie.runtime}m` : 'Movie Premiere',
+                detail: movie.runtime ? `${movie.runtime}m` : "Movie Premiere",
                 status: movie.status,
                 inUserList: userMovieIds.has(movie.id),
               })
@@ -679,7 +673,7 @@ export class BorealisCalendarServ extends BaseService {
 
           calendarItems.push({
             id: `tv-ep-${ep.id}`,
-            mediaType: 'tv',
+            mediaType: "tv",
             mediaId: ep.tv.id,
             title: ep.tv.titlePrimary,
             titleSecondary: ep.tv.titleSecondary,
@@ -712,14 +706,14 @@ export class BorealisCalendarServ extends BaseService {
           }
 
           if (rDate && rDate >= validStart && rDate <= validEnd) {
-            const typeLabel = music.type === 'ALBUM' ? 'Album' : 'Track'
+            const typeLabel = music.type === "ALBUM" ? "Album" : "Track"
             const detailText = music.artistName
               ? `${music.artistName} • ${typeLabel}`
               : typeLabel
 
             calendarItems.push({
               id: `music-${music.id}`,
-              mediaType: 'music',
+              mediaType: "music",
               mediaId: music.id,
               title: music.titlePrimary,
               titleSecondary: music.titleSecondary,

@@ -1,8 +1,8 @@
-import { prisma, toDate, normalizeMediaStatus } from '@NamelessLiberty/db'
-import { LogFactory, c } from '@NamelessLiberty/logger'
-import type { MediaType } from '../sync/media.queue'
+import { prisma, toDate, normalizeMediaStatus } from "@NamelessLiberty/db"
+import { LogFactory, c } from "@NamelessLiberty/logger"
+import type { MediaType } from "../sync/media.queue"
 
-const logger = new LogFactory('Borealis:Freshness')
+const logger = new LogFactory("Borealis:Freshness")
 
 export interface FreshnessRecord {
   updatedAt?: Date | string | null
@@ -18,7 +18,7 @@ export interface FreshnessRecord {
 export interface FreshnessEvaluation {
   isFresh: boolean
   isHydrated: boolean
-  statusGroup: 'three-months' | 'one-week'
+  statusGroup: "three-months" | "one-week"
   reason: string
 }
 
@@ -26,7 +26,7 @@ export interface FreshnessEvaluation {
  * Unified statuses considered finished: released or cancelled.
  * Media with these statuses must be at least 3 calendar months old to be eligible for update.
  */
-export const THREE_MONTH_STATUSES = new Set(['RELEASED', 'CANCELLED'])
+export const THREE_MONTH_STATUSES = new Set(["RELEASED", "CANCELLED"])
 
 /**
  * Normalizes a date to midnight (00:00:00.000) so time of day is completely ignored
@@ -42,24 +42,43 @@ export function normalizeToStartOfDay(date: Date | string | number): Date {
  * Checks if a record has completed its initial external provider data fetch.
  * Stubs created with null provider timestamps are unhydrated and must always be fetched.
  */
-export function isRecordHydrated(mediaType: MediaType, record: FreshnessRecord): boolean {
+export function isRecordHydrated(
+  mediaType: MediaType,
+  record: FreshnessRecord
+): boolean {
   switch (mediaType) {
-    case 'ANIME':
-    case 'MANGA':
-      return record.alUpdatedAt !== null && record.alUpdatedAt !== undefined && record.alUpdatedAt > 0
-    case 'TV':
-    case 'MOVIE':
-      return record.tvdbUpdatedAt !== null && record.tvdbUpdatedAt !== undefined && record.tvdbUpdatedAt > 0
-    case 'BOOK':
+    case "ANIME":
+    case "MANGA":
+      return (
+        record.alUpdatedAt !== null &&
+        record.alUpdatedAt !== undefined &&
+        record.alUpdatedAt > 0
+      )
+    case "TV":
+    case "MOVIE":
+      return (
+        record.tvdbUpdatedAt !== null &&
+        record.tvdbUpdatedAt !== undefined &&
+        record.tvdbUpdatedAt > 0
+      )
+    case "BOOK":
       return (
         record.googleBooksUpdatedAt !== null &&
         record.googleBooksUpdatedAt !== undefined &&
         record.googleBooksUpdatedAt > 0
       )
-    case 'GAME':
-      return record.igdbUpdatedAt !== null && record.igdbUpdatedAt !== undefined && record.igdbUpdatedAt > 0
-    case 'MUSIC':
-      return record.deezerUpdatedAt !== null && record.deezerUpdatedAt !== undefined && record.deezerUpdatedAt > 0
+    case "GAME":
+      return (
+        record.igdbUpdatedAt !== null &&
+        record.igdbUpdatedAt !== undefined &&
+        record.igdbUpdatedAt > 0
+      )
+    case "MUSIC":
+      return (
+        record.deezerUpdatedAt !== null &&
+        record.deezerUpdatedAt !== undefined &&
+        record.deezerUpdatedAt > 0
+      )
     default:
       return true
   }
@@ -84,8 +103,8 @@ export function evaluateRecordFreshness(
     return {
       isFresh: false,
       isHydrated: false,
-      statusGroup: 'one-week',
-      reason: 'Record does not exist or has no updatedAt timestamp',
+      statusGroup: "one-week",
+      reason: "Record does not exist or has no updatedAt timestamp",
     }
   }
 
@@ -94,8 +113,8 @@ export function evaluateRecordFreshness(
     return {
       isFresh: false,
       isHydrated: false,
-      statusGroup: 'one-week',
-      reason: 'Unhydrated stub (missing provider sync timestamp)',
+      statusGroup: "one-week",
+      reason: "Unhydrated stub (missing provider sync timestamp)",
     }
   }
 
@@ -113,10 +132,10 @@ export function evaluateRecordFreshness(
     return {
       isFresh,
       isHydrated: true,
-      statusGroup: 'three-months',
+      statusGroup: "three-months",
       reason: isFresh
-        ? `Status "${normStatus}" is fresh until ${targetDate.toISOString().split('T')[0]}`
-        : `Status "${normStatus}" reached 3-month threshold (${targetDate.toISOString().split('T')[0]})`,
+        ? `Status "${normStatus}" is fresh until ${targetDate.toISOString().split("T")[0]}`
+        : `Status "${normStatus}" reached 3-month threshold (${targetDate.toISOString().split("T")[0]})`,
     }
   } else {
     const targetDate = new Date(lastUpdated)
@@ -126,10 +145,10 @@ export function evaluateRecordFreshness(
     return {
       isFresh,
       isHydrated: true,
-      statusGroup: 'one-week',
+      statusGroup: "one-week",
       reason: isFresh
-        ? `Status "${normStatus || 'UNKNOWN'}" is fresh until ${targetDate.toISOString().split('T')[0]}`
-        : `Status "${normStatus || 'UNKNOWN'}" reached 1-week threshold (${targetDate.toISOString().split('T')[0]})`,
+        ? `Status "${normStatus || "UNKNOWN"}" is fresh until ${targetDate.toISOString().split("T")[0]}`
+        : `Status "${normStatus || "UNKNOWN"}" reached 1-week threshold (${targetDate.toISOString().split("T")[0]})`,
     }
   }
 }
@@ -146,9 +165,9 @@ export async function getEntityFreshness(
 
   try {
     switch (mediaType) {
-      case 'ANIME': {
+      case "ANIME": {
         const res = await prisma.orm.public.Anime.where({ id: mediaId })
-          .select('updatedAt', 'status', 'alUpdatedAt')
+          .select("updatedAt", "status", "alUpdatedAt")
           .first()
         if (res) {
           record = {
@@ -159,9 +178,9 @@ export async function getEntityFreshness(
         }
         break
       }
-      case 'MANGA': {
+      case "MANGA": {
         const res = await prisma.orm.public.Manga.where({ id: mediaId })
-          .select('updatedAt', 'status', 'alUpdatedAt')
+          .select("updatedAt", "status", "alUpdatedAt")
           .first()
         if (res) {
           record = {
@@ -172,9 +191,9 @@ export async function getEntityFreshness(
         }
         break
       }
-      case 'TV': {
+      case "TV": {
         const res = await prisma.orm.public.Tv.where({ id: mediaId })
-          .select('updatedAt', 'status', 'tvdbUpdatedAt')
+          .select("updatedAt", "status", "tvdbUpdatedAt")
           .first()
         if (res) {
           record = {
@@ -185,9 +204,9 @@ export async function getEntityFreshness(
         }
         break
       }
-      case 'MOVIE': {
+      case "MOVIE": {
         const res = await prisma.orm.public.Movie.where({ id: mediaId })
-          .select('updatedAt', 'status', 'tvdbUpdatedAt')
+          .select("updatedAt", "status", "tvdbUpdatedAt")
           .first()
         if (res) {
           record = {
@@ -198,9 +217,9 @@ export async function getEntityFreshness(
         }
         break
       }
-      case 'BOOK': {
+      case "BOOK": {
         const res = await prisma.orm.public.Book.where({ id: mediaId })
-          .select('updatedAt', 'status', 'googleBooksUpdatedAt')
+          .select("updatedAt", "status", "googleBooksUpdatedAt")
           .first()
         if (res) {
           record = {
@@ -211,9 +230,9 @@ export async function getEntityFreshness(
         }
         break
       }
-      case 'GAME': {
+      case "GAME": {
         const res = await prisma.orm.public.Game.where({ id: mediaId })
-          .select('updatedAt', 'status', 'igdbUpdatedAt')
+          .select("updatedAt", "status", "igdbUpdatedAt")
           .first()
         if (res) {
           record = {
@@ -224,9 +243,9 @@ export async function getEntityFreshness(
         }
         break
       }
-      case 'MUSIC': {
+      case "MUSIC": {
         const res = await prisma.orm.public.Music.where({ id: mediaId })
-          .select('updatedAt', 'status', 'deezerUpdatedAt')
+          .select("updatedAt", "status", "deezerUpdatedAt")
           .first()
         if (res) {
           record = {
@@ -239,12 +258,14 @@ export async function getEntityFreshness(
       }
     }
   } catch (err: any) {
-    logger.warn(`Failed to query ${mediaType} #${mediaId} for freshness check: ${err?.message || err}`)
+    logger.warn(
+      `Failed to query ${mediaType} #${mediaId} for freshness check: ${err?.message || err}`
+    )
     return {
       isFresh: false,
       isHydrated: false,
-      statusGroup: 'one-week',
-      reason: 'Failed to query database',
+      statusGroup: "one-week",
+      reason: "Failed to query database",
     }
   }
 

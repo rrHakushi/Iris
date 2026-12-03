@@ -15,7 +15,10 @@ export interface IrisDocManifestEntry {
 }
 
 function resolveIrisDocsDir(): string {
-  const fallback = path.resolve(process.cwd(), "../../Docs/apps/elysia/iris-page")
+  const fallback = path.resolve(
+    process.cwd(),
+    "../../Docs/apps/elysia/iris-page"
+  )
   const candidates = [
     path.resolve(process.cwd(), "Docs/apps/elysia/iris-page"),
     fallback,

@@ -1,6 +1,6 @@
-import { prisma, and, or } from '@NamelessLiberty/db'
-import { getProfileCustomization } from '@NamelessLiberty/shared'
-import { BaseService } from '../../../core/base/base.serv'
+import { prisma, and, or } from "@NamelessLiberty/db"
+import { getProfileCustomization } from "@NamelessLiberty/shared"
+import { BaseService } from "../../../core/base/base.serv"
 
 export interface PaginationMeta {
   page: number
@@ -26,9 +26,9 @@ export abstract class BaseBorealisMediaService extends BaseService {
    * Parses a comma-separated query parameter into trimmed non-empty strings.
    */
   protected parseCsvList(val?: unknown): string[] {
-    if (!val || typeof val !== 'string') return []
+    if (!val || typeof val !== "string") return []
     return val
-      .split(',')
+      .split(",")
       .map((s) => s.trim())
       .filter(Boolean)
   }
@@ -51,7 +51,12 @@ export abstract class BaseBorealisMediaService extends BaseService {
     maxLimit = 100
   ) {
     // Step 1: Normalize page and clamp limit
-    const { page, limit } = this.clampPagination(query?.page, query?.limit, defaultLimit, maxLimit)
+    const { page, limit } = this.clampPagination(
+      query?.page,
+      query?.limit,
+      defaultLimit,
+      maxLimit
+    )
     // Step 2: Disable offset skip when cursor pagination is active
     const skip = query?.cursor ? 0 : (page - 1) * limit
     return { page, limit, skip }
@@ -68,7 +73,8 @@ export abstract class BaseBorealisMediaService extends BaseService {
     hasCursor?: boolean
   ): PaginationMeta {
     const totalPages = Math.max(1, Math.ceil(total / limit))
-    const nextCursor = items.length === limit ? (items[items.length - 1]?.id ?? null) : null
+    const nextCursor =
+      items.length === limit ? (items[items.length - 1]?.id ?? null) : null
     return {
       page,
       limit,
@@ -83,14 +89,16 @@ export abstract class BaseBorealisMediaService extends BaseService {
   /**
    * Resolves accepted friend user IDs for the authenticated caller.
    */
-  protected async getAcceptedFriendIds(userId?: string | null): Promise<string[]> {
+  protected async getAcceptedFriendIds(
+    userId?: string | null
+  ): Promise<string[]> {
     if (!userId) return []
 
     // Step 1: Query friendships in either direction
     const friendships = await prisma.orm.public.Friend.where((f) =>
       or(f.userId.eq(userId), f.friendId.eq(userId))
     )
-      .select('userId', 'friendId')
+      .select("userId", "friendId")
       .all()
 
     // Step 2: Return the opposite participant IDs
@@ -107,7 +115,8 @@ export abstract class BaseBorealisMediaService extends BaseService {
   }) {
     const profile = getProfileCustomization(user.customization)
     const displayName =
-      typeof profile.displayName === 'string' && profile.displayName.trim().length > 0
+      typeof profile.displayName === "string" &&
+      profile.displayName.trim().length > 0
         ? profile.displayName.trim()
         : null
 

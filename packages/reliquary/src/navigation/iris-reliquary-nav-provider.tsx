@@ -3,11 +3,7 @@
 import React, { useMemo } from "react"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import {
-  IconHierarchy2,
-  IconPlus,
-  IconSettings,
-} from "@tabler/icons-react"
+import { IconHierarchy2, IconPlus, IconSettings } from "@tabler/icons-react"
 import type { ReliquarySidebarNode } from "@NamelessLiberty/shared"
 import { useSession } from "@/context/session-context"
 import { useReliquarySidebarConfig } from "../config/reliquary-sidebar-config"
@@ -61,12 +57,8 @@ export function IrisReliquaryNavProvider({
   const baseConfig = useReliquarySidebarConfig(session)
   const pathname = usePathname() || ""
   const t = useTranslations("reliquary")
-  const {
-    activeDoc,
-    openAddPage,
-    openStructure,
-    openSettings,
-  } = useReliquaryContext()
+  const { activeDoc, openAddPage, openStructure, openSettings } =
+    useReliquaryContext()
 
   const combinedConfig: SidebarConfig = useMemo(() => {
     if (!activeDoc || !pathname.startsWith(`/reliquary/${activeDoc.id}`)) {
@@ -80,20 +72,21 @@ export function IrisReliquaryNavProvider({
         dataKey: `reliquary-overview:${activeDoc.id}`,
         href: overviewHref,
         isActive: pathname === overviewHref,
-        icon: (
-          <DynamicIcon name={activeDoc.icon || "IconBook"} size={16} />
-        ),
+        icon: <DynamicIcon name={activeDoc.icon || "IconBook"} size={16} />,
       },
-      ...mapTreeToChildren(activeDoc.sidebarConfig, activeDoc.id, pathname, 1).map(
-        (node): SidebarItem => ({
-          label: node.label,
-          dataKey: node.dataKey,
-          href: node.href,
-          isActive: node.isActive,
-          icon: node.icon,
-          children: node.children,
-        })
-      ),
+      ...mapTreeToChildren(
+        activeDoc.sidebarConfig,
+        activeDoc.id,
+        pathname,
+        1
+      ).map((node): SidebarItem => ({
+        label: node.label,
+        dataKey: node.dataKey,
+        href: node.href,
+        isActive: node.isActive,
+        icon: node.icon,
+        children: node.children,
+      })),
     ]
 
     const sectionActions = (
@@ -180,22 +173,19 @@ export function IrisReliquaryNavProvider({
       {position === "left" && <IrisSidebar initialConfig={sidebarConfig} />}
       <SidebarInset
         className={cn(
-          "no-scrollbar flex flex-1 min-h-0 min-w-0 flex-col overflow-y-auto bg-background pt-0 md:border md:border-border",
+          "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background pt-0 md:border md:border-border",
           isRight &&
             (state === "collapsed"
               ? "md:m-2 md:rounded-2xl md:shadow-sm"
               : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
-          isTop &&
-            "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
+          isTop && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
           isBottom &&
             "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"
         )}
       >
         {position === "top" && <IrisSidebar initialConfig={sidebarConfig} />}
         {children}
-        {position === "bottom" && (
-          <IrisSidebar initialConfig={sidebarConfig} />
-        )}
+        {position === "bottom" && <IrisSidebar initialConfig={sidebarConfig} />}
       </SidebarInset>
       {position === "right" && <IrisSidebar initialConfig={sidebarConfig} />}
     </div>

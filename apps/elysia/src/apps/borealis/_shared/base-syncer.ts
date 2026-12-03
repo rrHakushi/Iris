@@ -1,4 +1,4 @@
-import { LogFactory } from '@NamelessLiberty/logger'
+import { LogFactory } from "@NamelessLiberty/logger"
 
 /**
  * Abstract base class for Borealis entity and preview synchronization engines.
