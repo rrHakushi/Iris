@@ -1,5 +1,6 @@
 import { prisma } from "@NamelessLiberty/db"
 import { BaseMediaStatsService } from "./_base/base-stats.serv"
+import { BOREALIS_MATH, BOREALIS_TIME, CACHE_TTL, TIME } from "../constants"
 import { cache } from "../../../core/utils/cache"
 
 export interface PeriodFilter {
@@ -159,17 +160,22 @@ function resolveDateRange(period?: PeriodFilter): {
   const year = period.year ?? currentYear
 
   if (period.month) {
-    const m = Math.max(1, Math.min(12, period.month))
+    const m = Math.max(1, Math.min(BOREALIS_TIME.MONTHS_PER_YEAR, period.month))
     const start = new Date(Date.UTC(year, m - 1, 1, 0, 0, 0))
     const end = new Date(Date.UTC(year, m, 1, 0, 0, 0))
     return { start, end }
   }
 
   if (period.quarter) {
-    const q = Math.max(1, Math.min(4, period.quarter))
-    const startMonth = (q - 1) * 3
+    const q = Math.max(
+      1,
+      Math.min(BOREALIS_TIME.QUARTERS_PER_YEAR, period.quarter)
+    )
+    const startMonth = (q - 1) * BOREALIS_TIME.MONTHS_PER_QUARTER
     const start = new Date(Date.UTC(year, startMonth, 1, 0, 0, 0))
-    const end = new Date(Date.UTC(year, startMonth + 3, 1, 0, 0, 0))
+    const end = new Date(
+      Date.UTC(year, startMonth + BOREALIS_TIME.MONTHS_PER_QUARTER, 1, 0, 0, 0)
+    )
     return { start, end }
   }
 
@@ -304,8 +310,6 @@ function buildWeeklyAndDailyActivity(
 
   return { weeklyActivity, dayOfWeekActivity }
 }
-
-const STATS_CACHE_TTL_SECONDS = 86400 // 24 hours
 
 export class MediaStatsService extends BaseMediaStatsService {
   private static instance: MediaStatsService
@@ -585,7 +589,11 @@ export class MediaStatsService extends BaseMediaStatsService {
               year,
               titles: node.titles,
               meanScore: mScore,
-              hours: Math.round((node.minutes / 60) * 10) / 10,
+              hours:
+                Math.round(
+                  (node.minutes / TIME.MINUTES_PER_HOUR) *
+                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }
           })
 
@@ -610,7 +618,11 @@ export class MediaStatsService extends BaseMediaStatsService {
               year,
               titles: node.titles,
               meanScore: mScore,
-              hours: Math.round((node.minutes / 60) * 10) / 10,
+              hours:
+                Math.round(
+                  (node.minutes / TIME.MINUTES_PER_HOUR) *
+                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }
           })
 
@@ -626,7 +638,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                       10
                   ) / 10
                 : 0,
-            hours: Math.round((data.minutes / 60) * 10) / 10,
+            hours:
+              Math.round(
+                (data.minutes / TIME.MINUTES_PER_HOUR) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
           }))
           .sort((a, b) => b.count - a.count)
           .slice(0, 15)
@@ -733,8 +749,16 @@ export class MediaStatsService extends BaseMediaStatsService {
             droppedCount,
             totalUnits: totalEpisodesWatched,
             totalTimeMinutes,
-            daysConsumed: Math.round((totalTimeMinutes / 1440) * 10) / 10,
-            daysPlanned: Math.round((plannedMinutes / 1440) * 10) / 10,
+            daysConsumed:
+              Math.round(
+                (totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+            daysPlanned:
+              Math.round(
+                (plannedMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             meanScore: mean,
             standardDeviation: stdDev,
             scoredCount: scores.length,
@@ -760,7 +784,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           rewindHighlights,
         }
       },
-      STATS_CACHE_TTL_SECONDS
+      CACHE_TTL.ONE_DAY_SECONDS
     )
   }
 
@@ -1026,7 +1050,11 @@ export class MediaStatsService extends BaseMediaStatsService {
               year,
               titles: node.titles,
               meanScore: mScore,
-              hours: Math.round((node.minutes / 60) * 10) / 10,
+              hours:
+                Math.round(
+                  (node.minutes / TIME.MINUTES_PER_HOUR) *
+                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }
           })
 
@@ -1051,7 +1079,11 @@ export class MediaStatsService extends BaseMediaStatsService {
               year,
               titles: node.titles,
               meanScore: mScore,
-              hours: Math.round((node.minutes / 60) * 10) / 10,
+              hours:
+                Math.round(
+                  (node.minutes / TIME.MINUTES_PER_HOUR) *
+                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }
           })
 
@@ -1067,7 +1099,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                       10
                   ) / 10
                 : 0,
-            hours: Math.round((data.minutes / 60) * 10) / 10,
+            hours:
+              Math.round(
+                (data.minutes / TIME.MINUTES_PER_HOUR) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
           }))
           .sort((a, b) => b.count - a.count)
           .slice(0, 15)
@@ -1174,8 +1210,16 @@ export class MediaStatsService extends BaseMediaStatsService {
             droppedCount,
             totalUnits: totalChaptersRead || totalVolumesRead,
             totalTimeMinutes,
-            daysConsumed: Math.round((totalTimeMinutes / 1440) * 10) / 10,
-            daysPlanned: Math.round((plannedMinutes / 1440) * 10) / 10,
+            daysConsumed:
+              Math.round(
+                (totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+            daysPlanned:
+              Math.round(
+                (plannedMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             meanScore: mean,
             standardDeviation: stdDev,
             scoredCount: scores.length,
@@ -1201,7 +1245,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           rewindHighlights,
         }
       },
-      STATS_CACHE_TTL_SECONDS
+      CACHE_TTL.ONE_DAY_SECONDS
     )
   }
 
@@ -1418,8 +1462,16 @@ export class MediaStatsService extends BaseMediaStatsService {
             droppedCount,
             totalUnits: completedCount,
             totalTimeMinutes: totalMinutes,
-            daysConsumed: Math.round((totalMinutes / 1440) * 10) / 10,
-            daysPlanned: Math.round(((planningCount * 105) / 1440) * 10) / 10,
+            daysConsumed:
+              Math.round(
+                (totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+            daysPlanned:
+              Math.round(
+                ((planningCount * 105) / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             meanScore: mean,
             standardDeviation: stdDev,
             scoredCount: scores.length,
@@ -1457,7 +1509,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                           10
                       ) / 10
                     : 0,
-                hours: Math.round((node.minutes / 60) * 10) / 10,
+                hours:
+                  Math.round(
+                    (node.minutes / TIME.MINUTES_PER_HOUR) *
+                      BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                  ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
               }
             }),
           activityYearGraph: Object.keys(activityYearMap)
@@ -1480,7 +1536,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                           10
                       ) / 10
                     : 0,
-                hours: Math.round((node.minutes / 60) * 10) / 10,
+                hours:
+                  Math.round(
+                    (node.minutes / TIME.MINUTES_PER_HOUR) *
+                      BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                  ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
               }
             }),
           topGenres: Object.entries(genreMap)
@@ -1495,7 +1555,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                         10
                     ) / 10
                   : 0,
-              hours: Math.round((data.minutes / 60) * 10) / 10,
+              hours:
+                Math.round(
+                  (data.minutes / TIME.MINUTES_PER_HOUR) *
+                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }))
             .sort((a, b) => b.count - a.count)
             .slice(0, 25),
@@ -1524,7 +1588,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           dayOfWeekActivity,
         }
       },
-      STATS_CACHE_TTL_SECONDS
+      CACHE_TTL.ONE_DAY_SECONDS
     )
   }
 
@@ -1716,9 +1780,16 @@ export class MediaStatsService extends BaseMediaStatsService {
             droppedCount,
             totalUnits: totalEpisodes,
             totalTimeMinutes: totalMinutes,
-            daysConsumed: Math.round((totalMinutes / 1440) * 10) / 10,
+            daysConsumed:
+              Math.round(
+                (totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             daysPlanned:
-              Math.round(((planningCount * 45 * 10) / 1440) * 10) / 10,
+              Math.round(
+                ((planningCount * 45 * 10) / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             meanScore: mean,
             standardDeviation: stdDev,
             scoredCount: scores.length,
@@ -1783,7 +1854,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                           10
                       ) / 10
                     : 0,
-                hours: Math.round((node.minutes / 60) * 10) / 10,
+                hours:
+                  Math.round(
+                    (node.minutes / TIME.MINUTES_PER_HOUR) *
+                      BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                  ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
               }
             }),
           activityYearGraph: Object.keys(activityYearMap)
@@ -1806,7 +1881,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                           10
                       ) / 10
                     : 0,
-                hours: Math.round((node.minutes / 60) * 10) / 10,
+                hours:
+                  Math.round(
+                    (node.minutes / TIME.MINUTES_PER_HOUR) *
+                      BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                  ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
               }
             }),
           topGenres: Object.entries(genreMap)
@@ -1821,7 +1900,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                         10
                     ) / 10
                   : 0,
-              hours: Math.round((data.minutes / 60) * 10) / 10,
+              hours:
+                Math.round(
+                  (data.minutes / TIME.MINUTES_PER_HOUR) *
+                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }))
             .sort((a, b) => b.count - a.count)
             .slice(0, 15),
@@ -1856,7 +1939,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           ).dayOfWeekActivity,
         }
       },
-      STATS_CACHE_TTL_SECONDS
+      CACHE_TTL.ONE_DAY_SECONDS
     )
   }
 
@@ -2045,9 +2128,15 @@ export class MediaStatsService extends BaseMediaStatsService {
             totalUnits: totalPlaytimeHours,
             totalTimeMinutes: totalPlaytimeHours * 60,
             daysConsumed:
-              Math.round(((totalPlaytimeHours * 60) / 1440) * 10) / 10,
+              Math.round(
+                ((totalPlaytimeHours * 60) / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             daysPlanned:
-              Math.round(((planningCount * 25 * 60) / 1440) * 10) / 10,
+              Math.round(
+                ((planningCount * 25 * 60) / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             meanScore: mean,
             standardDeviation: stdDev,
             scoredCount: scores.length,
@@ -2102,7 +2191,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                           10
                       ) / 10
                     : 0,
-                hours: Math.round((node.minutes / 60) * 10) / 10,
+                hours:
+                  Math.round(
+                    (node.minutes / TIME.MINUTES_PER_HOUR) *
+                      BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                  ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
               }
             }),
           activityYearGraph: Object.keys(activityYearMap)
@@ -2125,7 +2218,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                           10
                       ) / 10
                     : 0,
-                hours: Math.round((node.minutes / 60) * 10) / 10,
+                hours:
+                  Math.round(
+                    (node.minutes / TIME.MINUTES_PER_HOUR) *
+                      BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                  ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
               }
             }),
           topGenres: Object.entries(genreMap)
@@ -2140,7 +2237,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                         10
                     ) / 10
                   : 0,
-              hours: Math.round((data.minutes / 60) * 10) / 10,
+              hours:
+                Math.round(
+                  (data.minutes / TIME.MINUTES_PER_HOUR) *
+                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }))
             .sort((a, b) => b.count - a.count)
             .slice(0, 15),
@@ -2175,7 +2276,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           ).dayOfWeekActivity,
         }
       },
-      STATS_CACHE_TTL_SECONDS
+      CACHE_TTL.ONE_DAY_SECONDS
     )
   }
 
@@ -2363,9 +2464,16 @@ export class MediaStatsService extends BaseMediaStatsService {
             droppedCount,
             totalUnits: totalPages,
             totalTimeMinutes: totalMinutes,
-            daysConsumed: Math.round((totalMinutes / 1440) * 10) / 10,
+            daysConsumed:
+              Math.round(
+                (totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             daysPlanned:
-              Math.round(((planningCount * 300 * 1.2) / 1440) * 10) / 10,
+              Math.round(
+                ((planningCount * 300 * 1.2) / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             meanScore: mean,
             standardDeviation: stdDev,
             scoredCount: scores.length,
@@ -2428,7 +2536,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                           10
                       ) / 10
                     : 0,
-                hours: Math.round((node.minutes / 60) * 10) / 10,
+                hours:
+                  Math.round(
+                    (node.minutes / TIME.MINUTES_PER_HOUR) *
+                      BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                  ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
               }
             }),
           activityYearGraph: Object.keys(activityYearMap)
@@ -2451,7 +2563,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                           10
                       ) / 10
                     : 0,
-                hours: Math.round((node.minutes / 60) * 10) / 10,
+                hours:
+                  Math.round(
+                    (node.minutes / TIME.MINUTES_PER_HOUR) *
+                      BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                  ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
               }
             }),
           topGenres: Object.entries(genreMap)
@@ -2466,7 +2582,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                         10
                     ) / 10
                   : 0,
-              hours: Math.round((data.minutes / 60) * 10) / 10,
+              hours:
+                Math.round(
+                  (data.minutes / TIME.MINUTES_PER_HOUR) *
+                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }))
             .sort((a, b) => b.count - a.count)
             .slice(0, 15),
@@ -2501,7 +2621,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           ).dayOfWeekActivity,
         }
       },
-      STATS_CACHE_TTL_SECONDS
+      CACHE_TTL.ONE_DAY_SECONDS
     )
   }
 
@@ -2576,7 +2696,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           totalPlays += plays
           const music = e.music
           const durSec = music?.duration || 210
-          totalMinutes += Math.round((plays * durSec) / 60)
+          totalMinutes += Math.round((plays * durSec) / TIME.MINUTES_PER_HOUR)
 
           allScores.push(e.score)
           if (typeof e.score === "number" && e.score > 0) scores.push(e.score)
@@ -2619,7 +2739,11 @@ export class MediaStatsService extends BaseMediaStatsService {
             droppedCount: filtered.filter((i) => i.status === "DROPPED").length,
             totalUnits: totalPlays,
             totalTimeMinutes: totalMinutes,
-            daysConsumed: Math.round((totalMinutes / 1440) * 10) / 10,
+            daysConsumed:
+              Math.round(
+                (totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             daysPlanned: 0,
             meanScore: mean,
             standardDeviation: stdDev,
@@ -2650,7 +2774,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           ).dayOfWeekActivity,
         }
       },
-      STATS_CACHE_TTL_SECONDS
+      CACHE_TTL.ONE_DAY_SECONDS
     )
   }
 
@@ -2794,7 +2918,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           } else if (/min/i.test(unit)) {
             entryMinutes = Math.round(effectiveUnits)
           } else if (/sec/i.test(unit)) {
-            entryMinutes = Math.round(effectiveUnits / 60)
+            entryMinutes = Math.round(effectiveUnits / TIME.MINUTES_PER_HOUR)
           } else if (item?.episodeDuration && effectiveUnits > 0) {
             entryMinutes = Math.round(effectiveUnits * item.episodeDuration)
           } else if (
@@ -2810,7 +2934,7 @@ export class MediaStatsService extends BaseMediaStatsService {
             (e.status === "COMPLETED" || effectiveUnits > 0)
           ) {
             entryMinutes = Math.round(
-              (item.duration / 60) *
+              (item.duration / TIME.MINUTES_PER_HOUR) *
                 Math.max(1, rewatched + (e.status === "COMPLETED" ? 1 : 0))
             )
           }
@@ -2928,7 +3052,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                         10
                     ) / 10
                   : 0,
-              hours: Math.round((node.minutes / 60) * 10) / 10,
+              hours:
+                Math.round(
+                  (node.minutes / TIME.MINUTES_PER_HOUR) *
+                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }
           })
 
@@ -2948,7 +3076,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                         10
                     ) / 10
                   : 0,
-              hours: Math.round((node.minutes / 60) * 10) / 10,
+              hours:
+                Math.round(
+                  (node.minutes / TIME.MINUTES_PER_HOUR) *
+                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
+                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }
           })
 
@@ -2964,7 +3096,11 @@ export class MediaStatsService extends BaseMediaStatsService {
                       10
                   ) / 10
                 : 0,
-            hours: Math.round((data.minutes / 60) * 10) / 10,
+            hours:
+              Math.round(
+                (data.minutes / TIME.MINUTES_PER_HOUR) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
           }))
           .sort((a, b) => b.count - a.count)
           .slice(0, 15)
@@ -3012,8 +3148,16 @@ export class MediaStatsService extends BaseMediaStatsService {
             droppedCount,
             totalUnits,
             totalTimeMinutes,
-            daysConsumed: Math.round((totalTimeMinutes / 1440) * 10) / 10,
-            daysPlanned: Math.round((plannedMinutes / 1440) * 10) / 10,
+            daysConsumed:
+              Math.round(
+                (totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+            daysPlanned:
+              Math.round(
+                (plannedMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             meanScore: mean,
             standardDeviation: stdDev,
             scoredCount: scores.length,
@@ -3032,7 +3176,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           dayOfWeekActivity,
         }
       },
-      STATS_CACHE_TTL_SECONDS
+      CACHE_TTL.ONE_DAY_SECONDS
     )
   }
 
@@ -3104,7 +3248,11 @@ export class MediaStatsService extends BaseMediaStatsService {
         const mediaBreakdown = allStats.map(({ type, stats }) => ({
           mediaType: type,
           count: stats.overview.totalCount,
-          hours: Math.round((stats.overview.totalTimeMinutes / 60) * 10) / 10,
+          hours:
+            Math.round(
+              (stats.overview.totalTimeMinutes / TIME.MINUTES_PER_HOUR) *
+                BOREALIS_MATH.ONE_DECIMAL_FACTOR
+            ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
           percentage:
             totalTimeMinutes > 0
               ? Math.round(
@@ -3198,7 +3346,9 @@ export class MediaStatsService extends BaseMediaStatsService {
               year,
               titles: node.titles,
               meanScore: mScore,
-              hours: Math.round(node.hours * 10) / 10,
+              hours:
+                Math.round(node.hours * BOREALIS_MATH.ONE_DECIMAL_FACTOR) /
+                BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             }
           })
 
@@ -3231,7 +3381,9 @@ export class MediaStatsService extends BaseMediaStatsService {
                       10
                   ) / 10
                 : 0,
-            hours: Math.round(data.hours * 10) / 10,
+            hours:
+              Math.round(data.hours * BOREALIS_MATH.ONE_DECIMAL_FACTOR) /
+              BOREALIS_MATH.ONE_DECIMAL_FACTOR,
           }))
           .sort((a, b) => b.count - a.count)
           .slice(0, 20)
@@ -3314,8 +3466,14 @@ export class MediaStatsService extends BaseMediaStatsService {
             completedTitles,
             planningCount,
             totalTimeMinutes,
-            daysConsumed: Math.round((totalTimeMinutes / 1440) * 10) / 10,
-            daysPlanned: Math.round(daysPlanned * 10) / 10,
+            daysConsumed:
+              Math.round(
+                (totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
+                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
+              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+            daysPlanned:
+              Math.round(daysPlanned * BOREALIS_MATH.ONE_DECIMAL_FACTOR) /
+              BOREALIS_MATH.ONE_DECIMAL_FACTOR,
             meanScore: overallMean,
             standardDeviation: stdDev,
             scoredCount: totalScoredCount,
@@ -3334,7 +3492,7 @@ export class MediaStatsService extends BaseMediaStatsService {
           dayOfWeekActivity,
         }
       },
-      STATS_CACHE_TTL_SECONDS
+      CACHE_TTL.ONE_DAY_SECONDS
     )
   }
 
@@ -3347,7 +3505,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     await cache.set(
       verKey,
       (typeof current === "number" ? current : 0) + 1,
-      STATS_CACHE_TTL_SECONDS * 2
+      CACHE_TTL.ONE_DAY_SECONDS * 2
     )
   }
 }

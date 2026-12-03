@@ -1,4 +1,5 @@
 import React from "react"
+import { EMAIL_EXPIRY_MINUTES } from "../../../constants"
 import {
   Html,
   Head,
@@ -19,7 +20,7 @@ export interface MfaVerificationEmailProps {
 
 export const MfaVerificationEmail: React.FC<MfaVerificationEmailProps> = ({
   code,
-  validityMinutes = 5,
+  validityMinutes = EMAIL_EXPIRY_MINUTES.MFA,
   appName = "IRIS",
 }) => {
   return (

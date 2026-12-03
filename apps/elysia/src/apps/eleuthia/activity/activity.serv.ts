@@ -1,11 +1,5 @@
-import {
-  prisma,
-  and,
-  countOf,
-  toDate,
-  type ActivityType,
-  type MediaType,
-} from "@NamelessLiberty/db"
+import { prisma, and, countOf, toDate } from "@NamelessLiberty/db"
+import type { ActivityType, MediaType } from "@NamelessLiberty/db"
 import { LogFactory, c } from "@NamelessLiberty/logger"
 import { getBadgeById, getProfileCustomization } from "@NamelessLiberty/shared"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
@@ -318,7 +312,9 @@ export class ActivityServ extends BaseService {
           }
         }
       }
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     return { title: null, coverImage: null, bannerImage: null, format: null }
   }
@@ -354,7 +350,9 @@ export class ActivityServ extends BaseService {
             }
           }
         }
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     }
 
     return rawActivities.map((a) => {
@@ -682,7 +680,7 @@ export class ActivityServ extends BaseService {
           input.targetId
         )
         title = resolved.title
-        coverImage = coverImage ?? resolved.coverImage
+        coverImage ??= resolved.coverImage
       }
 
       const displayTitle = title

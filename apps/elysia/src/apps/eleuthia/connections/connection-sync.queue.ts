@@ -5,8 +5,8 @@ import { BaseBullMQQueue } from "../../../core/bullmq/base.queue"
 import {
   initConnectionWorkers,
   closeConnectionWorkers,
-  type ConnectionSyncJobData,
 } from "./connection-sync.wrk"
+import type { ConnectionSyncJobData } from "./connection-sync.wrk"
 
 export { type ConnectionSyncJobData }
 
@@ -317,7 +317,9 @@ export class ConnectionSyncQueueManager {
     )
     try {
       await closeConnectionWorkers()
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     for (const [provider, wrapper] of providerQueues.entries()) {
       try {

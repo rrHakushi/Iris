@@ -6,9 +6,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class BorealisExternalSearchServ` extends `BaseService` (L18)
+### `class BorealisExternalSearchServ` extends `BaseService` (L20)
 
-#### `enqueueSearchFetch(category, query, limit = 20, forceRefresh = false)`: `Promise<PreviewResult[]>` (L25)
+#### `enqueueSearchFetch(category, query, limit = 20, forceRefresh = false)`: `Promise<PreviewResult[]>` (L27)
 Queries external providers for media matching the query string, creates/retrieves initial search preview stubs in Prisma, enqueues background BullMQ update jobs with deterministic IDs, and returns preview items immediately tagged with queuedForFetch: true.
 
 - **1.** `[Sequence]` Define `cleanQuery`
@@ -52,7 +52,9 @@ Queries external providers for media matching the query string, creates/retrieve
 - [core/utils/cache.ts](../../../core/utils/cache.md) ([[core/utils/cache]]) — `cache`
 - [apps/borealis/sync/media.queue.ts](../sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `MediaQueueManager`
 - [apps/borealis/providers/index.ts](../providers/index.md) ([[apps/borealis/providers/index]]) — `anilistProvider`, `tvdbProvider`, `igdbProvider`, `googleBooksProvider`, `deezerProvider`
-- [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `MediaPreviewSyncer`, `PreviewResult`
+- [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `MediaPreviewSyncer`
+- [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `PreviewResult`
+- [apps/borealis/_shared/character-description.helper.ts](../_shared/character-description.helper.md) ([[apps/borealis/_shared/character-description.helper]]) — `resolveCharacterDescriptionLinks`
 
 ### External / Workspace Packages
 - `@NamelessLiberty/db` — `prisma`

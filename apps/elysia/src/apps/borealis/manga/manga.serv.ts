@@ -1,12 +1,6 @@
 import { BaseBorealisMediaService } from "../_shared/base-media.serv"
-import {
-  prisma,
-  countOf,
-  or,
-  and,
-  toDate,
-  type MediaType,
-} from "@NamelessLiberty/db"
+import { prisma, countOf, or, and, toDate } from "@NamelessLiberty/db"
+import type { MediaType } from "@NamelessLiberty/db"
 import { NotFound } from "../../../core/errors/http-errors"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { MediaQueueManager } from "../sync/media.queue"
@@ -271,7 +265,7 @@ export class BorealisMangaServ extends BaseBorealisMediaService {
       throw new NotFound(`Manga with ID ${id} not found`)
     }
 
-    if (manga.alUpdatedAt == null && manga.anilistId) {
+    if (!manga.alUpdatedAt && manga.anilistId) {
       await MediaEntitySyncer.syncManga(id, manga.anilistId).catch(() => {})
       manga = (await load()) ?? manga
     }

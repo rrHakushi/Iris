@@ -47,7 +47,7 @@ Resolves catalog pagination parameters supporting both cursor and page/limit mod
   }
   ```
 
-#### `buildPaginationMeta(items, total, page, limit, hasCursor)`: `PaginationMeta` (L63)
+#### `buildPaginationMeta(items, total, page, limit, hasCursor)`: `PaginationMeta` (L68)
 Builds standardized catalog pagination metadata from queried items.
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `totalPages`
@@ -68,7 +68,7 @@ Builds standardized catalog pagination metadata from queried items.
   }
   ```
 
-#### `getAcceptedFriendIds(userId)`: `Promise<string[]>` (L86)
+#### `getAcceptedFriendIds(userId)`: `Promise<string[]>` (L92)
 Resolves accepted friend user IDs for the authenticated caller.
 
 - **1.** `[If]` `!userId`
@@ -76,13 +76,13 @@ Resolves accepted friend user IDs for the authenticated caller.
 - **2.** `[Sequence]` Database `all` on `Friend` and stores it as `friendships`
 - **3.** `[Return]`  — `friendships.map((f) => (f.userId === userId ? f.friendId : f.userId))`
 
-#### `formatPublicUserSummary(user)` (L103)
+#### `formatPublicUserSummary(user)` (L111)
 Formats a minimal public user header (id, username, displayName, avatarUrl).
 
 - **1.** `[Sequence]` Calls `getProfileCustomization` and stores result as `profile`
 - **2.** `[Sequence]` Define `displayName`
   ```typescript
-  const displayName = typeof profile.displayName === 'string' && profile.displayName.trim().length > 0 ? profile.displayName.trim() : null
+  const displayName = typeof profile.displayName === "string" && profile.displayName.trim().length > 0 ? profile.displayName.trim() : null
   ```
 - **3.** `[Return]` 
   ```json

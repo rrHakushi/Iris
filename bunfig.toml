@@ -46,7 +46,7 @@ ignorePatterns = [
 [lint.rules]
 # Core ESLint rules
 "block-scoped-var" = "error"
-"camelcase" = "warn"
+"camelcase" = "error"
 "default-case" = "error"
 "default-case-last" = "error"
 "default-param-last" = "error"
@@ -61,15 +61,15 @@ ignorePatterns = [
   "warn",
   { max = 100, skipBlankLines = true, skipComments = true },
 ]
-"new-cap" = "error"
+"new-cap" = ["error", { capIsNewExceptionPattern = "^t\\." }]
 "no-alert" = "error"
 "no-array-constructor" = "error"
 "no-async-promise-executor" = "error"
 "no-case-declarations" = "error"
 "no-debugger" = "error"
-"no-duplicate-imports" = "error"
+"no-duplicate-imports" = ["error", { allowSeparateTypeImports = true }]
 "no-empty" = "error"
-"no-empty-function" = "warn"
+"no-empty-function" = "error"
 "no-eq-null" = "error"
 "no-eval" = "error"
 "no-invalid-regexp" = "error"
@@ -85,9 +85,9 @@ ignorePatterns = [
 "prefer-const" = "error"
 
 # TypeScript rules
-"@typescript-eslint/no-explicit-any" = "warn"
+"@typescript-eslint/no-explicit-any" = "error"
 "@typescript-eslint/no-unused-vars" = [
-  "warn",
+  "error",
   { argsIgnorePattern = "^_", varsIgnorePattern = "^_" },
 ]
 

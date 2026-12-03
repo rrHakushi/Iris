@@ -1,6 +1,7 @@
 import { generateSecret, generateURI, verify as verifyTotpCode } from "otplib"
 import QRCode from "qrcode"
 import { prisma, toDate } from "@NamelessLiberty/db"
+import { CACHE_TTL } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
 import { cache } from "../../../core/utils/cache"
 import {
@@ -55,7 +56,11 @@ export class EleuthiaTotpServ extends BaseMfaService {
     })
 
     // Cache pending TOTP secret for 10 minutes (600s)
-    await cache.set(`auth:totp:pending:${user.id}`, secret, 600)
+    await cache.set(
+      `auth:totp:pending:${user.id}`,
+      secret,
+      CACHE_TTL.TEN_MINUTES_SECONDS
+    )
 
     return {
       secret,
@@ -113,7 +118,11 @@ export class EleuthiaTotpServ extends BaseMfaService {
             "Too many failed verification attempts. Please log in again."
           )
         }
-        await cache.set(attemptKey, attempts + 1, 300)
+        await cache.set(
+          attemptKey,
+          attempts + 1,
+          CACHE_TTL.FIVE_MINUTES_SECONDS
+        )
         throw new Unauthorized(
           `Invalid verification code. ${4 - attempts} attempt(s) remaining.`
         )

@@ -10,21 +10,21 @@
 
 ### `type CalendarMediaType` (L12)
 
-### `interface CalendarItem` (L21)
+### `interface CalendarItem` (L15)
 
-### `interface CalendarResponse` (L41)
+### `interface CalendarResponse` (L35)
 
-### `class BorealisCalendarServ` extends `BaseService` (L67)
+### `class BorealisCalendarServ` extends `BaseService` (L61)
 
-#### `getCalendar(query, userId)`: `Promise<CalendarResponse>` (L68)
+#### `getCalendar(query, userId)`: `Promise<CalendarResponse>` (L62)
 
 - **1.** `[Sequence]` Define `now`, `defaultStart`, `defaultEnd`, `startParam`, `endParam`, `startDate`, `endDate`, `validStart`, `validEnd`
   ```typescript
   const now = new Date()
   const defaultStart = new Date( Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) )
   const defaultEnd = new Date( Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59, 999) )
-  const startParam = typeof query?.start === 'string' ? query.start : undefined
-  const endParam = typeof query?.end === 'string' ? query.end : undefined
+  const startParam = typeof query?.start === "string" ? query.start : undefined
+  const endParam = typeof query?.end === "string" ? query.end : undefined
   const startDate = startParam ? new Date(startParam) : defaultStart
   const endDate = endParam ? new Date(endParam) : defaultEnd
   const validStart = isNaN(startDate.getTime()) ? defaultStart : startDate
@@ -34,8 +34,8 @@
 - **3.** `[Sequence]` Calls `validEnd.getUTCFullYear` and stores result as `endYear`
 - **4.** `[Sequence]` Define `typesParam`, `rawTypes`, `isRequested`, `onlyInLists`, `currentUserId`
   ```typescript
-  const typesParam = typeof query?.types === 'string' ? query.types : undefined
-  const rawTypes = typesParam ? typesParam .toLowerCase() .split(',') .map((t) => t.trim()) .filter(Boolean) .map((t) => (TYPE_ALIAS_MAP[t] ?? t) as CalendarMediaType) ...
+  const typesParam = typeof query?.types === "string" ? query.types : undefined
+  const rawTypes = typesParam ? typesParam .toLowerCase() .split(",") .map((t) => t.trim()) .filter(Boolean) .map((t) => (TYPE_ALIAS_MAP[t] ?? t) as CalendarMediaType) ...
   const isRequested = (type: CalendarMediaType) => rawTypes.length === 0 || rawTypes.includes(type)
   const onlyInLists = query?.onlyInLists === true || query?.onlyInLists === 'true' || query?.onlyInLists === '1'
   const currentUserId = userId ?? null
@@ -67,7 +67,7 @@
   const startKey = validStart.toISOString().split('T')[0]
   const endKey = validEnd.toISOString().split('T')[0]
   const typesKey = rawTypes.slice().sort().join(',') || 'all'
-  const userScope = onlyInLists && currentUserId ? `user:${currentUserId}` : 'public'
+  const userScope = onlyInLists && currentUserId ? `user:${currentUserId}` : "public"
   const cacheKey = `calendar:${startKey}:${endKey}:${typesKey}:${userScope}`
   ```
 - **7.** `[Return]`  — `await cache.getOrSet(cacheKey, async () => { const calendarItems: CalendarItem[] = [] // 5. Parallel database queries for all requested media types const [ userAnimeIds, userMangaIds, ..., CALENDAR_CACHE_TTL)`

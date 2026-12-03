@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaAuthServ` extends `BaseService` (L23)
+### `class EleuthiaAuthServ` extends `BaseService` (L29)
 
-#### `constructor()` (L26)
+#### `constructor()` (L32)
 
 - _No executable statements_
 
-#### `login(body)` (L33)
+#### `login(body)` (L39)
 Authenticate a user via username/email and password. Returns JWT session token or MFA challenge ticket if 2FA is active.
 
 - **1.** `[Sequence]` Define `rawIdentifier`, `lowerIdentifier`
@@ -36,12 +36,12 @@ Authenticate a user via username/email and password. Returns JWT session token o
 - **7.** `[If]` `isMfaActive`
   - **7.1.** `[Sequence]` Define `mfaTicket`
     ```typescript
-    const mfaTicket = `mfa_${randomBytes(24).toString('hex')}`
+    const mfaTicket = `mfa_${randomBytes(24).toString("hex")}`
     ```
   - **7.2.** `[Sequence]` Cache `set`
   - **7.3.** `[Sequence]` Define `allowedMfaTypes`
     ```typescript
-    const allowedMfaTypes: ('totp' | 'email' | 'passkey')[] = []
+    const allowedMfaTypes: ("totp" | "email" | "passkey")[] = []
     ```
   - **7.4.** `[If]` `hasTotp`
   - **7.5.** `[If]` `hasEmail`
@@ -84,7 +84,7 @@ Authenticate a user via username/email and password. Returns JWT session token o
   }
   ```
 
-#### `register(body)` (L130)
+#### `register(body)` (L150)
 Register a new user account with scrypt password and post-quantum keys.
 
 - **1.** `[Sequence]` Define `cleanUsername`, `sanitizedUsername`, `lowerUsername`, `lowerEmail`
@@ -106,8 +106,8 @@ Register a new user account with scrypt password and post-quantum keys.
 - **8.** `[Sequence]` Define `createUserWithAdminCheck`, `txFn`, `user`
   ```typescript
   const createUserWithAdminCheck = async (dbClient: typeof prisma) => { const userCount = await countOf(dbClient.orm.public.User) const permissions: number[] = [] if (userCount === 0) { permissions.push(Number(IRISFlags.ADMINISTRATOR)) } ...
-  const txFn = prisma as unknown as { $transaction?: <T>(fn: (tx: any) => Promise<T>, opts?: unknown) => Promise<T> }.$transaction
-  const user = (typeof txFn === 'function' ? await txFn.call( prisma, async (tx: any) => createUserWithAdminCheck(tx?.orm ? tx : prisma), { isolationLevel: 'Serializable' } ) : await createUserWithAdminCheck(prisma)) as Awaited<ReturnType<typeof createUserWithAdminCheck>>
+  const txFn = prisma as unknown as { $transaction?: <T>( fn: (tx: any) => Promise<T>, opts?: unknown ) => Promise<T> }.$transaction
+  const user = ( typeof txFn === "function" ? await txFn.call( prisma, async (tx: any) => createUserWithAdminCheck(tx?.orm ? tx : prisma), { isolationLevel: "Serializable" } ) ...
   ```
 - **9.** `[Return]` 
   ```json
@@ -123,7 +123,7 @@ Register a new user account with scrypt password and post-quantum keys.
   }
   ```
 
-#### `changePassword(userId, body)` (L207)
+#### `changePassword(userId, body)` (L239)
 Change user password for an authenticated session.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -163,7 +163,8 @@ Change user password for an authenticated session.
   const now = new Date()
   ```
 - **11.** `[Sequence]` Database `update` on `User`
-- **12.** `[Return]` 
+- **12.** `[Sequence]` Calls `invalidateUserSessionCache`
+- **13.** `[Return]` 
   ```json
   {
     "success": true,
@@ -171,7 +172,7 @@ Change user password for an authenticated session.
   }
   ```
 
-#### `forgotPassword(body)` (L282)
+#### `forgotPassword(body)` (L314)
 Request a password reset token. Generates and caches the reset token for 15 minutes. Email delivery service is intentionally empty as requested.
 
 - **1.** `[Sequence]` Define `lowerEmail`
@@ -194,7 +195,7 @@ Request a password reset token. Generates and caches the reset token for 15 minu
   }
   ```
 
-#### `sendPasswordResetEmail(email, resetToken)`: `Promise<void>` (L312)
+#### `sendPasswordResetEmail(email, resetToken)`: `Promise<void>` (L343)
 Email delivery service for password resets via BullMQ queue.
 
 - **1.** `[Sequence]` Define `baseUrl`, `resetUrl`
@@ -204,7 +205,7 @@ Email delivery service for password resets via BullMQ queue.
   ```
 - **2.** `[Sequence]` Calls `EmailService.sendPasswordResetEmail`
 
-#### `resetPassword(body)` (L324)
+#### `resetPassword(body)` (L355)
 Reset user password using a verified reset token from cache.
 
 - **1.** `[Sequence]` Cache `get` -> `userId`
@@ -231,6 +232,7 @@ Reset user password using a verified reset token from cache.
 ### Internal Modules (Calls / Imports)
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/utils/cache.ts](../../../core/utils/cache.md) ([[core/utils/cache]]) — `cache`
+- [core/plugins/session.ts](../../../core/plugins/session.md) ([[core/plugins/session]]) — `invalidateUserSessionCache`
 - [core/utils/auth-crypto.ts](../../../core/utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `hashPassword`, `verifyPassword`, `signUserJwt`, `generateUserKeypair`, `encryptPrivateKey`, `decryptPrivateKey`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `Conflict`, `NotFound`, `Unauthorized`
 - [core/email/email.serv.ts](../../../core/email/email.serv.md) ([[core/email/email.serv]]) — `EmailService`

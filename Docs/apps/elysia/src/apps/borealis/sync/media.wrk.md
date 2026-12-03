@@ -6,14 +6,14 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `function executeMediaUpdate` (L20)
+### `function executeMediaUpdate` (L19)
 
 Updates a single media item record in the database. For weekly updates, depth is strictly 0 so only this specific item is updated without cascading to relations.
 
 - **1.** `[Sequence]` Calls `performance.now` and stores result as `syncStart`
 - **2.** `[Sequence]` Define `depthStr`
   ```typescript
-  const depthStr = `Depth: ${depth}${maxDepth !== undefined ? ` (max: ${maxDepth})` : ''}`
+  const depthStr = `Depth: ${depth}${maxDepth !== undefined ? ` (max: ${maxDepth})` : ""}`
   ```
 - **3.** `[Try]` Try block
   - **3.1.** `[Sequence]` Calls `MediaEntitySyncer.syncEntity` and stores result as `syncResult`
@@ -33,7 +33,7 @@ Updates a single media item record in the database. For weekly updates, depth is
           const targetJobId = `media-update-${rel.targetType}-${rel.targetLocalId}`
           ```
         - **3.3.2.1.2.** `[If]` `updatedLineage.includes(targetJobId)`
-        - **3.3.2.1.3.** `[Warning]` Logs warning — await MediaQueueManager.enqueueMediaUpdate(rel.targetType, rel.targetLocalId, { externalId: rel.targetExternalId, priority: 3, depth: currentDepth + 1, maxDepth, lineage: updatedLineage, triggeredBy: 'sync', ...).catch((err) => { logger.warn( `${c.red('⚠️ [Relation Enqueue Error]')}: Failed to enqueue relation ${rel.targetType} #${rel.targetLocalId}: ${err?.message || err}` ) })
+        - **3.3.2.1.3.** `[Warning]` Logs warning — await MediaQueueManager.enqueueMediaUpdate(rel.targetType, rel.targetLocalId, { externalId: rel.targetExternalId, priority: 3, depth: currentDepth + 1, maxDepth, lineage: updatedLineage, triggeredBy: "sync", ...).catch((err) => { logger.warn( `${c.red("⚠️ [Relation Enqueue Error]")}: Failed to enqueue relation ${rel.targetType} #${rel.targetLocalId}: ${err?.message || err}` ) })
     - **3.3.3.** `[Return]`  — `true`
   - **3.4.** `[Sequence]` Define `now`
     ```typescript
@@ -55,7 +55,7 @@ Updates a single media item record in the database. For weekly updates, depth is
   - **4.1.** `[Sequence]` Calls `logger.error`
   - **4.2.** `[Error]` Throws `err`
 
-### `function processMediaJob` (L163)
+### `function processMediaJob` (L173)
 
 Worker processor function handling jobs on the 'media-updates' queue.
 
@@ -82,19 +82,19 @@ Worker processor function handling jobs on the 'media-updates' queue.
   - **4.4.** `[Return]`  — `result`
 - **5.** `[Error]` Throws `Error` — `Unknown job data type: ${(data as any).type}`
 
-### `interface CreateMediaWorkerOptions` (L209)
+### `interface CreateMediaWorkerOptions` (L223)
 
-### `class MediaSyncWorker` extends `BaseBullMQWorker` (L213)
+### `class MediaSyncWorker` extends `BaseBullMQWorker` (L227)
 
-#### `constructor()` (L214)
+#### `constructor()` (L228)
 
 - _No executable statements_
 
-#### `processJob(job)`: `Promise<unknown>` (L225)
+#### `processJob(job)`: `Promise<unknown>` (L240)
 
 - **1.** `[Return]`  — `await processMediaJob(job)`
 
-### `function getMediaSyncWorkerInstance` (L232)
+### `function getMediaSyncWorkerInstance` (L247)
 
 - **1.** `[If]` `!mediaSyncWorkerInstance`
   - **1.1.** `[Sequence]` Assign `mediaSyncWorkerInstance`
@@ -103,17 +103,17 @@ Worker processor function handling jobs on the 'media-updates' queue.
     ```
 - **2.** `[Return]`  — `mediaSyncWorkerInstance`
 
-### `function createMediaWorker` (L239)
+### `function createMediaWorker` (L254)
 
 - **1.** `[Return]`  — `getMediaSyncWorkerInstance().start()`
 
-### `function getMediaWorker` (L246)
+### `function getMediaWorker` (L263)
 
 Returns the singleton worker instance, initializing it if necessary.
 
 - **1.** `[Return]`  — `getMediaSyncWorkerInstance().start()`
 
-### `function closeMediaWorker` (L253)
+### `function closeMediaWorker` (L270)
 
 Graceful shutdown for the media worker to prevent orphaned jobs.
 
@@ -124,7 +124,8 @@ Graceful shutdown for the media worker to prevent orphaned jobs.
 
 ### Internal Modules (Calls / Imports)
 - [core/bullmq/base.wrk.ts](../../../core/bullmq/base.wrk.md) ([[core/bullmq/base.wrk]]) — `BaseBullMQWorker`
-- [apps/borealis/sync/media.queue.ts](./media.queue.md) ([[apps/borealis/sync/media.queue]]) — `MEDIA_QUEUE_NAME`, `syncActiveMedia`, `MediaQueueManager`, `MediaJobData`, `MediaType`
+- [apps/borealis/sync/media.queue.ts](./media.queue.md) ([[apps/borealis/sync/media.queue]]) — `MEDIA_QUEUE_NAME`, `syncActiveMedia`, `MediaQueueManager`
+- [apps/borealis/sync/media.queue.ts](./media.queue.md) ([[apps/borealis/sync/media.queue]]) — `MediaJobData`, `MediaType`
 - [apps/borealis/sync/media-entity.syncer.ts](./media-entity.syncer.md) ([[apps/borealis/sync/media-entity.syncer]]) — `MediaEntitySyncer`
 
 ### External / Workspace Packages

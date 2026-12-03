@@ -47,4 +47,4 @@
 - `elysia` — `Elysia`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_33`
+- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_34`

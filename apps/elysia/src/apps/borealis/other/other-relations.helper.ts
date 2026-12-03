@@ -1,9 +1,5 @@
-import {
-  prisma,
-  type CharacterRole,
-  type MediaType,
-  type StaffRole,
-} from "@NamelessLiberty/db"
+import { prisma } from "@NamelessLiberty/db"
+import type { CharacterRole, MediaType, StaffRole } from "@NamelessLiberty/db"
 import { BadRequest } from "../../../core/errors/http-errors"
 import type { CreateOtherBody, UpdateOtherBody } from "./other.model"
 
@@ -360,7 +356,7 @@ export async function syncOtherRelations(
     }
     for (const ep of body.episodes) {
       const seasonId =
-        ep.seasonNumber != null
+        ep.seasonNumber !== null && ep.seasonNumber !== undefined
           ? (seasonIdByNumber.get(ep.seasonNumber) ?? null)
           : null
       await tx.orm.public.OtherEpisode.create({
@@ -529,6 +525,8 @@ export async function resolveOtherRelations(otherId: number) {
               "averageScore"
             )
             .first()
+          break
+        default:
           break
       }
       if (!target) return null

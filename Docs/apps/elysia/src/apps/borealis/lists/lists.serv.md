@@ -6,18 +6,18 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface ListQuery` (L16)
+### `interface ListQuery` (L42)
 
-### `class BorealisListsServ` extends `BaseBorealisListService` (L503)
+### `class BorealisListsServ` extends `BaseBorealisListService` (L663)
 
-#### `getAnimeList(userId, query)` (L508)
+#### `getAnimeList(userId, query)` (L668)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
 - **3.** `[Sequence]` Define `skip`, `order`
   ```typescript
   const skip = page - 1 * limit
-  const order = query?.order === 'asc' ? 'asc' : 'desc'
+  const order = query?.order === "asc" ? "asc" : "desc"
   ```
 - **4.** `[Sequence]` Database `query` on `AnimeList` and stores it as `q`
 - **5.** `[If]` `query?.status`
@@ -32,7 +32,7 @@
     ```
   - **6.2.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((al) => al.anime.some((a) => or(a.titlePrimary.ilike(qPattern), a.titleSecondary.ilike(qPattern))))
+    q = q.where((al) => al.anime.some((a) => or(a.titlePrimary.ilike(qPattern), a.titleSecondary.ilike(qPattern)) ) )
     ```
 - **7.** `[Sequence]` Define `formatStr`
   ```typescript
@@ -66,7 +66,7 @@
   - **10.2.** `[If]` `genres.length > 0`
     - **10.2.1.** `[Sequence]` Assign `q`
       ```typescript
-      q = q.where((al) => al.anime.some((a) => a.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))))
+      q = q.where((al) => al.anime.some((a) => a.genres.some((g) => g.genre.some((ge) => ge.name.in(genres))) ) )
       ```
 - **11.** `[If]` `query?.year`
   - **11.1.** `[Sequence]` Define `years`
@@ -85,37 +85,37 @@
 - **13.** `[If]` `query?.sortBy === 'title'`
   - **13.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((al) => (order === 'asc' ? al.anime.titlePrimary.asc() : al.anime.titlePrimary.desc()))
+    itemsQ = itemsQ.orderBy((al) => order === "asc" ? al.anime.titlePrimary.asc() : al.anime.titlePrimary.desc() )
     ```
 - **14.** `[Else]` Otherwise
   - **14.1.** `[If]` `query?.sortBy === 'score'`
     - **14.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((al) => (order === 'asc' ? al.score.asc() : al.score.desc()))
+      itemsQ = itemsQ.orderBy((al) => order === "asc" ? al.score.asc() : al.score.desc() )
       ```
   - **14.2.** `[Else]` Otherwise
     - **14.2.1.** `[If]` `query?.sortBy === 'progress'`
       - **14.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((al) => (order === 'asc' ? al.progress.asc() : al.progress.desc()))
+        itemsQ = itemsQ.orderBy((al) => order === "asc" ? al.progress.asc() : al.progress.desc() )
         ```
     - **14.2.2.** `[Else]` Otherwise
       - **14.2.2.1.** `[If]` `query?.sortBy === 'createdAt'`
         - **14.2.2.1.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((al) => (order === 'asc' ? al.createdAt.asc() : al.createdAt.desc()))
+          itemsQ = itemsQ.orderBy((al) => order === "asc" ? al.createdAt.asc() : al.createdAt.desc() )
           ```
       - **14.2.2.2.** `[Else]` Otherwise
         - **14.2.2.2.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((al) => (order === 'asc' ? al.updatedAt.asc() : al.updatedAt.desc()))
+          itemsQ = itemsQ.orderBy((al) => order === "asc" ? al.updatedAt.asc() : al.updatedAt.desc() )
           ```
 - **15.** `[Sequence]` Calls `Promise.all` and stores result as `[total, entries]`
 - **16.** `[Return]` 
   ```json
   {
     "success": true,
-    "items": "<entries.map((e) => { const { anime, ...entryData } = e const formattedMedia = anime ? { ...anime, genres: (anime.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...)>",
+    "items": "<entries.map((e) => { const { anime, ...entryData } = e const formattedMedia = anime ? { ...anime, genres: (anime.genres || []) .filter((g: any) => Boolean(g.genre)) ...)>",
     "pagination": {
       "page": "<page>",
       "limit": "<limit>",
@@ -126,7 +126,7 @@
   }
   ```
 
-#### `getAnimeEntry(userId, animeId)` (L614)
+#### `getAnimeEntry(userId, animeId)` (L808)
 
 - **1.** `[Sequence]` Database `first` on `AnimeList` and stores it as `entry`
 - **2.** `[If]` `!entry`
@@ -141,7 +141,7 @@
 - **3.** `[Sequence]` Define `{ anime, ...entryData }`, `formattedMedia`
   ```typescript
   const { anime, ...entryData } = entry
-  const formattedMedia = anime ? { ...anime, genres: (anime.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } : null
+  const formattedMedia = anime ? { ...anime, genres: (anime.genres || []) .filter((g: any) => Boolean(g.genre)) .map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...
   ```
 - **4.** `[Return]` 
   ```json
@@ -153,39 +153,40 @@
   }
   ```
 
-#### `upsertAnimeEntry(userId, animeId, body)` (L661)
+#### `upsertAnimeEntry(userId, animeId, body)` (L857)
 
 - **1.** `[Sequence]` Database `first` on `Anime` and stores it as `anime`
 - **2.** `[If]` `!anime`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Anime with ID ${animeId} does not exist`
-- **3.** `[Sequence]` Database `first` on `AnimeList` and stores it as `existing`
-- **4.** `[Sequence]` Define `progress`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `AnimeList` and stores it as `existing`
+- **5.** `[Sequence]` Define `progress`
   ```typescript
   let progress = body.progress !== undefined ? Number(body.progress) : undefined
   ```
-- **5.** `[If]` `progress !== undefined && anime.episodeCount && anime.episodeCount > 0`
-  - **5.1.** `[Sequence]` Assign `progress`
+- **6.** `[If]` `progress !== undefined && anime.episodeCount && anime.episodeCount > 0`
+  - **6.1.** `[Sequence]` Assign `progress`
     ```typescript
     progress = Math.min(progress, anime.episodeCount)
     ```
-- **6.** `[Sequence]` Define `startedAt`, `completedAt`, `updateData`
+- **7.** `[Sequence]` Define `startedAt`, `completedAt`, `updateData`
   ```typescript
-  const startedAt = body.startedAt !== undefined ? (body.startedAt ? new Date(body.startedAt) : null) : undefined
-  const completedAt = body.completedAt !== undefined ? (body.completedAt ? new Date(body.completedAt) : null) : undefined
-  const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(progress !== undefined ? { progress } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.notes !== undefined ? { notes: body.notes } : {}), ...(body.rewatched !== undefined ? { rewatched: Number(body.rewatched) } : {}), ...
+  const startedAt = body.startedAt !== undefined ? body.startedAt ? new Date(body.startedAt) : null : undefined
+  const completedAt = body.completedAt !== undefined ? body.completedAt ? new Date(body.completedAt) : null : undefined
+  const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(progress !== undefined ? { progress } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.notes !== undefined ? { notes: body.notes } : {}), ...(body.rewatched !== undefined ...
   ```
-- **7.** `[Sequence]` Database `update` on `AnimeList` and stores it as `entry`
-- **8.** `[If]` `!entry`
-  - **8.1.** `[Error]` Throws `Error` — 'Failed to update anime list entry'
-- **9.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **10.** `[Sequence]` Calls `emitListActivity`
-- **11.** `[Sequence]` Define `connectionsToSync`
+- **8.** `[Sequence]` Database `update` on `AnimeList` and stores it as `entry`
+- **9.** `[If]` `!entry`
+  - **9.1.** `[Error]` Throws `Error` — 'Failed to update anime list entry'
+- **10.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **11.** `[Sequence]` Calls `emitListActivity`
+- **12.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = body.connections ?? entry.connections
   ```
-- **12.** `[If]` `connectionsToSync`
-  - **12.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'ANIME', mediaId: animeId, mediaTitle: anime.titlePrimary || anime.titleSecondary || 'Anime', entry: { status: entry.status, ...).catch`
-- **13.** `[Return]` 
+- **13.** `[If]` `connectionsToSync`
+  - **13.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "ANIME", mediaId: animeId, mediaTitle: anime.titlePrimary || anime.titleSecondary || "Anime", entry: { status: entry.status, ...).catch`
+- **14.** `[Return]` 
   ```json
   {
     "success": true,
@@ -194,7 +195,7 @@
   }
   ```
 
-#### `deleteAnimeEntry(userId, animeId)` (L762)
+#### `deleteAnimeEntry(userId, animeId)` (L990)
 
 - **1.** `[Sequence]` Database `first` on `AnimeList` and stores it as `existing`
 - **2.** `[If]` `!existing`
@@ -212,56 +213,63 @@
   }
   ```
 
-#### `incrementAnime(userId, animeId, body)` (L794)
+#### `incrementAnime(userId, animeId, body)` (L1032)
 
 - **1.** `[Sequence]` Database `first` on `Anime` and stores it as `anime`
 - **2.** `[If]` `!anime`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Anime with ID ${animeId} does not exist`
-- **3.** `[Sequence]` Database `first` on `AnimeList` and stores it as `existing`
-- **4.** `[Sequence]` Calls `Math.max` and stores result as `count`
-- **5.** `[Sequence]` Define `currentProgress`, `newProgress`, `newStatus`, `completedAt`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `AnimeList` and stores it as `existing`
+- **5.** `[Sequence]` Calls `Math.max` and stores result as `count`
+- **6.** `[Sequence]` Define `currentProgress`, `newProgress`, `newStatus`, `completedAt`
   ```typescript
   const currentProgress = existing?.progress ?? 0
   let newProgress = currentProgress + count
   let newStatus = body?.status ?? existing?.status ?? 'IN_PROGRESS'
   let completedAt = existing?.completedAt ?? null
   ```
-- **6.** `[If]` `newStatus !== 'IN_PROGRESS'`
-  - **6.1.** `[Sequence]` Assign `newStatus`
+- **7.** `[If]` `newStatus !== 'IN_PROGRESS'`
+  - **7.1.** `[Sequence]` Assign `newStatus`
     ```typescript
-    newStatus = 'IN_PROGRESS'
+    newStatus = "IN_PROGRESS"
     ```
-- **7.** `[If]` `anime.episodeCount && anime.episodeCount > 0 && newProgress >= anime.episodeCount`
-  - **7.1.** `[Sequence]` Assign `newProgress`
+- **8.** `[If]` `anime.episodeCount && anime.episodeCount > 0 && newProgress >= anime.episodeCount`
+  - **8.1.** `[Sequence]` Assign `newProgress`
     ```typescript
     newProgress = anime.episodeCount
     ```
-  - **7.2.** `[Sequence]` Assign `newStatus`
-    ```typescript
-    newStatus = 'COMPLETED'
-    ```
-  - **7.3.** `[If]` `!completedAt`
-    - **7.3.1.** `[Sequence]` Assign `completedAt`
+  - **8.2.** `[If]` `!isReleasingMediaStatus(anime.status)`
+    - **8.2.1.** `[Sequence]` Assign `newStatus`
       ```typescript
-      completedAt = new Date()
+      newStatus = "COMPLETED"
       ```
-- **8.** `[Else]` Otherwise
-  - **8.1.** `[Sequence]` Assign `completedAt`
+    - **8.2.2.** `[If]` `!completedAt`
+      - **8.2.2.1.** `[Sequence]` Assign `completedAt`
+        ```typescript
+        completedAt = new Date()
+        ```
+  - **8.3.** `[Else]` Otherwise
+    - **8.3.1.** `[Sequence]` Assign `completedAt`
+      ```typescript
+      completedAt = null
+      ```
+- **9.** `[Else]` Otherwise
+  - **9.1.** `[Sequence]` Assign `completedAt`
     ```typescript
     completedAt = null
     ```
-- **9.** `[Sequence]` Database `update` on `AnimeList` and stores it as `entry`
-- **10.** `[If]` `!entry`
-  - **10.1.** `[Error]` Throws `Error` — 'Failed to increment anime list entry'
-- **11.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **12.** `[Sequence]` Calls `emitListActivity`
-- **13.** `[Sequence]` Define `connectionsToSync`
+- **10.** `[Sequence]` Database `update` on `AnimeList` and stores it as `entry`
+- **11.** `[If]` `!entry`
+  - **11.1.** `[Error]` Throws `Error` — 'Failed to increment anime list entry'
+- **12.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **13.** `[Sequence]` Calls `emitListActivity`
+- **14.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = (body as any)?.connections ?? entry.connections ?? existing?.connections
   ```
-- **14.** `[If]` `connectionsToSync`
-  - **14.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'ANIME', mediaId: animeId, mediaTitle: anime.titlePrimary || anime.titleSecondary || 'Anime', entry: { status: entry.status, ...).catch`
-- **15.** `[Return]` 
+- **15.** `[If]` `connectionsToSync`
+  - **15.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "ANIME", mediaId: animeId, mediaTitle: anime.titlePrimary || anime.titleSecondary || "Anime", entry: { status: entry.status, ...).catch`
+- **16.** `[Return]` 
   ```json
   {
     "success": true,
@@ -270,7 +278,7 @@
   }
   ```
 
-#### `getAnimeStats(userId, query, isOwner = true)` (L893)
+#### `getAnimeStats(userId, query, isOwner = true)` (L1153)
 
 - **1.** `[Sequence]` Database `query` on `AnimeList` and stores it as `q`
 - **2.** `[If]` `!isOwner`
@@ -289,7 +297,7 @@
   }
   ```
 
-#### `getAnimeFilters(userId)` (L911)
+#### `getAnimeFilters(userId)` (L1177)
 
 - **1.** `[Sequence]` Database `all` on `AnimeList` and stores it as `rawItems`
 - **2.** `[Sequence]` Define `items`
@@ -304,14 +312,14 @@
   }
   ```
 
-#### `getMangaList(userId, query)` (L947)
+#### `getMangaList(userId, query)` (L1220)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
 - **3.** `[Sequence]` Define `skip`, `order`
   ```typescript
   const skip = page - 1 * limit
-  const order = query?.order === 'asc' ? 'asc' : 'desc'
+  const order = query?.order === "asc" ? "asc" : "desc"
   ```
 - **4.** `[Sequence]` Database `query` on `MangaList` and stores it as `q`
 - **5.** `[If]` `query?.status`
@@ -326,7 +334,7 @@
     ```
   - **6.2.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((ml) => ml.manga.some((m) => or(m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern))))
+    q = q.where((ml) => ml.manga.some((m) => or(m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern)) ) )
     ```
 - **7.** `[Sequence]` Define `formatStr`
   ```typescript
@@ -360,7 +368,7 @@
   - **10.2.** `[If]` `genres.length > 0`
     - **10.2.1.** `[Sequence]` Assign `q`
       ```typescript
-      q = q.where((ml) => ml.manga.some((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))))
+      q = q.where((ml) => ml.manga.some((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres))) ) )
       ```
 - **11.** `[If]` `query?.year`
   - **11.1.** `[Sequence]` Define `years`
@@ -379,37 +387,37 @@
 - **13.** `[If]` `query?.sortBy === 'title'`
   - **13.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.manga.titlePrimary.asc() : ml.manga.titlePrimary.desc()))
+    itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.manga.titlePrimary.asc() : ml.manga.titlePrimary.desc() )
     ```
 - **14.** `[Else]` Otherwise
   - **14.1.** `[If]` `query?.sortBy === 'score'`
     - **14.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.score.asc() : ml.score.desc()))
+      itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.score.asc() : ml.score.desc() )
       ```
   - **14.2.** `[Else]` Otherwise
     - **14.2.1.** `[If]` `query?.sortBy === 'progress'`
       - **14.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.chaptersProgress.asc() : ml.chaptersProgress.desc()))
+        itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.chaptersProgress.asc() : ml.chaptersProgress.desc() )
         ```
     - **14.2.2.** `[Else]` Otherwise
       - **14.2.2.1.** `[If]` `query?.sortBy === 'createdAt'`
         - **14.2.2.1.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.createdAt.asc() : ml.createdAt.desc()))
+          itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.createdAt.asc() : ml.createdAt.desc() )
           ```
       - **14.2.2.2.** `[Else]` Otherwise
         - **14.2.2.2.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.updatedAt.asc() : ml.updatedAt.desc()))
+          itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.updatedAt.asc() : ml.updatedAt.desc() )
           ```
 - **15.** `[Sequence]` Calls `Promise.all` and stores result as `[total, entries]`
 - **16.** `[Return]` 
   ```json
   {
     "success": true,
-    "items": "<entries.map((e) => { const { manga, ...entryData } = e const formattedMedia = manga ? { ...manga, genres: (manga.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...)>",
+    "items": "<entries.map((e) => { const { manga, ...entryData } = e const formattedMedia = manga ? { ...manga, genres: (manga.genres || []) .filter((g: any) => Boolean(g.genre)) ...)>",
     "pagination": {
       "page": "<page>",
       "limit": "<limit>",
@@ -420,7 +428,7 @@
   }
   ```
 
-#### `getMangaEntry(userId, mangaId)` (L1054)
+#### `getMangaEntry(userId, mangaId)` (L1361)
 
 - **1.** `[Sequence]` Database `first` on `MangaList` and stores it as `entry`
 - **2.** `[If]` `!entry`
@@ -435,7 +443,7 @@
 - **3.** `[Sequence]` Define `{ manga, ...entryData }`, `formattedMedia`
   ```typescript
   const { manga, ...entryData } = entry
-  const formattedMedia = manga ? { ...manga, genres: (manga.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } : null
+  const formattedMedia = manga ? { ...manga, genres: (manga.genres || []) .filter((g: any) => Boolean(g.genre)) .map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...
   ```
 - **4.** `[Return]` 
   ```json
@@ -447,40 +455,41 @@
   }
   ```
 
-#### `upsertMangaEntry(userId, mangaId, body)` (L1102)
+#### `upsertMangaEntry(userId, mangaId, body)` (L1411)
 
 - **1.** `[Sequence]` Database `first` on `Manga` and stores it as `manga`
 - **2.** `[If]` `!manga`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Manga with ID ${mangaId} does not exist`
-- **3.** `[Sequence]` Database `first` on `MangaList` and stores it as `existing`
-- **4.** `[Sequence]` Define `chaptersProgress`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `MangaList` and stores it as `existing`
+- **5.** `[Sequence]` Define `chaptersProgress`
   ```typescript
   let chaptersProgress = body.chaptersProgress !== undefined ? Number(body.chaptersProgress) : undefined
   ```
-- **5.** `[If]` `chaptersProgress !== undefined && manga.chapterCount && manga.chapterCount > 0`
-  - **5.1.** `[Sequence]` Assign `chaptersProgress`
+- **6.** `[If]` `chaptersProgress !== undefined && manga.chapterCount && manga.chapterCount > 0`
+  - **6.1.** `[Sequence]` Assign `chaptersProgress`
     ```typescript
     chaptersProgress = Math.min(chaptersProgress, manga.chapterCount)
     ```
-- **6.** `[Sequence]` Define `volumesProgress`, `startedAt`, `completedAt`, `updateData`
+- **7.** `[Sequence]` Define `volumesProgress`, `startedAt`, `completedAt`, `updateData`
   ```typescript
   const volumesProgress = body.volumesProgress !== undefined ? Number(body.volumesProgress) : undefined
-  const startedAt = body.startedAt !== undefined ? (body.startedAt ? new Date(body.startedAt) : null) : undefined
-  const completedAt = body.completedAt !== undefined ? (body.completedAt ? new Date(body.completedAt) : null) : undefined
+  const startedAt = body.startedAt !== undefined ? body.startedAt ? new Date(body.startedAt) : null : undefined
+  const completedAt = body.completedAt !== undefined ? body.completedAt ? new Date(body.completedAt) : null : undefined
   const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(chaptersProgress !== undefined ? { chaptersProgress } : {}), ...(volumesProgress !== undefined ? { volumesProgress } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.notes !== undefined ? { notes: body.notes } : {}), ...
   ```
-- **7.** `[Sequence]` Database `update` on `MangaList` and stores it as `entry`
-- **8.** `[If]` `!entry`
-  - **8.1.** `[Error]` Throws `Error` — 'Failed to update manga list entry'
-- **9.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **10.** `[Sequence]` Calls `emitListActivity`
-- **11.** `[Sequence]` Define `connectionsToSync`
+- **8.** `[Sequence]` Database `update` on `MangaList` and stores it as `entry`
+- **9.** `[If]` `!entry`
+  - **9.1.** `[Error]` Throws `Error` — 'Failed to update manga list entry'
+- **10.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **11.** `[Sequence]` Calls `emitListActivity`
+- **12.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = body.connections ?? entry.connections
   ```
-- **12.** `[If]` `connectionsToSync`
-  - **12.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'MANGA', mediaId: mangaId, mediaTitle: manga.titlePrimary || manga.titleSecondary || 'Manga', entry: { status: entry.status, ...).catch`
-- **13.** `[Return]` 
+- **13.** `[If]` `connectionsToSync`
+  - **13.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "MANGA", mediaId: mangaId, mediaTitle: manga.titlePrimary || manga.titleSecondary || "Manga", entry: { status: entry.status, ...).catch`
+- **14.** `[Return]` 
   ```json
   {
     "success": true,
@@ -489,7 +498,7 @@
   }
   ```
 
-#### `deleteMangaEntry(userId, mangaId)` (L1206)
+#### `deleteMangaEntry(userId, mangaId)` (L1551)
 
 - **1.** `[Sequence]` Database `first` on `MangaList` and stores it as `existing`
 - **2.** `[If]` `!existing`
@@ -507,14 +516,15 @@
   }
   ```
 
-#### `incrementManga(userId, mangaId, body)` (L1238)
+#### `incrementManga(userId, mangaId, body)` (L1593)
 
 - **1.** `[Sequence]` Database `first` on `Manga` and stores it as `manga`
 - **2.** `[If]` `!manga`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Manga with ID ${mangaId} does not exist`
-- **3.** `[Sequence]` Database `first` on `MangaList` and stores it as `existing`
-- **4.** `[Sequence]` Calls `Math.max` and stores result as `count`
-- **5.** `[Sequence]` Define `isVolume`, `chaptersProgress`, `volumesProgress`, `newStatus`, `completedAt`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `MangaList` and stores it as `existing`
+- **5.** `[Sequence]` Calls `Math.max` and stores result as `count`
+- **6.** `[Sequence]` Define `isVolume`, `chaptersProgress`, `volumesProgress`, `newStatus`, `completedAt`
   ```typescript
   const isVolume = body?.type === 'volume'
   let chaptersProgress = existing?.chaptersProgress ?? 0
@@ -522,71 +532,83 @@
   let newStatus = body?.status ?? existing?.status ?? 'IN_PROGRESS'
   let completedAt = existing?.completedAt ?? null
   ```
-- **6.** `[If]` `newStatus !== 'IN_PROGRESS'`
-  - **6.1.** `[Sequence]` Assign `newStatus`
+- **7.** `[If]` `newStatus !== 'IN_PROGRESS'`
+  - **7.1.** `[Sequence]` Assign `newStatus`
     ```typescript
-    newStatus = 'IN_PROGRESS'
+    newStatus = "IN_PROGRESS"
     ```
-- **7.** `[If]` `isVolume`
-  - **7.1.** `[Sequence]` Assign `volumesProgress`
+- **8.** `[If]` `isVolume`
+  - **8.1.** `[Sequence]` Assign `volumesProgress`
     ```typescript
     volumesProgress += count
     ```
-  - **7.2.** `[If]` `manga.volumeCount && manga.volumeCount > 0 && volumesProgress >= manga.volumeCount`
-    - **7.2.1.** `[Sequence]` Assign `volumesProgress`
+  - **8.2.** `[If]` `manga.volumeCount && manga.volumeCount > 0 && volumesProgress >= manga.volumeCount`
+    - **8.2.1.** `[Sequence]` Assign `volumesProgress`
       ```typescript
       volumesProgress = manga.volumeCount
       ```
-    - **7.2.2.** `[Sequence]` Assign `newStatus`
-      ```typescript
-      newStatus = 'COMPLETED'
-      ```
-    - **7.2.3.** `[If]` `!completedAt`
-      - **7.2.3.1.** `[Sequence]` Assign `completedAt`
+    - **8.2.2.** `[If]` `!isReleasingMediaStatus(manga.status)`
+      - **8.2.2.1.** `[Sequence]` Assign `newStatus`
         ```typescript
-        completedAt = new Date()
+        newStatus = "COMPLETED"
         ```
-  - **7.3.** `[Else]` Otherwise
-    - **7.3.1.** `[Sequence]` Assign `completedAt`
-      ```typescript
-      completedAt = null
-      ```
-- **8.** `[Else]` Otherwise
-  - **8.1.** `[Sequence]` Assign `chaptersProgress`
-    ```typescript
-    chaptersProgress += count
-    ```
-  - **8.2.** `[If]` `manga.chapterCount && manga.chapterCount > 0 && chaptersProgress >= manga.chapterCount`
-    - **8.2.1.** `[Sequence]` Assign `chaptersProgress`
-      ```typescript
-      chaptersProgress = manga.chapterCount
-      ```
-    - **8.2.2.** `[Sequence]` Assign `newStatus`
-      ```typescript
-      newStatus = 'COMPLETED'
-      ```
-    - **8.2.3.** `[If]` `!completedAt`
+      - **8.2.2.2.** `[If]` `!completedAt`
+        - **8.2.2.2.1.** `[Sequence]` Assign `completedAt`
+          ```typescript
+          completedAt = new Date()
+          ```
+    - **8.2.3.** `[Else]` Otherwise
       - **8.2.3.1.** `[Sequence]` Assign `completedAt`
         ```typescript
-        completedAt = new Date()
+        completedAt = null
         ```
   - **8.3.** `[Else]` Otherwise
     - **8.3.1.** `[Sequence]` Assign `completedAt`
       ```typescript
       completedAt = null
       ```
-- **9.** `[Sequence]` Database `update` on `MangaList` and stores it as `entry`
-- **10.** `[If]` `!entry`
-  - **10.1.** `[Error]` Throws `Error` — 'Failed to increment manga list entry'
-- **11.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **12.** `[Sequence]` Calls `emitListActivity`
-- **13.** `[Sequence]` Define `connectionsToSync`
+- **9.** `[Else]` Otherwise
+  - **9.1.** `[Sequence]` Assign `chaptersProgress`
+    ```typescript
+    chaptersProgress += count
+    ```
+  - **9.2.** `[If]` `manga.chapterCount && manga.chapterCount > 0 && chaptersProgress >= manga.chapterCount`
+    - **9.2.1.** `[Sequence]` Assign `chaptersProgress`
+      ```typescript
+      chaptersProgress = manga.chapterCount
+      ```
+    - **9.2.2.** `[If]` `!isReleasingMediaStatus(manga.status)`
+      - **9.2.2.1.** `[Sequence]` Assign `newStatus`
+        ```typescript
+        newStatus = "COMPLETED"
+        ```
+      - **9.2.2.2.** `[If]` `!completedAt`
+        - **9.2.2.2.1.** `[Sequence]` Assign `completedAt`
+          ```typescript
+          completedAt = new Date()
+          ```
+    - **9.2.3.** `[Else]` Otherwise
+      - **9.2.3.1.** `[Sequence]` Assign `completedAt`
+        ```typescript
+        completedAt = null
+        ```
+  - **9.3.** `[Else]` Otherwise
+    - **9.3.1.** `[Sequence]` Assign `completedAt`
+      ```typescript
+      completedAt = null
+      ```
+- **10.** `[Sequence]` Database `update` on `MangaList` and stores it as `entry`
+- **11.** `[If]` `!entry`
+  - **11.1.** `[Error]` Throws `Error` — 'Failed to increment manga list entry'
+- **12.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **13.** `[Sequence]` Calls `emitListActivity`
+- **14.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = (body as any)?.connections ?? entry.connections ?? existing?.connections
   ```
-- **14.** `[If]` `connectionsToSync`
-  - **14.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'MANGA', mediaId: mangaId, mediaTitle: manga.titlePrimary || manga.titleSecondary || 'Manga', entry: { status: entry.status, ...).catch`
-- **15.** `[Return]` 
+- **15.** `[If]` `connectionsToSync`
+  - **15.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "MANGA", mediaId: mangaId, mediaTitle: manga.titlePrimary || manga.titleSecondary || "Manga", entry: { status: entry.status, ...).catch`
+- **16.** `[Return]` 
   ```json
   {
     "success": true,
@@ -595,7 +617,7 @@
   }
   ```
 
-#### `getMangaStats(userId, query, isOwner = true)` (L1358)
+#### `getMangaStats(userId, query, isOwner = true)` (L1745)
 
 - **1.** `[Sequence]` Database `query` on `MangaList` and stores it as `q`
 - **2.** `[If]` `!isOwner`
@@ -614,7 +636,7 @@
   }
   ```
 
-#### `getMangaFilters(userId)` (L1376)
+#### `getMangaFilters(userId)` (L1775)
 
 - **1.** `[Sequence]` Database `all` on `MangaList` and stores it as `rawItems`
 - **2.** `[Sequence]` Define `items`
@@ -629,14 +651,14 @@
   }
   ```
 
-#### `getMovieList(userId, query)` (L1412)
+#### `getMovieList(userId, query)` (L1817)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
 - **3.** `[Sequence]` Define `skip`, `order`
   ```typescript
   const skip = page - 1 * limit
-  const order = query?.order === 'asc' ? 'asc' : 'desc'
+  const order = query?.order === "asc" ? "asc" : "desc"
   ```
 - **4.** `[Sequence]` Database `query` on `MovieList` and stores it as `q`
 - **5.** `[If]` `query?.status`
@@ -651,7 +673,7 @@
     ```
   - **6.2.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((ml) => ml.movie.some((m) => or(m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern))))
+    q = q.where((ml) => ml.movie.some((m) => or(m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern)) ) )
     ```
 - **7.** `[If]` `query?.mediaStatus`
   - **7.1.** `[Sequence]` Define `statuses`
@@ -671,7 +693,7 @@
   - **8.2.** `[If]` `genres.length > 0`
     - **8.2.1.** `[Sequence]` Assign `q`
       ```typescript
-      q = q.where((ml) => ml.movie.some((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))))
+      q = q.where((ml) => ml.movie.some((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres))) ) )
       ```
 - **9.** `[If]` `query?.year`
   - **9.1.** `[Sequence]` Define `years`
@@ -690,31 +712,31 @@
 - **11.** `[If]` `query?.sortBy === 'title'`
   - **11.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.movie.titlePrimary.asc() : ml.movie.titlePrimary.desc()))
+    itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.movie.titlePrimary.asc() : ml.movie.titlePrimary.desc() )
     ```
 - **12.** `[Else]` Otherwise
   - **12.1.** `[If]` `query?.sortBy === 'score'`
     - **12.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.score.asc() : ml.score.desc()))
+      itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.score.asc() : ml.score.desc() )
       ```
   - **12.2.** `[Else]` Otherwise
     - **12.2.1.** `[If]` `query?.sortBy === 'createdAt'`
       - **12.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.createdAt.asc() : ml.createdAt.desc()))
+        itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.createdAt.asc() : ml.createdAt.desc() )
         ```
     - **12.2.2.** `[Else]` Otherwise
       - **12.2.2.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.updatedAt.asc() : ml.updatedAt.desc()))
+        itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.updatedAt.asc() : ml.updatedAt.desc() )
         ```
 - **13.** `[Sequence]` Calls `Promise.all` and stores result as `[total, entries]`
 - **14.** `[Return]` 
   ```json
   {
     "success": true,
-    "items": "<entries.map((e) => { const { movie, ...entryData } = e const formattedMedia = movie ? { ...movie, genres: (movie.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...)>",
+    "items": "<entries.map((e) => { const { movie, ...entryData } = e const formattedMedia = movie ? { ...movie, genres: (movie.genres || []) .filter((g: any) => Boolean(g.genre)) ...)>",
     "pagination": {
       "page": "<page>",
       "limit": "<limit>",
@@ -725,7 +747,7 @@
   }
   ```
 
-#### `getMovieEntry(userId, movieId)` (L1507)
+#### `getMovieEntry(userId, movieId)` (L1941)
 
 - **1.** `[Sequence]` Database `first` on `MovieList` and stores it as `entry`
 - **2.** `[If]` `!entry`
@@ -740,7 +762,7 @@
 - **3.** `[Sequence]` Define `{ movie, ...entryData }`, `formattedMedia`
   ```typescript
   const { movie, ...entryData } = entry
-  const formattedMedia = movie ? { ...movie, genres: (movie.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } : null
+  const formattedMedia = movie ? { ...movie, genres: (movie.genres || []) .filter((g: any) => Boolean(g.genre)) .map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...
   ```
 - **4.** `[Return]` 
   ```json
@@ -752,30 +774,31 @@
   }
   ```
 
-#### `upsertMovieEntry(userId, movieId, body)` (L1552)
+#### `upsertMovieEntry(userId, movieId, body)` (L1988)
 
 - **1.** `[Sequence]` Database `first` on `Movie` and stores it as `movie`
 - **2.** `[If]` `!movie`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Movie with ID ${movieId} does not exist`
-- **3.** `[Sequence]` Database `first` on `MovieList` and stores it as `existing`
-- **4.** `[Sequence]` Define `startedAt`, `completedAt`, `updateData`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `MovieList` and stores it as `existing`
+- **5.** `[Sequence]` Define `startedAt`, `completedAt`, `updateData`
   ```typescript
-  const startedAt = body.startedAt !== undefined ? (body.startedAt ? new Date(body.startedAt) : null) : undefined
-  const completedAt = body.completedAt !== undefined ? (body.completedAt ? new Date(body.completedAt) : null) : undefined
-  const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.notes !== undefined ? { notes: body.notes } : {}), ...(body.rewatched !== undefined ? { rewatched: Number(body.rewatched) } : {}), ...(body.private !== undefined ? { private: Boolean(body.private) } : {}), ...
+  const startedAt = body.startedAt !== undefined ? body.startedAt ? new Date(body.startedAt) : null : undefined
+  const completedAt = body.completedAt !== undefined ? body.completedAt ? new Date(body.completedAt) : null : undefined
+  const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.notes !== undefined ? { notes: body.notes } : {}), ...(body.rewatched !== undefined ? { rewatched: Number(body.rewatched) } ...
   ```
-- **5.** `[Sequence]` Database `update` on `MovieList` and stores it as `entry`
-- **6.** `[If]` `!entry`
-  - **6.1.** `[Error]` Throws `Error` — 'Failed to update movie list entry'
-- **7.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **8.** `[Sequence]` Calls `emitListActivity`
-- **9.** `[Sequence]` Define `connectionsToSync`
+- **6.** `[Sequence]` Database `update` on `MovieList` and stores it as `entry`
+- **7.** `[If]` `!entry`
+  - **7.1.** `[Error]` Throws `Error` — 'Failed to update movie list entry'
+- **8.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **9.** `[Sequence]` Calls `emitListActivity`
+- **10.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = body.connections ?? entry.connections
   ```
-- **10.** `[If]` `connectionsToSync`
-  - **10.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'MOVIE', mediaId: movieId, mediaTitle: movie.titlePrimary || movie.titleSecondary || 'Movie', entry: { status: entry.status, ...).catch`
-- **11.** `[Return]` 
+- **11.** `[If]` `connectionsToSync`
+  - **11.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "MOVIE", mediaId: movieId, mediaTitle: movie.titlePrimary || movie.titleSecondary || "Movie", entry: { status: entry.status, ...).catch`
+- **12.** `[Return]` 
   ```json
   {
     "success": true,
@@ -784,7 +807,7 @@
   }
   ```
 
-#### `deleteMovieEntry(userId, movieId)` (L1637)
+#### `deleteMovieEntry(userId, movieId)` (L2107)
 
 - **1.** `[Sequence]` Database `first` on `MovieList` and stores it as `existing`
 - **2.** `[If]` `!existing`
@@ -802,29 +825,30 @@
   }
   ```
 
-#### `incrementMovie(userId, movieId, body)` (L1669)
+#### `incrementMovie(userId, movieId, body)` (L2148)
 
 - **1.** `[Sequence]` Database `first` on `Movie` and stores it as `movie`
 - **2.** `[If]` `!movie`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Movie with ID ${movieId} does not exist`
-- **3.** `[Sequence]` Database `first` on `MovieList` and stores it as `existing`
-- **4.** `[Sequence]` Calls `Math.max` and stores result as `count`
-- **5.** `[Sequence]` Define `newRewatched`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `MovieList` and stores it as `existing`
+- **5.** `[Sequence]` Calls `Math.max` and stores result as `count`
+- **6.** `[Sequence]` Define `newRewatched`
   ```typescript
   const newRewatched = existing?.rewatched ?? 0 + count
   ```
-- **6.** `[Sequence]` Database `update` on `MovieList` and stores it as `entry`
-- **7.** `[If]` `!entry`
-  - **7.1.** `[Error]` Throws `Error` — 'Failed to increment movie list entry'
-- **8.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **9.** `[Sequence]` Calls `emitListActivity`
-- **10.** `[Sequence]` Define `connectionsToSync`
+- **7.** `[Sequence]` Database `update` on `MovieList` and stores it as `entry`
+- **8.** `[If]` `!entry`
+  - **8.1.** `[Error]` Throws `Error` — 'Failed to increment movie list entry'
+- **9.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **10.** `[Sequence]` Calls `emitListActivity`
+- **11.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = (body as any)?.connections ?? entry.connections ?? existing?.connections
   ```
-- **11.** `[If]` `connectionsToSync`
-  - **11.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'MOVIE', mediaId: movieId, mediaTitle: movie.titlePrimary || movie.titleSecondary || 'Movie', entry: { status: entry.status, ...).catch`
-- **12.** `[Return]` 
+- **12.** `[If]` `connectionsToSync`
+  - **12.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "MOVIE", mediaId: movieId, mediaTitle: movie.titlePrimary || movie.titleSecondary || "Movie", entry: { status: entry.status, ...).catch`
+- **13.** `[Return]` 
   ```json
   {
     "success": true,
@@ -833,7 +857,7 @@
   }
   ```
 
-#### `getMovieStats(userId, query, isOwner = true)` (L1740)
+#### `getMovieStats(userId, query, isOwner = true)` (L2238)
 
 - **1.** `[Sequence]` Database `query` on `MovieList` and stores it as `q`
 - **2.** `[If]` `!isOwner`
@@ -852,7 +876,7 @@
   }
   ```
 
-#### `getMovieFilters(userId)` (L1758)
+#### `getMovieFilters(userId)` (L2260)
 
 - **1.** `[Sequence]` Database `all` on `MovieList` and stores it as `rawItems`
 - **2.** `[Sequence]` Define `items`
@@ -867,14 +891,14 @@
   }
   ```
 
-#### `getTvList(userId, query)` (L1794)
+#### `getTvList(userId, query)` (L2296)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
 - **3.** `[Sequence]` Define `skip`, `order`
   ```typescript
   const skip = page - 1 * limit
-  const order = query?.order === 'asc' ? 'asc' : 'desc'
+  const order = query?.order === "asc" ? "asc" : "desc"
   ```
 - **4.** `[Sequence]` Database `query` on `TvList` and stores it as `q`
 - **5.** `[If]` `query?.status`
@@ -889,7 +913,7 @@
     ```
   - **6.2.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((tl) => tl.tv.some((t) => or(t.titlePrimary.ilike(qPattern), t.titleSecondary.ilike(qPattern))))
+    q = q.where((tl) => tl.tv.some((t) => or(t.titlePrimary.ilike(qPattern), t.titleSecondary.ilike(qPattern)) ) )
     ```
 - **7.** `[If]` `query?.mediaStatus`
   - **7.1.** `[Sequence]` Define `statuses`
@@ -909,7 +933,7 @@
   - **8.2.** `[If]` `genres.length > 0`
     - **8.2.1.** `[Sequence]` Assign `q`
       ```typescript
-      q = q.where((tl) => tl.tv.some((t) => t.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))))
+      q = q.where((tl) => tl.tv.some((t) => t.genres.some((g) => g.genre.some((ge) => ge.name.in(genres))) ) )
       ```
 - **9.** `[If]` `query?.year`
   - **9.1.** `[Sequence]` Define `years`
@@ -928,37 +952,37 @@
 - **11.** `[If]` `query?.sortBy === 'title'`
   - **11.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((tl) => (order === 'asc' ? tl.tv.titlePrimary.asc() : tl.tv.titlePrimary.desc()))
+    itemsQ = itemsQ.orderBy((tl) => order === "asc" ? tl.tv.titlePrimary.asc() : tl.tv.titlePrimary.desc() )
     ```
 - **12.** `[Else]` Otherwise
   - **12.1.** `[If]` `query?.sortBy === 'score'`
     - **12.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((tl) => (order === 'asc' ? tl.score.asc() : tl.score.desc()))
+      itemsQ = itemsQ.orderBy((tl) => order === "asc" ? tl.score.asc() : tl.score.desc() )
       ```
   - **12.2.** `[Else]` Otherwise
     - **12.2.1.** `[If]` `query?.sortBy === 'progress'`
       - **12.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((tl) => (order === 'asc' ? tl.progress.asc() : tl.progress.desc()))
+        itemsQ = itemsQ.orderBy((tl) => order === "asc" ? tl.progress.asc() : tl.progress.desc() )
         ```
     - **12.2.2.** `[Else]` Otherwise
       - **12.2.2.1.** `[If]` `query?.sortBy === 'createdAt'`
         - **12.2.2.1.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((tl) => (order === 'asc' ? tl.createdAt.asc() : tl.createdAt.desc()))
+          itemsQ = itemsQ.orderBy((tl) => order === "asc" ? tl.createdAt.asc() : tl.createdAt.desc() )
           ```
       - **12.2.2.2.** `[Else]` Otherwise
         - **12.2.2.2.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((tl) => (order === 'asc' ? tl.updatedAt.asc() : tl.updatedAt.desc()))
+          itemsQ = itemsQ.orderBy((tl) => order === "asc" ? tl.updatedAt.asc() : tl.updatedAt.desc() )
           ```
 - **13.** `[Sequence]` Calls `Promise.all` and stores result as `[total, entries]`
 - **14.** `[Return]` 
   ```json
   {
     "success": true,
-    "items": "<entries.map((e) => { const { tv, ...entryData } = e const formattedMedia = tv ? { ...tv, genres: (tv.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...)>",
+    "items": "<entries.map((e) => { const { tv, ...entryData } = e const formattedMedia = tv ? { ...tv, genres: (tv.genres || []) .filter((g: any) => Boolean(g.genre)) ...)>",
     "pagination": {
       "page": "<page>",
       "limit": "<limit>",
@@ -969,7 +993,7 @@
   }
   ```
 
-#### `getTvEntry(userId, tvId)` (L1903)
+#### `getTvEntry(userId, tvId)` (L2434)
 
 - **1.** `[Sequence]` Database `first` on `TvList` and stores it as `entry`
 - **2.** `[If]` `!entry`
@@ -984,7 +1008,7 @@
 - **3.** `[Sequence]` Define `{ tv, ...entryData }`, `formattedMedia`
   ```typescript
   const { tv, ...entryData } = entry
-  const formattedMedia = tv ? { ...tv, genres: (tv.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } : null
+  const formattedMedia = tv ? { ...tv, genres: (tv.genres || []) .filter((g: any) => Boolean(g.genre)) .map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...
   ```
 - **4.** `[Return]` 
   ```json
@@ -996,39 +1020,40 @@
   }
   ```
 
-#### `upsertTvEntry(userId, tvId, body)` (L1960)
+#### `upsertTvEntry(userId, tvId, body)` (L2493)
 
 - **1.** `[Sequence]` Database `first` on `Tv` and stores it as `tv`
 - **2.** `[If]` `!tv`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `TV series with ID ${tvId} does not exist`
-- **3.** `[Sequence]` Database `first` on `TvList` and stores it as `existing`
-- **4.** `[Sequence]` Define `progress`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `TvList` and stores it as `existing`
+- **5.** `[Sequence]` Define `progress`
   ```typescript
   let progress = body.progress !== undefined ? Number(body.progress) : undefined
   ```
-- **5.** `[If]` `progress !== undefined && tv.episodeCount && tv.episodeCount > 0`
-  - **5.1.** `[Sequence]` Assign `progress`
+- **6.** `[If]` `progress !== undefined && tv.episodeCount && tv.episodeCount > 0`
+  - **6.1.** `[Sequence]` Assign `progress`
     ```typescript
     progress = Math.min(progress, tv.episodeCount)
     ```
-- **6.** `[Sequence]` Define `startedAt`, `completedAt`, `updateData`
+- **7.** `[Sequence]` Define `startedAt`, `completedAt`, `updateData`
   ```typescript
-  const startedAt = body.startedAt !== undefined ? (body.startedAt ? new Date(body.startedAt) : null) : undefined
-  const completedAt = body.completedAt !== undefined ? (body.completedAt ? new Date(body.completedAt) : null) : undefined
-  const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(progress !== undefined ? { progress } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.notes !== undefined ? { notes: body.notes } : {}), ...(body.rewatched !== undefined ? { rewatched: Number(body.rewatched) } : {}), ...
+  const startedAt = body.startedAt !== undefined ? body.startedAt ? new Date(body.startedAt) : null : undefined
+  const completedAt = body.completedAt !== undefined ? body.completedAt ? new Date(body.completedAt) : null : undefined
+  const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(progress !== undefined ? { progress } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.notes !== undefined ? { notes: body.notes } : {}), ...(body.rewatched !== undefined ...
   ```
-- **7.** `[Sequence]` Database `update` on `TvList` and stores it as `entry`
-- **8.** `[If]` `!entry`
-  - **8.1.** `[Error]` Throws `Error` — 'Failed to update TV list entry'
-- **9.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **10.** `[Sequence]` Calls `emitListActivity`
-- **11.** `[Sequence]` Define `connectionsToSync`
+- **8.** `[Sequence]` Database `update` on `TvList` and stores it as `entry`
+- **9.** `[If]` `!entry`
+  - **9.1.** `[Error]` Throws `Error` — 'Failed to update TV list entry'
+- **10.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **11.** `[Sequence]` Calls `emitListActivity`
+- **12.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = body.connections ?? entry.connections
   ```
-- **12.** `[If]` `connectionsToSync`
-  - **12.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'TV', mediaId: tvId, mediaTitle: tv.titlePrimary || (tv as any).titleSecondary || 'TV', entry: { status: entry.status, ...).catch`
-- **13.** `[Return]` 
+- **13.** `[If]` `connectionsToSync`
+  - **13.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "TV", mediaId: tvId, mediaTitle: tv.titlePrimary || (tv as any).titleSecondary || "TV", entry: { status: entry.status, ...).catch`
+- **14.** `[Return]` 
   ```json
   {
     "success": true,
@@ -1037,7 +1062,7 @@
   }
   ```
 
-#### `deleteTvEntry(userId, tvId)` (L2052)
+#### `deleteTvEntry(userId, tvId)` (L2617)
 
 - **1.** `[Sequence]` Database `first` on `TvList` and stores it as `existing`
 - **2.** `[If]` `!existing`
@@ -1055,56 +1080,63 @@
   }
   ```
 
-#### `incrementTv(userId, tvId, body)` (L2084)
+#### `incrementTv(userId, tvId, body)` (L2658)
 
 - **1.** `[Sequence]` Database `first` on `Tv` and stores it as `tv`
 - **2.** `[If]` `!tv`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `TV series with ID ${tvId} does not exist`
-- **3.** `[Sequence]` Database `first` on `TvList` and stores it as `existing`
-- **4.** `[Sequence]` Calls `Math.max` and stores result as `count`
-- **5.** `[Sequence]` Define `currentProgress`, `newProgress`, `newStatus`, `completedAt`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `TvList` and stores it as `existing`
+- **5.** `[Sequence]` Calls `Math.max` and stores result as `count`
+- **6.** `[Sequence]` Define `currentProgress`, `newProgress`, `newStatus`, `completedAt`
   ```typescript
   const currentProgress = existing?.progress ?? 0
   let newProgress = currentProgress + count
   let newStatus = body?.status ?? existing?.status ?? 'IN_PROGRESS'
   let completedAt = existing?.completedAt ?? null
   ```
-- **6.** `[If]` `newStatus !== 'IN_PROGRESS'`
-  - **6.1.** `[Sequence]` Assign `newStatus`
+- **7.** `[If]` `newStatus !== 'IN_PROGRESS'`
+  - **7.1.** `[Sequence]` Assign `newStatus`
     ```typescript
-    newStatus = 'IN_PROGRESS'
+    newStatus = "IN_PROGRESS"
     ```
-- **7.** `[If]` `tv.episodeCount && tv.episodeCount > 0 && newProgress >= tv.episodeCount`
-  - **7.1.** `[Sequence]` Assign `newProgress`
+- **8.** `[If]` `tv.episodeCount && tv.episodeCount > 0 && newProgress >= tv.episodeCount`
+  - **8.1.** `[Sequence]` Assign `newProgress`
     ```typescript
     newProgress = tv.episodeCount
     ```
-  - **7.2.** `[Sequence]` Assign `newStatus`
-    ```typescript
-    newStatus = 'COMPLETED'
-    ```
-  - **7.3.** `[If]` `!completedAt`
-    - **7.3.1.** `[Sequence]` Assign `completedAt`
+  - **8.2.** `[If]` `!isReleasingMediaStatus(tv.status)`
+    - **8.2.1.** `[Sequence]` Assign `newStatus`
       ```typescript
-      completedAt = new Date()
+      newStatus = "COMPLETED"
       ```
-- **8.** `[Else]` Otherwise
-  - **8.1.** `[Sequence]` Assign `completedAt`
+    - **8.2.2.** `[If]` `!completedAt`
+      - **8.2.2.1.** `[Sequence]` Assign `completedAt`
+        ```typescript
+        completedAt = new Date()
+        ```
+  - **8.3.** `[Else]` Otherwise
+    - **8.3.1.** `[Sequence]` Assign `completedAt`
+      ```typescript
+      completedAt = null
+      ```
+- **9.** `[Else]` Otherwise
+  - **9.1.** `[Sequence]` Assign `completedAt`
     ```typescript
     completedAt = null
     ```
-- **9.** `[Sequence]` Database `update` on `TvList` and stores it as `entry`
-- **10.** `[If]` `!entry`
-  - **10.1.** `[Error]` Throws `Error` — 'Failed to increment TV list entry'
-- **11.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **12.** `[Sequence]` Calls `emitListActivity`
-- **13.** `[Sequence]` Define `connectionsToSync`
+- **10.** `[Sequence]` Database `update` on `TvList` and stores it as `entry`
+- **11.** `[If]` `!entry`
+  - **11.1.** `[Error]` Throws `Error` — 'Failed to increment TV list entry'
+- **12.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **13.** `[Sequence]` Calls `emitListActivity`
+- **14.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = (body as any)?.connections ?? entry.connections ?? existing?.connections
   ```
-- **14.** `[If]` `connectionsToSync`
-  - **14.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'TV', mediaId: tvId, mediaTitle: tv.titlePrimary || (tv as any).titleSecondary || 'TV', entry: { status: entry.status, ...).catch`
-- **15.** `[Return]` 
+- **15.** `[If]` `connectionsToSync`
+  - **15.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "TV", mediaId: tvId, mediaTitle: tv.titlePrimary || (tv as any).titleSecondary || "TV", entry: { status: entry.status, ...).catch`
+- **16.** `[Return]` 
   ```json
   {
     "success": true,
@@ -1113,7 +1145,7 @@
   }
   ```
 
-#### `getTvStats(userId, query, isOwner = true)` (L2174)
+#### `getTvStats(userId, query, isOwner = true)` (L2778)
 
 - **1.** `[Sequence]` Database `query` on `TvList` and stores it as `q`
 - **2.** `[If]` `!isOwner`
@@ -1132,7 +1164,7 @@
   }
   ```
 
-#### `getTvFilters(userId)` (L2192)
+#### `getTvFilters(userId)` (L2802)
 
 - **1.** `[Sequence]` Database `all` on `TvList` and stores it as `rawItems`
 - **2.** `[Sequence]` Define `items`
@@ -1147,14 +1179,14 @@
   }
   ```
 
-#### `getGameList(userId, query)` (L2228)
+#### `getGameList(userId, query)` (L2838)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
 - **3.** `[Sequence]` Define `skip`, `order`
   ```typescript
   const skip = page - 1 * limit
-  const order = query?.order === 'asc' ? 'asc' : 'desc'
+  const order = query?.order === "asc" ? "asc" : "desc"
   ```
 - **4.** `[Sequence]` Database `query` on `GameList` and stores it as `q`
 - **5.** `[If]` `query?.status`
@@ -1189,7 +1221,7 @@
   - **8.2.** `[If]` `genres.length > 0`
     - **8.2.1.** `[Sequence]` Assign `q`
       ```typescript
-      q = q.where((gl) => gl.game.some((g) => g.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres)))))
+      q = q.where((gl) => gl.game.some((g) => g.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres))) ) )
       ```
 - **9.** `[If]` `query?.year`
   - **9.1.** `[Sequence]` Define `years`
@@ -1208,37 +1240,37 @@
 - **11.** `[If]` `query?.sortBy === 'title'`
   - **11.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((gl) => (order === 'asc' ? gl.game.titlePrimary.asc() : gl.game.titlePrimary.desc()))
+    itemsQ = itemsQ.orderBy((gl) => order === "asc" ? gl.game.titlePrimary.asc() : gl.game.titlePrimary.desc() )
     ```
 - **12.** `[Else]` Otherwise
   - **12.1.** `[If]` `query?.sortBy === 'score'`
     - **12.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((gl) => (order === 'asc' ? gl.score.asc() : gl.score.desc()))
+      itemsQ = itemsQ.orderBy((gl) => order === "asc" ? gl.score.asc() : gl.score.desc() )
       ```
   - **12.2.** `[Else]` Otherwise
     - **12.2.1.** `[If]` `query?.sortBy === 'progress'`
       - **12.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((gl) => (order === 'asc' ? gl.progress.asc() : gl.progress.desc()))
+        itemsQ = itemsQ.orderBy((gl) => order === "asc" ? gl.progress.asc() : gl.progress.desc() )
         ```
     - **12.2.2.** `[Else]` Otherwise
       - **12.2.2.1.** `[If]` `query?.sortBy === 'createdAt'`
         - **12.2.2.1.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((gl) => (order === 'asc' ? gl.createdAt.asc() : gl.createdAt.desc()))
+          itemsQ = itemsQ.orderBy((gl) => order === "asc" ? gl.createdAt.asc() : gl.createdAt.desc() )
           ```
       - **12.2.2.2.** `[Else]` Otherwise
         - **12.2.2.2.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((gl) => (order === 'asc' ? gl.updatedAt.asc() : gl.updatedAt.desc()))
+          itemsQ = itemsQ.orderBy((gl) => order === "asc" ? gl.updatedAt.asc() : gl.updatedAt.desc() )
           ```
 - **13.** `[Sequence]` Calls `Promise.all` and stores result as `[total, entries]`
 - **14.** `[Return]` 
   ```json
   {
     "success": true,
-    "items": "<entries.map((e) => { const { game, ...entryData } = e const formattedMedia = game ? { ...game, genres: (game.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...)>",
+    "items": "<entries.map((e) => { const { game, ...entryData } = e const formattedMedia = game ? { ...game, genres: (game.genres || []) .filter((g: any) => Boolean(g.genre)) ...)>",
     "pagination": {
       "page": "<page>",
       "limit": "<limit>",
@@ -1249,7 +1281,7 @@
   }
   ```
 
-#### `getGameEntry(userId, gameId)` (L2335)
+#### `getGameEntry(userId, gameId)` (L2972)
 
 - **1.** `[Sequence]` Database `first` on `GameList` and stores it as `entry`
 - **2.** `[If]` `!entry`
@@ -1264,7 +1296,7 @@
 - **3.** `[Sequence]` Define `{ game, ...entryData }`, `formattedMedia`
   ```typescript
   const { game, ...entryData } = entry
-  const formattedMedia = game ? { ...game, genres: (game.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } : null
+  const formattedMedia = game ? { ...game, genres: (game.genres || []) .filter((g: any) => Boolean(g.genre)) .map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...
   ```
 - **4.** `[Return]` 
   ```json
@@ -1276,31 +1308,32 @@
   }
   ```
 
-#### `upsertGameEntry(userId, gameId, body)` (L2382)
+#### `upsertGameEntry(userId, gameId, body)` (L3021)
 
 - **1.** `[Sequence]` Database `first` on `Game` and stores it as `game`
 - **2.** `[If]` `!game`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Game with ID ${gameId} does not exist`
-- **3.** `[Sequence]` Database `first` on `GameList` and stores it as `existing`
-- **4.** `[Sequence]` Define `progress`, `startedAt`, `completedAt`, `updateData`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `GameList` and stores it as `existing`
+- **5.** `[Sequence]` Define `progress`, `startedAt`, `completedAt`, `updateData`
   ```typescript
   const progress = body.progress !== undefined ? Number(body.progress) : undefined
-  const startedAt = body.startedAt !== undefined ? (body.startedAt ? new Date(body.startedAt) : null) : undefined
-  const completedAt = body.completedAt !== undefined ? (body.completedAt ? new Date(body.completedAt) : null) : undefined
-  const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(progress !== undefined ? { progress } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.notes !== undefined ? { notes: body.notes } : {}), ...(body.replayed !== undefined ? { replayed: Number(body.replayed) } : {}), ...
+  const startedAt = body.startedAt !== undefined ? body.startedAt ? new Date(body.startedAt) : null : undefined
+  const completedAt = body.completedAt !== undefined ? body.completedAt ? new Date(body.completedAt) : null : undefined
+  const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(progress !== undefined ? { progress } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.notes !== undefined ? { notes: body.notes } : {}), ...(body.replayed !== undefined ...
   ```
-- **5.** `[Sequence]` Database `update` on `GameList` and stores it as `entry`
-- **6.** `[If]` `!entry`
-  - **6.1.** `[Error]` Throws `Error` — 'Failed to update game list entry'
-- **7.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **8.** `[Sequence]` Calls `emitListActivity`
-- **9.** `[Sequence]` Define `connectionsToSync`
+- **6.** `[Sequence]` Database `update` on `GameList` and stores it as `entry`
+- **7.** `[If]` `!entry`
+  - **7.1.** `[Error]` Throws `Error` — 'Failed to update game list entry'
+- **8.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **9.** `[Sequence]` Calls `emitListActivity`
+- **10.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = body.connections ?? entry.connections
   ```
-- **10.** `[If]` `connectionsToSync`
-  - **10.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'GAME', mediaId: gameId, mediaTitle: game.titlePrimary || game.titleSecondary || 'Game', entry: { status: entry.status, ...).catch`
-- **11.** `[Return]` 
+- **11.** `[If]` `connectionsToSync`
+  - **11.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "GAME", mediaId: gameId, mediaTitle: game.titlePrimary || game.titleSecondary || "Game", entry: { status: entry.status, ...).catch`
+- **12.** `[Return]` 
   ```json
   {
     "success": true,
@@ -1309,7 +1342,7 @@
   }
   ```
 
-#### `deleteGameEntry(userId, gameId)` (L2470)
+#### `deleteGameEntry(userId, gameId)` (L3144)
 
 - **1.** `[Sequence]` Database `first` on `GameList` and stores it as `existing`
 - **2.** `[If]` `!existing`
@@ -1327,7 +1360,7 @@
   }
   ```
 
-#### `incrementGame(userId, gameId, body)` (L2502)
+#### `incrementGame(userId, gameId, body)` (L3185)
 
 - **1.** `[Sequence]` Database `first` on `Game` and stores it as `game`
 - **2.** `[If]` `!game`
@@ -1343,7 +1376,7 @@
 - **6.** `[If]` `newStatus !== 'IN_PROGRESS'`
   - **6.1.** `[Sequence]` Assign `newStatus`
     ```typescript
-    newStatus = 'IN_PROGRESS'
+    newStatus = "IN_PROGRESS"
     ```
 - **7.** `[Sequence]` Database `update` on `GameList` and stores it as `entry`
 - **8.** `[If]` `!entry`
@@ -1355,7 +1388,7 @@
   const connectionsToSync = (body as any)?.connections ?? entry.connections ?? existing?.connections
   ```
 - **12.** `[If]` `connectionsToSync`
-  - **12.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'GAME', mediaId: gameId, mediaTitle: game.titlePrimary || game.titleSecondary || 'Game', entry: { status: entry.status, ...).catch`
+  - **12.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "GAME", mediaId: gameId, mediaTitle: game.titlePrimary || game.titleSecondary || "Game", entry: { status: entry.status, ...).catch`
 - **13.** `[Return]` 
   ```json
   {
@@ -1365,7 +1398,7 @@
   }
   ```
 
-#### `getGameStats(userId, query, isOwner = true)` (L2579)
+#### `getGameStats(userId, query, isOwner = true)` (L3280)
 
 - **1.** `[Sequence]` Database `query` on `GameList` and stores it as `q`
 - **2.** `[If]` `!isOwner`
@@ -1384,7 +1417,7 @@
   }
   ```
 
-#### `getGameFilters(userId)` (L2597)
+#### `getGameFilters(userId)` (L3304)
 
 - **1.** `[Sequence]` Database `all` on `GameList` and stores it as `rawItems`
 - **2.** `[Sequence]` Define `items`
@@ -1399,14 +1432,14 @@
   }
   ```
 
-#### `getBookList(userId, query)` (L2633)
+#### `getBookList(userId, query)` (L3346)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
 - **3.** `[Sequence]` Define `skip`, `order`
   ```typescript
   const skip = page - 1 * limit
-  const order = query?.order === 'asc' ? 'asc' : 'desc'
+  const order = query?.order === "asc" ? "asc" : "desc"
   ```
 - **4.** `[Sequence]` Database `query` on `BookList` and stores it as `q`
 - **5.** `[If]` `query?.status`
@@ -1421,7 +1454,7 @@
     ```
   - **6.2.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((bl) => bl.book.some((b) => or(b.titlePrimary.ilike(qPattern), b.titleSecondary.ilike(qPattern))))
+    q = q.where((bl) => bl.book.some((b) => or(b.titlePrimary.ilike(qPattern), b.titleSecondary.ilike(qPattern)) ) )
     ```
 - **7.** `[Sequence]` Define `formatStr`
   ```typescript
@@ -1455,7 +1488,7 @@
   - **10.2.** `[If]` `genres.length > 0`
     - **10.2.1.** `[Sequence]` Assign `q`
       ```typescript
-      q = q.where((bl) => bl.book.some((b) => b.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres)))))
+      q = q.where((bl) => bl.book.some((b) => b.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres))) ) )
       ```
 - **11.** `[If]` `query?.year`
   - **11.1.** `[Sequence]` Define `years`
@@ -1474,37 +1507,37 @@
 - **13.** `[If]` `query?.sortBy === 'title'`
   - **13.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((bl) => (order === 'asc' ? bl.book.titlePrimary.asc() : bl.book.titlePrimary.desc()))
+    itemsQ = itemsQ.orderBy((bl) => order === "asc" ? bl.book.titlePrimary.asc() : bl.book.titlePrimary.desc() )
     ```
 - **14.** `[Else]` Otherwise
   - **14.1.** `[If]` `query?.sortBy === 'score'`
     - **14.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((bl) => (order === 'asc' ? bl.score.asc() : bl.score.desc()))
+      itemsQ = itemsQ.orderBy((bl) => order === "asc" ? bl.score.asc() : bl.score.desc() )
       ```
   - **14.2.** `[Else]` Otherwise
     - **14.2.1.** `[If]` `query?.sortBy === 'progress'`
       - **14.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((bl) => (order === 'asc' ? bl.progressChapters.asc() : bl.progressChapters.desc()))
+        itemsQ = itemsQ.orderBy((bl) => order === "asc" ? bl.progressChapters.asc() : bl.progressChapters.desc() )
         ```
     - **14.2.2.** `[Else]` Otherwise
       - **14.2.2.1.** `[If]` `query?.sortBy === 'createdAt'`
         - **14.2.2.1.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((bl) => (order === 'asc' ? bl.createdAt.asc() : bl.createdAt.desc()))
+          itemsQ = itemsQ.orderBy((bl) => order === "asc" ? bl.createdAt.asc() : bl.createdAt.desc() )
           ```
       - **14.2.2.2.** `[Else]` Otherwise
         - **14.2.2.2.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((bl) => (order === 'asc' ? bl.updatedAt.asc() : bl.updatedAt.desc()))
+          itemsQ = itemsQ.orderBy((bl) => order === "asc" ? bl.updatedAt.asc() : bl.updatedAt.desc() )
           ```
 - **15.** `[Sequence]` Calls `Promise.all` and stores result as `[total, entries]`
 - **16.** `[Return]` 
   ```json
   {
     "success": true,
-    "items": "<entries.map((e) => { const { book, ...entryData } = e const formattedMedia = book ? { ...book, genres: (book.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...)>",
+    "items": "<entries.map((e) => { const { book, ...entryData } = e const formattedMedia = book ? { ...book, genres: (book.genres || []) .filter((g: any) => Boolean(g.genre)) ...)>",
     "pagination": {
       "page": "<page>",
       "limit": "<limit>",
@@ -1515,7 +1548,7 @@
   }
   ```
 
-#### `getBookEntry(userId, bookId)` (L2741)
+#### `getBookEntry(userId, bookId)` (L3488)
 
 - **1.** `[Sequence]` Database `first` on `BookList` and stores it as `entry`
 - **2.** `[If]` `!entry`
@@ -1530,7 +1563,7 @@
 - **3.** `[Sequence]` Define `{ book, ...entryData }`, `formattedMedia`
   ```typescript
   const { book, ...entryData } = entry
-  const formattedMedia = book ? { ...book, genres: (book.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } : null
+  const formattedMedia = book ? { ...book, genres: (book.genres || []) .filter((g: any) => Boolean(g.genre)) .map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...
   ```
 - **4.** `[Return]` 
   ```json
@@ -1542,41 +1575,42 @@
   }
   ```
 
-#### `upsertBookEntry(userId, bookId, body)` (L2790)
+#### `upsertBookEntry(userId, bookId, body)` (L3539)
 
 - **1.** `[Sequence]` Database `first` on `Book` and stores it as `book`
 - **2.** `[If]` `!book`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Book with ID ${bookId} does not exist`
-- **3.** `[Sequence]` Database `first` on `BookList` and stores it as `existing`
-- **4.** `[Sequence]` Define `progressPages`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `BookList` and stores it as `existing`
+- **5.** `[Sequence]` Define `progressPages`
   ```typescript
   let progressPages = body.progressPages !== undefined ? Number(body.progressPages) : undefined
   ```
-- **5.** `[If]` `progressPages !== undefined && book.pageCount && book.pageCount > 0`
-  - **5.1.** `[Sequence]` Assign `progressPages`
+- **6.** `[If]` `progressPages !== undefined && book.pageCount && book.pageCount > 0`
+  - **6.1.** `[Sequence]` Assign `progressPages`
     ```typescript
     progressPages = Math.min(progressPages, book.pageCount)
     ```
-- **6.** `[Sequence]` Define `progressChapters`, `progressVolumes`, `startedAt`, `completedAt`, `updateData`
+- **7.** `[Sequence]` Define `progressChapters`, `progressVolumes`, `startedAt`, `completedAt`, `updateData`
   ```typescript
   const progressChapters = body.progressChapters !== undefined ? Number(body.progressChapters) : undefined
   const progressVolumes = body.progressVolumes !== undefined ? Number(body.progressVolumes) : undefined
-  const startedAt = body.startedAt !== undefined ? (body.startedAt ? new Date(body.startedAt) : null) : undefined
-  const completedAt = body.completedAt !== undefined ? (body.completedAt ? new Date(body.completedAt) : null) : undefined
+  const startedAt = body.startedAt !== undefined ? body.startedAt ? new Date(body.startedAt) : null : undefined
+  const completedAt = body.completedAt !== undefined ? body.completedAt ? new Date(body.completedAt) : null : undefined
   const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(progressPages !== undefined ? { progressPages } : {}), ...(progressChapters !== undefined ? { progressChapters } : {}), ...(progressVolumes !== undefined ? { progressVolumes } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...
   ```
-- **7.** `[Sequence]` Database `update` on `BookList` and stores it as `entry`
-- **8.** `[If]` `!entry`
-  - **8.1.** `[Error]` Throws `Error` — 'Failed to update book list entry'
-- **9.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **10.** `[Sequence]` Calls `emitListActivity`
-- **11.** `[Sequence]` Define `connectionsToSync`
+- **8.** `[Sequence]` Database `update` on `BookList` and stores it as `entry`
+- **9.** `[If]` `!entry`
+  - **9.1.** `[Error]` Throws `Error` — 'Failed to update book list entry'
+- **10.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **11.** `[Sequence]` Calls `emitListActivity`
+- **12.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = body.connections ?? entry.connections
   ```
-- **12.** `[If]` `connectionsToSync`
-  - **12.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'BOOK', mediaId: bookId, mediaTitle: book.titlePrimary || book.titleSecondary || 'Book', entry: { status: entry.status, ...).catch`
-- **13.** `[Return]` 
+- **13.** `[If]` `connectionsToSync`
+  - **13.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "BOOK", mediaId: bookId, mediaTitle: book.titlePrimary || book.titleSecondary || "Book", entry: { status: entry.status, ...).catch`
+- **14.** `[Return]` 
   ```json
   {
     "success": true,
@@ -1585,7 +1619,7 @@
   }
   ```
 
-#### `deleteBookEntry(userId, bookId)` (L2888)
+#### `deleteBookEntry(userId, bookId)` (L3683)
 
 - **1.** `[Sequence]` Database `first` on `BookList` and stores it as `existing`
 - **2.** `[If]` `!existing`
@@ -1602,14 +1636,15 @@
   }
   ```
 
-#### `incrementBook(userId, bookId, body)` (L2917)
+#### `incrementBook(userId, bookId, body)` (L3722)
 
 - **1.** `[Sequence]` Database `first` on `Book` and stores it as `book`
 - **2.** `[If]` `!book`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Book with ID ${bookId} does not exist`
-- **3.** `[Sequence]` Database `first` on `BookList` and stores it as `existing`
-- **4.** `[Sequence]` Calls `Math.max` and stores result as `count`
-- **5.** `[Sequence]` Define `type`, `progressPages`, `progressChapters`, `progressVolumes`, `newStatus`, `completedAt`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `BookList` and stores it as `existing`
+- **5.** `[Sequence]` Calls `Math.max` and stores result as `count`
+- **6.** `[Sequence]` Define `type`, `progressPages`, `progressChapters`, `progressVolumes`, `newStatus`, `completedAt`
   ```typescript
   const type = body?.type ?? 'chapter'
   let progressPages = existing?.progressPages ?? 0
@@ -1618,76 +1653,28 @@
   let newStatus = body?.status ?? existing?.status ?? 'IN_PROGRESS'
   let completedAt = existing?.completedAt ?? null
   ```
-- **6.** `[If]` `newStatus !== 'IN_PROGRESS'`
-  - **6.1.** `[Sequence]` Assign `newStatus`
+- **7.** `[If]` `newStatus !== 'IN_PROGRESS'`
+  - **7.1.** `[Sequence]` Assign `newStatus`
     ```typescript
-    newStatus = 'IN_PROGRESS'
+    newStatus = "IN_PROGRESS"
     ```
-- **7.** `[If]` `type === 'chapter'`
-  - **7.1.** `[Sequence]` Assign `progressChapters`
+- **8.** `[If]` `type === 'chapter'`
+  - **8.1.** `[Sequence]` Assign `progressChapters`
     ```typescript
     progressChapters += count
     ```
-  - **7.2.** `[If]` `book.chapterCount && book.chapterCount > 0 && progressChapters >= book.chapterCount`
-    - **7.2.1.** `[Sequence]` Assign `progressChapters`
+  - **8.2.** `[If]` `book.chapterCount && book.chapterCount > 0 && progressChapters >= book.chapterCount`
+    - **8.2.1.** `[Sequence]` Assign `progressChapters`
       ```typescript
       progressChapters = book.chapterCount
       ```
-    - **7.2.2.** `[Sequence]` Assign `newStatus`
-      ```typescript
-      newStatus = 'COMPLETED'
-      ```
-    - **7.2.3.** `[If]` `!completedAt`
-      - **7.2.3.1.** `[Sequence]` Assign `completedAt`
+    - **8.2.2.** `[If]` `!isReleasingMediaStatus(book.status)`
+      - **8.2.2.1.** `[Sequence]` Assign `newStatus`
         ```typescript
-        completedAt = new Date()
+        newStatus = "COMPLETED"
         ```
-  - **7.3.** `[Else]` Otherwise
-    - **7.3.1.** `[Sequence]` Assign `completedAt`
-      ```typescript
-      completedAt = null
-      ```
-- **8.** `[Else]` Otherwise
-  - **8.1.** `[If]` `type === 'volume'`
-    - **8.1.1.** `[Sequence]` Assign `progressVolumes`
-      ```typescript
-      progressVolumes += count
-      ```
-    - **8.1.2.** `[If]` `book.volumeCount && book.volumeCount > 0 && progressVolumes >= book.volumeCount`
-      - **8.1.2.1.** `[Sequence]` Assign `progressVolumes`
-        ```typescript
-        progressVolumes = book.volumeCount
-        ```
-      - **8.1.2.2.** `[Sequence]` Assign `newStatus`
-        ```typescript
-        newStatus = 'COMPLETED'
-        ```
-      - **8.1.2.3.** `[If]` `!completedAt`
-        - **8.1.2.3.1.** `[Sequence]` Assign `completedAt`
-          ```typescript
-          completedAt = new Date()
-          ```
-    - **8.1.3.** `[Else]` Otherwise
-      - **8.1.3.1.** `[Sequence]` Assign `completedAt`
-        ```typescript
-        completedAt = null
-        ```
-  - **8.2.** `[Else]` Otherwise
-    - **8.2.1.** `[Sequence]` Assign `progressPages`
-      ```typescript
-      progressPages += count
-      ```
-    - **8.2.2.** `[If]` `book.pageCount && book.pageCount > 0 && progressPages >= book.pageCount`
-      - **8.2.2.1.** `[Sequence]` Assign `progressPages`
-        ```typescript
-        progressPages = book.pageCount
-        ```
-      - **8.2.2.2.** `[Sequence]` Assign `newStatus`
-        ```typescript
-        newStatus = 'COMPLETED'
-        ```
-      - **8.2.2.3.** `[If]` `!completedAt`
-        - **8.2.2.3.1.** `[Sequence]` Assign `completedAt`
+      - **8.2.2.2.** `[If]` `!completedAt`
+        - **8.2.2.2.1.** `[Sequence]` Assign `completedAt`
           ```typescript
           completedAt = new Date()
           ```
@@ -1696,27 +1683,93 @@
         ```typescript
         completedAt = null
         ```
-- **9.** `[Sequence]` Database `update` on `BookList` and stores it as `entry`
-- **10.** `[If]` `!entry`
-  - **10.1.** `[Error]` Throws `Error` — 'Failed to increment book list entry'
-- **11.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **12.** `[Sequence]` Calls `emitListActivity`
-- **13.** `[Sequence]` Define `connectionsToSync`
+  - **8.3.** `[Else]` Otherwise
+    - **8.3.1.** `[Sequence]` Assign `completedAt`
+      ```typescript
+      completedAt = null
+      ```
+- **9.** `[Else]` Otherwise
+  - **9.1.** `[If]` `type === 'volume'`
+    - **9.1.1.** `[Sequence]` Assign `progressVolumes`
+      ```typescript
+      progressVolumes += count
+      ```
+    - **9.1.2.** `[If]` `book.volumeCount && book.volumeCount > 0 && progressVolumes >= book.volumeCount`
+      - **9.1.2.1.** `[Sequence]` Assign `progressVolumes`
+        ```typescript
+        progressVolumes = book.volumeCount
+        ```
+      - **9.1.2.2.** `[If]` `!isReleasingMediaStatus(book.status)`
+        - **9.1.2.2.1.** `[Sequence]` Assign `newStatus`
+          ```typescript
+          newStatus = "COMPLETED"
+          ```
+        - **9.1.2.2.2.** `[If]` `!completedAt`
+          - **9.1.2.2.2.1.** `[Sequence]` Assign `completedAt`
+            ```typescript
+            completedAt = new Date()
+            ```
+      - **9.1.2.3.** `[Else]` Otherwise
+        - **9.1.2.3.1.** `[Sequence]` Assign `completedAt`
+          ```typescript
+          completedAt = null
+          ```
+    - **9.1.3.** `[Else]` Otherwise
+      - **9.1.3.1.** `[Sequence]` Assign `completedAt`
+        ```typescript
+        completedAt = null
+        ```
+  - **9.2.** `[Else]` Otherwise
+    - **9.2.1.** `[Sequence]` Assign `progressPages`
+      ```typescript
+      progressPages += count
+      ```
+    - **9.2.2.** `[If]` `book.pageCount && book.pageCount > 0 && progressPages >= book.pageCount`
+      - **9.2.2.1.** `[Sequence]` Assign `progressPages`
+        ```typescript
+        progressPages = book.pageCount
+        ```
+      - **9.2.2.2.** `[If]` `!isReleasingMediaStatus(book.status)`
+        - **9.2.2.2.1.** `[Sequence]` Assign `newStatus`
+          ```typescript
+          newStatus = "COMPLETED"
+          ```
+        - **9.2.2.2.2.** `[If]` `!completedAt`
+          - **9.2.2.2.2.1.** `[Sequence]` Assign `completedAt`
+            ```typescript
+            completedAt = new Date()
+            ```
+      - **9.2.2.3.** `[Else]` Otherwise
+        - **9.2.2.3.1.** `[Sequence]` Assign `completedAt`
+          ```typescript
+          completedAt = null
+          ```
+    - **9.2.3.** `[Else]` Otherwise
+      - **9.2.3.1.** `[Sequence]` Assign `completedAt`
+        ```typescript
+        completedAt = null
+        ```
+- **10.** `[Sequence]` Database `update` on `BookList` and stores it as `entry`
+- **11.** `[If]` `!entry`
+  - **11.1.** `[Error]` Throws `Error` — 'Failed to increment book list entry'
+- **12.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **13.** `[Sequence]` Calls `emitListActivity`
+- **14.** `[Sequence]` Define `connectionsToSync`
   ```typescript
   const connectionsToSync = (body as any)?.connections ?? entry.connections ?? existing?.connections
   ```
-- **14.** `[If]` `connectionsToSync`
-  - **14.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'BOOK', mediaId: bookId, mediaTitle: book.titlePrimary || book.titleSecondary || 'Book', entry: { status: entry.status, ...).catch`
-- **15.** `[Return]` 
+- **15.** `[If]` `connectionsToSync`
+  - **15.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "BOOK", mediaId: bookId, mediaTitle: book.titlePrimary || book.titleSecondary || "Book", entry: { status: entry.status, ...).catch`
+- **16.** `[Return]` 
   ```json
   {
     "success": true,
-    "message": "<`Progress incremented to ${type === 'chapter' ? `${progressChapters} chapters` : type === 'volume' ? `${progressVolumes} volumes` : `${progressPages} pages`}`>",
+    "message": "<`Progress incremented to ${type === \"chapter\" ? `${progressChapters} chapters` : type === \"volume\" ? `${progressVolumes} volumes` : `${progressPages} pages`}`>",
     "entry": "<formatEntry(entry)>"
   }
   ```
 
-#### `getBookStats(userId, query, isOwner = true)` (L3047)
+#### `getBookStats(userId, query, isOwner = true)` (L3906)
 
 - **1.** `[Sequence]` Database `query` on `BookList` and stores it as `q`
 - **2.** `[If]` `!isOwner`
@@ -1735,7 +1788,7 @@
   }
   ```
 
-#### `getBookFilters(userId)` (L3065)
+#### `getBookFilters(userId)` (L3937)
 
 - **1.** `[Sequence]` Database `all` on `BookList` and stores it as `rawItems`
 - **2.** `[Sequence]` Define `items`
@@ -1750,14 +1803,14 @@
   }
   ```
 
-#### `getMusicList(userId, query)` (L3101)
+#### `getMusicList(userId, query)` (L3980)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
 - **3.** `[Sequence]` Define `skip`, `order`
   ```typescript
   const skip = page - 1 * limit
-  const order = query?.order === 'asc' ? 'asc' : 'desc'
+  const order = query?.order === "asc" ? "asc" : "desc"
   ```
 - **4.** `[Sequence]` Database `query` on `MusicList` and stores it as `q`
 - **5.** `[If]` `query?.status`
@@ -1772,7 +1825,7 @@
     ```
   - **6.2.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((ml) => ml.music.some((m) => or(m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern), m.artistName.ilike(qPattern))))
+    q = q.where((ml) => ml.music.some((m) => or( m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern), m.artistName.ilike(qPattern) ) ...
     ```
 - **7.** `[Sequence]` Define `formatStr`
   ```typescript
@@ -1806,7 +1859,7 @@
   - **10.2.** `[If]` `genres.length > 0`
     - **10.2.1.** `[Sequence]` Assign `q`
       ```typescript
-      q = q.where((ml) => ml.music.some((m) => m.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres)))))
+      q = q.where((ml) => ml.music.some((m) => m.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres))) ) )
       ```
 - **11.** `[If]` `query?.year`
   - **11.1.** `[Sequence]` Define `years`
@@ -1825,37 +1878,37 @@
 - **13.** `[If]` `query?.sortBy === 'title'`
   - **13.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.music.titlePrimary.asc() : ml.music.titlePrimary.desc()))
+    itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.music.titlePrimary.asc() : ml.music.titlePrimary.desc() )
     ```
 - **14.** `[Else]` Otherwise
   - **14.1.** `[If]` `query?.sortBy === 'score'`
     - **14.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.score.asc() : ml.score.desc()))
+      itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.score.asc() : ml.score.desc() )
       ```
   - **14.2.** `[Else]` Otherwise
     - **14.2.1.** `[If]` `query?.sortBy === 'progress' || query?.sortBy === 'playCount'`
       - **14.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.playCount.asc() : ml.playCount.desc()))
+        itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.playCount.asc() : ml.playCount.desc() )
         ```
     - **14.2.2.** `[Else]` Otherwise
       - **14.2.2.1.** `[If]` `query?.sortBy === 'createdAt'`
         - **14.2.2.1.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.createdAt.asc() : ml.createdAt.desc()))
+          itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.createdAt.asc() : ml.createdAt.desc() )
           ```
       - **14.2.2.2.** `[Else]` Otherwise
         - **14.2.2.2.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((ml) => (order === 'asc' ? ml.updatedAt.asc() : ml.updatedAt.desc()))
+          itemsQ = itemsQ.orderBy((ml) => order === "asc" ? ml.updatedAt.asc() : ml.updatedAt.desc() )
           ```
 - **15.** `[Sequence]` Calls `Promise.all` and stores result as `[total, entries]`
 - **16.** `[Return]` 
   ```json
   {
     "success": true,
-    "items": "<entries.map((e) => { const { music, ...entryData } = e const formattedMedia = music ? { ...music, genres: (music.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...)>",
+    "items": "<entries.map((e) => { const { music, ...entryData } = e const formattedMedia = music ? { ...music, genres: (music.genres || []) .filter((g: any) => Boolean(g.genre)) ...)>",
     "pagination": {
       "page": "<page>",
       "limit": "<limit>",
@@ -1866,7 +1919,7 @@
   }
   ```
 
-#### `getMusicEntry(userId, musicId)` (L3206)
+#### `getMusicEntry(userId, musicId)` (L4123)
 
 - **1.** `[Sequence]` Database `first` on `MusicList` and stores it as `entry`
 - **2.** `[If]` `!entry`
@@ -1881,7 +1934,7 @@
 - **3.** `[Sequence]` Define `{ music, ...entryData }`, `formattedMedia`
   ```typescript
   const { music, ...entryData } = entry
-  const formattedMedia = music ? { ...music, genres: (music.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } : null
+  const formattedMedia = music ? { ...music, genres: (music.genres || []) .filter((g: any) => Boolean(g.genre)) .map((g: any) => ({ id: g.genre!.id, name: g.genre!.name })), } ...
   ```
 - **4.** `[Return]` 
   ```json
@@ -1893,7 +1946,7 @@
   }
   ```
 
-#### `upsertMusicEntry(userId, musicId, body)` (L3252)
+#### `upsertMusicEntry(userId, musicId, body)` (L4171)
 
 - **1.** `[Sequence]` Database `first` on `Music` and stores it as `music`
 - **2.** `[If]` `!music`
@@ -1901,9 +1954,9 @@
 - **3.** `[Sequence]` Database `first` on `MusicList` and stores it as `existing`
 - **4.** `[Sequence]` Define `startedAt`, `completedAt`, `updateData`
   ```typescript
-  const startedAt = body.startedAt !== undefined ? (body.startedAt ? new Date(body.startedAt) : null) : undefined
-  const completedAt = body.completedAt !== undefined ? (body.completedAt ? new Date(body.completedAt) : null) : undefined
-  const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.playCount !== undefined ? { playCount: Number(body.playCount) } : {}), ...(body.notes !== undefined ? { notes: body.notes } : {}), ...(body.private !== undefined ? { private: Boolean(body.private) } : {}), ...
+  const startedAt = body.startedAt !== undefined ? body.startedAt ? new Date(body.startedAt) : null : undefined
+  const completedAt = body.completedAt !== undefined ? body.completedAt ? new Date(body.completedAt) : null : undefined
+  const updateData: any = { ...(body.status ? { status: body.status } : {}), ...(body.priority ? { priority: body.priority } : {}), ...(body.score !== undefined ? { score: body.score } : {}), ...(body.playCount !== undefined ? { playCount: Number(body.playCount) } : {}), ...
   ```
 - **5.** `[Sequence]` Database `update` on `MusicList` and stores it as `entry`
 - **6.** `[If]` `!entry`
@@ -1915,7 +1968,7 @@
   const connectionsToSync = body.connections ?? entry.connections
   ```
 - **10.** `[If]` `connectionsToSync`
-  - **10.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'MUSIC', mediaId: musicId, mediaTitle: music.titlePrimary || music.titleSecondary || 'Music', entry: { status: entry.status, ...).catch`
+  - **10.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "MUSIC", mediaId: musicId, mediaTitle: music.titlePrimary || music.titleSecondary || "Music", entry: { status: entry.status, ...).catch`
 - **11.** `[Return]` 
   ```json
   {
@@ -1925,7 +1978,7 @@
   }
   ```
 
-#### `deleteMusicEntry(userId, musicId)` (L3343)
+#### `deleteMusicEntry(userId, musicId)` (L4293)
 
 - **1.** `[Sequence]` Database `first` on `MusicList` and stores it as `existing`
 - **2.** `[If]` `!existing`
@@ -1942,7 +1995,7 @@
   }
   ```
 
-#### `incrementMusic(userId, musicId, body)` (L3378)
+#### `incrementMusic(userId, musicId, body)` (L4338)
 
 - **1.** `[Sequence]` Database `first` on `Music` and stores it as `music`
 - **2.** `[If]` `!music`
@@ -1957,7 +2010,7 @@
 - **6.** `[If]` `newStatus !== 'IN_PROGRESS'`
   - **6.1.** `[Sequence]` Assign `newStatus`
     ```typescript
-    newStatus = 'IN_PROGRESS'
+    newStatus = "IN_PROGRESS"
     ```
 - **7.** `[Sequence]` Database `update` on `MusicList` and stores it as `entry`
 - **8.** `[If]` `!entry`
@@ -1969,7 +2022,7 @@
   const connectionsToSync = (body as any)?.connections ?? entry.connections ?? existing?.connections
   ```
 - **12.** `[If]` `connectionsToSync`
-  - **12.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: 'MUSIC', mediaId: musicId, mediaTitle: music.titlePrimary || music.titleSecondary || 'Music', entry: { status: entry.status, ...).catch`
+  - **12.1.** `[Sequence]` Calls `ConnectionSyncQueueManager.enqueueSyncJobs({ userId, mediaType: "MUSIC", mediaId: musicId, mediaTitle: music.titlePrimary || music.titleSecondary || "Music", entry: { status: entry.status, ...).catch`
 - **13.** `[Return]` 
   ```json
   {
@@ -1979,7 +2032,7 @@
   }
   ```
 
-#### `getMusicStats(userId, query, isOwner = true)` (L3461)
+#### `getMusicStats(userId, query, isOwner = true)` (L4440)
 
 - **1.** `[Sequence]` Database `query` on `MusicList` and stores it as `q`
 - **2.** `[If]` `!isOwner`
@@ -1998,7 +2051,7 @@
   }
   ```
 
-#### `getMusicFilters(userId)` (L3479)
+#### `getMusicFilters(userId)` (L4462)
 
 - **1.** `[Sequence]` Database `all` on `MusicList` and stores it as `rawItems`
 - **2.** `[Sequence]` Define `items`
@@ -2013,7 +2066,7 @@
   }
   ```
 
-#### `getOtherList(userId, query)` (L3517)
+#### `getOtherList(userId, query)` (L4500)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
@@ -2058,7 +2111,7 @@
   - **9.2.** `[If]` `years.length > 0`
     - **9.2.1.** `[Sequence]` Assign `q`
       ```typescript
-      q = q.where((ol) => ol.other.some((o) => or( ...years.map((y) => and(o.startDate.gte(new Date(y, 0, 1)), o.startDate.lte(new Date(y, 11, 31, 23, 59, 59, 999))) ) ) ...
+      q = q.where((ol) => ol.other.some((o) => or( ...years.map((y) => and( o.startDate.gte(new Date(y, 0, 1)), o.startDate.lte(new Date(y, 11, 31, 23, 59, 59, 999)) ...
       ```
 - **10.** `[Sequence]` Define `itemsQ`, `sortField`, `sortOrder`
   ```typescript
@@ -2069,24 +2122,24 @@
 - **11.** `[If]` `sortField === 'score'`
   - **11.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((ol) => (sortOrder === 'asc' ? ol.score.asc() : ol.score.desc()))
+    itemsQ = itemsQ.orderBy((ol) => sortOrder === "asc" ? ol.score.asc() : ol.score.desc() )
     ```
 - **12.** `[Else]` Otherwise
   - **12.1.** `[If]` `sortField === 'createdAt'`
     - **12.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((ol) => (sortOrder === 'asc' ? ol.createdAt.asc() : ol.createdAt.desc()))
+      itemsQ = itemsQ.orderBy((ol) => sortOrder === "asc" ? ol.createdAt.asc() : ol.createdAt.desc() )
       ```
   - **12.2.** `[Else]` Otherwise
     - **12.2.1.** `[If]` `sortField === 'title'`
       - **12.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((ol) => (sortOrder === 'asc' ? ol.other.titlePrimary.asc() : ol.other.titlePrimary.desc()))
+        itemsQ = itemsQ.orderBy((ol) => sortOrder === "asc" ? ol.other.titlePrimary.asc() : ol.other.titlePrimary.desc() )
         ```
     - **12.2.2.** `[Else]` Otherwise
       - **12.2.2.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((ol) => (sortOrder === 'asc' ? ol.updatedAt.asc() : ol.updatedAt.desc()))
+        itemsQ = itemsQ.orderBy((ol) => sortOrder === "asc" ? ol.updatedAt.asc() : ol.updatedAt.desc() )
         ```
 - **13.** `[Sequence]` Calls `Promise.all` and stores result as `[total, entries]`
 - **14.** `[Sequence]` Define `totalPages`, `items`
@@ -2109,7 +2162,7 @@
   }
   ```
 
-#### `getOtherEntry(userId, otherId)` (L3603)
+#### `getOtherEntry(userId, otherId)` (L4631)
 
 - **1.** `[Sequence]` Database `first` on `OtherList` and stores it as `existing`
 - **2.** `[If]` `existing`
@@ -2141,39 +2194,40 @@
   }
   ```
 
-#### `upsertOtherEntry(userId, otherId, body)` (L3635)
+#### `upsertOtherEntry(userId, otherId, body)` (L4680)
 
 - **1.** `[Sequence]` Database `first` on `Other` and stores it as `item`
 - **2.** `[If]` `!item`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Custom item with ID ${otherId} does not exist`
-- **3.** `[Sequence]` Database `first` on `OtherList` and stores it as `existing`
-- **4.** `[Sequence]` Define `status`, `incKey`, `progressValues`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `OtherList` and stores it as `existing`
+- **5.** `[Sequence]` Define `status`, `incKey`, `progressValues`
   ```typescript
   const status = body?.status ?? existing?.status ?? 'PLANNED'
   const incKey = item.incrementFieldKey || 'progress'
   let progressValues: any = body?.progressValues !== undefined ? body.progressValues : (existing?.progressValues as any) || {}
   ```
-- **5.** `[If]` `body?.progress !== undefined`
-  - **5.1.** `[Sequence]` Assign `progressValues`
+- **6.** `[If]` `body?.progress !== undefined`
+  - **6.1.** `[Sequence]` Assign `progressValues`
     ```typescript
     progressValues = { ...progressValues, [incKey]: Number(body.progress), }
     ```
-- **6.** `[Sequence]` Define `startedAt`, `completedAt`
+- **7.** `[Sequence]` Define `startedAt`, `completedAt`
   ```typescript
-  const startedAt = body?.startedAt !== undefined ? body.startedAt ? new Date(body.startedAt) : null : status === 'IN_PROGRESS' && !existing?.startedAt ? new Date() : existing?.startedAt ?? null
-  const completedAt = body?.completedAt !== undefined ? body.completedAt ? new Date(body.completedAt) : null : status === 'COMPLETED' && !existing?.completedAt ? new Date() : existing?.completedAt ?? null
+  const startedAt = body?.startedAt !== undefined ? body.startedAt ? new Date(body.startedAt) : null : status === "IN_PROGRESS" && !existing?.startedAt ? new Date() : (existing?.startedAt ?? null)
+  const completedAt = body?.completedAt !== undefined ? body.completedAt ? new Date(body.completedAt) : null : status === "COMPLETED" && !existing?.completedAt ? new Date() : (existing?.completedAt ?? null)
   ```
-- **7.** `[Sequence]` Database `update` on `OtherList` and stores it as `entry`
-- **8.** `[If]` `!entry`
-  - **8.1.** `[Error]` Throws `Error` — 'Failed to update other list entry'
-- **9.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **10.** `[Sequence]` Define `prog`
+- **8.** `[Sequence]` Database `update` on `OtherList` and stores it as `entry`
+- **9.** `[If]` `!entry`
+  - **9.1.** `[Error]` Throws `Error` — 'Failed to update other list entry'
+- **10.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **11.** `[Sequence]` Define `prog`
   ```typescript
   const prog = (entry.progressValues as any)?.[incKey] ?? 0
   ```
-- **11.** `[Sequence]` Calls `item.progressFields as any[] || [].find` and stores result as `incFieldSpec`
-- **12.** `[Sequence]` Calls `emitListActivity`
-- **13.** `[Return]` 
+- **12.** `[Sequence]` Calls `item.progressFields as any[] || [].find` and stores result as `incFieldSpec`
+- **13.** `[Sequence]` Calls `emitListActivity`
+- **14.** `[Return]` 
   ```json
   {
     "success": true,
@@ -2185,7 +2239,7 @@
   }
   ```
 
-#### `deleteOtherEntry(userId, otherId)` (L3745)
+#### `deleteOtherEntry(userId, otherId)` (L4811)
 
 - **1.** `[Sequence]` Database `first` on `OtherList` and stores it as `existing`
 - **2.** `[Sequence]` Database `deleteAll` on `OtherList`
@@ -2204,67 +2258,74 @@
   }
   ```
 
-#### `incrementOther(userId, otherId, body)` (L3781)
+#### `incrementOther(userId, otherId, body)` (L4861)
 
 - **1.** `[Sequence]` Database `first` on `Other` and stores it as `item`
 - **2.** `[If]` `!item`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Custom item with ID ${otherId} does not exist`
-- **3.** `[Sequence]` Database `first` on `OtherList` and stores it as `existing`
-- **4.** `[Sequence]` Define `incKey`
+- **3.** `[Sequence]` Calls `assertNotCompletingReleasing`
+- **4.** `[Sequence]` Database `first` on `OtherList` and stores it as `existing`
+- **5.** `[Sequence]` Define `incKey`
   ```typescript
   const incKey = item.incrementFieldKey || (item.progressFields as any[])?.[0]?.key || 'progress'
   ```
-- **5.** `[Sequence]` Calls `item.progressFields as any[] || [].find` and stores result as `fieldSpec`
-- **6.** `[Sequence]` Define `maxVal`
+- **6.** `[Sequence]` Calls `item.progressFields as any[] || [].find` and stores result as `fieldSpec`
+- **7.** `[Sequence]` Define `maxVal`
   ```typescript
   const maxVal = fieldSpec?.max ?? null
   ```
-- **7.** `[Sequence]` Calls `Math.max` and stores result as `count`
-- **8.** `[Sequence]` Define `currentProgValues`
+- **8.** `[Sequence]` Calls `Math.max` and stores result as `count`
+- **9.** `[Sequence]` Define `currentProgValues`
   ```typescript
   const currentProgValues = existing?.progressValues as Record<string, number> || {}
   ```
-- **9.** `[Sequence]` Calls `Number` and stores result as `currentVal`
-- **10.** `[Sequence]` Define `newVal`, `newStatus`, `completedAt`
+- **10.** `[Sequence]` Calls `Number` and stores result as `currentVal`
+- **11.** `[Sequence]` Define `newVal`, `newStatus`, `completedAt`
   ```typescript
   let newVal = currentVal + count
-  let newStatus = (body?.status ?? existing?.status ?? 'IN_PROGRESS') as ListStatus
+  let newStatus = (body?.status ?? existing?.status ?? "IN_PROGRESS") as ListStatus
   let completedAt = existing?.completedAt ?? null
   ```
-- **11.** `[If]` `newStatus !== 'IN_PROGRESS'`
-  - **11.1.** `[Sequence]` Assign `newStatus`
+- **12.** `[If]` `newStatus !== 'IN_PROGRESS'`
+  - **12.1.** `[Sequence]` Assign `newStatus`
     ```typescript
-    newStatus = 'IN_PROGRESS'
+    newStatus = "IN_PROGRESS"
     ```
-- **12.** `[If]` `maxVal && maxVal > 0 && newVal >= maxVal`
-  - **12.1.** `[Sequence]` Assign `newVal`
+- **13.** `[If]` `maxVal && maxVal > 0 && newVal >= maxVal`
+  - **13.1.** `[Sequence]` Assign `newVal`
     ```typescript
     newVal = maxVal
     ```
-  - **12.2.** `[Sequence]` Assign `newStatus`
-    ```typescript
-    newStatus = 'COMPLETED'
-    ```
-  - **12.3.** `[If]` `!completedAt`
-    - **12.3.1.** `[Sequence]` Assign `completedAt`
+  - **13.2.** `[If]` `!isReleasingMediaStatus(item as any.status)`
+    - **13.2.1.** `[Sequence]` Assign `newStatus`
       ```typescript
-      completedAt = new Date()
+      newStatus = "COMPLETED"
       ```
-- **13.** `[Else]` Otherwise
-  - **13.1.** `[Sequence]` Assign `completedAt`
+    - **13.2.2.** `[If]` `!completedAt`
+      - **13.2.2.1.** `[Sequence]` Assign `completedAt`
+        ```typescript
+        completedAt = new Date()
+        ```
+  - **13.3.** `[Else]` Otherwise
+    - **13.3.1.** `[Sequence]` Assign `completedAt`
+      ```typescript
+      completedAt = null
+      ```
+- **14.** `[Else]` Otherwise
+  - **14.1.** `[Sequence]` Assign `completedAt`
     ```typescript
     completedAt = null
     ```
-- **14.** `[Sequence]` Define `updatedProgValues`
+- **15.** `[Sequence]` Define `updatedProgValues`
   ```typescript
   const updatedProgValues = { ...currentProgValues, [incKey]: newVal, }
   ```
-- **15.** `[Sequence]` Database `update` on `OtherList` and stores it as `entry`
-- **16.** `[If]` `!entry`
-  - **16.1.** `[Error]` Throws `Error` — 'Failed to increment other list entry'
-- **17.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
-- **18.** `[Sequence]` Calls `emitListActivity`
-- **19.** `[Return]` 
+- **16.** `[Sequence]` Database `update` on `OtherList` and stores it as `entry`
+- **17.** `[If]` `!entry`
+  - **17.1.** `[Error]` Throws `Error` — 'Failed to increment other list entry'
+- **18.** `[Sequence]` Calls `MediaStatsServ.recalculateMediaStats`
+- **19.** `[Sequence]` Calls `emitListActivity`
+- **20.** `[Return]` 
   ```json
   {
     "success": true,
@@ -2276,76 +2337,35 @@
   }
   ```
 
-#### `getOtherStats(userId)` (L3882)
+#### `getOtherStats(userId, query, isOwner = true)` (L4978)
 
-- **1.** `[Sequence]` Database `all` on `OtherList` and stores it as `entries`
-- **2.** `[Sequence]` Define `total`, `statusCounts`, `totalScore`, `scoredCount`, `totalProgress`, `scoreBuckets`
-  ```typescript
-  const total = entries.length
-  const statusCounts: Record<string, number> = {}
-  let totalScore = 0
-  let scoredCount = 0
-  let totalProgress = 0
-  const scoreBuckets: Record<number, number> = {}
-  ```
-- **3.** `[Loop]` Loop `i <= 10`
-  - **3.1.** `[Sequence]` Assign `scoreBuckets[i]`
+- **1.** `[Sequence]` Database `query` on `OtherList` and stores it as `q`
+- **2.** `[If]` `!isOwner`
+  - **2.1.** `[Sequence]` Assign `q`
     ```typescript
-    scoreBuckets[i] = 0
+    q = q.where({ private: false })
     ```
-- **4.** `[Loop]` Iterate `const e` over `entries`
-  - **4.1.** `[If]` `e.status`
-    - **4.1.1.** `[Sequence]` Assign `statusCounts[e.status]`
-      ```typescript
-      statusCounts[e.status] = (statusCounts[e.status] || 0) + 1
-      ```
-  - **4.2.** `[If]` `e.score !== null && e.score !== undefined && e.score > 0`
-    - **4.2.1.** `[Sequence]` Assign `totalScore`
-      ```typescript
-      totalScore += e.score
-      ```
-    - **4.2.2.** `[Sequence]` Calls `Math.min` and stores result as `rounded`
-    - **4.2.3.** `[Sequence]` Assign `scoreBuckets[rounded]`
-      ```typescript
-      scoreBuckets[rounded] = (scoreBuckets[rounded] || 0) + 1
-      ```
-  - **4.3.** `[Sequence]` Define `incKey`, `val`
-    ```typescript
-    const incKey = e.other?.incrementFieldKey
-    const val = incKey && (e.progressValues as any)?.[incKey] ? Number((e.progressValues as any)[incKey]) : 0
-    ```
-  - **4.4.** `[Sequence]` Assign `totalProgress`
-    ```typescript
-    totalProgress += val
-    ```
-- **5.** `[Sequence]` Define `meanScore`, `scoreDistribution`
-  ```typescript
-  const meanScore = scoredCount > 0 ? Number((totalScore / scoredCount).toFixed(2)) : 0
-  const scoreDistribution = Object.entries(scoreBuckets).map(([score, count]) => ({ score: Number(score), count, }))
-  ```
-- **6.** `[Return]` 
+- **3.** `[Sequence]` Calls `q.select('status', 'progressValues', 'score', ...).all` and stores result as `items`
+- **4.** `[Sequence]` Calls `mediaStatsService.getOtherStats` and stores result as `data`
+- **5.** `[Return]` 
   ```json
   {
     "success": true,
-    "stats": {
-      "total": "<total>",
-      "statusCounts": "<statusCounts>",
-      "meanScore": "<meanScore>",
-      "totalProgress": "<totalProgress>",
-      "scoreDistribution": "<scoreDistribution>"
-    }
+    "data": "<data>",
+    "stats": "<computeStats(items, 'progressValues')>"
   }
   ```
 
-#### `getOtherFilters(userId)` (L3935)
+#### `getOtherFilters(userId)` (L5002)
 
 - **1.** `[Sequence]` Database `all` on `OtherList` and stores it as `entries`
-- **2.** `[Sequence]` Define `statusCounts`, `formatCounts`, `yearCounts`, `priorityCounts`, `publicCount`, `privateCount`, `withNotesCount`, `withoutNotesCount`
+- **2.** `[Sequence]` Define `statusCounts`, `formatCounts`, `genreCounts`, `yearCounts`, `priorityCounts`, `publicCount`, `privateCount`, `withNotesCount`, `withoutNotesCount`
   ```typescript
   const statusCounts: Record<string, number> = {}
   const formatCounts: Record<string, number> = {}
+  const genreCounts: Record<string, number> = {}
   const yearCounts: Record<number, number> = {}
-  const priorityCounts: Record<string, number> = { LOW: 0, MEDIUM: 0, HIGH: 0, ULTRA: 0 }
+  const priorityCounts: Record<string, number> = { LOW: 0, MEDIUM: 0, HIGH: 0, ULTRA: 0, }
   let publicCount = 0
   let privateCount = 0
   let withNotesCount = 0
@@ -2378,22 +2398,34 @@
       ```typescript
       formatCounts[fmt] = (formatCounts[fmt] || 0) + 1
       ```
-  - **3.9.** `[If]` `item.other?.startDate`
-    - **3.9.1.** `[Sequence]` Calls `new Date(item.other.startDate).getFullYear` and stores result as `yr`
-    - **3.9.2.** `[If]` `!isNaN(yr)`
-      - **3.9.2.1.** `[Sequence]` Assign `yearCounts[yr]`
+  - **3.9.** `[Sequence]` Define `yr`
+    ```typescript
+    const yr = item.other?.startDateYear ?? item.other?.startDate ? new Date(item.other.startDate).getFullYear() : NaN
+    ```
+  - **3.10.** `[If]` `!isNaN(yr)`
+    - **3.10.1.** `[Sequence]` Assign `yearCounts[yr]`
+      ```typescript
+      yearCounts[yr] = (yearCounts[yr] || 0) + 1
+      ```
+  - **3.11.** `[Loop]` Iterate `const g` over `item.other?.genres || []`
+    - **3.11.1.** `[Sequence]` Define `name`
+      ```typescript
+      const name = g?.genre?.name
+      ```
+    - **3.11.2.** `[If]` `name`
+      - **3.11.2.1.** `[Sequence]` Assign `genreCounts[name]`
         ```typescript
-        yearCounts[yr] = (yearCounts[yr] || 0) + 1
+        genreCounts[name] = (genreCounts[name] || 0) + 1
         ```
 - **4.** `[Return]` 
   ```json
   {
     "success": true,
-    "statuses": "<Object.entries(statusCounts).map(([value, count]) => ({ value, count }))>",
-    "formats": "<Object.entries(formatCounts).map(([value, count]) => ({ value, count }))>",
-    "genres": [],
-    "years": "<Object.entries(yearCounts).map(([value, count]) => ({ value: Number(value), count, }))>",
-    "priorities": "<Object.entries(priorityCounts).map(([value, count]) => ({ value, count }))>",
+    "statuses": "<Object.entries(statusCounts).map(([value, count]) => ({ value, count, }))>",
+    "formats": "<Object.entries(formatCounts).map(([value, count]) => ({ value, count, }))>",
+    "genres": "<Object.entries(genreCounts).map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count)>",
+    "years": "<Object.entries(yearCounts).map(([value, count]) => ({ value: Number(value), count, })).sort((a, b) => b.value - a.value)>",
+    "priorities": "<Object.entries(priorityCounts).map(([value, count]) => ({ value, count, }))>",
     "connections": [],
     "companies": [],
     "seasons": [],
@@ -2413,15 +2445,15 @@
   }
   ```
 
-#### `exportUserLists(userId, query)` (L4001)
+#### `exportUserLists(userId, query)` (L5100)
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
 - **2.** `[If]` `!user`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — 'User not found'
 - **3.** `[Sequence]` Define `requestedTypes`, `exportData`
   ```typescript
-  const requestedTypes = query?.types ? query.types .split(',') .map((s) => s.trim().toLowerCase()) .filter(Boolean) : [ 'anime', ...
-  const exportData: any = { success: true, version: '1.0', exportedAt: new Date().toISOString(), source: 'IRIS', username: user.username, lists: {}, ...
+  const requestedTypes = query?.types ? query.types .split(",") .map((s) => s.trim().toLowerCase()) .filter(Boolean) : [ "anime", ...
+  const exportData: any = { success: true, version: "1.0", exportedAt: new Date().toISOString(), source: "IRIS", username: user.username, lists: {}, ...
   ```
 - **4.** `[If]` `requestedTypes.includes('anime')`
   - **4.1.** `[Sequence]` Database `all` on `AnimeList` and stores it as `items`
@@ -2473,7 +2505,7 @@
     ```
 - **12.** `[Return]`  — `exportData`
 
-#### `importUserLists(userId, body)` (L4296)
+#### `importUserLists(userId, body)` (L5393)
 
 - **1.** `[Sequence]` Define `items`
   ```typescript
@@ -2504,7 +2536,7 @@
   let imported = 0
   let updated = 0
   let skipped = 0
-  let queued = 0
+  const queued = 0
   ```
 - **6.** `[Loop]` Iterate `const item` over `items`
   - **6.1.** `[Sequence]` Define `mediaType`, `title`
@@ -2585,7 +2617,7 @@
   }
   ```
 
-#### `fetchRemoteExport(rawUrl, password)` (L4799)
+#### `fetchRemoteExport(rawUrl, password)` (L6045)
 
 - **1.** `[Sequence]` Define `targetUrl`
   ```typescript
@@ -2627,13 +2659,13 @@
     - **5.1.1.** `[Error]` Throws `err`
   - **5.2.** `[Error]` Throws `BadRequest` (HTTP 400) — err.message || 'Network error fetching remote export'
 
-#### `getGlobalListStats(userId, query)` (L4842)
+#### `getGlobalListStats(userId, query)` (L6093)
 
 - **1.** `[Sequence]` Calls `Boolean` and stores result as `isPeriodFiltered`
 - **2.** `[Sequence]` Calls `new Date().getUTCFullYear` and stores result as `currentYear`
 - **3.** `[Sequence]` Define `filterYear`, `filterQuarter`, `filterMonth`, `startDate`, `endDate`
   ```typescript
-  const filterYear = query?.year ? Number(query.year) : (isPeriodFiltered ? currentYear : undefined)
+  const filterYear = query?.year ? Number(query.year) : isPeriodFiltered ? currentYear : undefined
   const filterQuarter = query?.quarter ? Number(query.quarter) : undefined
   const filterMonth = query?.month ? Number(query.month) : undefined
   let startDate: Date | null = null
@@ -2690,7 +2722,7 @@
 - **14.** `[Sequence]` Calls `normalizeGenres` and stores result as `musicList`
 - **15.** `[Sequence]` Define `filterEntries`
   ```typescript
-  const filterEntries = (arr: any[]) => isPeriodFiltered ? arr.filter((e) => inRange(e.completedAt ?? e.startedAt ?? e.createdAt)) : arr
+  const filterEntries = (arr: any[]) => isPeriodFiltered ? arr.filter((e) => inRange(e.completedAt ?? e.startedAt ?? e.createdAt) ) : arr
   ```
 - **16.** `[Sequence]` Calls `filterEntries` and stores result as `fAnime`
 - **17.** `[Sequence]` Calls `filterEntries` and stores result as `fManga`
@@ -2701,7 +2733,7 @@
 - **22.** `[Sequence]` Calls `filterEntries` and stores result as `fMusic`
 - **23.** `[Sequence]` Define `allEntries`, `totalTitles`, `completedTitles`, `planningCount`, `totalScoreSum`, `scoredCount`, `scoresList`, `statusCounts`, `scoreBuckets`, `unratedCount`, `genreMap`, `yearActivityMap`, `monthlyActivityMap`, `animeMinutes`
   ```typescript
-  const allEntries = [...fAnime, ...fManga, ...fTv, ...fMovie, ...fGame, ...fBook, ...fMusic]
+  const allEntries = [ ...fAnime, ...fManga, ...fTv, ...fMovie, ...fGame, ...fBook, ...
   const totalTitles = allEntries.length
   let completedTitles = 0
   let planningCount = 0
@@ -2709,11 +2741,11 @@
   let scoredCount = 0
   const scoresList: number[] = []
   const statusCounts: Record<string, number> = {}
-  const scoreBuckets: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 }
+  const scoreBuckets: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, ...
   let unratedCount = 0
-  const genreMap: Record<string, { count: number; scoreSum: number; scoredCount: number }> = {}
+  const genreMap: Record< string, { count: number; scoreSum: number; scoredCount: number } > = {}
   const yearActivityMap: Record<number, number> = {}
-  const monthlyActivityMap: Record<string, { year: number; month: number; count: number }> = {}
+  const monthlyActivityMap: Record< string, { year: number; month: number; count: number } > = {}
   let animeMinutes = 0
   ```
 - **24.** `[Loop]` Iterate `const e` over `fAnime`
@@ -2752,7 +2784,7 @@
 - **30.** `[Loop]` Iterate `const e` over `fMovie`
   - **30.1.** `[Sequence]` Assign `movieMinutes`
     ```typescript
-    movieMinutes += (e.status === 'COMPLETED' ? 1 : 0) * (e.movie?.runtime ?? 110)
+    movieMinutes += (e.status === "COMPLETED" ? 1 : 0) * (e.movie?.runtime ?? 110)
     ```
   - **30.2.** `[If]` `e.status === 'COMPLETED'`
   - **30.3.** `[If]` `e.status === 'PLANNED'`
@@ -2808,7 +2840,7 @@
     ```typescript
     statusCounts[st] = (statusCounts[st] || 0) + 1
     ```
-  - **39.3.** `[If]` `e.score != null && e.score > 0`
+  - **39.3.** `[If]` `e.score !== null && e.score !== undefined && e.score > 0`
     - **39.3.1.** `[Sequence]` Calls `Math.max` and stores result as `sc`
     - **39.3.2.** `[Sequence]` Assign `scoreBuckets[sc]`
       ```typescript
@@ -2848,19 +2880,24 @@
     ```
   - **39.8.** `[If]` `mediaObj?.genres && Array.isArray(mediaObj.genres)`
     - **39.8.1.** `[Loop]` Iterate `const g` over `mediaObj.genres`
-      - **39.8.1.1.** `[Sequence]` Define `gName`
+      - **39.8.1.1.** `[Sequence]` Define `gName`, `genreEntry`
         ```typescript
         const gName = g.name || 'General'
+        let genreEntry = genreMap[gName]
         ```
-      - **39.8.1.2.** `[If]` `!genreMap[gName]`
-        - **39.8.1.2.1.** `[Sequence]` Assign `genreMap[gName]`
+      - **39.8.1.2.** `[If]` `!genreEntry`
+        - **39.8.1.2.1.** `[Sequence]` Assign `genreEntry`
           ```typescript
-          genreMap[gName] = { count: 0, scoreSum: 0, scoredCount: 0 }
+          genreEntry = { count: 0, scoreSum: 0, scoredCount: 0 }
           ```
-      - **39.8.1.3.** `[If]` `e.score != null && e.score > 0`
-        - **39.8.1.3.1.** `[Sequence]` Assign `genreMap[gName].scoreSum`
+        - **39.8.1.2.2.** `[Sequence]` Assign `genreMap[gName]`
           ```typescript
-          genreMap[gName].scoreSum += Number(e.score)
+          genreMap[gName] = genreEntry
+          ```
+      - **39.8.1.3.** `[If]` `e.score !== null && e.score !== undefined && e.score > 0`
+        - **39.8.1.3.1.** `[Sequence]` Assign `genreEntry.scoreSum`
+          ```typescript
+          genreEntry.scoreSum += Number(e.score)
           ```
 - **40.** `[Sequence]` Define `meanScore`, `standardDeviation`
   ```typescript
@@ -2878,12 +2915,12 @@
     ```
 - **42.** `[Sequence]` Define `mediaMinutesMap`, `mediaBreakdown`, `statusDistribution`, `scoreDistribution`, `activityYearGraph`, `topGenres`
   ```typescript
-  const mediaMinutesMap = [ { mediaType: 'ANIME', count: fAnime.length, mins: animeMinutes }, { mediaType: 'MANGA', count: fManga.length, mins: mangaMinutes }, { mediaType: 'TV', count: fTv.length, mins: tvMinutes }, { mediaType: 'MOVIE', count: fMovie.length, mins: movieMinutes }, { mediaType: 'GAME', count: fGame.length, mins: gameMinutes }, { mediaType: 'BOOK', count: fBook.length, mins: bookMinutes }, ...
+  const mediaMinutesMap = [ { mediaType: "ANIME", count: fAnime.length, mins: animeMinutes }, { mediaType: "MANGA", count: fManga.length, mins: mangaMinutes }, { mediaType: "TV", count: fTv.length, mins: tvMinutes }, { mediaType: "MOVIE", count: fMovie.length, mins: movieMinutes }, { mediaType: "GAME", count: fGame.length, mins: gameMinutes }, { mediaType: "BOOK", count: fBook.length, mins: bookMinutes }, ...
   const mediaBreakdown = mediaMinutesMap.map((m) => ({ mediaType: m.mediaType, count: m.count, hours: Math.round((m.mins / 60) * 10) / 10, percentage: totalTitles > 0 ? Math.round((m.count / totalTitles) * 1000) / 10 : 0, }))
   const statusDistribution = Object.entries(statusCounts).map(([name, count]) => ({ name, count, percentage: totalTitles > 0 ? Math.round((count / totalTitles) * 1000) / 10 : 0, }))
   const scoreDistribution = { scores: Object.entries(scoreBuckets).map(([score, count]) => ({ score: Number(score), count, })), unratedCount, }
   const activityYearGraph = Object.entries(yearActivityMap).map(([year, titles]) => ({ year: Number(year), titles, meanScore, hours: Math.round((totalTimeMinutes / 60) * 10) / 10, }))
-  const topGenres = Object.entries(genreMap).map(([genre, data]) => ({ genre, count: data.count, meanScore: data.scoredCount > 0 ? Math.round((data.scoreSum / data.scoredCount) * 10) / 10 : 0, hours: 0, })).sort((a, b) => b.count - a.count).slice(0, 10)
+  const topGenres = Object.entries(genreMap).map(([genre, data]) => ({ genre, count: data.count, meanScore: data.scoredCount > 0 ? Math.round((data.scoreSum / data.scoredCount) * 10) / 10 : 0, ...).sort((a, b) => b.count - a.count).slice(0, 10)
   ```
 - **43.** `[Sequence]` Calls `Object.values(monthlyActivityMap).sort` and stores result as `monthlyActivity`
 - **44.** `[Return]` 
@@ -2914,7 +2951,7 @@
   }
   ```
 
-#### `listExportShares(userId)` (L5157)
+#### `listExportShares(userId)` (L6492)
 
 - **1.** `[Sequence]` Database `all` on `ListExportShare` and stores it as `shares`
 - **2.** `[Return]` 
@@ -2925,7 +2962,7 @@
   }
   ```
 
-#### `createExportShare(userId, params)` (L5176)
+#### `createExportShare(userId, params)` (L6511)
 
 - **1.** `[If]` `!params.password || params.password.length < 4`
   - **1.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Export password must be at least 4 characters'
@@ -2951,7 +2988,7 @@
   }
   ```
 
-#### `revokeExportShare(userId, shareId)` (L5215)
+#### `revokeExportShare(userId, shareId)` (L6550)
 
 - **1.** `[Sequence]` Database `first` on `ListExportShare` and stores it as `share`
 - **2.** `[If]` `!share`
@@ -2965,13 +3002,13 @@
   }
   ```
 
-#### `getAllWatchingMedia(userId, limit = 50)` (L5233)
+#### `getAllWatchingMedia(userId, limit = 50)` (L6571)
 Get all watching / in-progress media across all 7 lists at once (excludes music).
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `lim`
 - **2.** `[Sequence]` Define `q`
   ```typescript
-  const q = { status: 'IN_PROGRESS', limit: lim, sortBy: 'updatedAt' as const, order: 'desc' as const }
+  const q = { status: "IN_PROGRESS", limit: lim, sortBy: "updatedAt" as const, order: "desc" as const, }
   ```
 - **3.** `[Sequence]` Calls `Promise.all` and stores result as `[animeRes, tvRes, movieRes, mangaRes, gameRes, bookRes, otherRes]`
 - **4.** `[Sequence]` Define `counts`
@@ -3002,13 +3039,15 @@ Get all watching / in-progress media across all 7 lists at once (excludes music)
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `NotFound`, `BadRequest`
 - [core/utils/auth-crypto.ts](../../../core/utils/auth-crypto.md) ([[core/utils/auth-crypto]]) — `hashPassword`
 - [apps/eleuthia/connections/connection-sync.queue.ts](../../eleuthia/connections/connection-sync.queue.md) ([[apps/eleuthia/connections/connection-sync.queue]]) — `ConnectionSyncQueueManager`
-- [apps/eleuthia/activity/activity.serv.ts](../../eleuthia/activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `ActivityServ`, `normalizeDisplayScore`, `ActivityDiffChange`, `MediaListAction`
+- [apps/eleuthia/activity/activity.serv.ts](../../eleuthia/activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `ActivityServ`, `normalizeDisplayScore`
+- [apps/eleuthia/activity/activity.serv.ts](../../eleuthia/activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `ActivityDiffChange`, `MediaListAction`
 - [apps/eleuthia/users/users.serv.ts](../../eleuthia/users/users.serv.md) ([[apps/eleuthia/users/users.serv]]) — `EleuthiaUsersServ`
 - [apps/borealis/_shared/media-stats.serv.ts](../_shared/media-stats.serv.md) ([[apps/borealis/_shared/media-stats.serv]]) — `MediaStatsServ`
 - [apps/borealis/lists/user-stats.serv.ts](./user-stats.serv.md) ([[apps/borealis/lists/user-stats.serv]]) — `mediaStatsService`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `countOf`, `toDate`, `and`, `or`, `normalizeListStatus`, `MediaType`, `ListStatus`
+- `@NamelessLiberty/db` — `prisma`, `countOf`, `toDate`, `and`, `or`, `normalizeListStatus`
+- `@NamelessLiberty/db` — `MediaType`, `ListStatus`
 
 ### Called By / Imported By
 - [apps/borealis/lists/lists.ctrl.ts](./lists.ctrl.md) ([[apps/borealis/lists/lists.ctrl]]) — `BorealisListsServ`

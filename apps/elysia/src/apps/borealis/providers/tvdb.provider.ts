@@ -496,7 +496,9 @@ export class TheTVDBProvider extends BaseMediaProvider {
           }
         }
       }
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     // 2. Fetch /series/{id}/artworks
     try {
@@ -509,7 +511,9 @@ export class TheTVDBProvider extends BaseMediaProvider {
           if (img) urls.add(img)
         }
       }
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     return Array.from(urls)
   }

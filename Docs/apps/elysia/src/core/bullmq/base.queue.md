@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface BaseQueueConfig` (L5)
+### `interface BaseQueueConfig` (L7)
 
-### `class BaseBullMQQueue` (L15)
+### `class BaseBullMQQueue` (L17)
 
 Abstract base class for BullMQ queues. Centralizes lazy Queue/QueueEvents initialization, exponential backoff defaults, bounded job retention, and repeatable schedule registration.
 
-#### `constructor(config)` (L23)
+#### `constructor(config)` (L25)
 
 - **1.** `[Sequence]` Assign `this.queueName`
   ```typescript
@@ -24,10 +24,10 @@ Abstract base class for BullMQ queues. Centralizes lazy Queue/QueueEvents initia
   ```
 - **3.** `[Sequence]` Assign `this.defaultJobOptions`
   ```typescript
-  this.defaultJobOptions = { attempts: 3, backoff: { type: 'exponential', delay: 2000, }, removeOnComplete: { count: 200, age: 86400 }, ...
+  this.defaultJobOptions = { attempts: BULLMQ_DEFAULTS.ATTEMPTS, backoff: { type: "exponential", delay: BULLMQ_DEFAULTS.BACKOFF_DELAY_MS, }, removeOnComplete: { ...
   ```
 
-#### `getQueue()`: `Queue<TData, TResult>` (L41)
+#### `getQueue()`: `Queue<TData, TResult>` (L49)
 Returns (and lazily initializes) the underlying BullMQ `Queue` instance.
 
 - **1.** `[If]` `this._queue`
@@ -39,7 +39,7 @@ Returns (and lazily initializes) the underlying BullMQ `Queue` instance.
 - **3.** `[Sequence]` Calls `attachBullMQErrorHandler`
 - **4.** `[Return]`  — `this._queue`
 
-#### `getQueueEvents()`: `QueueEvents` (L57)
+#### `getQueueEvents()`: `QueueEvents` (L65)
 Returns (and lazily initializes) a `QueueEvents` listener for job telemetry.
 
 - **1.** `[If]` `this._events`
@@ -51,21 +51,21 @@ Returns (and lazily initializes) a `QueueEvents` listener for job telemetry.
 - **3.** `[Sequence]` Calls `attachBullMQErrorHandler`
 - **4.** `[Return]`  — `this._events`
 
-#### `enqueue(name, data, opts)` (L72)
+#### `enqueue(name, data, opts)` (L80)
 Enqueues a single job with merged default options.
 
 - **1.** `[Return]`  — `await this.getQueue().add(name as any, data as any, { ...this.defaultJobOptions, ...opts, })`
 
-#### `upsertRepeatable(jobId, name, data, repeat, opts)` (L83)
+#### `upsertRepeatable(jobId, name, data, repeat, opts)` (L91)
 Registers or updates an idempotent repeatable/cron job with explicit timezone support.
 
 - **1.** `[Sequence]` Define `normalizedRepeat`
   ```typescript
-  const normalizedRepeat: RepeatOptions = { tz: 'UTC', ...repeat, }
+  const normalizedRepeat: RepeatOptions = { tz: "UTC", ...repeat, }
   ```
 - **2.** `[Return]`  — `await this.getQueue().add(name as any, data as any, { ...this.defaultJobOptions, ...opts, jobId, repeat: normalizedRepeat, } as any)`
 
-#### `close()`: `Promise<void>` (L108)
+#### `close()`: `Promise<void>` (L120)
 Gracefully closes the Queue and QueueEvents connections.
 
 - **1.** `[If]` `this._events`
@@ -84,10 +84,12 @@ Gracefully closes the Queue and QueueEvents connections.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../constants.md) ([[constants]]) — `BULLMQ_DEFAULTS`, `TIME`
 - [core/bullmq/redis.ts](./redis.md) ([[core/bullmq/redis]]) — `attachBullMQErrorHandler`, `getBullMQConnectionOptions`
 
 ### External / Workspace Packages
-- `bullmq` — `Queue`, `QueueEvents`, `JobsOptions`, `RepeatOptions`
+- `bullmq` — `Queue`, `QueueEvents`
+- `bullmq` — `JobsOptions`, `RepeatOptions`
 - `@NamelessLiberty/logger` — `LogFactory`
 
 ### Called By / Imported By

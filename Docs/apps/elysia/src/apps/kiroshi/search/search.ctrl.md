@@ -27,7 +27,7 @@
     ```typescript
     const authHeader = request.headers.get('authorization') || ''
     const xApiKey = request.headers.get('x-api-key') || request.headers.get('api-key')
-    const apiKey = xApiKey || authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null
+    const apiKey = xApiKey || authHeader.startsWith("Bearer ") ? authHeader.slice("Bearer ".length).trim() : null
     ```
   - **4.2.** `[If]` `apiKey`
     - **4.2.1.** `[Sequence]` Calls `createHash('sha256').update(apiKey).digest` and stores result as `hash`
@@ -64,4 +64,4 @@
 - `@NamelessLiberty/db` — `prisma`, `toDate`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_36`
+- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_37`

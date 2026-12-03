@@ -1,9 +1,5 @@
-import {
-  prisma,
-  toDate,
-  type PassCipherType,
-  type PassRepromptType,
-} from "@NamelessLiberty/db"
+import { prisma, toDate } from "@NamelessLiberty/db"
+import type { PassCipherType, PassRepromptType } from "@NamelessLiberty/db"
 import { BaseService } from "../../../core/base/base.serv"
 import { NotFound, BadRequest } from "../../../core/errors/http-errors"
 

@@ -3,6 +3,7 @@ import {
   decryptConnectionData,
   encryptConnectionData,
 } from "@NamelessLiberty/connections"
+import { KIROSHI, MATH, PAGINATION, TIME } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { NotFound } from "../../../core/errors/http-errors"
 
@@ -49,7 +50,9 @@ export class KiroshiHistoryServ extends BaseService {
     })
 
     // Retention cleanup in background
-    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+    const thirtyDaysAgo = new Date(
+      Date.now() - TIME.DAYS_PER_MONTH * TIME.MS_PER_DAY
+    )
     prisma.orm.public.SearchHistory.where({ userId })
       .where((s) => s.createdAt.lt(thirtyDaysAgo))
       .deleteAll()
@@ -75,10 +78,18 @@ export class KiroshiHistoryServ extends BaseService {
     }
   ) {
     const limit = Math.min(
-      100,
-      Math.max(1, parseInt(options?.limit || "50", 10) || 50)
+      PAGINATION.MAX_LIMIT,
+      Math.max(
+        1,
+        parseInt(
+          options?.limit || String(KIROSHI.HISTORY_DEFAULT_LIMIT),
+          MATH.DECIMAL_RADIX
+        ) || KIROSHI.HISTORY_DEFAULT_LIMIT
+      )
     )
-    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+    const thirtyDaysAgo = new Date(
+      Date.now() - TIME.DAYS_PER_MONTH * TIME.MS_PER_DAY
+    )
     const typeFilter = options?.type
     const categoryFilter = options?.category
 

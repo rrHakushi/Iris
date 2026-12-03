@@ -103,12 +103,12 @@ Validate and retrieve client details for authorization prompt.
   }
   ```
 
-#### `postAuthorize(body, sessionUser)` (L144)
+#### `postAuthorize(body, sessionUser)` (L149)
 Process user consent and issue a single-use authorization code.
 
-- **1.** `[Sequence]` Define `{ client_id, redirect_uri, scope, state, code_challenge, code_challenge_method }`
+- **1.** `[Sequence]` Define `{ client_id, redirect_uri, scope, state, code_challenge, code_challenge_method, ...`
   ```typescript
-  const { client_id, redirect_uri, scope, state, code_challenge, code_challenge_method } = body
+  const { client_id, redirect_uri, scope, state, code_challenge, code_challenge_method, ... = body
   ```
 - **2.** `[Sequence]` Calls `assertSafeOAuthRedirectUri` and stores result as `parsedUrl`
 - **3.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
@@ -145,7 +145,7 @@ Process user consent and issue a single-use authorization code.
   }
   ```
 
-#### `postToken(body, authHeader)` (L218)
+#### `postToken(body, authHeader)` (L237)
 RFC 6749 Token Endpoint: Exchange authorization code or refresh token.
 
 - **1.** `[Sequence]` Define `effectiveClientId`, `effectiveClientSecret`
@@ -197,7 +197,7 @@ RFC 6749 Token Endpoint: Exchange authorization code or refresh token.
       - **4.8.1.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Missing 'code_verifier' required for PKCE verification.'
     - **4.8.2.** `[Sequence]` Define `method`
       ```typescript
-      const method = authCode.codeChallengeMethod as 'S256' | 'plain' || 'S256'
+      const method = authCode.codeChallengeMethod as "S256" | "plain" || 'S256'
       ```
     - **4.8.3.** `[Sequence]` Calls `verifyPkceChallenge` and stores result as `isPkceValid`
     - **4.8.4.** `[If]` `!isPkceValid`
@@ -218,7 +218,7 @@ RFC 6749 Token Endpoint: Exchange authorization code or refresh token.
     ```json
     {
       "access_token": "<accessToken>",
-      "token_type": "<'Bearer' as const>",
+      "token_type": "<\"Bearer\" as const>",
       "expires_in": "<30 * 86400>",
       "refresh_token": "<refreshToken>",
       "scope": "<authCode.scopes.join(' ')>"
@@ -247,7 +247,7 @@ RFC 6749 Token Endpoint: Exchange authorization code or refresh token.
     ```json
     {
       "access_token": "<newAccessToken>",
-      "token_type": "<'Bearer' as const>",
+      "token_type": "<\"Bearer\" as const>",
       "expires_in": "<30 * 86400>",
       "refresh_token": "<newRefreshToken>",
       "scope": "<tokenRecord.scopes.join(' ')>"
@@ -270,14 +270,14 @@ RFC 6749 Token Endpoint: Exchange authorization code or refresh token.
     ```json
     {
       "access_token": "<accessToken>",
-      "token_type": "<'Bearer' as const>",
+      "token_type": "<\"Bearer\" as const>",
       "expires_in": "<30 * 86400>",
       "scope": "<scopes.join(' ')>"
     }
     ```
 - **7.** `[Error]` Throws `BadRequest` (HTTP 400) — `Unsupported grant_type '${grant_type}'.`
 
-#### `getUserinfo(sessionUser)` (L424)
+#### `getUserinfo(sessionUser)` (L485)
 OIDC UserInfo endpoint: returns identity claims for the authenticated subject.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -298,7 +298,7 @@ OIDC UserInfo endpoint: returns identity claims for the authenticated subject.
   }
   ```
 
-#### `postRevoke(body)` (L447)
+#### `postRevoke(body)` (L508)
 RFC 7009 Token Revocation endpoint.
 
 - **1.** `[Sequence]` Define `{ token }`
@@ -315,7 +315,7 @@ RFC 7009 Token Revocation endpoint.
   }
   ```
 
-#### `postIntrospect(body)` (L469)
+#### `postIntrospect(body)` (L530)
 RFC 7662 Token Introspection endpoint.
 
 - **1.** `[Sequence]` Define `{ token }`
@@ -360,7 +360,7 @@ RFC 7662 Token Introspection endpoint.
   }
   ```
 
-#### `postRegisterClient(body, sessionUser)` (L511)
+#### `postRegisterClient(body, sessionUser)` (L584)
 RFC 7591 Dynamic Client Registration endpoint.
 
 - **1.** `[If]` `!sessionUser?.id`
@@ -402,7 +402,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `listApps(userId)` (L557)
+#### `listApps(userId)` (L632)
 
 - **1.** `[Sequence]` Database `all` on `OAuthClient` and stores it as `clients`
 - **2.** `[Return]` 
@@ -413,7 +413,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `createApp(userId, body)` (L579)
+#### `createApp(userId, body)` (L654)
 
 - **1.** `[Sequence]` Calls `generateClientId` and stores result as `clientId`
 - **2.** `[Sequence]` Calls `Boolean` and stores result as `isPublic`
@@ -454,7 +454,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `getApp(userId, idOrClientId)` (L624)
+#### `getApp(userId, idOrClientId)` (L699)
 
 - **1.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
 - **2.** `[If]` `!client`
@@ -481,7 +481,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `updateApp(userId, idOrClientId, body)` (L651)
+#### `updateApp(userId, idOrClientId, body)` (L726)
 
 - **1.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
 - **2.** `[If]` `!client`
@@ -511,7 +511,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `deleteApp(userId, idOrClientId)` (L695)
+#### `deleteApp(userId, idOrClientId)` (L780)
 
 - **1.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
 - **2.** `[If]` `!client`
@@ -525,7 +525,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `regenerateSecret(userId, idOrClientId)` (L712)
+#### `regenerateSecret(userId, idOrClientId)` (L797)
 
 - **1.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `client`
 - **2.** `[If]` `!client`
@@ -541,7 +541,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `listAuthorizations(userId)` (L738)
+#### `listAuthorizations(userId)` (L823)
 
 - **1.** `[Sequence]` Database `all` on `OAuthConsent` and stores it as `consents`
 - **2.** `[Return]` 
@@ -552,7 +552,7 @@ RFC 7591 Dynamic Client Registration endpoint.
   }
   ```
 
-#### `revokeAuthorization(userId, idOrClientId)` (L758)
+#### `revokeAuthorization(userId, idOrClientId)` (L843)
 
 - **1.** `[Sequence]` Database `first` on `OAuthClient` and stores it as `targetClient`
 - **2.** `[Sequence]` Database `first` on `OAuthConsent` and stores it as `consent`

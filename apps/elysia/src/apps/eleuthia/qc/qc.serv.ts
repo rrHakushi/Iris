@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto"
 import { prisma, toDate } from "@NamelessLiberty/db"
+import { CACHE_TTL } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { cache } from "../../../core/utils/cache"
 import { signUserJwt } from "../../../core/utils/auth-crypto"
@@ -42,8 +43,16 @@ export abstract class EleuthiaQcServ extends BaseService {
 
     // Store pairing records in cache (300 seconds TTL)
     await Promise.all([
-      cache.set(`auth:quickconnect:code:${code}`, sessionToken, 300),
-      cache.set(`auth:quickconnect:session:${sessionToken}`, sessionData, 300),
+      cache.set(
+        `auth:quickconnect:code:${code}`,
+        sessionToken,
+        CACHE_TTL.FIVE_MINUTES_SECONDS
+      ),
+      cache.set(
+        `auth:quickconnect:session:${sessionToken}`,
+        sessionData,
+        CACHE_TTL.FIVE_MINUTES_SECONDS
+      ),
     ])
 
     return {
@@ -94,7 +103,7 @@ export abstract class EleuthiaQcServ extends BaseService {
         status: "approved",
         userId,
       },
-      300
+      CACHE_TTL.FIVE_MINUTES_SECONDS
     )
 
     // Delete the code lookup so it cannot be claimed twice
@@ -151,7 +160,7 @@ export abstract class EleuthiaQcServ extends BaseService {
     await cache.set(
       `auth:quickconnect:session:${sessionToken}`,
       sessionData,
-      30
+      CACHE_TTL.SESSION_USER_SECONDS
     )
 
     const passwordChangedDate = user.passwordChangedAt

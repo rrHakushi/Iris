@@ -30,8 +30,8 @@ Generate an 8-character human-readable pairing code and 256-bit polling session 
   const code = `${rawCode.slice(0, 4)}-${rawCode.slice(4, 8)}`
   const sessionToken = randomBytes(32).toString('hex')
   const baseUrl = getDomainConfig().url
-  const qrPayload = `${baseUrl.replace(/\/$/, '')}/qc?code=${code}`
-  const sessionData: QuickConnectSessionData = { status: 'pending', code, deviceName: body?.deviceName ?? 'Device', userId: null, }
+  const qrPayload = `${baseUrl.replace(/\/$/, "")}/qc?code=${code}`
+  const sessionData: QuickConnectSessionData = { status: "pending", code, deviceName: body?.deviceName ?? "Device", userId: null, }
   ```
 - **6.** `[Sequence]` Cache `set`
 - **7.** `[Return]` 
@@ -80,7 +80,7 @@ Poll quick connect pairing session status and retrieve JWT once approved.
   - **2.1.** `[Return]` 
     ```json
     {
-      "status": "<'expired' as const>",
+      "status": "<\"expired\" as const>",
       "user": null,
       "token": null
     }
@@ -89,7 +89,7 @@ Poll quick connect pairing session status and retrieve JWT once approved.
   - **3.1.** `[Return]` 
     ```json
     {
-      "status": "<'pending' as const>",
+      "status": "<\"pending\" as const>",
       "user": null,
       "token": null
     }
@@ -100,7 +100,7 @@ Poll quick connect pairing session status and retrieve JWT once approved.
   - **5.2.** `[Return]` 
     ```json
     {
-      "status": "<'expired' as const>",
+      "status": "<\"expired\" as const>",
       "user": null,
       "token": null
     }
@@ -114,7 +114,7 @@ Poll quick connect pairing session status and retrieve JWT once approved.
 - **9.** `[Return]` 
   ```json
   {
-    "status": "<'approved' as const>",
+    "status": "<\"approved\" as const>",
     "user": {
       "id": "<user.id>",
       "username": "<user.username.trim()>",

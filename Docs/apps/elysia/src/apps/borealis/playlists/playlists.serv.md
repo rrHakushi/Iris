@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface ListPlaylistsQuery` (L9)
+### `interface ListPlaylistsQuery` (L14)
 
-### `interface GetEntriesQuery` (L18)
+### `interface GetEntriesQuery` (L23)
 
-### `class BorealisPlaylistsServ` extends `BaseService` (L80)
+### `class BorealisPlaylistsServ` extends `BaseService` (L93)
 
-#### `getPlaylistAccess(playlistId, userId)` (L84)
+#### `getPlaylistAccess(playlistId, userId)` (L97)
 Helper to check access levels (Owner, Editor, Viewer) for a custom playlist.
 
 - **1.** `[Sequence]` Database `first` on `CustomList` and stores it as `playlist`
@@ -30,8 +30,8 @@ Helper to check access levels (Owner, Editor, Viewer) for a custom playlist.
 - **3.** `[Sequence]` Define `isOwner`, `collab`, `role`, `canEdit`, `canView`
   ```typescript
   const isOwner = playlist.userId === userId
-  const collab = (playlist.collaborators as any[])?.find((c: any) => c.userId === userId)
-  const role: 'OWNER' | 'EDITOR' | 'VIEWER' | null = isOwner ? 'OWNER' : collab ? (collab.role as 'EDITOR' | 'VIEWER') : null
+  const collab = (playlist.collaborators as any[])?.find( (c: any) => c.userId === userId )
+  const role: "OWNER" | "EDITOR" | "VIEWER" | null = isOwner ? "OWNER" : collab ? (collab.role as "EDITOR" | "VIEWER") : null
   const canEdit = isOwner || role === 'EDITOR'
   const canView = isOwner || !!role || !playlist.isPrivate
   ```
@@ -46,7 +46,7 @@ Helper to check access levels (Owner, Editor, Viewer) for a custom playlist.
   }
   ```
 
-#### `listPlaylists(userId, query)` (L118)
+#### `listPlaylists(userId, query)` (L140)
 List custom playlists belonging to the user or where user is a collaborator.
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -129,7 +129,7 @@ List custom playlists belonging to the user or where user is a collaborator.
   ```json
   {
     "success": true,
-    "playlists": "<playlists.map((p: any) => { const isOwner = p.userId === userId const role = isOwner ? 'OWNER' : (collabRoleMap.get(p.id) || 'VIEWER') const owner = formatUser(p.user) return { ...formatPlaylist(p, undefined, role, isOwner, owner, coversMap.get(p.id) || []), ...)>",
+    "playlists": "<playlists.map((p: any) => { const isOwner = p.userId === userId const role = isOwner ? \"OWNER\" : collabRoleMap.get(p.id) || \"VIEWER\" const owner = formatUser(p.user) return { ...formatPlaylist( ...)>",
     "pagination": {
       "page": "<page>",
       "limit": "<limit>",
@@ -140,7 +140,7 @@ List custom playlists belonging to the user or where user is a collaborator.
   }
   ```
 
-#### `createPlaylist(userId, body)` (L240)
+#### `createPlaylist(userId, body)` (L274)
 Create a new custom playlist for the user.
 
 - **1.** `[Sequence]` Define `name`
@@ -161,7 +161,7 @@ Create a new custom playlist for the user.
   }
   ```
 
-#### `updatePlaylist(userId, playlistId, body)` (L290)
+#### `updatePlaylist(userId, playlistId, body)` (L324)
 Update details of an existing playlist (owner or editor).
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -222,7 +222,7 @@ Update details of an existing playlist (owner or editor).
   }
   ```
 
-#### `deletePlaylist(userId, playlistId)` (L372)
+#### `deletePlaylist(userId, playlistId)` (L418)
 Delete a playlist (strictly owner only).
 
 - **1.** `[Sequence]` Database `first` on `CustomList` and stores it as `existing`
@@ -239,7 +239,7 @@ Delete a playlist (strictly owner only).
   }
   ```
 
-#### `getPlaylistEntries(userId, playlistId, query)` (L396)
+#### `getPlaylistEntries(userId, playlistId, query)` (L442)
 Get entries of a playlist with pagination and resolved media details.
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -256,7 +256,7 @@ Get entries of a playlist with pagination and resolved media details.
 - **7.** `[Sequence]` Define `skip`, `order`
   ```typescript
   const skip = page - 1 * limit
-  const order = query?.order === 'desc' ? 'desc' : 'asc'
+  const order = query?.order === "desc" ? "desc" : "asc"
   ```
 - **8.** `[Sequence]` Database `query` on `CustomListEntry` and stores it as `q`
 - **9.** `[If]` `query?.mediaType`
@@ -276,12 +276,12 @@ Get entries of a playlist with pagination and resolved media details.
 - **12.** `[If]` `query?.sortBy === 'addedAt'`
   - **12.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((cle) => order === 'desc' ? cle.addedAt.desc() : cle.addedAt.asc() )
+    itemsQ = itemsQ.orderBy((cle) => order === "desc" ? cle.addedAt.desc() : cle.addedAt.asc() )
     ```
 - **13.** `[Else]` Otherwise
   - **13.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((cle) => order === 'desc' ? cle.order.desc() : cle.order.asc() )
+    itemsQ = itemsQ.orderBy((cle) => order === "desc" ? cle.order.desc() : cle.order.asc() )
     ```
 - **14.** `[Sequence]` Calls `Promise.all` and stores result as `[total, entries]`
 - **15.** `[Return]` 
@@ -309,7 +309,7 @@ Get entries of a playlist with pagination and resolved media details.
   }
   ```
 
-#### `addPlaylistEntry(userId, playlistId, body)` (L562)
+#### `addPlaylistEntry(userId, playlistId, body)` (L608)
 Add a media entry to the playlist (owner or editor).
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -336,7 +336,7 @@ Add a media entry to the playlist (owner or editor).
     ```
 - **9.** `[Sequence]` Define `isMusic`
   ```typescript
-  const isMusic = ['MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK'].includes(mediaType)
+  const isMusic = ["MUSIC", "MUSIC_ALBUM", "MUSIC_TRACK"].includes(mediaType)
   ```
 - **10.** `[Sequence]` Database `first` on `CustomListEntry` and stores it as `existingEntry`
 - **11.** `[Sequence]` Define `entry`
@@ -346,12 +346,12 @@ Add a media entry to the playlist (owner or editor).
 - **12.** `[If]` `existingEntry`
   - **12.1.** `[Sequence]` Assign `entry`
     ```typescript
-    entry = await prisma.orm.public.CustomListEntry .where({ id: existingEntry.id }) .update({ order, ...(body.customNotes !== undefined ? { customNotes: body.customNotes } : {}), ...
+    entry = await prisma.orm.public.CustomListEntry.where({ id: existingEntry.id, }).update({ order, ...(body.customNotes !== undefined ? { customNotes: body.customNotes } : {}), ...
     ```
 - **13.** `[Else]` Otherwise
   - **13.1.** `[Sequence]` Assign `entry`
     ```typescript
-    entry = await prisma.orm.public.CustomListEntry.create({ listId: playlistId, mediaType, mediaId, order, customNotes: body.customNotes ? body.customNotes ...
+    entry = await prisma.orm.public.CustomListEntry.create({ listId: playlistId, mediaType, mediaId, order, customNotes: body.customNotes ? body.customNotes : null, animeId: mediaType === "ANIME" ? mediaId : null, ...
     ```
 - **14.** `[Sequence]` Calls `Boolean` and stores result as `playlistIsPrivate`
 - **15.** `[Sequence]` Define `listName`
@@ -368,7 +368,7 @@ Add a media entry to the playlist (owner or editor).
   }
   ```
 
-#### `updatePlaylistEntry(userId, playlistId, body)` (L666)
+#### `updatePlaylistEntry(userId, playlistId, body)` (L720)
 Update an entry in the playlist (order, notes, or batch reorder).
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -377,8 +377,7 @@ Update an entry in the playlist (order, notes, or batch reorder).
 - **3.** `[If]` `!access.canEdit`
   - **3.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You do not have permission to modify entries in this playlist'
 - **4.** `[If]` `body.reorder && Array.isArray(body.reorder)`
-  - **4.1.** `[Loop]` Iterate `const item` over `body.reorder`
-    - **4.1.1.** `[Sequence]` Database `update` on `CustomListEntry`
+  - **4.1.** `[Sequence]` Database `all` on `CustomListEntry`
   - **4.2.** `[Return]` 
     ```json
     {
@@ -394,13 +393,13 @@ Update an entry in the playlist (order, notes, or batch reorder).
 - **6.** `[If]` `body.id`
   - **6.1.** `[Sequence]` Assign `entry`
     ```typescript
-    entry = await prisma.orm.public.CustomListEntry .where({ id: body.id, listId: playlistId }) .first()
+    entry = await prisma.orm.public.CustomListEntry.where({ id: body.id, listId: playlistId, }).first()
     ```
 - **7.** `[Else]` Otherwise
   - **7.1.** `[If]` `body.mediaType && body.mediaId`
     - **7.1.1.** `[Sequence]` Assign `entry`
       ```typescript
-      entry = await prisma.orm.public.CustomListEntry .where({ listId: playlistId, mediaType: body.mediaType.toUpperCase() as MediaType, mediaId: Number(body.mediaId), }) .first()
+      entry = await prisma.orm.public.CustomListEntry.where({ listId: playlistId, mediaType: body.mediaType.toUpperCase() as MediaType, mediaId: Number(body.mediaId), }).first()
       ```
 - **8.** `[If]` `!entry`
   - **8.1.** `[Error]` Throws `NotFound` (HTTP 404) — 'Playlist entry not found'
@@ -428,7 +427,7 @@ Update an entry in the playlist (order, notes, or batch reorder).
   }
   ```
 
-#### `removePlaylistEntry(userId, playlistId, target)` (L739)
+#### `removePlaylistEntry(userId, playlistId, target)` (L797)
 Remove an entry from the playlist.
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -443,13 +442,13 @@ Remove an entry from the playlist.
 - **5.** `[If]` `target.id`
   - **5.1.** `[Sequence]` Assign `entry`
     ```typescript
-    entry = await prisma.orm.public.CustomListEntry .where({ id: target.id, listId: playlistId }) .first()
+    entry = await prisma.orm.public.CustomListEntry.where({ id: target.id, listId: playlistId, }).first()
     ```
 - **6.** `[Else]` Otherwise
   - **6.1.** `[If]` `target.mediaType && target.mediaId`
     - **6.1.1.** `[Sequence]` Assign `entry`
       ```typescript
-      entry = await prisma.orm.public.CustomListEntry .where({ listId: playlistId, mediaType: target.mediaType.toUpperCase() as MediaType, mediaId: Number(target.mediaId), }) .first()
+      entry = await prisma.orm.public.CustomListEntry.where({ listId: playlistId, mediaType: target.mediaType.toUpperCase() as MediaType, mediaId: Number(target.mediaId), }).first()
       ```
 - **7.** `[If]` `!entry`
   - **7.1.** `[Error]` Throws `NotFound` (HTTP 404) — 'Playlist entry not found'
@@ -468,7 +467,7 @@ Remove an entry from the playlist.
   }
   ```
 
-#### `reorderEntries(userId, playlistId, entryIds)` (L813)
+#### `reorderEntries(userId, playlistId, entryIds)` (L874)
 Reorder entries in bulk by passing ordered array of entry IDs.
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -476,8 +475,7 @@ Reorder entries in bulk by passing ordered array of entry IDs.
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Playlist with ID ${playlistId} not found`
 - **3.** `[If]` `!access.canEdit`
   - **3.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You do not have permission to reorder this playlist'
-- **4.** `[Loop]` Loop `i < entryIds.length`
-  - **4.1.** `[Sequence]` Database `update` on `CustomListEntry`
+- **4.** `[Sequence]` Database `all` on `CustomListEntry`
 - **5.** `[Return]` 
   ```json
   {
@@ -486,7 +484,7 @@ Reorder entries in bulk by passing ordered array of entry IDs.
   }
   ```
 
-#### `listCollaborators(userId, playlistId)` (L837)
+#### `listCollaborators(userId, playlistId)` (L905)
 List collaborators of a playlist.
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -503,7 +501,7 @@ List collaborators of a playlist.
   }
   ```
 
-#### `addCollaborator(userId, playlistId, body)` (L871)
+#### `addCollaborator(userId, playlistId, body)` (L940)
 Add a collaborator by username (Owner only).
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -544,7 +542,7 @@ Add a collaborator by username (Owner only).
   }
   ```
 
-#### `updateCollaborator(userId, playlistId, collaboratorId, role)` (L944)
+#### `updateCollaborator(userId, playlistId, collaboratorId, role)` (L1017)
 Update a collaborator's role (Owner only).
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -572,7 +570,7 @@ Update a collaborator's role (Owner only).
   }
   ```
 
-#### `removeCollaborator(userId, playlistId, collaboratorId)` (L989)
+#### `removeCollaborator(userId, playlistId, collaboratorId)` (L1063)
 Remove a collaborator (Owner or the collaborator leaving).
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -592,7 +590,7 @@ Remove a collaborator (Owner or the collaborator leaving).
   }
   ```
 
-#### `listComments(userId, playlistId, query)` (L1024)
+#### `listComments(userId, playlistId, query)` (L1101)
 List comments on a custom playlist.
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -627,7 +625,7 @@ List comments on a custom playlist.
   }
   ```
 
-#### `createComment(userId, playlistId, body)` (L1095)
+#### `createComment(userId, playlistId, body)` (L1176)
 Post a comment on a custom playlist.
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -662,7 +660,7 @@ Post a comment on a custom playlist.
   }
   ```
 
-#### `deleteComment(user, playlistId, commentId)` (L1147)
+#### `deleteComment(user, playlistId, commentId)` (L1229)
 Delete a comment on a custom playlist.
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -688,7 +686,7 @@ Delete a comment on a custom playlist.
   }
   ```
 
-#### `listActivity(userId, playlistId, query, permissions = [])` (L1184)
+#### `listActivity(userId, playlistId, query, permissions = [])` (L1269)
 Get chronological activity log for a custom playlist.
 
 - **1.** `[Sequence]` Calls `this.getPlaylistAccess` and stores result as `access`
@@ -724,7 +722,7 @@ Get chronological activity log for a custom playlist.
 - **15.** `[If]` `total === 0 && page === 1`
   - **15.1.** `[Sequence]` Assign `listLogs`
     ```typescript
-    listLogs = await ActivityServ.formatActivityEntries( [ { id: `created-${access.playlist.id}`, userId: access.playlist.userId, type: 'CUSTOM_LIST_CREATED', mediaType: null, ...
+    listLogs = await ActivityServ.formatActivityEntries( [ { id: `created-${access.playlist.id}`, userId: access.playlist.userId, type: "CUSTOM_LIST_CREATED", mediaType: null, ...
     ```
 - **16.** `[Return]` 
   ```json
@@ -750,7 +748,8 @@ Get chronological activity log for a custom playlist.
 - [apps/eleuthia/users/users.serv.ts](../../eleuthia/users/users.serv.md) ([[apps/eleuthia/users/users.serv]]) — `EleuthiaUsersServ`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `countOf`, `toDate`, `or`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `countOf`, `toDate`, `or`
+- `@NamelessLiberty/db` — `MediaType`
 - `@NamelessLiberty/shared` — `getProfileCustomization`
 - `@NamelessLiberty/permissions` — `IRISBitField`, `IRISFlags`
 

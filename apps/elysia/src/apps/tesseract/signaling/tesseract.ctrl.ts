@@ -1,4 +1,5 @@
 import { Elysia } from "elysia"
+import { TESSERACT } from "../constants"
 import { session } from "../../../core/plugins/session"
 import { Unauthorized } from "../../../core/errors/http-errors"
 import { TesseractModel } from "./tesseract.model"
@@ -91,7 +92,9 @@ export const tesseractController = new Elysia({ prefix: "/tesseract" })
             }
             try {
               controller.close()
-            } catch {}
+            } catch {
+              /* ignored */
+            }
           }
 
           request.signal.addEventListener("abort", () => {
@@ -104,7 +107,9 @@ export const tesseractController = new Elysia({ prefix: "/tesseract" })
                 if (closed) return
                 try {
                   controller.enqueue(encoder.encode(`data: ${serialized}\n\n`))
-                } catch {}
+                } catch {
+                  /* ignored */
+                }
               },
               close: () => {
                 void cleanup()
@@ -133,7 +138,7 @@ export const tesseractController = new Elysia({ prefix: "/tesseract" })
             } catch {
               void cleanup()
             }
-          }, 15_000)
+          }, TESSERACT.SSE_KEEPALIVE_MS)
         },
         async cancel() {
           if (closed) return

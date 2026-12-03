@@ -1,10 +1,11 @@
 import { describe, expect, it, beforeEach } from "bun:test"
-import { prisma, type ConnectionProvider } from "@NamelessLiberty/db"
+import { prisma } from "@NamelessLiberty/db"
+import type { ConnectionProvider } from "@NamelessLiberty/db"
 import {
   ConnectionSyncQueueManager,
   isProviderSupportedForMediaType,
-  type ConnectionSyncJobData,
 } from "../../src/apps/eleuthia/connections/connection-sync.queue"
+import type { ConnectionSyncJobData } from "../../src/apps/eleuthia/connections/connection-sync.queue"
 import {
   createConnectionProviderWorker,
   processConnectionSyncJob,
@@ -379,7 +380,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
         attemptsMade: 0,
       }
 
-      expect(
+      await expect(
         processConnectionSyncJob(mockJob, mockWorker, {
           adapter: mockAdapter,
           decrypt: () => ({ accessToken: "valid-token" }),
@@ -391,7 +392,9 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
           adapter: mockAdapter,
           decrypt: () => ({ accessToken: "valid-token" }),
         })
-      } catch {}
+      } catch {
+        /* ignored */
+      }
       // Math.max(15, 60) * 1000 = 60000ms minimum rate limit pause
       expect(rateLimitDuration).toBe(60000)
     })

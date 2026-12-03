@@ -1,12 +1,10 @@
-import {
-  and,
-  or,
-  prisma,
-  toDate,
-  type CollaboratorRole,
-  type ReliquaryCategory,
-  type ReliquaryVisibility,
+import { and, or, prisma, toDate } from "@NamelessLiberty/db"
+import type {
+  CollaboratorRole,
+  ReliquaryCategory,
+  ReliquaryVisibility,
 } from "@NamelessLiberty/db"
+import { PAGINATION, RELIQUARY_LIMITS } from "./constants"
 import {
   appendPageToSidebarTree,
   extractPageIdsFromSidebarTree,
@@ -15,8 +13,8 @@ import {
   removePageFromSidebarTree,
   updateNodeInSidebarTree,
   validateSidebarTreeDepth,
-  type ReliquarySidebarNode,
 } from "@NamelessLiberty/shared"
+import type { ReliquarySidebarNode } from "@NamelessLiberty/shared"
 import { BaseService } from "../../core/base/base.serv"
 import {
   BadRequest,
@@ -409,12 +407,12 @@ export class ReliquaryServ extends BaseService {
         .include("doc", (q) => q.include("creator"))
         .include("page")
         .orderBy((v) => v.visitedAt.desc())
-        .limit(24)
+        .limit(RELIQUARY_LIMITS.DEFAULT_GRID_LIMIT)
         .all(),
       prisma.orm.public.ReliquaryBookmark.where({ userId: user.id })
         .include("doc", (q) => q.include("creator"))
         .orderBy((b) => b.createdAt.desc())
-        .limit(24)
+        .limit(RELIQUARY_LIMITS.DEFAULT_GRID_LIMIT)
         .all(),
       prisma.orm.public.ReliquaryDoc.where((d) =>
         collabDocIds.length > 0
@@ -423,7 +421,7 @@ export class ReliquaryServ extends BaseService {
       )
         .include("creator")
         .orderBy((d) => d.updatedAt.desc())
-        .limit(48)
+        .limit(RELIQUARY_LIMITS.MY_DOCS_QUERY_LIMIT)
         .all(),
     ])
 
@@ -441,7 +439,7 @@ export class ReliquaryServ extends BaseService {
 
     const recentVisits = recentRaw
       .filter((v) => v.doc !== null && canStillView(v.doc))
-      .slice(0, 12)
+      .slice(0, RELIQUARY_LIMITS.RECENT_VISITS_LIMIT)
       .map((v) => ({
         id: v.id,
         docId: v.docId,
@@ -470,8 +468,8 @@ export class ReliquaryServ extends BaseService {
     const { page, limit, skip } = this._instance.clampPagination(
       query.page,
       query.limit,
-      24,
-      100
+      RELIQUARY_LIMITS.DEFAULT_GRID_LIMIT,
+      PAGINATION.MAX_LIMIT
     )
     const search = query.q?.trim() ?? ""
     const tagFilter = query.tag?.trim().toLowerCase() ?? ""
@@ -533,7 +531,7 @@ export class ReliquaryServ extends BaseService {
 
       for (const p of matchingPages) {
         const list = matchedPagesByDoc.get(p.docId) ?? []
-        if (list.length < 5) {
+        if (list.length < RELIQUARY_LIMITS.MATCHED_PAGES_PREVIEW_LIMIT) {
           list.push({ id: p.id, title: p.title, icon: p.icon ?? null })
         }
         matchedPagesByDoc.set(p.docId, list)
@@ -625,7 +623,7 @@ export class ReliquaryServ extends BaseService {
 
     if (user && !opts?.skipVisitTracking) {
       this.recordRecentVisit(user.id, doc.id, null).catch((err) => {
-        this._instance["logger"].warn(
+        this._instance.logger.warn(
           `Failed to record visit for doc ${doc.id}: ${err}`
         )
       })
@@ -902,7 +900,7 @@ export class ReliquaryServ extends BaseService {
 
     if (user) {
       this.recordRecentVisit(user.id, doc.id, page.id).catch((err) => {
-        this._instance["logger"].warn(
+        this._instance.logger.warn(
           `Failed to record visit for page ${page.id}: ${err}`
         )
       })
@@ -1199,7 +1197,7 @@ export class ReliquaryServ extends BaseService {
       u.username.ilike(`%${escaped}%`)
     )
       .orderBy((u) => u.username.asc())
-      .limit(10)
+      .limit(RELIQUARY_LIMITS.USER_SEARCH_LIMIT)
       .all()
 
     return {

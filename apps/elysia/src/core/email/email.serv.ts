@@ -1,3 +1,4 @@
+import { EMAIL_EXPIRY_MINUTES } from "../../constants"
 import { BaseService } from "../base/base.serv"
 import { addEmailJob } from "./email.queue"
 
@@ -16,7 +17,7 @@ export class EmailServiceImpl extends BaseService {
   public async sendMfaCodeEmail(
     email: string,
     code: string,
-    expiryMinutes = 5
+    expiryMinutes: number = EMAIL_EXPIRY_MINUTES.MFA
   ): Promise<void> {
     // Step 1: Push MFA verification template job onto email-queue
     await addEmailJob({
@@ -33,7 +34,7 @@ export class EmailServiceImpl extends BaseService {
   public async sendPasswordResetEmail(
     email: string,
     resetUrl: string,
-    expiryMinutes = 15
+    expiryMinutes: number = EMAIL_EXPIRY_MINUTES.PASSWORD_RESET
   ): Promise<void> {
     // Step 1: Push password reset template job onto email-queue
     await addEmailJob({
@@ -70,7 +71,7 @@ export abstract class EmailService {
   static async sendMfaCodeEmail(
     email: string,
     code: string,
-    expiryMinutes = 5
+    expiryMinutes: number = EMAIL_EXPIRY_MINUTES.MFA
   ): Promise<void> {
     return await emailServ.sendMfaCodeEmail(email, code, expiryMinutes)
   }
@@ -78,7 +79,7 @@ export abstract class EmailService {
   static async sendMfaVerificationEmail(
     email: string,
     code: string,
-    expiryMinutes = 5
+    expiryMinutes: number = EMAIL_EXPIRY_MINUTES.MFA
   ): Promise<void> {
     return await emailServ.sendMfaCodeEmail(email, code, expiryMinutes)
   }
@@ -86,7 +87,7 @@ export abstract class EmailService {
   static async sendPasswordResetEmail(
     email: string,
     resetUrl: string,
-    expiryMinutes = 15
+    expiryMinutes: number = EMAIL_EXPIRY_MINUTES.PASSWORD_RESET
   ): Promise<void> {
     return await emailServ.sendPasswordResetEmail(
       email,

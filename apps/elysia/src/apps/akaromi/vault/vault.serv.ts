@@ -1,4 +1,5 @@
-import { prisma, toDate, type PassCipherType } from "@NamelessLiberty/db"
+import { prisma, toDate } from "@NamelessLiberty/db"
+import type { PassCipherType } from "@NamelessLiberty/db"
 import { BaseService } from "../../../core/base/base.serv"
 import { AkaromiCiphersServ } from "../ciphers/ciphers.serv"
 

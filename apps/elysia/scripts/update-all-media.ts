@@ -3,8 +3,8 @@ import { LogFactory, c } from "@NamelessLiberty/logger"
 import {
   executeMediaUpdate,
   MediaQueueManager,
-  type MediaType,
 } from "../src/apps/borealis/sync/media.queue"
+import type { MediaType } from "../src/apps/borealis/sync/media.queue"
 
 const logger = new LogFactory("Script:UpdateAllMedia")
 

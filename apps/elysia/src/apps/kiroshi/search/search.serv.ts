@@ -1,4 +1,5 @@
 import { prisma } from "@NamelessLiberty/db"
+import { CACHE_TTL, HTTP_STATUS, KIROSHI, TIME } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { cache } from "../../../core/utils/cache"
 import { encryptConnectionData } from "@NamelessLiberty/connections"
@@ -113,13 +114,13 @@ export class KiroshiSearchServ extends BaseService {
       )
     }
 
-    if (searxResponse.status === 403) {
+    if (searxResponse.status === HTTP_STATUS.FORBIDDEN) {
       throw new BadGateway(
         "SearXNG JSON output is disabled. Please ensure 'json' is included in search.formats in SearXNG settings.yml."
       )
     }
 
-    if (searxResponse.status === 429) {
+    if (searxResponse.status === HTTP_STATUS.TOO_MANY_REQUESTS) {
       throw new TooManyRequests(
         "SearXNG rate limit exceeded. Please wait a few moments before searching again."
       )
@@ -128,7 +129,7 @@ export class KiroshiSearchServ extends BaseService {
     if (!searxResponse.ok) {
       const text = await searxResponse.text().catch(() => "")
       throw new BadGateway(
-        `SearXNG returned error ${searxResponse.status}: ${text.slice(0, 150)}`
+        `SearXNG returned error ${searxResponse.status}: ${text.slice(0, KIROSHI.UPSTREAM_ERROR_SNIPPET_LENGTH)}`
       )
     }
 
@@ -217,7 +218,11 @@ export class KiroshiSearchServ extends BaseService {
     }
 
     // Cache successful response for 60 seconds
-    await searchCache.set(cacheKey, responsePayload, 60)
+    await searchCache.set(
+      cacheKey,
+      responsePayload,
+      CACHE_TTL.ONE_MINUTE_SECONDS
+    )
 
     return responsePayload
   }
@@ -273,7 +278,11 @@ export class KiroshiSearchServ extends BaseService {
         suggestions = data.suggestions
       }
 
-      await suggestionCache.set(cacheKey, suggestions, 300) // 5 minutes TTL
+      await suggestionCache.set(
+        cacheKey,
+        suggestions,
+        CACHE_TTL.FIVE_MINUTES_SECONDS
+      ) // 5 minutes TTL
 
       if (query.format === "opensearch") {
         return [q, suggestions]
@@ -310,7 +319,9 @@ export class KiroshiSearchServ extends BaseService {
       })
 
       // Retention cleanup
-      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+      const thirtyDaysAgo = new Date(
+        Date.now() - TIME.DAYS_PER_MONTH * TIME.MS_PER_DAY
+      )
       await prisma.orm.public.SearchHistory.where({ userId })
         .where((s) => s.createdAt.lt(thirtyDaysAgo))
         .deleteAll()

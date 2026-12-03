@@ -5,8 +5,8 @@ import {
   isPrivateOrLoopbackIp,
   normalizeIpAddress,
   resolveLanLobbyId,
-  type TesseractPeerTransport,
 } from "../src/apps/tesseract/signaling/tesseract.serv"
+import type { TesseractPeerTransport } from "../src/apps/tesseract/signaling/tesseract.serv"
 import { app } from "../src/server"
 
 function createMockTransport() {

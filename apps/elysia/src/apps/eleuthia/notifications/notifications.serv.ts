@@ -1,11 +1,9 @@
 import crypto from "node:crypto"
-import {
-  prisma,
-  countOf,
-  toDate,
-  type NotificationType,
-  type NotificationPriority,
-  type NotificationActionStatus,
+import { prisma, countOf, toDate } from "@NamelessLiberty/db"
+import type {
+  NotificationType,
+  NotificationPriority,
+  NotificationActionStatus,
 } from "@NamelessLiberty/db"
 import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseService } from "../../../core/base/base.serv"
@@ -363,7 +361,9 @@ export class EleuthiaNotificationsServ extends BaseService {
 
     try {
       wsHub.sendToUser(userId, "notification:bulk-delete", { deletedCount })
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     return {
       success: true,
@@ -456,7 +456,9 @@ export class EleuthiaNotificationsServ extends BaseService {
 
     try {
       wsHub.sendToUser(userId, "notification:delete", { id: notification.id })
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     return {
       success: true,
@@ -539,7 +541,9 @@ export class EleuthiaNotificationsServ extends BaseService {
         actionStatus: updated.actionStatus || actionStatus,
         actionPayload: updated.actionPayload,
       })
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     return {
       success: true,
@@ -590,7 +594,9 @@ export class EleuthiaNotificationsServ extends BaseService {
         isRead: true,
         readAt: readAtDate.toISOString(),
       })
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     return {
       success: true,
@@ -618,7 +624,9 @@ export class EleuthiaNotificationsServ extends BaseService {
       wsHub.sendToUser(userId, "notification:mark-all-read", {
         markedCount,
       })
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     return {
       success: true,

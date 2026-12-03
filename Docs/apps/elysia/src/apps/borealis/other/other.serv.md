@@ -6,9 +6,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class BorealisOtherServ` extends `BaseBorealisMediaService` (L22)
+### `class BorealisOtherServ` extends `BaseBorealisMediaService` (L62)
 
-#### `getCatalog(query)` (L26)
+#### `getCatalog(query)` (L66)
 Get public catalog of custom items with pagination and filters.
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -18,309 +18,310 @@ Get public catalog of custom items with pagination and filters.
   const skip = query?.cursor ? 0 : (page - 1) * limit
   const search = query?.search?.trim()
   ```
-- **4.** `[Sequence]` Calls `parseList` and stores result as `formats`
-- **5.** `[Sequence]` Define `sortBy`, `sortOrder`
+- **4.** `[Sequence]` Calls `parseList` and stores result as `genres`
+- **5.** `[Sequence]` Calls `parseList` and stores result as `tags`
+- **6.** `[Sequence]` Calls `parseList` and stores result as `formats`
+- **7.** `[Sequence]` Calls `parseList` and stores result as `statuses`
+- **8.** `[Sequence]` Define `years`, `season`, `isAdult`, `sortBy`, `sortOrder`
   ```typescript
+  const years = parseList(query?.years).map((y) => Number(y)).filter((y) => Number.isFinite(y))
+  const season = query?.season?.trim()
+  const isAdult = query?.isAdult?.trim().toLowerCase()
   const sortBy = query?.sortBy ?? 'popularity'
-  const sortOrder = query?.sortOrder ?? sortBy === 'title' ? 'asc' : 'desc'
+  const sortOrder = query?.sortOrder ?? sortBy === "title" ? "asc" : "desc"
   ```
-- **6.** `[Sequence]` Database `query` on `Other` and stores it as `q`
-- **7.** `[If]` `search`
-  - **7.1.** `[Sequence]` Assign `q`
+- **9.** `[Sequence]` Database `query` on `Other` and stores it as `q`
+- **10.** `[If]` `search`
+  - **10.1.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((m) => or( m.titlePrimary.ilike(`%${search}%`), m.titleSecondary.ilike(`%${search}%`) ) )
+    q = q.where((m) => or( m.titlePrimary.ilike(`%${search}%`), m.titleSecondary.ilike(`%${search}%`), m.titleNative.ilike(`%${search}%`) ) )
     ```
-- **8.** `[If]` `formats.length > 0`
-  - **8.1.** `[Sequence]` Assign `q`
+- **11.** `[If]` `genres.length > 0`
+  - **11.1.** `[Sequence]` Assign `q`
+    ```typescript
+    q = q.where((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres))) )
+    ```
+- **12.** `[If]` `tags.length > 0`
+  - **12.1.** `[Sequence]` Assign `q`
+    ```typescript
+    q = q.where((m) => m.tags.some((t) => t.tag.some((te) => te.name.in(tags))) )
+    ```
+- **13.** `[If]` `formats.length > 0`
+  - **13.1.** `[Sequence]` Assign `q`
     ```typescript
     q = q.where((m) => m.format.in(formats))
     ```
-- **9.** `[If]` `query?.cursor`
-  - **9.1.** `[Sequence]` Assign `q`
+- **14.** `[If]` `statuses.length > 0`
+  - **14.1.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((m) => sortOrder === 'asc' ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!) )
+    q = q.where((m) => m.status.in(statuses as any))
     ```
-- **10.** `[Sequence]` Define `itemsQ`
+- **15.** `[If]` `years.length > 0`
+  - **15.1.** `[Sequence]` Assign `q`
+    ```typescript
+    q = q.where((m) => m.startDateYear.in(years))
+    ```
+- **16.** `[If]` `season`
+  - **16.1.** `[Sequence]` Assign `q`
+    ```typescript
+    q = q.where({ seasonSeason: season as any })
+    ```
+- **17.** `[If]` `isAdult === 'sfw' || isAdult === 'false'`
+  - **17.1.** `[Sequence]` Assign `q`
+    ```typescript
+    q = q.where({ isAdult: false })
+    ```
+- **18.** `[Else]` Otherwise
+  - **18.1.** `[If]` `isAdult === 'nsfw' || isAdult === 'true'`
+    - **18.1.1.** `[Sequence]` Assign `q`
+      ```typescript
+      q = q.where({ isAdult: true })
+      ```
+- **19.** `[If]` `query?.cursor`
+  - **19.1.** `[Sequence]` Assign `q`
+    ```typescript
+    q = q.where((m) => sortOrder === "asc" ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!) )
+    ```
+- **20.** `[Sequence]` Define `itemsQ`
   ```typescript
   let itemsQ = q
   ```
-- **11.** `[If]` `sortBy === 'score'`
-  - **11.1.** `[Sequence]` Assign `itemsQ`
+- **21.** `[If]` `sortBy === 'score'`
+  - **21.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.averageScore.asc() : x.averageScore.desc() )
+    itemsQ = itemsQ.orderBy([ (x) => sortOrder === "asc" ? x.averageScore.asc({ nulls: "last" }) : x.averageScore.desc({ nulls: "last" }), (x) => x.id.asc(), ])
     ```
-- **12.** `[Else]` Otherwise
-  - **12.1.** `[If]` `sortBy === 'title'`
-    - **12.1.1.** `[Sequence]` Assign `itemsQ`
+- **22.** `[Else]` Otherwise
+  - **22.1.** `[If]` `sortBy === 'title'`
+    - **22.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.titlePrimary.asc() : x.titlePrimary.desc() )
+      itemsQ = itemsQ.orderBy([ (x) => sortOrder === "desc" ? x.titlePrimary.desc() : x.titlePrimary.asc(), (x) => x.id.asc(), ])
       ```
-  - **12.2.** `[Else]` Otherwise
-    - **12.2.1.** `[If]` `sortBy === 'releaseDate'`
-      - **12.2.1.1.** `[Sequence]` Assign `itemsQ`
+  - **22.2.** `[Else]` Otherwise
+    - **22.2.1.** `[If]` `sortBy === 'releaseDate'`
+      - **22.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.startDate.asc() : x.startDate.desc() )
+        itemsQ = itemsQ.orderBy([ (x) => sortOrder === "asc" ? x.startDateYear.asc({ nulls: "last" }) : x.startDateYear.desc({ nulls: "last" }), (x) => x.id.asc(), ])
         ```
-    - **12.2.2.** `[Else]` Otherwise
-      - **12.2.2.1.** `[If]` `sortBy === 'favorites'`
-        - **12.2.2.1.1.** `[Sequence]` Assign `itemsQ`
+    - **22.2.2.** `[Else]` Otherwise
+      - **22.2.2.1.** `[If]` `sortBy === 'favorites'`
+        - **22.2.2.1.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.favorites.asc() : x.favorites.desc() )
+          itemsQ = itemsQ.orderBy([ (x) => (sortOrder === "asc" ? x.favorites.asc() : x.favorites.desc()), (x) => x.id.asc(), ])
           ```
-      - **12.2.2.2.** `[Else]` Otherwise
-        - **12.2.2.2.1.** `[If]` `sortBy === 'updatedAt'`
-          - **12.2.2.2.1.1.** `[Sequence]` Assign `itemsQ`
+      - **22.2.2.2.** `[Else]` Otherwise
+        - **22.2.2.2.1.** `[If]` `sortBy === 'updatedAt'`
+          - **22.2.2.2.1.1.** `[Sequence]` Assign `itemsQ`
             ```typescript
-            itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.updatedAt.asc() : x.updatedAt.desc() )
+            itemsQ = itemsQ.orderBy([ (x) => (sortOrder === "asc" ? x.updatedAt.asc() : x.updatedAt.desc()), (x) => x.id.asc(), ])
             ```
-        - **12.2.2.2.2.** `[Else]` Otherwise
-          - **12.2.2.2.2.1.** `[Sequence]` Assign `itemsQ`
+        - **22.2.2.2.2.** `[Else]` Otherwise
+          - **22.2.2.2.2.1.** `[Sequence]` Assign `itemsQ`
             ```typescript
-            itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.popularity.asc() : x.popularity.desc() )
+            itemsQ = itemsQ.orderBy([ (x) => (sortOrder === "asc" ? x.popularity.asc() : x.popularity.desc()), (x) => x.id.asc(), ])
             ```
-- **13.** `[Sequence]` Calls `Promise.all` and stores result as `[total, rawItems]`
-- **14.** `[Sequence]` Define `items`, `nextCursor`, `hasMore`
+- **23.** `[Sequence]` Calls `Promise.all` and stores result as `[total, items]`
+- **24.** `[Sequence]` Define `totalPages`, `last`, `nextCursor`
   ```typescript
-  const items = rawItems.map((m: any) => ({ id: m.id, titlePrimary: m.titlePrimary, titleSecondary: m.titleSecondary ?? null, titleNative: m.titleSecondary ?? null, coverImage: m.coverImage ?? null, bannerImage: m.bannerImage ?? null, ...)
-  const nextCursor = items.length === limit ? items[items.length - 1]!.id : null
-  const hasMore = query?.cursor ? nextCursor !== null : skip + limit < total
+  const totalPages = Math.ceil(total / limit) || 1
+  const last = items[items.length - 1]
+  const nextCursor = items.length === limit && last ? last.id : null
   ```
-- **15.** `[Return]` 
+- **25.** `[Return]` 
   ```json
   {
     "success": true,
-    "items": "<items>",
-    "nextCursor": "<nextCursor>",
-    "hasMore": "<hasMore>",
+    "items": "<items.map((m: any) => ({ id: m.id, creatorId: m.creatorId, titlePrimary: m.titlePrimary, titleSecondary: m.titleSecondary ?? null, titleNative: m.titleNative ?? null, coverImage: m.coverImage ?? null, ...)>",
     "total": "<total>",
-    "pagination": {
-      "page": "<page>",
-      "limit": "<limit>",
-      "total": "<total>",
-      "totalPages": "<Math.ceil(total / limit)>",
-      "hasMore": "<hasMore>"
+    "page": "<page>",
+    "limit": "<limit>",
+    "totalPages": "<totalPages>",
+    "hasMore": "<query?.cursor ? items.length === limit : page < totalPages>",
+    "nextCursor": "<nextCursor>"
+  }
+  ```
+
+#### `getFilters()` (L229)
+Get aggregated filters for published custom items.
+
+- **1.** `[Return]`  — `cache.getOrSet('borealis:filters:other', async () => { const [formats, statuses, years, seasons, allGenres, allTags] = await Promise.all([ prisma.orm.public.Other.where({ isPublished: true }) .groupBy("format") .aggregate((a) => ({ count: a.count() })), prisma.orm.public.Other.where({ isPublished: true }) ..., 600)`
+
+#### `getTaxonomy()` (L295)
+Returns shared Genre & Tag lists for modal autocomplete.
+
+- **1.** `[Sequence]` Database `all` on `Genre` and stores it as `[genres, tags]`
+- **2.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "genres": "<genres>",
+    "tags": "<tags>"
+  }
+  ```
+
+#### `getMyItems(userId)` (L314)
+Get all custom items created by a user (including private).
+
+- **1.** `[Sequence]` Database `all` on `Other` and stores it as `items`
+- **2.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "items": "<items>"
+  }
+  ```
+
+#### `createItem(userId, body, isAdmin)` (L328)
+Create a new custom item.
+
+- **1.** `[If]` `!isAdmin`
+  - **1.1.** `[Sequence]` Database `query` on `Other` and stores it as `existingCount`
+  - **1.2.** `[If]` `existingCount >= 500`
+    - **1.2.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You have reached the maximum limit of 500 custom items.'
+- **2.** `[Sequence]` Calls `validateProgressFields`
+- **3.** `[Sequence]` Calls `buildOtherScalarData` and stores result as `scalarData`
+- **4.** `[Sequence]` Calls `prisma.transaction` and stores result as `createdId`
+- **5.** `[Return]`  — `await this.getItem(createdId, userId, isAdmin)`
+
+#### `getItem(otherId, currentUserId, isAdmin = false)` (L362)
+Fetch a single custom item with full metadata & one-way sections.
+
+- **1.** `[Sequence]` Database `first` on `Other` and stores it as `item`
+- **2.** `[If]` `!item`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
+- **3.** `[If]` `!item.isPublished && item.creatorId !== currentUserId && !isAdmin`
+  - **3.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'This custom item is private.'
+- **4.** `[Sequence]` Calls `resolveOtherRelations` and stores result as `relations`
+- **5.** `[Sequence]` Define `creatorProfile`, `genres`, `tags`, `studios`, `characters`, `staff`
+  ```typescript
+  const creatorProfile = item.creator ? getProfileCustomization(item.creator.customization) : null
+  const genres = item.genres || [].filter((g: any) => Boolean(g.genre)).map((g: any) => g.genre)
+  const tags = item.tags || [].filter((t: any) => Boolean(t.tag)).map((t: any) => ({ ...t.tag, rank: t.rank ?? null, isSpoiler: Boolean(t.isSpoiler), }))
+  const studios = item.studios || [].filter((s: any) => Boolean(s.studio)).map((s: any) => ({ id: s.id, studioId: s.studioId, isMain: Boolean(s.isMain), studio: s.studio, }))
+  const characters = item.characters || [].filter((c: any) => Boolean(c.character)).map((c: any) => ({ id: c.characterId, role: c.role, order: c.order ?? null, characterData: c.character, voiceActor: c.actor ?? null, }))
+  const staff = item.staff || [].filter((s: any) => Boolean(s.person)).map((s: any) => ({ id: s.id, personId: s.personId, role: s.role, customRole: s.customRole ?? null, person: s.person, }))
+  ```
+- **6.** `[Sequence]` Calls `[...(item.seasons || [])].sort` and stores result as `seasons`
+- **7.** `[Sequence]` Calls `[...(item.episodes || [])].sort` and stores result as `episodes`
+- **8.** `[Sequence]` Calls `[...(item.tracks || [])].sort` and stores result as `tracks`
+- **9.** `[Sequence]` Define `galleryImages`, `hasImages`, `hasTrailers`
+  ```typescript
+  const galleryImages = Array.isArray(item.images) ? item.images : (item.images?.gallery ?? item.images?.backdrops ?? item.images?.posters ?? [])
+  const hasImages = Array.isArray(galleryImages) && galleryImages.length > 0 || Boolean(item.coverImage) || Boolean(item.bannerImage)
+  const hasTrailers = Array.isArray(item.trailers) && item.trailers.length > 0
+  ```
+- **10.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "media": {
+      "...item": "...",
+      "creator": "<item.creator ? { id: item.creator.id, username: item.creator.username, displayName: creatorProfile?.displayName || item.creator.username, avatarUrl: creatorProfile?.avatarUrl || null, } ...>",
+      "genres": "<genres>",
+      "tags": "<tags>",
+      "studios": "<studios>",
+      "characters": "<characters>",
+      "staff": "<staff>",
+      "relations": "<relations>",
+      "seasons": "<seasons>",
+      "episodes": "<episodes>",
+      "tracks": "<tracks>",
+      "hasCharacters": "<characters.length > 0>",
+      "hasStaff": "<staff.length > 0>",
+      "hasRelations": "<relations.length > 0>",
+      "hasEpisodes": "<episodes.length > 0 || seasons.length > 0>",
+      "hasTracks": "<tracks.length > 0>",
+      "hasLyrics": "<Boolean(item.lyrics || item.syncedLyrics)>",
+      "hasImages": "<hasImages>",
+      "hasTrailers": "<hasTrailers>"
     }
   }
   ```
 
-#### `getFilters()` (L124)
-Get available catalog filters for other items.
-
-- **1.** `[Sequence]` Database `all` on `Other` and stores it as `allPublished`
-- **2.** `[Sequence]` Define `formatCounts`, `yearCounts`
-  ```typescript
-  const formatCounts: Record<string, number> = {}
-  const yearCounts: Record<number, number> = {}
-  ```
-- **3.** `[Loop]` Iterate `const item` over `allPublished`
-  - **3.1.** `[If]` `item.format`
-    - **3.1.1.** `[Sequence]` Assign `formatCounts[item.format]`
-      ```typescript
-      formatCounts[item.format] = (formatCounts[item.format] || 0) + 1
-      ```
-  - **3.2.** `[If]` `item.startDate`
-    - **3.2.1.** `[Sequence]` Calls `toDate(item.startDate).getFullYear` and stores result as `y`
-    - **3.2.2.** `[Sequence]` Assign `yearCounts[y]`
-      ```typescript
-      yearCounts[y] = (yearCounts[y] || 0) + 1
-      ```
-- **4.** `[Return]` 
-  ```json
-  {
-    "success": true,
-    "statuses": [
-      {
-        "value": "PUBLISHED",
-        "count": "<allPublished.length>"
-      }
-    ],
-    "formats": "<Object.entries(formatCounts).map(([value, count]) => ({ value, count }))>",
-    "genres": [],
-    "years": "<Object.entries(yearCounts).map(([value, count]) => ({ value: Number(value), count })).sort((a, b) => b.value - a.value)>"
-  }
-  ```
-
-#### `createItem(userId, body, isAdmin)` (L156)
-Create a custom trackable catalog item. Standard users are capped at 500 created items; ADMINISTRATOR users are unlimited.
-
-- **1.** `[If]` `!isAdmin`
-  - **1.1.** `[Sequence]` Database `query` on `Other` and stores it as `existingCount`
-  - **1.2.** `[If]` `existingCount >= 500`
-    - **1.2.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You have reached the maximum limit of 500 custom items. Administrator permission is required to create more.'
-- **2.** `[If]` `!body.progressFields || body.progressFields.length === 0`
-  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'At least one progress field must be defined.'
-- **3.** `[Sequence]` Define `fieldKeys`
-  ```typescript
-  const fieldKeys = new Set(body.progressFields.map((f) => f.key))
-  ```
-- **4.** `[If]` `!fieldKeys.has(body.incrementFieldKey)`
-  - **4.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Designated incrementFieldKey "${body.incrementFieldKey}" must match one of the defined progress field keys.`
-- **5.** `[Sequence]` Define `startDate`, `endDate`, `format`
-  ```typescript
-  const startDate = body.startDate ? new Date(body.startDate) : null
-  const endDate = body.endDate ? new Date(body.endDate) : null
-  const format = body.format ? body.format.trim().toLowerCase() : null
-  ```
-- **6.** `[Sequence]` Database `create` on `Other` and stores it as `created`
-- **7.** `[Sequence]` Database `first` on `Other` and stores it as `item`
-- **8.** `[Return]` 
-  ```json
-  {
-    "success": true,
-    "item": "<item>"
-  }
-  ```
-
-#### `getItem(otherId, currentUserId, isAdmin = false)` (L212)
-Get single custom item by ID.
-
-- **1.** `[Sequence]` Database `first` on `Other` and stores it as `item`
-- **2.** `[If]` `!item`
-  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Custom item with ID ${otherId} not found`
-- **3.** `[If]` `!item.isPublished && item.creatorId !== currentUserId && !isAdmin`
-  - **3.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Custom item with ID ${otherId} not found`
-- **4.** `[Return]` 
-  ```json
-  {
-    "success": true,
-    "item": "<item>"
-  }
-  ```
-
-#### `updateItem(userId, otherId, body, isAdmin = false)` (L238)
-Update an existing custom item. If the item is published and tracked by other users, creates a pre-update snapshot and dispatches interactive notifications to tracking users with a one-click fork option.
+#### `updateItem(userId, otherId, body, isAdmin = false)` (L508)
+Update a custom item. Stores preUpdateSnapshot if published and notifies trackers.
 
 - **1.** `[Sequence]` Database `first` on `Other` and stores it as `existing`
 - **2.** `[If]` `!existing`
-  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Custom item with ID ${otherId} not found`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
 - **3.** `[If]` `existing.creatorId !== userId && !isAdmin`
-  - **3.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'Only the creator or an administrator can edit this item'
-- **4.** `[Sequence]` Define `progressFields`, `incrementFieldKey`
-  ```typescript
-  const progressFields = body.progressFields ?? existing.progressFields as any
-  const incrementFieldKey = body.incrementFieldKey ?? existing.incrementFieldKey
-  ```
-- **5.** `[If]` `body.progressFields || body.incrementFieldKey`
-  - **5.1.** `[If]` `!progressFields || progressFields.length === 0`
-    - **5.1.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'At least one progress field must be defined.'
-  - **5.2.** `[Sequence]` Define `fieldKeys`
+  - **3.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You do not have permission to edit this custom item.'
+- **4.** `[If]` `body.progressFields !== undefined || body.incrementFieldKey !== undefined`
+  - **4.1.** `[Sequence]` Define `nextFields`, `nextInc`
     ```typescript
-    const fieldKeys = new Set(progressFields.map((f: any) => f.key))
+    const nextFields = (body.progressFields ?? existing.progressFields) as any[]
+    const nextInc = body.incrementFieldKey !== undefined ? body.incrementFieldKey : existing.incrementFieldKey
     ```
-  - **5.3.** `[If]` `incrementFieldKey && !fieldKeys.has(incrementFieldKey)`
-    - **5.3.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Designated incrementFieldKey "${incrementFieldKey}" must match one of the defined progress field keys.`
-- **6.** `[Sequence]` Database `all` on `OtherList` and stores it as `trackers`
-- **7.** `[Sequence]` Define `preUpdateSnapshot`
-  ```typescript
-  let preUpdateSnapshot = existing.preUpdateSnapshot
-  ```
-- **8.** `[If]` `existing.isPublished && trackers.length > 0`
-  - **8.1.** `[Sequence]` Assign `preUpdateSnapshot`
+  - **4.2.** `[Sequence]` Calls `validateProgressFields`
+- **5.** `[Sequence]` Calls `buildOtherScalarData` and stores result as `scalarData`
+- **6.** `[If]` `existing.isPublished`
+  - **6.1.** `[Sequence]` Assign `scalarData.preUpdateSnapshot`
     ```typescript
-    preUpdateSnapshot = { titlePrimary: existing.titlePrimary, titleSecondary: existing.titleSecondary, description: existing.description, coverImage: existing.coverImage, bannerImage: existing.bannerImage, format: existing.format, ...
+    scalarData.preUpdateSnapshot = { titlePrimary: existing.titlePrimary, titleSecondary: existing.titleSecondary, titleNative: existing.titleNative, description: existing.description, coverImage: existing.coverImage, bannerImage: existing.bannerImage, ...
     ```
-  - **8.2.** `[Loop]` Iterate `const tracker` over `trackers`
-    - **8.2.1.** `[Try]` Try block
-      - **8.2.1.1.** `[Sequence]` Calls `EleuthiaNotificationsServ.createNotification`
-    - **8.2.2.** `[Catch]` Catch (`err`)
-      - **8.2.2.1.** `[Warning]` Logs warning — `[OtherServ] Failed to send update notification to user ${tracker.userId}:`, err
-- **9.** `[Sequence]` Database `update` on `Other`
-- **10.** `[Sequence]` Database `first` on `Other` and stores it as `updated`
-- **11.** `[Return]` 
-  ```json
-  {
-    "success": true,
-    "item": "<updated>"
-  }
-  ```
+- **7.** `[Sequence]` Calls `prisma.transaction`
+- **8.** `[If]` `existing.isPublished`
+  - **8.1.** `[Sequence]` Database `all` on `OtherList` and stores it as `trackers`
+  - **8.2.** `[Sequence]` Define `notifyTargets`
+    ```typescript
+    const notifyTargets = trackers.map((t) => t.userId).filter((uid) => uid !== userId && uid !== existing.creatorId)
+    ```
+  - **8.3.** `[If]` `notifyTargets.length > 0`
+    - **8.3.1.** `[Sequence]` Calls `Promise.allSettled`
+- **9.** `[Return]`  — `await this.getItem(otherId, userId, isAdmin)`
 
-#### `deleteItem(userId, otherId, isAdmin = false)` (L381)
-Delete custom item. STRICT INTEGRITY: If any user other than creator has it in their list or favorited, deletion is strictly blocked (even for admins).
+#### `deleteItem(userId, otherId, isAdmin = false)` (L600)
+Delete a custom item. Blocked if tracked, favorited, or custom-listed by other users.
 
 - **1.** `[Sequence]` Database `first` on `Other` and stores it as `existing`
 - **2.** `[If]` `!existing`
-  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Custom item with ID ${otherId} not found`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
 - **3.** `[If]` `existing.creatorId !== userId && !isAdmin`
-  - **3.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'Only the creator or an administrator can delete this item'
-- **4.** `[Sequence]` Database `query` on `OtherList` and stores it as `otherUserTrackingCount`
-- **5.** `[Sequence]` Database `query` on `Favorite` and stores it as `otherUserFavoriteCount`
-- **6.** `[Sequence]` Database `all` on `CustomList` and stores it as `userCustomLists`
-- **7.** `[Sequence]` Define `userCustomListIds`
-  ```typescript
-  const userCustomListIds = userCustomLists.map((cl) => cl.id)
-  ```
-- **8.** `[Sequence]` Database `query` on `CustomListEntry` and stores it as `customListEntryQuery`
-- **9.** `[Sequence]` Calls `countOf` and stores result as `otherUserCustomListCount`
-- **10.** `[If]` `otherUserTrackingCount > 0 || otherUserFavoriteCount > 0 || otherUserCustomListCount > 0`
-  - **10.1.** `[Error]` Throws `Conflict` (HTTP 409) — 'This item cannot be deleted because other users have it tracked in their list, favorited, or in a custom list.'
-- **11.** `[Sequence]` Calls `prisma.transaction`
-- **12.** `[Return]` 
+  - **3.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You do not have permission to delete this custom item.'
+- **4.** `[Sequence]` Database `all` on `OtherList` and stores it as `[otherUsersLists, otherUsersFavorites, otherUsersCustomLists]`
+- **5.** `[If]` `otherUsersLists > 0 || otherUsersFavorites > 0 || otherUsersCustomLists > 0`
+  - **5.1.** `[Error]` Throws `Conflict` (HTTP 409) — 'Cannot delete this item because other users are tracking, favoriting, or listing it.'
+- **6.** `[Sequence]` Calls `prisma.transaction`
+- **7.** `[Return]` 
   ```json
   {
     "success": true,
-    "message": "Item removed successfully"
+    "message": "Custom item deleted successfully."
   }
   ```
 
-#### `forkItem(userId, otherId, isAdmin = false)` (L456)
-Fork pre-update snapshot (or current item) into a new private item for the requesting user, and repoint their list entry to the new private item.
+#### `forkItem(userId, otherId, isAdmin = false)` (L672)
+Fork a custom item (from preUpdateSnapshot or current version) into the caller's private copy.
 
-- **1.** `[If]` `!isAdmin`
-  - **1.1.** `[Sequence]` Database `query` on `Other` and stores it as `existingCount`
-  - **1.2.** `[If]` `existingCount >= 500`
-    - **1.2.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You have reached the maximum limit of 500 custom items. Administrator permission is required to create more.'
-- **2.** `[Sequence]` Database `first` on `Other` and stores it as `item`
-- **3.** `[If]` `!item`
-  - **3.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Custom item with ID ${otherId} not found`
-- **4.** `[Sequence]` Define `snapshot`
+- **1.** `[Sequence]` Database `first` on `Other` and stores it as `source`
+- **2.** `[If]` `!source`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
+- **3.** `[If]` `!source.isPublished && source.creatorId !== userId && !isAdmin`
+  - **3.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'You cannot fork a private item.'
+- **4.** `[Sequence]` Define `snap`
   ```typescript
-  const snapshot = item.preUpdateSnapshot as any || item
+  const snap: any = source.preUpdateSnapshot || {}
   ```
-- **5.** `[Sequence]` Database `create` on `Other` and stores it as `cloned`
-- **6.** `[Sequence]` Define `updatedEntry`
-  ```typescript
-  let updatedEntry: any = null
-  ```
-- **7.** `[Sequence]` Database `first` on `OtherList` and stores it as `existingListEntry`
-- **8.** `[If]` `existingListEntry`
-  - **8.1.** `[Sequence]` Database `delete` on `OtherList`
-  - **8.2.** `[Sequence]` Assign `updatedEntry`
-    ```typescript
-    updatedEntry = await prisma.orm.public.OtherList.create({ userId, otherId: cloned.id, status: existingListEntry.status, progressValues: existingListEntry.progressValues as any, score: existingListEntry.score, notes: existingListEntry.notes, ...
-    ```
-- **9.** `[Return]` 
-  ```json
-  {
-    "success": true,
-    "message": "Item copied successfully to your private items",
-    "item": "<cloned>",
-    "entry": "<updatedEntry>"
-  }
-  ```
+- **5.** `[Sequence]` Calls `prisma.transaction` and stores result as `forkedId`
+- **6.** `[Sequence]` Database `first` on `OtherList` and stores it as `existingListEntry`
+- **7.** `[If]` `existingListEntry`
+  - **7.1.** `[Sequence]` Database `delete` on `OtherList`
+  - **7.2.** `[Sequence]` Database `create` on `OtherList`
+- **8.** `[Return]`  — `await this.getItem(forkedId, userId, isAdmin)`
 
-#### `uploadAsset(userId, file, type)` (L526)
-Upload and optimize an asset file (cover or banner) <= 1MB. Converts to WebP format with sharp.
+#### `uploadAsset(userId, file, type)` (L909)
+Upload a cover, banner, or gallery WebP asset to S3.
 
-- **1.** `[Sequence]` Define `allowedTypes`
+- **1.** `[Sequence]` Calls `Buffer.from` and stores result as `buffer`
+- **2.** `[If]` `buffer.byteLength > 10 * 1024 * 1024`
+  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'File must be smaller than 10MB'
+- **3.** `[Sequence]` Define `ext`, `key`
   ```typescript
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+  const ext = file.type === "image/webp" ? "webp" : file.name.split(".").pop() || "webp"
+  const key = `borealis/other/${userId}/${type}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
   ```
-- **2.** `[If]` `!allowedTypes.includes(file.type)`
-  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Unsupported file format. Please upload JPEG, PNG, WebP, or GIF.'
-- **3.** `[Sequence]` Define `maxSizeBytes`
-  ```typescript
-  const maxSizeBytes = 1 * 1024 * 1024
-  ```
-- **4.** `[If]` `file.size > maxSizeBytes`
-  - **4.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'File size exceeds the 1MB limit.'
-- **5.** `[Sequence]` Calls `Buffer.from` and stores result as `rawBuffer`
-- **6.** `[Sequence]` Calls `new Bun.Image(rawBuffer).webp({ quality: 85 }).toBuffer` and stores result as `webpBuffer`
-- **7.** `[Sequence]` Define `key`
-  ```typescript
-  const key = `borealis/other/${userId}/${type}-${Date.now()}.webp`
-  ```
-- **8.** `[Sequence]` Calls `uploadPublicAsset` and stores result as `{ publicUrl }`
-- **9.** `[Return]` 
+- **4.** `[Sequence]` Calls `uploadPublicAsset` and stores result as `{ publicUrl }`
+- **5.** `[Return]` 
   ```json
   {
     "success": true,
@@ -328,28 +329,144 @@ Upload and optimize an asset file (cover or banner) <= 1MB. Converts to WebP for
   }
   ```
 
-#### `getStats(otherId)` (L560)
-Get stats for custom item.
+#### `getSimilar(otherId, limit = 24)` (L935)
+Similar published Other items ranked by shared genres, tags, and format.
+
+- **1.** `[Sequence]` Database `first` on `Other` and stores it as `source`
+- **2.** `[If]` `!source`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
+- **3.** `[Sequence]` Define `sourceGenreIds`, `sourceTagIds`
+  ```typescript
+  const sourceGenreIds = new Set<number>( (source.genres || []).map((g: any) => g.genreId).filter(Boolean) )
+  const sourceTagIds = new Set<number>( (source.tags || []).map((t: any) => t.tagId).filter(Boolean) )
+  ```
+- **4.** `[Sequence]` Database `all` on `Other` and stores it as `candidates`
+- **5.** `[Sequence]` Define `scored`
+  ```typescript
+  const scored = candidates.map((c) => { let overlap = 0 for (const g of c.genres || []) { if (sourceGenreIds.has(g.genreId)) overlap += 3 } for (const t of c.tags || []) { if (sourceTagIds.has(t.tagId)) overlap += 2 ...).filter((x) => x.score > 0).sort((a, b) => { if (b.score !== a.score) return b.score - a.score return (b.item.popularity ?? 0) - (a.item.popularity ?? 0) }).slice(0, limit)
+  ```
+- **6.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "items": "<scored.map(({ item: m }) => ({ id: m.id, type: \"other\", format: m.format ?? null, coverImage: m.coverImage ?? null, bannerImage: m.bannerImage ?? null, description: m.description ?? null, ...)>"
+  }
+  ```
+
+#### `getRelations(otherId)` (L1006)
+
+- **1.** `[Sequence]` Database `first` on `Other` and stores it as `exists`
+- **2.** `[If]` `!exists`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
+- **3.** `[Sequence]` Calls `resolveOtherRelations` and stores result as `relations`
+- **4.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "relations": "<relations>"
+  }
+  ```
+
+#### `getCharacters(otherId)` (L1015)
 
 - **1.** `[Sequence]` Database `first` on `Other` and stores it as `item`
 - **2.** `[If]` `!item`
-  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Custom item with ID ${otherId} not found`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
+- **3.** `[Sequence]` Define `characters`
+  ```typescript
+  const characters = item as any.characters || [].filter((c: any) => Boolean(c.character)).map((c: any) => ({ id: c.characterId, role: c.role, order: c.order ?? null, characterData: c.character, voiceActor: c.actor ?? null, }))
+  ```
+- **4.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "characters": "<characters>"
+  }
+  ```
+
+#### `getStaff(otherId)` (L1039)
+
+- **1.** `[Sequence]` Database `first` on `Other` and stores it as `item`
+- **2.** `[If]` `!item`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
+- **3.** `[Sequence]` Define `staff`
+  ```typescript
+  const staff = item as any.staff || [].filter((s: any) => Boolean(s.person)).map((s: any) => ({ id: s.id, personId: s.personId, role: s.role, customRole: s.customRole ?? null, person: s.person, }))
+  ```
+- **4.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "staff": "<staff>"
+  }
+  ```
+
+#### `getEpisodes(otherId)` (L1061)
+
+- **1.** `[Sequence]` Database `first` on `Other` and stores it as `exists`
+- **2.** `[If]` `!exists`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
+- **3.** `[Sequence]` Database `all` on `OtherEpisode` and stores it as `episodes`
+- **4.** `[Sequence]` Calls `episodes.sort`
+- **5.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "episodes": "<episodes>"
+  }
+  ```
+
+#### `getSeasons(otherId)` (L1078)
+
+- **1.** `[Sequence]` Database `first` on `Other` and stores it as `exists`
+- **2.** `[If]` `!exists`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
+- **3.** `[Sequence]` Database `all` on `OtherSeason` and stores it as `seasons`
+- **4.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "seasons": "<seasons>"
+  }
+  ```
+
+#### `getImages(otherId)` (L1089)
+
+- **1.** `[Sequence]` Database `first` on `Other` and stores it as `item`
+- **2.** `[If]` `!item`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
+- **3.** `[Return]` 
+  ```json
+  {
+    "success": true,
+    "images": {
+      "coverImage": "<item.coverImage ?? null>",
+      "bannerImage": "<item.bannerImage ?? null>",
+      "...typeof item.images === \"object\" && item.images && !Array.isArray(item.images) ? item.images : { gallery: Array.isArray(item.images) ? item.images : [] }": "..."
+    }
+  }
+  ```
+
+#### `getStats(otherId)` (L1108)
+
+- **1.** `[Sequence]` Database `first` on `Other` and stores it as `item`
+- **2.** `[If]` `!item`
+  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Other item #${otherId} not found`
 - **3.** `[Return]` 
   ```json
   {
     "success": true,
     "stats": {
       "averageScore": "<item.averageScore ?? null>",
-      "favorites": "<item.favorites ?? 0>",
       "popularity": "<item.popularity ?? 0>",
-      "scoreDistribution": "<item.scoreDistribution ?? {}>",
-      "statusDistribution": "<item.statusDistribution ?? {}>"
+      "favorites": "<item.favorites ?? 0>",
+      "statusDistribution": "<item.statusDistribution ?? {}>",
+      "scoreDistribution": "<item.scoreDistribution ?? {}>"
     }
   }
   ```
 
-#### `getFriends(otherId, currentUserId)` (L581)
-Get friends tracking this custom item.
+#### `getFriends(otherId, currentUserId, _query)` (L1132)
 
 - **1.** `[If]` `!currentUserId`
   - **1.1.** `[Return]` 
@@ -359,81 +476,64 @@ Get friends tracking this custom item.
       "friends": []
     }
     ```
-- **2.** `[Sequence]` Database `first` on `Other` and stores it as `item`
-- **3.** `[If]` `!item`
-  - **3.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Custom item with ID ${otherId} not found`
-- **4.** `[Sequence]` Database `all` on `Friend` and stores it as `userFriends`
-- **5.** `[Sequence]` Define `friendIds`
+- **2.** `[Sequence]` Database `all` on `Friend` and stores it as `friendships`
+- **3.** `[Sequence]` Define `friendIds`
   ```typescript
-  const friendIds = userFriends.map((f) => f.friendId)
+  const friendIds = friendships.map((f) => f.userId === currentUserId ? f.friendId : f.userId)
   ```
-- **6.** `[If]` `friendIds.length === 0`
-  - **6.1.** `[Return]` 
+- **4.** `[If]` `friendIds.length === 0`
+  - **4.1.** `[Return]` 
     ```json
     {
       "success": true,
       "friends": []
     }
     ```
-- **7.** `[Sequence]` Database `all` on `OtherList` and stores it as `rawEntries`
-- **8.** `[Sequence]` Define `friends`
-  ```typescript
-  const friends = rawEntries.map((raw: any) => { const profile = getProfileCustomization(raw.user?.customization) const primary = item.incrementFieldKey ? (raw.progressValues as any)?.[item.incrementFieldKey] ?? null : null return { id: raw.id, ...)
-  ```
-- **9.** `[Return]` 
+- **5.** `[Sequence]` Database `all` on `OtherList` and stores it as `entries`
+- **6.** `[Return]` 
   ```json
   {
     "success": true,
-    "friends": "<friends>"
+    "friends": "<entries.map((e: any) => { const profile = getProfileCustomization(e.user?.customization) return { id: e.id, userId: e.userId, status: e.status, score: e.score ?? null, ...)>"
   }
   ```
 
-#### `getPeople(otherId, query)` (L635)
-Get all public users tracking this custom item.
+#### `getPeople(otherId, query)` (L1177)
 
-- **1.** `[Sequence]` Database `first` on `Other` and stores it as `item`
-- **2.** `[If]` `!item`
-  - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Custom item with ID ${otherId} not found`
-- **3.** `[Sequence]` Calls `Math.max` and stores result as `page`
-- **4.** `[Sequence]` Calls `Math.max` and stores result as `limit`
-- **5.** `[Sequence]` Define `skip`, `filterStatus`
+- **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
+- **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
+- **3.** `[Sequence]` Define `skip`
   ```typescript
   const skip = page - 1 * limit
-  const filterStatus = query?.status?.toUpperCase()?.trim()
   ```
-- **6.** `[Sequence]` Database `query` on `OtherList` and stores it as `q`
-- **7.** `[If]` `filterStatus`
-  - **7.1.** `[Sequence]` Assign `q`
-    ```typescript
-    q = q.where({ status: filterStatus as any })
-    ```
-- **8.** `[Sequence]` Calls `Promise.all` and stores result as `[total, rawEntries]`
-- **9.** `[Sequence]` Define `people`
+- **4.** `[Sequence]` Database `query` on `OtherList` and stores it as `q`
+- **5.** `[Sequence]` Calls `Promise.all` and stores result as `[total, entries]`
+- **6.** `[Sequence]` Define `totalPages`
   ```typescript
-  const people = rawEntries.map((raw: any) => { const profile = getProfileCustomization(raw.user?.customization) const primary = item.incrementFieldKey ? (raw.progressValues as any)?.[item.incrementFieldKey] ?? null : null return { id: raw.id, ...)
+  const totalPages = Math.ceil(total / limit) || 1
   ```
-- **10.** `[Return]` 
+- **7.** `[Return]` 
   ```json
   {
     "success": true,
-    "mediaType": "other",
-    "mediaId": "<otherId>",
-    "total": "<total>",
     "page": "<page>",
     "limit": "<limit>",
-    "totalPages": "<Math.ceil(total / limit)>",
-    "people": "<people>"
+    "total": "<total>",
+    "totalPages": "<totalPages>",
+    "hasMore": "<page < totalPages>",
+    "people": "<entries.map((e: any) => { const profile = getProfileCustomization(e.user?.customization) return { id: e.id, userId: e.userId, status: e.status, score: e.score ?? null, ...)>"
   }
   ```
 
-#### `getRecommendations(_otherId)` (L704)
-Get recommendations for this custom item.
+#### `getRecommendations(otherId)` (L1226)
+Community recommendations scoped strictly to sourceType = 'OTHER'.
 
-- **1.** `[Return]` 
+- **1.** `[Sequence]` Database `all` on `MediaRecommendation` and stores it as `recs`
+- **2.** `[Return]` 
   ```json
   {
     "success": true,
-    "recommendations": []
+    "recommendations": "<recs.map((r: any) => { const profile = getProfileCustomization(r.user?.customization) return { id: r.id, sourceType: r.sourceType, sourceId: r.sourceId, targetType: r.targetType, ...)>"
   }
   ```
 
@@ -444,11 +544,13 @@ Get recommendations for this custom item.
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `Forbidden`, `NotFound`, `Conflict`
 - [core/utils/s3.ts](../../../core/utils/s3.md) ([[core/utils/s3]]) — `uploadPublicAsset`
 - [apps/eleuthia/notifications/notifications.serv.ts](../../eleuthia/notifications/notifications.serv.md) ([[apps/eleuthia/notifications/notifications.serv]]) — `EleuthiaNotificationsServ`
-- `apps/borealis/other/other.model.ts` — `CreateOtherBody`, `UpdateOtherBody`, `OtherCatalogQuery`
+- [core/utils/cache.ts](../../../core/utils/cache.md) ([[core/utils/cache]]) — `cache`
+- [apps/borealis/other/other-relations.helper.ts](./other-relations.helper.md) ([[apps/borealis/other/other-relations.helper]]) — `buildOtherScalarData`, `resolveOtherRelations`, `syncOtherRelations`
+- `apps/borealis/other/other.model.ts` — `CreateOtherBody`, `UpdateOtherBody`, `OtherCatalogQuery`, `OtherFriendsQuery`, `OtherPeopleQuery`
 
 ### External / Workspace Packages
 - `@NamelessLiberty/db` — `prisma`, `and`, `or`, `not`, `countOf`, `toDate`
-- `@NamelessLiberty/permissions` — `IRISFlags`
+- `@NamelessLiberty/db` — `MediaType`
 - `@NamelessLiberty/shared` — `getProfileCustomization`
 
 ### Called By / Imported By

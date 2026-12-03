@@ -1,3 +1,4 @@
+import { CACHE_TTL } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { BadRequest, Unauthorized } from "../../../core/errors/http-errors"
 import { signUserJwt } from "../../../core/utils/auth-crypto"
@@ -55,7 +56,11 @@ export abstract class BaseMfaService extends BaseService {
     }
 
     // Step 3: Persist updated attempt counter with 5-minute TTL
-    await this.cache.set(attemptKey, attempts + 1, 300)
+    await this.cache.set(
+      attemptKey,
+      attempts + 1,
+      CACHE_TTL.FIVE_MINUTES_SECONDS
+    )
   }
 
   /**

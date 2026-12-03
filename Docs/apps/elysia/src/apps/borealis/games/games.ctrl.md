@@ -50,44 +50,44 @@ Retrieves algorithmic similarity recommendations (default 24 items).
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisGamesModel.param`, query: `BorealisGamesModel.similarQuery`
 - **2.** `[Return]`  — `await BorealisGamesServ.getSimilar(gameId, query?.limit)`
 
-### `GET /:gameId/characters` (L110)
+### `GET /:gameId/characters` (L114)
 Retrieves character cast members.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisGamesModel.param`
 - **2.** `[Return]`  — `await BorealisGamesServ.getCharacters(gameId)`
 
-### `GET /:gameId/staff` (L110)
+### `GET /:gameId/staff` (L114)
 Retrieves developer, publisher, and design staff credits.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisGamesModel.param`
 - **2.** `[Return]`  — `await BorealisGamesServ.getStaff(gameId)`
 
-### `GET /:gameId/images` (L110)
+### `GET /:gameId/images` (L114)
 Retrieves box art, cover, banner, and image gallery.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisGamesModel.param`
 - **2.** `[Return]`  — `await BorealisGamesServ.getImages(gameId)`
 
-### `GET /:gameId/stats` (L110)
+### `GET /:gameId/stats` (L114)
 Retrieves score distribution, status counts, and aggregate metrics.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisGamesModel.param`
 - **2.** `[Return]`  — `await BorealisGamesServ.getStats(gameId)`
 
-### `GET /:gameId/friends` (L193)
+### `GET /:gameId/friends` (L199)
 Retrieves friends tracking status and standardized primary progress (hours/completion).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisGamesModel.param`
 - **2.** `[Sequence]` Calls `userSession.getUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisGamesServ.getFriends(gameId, user?.id)`
 
-### `GET /:gameId/people` (L193)
+### `GET /:gameId/people` (L199)
 Retrieves paginated public user list entries for this game item.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisGamesModel.param`, query: `BorealisGamesModel.peopleQuery`
 - **2.** `[Return]`  — `await BorealisGamesServ.getPeople(gameId, query)`
 
-### `GET /:gameId/recommendations` (L193)
+### `GET /:gameId/recommendations` (L199)
 Retrieves user community recommendations.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisGamesModel.param`
@@ -95,7 +95,7 @@ Retrieves user community recommendations.
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisGames` (L258)
+### `const borealisGames` (L266)
 
 ## Dependencies & Call Graph
 

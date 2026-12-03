@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `type ServarrRealtimeApp` (L8)
+### `type ServarrRealtimeApp` (L14)
 
-### `class ServarrRealtimeServ` extends `BaseService` (L35)
+### `class ServarrRealtimeServ` extends `BaseService` (L37)
 
 Bridges Radarr v3 and Sonarr v5 ASP.NET Core SignalR `/signalr/messages` streams to authenticated browser sessions via `wsHub` without emitting UI notifications/toasts (silent state/query synchronization only).
 
-#### `ensureInitialized()` (L39)
+#### `ensureInitialized()` (L41)
 
 - **1.** `[If]` `this.initialized`
   - **1.1.** `[Return]`  — `void`
@@ -22,16 +22,16 @@ Bridges Radarr v3 and Sonarr v5 ASP.NET Core SignalR `/signalr/messages` streams
   ```
 - **3.** `[Sequence]` Calls `wsHub.onUserDisconnected`
 
-#### `makeKey(userId, app)`: `string` (L47)
+#### `makeKey(userId, app)`: `string` (L49)
 
 - **1.** `[Return]`  — ``${userId}:${app}``
 
-#### `getStatus(userId, app)` (L51)
+#### `getStatus(userId, app)` (L53)
 
 - **1.** `[Sequence]` Calls `this.hubs.get` and stores result as `entry`
 - **2.** `[Return]`  — `entry?.status ?? 'disconnected'`
 
-#### `ensureConnected(userId, app, credentials)`: `Promise<'connected' | 'disconnected'>` (L56)
+#### `ensureConnected(userId, app, credentials)`: `Promise<"connected" | "disconnected">` (L58)
 
 - **1.** `[Sequence]` Calls `this.ensureInitialized`
 - **2.** `[Sequence]` Calls `this.makeKey` and stores result as `key`
@@ -46,19 +46,19 @@ Bridges Radarr v3 and Sonarr v5 ASP.NET Core SignalR `/signalr/messages` streams
   - **6.1.** `[Sequence]` Calls `this.teardownEntry`
 - **7.** `[Sequence]` Define `entry`
   ```typescript
-  const entry: ActiveHubEntry = { key, userId, app, provider: app === 'radarr' ? 'RADARR' : 'SONARR', hostUrl: normalizedHost, apiKey: credentials.apiKey, ...
+  const entry: ActiveHubEntry = { key, userId, app, provider: app === "radarr" ? "RADARR" : "SONARR", hostUrl: normalizedHost, apiKey: credentials.apiKey, ...
   ```
 - **8.** `[Sequence]` Calls `this.hubs.set`
 - **9.** `[Return]`  — `entry.status`
 
-#### `disconnectUser(userId, app)`: `void` (L100)
+#### `disconnectUser(userId, app)`: `void` (L102)
 
 - **1.** `[Loop]` Iterate `const [key, entry]` over `this.hubs.entries()`
   - **1.1.** `[If]` `entry.userId === userId && !app || entry.app === app`
     - **1.1.1.** `[Sequence]` Calls `this.teardownEntry`
     - **1.1.2.** `[Sequence]` Calls `this.hubs.delete`
 
-#### `teardownEntry(entry)`: `void` (L109)
+#### `teardownEntry(entry)`: `void` (L111)
 
 - **1.** `[Sequence]` Assign `entry.stopped`
   ```typescript
@@ -80,10 +80,10 @@ Bridges Radarr v3 and Sonarr v5 ASP.NET Core SignalR `/signalr/messages` streams
     ```
 - **4.** `[Sequence]` Assign `entry.status`
   ```typescript
-  entry.status = 'disconnected'
+  entry.status = "disconnected"
   ```
 
-#### `emitStatus(entry, status)` (L124)
+#### `emitStatus(entry, status)` (L128)
 
 - **1.** `[If]` `entry.status === status`
   - **1.1.** `[Return]`  — `void`
@@ -93,7 +93,7 @@ Bridges Radarr v3 and Sonarr v5 ASP.NET Core SignalR `/signalr/messages` streams
   ```
 - **3.** `[Sequence]` Calls `wsHub.sendToUser`
 
-#### `connectEntry(entry)`: `Promise<void>` (L137)
+#### `connectEntry(entry)`: `Promise<void>` (L141)
 
 - **1.** `[If]` `entry.stopped`
   - **1.1.** `[Return]`  — `void`
@@ -120,7 +120,7 @@ Bridges Radarr v3 and Sonarr v5 ASP.NET Core SignalR `/signalr/messages` streams
     ```typescript
     const wsBase = entry.hostUrl.replace(/^http/i, 'ws')
     const wsUrl = `${wsBase}/signalr/messages?id=${encodeURIComponent(token)}&access_token=${encodeURIComponent(entry.apiKey)}`
-    const ws = new WebSocket(wsUrl, { headers: { 'X-Api-Key': entry.apiKey, }, } as any)
+    const ws = new WebSocket(wsUrl, { headers: { "X-Api-Key": entry.apiKey, }, } as any)
     ```
   - **3.7.** `[Sequence]` Assign `entry.ws`
     ```typescript
@@ -128,15 +128,15 @@ Bridges Radarr v3 and Sonarr v5 ASP.NET Core SignalR `/signalr/messages` streams
     ```
   - **3.8.** `[Sequence]` Assign `ws.onopen`
     ```typescript
-    ws.onopen = () => { if (entry.stopped || entry.ws !== ws) return entry.attempts = 0 ws.send( JSON.stringify({ protocol: 'json', version: 1 }) + RECORD_SEPARATOR ) this.emitStatus(entry, 'connected') ...
+    ws.onopen = () => { if (entry.stopped || entry.ws !== ws) return entry.attempts = 0 ws.send( JSON.stringify({ protocol: "json", version: 1 }) + RECORD_SEPARATOR ) this.emitStatus(entry, "connected") ...
     ```
   - **3.9.** `[Sequence]` Assign `ws.onmessage`
     ```typescript
-    ws.onmessage = (event) => { if (entry.stopped || entry.ws !== ws) return const raw = typeof event.data === 'string' ? event.data : String(event.data) const frames = raw.split(RECORD_SEPARATOR).filter(Boolean) for (const frame of frames) { try { const msg = JSON.parse(frame) as { ...
+    ws.onmessage = (event) => { if (entry.stopped || entry.ws !== ws) return const raw = typeof event.data === "string" ? event.data : String(event.data) const frames = raw.split(RECORD_SEPARATOR).filter(Boolean) for (const frame of frames) { try { ...
     ```
   - **3.10.** `[Sequence]` Assign `ws.onclose`
     ```typescript
-    ws.onclose = () => { if (entry.ws !== ws) return entry.ws = null this.emitStatus(entry, 'disconnected') if (!entry.stopped && wsHub.hasUserConnections(entry.userId)) { this.scheduleReconnect(entry) } ...
+    ws.onclose = () => { if (entry.ws !== ws) return entry.ws = null this.emitStatus(entry, "disconnected") if (!entry.stopped && wsHub.hasUserConnections(entry.userId)) { this.scheduleReconnect(entry) } ...
     ```
   - **3.11.** `[Sequence]` Assign `ws.onerror`
     ```typescript
@@ -147,7 +147,7 @@ Bridges Radarr v3 and Sonarr v5 ASP.NET Core SignalR `/signalr/messages` streams
   - **4.2.** `[If]` `!entry.stopped && wsHub.hasUserConnections(entry.userId)`
     - **4.2.1.** `[Sequence]` Calls `this.scheduleReconnect`
 
-#### `scheduleReconnect(entry)` (L252)
+#### `scheduleReconnect(entry)` (L259)
 
 - **1.** `[If]` `entry.stopped || entry.reconnectTimer`
   - **1.1.** `[Return]`  — `void`
@@ -164,6 +164,7 @@ Bridges Radarr v3 and Sonarr v5 ASP.NET Core SignalR `/signalr/messages` streams
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/servarr/constants.ts](../constants.md) ([[apps/servarr/constants]]) — `SERVARR_RECONNECT_BASE_DELAY_MS`, `SERVARR_RECONNECT_MAX_DELAY_MS`, `SIGNALR_PING_TYPE`, `WS_CLOSE_CODE`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/ws/ws.serv.ts](../../../core/ws/ws.serv.md) ([[core/ws/ws.serv]]) — `wsHub`
 

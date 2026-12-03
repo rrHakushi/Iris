@@ -10,8 +10,8 @@ import {
 import {
   getEntityFreshness,
   evaluateRecordFreshness,
-  type FreshnessRecord,
 } from "../_shared/freshness"
+import type { FreshnessRecord } from "../_shared/freshness"
 
 export { getMediaWorker, closeMediaWorker, executeMediaUpdate }
 
@@ -528,7 +528,9 @@ export const MediaQueueManager = {
     )
     try {
       await closeMediaWorker()
-    } catch {}
+    } catch {
+      /* ignored */
+    }
     if (mediaQueueWrapper) {
       await mediaQueueWrapper.close()
       mediaQueueWrapper = null

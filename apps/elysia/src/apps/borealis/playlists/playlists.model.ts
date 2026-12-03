@@ -1,4 +1,5 @@
-import { t, type UnwrapSchema } from "elysia"
+import { t } from "elysia"
+import type { UnwrapSchema } from "elysia"
 import { ActivityLogItemSchema } from "../../eleuthia/activity/activity.model"
 
 /**

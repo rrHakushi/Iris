@@ -26,7 +26,7 @@ Resolves an active MFA ticket payload from cache, or throws HTTP 401 when missin
   - **2.1.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'MFA challenge ticket is invalid or has expired. Please sign in again.'
 - **3.** `[Return]`  — `ticketData`
 
-#### `recordFailedMfaAttempt(mfaTicket, maxAttempts = 5)`: `Promise<void>` (L34)
+#### `recordFailedMfaAttempt(mfaTicket, maxAttempts = 5)`: `Promise<void>` (L40)
 Increments failed MFA verification attempts for a ticket and invalidates it after `maxAttempts`.
 
 - **1.** `[Sequence]` Define `attemptKey`
@@ -40,19 +40,19 @@ Increments failed MFA verification attempts for a ticket and invalidates it afte
   - **3.3.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Too many failed MFA verification attempts. Please sign in again.'
 - **4.** `[Sequence]` Cache `set`
 
-#### `clearMfaTicket(mfaTicket)`: `Promise<void>` (L53)
+#### `clearMfaTicket(mfaTicket)`: `Promise<void>` (L64)
 Deletes an MFA ticket and its attempt counter after successful verification.
 
 - **1.** `[Sequence]` Cache `del`
 - **2.** `[Sequence]` Cache `del`
 
-#### `invalidateUserMfaCache(userId)`: `Promise<void>` (L62)
+#### `invalidateUserMfaCache(userId)`: `Promise<void>` (L73)
 Invalidates cached user profile keys when MFA security state changes.
 
 - **1.** `[Sequence]` Cache `del`
 - **2.** `[Sequence]` Cache `del`
 
-#### `issueMfaSessionToken(user)`: `Promise<string>` (L71)
+#### `issueMfaSessionToken(user)`: `Promise<string>` (L82)
 Signs an authenticated user JWT with normalized username, permissions, and passwordChangedAt.
 
 - **1.** `[Return]`  — `await signUserJwt({ id: user.id, username: user.username.trim(), email: user.email, permissions: [...user.permissions], passwordChangedAt: user.passwordChangedAt, })`

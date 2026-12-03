@@ -63,7 +63,7 @@ function cleanImagesJson(images: unknown): {
         } else {
           next[key] = val
         }
-      } else if (val != null) {
+      } else if (val !== null && val !== undefined) {
         next[key] = val
       }
     }

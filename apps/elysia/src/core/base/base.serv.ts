@@ -1,5 +1,6 @@
 import { LogFactory } from "@NamelessLiberty/logger"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
+import { PAGINATION } from "../../constants"
 import { Forbidden } from "../errors/http-errors"
 import { cache } from "../utils/cache"
 
@@ -23,8 +24,8 @@ export abstract class BaseService {
   protected clampPagination(
     pageRaw?: number | string,
     limitRaw?: number | string,
-    defaultLimit = 20,
-    maxLimit = 100
+    defaultLimit: number = PAGINATION.DEFAULT_LIMIT,
+    maxLimit: number = PAGINATION.MAX_LIMIT
   ): { page: number; limit: number; skip: number } {
     // Step 1: Parse and normalize page (>= 1) and limit ([1, maxLimit])
     const page = Math.max(1, Number(pageRaw ?? 1) || 1)

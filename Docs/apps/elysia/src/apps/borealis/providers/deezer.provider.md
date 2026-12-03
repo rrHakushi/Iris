@@ -35,7 +35,7 @@
 - **2.** `[Try]` Try block
   - **2.1.** `[Sequence]` Define `url`
     ```typescript
-    const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint}`
+    const url = endpoint.startsWith("http") ? endpoint : `${this.baseUrl}${endpoint}`
     ```
   - **2.2.** `[Sequence]` Calls `fetch` and stores result as `res`
   - **2.3.** `[If]` `!res.ok`
@@ -47,21 +47,21 @@
 - **3.** `[Catch]` Catch (`err`)
   - **3.1.** `[Return]`  — `null`
 
-#### `searchTracks(query, limit = 25)`: `Promise<DeezerTrackPayload[]>` (L83)
+#### `searchTracks(query, limit = 25)`: `Promise<DeezerTrackPayload[]>` (L86)
 
 - **1.** `[Sequence]` Calls `this.fetchJson` and stores result as `res`
 - **2.** `[Return]`  — `res?.data ?? []`
 
-#### `searchAlbums(query, limit = 25)`: `Promise<DeezerAlbumPayload[]>` (L90)
+#### `searchAlbums(query, limit = 25)`: `Promise<DeezerAlbumPayload[]>` (L93)
 
 - **1.** `[Sequence]` Calls `this.fetchJson` and stores result as `res`
 - **2.** `[Return]`  — `res?.data ?? []`
 
-#### `getTrack(id)`: `Promise<DeezerTrackPayload | null>` (L97)
+#### `getTrack(id)`: `Promise<DeezerTrackPayload | null>` (L100)
 
 - **1.** `[Return]`  — `this.fetchJson(`/track/${id}`)`
 
-#### `getAlbum(id)`: `Promise<DeezerAlbumPayload | null>` (L101)
+#### `getAlbum(id)`: `Promise<DeezerAlbumPayload | null>` (L104)
 
 - **1.** `[Return]`  — `this.fetchJson(`/album/${id}`)`
 

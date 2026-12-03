@@ -1,3 +1,4 @@
+import { CACHE_TTL } from "../../../constants"
 import { cache } from "../../../core/utils/cache"
 import { LogFactory, c } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
@@ -66,7 +67,11 @@ export class AnimeMappingProvider extends BaseMediaProvider {
         if (res.ok) {
           fribbData = (await res.json()) as any[]
           if (Array.isArray(fribbData)) {
-            await cache.set(CACHE_KEY_FRIBB, fribbData, 86400 * 3) // 3 days TTL
+            await cache.set(
+              CACHE_KEY_FRIBB,
+              fribbData,
+              CACHE_TTL.THREE_DAYS_SECONDS
+            ) // 3 days TTL
             logger.info(
               `${c.green("✅ [Fribb Mapping]")}: Cached ${fribbData.length} mappings`
             )
@@ -85,7 +90,11 @@ export class AnimeMappingProvider extends BaseMediaProvider {
           const bgmJson = (await res.json()) as { items?: any[] }
           bangumiItems = bgmJson.items || []
           if (Array.isArray(bangumiItems)) {
-            await cache.set(CACHE_KEY_BANGUMI, bangumiItems, 86400 * 3)
+            await cache.set(
+              CACHE_KEY_BANGUMI,
+              bangumiItems,
+              CACHE_TTL.THREE_DAYS_SECONDS
+            )
             logger.info(
               `${c.green("✅ [Bangumi Mapping]")}: Cached ${bangumiItems.length} mappings`
             )
@@ -219,7 +228,9 @@ export class AnimeMappingProvider extends BaseMediaProvider {
             result.mangaUpdatesId = String(data.results[0].record.series_id)
           }
         }
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     })()
 
     // 2. Kitsu API search
@@ -236,7 +247,9 @@ export class AnimeMappingProvider extends BaseMediaProvider {
             result.kitsuId = parseInt(data.data[0].id, 10)
           }
         }
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     })()
 
     // 3. Bangumi search (v0 API, type=1 is Book/Manga/Novel)
@@ -261,13 +274,15 @@ export class AnimeMappingProvider extends BaseMediaProvider {
             result.bangumiId = data.data[0].id
           }
         }
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     })()
 
     await Promise.all([muPromise, kitsuPromise, bangumiPromise])
 
     if (result.mangaUpdatesId || result.kitsuId || result.bangumiId) {
-      await cache.set(cacheKey, result, 86400 * 7) // 7 days TTL
+      await cache.set(cacheKey, result, CACHE_TTL.SEVEN_DAYS_SECONDS) // 7 days TTL
     }
 
     return result

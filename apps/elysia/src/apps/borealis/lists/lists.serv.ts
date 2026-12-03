@@ -5,9 +5,8 @@ import {
   and,
   or,
   normalizeListStatus,
-  type MediaType,
-  type ListStatus,
 } from "@NamelessLiberty/db"
+import type { MediaType, ListStatus } from "@NamelessLiberty/db"
 import { BaseBorealisListService } from "./_base/base-list.serv"
 import { NotFound, BadRequest } from "../../../core/errors/http-errors"
 import { hashPassword } from "../../../core/utils/auth-crypto"
@@ -15,8 +14,10 @@ import { ConnectionSyncQueueManager } from "../../eleuthia/connections/connectio
 import {
   ActivityServ,
   normalizeDisplayScore,
-  type ActivityDiffChange,
-  type MediaListAction,
+} from "../../eleuthia/activity/activity.serv"
+import type {
+  ActivityDiffChange,
+  MediaListAction,
 } from "../../eleuthia/activity/activity.serv"
 import { EleuthiaUsersServ } from "../../eleuthia/users/users.serv"
 import { MediaStatsServ } from "../_shared/media-stats.serv"
@@ -5442,7 +5443,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     let imported = 0
     let updated = 0
     let skipped = 0
-    let queued = 0
+    const queued = 0
 
     for (const item of items) {
       const mediaType = (item.mediaType || "").toLowerCase()
@@ -6070,7 +6071,9 @@ export class BorealisListsServ extends BaseBorealisListService {
         try {
           const json = JSON.parse(text)
           if (json.message) errMessage = json.message
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         throw new BadRequest(errMessage)
       }
 
@@ -6341,7 +6344,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       const st = e.status || "UNKNOWN"
       statusCounts[st] = (statusCounts[st] || 0) + 1
 
-      if (e.score != null && e.score > 0) {
+      if (e.score !== null && e.score !== undefined && e.score > 0) {
         const sc = Math.max(1, Math.min(10, Math.round(e.score)))
         scoreBuckets[sc] = (scoreBuckets[sc] || 0) + 1
         totalScoreSum += Number(e.score)
@@ -6374,7 +6377,7 @@ export class BorealisListsServ extends BaseBorealisListService {
             genreMap[gName] = genreEntry
           }
           genreEntry.count++
-          if (e.score != null && e.score > 0) {
+          if (e.score !== null && e.score !== undefined && e.score > 0) {
             genreEntry.scoreSum += Number(e.score)
             genreEntry.scoredCount++
           }

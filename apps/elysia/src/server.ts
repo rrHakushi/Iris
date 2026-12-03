@@ -15,8 +15,8 @@ import {
   header,
   custom,
   ip,
-  type RedisClientLike,
 } from "elysia-nazli"
+import type { RedisClientLike } from "elysia-nazli"
 import { redisStore } from "elysia-nazli/redis"
 import Redis from "ioredis"
 import {
@@ -31,9 +31,11 @@ import {
   isPrivateLanOrigin,
   tesseractServ,
 } from "./apps/tesseract/signaling/tesseract.serv"
+import { HTTP_STATUS, SERVER_LIMITS, TIME, WS_CLOSE_CODE } from "./constants"
 import { ActivityServ } from "./apps/eleuthia/activity/activity.serv"
 import { MediaQueueManager } from "./apps/borealis/sync/media.queue"
-import { controllers, type ControllersApp } from "./apps/controllers.generated"
+import { controllers } from "./apps/controllers.generated"
+import type { ControllersApp } from "./apps/controllers.generated"
 import { websocket } from "elysia/websocket"
 
 declare global {
@@ -68,7 +70,8 @@ if (isDev && !isTest) {
 
 function extractPathname(url: string): string {
   const schemeIdx = url.indexOf("://")
-  const start = schemeIdx !== -1 ? url.indexOf("/", schemeIdx + 3) : 0
+  const start =
+    schemeIdx !== -1 ? url.indexOf("/", schemeIdx + "://".length) : 0
   if (start === -1) return "/"
   const qIdx = url.indexOf("?", start)
   return qIdx === -1 ? url.slice(start) : url.slice(start, qIdx)
@@ -87,7 +90,9 @@ const allowedOrigins = new Set<string>()
 if (Bun.env.NEXT_PUBLIC_URL) {
   try {
     allowedOrigins.add(new URL(Bun.env.NEXT_PUBLIC_URL).origin)
-  } catch {}
+  } catch {
+    /* ignored */
+  }
 }
 if (isDev) {
   allowedOrigins.add("http://localhost:3000")
@@ -150,8 +155,12 @@ function createRateLimitPlugin() {
       header("x-api"),
       custom((ctx) => {
         const auth = ctx.request.headers.get("authorization")
-        if (auth?.startsWith("Bearer ")) return `bearer:${auth.slice(7).trim()}`
-        if (auth?.startsWith("ApiKey ")) return `apikey:${auth.slice(7).trim()}`
+        if (auth?.startsWith("Bearer ")) {
+          return `bearer:${auth.slice("Bearer ".length).trim()}`
+        }
+        if (auth?.startsWith("ApiKey ")) {
+          return `apikey:${auth.slice("ApiKey ".length).trim()}`
+        }
         return undefined
       }),
       ip({ trustProxy: true })
@@ -186,7 +195,7 @@ if (!isTest) {
         pattern: Patterns.everyDayAt("03:00"),
         run: async () => {
           try {
-            await ActivityServ.purgeOldActivities(30)
+            await ActivityServ.purgeOldActivities(TIME.DAYS_PER_MONTH)
           } catch (err: any) {
             logger.warn(
               `Activity retention cron failed: ${err?.message || err}`
@@ -260,7 +269,7 @@ export const app = baseApp
 
     // 1. Custom RFC 9457 HttpErrors (4xx, 5xx)
     if (isHttpError(error)) {
-      if (error.status >= 500) {
+      if (error.status >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
         logger.error(
           `${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`,
           error.cause ?? error.stack
@@ -351,7 +360,9 @@ export const app = baseApp
           if (user?.id) {
             authenticatedUserId = user.id
           }
-        } catch {}
+        } catch {
+          /* ignored */
+        }
       }
 
       if (authenticatedUserId) {
@@ -365,10 +376,12 @@ export const app = baseApp
         const authTimeout = setTimeout(() => {
           if (!wsHub.hasConnection(conn as any)) {
             try {
-              ws.close?.(4401, "Unauthorized")
-            } catch {}
+              ws.close?.(WS_CLOSE_CODE.UNAUTHORIZED, "Unauthorized")
+            } catch {
+              /* ignored */
+            }
           }
-        }, 5000)
+        }, SERVER_LIMITS.SHUTDOWN_TIMEOUT_MS)
         authTimeouts.set(conn, authTimeout)
       }
     },
@@ -395,7 +408,7 @@ export const app = baseApp
       const conn = ws.raw ?? ws
       const request = ws.request as Request | undefined
       if (!request) {
-        ws.close?.(4400, "Missing request context")
+        ws.close?.(WS_CLOSE_CODE.BAD_REQUEST, "Missing request context")
         return
       }
 
@@ -403,7 +416,9 @@ export const app = baseApp
       try {
         const rawUrl = typeof request.url === "string" ? request.url : ""
         queryParams = new URL(rawUrl, "http://localhost:4000").searchParams
-      } catch {}
+      } catch {
+        /* ignored */
+      }
 
       await tesseractServ.connectPeer({
         transport: {

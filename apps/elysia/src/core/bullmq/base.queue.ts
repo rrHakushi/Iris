@@ -1,9 +1,6 @@
-import {
-  Queue,
-  QueueEvents,
-  type JobsOptions,
-  type RepeatOptions,
-} from "bullmq"
+import { Queue, QueueEvents } from "bullmq"
+import type { JobsOptions, RepeatOptions } from "bullmq"
+import { BULLMQ_DEFAULTS, TIME } from "../../constants"
 import { LogFactory } from "@NamelessLiberty/logger"
 import { attachBullMQErrorHandler, getBullMQConnectionOptions } from "./redis"
 
@@ -29,13 +26,19 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
     this.queueName = config.queueName
     this.logger = new LogFactory(`BullMQ:Queue:${config.queueName}`)
     this.defaultJobOptions = {
-      attempts: 3,
+      attempts: BULLMQ_DEFAULTS.ATTEMPTS,
       backoff: {
         type: "exponential",
-        delay: 2000,
+        delay: BULLMQ_DEFAULTS.BACKOFF_DELAY_MS,
       },
-      removeOnComplete: { count: 200, age: 86400 },
-      removeOnFail: { count: 500, age: 86400 * 7 },
+      removeOnComplete: {
+        count: BULLMQ_DEFAULTS.REMOVE_ON_COMPLETE_COUNT,
+        age: TIME.SECONDS_PER_DAY,
+      },
+      removeOnFail: {
+        count: BULLMQ_DEFAULTS.REMOVE_ON_FAIL_COUNT,
+        age: TIME.SECONDS_PER_DAY * TIME.DAYS_PER_WEEK,
+      },
       ...config.defaultJobOptions,
     }
   }

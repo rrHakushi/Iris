@@ -191,7 +191,9 @@ export const eleuthiaConnections = new Elysia({
       if ((cookie as any)?.oauth_state) {
         try {
           ;(cookie as any).oauth_state.remove()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
       }
 
       if (request.headers.get("accept")?.includes("text/html")) {
@@ -263,7 +265,9 @@ export const eleuthiaConnections = new Elysia({
       if ((cookie as any)?.oauth_state) {
         try {
           ;(cookie as any).oauth_state.remove()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
       }
 
       if (request.headers.get("accept")?.includes("text/html")) {

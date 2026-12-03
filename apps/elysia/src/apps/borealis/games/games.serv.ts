@@ -1,12 +1,6 @@
 import { BaseBorealisMediaService } from "../_shared/base-media.serv"
-import {
-  prisma,
-  countOf,
-  or,
-  and,
-  toDate,
-  type MediaType,
-} from "@NamelessLiberty/db"
+import { prisma, countOf, or, and, toDate } from "@NamelessLiberty/db"
+import type { MediaType } from "@NamelessLiberty/db"
 import { NotFound } from "../../../core/errors/http-errors"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { MediaQueueManager } from "../sync/media.queue"
@@ -278,7 +272,7 @@ export class BorealisGamesServ extends BaseBorealisMediaService {
       throw new NotFound(`Game with ID ${id} not found`)
     }
 
-    if (game.igdbUpdatedAt == null && game.igdbId) {
+    if (!game.igdbUpdatedAt && game.igdbId) {
       await MediaEntitySyncer.syncGame(id, game.igdbId).catch(() => {})
       game = (await load()) ?? game
     }

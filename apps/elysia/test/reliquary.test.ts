@@ -236,8 +236,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
   }
 
   beforeEach(() => {
-    process.env.JWT_SECRET =
-      process.env.JWT_SECRET || "reliquary-test-secret-32-chars-minimum"
+    process.env.JWT_SECRET ||= "reliquary-test-secret-32-chars-minimum"
     users = [alice, bob, charlie, admin]
     docs = []
     pages = []

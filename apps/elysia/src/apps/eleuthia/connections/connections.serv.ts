@@ -1,12 +1,9 @@
 import crypto from "node:crypto"
-import {
-  prisma,
-  and,
-  toDate,
-  countOf,
-  type ConnectionProvider,
-  type ConnectionStatus,
-  type ConnectionAuthType,
+import { prisma, and, toDate, countOf } from "@NamelessLiberty/db"
+import type {
+  ConnectionProvider,
+  ConnectionStatus,
+  ConnectionAuthType,
 } from "@NamelessLiberty/db"
 import {
   encryptConnectionData,
@@ -16,9 +13,11 @@ import {
   getConnectionAdapter,
   getSupportedProviders,
   SearchProxyManager,
-  type MediaType,
-  type OAuthTokens,
-  type ConnectionCredentials,
+} from "@NamelessLiberty/connections"
+import type {
+  MediaType,
+  OAuthTokens,
+  ConnectionCredentials,
 } from "@NamelessLiberty/connections"
 import { BaseService } from "../../../core/base/base.serv"
 import { NotFound, BadRequest } from "../../../core/errors/http-errors"
@@ -1081,7 +1080,9 @@ export class EleuthiaConnectionsServ extends BaseService {
             }
           }
         }
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     }
 
     if (!searchQuery) {

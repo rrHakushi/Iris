@@ -1,0 +1,6 @@
+export { CACHE_TTL, HTTP_STATUS, MATH, PAGINATION, TIME } from "../../constants"
+
+export const KIROSHI = {
+  HISTORY_DEFAULT_LIMIT: 50,
+  UPSTREAM_ERROR_SNIPPET_LENGTH: 150,
+} as const

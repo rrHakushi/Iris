@@ -4,16 +4,15 @@ import {
   toDate,
   normalizeListStatus,
   normalizeMediaStatus,
-  type AnimeFormat,
-  type ListStatus,
-  type MediaStatus,
 } from "@NamelessLiberty/db"
+import type { AnimeFormat, ListStatus, MediaStatus } from "@NamelessLiberty/db"
+import { SERVARR_DEFAULT_PAGE_SIZE } from "../constants"
 import {
   getConnectionAdapter,
   decryptConnectionData,
   ConnectionError,
-  type ConnectionCredentials,
 } from "@NamelessLiberty/connections"
+import type { ConnectionCredentials } from "@NamelessLiberty/connections"
 import { BaseService } from "../../../core/base/base.serv"
 import {
   SERVARR_QUALITY_PROFILES,
@@ -290,7 +289,9 @@ export function formatServarrError(err: unknown, fallback: string): string {
             .filter(Boolean)
             .join("; ")
         }
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     }
     return err.message || fallback
   }
@@ -310,7 +311,9 @@ export function extractServarrValidationErrors(
           severity: item.severity ? String(item.severity) : undefined,
         }))
       }
-    } catch {}
+    } catch {
+      /* ignored */
+    }
   }
   return []
 }
@@ -406,7 +409,9 @@ export class ServarrServ extends BaseService {
 
     try {
       const page = query?.page ? Number(query.page) : 1
-      const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+      const pageSize = query?.pageSize
+        ? Number(query.pageSize)
+        : SERVARR_DEFAULT_PAGE_SIZE
       const sortKey = query?.sortKey || "date"
       const sortDirection = query?.sortDirection || "descending"
 
@@ -710,7 +715,9 @@ export class ServarrServ extends BaseService {
 
     try {
       const page = query?.page ? Number(query.page) : 1
-      const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+      const pageSize = query?.pageSize
+        ? Number(query.pageSize)
+        : SERVARR_DEFAULT_PAGE_SIZE
       const sortKey = query?.sortKey || "date"
       const sortDirection = query?.sortDirection || "descending"
 
@@ -1312,7 +1319,9 @@ export class ServarrServ extends BaseService {
 
     try {
       const page = query?.page ? Number(query.page) : 1
-      const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+      const pageSize = query?.pageSize
+        ? Number(query.pageSize)
+        : SERVARR_DEFAULT_PAGE_SIZE
       const sortKey = query?.sortKey
       const sortDirection = query?.sortDirection
 
@@ -1640,7 +1649,9 @@ export class ServarrServ extends BaseService {
 
     try {
       const page = query?.page ? Number(query.page) : 1
-      const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+      const pageSize = query?.pageSize
+        ? Number(query.pageSize)
+        : SERVARR_DEFAULT_PAGE_SIZE
       const sortKey = query?.sortKey || "title"
       const sortDirection = query?.sortDirection || "ascending"
       const monitored =
@@ -1720,7 +1731,9 @@ export class ServarrServ extends BaseService {
 
     try {
       const page = query?.page ? Number(query.page) : 1
-      const pageSize = query?.pageSize ? Number(query.pageSize) : 50
+      const pageSize = query?.pageSize
+        ? Number(query.pageSize)
+        : SERVARR_DEFAULT_PAGE_SIZE
       const sortKey = query?.sortKey || "title"
       const sortDirection = query?.sortDirection || "ascending"
       const monitored =

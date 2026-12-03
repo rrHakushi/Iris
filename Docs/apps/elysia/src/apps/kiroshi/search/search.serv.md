@@ -6,17 +6,17 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface SearchOptions` (L7)
+### `interface SearchOptions` (L12)
 
-### `interface SuggestionOptions` (L17)
+### `interface SuggestionOptions` (L22)
 
-### `class KiroshiSearchServ` extends `BaseService` (L25)
+### `class KiroshiSearchServ` extends `BaseService` (L30)
 
-#### `constructor()` (L28)
+#### `constructor()` (L33)
 
 - _No executable statements_
 
-#### `search(userId, query)` (L35)
+#### `search(userId, query)` (L40)
 Dispatches web search to upstream SearXNG core, normalizes results, caches responses, and persists encrypted search history for the user.
 
 - **1.** `[Sequence]` Define `q`
@@ -53,14 +53,14 @@ Dispatches web search to upstream SearXNG core, normalizes results, caches respo
   - **10.1.** `[Error]` Throws `Error` — 'Missing required environment variable: SEARXNG_URL'
 - **11.** `[Sequence]` Define `url`
   ```typescript
-  const url = new URL('/search', searxBase)
+  const url = new URL("/search", searxBase)
   ```
 - **12.** `[Sequence]` Calls `url.searchParams.set`
 - **13.** `[Sequence]` Calls `url.searchParams.set`
 - **14.** `[If]` `category && category !== 'general'`
   - **14.1.** `[Sequence]` Define `searxCategory`
     ```typescript
-    const searxCategory = category === 'social_media' ? 'social media' : category
+    const searxCategory = category === "social_media" ? "social media" : category
     ```
   - **14.2.** `[Sequence]` Calls `url.searchParams.set`
 - **15.** `[If]` `pageno > 1`
@@ -79,17 +79,17 @@ Dispatches web search to upstream SearXNG core, normalizes results, caches respo
 - **21.** `[Try]` Try block
   - **21.1.** `[Sequence]` Assign `searxResponse`
     ```typescript
-    searxResponse = await fetch(url.toString(), { headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 IRIS-Search/1.0', }, })
+    searxResponse = await fetch(url.toString(), { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 IRIS-Search/1.0", }, })
     ```
 - **22.** `[Catch]` Catch (`fetchErr`)
-  - **22.1.** `[Error]` Throws `BadGateway` — `Could not reach SearXNG instance at ${searxBase}: ${fetchErr?.message || 'connection failed'}`
-- **23.** `[If]` `searxResponse.status === 403`
+  - **22.1.** `[Error]` Throws `BadGateway` — `Could not reach SearXNG instance at ${searxBase}: ${fetchErr?.message || "connection failed"}`
+- **23.** `[If]` `searxResponse.status === HTTP_STATUS.FORBIDDEN`
   - **23.1.** `[Error]` Throws `BadGateway` — 'SearXNG JSON output is disabled. Please ensure 'json' is included in search.formats in SearXNG settings.yml.'
-- **24.** `[If]` `searxResponse.status === 429`
+- **24.** `[If]` `searxResponse.status === HTTP_STATUS.TOO_MANY_REQUESTS`
   - **24.1.** `[Error]` Throws `TooManyRequests` (HTTP 429) — 'SearXNG rate limit exceeded. Please wait a few moments before searching again.'
 - **25.** `[If]` `!searxResponse.ok`
   - **25.1.** `[Sequence]` Calls `searxResponse.text().catch` and stores result as `text`
-  - **25.2.** `[Error]` Throws `BadGateway` — `SearXNG returned error ${searxResponse.status}: ${text.slice(0, 150)}`
+  - **25.2.** `[Error]` Throws `BadGateway` — `SearXNG returned error ${searxResponse.status}: ${text.slice(0, KIROSHI.UPSTREAM_ERROR_SNIPPET_LENGTH)}`
 - **26.** `[Sequence]` Define `json`
   ```typescript
   const json = (await searxResponse.json().catch(() => null)) as any
@@ -100,15 +100,15 @@ Dispatches web search to upstream SearXNG core, normalizes results, caches respo
 - **29.** `[Sequence]` Define `rawResults`, `results`, `rawInfoboxes`, `infoboxes`, `responsePayload`
   ```typescript
   const rawResults = Array.isArray(json.results) ? json.results : []
-  const results = rawResults.map((item: any) => { let contentStr = typeof item.content === 'string' ? item.content : item.snippet || '' if (!contentStr && item.address && typeof item.address === 'object') { contentStr = Object.values(item.address).filter(Boolean).join(', ') } let urlStr = item.url || '' if (!urlStr && item.latitude && item.longitude) { ...)
+  const results = rawResults.map((item: any) => { let contentStr = typeof item.content === "string" ? item.content : item.snippet || "" if (!contentStr && item.address && typeof item.address === "object") { contentStr = Object.values(item.address).filter(Boolean).join(", ") } let urlStr = item.url || "" ...)
   const rawInfoboxes = Array.isArray(json.infoboxes) ? json.infoboxes : []
-  const infoboxes = rawInfoboxes.map((ib: any) => ({ infobox: String(ib.infobox || 'Information'), id: ib.id ? String(ib.id) : undefined, content: typeof ib.content === 'string' ? ib.content : null, img_src: ib.img_src || null, urls: Array.isArray(ib.urls) ? ib.urls.map((u: any) => ({ ...)
-  const responsePayload = { success: true, query: json.query || q, category, page: pageno, numberOfResults: typeof json.number_of_results === 'number' ? json.number_of_results : results.length, ...
+  const infoboxes = rawInfoboxes.map((ib: any) => ({ infobox: String(ib.infobox || "Information"), id: ib.id ? String(ib.id) : undefined, content: typeof ib.content === "string" ? ib.content : null, img_src: ib.img_src || null, urls: Array.isArray(ib.urls) ? ib.urls.map((u: any) => ({ ...)
+  const responsePayload = { success: true, query: json.query || q, category, page: pageno, numberOfResults: typeof json.number_of_results === "number" ...
   ```
 - **30.** `[Sequence]` Calls `searchCache.set`
 - **31.** `[Return]`  — `responsePayload`
 
-#### `getSuggestions(query)` (L207)
+#### `getSuggestions(query)` (L233)
 Fetches search autocomplete suggestions from upstream SearXNG autocompleter.
 
 - **1.** `[Sequence]` Define `q`
@@ -116,7 +116,7 @@ Fetches search autocomplete suggestions from upstream SearXNG autocompleter.
   const q = query.q || ''.trim()
   ```
 - **2.** `[If]` `!q`
-  - **2.1.** `[Return]`  — `query.format === 'opensearch' ? [q, []] : { suggestions: [] }`
+  - **2.1.** `[Return]`  — `query.format === "opensearch" ? [q, []] : { suggestions: [] }`
 - **3.** `[Sequence]` Define `cacheKey`
   ```typescript
   const cacheKey = q.toLowerCase()
@@ -139,13 +139,13 @@ Fetches search autocomplete suggestions from upstream SearXNG autocompleter.
   - **7.1.** `[Error]` Throws `Error` — 'Missing required environment variable: SEARXNG_URL'
 - **8.** `[Sequence]` Define `url`
   ```typescript
-  const url = new URL('/autocompleter', searxBase)
+  const url = new URL("/autocompleter", searxBase)
   ```
 - **9.** `[Sequence]` Calls `url.searchParams.set`
 - **10.** `[Try]` Try block
   - **10.1.** `[Sequence]` Calls `fetch` and stores result as `res`
   - **10.2.** `[If]` `!res.ok`
-    - **10.2.1.** `[Return]`  — `query.format === 'opensearch' ? [q, []] : { suggestions: [] }`
+    - **10.2.1.** `[Return]`  — `query.format === "opensearch" ? [q, []] : { suggestions: [] }`
   - **10.3.** `[Sequence]` Define `data`, `suggestions`
     ```typescript
     const data = (await res.json().catch(() => null)) as any
@@ -155,12 +155,12 @@ Fetches search autocomplete suggestions from upstream SearXNG autocompleter.
     - **10.4.1.** `[If]` `Array.isArray(data[1])`
       - **10.4.1.1.** `[Sequence]` Assign `suggestions`
         ```typescript
-        suggestions = data[1].filter((s: unknown) => typeof s === 'string')
+        suggestions = data[1].filter((s: unknown) => typeof s === "string")
         ```
     - **10.4.2.** `[Else]` Otherwise
       - **10.4.2.1.** `[Sequence]` Assign `suggestions`
         ```typescript
-        suggestions = data.filter((s: unknown) => typeof s === 'string')
+        suggestions = data.filter((s: unknown) => typeof s === "string")
         ```
   - **10.5.** `[Else]` Otherwise
     - **10.5.1.** `[If]` `data && Array.isArray(data.suggestions)`
@@ -178,9 +178,9 @@ Fetches search autocomplete suggestions from upstream SearXNG autocompleter.
     }
     ```
 - **11.** `[Catch]` Catch (`err`)
-  - **11.1.** `[Return]`  — `query.format === 'opensearch' ? [q, []] : { suggestions: [] }`
+  - **11.1.** `[Return]`  — `query.format === "opensearch" ? [q, []] : { suggestions: [] }`
 
-#### `recordSearchHistoryAsync(userId, q, category)`: `Promise<void>` (L271)
+#### `recordSearchHistoryAsync(userId, q, category)`: `Promise<void>` (L301)
 Non-blocking background worker to encrypt and persist search history for the user, keeping 30-day retention pruned without blocking search query completion.
 
 - **1.** `[Try]` Try block
@@ -196,7 +196,7 @@ Non-blocking background worker to encrypt and persist search history for the use
   - **1.5.** `[Sequence]` Database `create` on `SearchHistory`
   - **1.6.** `[Sequence]` Define `thirtyDaysAgo`
     ```typescript
-    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+    const thirtyDaysAgo = new Date( Date.now() - KIROSHI.HISTORY_RETENTION_DAYS * TIME.MS_PER_DAY )
     ```
   - **1.7.** `[Sequence]` Database `deleteAll` on `SearchHistory`
 - **2.** `[Catch]` Catch (`err`)
@@ -205,6 +205,7 @@ Non-blocking background worker to encrypt and persist search history for the use
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/kiroshi/constants.ts](../constants.md) ([[apps/kiroshi/constants]]) — `HTTP_STATUS`, `KIROSHI`, `TIME`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/utils/cache.ts](../../../core/utils/cache.md) ([[core/utils/cache]]) — `cache`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `BadRequest`, `BadGateway`, `TooManyRequests`

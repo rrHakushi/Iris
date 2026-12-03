@@ -43,50 +43,50 @@ Syncs or enqueues a background refresh for this book.
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisBooksModel.param`
 - **2.** `[Return]`  — `await BorealisBooksServ.refresh(bookId)`
 
-### `GET /:bookId/similar` (L91)
+### `GET /:bookId/similar` (L92)
 Returns up to 24 similar books based on shared genres.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisBooksModel.param`
 - **2.** `[Return]`  — `await BorealisBooksServ.getSimilar(bookId)`
 
-### `GET /:bookId/characters` (L91)
+### `GET /:bookId/characters` (L92)
 Returns all characters associated with this book.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisBooksModel.param`
 - **2.** `[Return]`  — `await BorealisBooksServ.getCharacters(bookId)`
 
-### `GET /:bookId/staff` (L91)
+### `GET /:bookId/staff` (L92)
 Returns all staff members associated with this book.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisBooksModel.param`
 - **2.** `[Return]`  — `await BorealisBooksServ.getStaff(bookId)`
 
-### `GET /:bookId/images` (L158)
+### `GET /:bookId/images` (L159)
 Returns cover, banner, and extra images for this book.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisBooksModel.param`
 - **2.** `[Return]`  — `await BorealisBooksServ.getImages(bookId)`
 
-### `GET /:bookId/stats` (L158)
+### `GET /:bookId/stats` (L159)
 Returns score and status distributions, favorites, and popularity.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisBooksModel.param`
 - **2.** `[Return]`  — `await BorealisBooksServ.getStats(bookId)`
 
-### `GET /:bookId/friends` (L158)
+### `GET /:bookId/friends` (L159)
 Returns public list entries for accepted friends tracking this book.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisBooksModel.param`
 - **2.** `[Sequence]` Calls `userSession.getUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisBooksServ.getFriends(bookId, user?.id)`
 
-### `GET /:bookId/people` (L158)
+### `GET /:bookId/people` (L159)
 Paginated list of users tracking this book with primary and secondary progress.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisBooksModel.param`, query: `BorealisBooksModel.peopleQuery`
 - **2.** `[Return]`  — `await BorealisBooksServ.getPeople(bookId, query)`
 
-### `GET /:bookId/recommendations` (L248)
+### `GET /:bookId/recommendations` (L252)
 Returns community recommendations for this book.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisBooksModel.param`
@@ -94,7 +94,7 @@ Returns community recommendations for this book.
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisBooks` (L271)
+### `const borealisBooks` (L275)
 
 ## Dependencies & Call Graph
 

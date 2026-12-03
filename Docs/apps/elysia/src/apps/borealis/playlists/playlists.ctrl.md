@@ -60,7 +60,7 @@ Updates notes, position, or reorders entries within a playlist.
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.updatePlaylistEntry(user.id, playlistId, body)`
 
-### `DELETE /:playlistId/entries` (L138)
+### `DELETE /:playlistId/entries` (L153)
 Removes a media item from the specified playlist.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.playlistParam`, query: `BorealisPlaylistsModel.removeEntryQuery`, body: `BorealisPlaylistsModel.removeEntryBody`
@@ -75,77 +75,77 @@ Removes a media item from the specified playlist.
   - **4.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Target entry id or mediaType and mediaId is required'
 - **5.** `[Return]`  — `await BorealisPlaylistsServ.removePlaylistEntry(user.id, playlistId, { id: targetId, mediaType: targetMediaType, mediaId: targetMediaId, })`
 
-### `PUT /:playlistId/reorder` (L138)
+### `PUT /:playlistId/reorder` (L153)
 Applies new sequential order to entries in the playlist.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.playlistParam`, body: `BorealisPlaylistsModel.reorderEntriesBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.reorderEntries(user.id, playlistId, body.entryIds)`
 
-### `GET /:playlistId/collaborators` (L138)
+### `GET /:playlistId/collaborators` (L153)
 Lists all users collaborating on this playlist with their roles.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.playlistParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.listCollaborators(user.id, playlistId)`
 
-### `POST /:playlistId/collaborators` (L138)
+### `POST /:playlistId/collaborators` (L153)
 Invites a user by username as Editor or Viewer to this playlist.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.playlistParam`, body: `BorealisPlaylistsModel.addCollaboratorBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.addCollaborator(user.id, playlistId, body)`
 
-### `PATCH /:playlistId/collaborators/:collaboratorId` (L138)
+### `PATCH /:playlistId/collaborators/:collaboratorId` (L153)
 Updates a collaborator role between EDITOR and VIEWER.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.collaboratorParam`, body: `BorealisPlaylistsModel.updateCollaboratorBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.updateCollaborator(user.id, playlistId, collaboratorId, ...)`
 
-### `DELETE /:playlistId/collaborators/:collaboratorId` (L290)
+### `DELETE /:playlistId/collaborators/:collaboratorId` (L331)
 Removes a collaborator from the playlist.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.collaboratorParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.removeCollaborator(user.id, playlistId, collaboratorId)`
 
-### `GET /:playlistId/comments` (L290)
+### `GET /:playlistId/comments` (L331)
 Retrieves comments and replies for the specified custom playlist.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.playlistParam`, query: `BorealisPlaylistsModel.listCommentsQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.listComments(user.id, playlistId, query)`
 
-### `POST /:playlistId/comments` (L290)
+### `POST /:playlistId/comments` (L331)
 Submits a new discussion comment on the specified custom playlist.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.playlistParam`, body: `BorealisPlaylistsModel.createCommentBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.createComment(user.id, playlistId, body)`
 
-### `DELETE /:playlistId/comments/:commentId` (L290)
+### `DELETE /:playlistId/comments/:commentId` (L331)
 Deletes a comment (allowed for comment author, list owner, or admin).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.commentParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.deleteComment(user, playlistId, commentId)`
 
-### `GET /:playlistId/activity` (L290)
+### `GET /:playlistId/activity` (L331)
 Chronological activity stream of changes and interactions in this playlist.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.playlistParam`, query: `BorealisPlaylistsModel.activityQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.listActivity(user.id, playlistId, query, ...)`
 
-### `PATCH /:playlistId` (L429)
+### `PATCH /:playlistId` (L498)
 Updates metadata, privacy, or cover image of an owned playlist.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.playlistParam`, body: `BorealisPlaylistsModel.updatePlaylistBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisPlaylistsServ.updatePlaylist(user.id, playlistId, body)`
 
-### `DELETE /:playlistId` (L429)
+### `DELETE /:playlistId` (L498)
 Permanently removes a playlist and its entry associations (owner only).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisPlaylistsModel.playlistParam`
@@ -154,7 +154,7 @@ Permanently removes a playlist and its entry associations (owner only).
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisPlaylists` (L481)
+### `const borealisPlaylists` (L556)
 
 ## Dependencies & Call Graph
 

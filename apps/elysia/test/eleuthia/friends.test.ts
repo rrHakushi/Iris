@@ -141,7 +141,7 @@ function setupPrismaMock() {
     skip = 0,
     take = 10,
   }: any) => {
-    let list = mockFriends.filter((f) => {
+    const list = mockFriends.filter((f) => {
       if (where.userId && f.userId !== where.userId) return false
       if (where.friendId?.in && !where.friendId.in.includes(f.friendId))
         return false
@@ -249,7 +249,7 @@ function setupPrismaMock() {
     skip = 0,
     take = 10,
   }: any) => {
-    let list = mockFriendRequests.filter((r) => {
+    const list = mockFriendRequests.filter((r) => {
       if (where.status && r.status !== where.status) return false
       if (where.senderId && r.senderId !== where.senderId) return false
       if (where.receiverId && r.receiverId !== where.receiverId) return false

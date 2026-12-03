@@ -6,23 +6,23 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface ConnectionSyncJobData` (L24)
+### `interface ConnectionSyncJobData` (L22)
 
-### `const PROVIDER_DISPLAY_NAMES` (L46)
+### `const PROVIDER_DISPLAY_NAMES` (L44)
 
-### `const PROVIDER_WORKER_CONFIGS` (L60)
+### `const PROVIDER_WORKER_CONFIGS` (L58)
 
 Provider-specific rate limits and concurrency limits
 
-### `interface ProcessConnectionSyncJobDeps` (L77)
+### `interface ProcessConnectionSyncJobDeps` (L78)
 
-### `function processConnectionSyncJob` (L88)
+### `function processConnectionSyncJob` (L89)
 
 Core processor for connection sync jobs. Fetches latest encrypted credentials, handles proactive and reactive token refresh, rate limit pausing, and updates connection lastSyncedAt on success.
 
-- **1.** `[Sequence]` Define `{ userId, provider, providerMediaId, mediaType, mediaTitle, payload, autoInjected }`, `displayName`, `decryptFn`, `encryptFn`, `adapter`
+- **1.** `[Sequence]` Define `{ userId, provider, providerMediaId, mediaType, mediaTitle, payload, ...`, `displayName`, `decryptFn`, `encryptFn`, `adapter`
   ```typescript
-  const { userId, provider, providerMediaId, mediaType, mediaTitle, payload, autoInjected } = job.data
+  const { userId, provider, providerMediaId, mediaType, mediaTitle, payload, ... = job.data
   const displayName = PROVIDER_DISPLAY_NAMES[provider] || provider
   const decryptFn = deps?.decrypt ?? decryptConnectionData
   const encryptFn = deps?.encrypt ?? encryptConnectionData
@@ -43,7 +43,7 @@ Core processor for connection sync jobs. Fetches latest encrypted credentials, h
 - **4.** `[Sequence]` Database `first` on `Connection` and stores it as `userConn`
 - **5.** `[If]` `!userConn`
   - **5.1.** `[If]` `!autoInjected`
-    - **5.1.1.** `[Warning]` Logs warning — await EleuthiaNotificationsServ.createNotification({ userId, app: 'Borealis', category: 'Connections', type: 'INFO', priority: 'NORMAL', content: { ...).catch((notifErr) => { logger.warn(`Failed to dispatch not connected notification: ${notifErr?.message || notifErr}`) })
+    - **5.1.1.** `[Warning]` Logs warning — await EleuthiaNotificationsServ.createNotification({ userId, app: "Borealis", category: "Connections", type: "INFO", priority: "NORMAL", content: { ...).catch((notifErr) => { logger.warn( `Failed to dispatch not connected notification: ${notifErr?.message || notifErr}` ) })
   - **5.2.** `[Return]`  — `false`
 - **6.** `[Sequence]` Define `credentials`
   ```typescript
@@ -87,7 +87,7 @@ Core processor for connection sync jobs. Fetches latest encrypted credentials, h
       ```typescript
       const retryAfterSec = firstErr?.retryAfterSeconds || 60
       ```
-    - **13.2.2.** `[Warning]` Logs warning — `${c.yellow('⏳ [Rate Limited]')}: ${provider} rate limit hit. Pausing worker for ${retryAfterSec}s...`
+    - **13.2.2.** `[Warning]` Logs warning — `${c.yellow("⏳ [Rate Limited]")}: ${provider} rate limit hit. Pausing worker for ${retryAfterSec}s...`
     - **13.2.3.** `[If]` `worker && typeofworker as any.rateLimit === 'function'`
       - **13.2.3.1.** `[Try]` Try block
         - **13.2.3.1.1.** `[Sequence]` Calls `worker as any.rateLimit`
@@ -127,7 +127,7 @@ Core processor for connection sync jobs. Fetches latest encrypted credentials, h
 - **14.** `[Sequence]` Database `update` on `Connection`
 - **15.** `[Return]`  — `true`
 
-### `function handleJobFailure` (L282)
+### `function handleJobFailure` (L316)
 
 Handles failed connection sync attempts and complete exhaustion notifications.
 
@@ -150,9 +150,9 @@ Handles failed connection sync attempts and complete exhaustion notifications.
   const isTerminal = isUnrecoverable || isExhausted
   ```
 - **5.** `[If]` `is404`
-  - **5.1.** `[Warning]` Logs warning — `${c.red(c.bold('❌ [Job Dropped (404 Not Found)]'))}: [${provider}] "${job.data.mediaTitle}" was not found on ${provider}. Discarding job without retrying.`
+  - **5.1.** `[Warning]` Logs warning — `${c.red(c.bold("❌ [Job Dropped (404 Not Found)]"))}: [${provider}] "${job.data.mediaTitle}" was not found on ${provider}. Discarding job without retrying.`
 - **6.** `[Else]` Otherwise
-  - **6.1.** `[Warning]` Logs warning — `${c.red(c.bold('❌ [Job Attempt Failed]'))}: [${provider}] Attempt ${job.attemptsMade}/${maxAttempts} failed: ${err?.message || err}`
+  - **6.1.** `[Warning]` Logs warning — `${c.red(c.bold("❌ [Job Attempt Failed]"))}: [${provider}] Attempt ${job.attemptsMade}/${maxAttempts} failed: ${err?.message || err}`
 - **7.** `[If]` `isTerminal`
   - **7.1.** `[Sequence]` Define `displayName`, `errMsg`
     ```typescript
@@ -170,14 +170,14 @@ Handles failed connection sync attempts and complete exhaustion notifications.
       adapter = getConnectionAdapter(provider)
       ```
   - **7.5.** `[Catch]` Catch (`err`)
-  - **7.6.** `[Warning]` Logs warning — await EleuthiaNotificationsServ.createNotification({ userId: job.data.userId, app: 'Borealis', category: 'Connections', type: 'INFO', priority: 'HIGH', content: { ...).catch((notifErr) => { logger.warn(`Failed to dispatch failure notification: ${notifErr?.message || notifErr}`) })
+  - **7.6.** `[Warning]` Logs warning — await EleuthiaNotificationsServ.createNotification({ userId: job.data.userId, app: "Borealis", category: "Connections", type: "INFO", priority: "HIGH", content: { ...).catch((notifErr) => { logger.warn( `Failed to dispatch failure notification: ${notifErr?.message || notifErr}` ) })
   - **7.7.** `[Sequence]` Database `query` on `Connection`
 
-### `class ConnectionProviderWorker` extends `BaseBullMQWorker` (L372)
+### `class ConnectionProviderWorker` extends `BaseBullMQWorker` (L414)
 
 BullMQ worker subclass handling connection sync jobs for a single external provider.
 
-#### `constructor(provider)` (L375)
+#### `constructor(provider)` (L420)
 
 - **1.** `[Sequence]` Define `config`
   ```typescript
@@ -188,12 +188,12 @@ BullMQ worker subclass handling connection sync jobs for a single external provi
   this.provider = provider
   ```
 
-#### `processJob(job)`: `Promise<unknown>` (L395)
+#### `processJob(job)`: `Promise<unknown>` (L440)
 Executes a single connection sync job with provider-specific rate-limit & auth handling.
 
 - **1.** `[Return]`  — `await processConnectionSyncJob(job, workerInstances.get(this.provider))`
 
-### `function createConnectionProviderWorker` (L404)
+### `function createConnectionProviderWorker` (L454)
 
 Creates and initializes a production-ready BullMQ worker for a specific connection provider.
 
@@ -207,7 +207,7 @@ Creates and initializes a production-ready BullMQ worker for a specific connecti
 - **5.** `[Sequence]` Calls `workerInstances.set`
 - **6.** `[Return]`  — `worker`
 
-### `function getConnectionWorker` (L424)
+### `function getConnectionWorker` (L474)
 
 Returns worker instance for a provider, instantiating it if not yet running.
 
@@ -219,18 +219,18 @@ Returns worker instance for a provider, instantiating it if not yet running.
     ```
 - **3.** `[Return]`  — `worker!`
 
-### `function initConnectionWorkers` (L437)
+### `function initConnectionWorkers` (L487)
 
 Initializes all provider workers simultaneously.
 
 - **1.** `[Sequence]` Define `providers`
   ```typescript
-  const providers: ConnectionProvider[] = [ 'ANILIST', 'MAL', 'SIMKL', 'BANGUMI', 'HIKKA', 'MANGAUPDATES', ...
+  const providers: ConnectionProvider[] = [ "ANILIST", "MAL", "SIMKL", "BANGUMI", "HIKKA", "MANGAUPDATES", ...
   ```
 - **2.** `[Loop]` Iterate `const provider` over `providers`
   - **2.1.** `[Sequence]` Calls `getConnectionWorker`
 
-### `function closeConnectionWorkers` (L456)
+### `function closeConnectionWorkers` (L506)
 
 Gracefully shuts down all active provider workers.
 
@@ -259,10 +259,14 @@ Gracefully shuts down all active provider workers.
 - [apps/eleuthia/notifications/notifications.serv.ts](../notifications/notifications.serv.md) ([[apps/eleuthia/notifications/notifications.serv]]) — `EleuthiaNotificationsServ`
 
 ### External / Workspace Packages
-- `bullmq` — `Worker`, `UnrecoverableError`, `Job`
-- `@NamelessLiberty/db` — `prisma`, `and`, `toDate`, `ConnectionProvider`, `MediaType`
+- `bullmq` — `Worker`, `UnrecoverableError`
+- `bullmq` — `Job`
+- `@NamelessLiberty/db` — `prisma`, `and`, `toDate`
+- `@NamelessLiberty/db` — `ConnectionProvider`, `MediaType`
 - `@NamelessLiberty/logger` — `LogFactory`, `c`
-- `@NamelessLiberty/connections` — `getConnectionAdapter`, `decryptConnectionData`, `encryptConnectionData`, `ConnectionAuthError`, `ConnectionRateLimitError`, `ConnectionCredentials`, `UpdateMediaPayload`
+- `@NamelessLiberty/connections` — `getConnectionAdapter`, `decryptConnectionData`, `encryptConnectionData`, `ConnectionAuthError`, `ConnectionRateLimitError`
+- `@NamelessLiberty/connections` — `ConnectionCredentials`, `UpdateMediaPayload`
 
 ### Called By / Imported By
-- [apps/eleuthia/connections/connection-sync.queue.ts](./connection-sync.queue.md) ([[apps/eleuthia/connections/connection-sync.queue]]) — `initConnectionWorkers`, `closeConnectionWorkers`, `ConnectionSyncJobData`
+- [apps/eleuthia/connections/connection-sync.queue.ts](./connection-sync.queue.md) ([[apps/eleuthia/connections/connection-sync.queue]]) — `initConnectionWorkers`, `closeConnectionWorkers`
+- [apps/eleuthia/connections/connection-sync.queue.ts](./connection-sync.queue.md) ([[apps/eleuthia/connections/connection-sync.queue]]) — `ConnectionSyncJobData`

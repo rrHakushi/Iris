@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class KiroshiHistoryServ` extends `BaseService` (L6)
+### `class KiroshiHistoryServ` extends `BaseService` (L10)
 
-#### `constructor()` (L9)
+#### `constructor()` (L13)
 
 - _No executable statements_
 
-#### `recordClick(userId, data)` (L15)
+#### `recordClick(userId, data)` (L19)
 Records a clicked site, image, or video in the user's search history.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `dbUser`
@@ -36,7 +36,7 @@ Records a clicked site, image, or video in the user's search history.
 - **5.** `[Sequence]` Database `create` on `SearchHistory` and stores it as `record`
 - **6.** `[Sequence]` Define `thirtyDaysAgo`
   ```typescript
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  const thirtyDaysAgo = new Date( Date.now() - KIROSHI.HISTORY_RETENTION_DAYS * TIME.MS_PER_DAY )
   ```
 - **7.** `[Sequence]` Database `deleteAll` on `SearchHistory`
 - **8.** `[Return]` 
@@ -47,13 +47,13 @@ Records a clicked site, image, or video in the user's search history.
   }
   ```
 
-#### `getHistory(userId, options)` (L65)
+#### `getHistory(userId, options)` (L72)
 Retrieves decrypted search query and visited site history for the user, with 30-day retention and query deduplication.
 
 - **1.** `[Sequence]` Calls `Math.min` and stores result as `limit`
 - **2.** `[Sequence]` Define `thirtyDaysAgo`, `typeFilter`, `categoryFilter`
   ```typescript
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  const thirtyDaysAgo = new Date( Date.now() - KIROSHI.HISTORY_RETENTION_DAYS * TIME.MS_PER_DAY )
   const typeFilter = options?.type
   const categoryFilter = options?.category
   ```
@@ -89,7 +89,7 @@ Retrieves decrypted search query and visited site history for the user, with 30-
         - **8.1.2.2.1.** `[Try]` Try block
           - **8.1.2.2.1.1.** `[Sequence]` Assign `plainQuery`
             ```typescript
-            plainQuery = decryptConnectionData<string>(rec.encryptedQuery, userId)
+            plainQuery = decryptConnectionData<string>( rec.encryptedQuery, userId )
             ```
         - **8.1.2.2.2.** `[Catch]` Catch (`err`)
       - **8.1.2.3.** `[If]` `history.length >= limit`
@@ -112,7 +112,7 @@ Retrieves decrypted search query and visited site history for the user, with 30-
   }
   ```
 
-#### `clearHistory(userId, type)` (L161)
+#### `clearHistory(userId, type)` (L185)
 Deletes search history records for the user.
 
 - **1.** `[Sequence]` Database `query` on `SearchHistory` and stores it as `query`
@@ -130,7 +130,7 @@ Deletes search history records for the user.
   }
   ```
 
-#### `deleteHistoryItem(userId, id)` (L177)
+#### `deleteHistoryItem(userId, id)` (L201)
 Deletes an individual history record by ID.
 
 - **1.** `[Sequence]` Database `query` on `SearchHistory` and stores it as `deletedCount`
@@ -147,6 +147,7 @@ Deletes an individual history record by ID.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/kiroshi/constants.ts](../constants.md) ([[apps/kiroshi/constants]]) — `KIROSHI`, `MATH`, `PAGINATION`, `TIME`
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 - [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `NotFound`
 

@@ -1,3 +1,4 @@
+import { CACHE_TTL } from "../../../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { prisma } from "@NamelessLiberty/db"
 import { LogFactory, c } from "@NamelessLiberty/logger"
@@ -10,14 +11,11 @@ import {
   googleBooksProvider,
   deezerProvider,
 } from "../providers"
-import {
-  MediaPreviewSyncer,
-  type PreviewResult,
-} from "../sync/media-preview.syncer"
+import { MediaPreviewSyncer } from "../sync/media-preview.syncer"
+import type { PreviewResult } from "../sync/media-preview.syncer"
 import { resolveCharacterDescriptionLinks } from "../_shared/character-description.helper"
 
 const logger = new LogFactory("Borealis:ExternalSearch")
-const SEARCH_THROTTLE_TTL_SECONDS = 300 // 5 minutes
 
 export class BorealisExternalSearchServ extends BaseService {
   /**
@@ -50,7 +48,7 @@ export class BorealisExternalSearchServ extends BaseService {
 
     // Set 5-minute throttle key
     await cache
-      .set(throttleKey, true, SEARCH_THROTTLE_TTL_SECONDS)
+      .set(throttleKey, true, CACHE_TTL.FIVE_MINUTES_SECONDS)
       .catch(() => {})
 
     logger.info(

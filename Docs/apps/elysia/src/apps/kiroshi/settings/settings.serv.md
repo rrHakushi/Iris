@@ -58,18 +58,18 @@ Updates search engine settings and preferences for the user.
   }
   ```
 
-### `const kiroshiSettingsServ` (L74)
+### `const kiroshiSettingsServ` (L77)
 
-### `class KiroshiSettingsServ` (L79)
+### `class KiroshiSettingsServ` (L82)
 
 Static facade preserving legacy callers.
 
-#### `getSettings(userId)` (L80)
+#### `getSettings(userId)` (L83)
 Static facade preserving legacy callers.
 
 - **1.** `[Return]`  — `await kiroshiSettingsServ.getSettings(userId)`
 
-#### `updateSettings(userId, body)` (L84)
+#### `updateSettings(userId, body)` (L87)
 
 - **1.** `[Return]`  — `await kiroshiSettingsServ.updateSettings(userId, body)`
 

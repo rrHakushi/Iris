@@ -24,7 +24,7 @@
   - **2.1.** `[Error]` Throws `Error` — '[GoogleBooksProvider] Missing required environment variable: GOOGLE_BOOKS_API_KEY'
 - **3.** `[Return]`  — `key`
 
-#### `waitForRateLimit()`: `Promise<void>` (L43)
+#### `waitForRateLimit()`: `Promise<void>` (L45)
 
 - **1.** `[Sequence]` Calls `Date.now` and stores result as `now`
 - **2.** `[Sequence]` Define `elapsed`
@@ -37,7 +37,7 @@
   this.lastRequestTime = Date.now()
   ```
 
-#### `searchBooks(query, limit = 25)`: `Promise<GoogleBookPayload[]>` (L55)
+#### `searchBooks(query, limit = 25)`: `Promise<GoogleBookPayload[]>` (L57)
 Searches Google Books by title/query.
 
 - **1.** `[Sequence]` Define `clean`
@@ -51,7 +51,7 @@ Searches Google Books by title/query.
 - **5.** `[Sequence]` Calls `Math.min` and stores result as `maxResults`
 - **6.** `[Sequence]` Define `url`
   ```typescript
-  const url = `${this.baseUrl}?q=${encodeURIComponent(clean)}&maxResults=${maxResults}${apiKey ? `&key=${apiKey}` : ''}`
+  const url = `${this.baseUrl}?q=${encodeURIComponent(clean)}&maxResults=${maxResults}${apiKey ? `&key=${apiKey}` : ""}`
   ```
 - **7.** `[Try]` Try block
   - **7.1.** `[Sequence]` Calls `fetch` and stores result as `res`
@@ -75,14 +75,14 @@ Searches Google Books by title/query.
   - **8.1.** `[Sequence]` Calls `logger.error`
   - **8.2.** `[Return]`  — `[]`
 
-#### `fetchBook(volumeId)`: `Promise<GoogleBookPayload | null>` (L89)
+#### `fetchBook(volumeId)`: `Promise<GoogleBookPayload | null>` (L94)
 Fetches book details by Google Books volume ID.
 
 - **1.** `[Sequence]` Calls `this.waitForRateLimit`
 - **2.** `[Sequence]` Calls `this.getApiKey` and stores result as `apiKey`
 - **3.** `[Sequence]` Define `url`
   ```typescript
-  const url = `${this.baseUrl}/${encodeURIComponent(volumeId)}${apiKey ? `?key=${apiKey}` : ''}`
+  const url = `${this.baseUrl}/${encodeURIComponent(volumeId)}${apiKey ? `?key=${apiKey}` : ""}`
   ```
 - **4.** `[Try]` Try block
   - **4.1.** `[Sequence]` Calls `fetch` and stores result as `res`

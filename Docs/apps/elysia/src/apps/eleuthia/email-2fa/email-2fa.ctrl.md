@@ -59,4 +59,4 @@ Disables Email two-factor authentication on the authenticated account.
 - `elysia` — `Elysia`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_23`
+- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_24`

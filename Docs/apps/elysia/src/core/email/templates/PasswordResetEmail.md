@@ -5,16 +5,16 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface PasswordResetEmailProps` (L15)
+### `interface PasswordResetEmailProps` (L16)
 
-### `const PasswordResetEmail` (L21)
+### `const PasswordResetEmail` (L22)
 
 - **1.** `[Return]`  — `<Html> <Head /> <Preview>{`Reset your ${appName} password`}</Preview> <Body style={main}> <Container style={container}> {/* Header */} <Section style={headerSection}> ...`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
-- _None_
+- [constants.ts](../../../constants.md) ([[constants]]) — `EMAIL_EXPIRY_MINUTES`
 
 ### External / Workspace Packages
 - `react` — `React`

@@ -14,7 +14,7 @@
 | `POST` | `/eleuthia/auth/password/forgot` | Request password reset email | Eleuthia Auth | body: `EleuthiaAuthModel.forgotPasswordBody` | `200`: `EleuthiaAuthModel.forgotPasswordResponse`<br>`422`: `EleuthiaAuthModel.validationError` | `EleuthiaAuthServ.forgotPassword` |
 | `POST` | `/eleuthia/auth/password/reset` | Reset password with token | Eleuthia Auth | body: `EleuthiaAuthModel.resetPasswordBody` | `200`: `EleuthiaAuthModel.resetPasswordResponse`<br>`400`: `EleuthiaAuthModel.badRequestError`<br>`422`: `EleuthiaAuthModel.validationError` | `EleuthiaAuthServ.resetPassword` |
 
-### `POST /eleuthia/auth/login` (L7)
+### `POST /eleuthia/auth/login` (L9)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `EleuthiaAuthModel.loginBody`
 - **2.** `[Sequence]` Calls `EleuthiaAuthServ.login` and stores result as `response`
@@ -23,7 +23,7 @@
   - **3.2.** `[Sequence]` Calls `sessionCookie.set`
 - **4.** `[Return]`  — `response`
 
-### `POST /eleuthia/auth/logout` (L7)
+### `POST /eleuthia/auth/logout` (L9)
 
 - **1.** `[Return]` 
   ```json
@@ -33,35 +33,39 @@
   }
   ```
 
-### `POST /eleuthia/auth/register` (L7)
+### `POST /eleuthia/auth/register` (L9)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `EleuthiaAuthModel.registerBody`
-- **2.** `[Return]`  — `await EleuthiaAuthServ.register(body)`
+- **2.** `[If]` `!isAccountCreationAllowed()`
+  - **2.1.** `[Error]` Throws `Forbidden` (HTTP 403) — 'Account creation is disabled'
+- **3.** `[Return]`  — `await EleuthiaAuthServ.register(body)`
 
-### `POST /eleuthia/auth/password/change` (L7)
+### `POST /eleuthia/auth/password/change` (L9)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `EleuthiaAuthModel.changePasswordBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await EleuthiaAuthServ.changePassword(user.id, body)`
 
-### `POST /eleuthia/auth/password/forgot` (L7)
+### `POST /eleuthia/auth/password/forgot` (L9)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `EleuthiaAuthModel.forgotPasswordBody`
 - **2.** `[Return]`  — `await EleuthiaAuthServ.forgotPassword(body)`
 
-### `POST /eleuthia/auth/password/reset` (L7)
+### `POST /eleuthia/auth/password/reset` (L9)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `EleuthiaAuthModel.resetPasswordBody`
 - **2.** `[Return]`  — `await EleuthiaAuthServ.resetPassword(body)`
 
 ## Exported Types, Methods & Algorithms
 
-### `const eleuthiaAuth` (L7)
+### `const eleuthiaAuth` (L9)
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
 - [core/plugins/session.ts](../../../core/plugins/session.md) ([[core/plugins/session]]) — `session`
+- [core/plugins/controllers.ts](../../../core/plugins/controllers.md) ([[core/plugins/controllers]]) — `isAccountCreationAllowed`
+- [core/errors/http-errors.ts](../../../core/errors/http-errors.md) ([[core/errors/http-errors]]) — `Forbidden`
 - `apps/eleuthia/auth/auth.model.ts` — `EleuthiaAuthModel`
 - [apps/eleuthia/auth/auth.serv.ts](./auth.serv.md) ([[apps/eleuthia/auth/auth.serv]]) — `EleuthiaAuthServ`
 - [core/utils/domain.ts](../../../core/utils/domain.md) ([[core/utils/domain]]) — `getDomainConfig`
@@ -70,4 +74,4 @@
 - `elysia` — `Elysia`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_18`
+- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_19`

@@ -5,9 +5,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface SendMailParams` (L9)
+### `interface SendMailParams` (L11)
 
-### `function getTransporter` (L18)
+### `function getTransporter` (L20)
 
 - **1.** `[If]` `transporter`
   - **1.1.** `[Return]`  — `transporter`
@@ -22,11 +22,11 @@
   - **3.1.** `[Error]` Throws `Error` — 'Missing required SMTP environment variable(s): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS'
 - **4.** `[Sequence]` Assign `transporter`
   ```typescript
-  transporter = nodemailer.createTransport({ host, port: parseInt(port, 10), secure: port === '465', auth: { user, pass }, })
+  transporter = nodemailer.createTransport({ host, port: parseInt(port, 10), secure: port === "465", auth: { user, pass }, })
   ```
 - **5.** `[Return]`  — `transporter`
 
-### `function sendDirectMail` (L51)
+### `function sendDirectMail` (L55)
 
 Sends an email using SMTP or logs to console outbox in development. Rules: - In production: Always sends via SMTP. - In development: If `SEND_EMAIL_IN_DEV === "true"`, sends via SMTP. Otherwise, logs to the dev console outbox.
 
@@ -52,7 +52,7 @@ Sends an email using SMTP or logs to console outbox in development. Rules: - In 
     - **4.2.2.** `[Return]`  — `false`
 - **5.** `[Return]`  — `true`
 
-### `function sendMfaVerificationEmailDirect` (L102)
+### `function sendMfaVerificationEmailDirect` (L109)
 
 Direct renderer and dispatcher for Multi-Factor Authentication login/setup verification email.
 
@@ -60,7 +60,7 @@ Direct renderer and dispatcher for Multi-Factor Authentication login/setup verif
 - **2.** `[Sequence]` Calls `Promise.all` and stores result as `[html, text]`
 - **3.** `[Return]`  — `await sendDirectMail({ to, subject: `${appName} - Verification Code (${code})`, html, text, })`
 
-### `function sendPasswordResetEmailDirect` (L135)
+### `function sendPasswordResetEmailDirect` (L142)
 
 Direct renderer and dispatcher for Password Reset email with reset link.
 
@@ -71,11 +71,13 @@ Direct renderer and dispatcher for Password Reset email with reset link.
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../constants.md) ([[constants]]) — `EMAIL_EXPIRY_MINUTES`
 - [core/email/templates/index.ts](./templates/index.md) ([[core/email/templates/index]]) — `MfaVerificationEmail`, `PasswordResetEmail`
 
 ### External / Workspace Packages
 - `react` — `React`
-- `nodemailer` — `nodemailer`, `Transporter`
+- `nodemailer` — `nodemailer`
+- `nodemailer` — `Transporter`
 - `@react-email/render` — `render`
 - `@NamelessLiberty/logger` — `LogFactory`, `c`
 

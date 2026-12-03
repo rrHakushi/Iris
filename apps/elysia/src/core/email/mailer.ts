@@ -1,7 +1,9 @@
 import React from "react"
-import nodemailer, { type Transporter } from "nodemailer"
+import nodemailer from "nodemailer"
+import type { Transporter } from "nodemailer"
 import { render } from "@react-email/render"
 import { LogFactory, c } from "@NamelessLiberty/logger"
+import { EMAIL_EXPIRY_MINUTES } from "../../constants"
 import { MfaVerificationEmail, PasswordResetEmail } from "./templates/index"
 
 const logger = new LogFactory("Mailer")
@@ -107,7 +109,7 @@ ${c.yellow(c.bold("========================================="))}
 export async function sendMfaVerificationEmailDirect({
   to,
   code,
-  validityMinutes = 5,
+  validityMinutes = EMAIL_EXPIRY_MINUTES.MFA,
   appName = "IRIS",
 }: {
   to: string
@@ -140,7 +142,7 @@ export async function sendMfaVerificationEmailDirect({
 export async function sendPasswordResetEmailDirect({
   to,
   resetUrl,
-  validityMinutes = 15,
+  validityMinutes = EMAIL_EXPIRY_MINUTES.PASSWORD_RESET,
   appName = "IRIS",
 }: {
   to: string

@@ -5,11 +5,11 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface HydratedMediaTarget` (L3)
+### `interface HydratedMediaTarget` (L4)
 
-### `interface HydratedMediaRelationItem` (L18)
+### `interface HydratedMediaRelationItem` (L19)
 
-### `function fetchMediaRelations` (L45)
+### `function fetchMediaRelations` (L46)
 
 - **1.** `[Sequence]` Database `all` on `MediaRelation` and stores it as `rawRelations`
 - **2.** `[If]` `!rawRelations || rawRelations.length === 0`
@@ -58,6 +58,7 @@
     - **8.1.7.** `[Case]` Case `'MUSIC'`
     - **8.1.8.** `[Case]` Case `'MUSIC_TRACK'`
     - **8.1.9.** `[Case]` Case `'MUSIC_ALBUM'`
+    - **8.1.10.** `[Case]` Default
 - **9.** `[Sequence]` Define `targetMap`, `queries`
   ```typescript
   const targetMap = new Map<string, HydratedMediaTarget>()
@@ -80,7 +81,8 @@
 - _None_
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `and`, `or`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `and`, `or`
+- `@NamelessLiberty/db` — `MediaType`
 
 ### Called By / Imported By
 - [apps/borealis/anime/anime.serv.ts](../anime/anime.serv.md) ([[apps/borealis/anime/anime.serv]]) — `fetchMediaRelations`

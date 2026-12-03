@@ -73,7 +73,7 @@ Verifies an entered backup code against an array of hashed backup codes. Returns
     - **4.3.1.** `[Return]`  — `i`
 - **5.** `[Return]`  — `-1`
 
-### `function encryptSecret` (L117)
+### `function encryptSecret` (L123)
 
 Encrypts sensitive credentials (such as TOTP base32 secrets) using AES-256-GCM with HKDF key separation (`enc:v2:`).
 
@@ -84,7 +84,7 @@ Encrypts sensitive credentials (such as TOTP base32 secrets) using AES-256-GCM w
 - **5.** `[Sequence]` Calls `cipher.getAuthTag` and stores result as `authTag`
 - **6.** `[Return]`  — ``enc:v2:${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted.toString("hex")}``
 
-### `function decryptSecret` (L136)
+### `function decryptSecret` (L142)
 
 Decrypts data encrypted with `encryptSecret` (supports both `enc:v2:` HKDF and legacy v1 `iv:tag:ct`).
 
@@ -119,7 +119,7 @@ Decrypts data encrypted with `encryptSecret` (supports both `enc:v2:` HKDF and l
 - **11.** `[Sequence]` Calls `Buffer.concat` and stores result as `decrypted`
 - **12.** `[Return]`  — `decrypted.toString('utf8')`
 
-### `function verifyPassword` (L187)
+### `function verifyPassword` (L191)
 
 Password verification utilizing native Bun.password.
 
@@ -130,11 +130,13 @@ Password verification utilizing native Bun.password.
 - **3.** `[Catch]` Catch (`err`)
   - **3.1.** `[Return]`  — `false`
 
-### `interface UserSessionTokenData` (L202)
+### `interface UserSessionTokenData` (L206)
 
-### `function signUserJwt` (L213)
+### `interface ApiKeyTokenData` (L214)
 
-Signs a standard JWT session token using HS256.
+### `function getJwtHelper` (L243)
+
+Returns a cached @elysia/jwt helper bound to the active JWT_SECRET. Caches by secret value so production reuses one instance while tests that rotate Bun.env.JWT_SECRET pick up the new secret cleanly.
 
 - **1.** `[Sequence]` Define `secret`
   ```typescript
@@ -142,15 +144,59 @@ Signs a standard JWT session token using HS256.
   ```
 - **2.** `[If]` `!secret`
   - **2.1.** `[Error]` Throws `Error` — 'JWT_SECRET environment variable is required'
-- **3.** `[Sequence]` Define `pwdChangedSeconds`
+- **3.** `[Sequence]` Calls `jwtHelperCache.get` and stores result as `helper`
+- **4.** `[If]` `!helper`
+  - **4.1.** `[Sequence]` Define `plugin`, `resolved`
+    ```typescript
+    const plugin = createJwtPlugin(secret) as unknown as { "~ext"?: { decorator?: { jwt?: JwtHelper } } decorator?: { jwt?: JwtHelper } }
+    const resolved = plugin["~ext"]?.decorator?.jwt ?? plugin.decorator?.jwt
+    ```
+  - **4.2.** `[If]` `!resolved`
+    - **4.2.1.** `[Error]` Throws `Error` — 'Failed to initialize @elysia/jwt helper'
+  - **4.3.** `[Sequence]` Assign `helper`
+    ```typescript
+    helper = resolved
+    ```
+  - **4.4.** `[Sequence]` Calls `jwtHelperCache.set`
+- **5.** `[Return]`  — `helper`
+
+### `function signJwtToken` (L268)
+
+Signs an arbitrary JWT payload using @elysia/jwt.
+
+- **1.** `[Sequence]` Calls `getJwtHelper` and stores result as `jwtHelper`
+- **2.** `[Return]`  — `await jwtHelper.sign(exp !== undefined ? { ...payload, exp } : payload)`
+
+### `function verifyJwtToken` (L279)
+
+Verifies a JWT token using @elysia/jwt, returning its payload or false.
+
+- **1.** `[If]` `!token`
+  - **1.1.** `[Return]`  — `false`
+- **2.** `[Sequence]` Calls `getJwtHelper` and stores result as `jwtHelper`
+- **3.** `[Return]`  — `(await jwtHelper.verify(token)) as Record<string, any> | false`
+
+### `function signUserJwt` (L290)
+
+Signs a standard JWT session token using @elysia/jwt (HS256).
+
+- **1.** `[Sequence]` Define `pwdChangedSeconds`
   ```typescript
   const pwdChangedSeconds = user.passwordChangedAt ? Math.floor(user.passwordChangedAt.getTime() / 1000) : null
   ```
-- **4.** `[Sequence]` Calls `new TextEncoder().encode` and stores result as `secretKey`
-- **5.** `[Sequence]` Calls `Math.floor` and stores result as `now`
-- **6.** `[Return]`  — `await new SignJWT({ id: user.id, username: user.username, email: user.email ?? "", passwordChangedAt: pwdChangedSeconds, permissions: user.permissions ?? [], }).setProtectedHeader({ alg: "HS256" }).setIssuedAt(now).setExpirationTime('365d').sign(secretKey)`
+- **2.** `[Return]`  — `await signJwtToken({ id: user.id, username: user.username, email: user.email ?? "", passwordChangedAt: pwdChangedSeconds, permissions: user.permissions ?? [], })`
 
-### `function encryptPrivateKey` (L243)
+### `function signApiKeyJwt` (L307)
+
+Signs an API key JWT token using @elysia/jwt (HS256).
+
+- **1.** `[Sequence]` Define `expSeconds`
+  ```typescript
+  const expSeconds = data.expiresAt ? Math.floor(data.expiresAt.getTime() / 1000) : "3650d"
+  ```
+- **2.** `[Return]`  — `await signJwtToken({ type: "apikey", keyId: data.keyId, id: data.id, username: data.username, email: data.email ?? "", permissions: data.permissions ?? [], ..., expSeconds)`
+
+### `function encryptPrivateKey` (L329)
 
 Encrypts a private key using AES-256-GCM with a key derived from the user's password via scrypt.
 
@@ -169,7 +215,7 @@ Encrypts a private key using AES-256-GCM with a key derived from the user's pass
 - **7.** `[Sequence]` Calls `cipher.getAuthTag` and stores result as `authTag`
 - **8.** `[Return]`  — ``${salt.toString("hex")}:${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted.toString("hex")}``
 
-### `function decryptPrivateKey` (L268)
+### `function decryptPrivateKey` (L351)
 
 Decrypts a private key previously encrypted with `encryptPrivateKey`.
 
@@ -192,7 +238,7 @@ Decrypts a private key previously encrypted with `encryptPrivateKey`.
 - **10.** `[Sequence]` Calls `Buffer.concat` and stores result as `decrypted`
 - **11.** `[Return]`  — `decrypted.toString('utf8')`
 
-### `function generateUserKeypair` (L298)
+### `function generateUserKeypair` (L381)
 
 Generates a standard RSA-OAEP 2048-bit keypair and encrypts the private key with the user's password using AES-256-GCM.
 
@@ -214,16 +260,17 @@ Generates a standard RSA-OAEP 2048-bit keypair and encrypts the private key with
 ### External / Workspace Packages
 - `node:crypto` — `createCipheriv`, `createDecipheriv`, `createHash`, `generateKeyPairSync`, `hkdfSync`, `randomBytes`, `scrypt`, `timingSafeEqual`
 - `node:util` — `promisify`
-- `jose` — `SignJWT`
+- `@elysia/jwt` — `jwt`
 
 ### Called By / Imported By
 - [apps/borealis/lists/lists.serv.ts](../../apps/borealis/lists/lists.serv.md) ([[apps/borealis/lists/lists.serv]]) — `hashPassword`
 - [apps/eleuthia/_shared/base-mfa.serv.ts](../../apps/eleuthia/_shared/base-mfa.serv.md) ([[apps/eleuthia/_shared/base-mfa.serv]]) — `signUserJwt`
-- [apps/eleuthia/apikeys/apikeys.serv.ts](../../apps/eleuthia/apikeys/apikeys.serv.md) ([[apps/eleuthia/apikeys/apikeys.serv]]) — `hashApiKey`
+- [apps/eleuthia/apikeys/apikeys.serv.ts](../../apps/eleuthia/apikeys/apikeys.serv.md) ([[apps/eleuthia/apikeys/apikeys.serv]]) — `hashApiKey`, `signApiKeyJwt`
 - [apps/eleuthia/auth/auth.serv.ts](../../apps/eleuthia/auth/auth.serv.md) ([[apps/eleuthia/auth/auth.serv]]) — `hashPassword`, `verifyPassword`, `signUserJwt`, `generateUserKeypair`, `encryptPrivateKey`, `decryptPrivateKey`
 - [apps/eleuthia/backupcodes/backupcodes.serv.ts](../../apps/eleuthia/backupcodes/backupcodes.serv.md) ([[apps/eleuthia/backupcodes/backupcodes.serv]]) — `generateBackupCodes`, `verifyBackupCode`
 - [apps/eleuthia/email-2fa/email-2fa.serv.ts](../../apps/eleuthia/email-2fa/email-2fa.serv.md) ([[apps/eleuthia/email-2fa/email-2fa.serv]]) — `verifyPassword`, `generateBackupCodes`, `decryptSecret`, `verifyBackupCode`
 - [apps/eleuthia/passkeys/passkeys.serv.ts](../../apps/eleuthia/passkeys/passkeys.serv.md) ([[apps/eleuthia/passkeys/passkeys.serv]]) — `generateBackupCodes`
 - [apps/eleuthia/qc/qc.serv.ts](../../apps/eleuthia/qc/qc.serv.md) ([[apps/eleuthia/qc/qc.serv]]) — `signUserJwt`
 - [apps/eleuthia/totp/totp.serv.ts](../../apps/eleuthia/totp/totp.serv.md) ([[apps/eleuthia/totp/totp.serv]]) — `encryptSecret`, `decryptSecret`, `verifyPassword`, `generateBackupCodes`
-- [core/plugins/session.ts](../plugins/session.md) ([[core/plugins/session]]) — `hashApiKey`
+- [core/plugins/session.ts](../plugins/session.md) ([[core/plugins/session]]) — `hashApiKey`, `verifyJwtToken`
+- [core/ws/ws.serv.ts](../ws/ws.serv.md) ([[core/ws/ws.serv]]) — `verifyJwtToken`

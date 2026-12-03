@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `const VALID_FAVORITE_TYPES` (L7)
+### `const VALID_FAVORITE_TYPES` (L8)
 
-### `type ValidFavoriteType` (L23)
+### `type ValidFavoriteType` (L24)
 
-### `class EleuthiaFavoritesServ` extends `BaseService` (L25)
+### `class EleuthiaFavoritesServ` extends `BaseService` (L26)
 
-#### `parseFavoriteType(raw)`: `FavoriteType` (L29)
+#### `parseFavoriteType(raw)`: `FavoriteType` (L30)
 Helper to normalize and validate favorite category / type string into FavoriteType enum.
 
 - **1.** `[Sequence]` Define `normalized`
@@ -20,10 +20,10 @@ Helper to normalize and validate favorite category / type string into FavoriteTy
   const normalized = raw.trim().replace(/-/g, '_').toUpperCase()
   ```
 - **2.** `[If]` `!VALID_FAVORITE_TYPES.includes(normalized as ValidFavoriteType)`
-  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid favorite category: '${raw}'. Must be one of: ${VALID_FAVORITE_TYPES.map((t) => t.toLowerCase()).join(', ')}`
+  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid favorite category: '${raw}'. Must be one of: ${VALID_FAVORITE_TYPES.map((t) => t.toLowerCase()).join(", ")}`
 - **3.** `[Return]`  — `normalized as FavoriteType`
 
-#### `addFavorite(userId, body)` (L42)
+#### `addFavorite(userId, body)` (L43)
 Add media or entity to user favorites (strictly by IDs).
 
 - **1.** `[Sequence]` Define `rawCategory`
@@ -56,7 +56,7 @@ Add media or entity to user favorites (strictly by IDs).
   }
   ```
 
-#### `checkFavorite(userId, category, targetId)` (L92)
+#### `checkFavorite(userId, category, targetId)` (L97)
 Check if target entity is in user favorites strictly by category and target ID.
 
 - **1.** `[Sequence]` Calls `this.parseFavoriteType` and stores result as `normType`
@@ -70,7 +70,7 @@ Check if target entity is in user favorites strictly by category and target ID.
   }
   ```
 
-#### `removeFavorite(userId, category, targetId)` (L123)
+#### `removeFavorite(userId, category, targetId)` (L128)
 Remove target from favorites strictly by category and target ID.
 
 - **1.** `[Sequence]` Calls `this.parseFavoriteType` and stores result as `normType`
@@ -99,7 +99,8 @@ Remove target from favorites strictly by category and target ID.
 - [apps/eleuthia/activity/activity.serv.ts](../activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `ActivityServ`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `toDate`, `FavoriteType`
+- `@NamelessLiberty/db` — `prisma`, `toDate`
+- `@NamelessLiberty/db` — `FavoriteType`
 
 ### Called By / Imported By
 - [apps/eleuthia/favorites/favorites.ctrl.ts](./favorites.ctrl.md) ([[apps/eleuthia/favorites/favorites.ctrl]]) — `EleuthiaFavoritesServ`

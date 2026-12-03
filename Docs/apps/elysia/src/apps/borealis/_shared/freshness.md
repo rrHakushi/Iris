@@ -44,7 +44,7 @@ Checks if a record has completed its initial external provider data fetch. Stubs
   - **1.8.** `[Case]` Default
     - **1.8.1.** `[Return]`  — `true`
 
-### `function evaluateRecordFreshness` (L78)
+### `function evaluateRecordFreshness` (L97)
 
 Evaluates whether a media entity record is still fresh in the local database. Rules: - If record does not exist or has no updatedAt -> stale (must fetch). - If record is an unhydrated stub (missing provider sync timestamp) -> stale (must fetch initial payload). - Finished/Ended/Released/Published/Cancelled -> fresh unless ≥ 3 calendar months old. - Releasing/Upcoming/In Production/Unknown etc. -> fresh unless ≥ 7 calendar days old. - Date comparison normalizes both dates to start-of-day (ignoring time).
 
@@ -89,7 +89,7 @@ Evaluates whether a media entity record is still fresh in the local database. Ru
       "isFresh": "<isFresh>",
       "isHydrated": true,
       "statusGroup": "three-months",
-      "reason": "<isFresh ? `Status \"${normStatus}\" is fresh until ${targetDate.toISOString().split('T')[0]}` : `Status \"${normStatus}\" reached 3-month threshold (${targetDate.toISOString().split('T')[0]})`>"
+      "reason": "<isFresh ? `Status \"${normStatus}\" is fresh until ${targetDate.toISOString().split(\"T\")[0]}` : `Status \"${normStatus}\" reached 3-month threshold (${targetDate.toISOString().split(\"T\")[0]})`>"
     }
     ```
 - **9.** `[Else]` Otherwise
@@ -108,11 +108,11 @@ Evaluates whether a media entity record is still fresh in the local database. Ru
       "isFresh": "<isFresh>",
       "isHydrated": true,
       "statusGroup": "one-week",
-      "reason": "<isFresh ? `Status \"${normStatus || 'UNKNOWN'}\" is fresh until ${targetDate.toISOString().split('T')[0]}` : `Status \"${normStatus || 'UNKNOWN'}\" reached 1-week threshold (${targetDate.toISOString().split('T')[0]})`>"
+      "reason": "<isFresh ? `Status \"${normStatus || \"UNKNOWN\"}\" is fresh until ${targetDate.toISOString().split(\"T\")[0]}` : `Status \"${normStatus || \"UNKNOWN\"}\" reached 1-week threshold (${targetDate.toISOString().split(\"T\")[0]})`>"
     }
     ```
 
-### `function getEntityFreshness` (L140)
+### `function getEntityFreshness` (L159)
 
 Queries the database for a media item's timestamps and evaluates its freshness.
 
@@ -129,6 +129,7 @@ Queries the database for a media item's timestamps and evaluates its freshness.
     - **2.1.5.** `[Case]` Case `'BOOK'`
     - **2.1.6.** `[Case]` Case `'GAME'`
     - **2.1.7.** `[Case]` Case `'MUSIC'`
+    - **2.1.8.** `[Case]` Default
 - **3.** `[Catch]` Catch (`err`)
   - **3.1.** `[Warning]` Logs warning — `Failed to query ${mediaType} #${mediaId} for freshness check: ${err?.message || err}`
   - **3.2.** `[Return]` 
@@ -153,4 +154,5 @@ Queries the database for a media item's timestamps and evaluates its freshness.
 
 ### Called By / Imported By
 - [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `evaluateRecordFreshness`
-- [apps/borealis/sync/media.queue.ts](../sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `getEntityFreshness`, `evaluateRecordFreshness`, `FreshnessRecord`
+- [apps/borealis/sync/media.queue.ts](../sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `getEntityFreshness`, `evaluateRecordFreshness`
+- [apps/borealis/sync/media.queue.ts](../sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `FreshnessRecord`

@@ -1,4 +1,5 @@
 import type { ConnectionOptions } from "bullmq"
+import { BULLMQ_DEFAULTS } from "../../constants"
 import { LogFactory } from "@NamelessLiberty/logger"
 
 const logger = new LogFactory("BullMQ:Redis")
@@ -34,7 +35,11 @@ export function getBullMQConnectionOptions(): ConnectionOptions {
     db: Number.isFinite(db) ? db : 0,
     maxRetriesPerRequest: null,
     enableReadyCheck: false,
-    retryStrategy: (times: number) => Math.min(times * 250, 5000),
+    retryStrategy: (times: number) =>
+      Math.min(
+        times * BULLMQ_DEFAULTS.REDIS_RETRY_STEP_MS,
+        BULLMQ_DEFAULTS.REDIS_RETRY_MAX_MS
+      ),
   }
 }
 

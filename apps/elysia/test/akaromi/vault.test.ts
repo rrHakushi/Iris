@@ -3,11 +3,8 @@ import { Elysia, ValidationError } from "elysia"
 import { akaromiVault } from "../../src/apps/akaromi/vault/vault.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
 import { signUserJwt } from "../../src/core/utils/auth-crypto"
-import {
-  prisma,
-  type PassCipherType,
-  type PassRepromptType,
-} from "@NamelessLiberty/db"
+import { prisma } from "@NamelessLiberty/db"
+import type { PassCipherType, PassRepromptType } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for Vault Synchronization & Backup
@@ -70,7 +67,7 @@ function setupPrismaMock() {
     select,
     orderBy,
   }: any) => {
-    let result = mockCiphers.filter((c) => {
+    const result = mockCiphers.filter((c) => {
       if (where.userId && c.userId !== where.userId) return false
       if (where.deletedAt === null && c.deletedAt !== null) return false
       if (

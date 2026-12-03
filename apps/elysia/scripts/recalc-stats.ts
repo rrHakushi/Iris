@@ -1,4 +1,5 @@
-import { prisma, type FavoriteType } from "@NamelessLiberty/db"
+import { prisma } from "@NamelessLiberty/db"
+import type { FavoriteType } from "@NamelessLiberty/db"
 
 function initScoreDistribution(): Record<string, number> {
   const dist: Record<string, number> = {}
@@ -169,6 +170,8 @@ async function main() {
             where: { id: targetId },
             data: { favorites: count },
           })
+          break
+        default:
           break
       }
       favoritesUpdated++

@@ -5,16 +5,16 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface MfaVerificationEmailProps` (L14)
+### `interface MfaVerificationEmailProps` (L15)
 
-### `const MfaVerificationEmail` (L20)
+### `const MfaVerificationEmail` (L21)
 
 - **1.** `[Return]`  — `<Html> <Head /> <Preview>{`Your ${appName} verification code is ${code}`}</Preview> <Body style={main}> <Container style={container}> {/* Header */} <Section style={headerSection}> ...`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
-- _None_
+- [constants.ts](../../../constants.md) ([[constants]]) — `EMAIL_EXPIRY_MINUTES`
 
 ### External / Workspace Packages
 - `react` — `React`

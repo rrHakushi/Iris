@@ -1,4 +1,5 @@
 import { t } from "elysia"
+import { HTTP_STATUS } from "../constants"
 
 export const TesseractModel = {
   identityResponse: t.Object({
@@ -38,7 +39,7 @@ export const TesseractModel = {
   unauthorizedError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(401),
+    status: t.Literal(HTTP_STATUS.UNAUTHORIZED),
     detail: t.String(),
     code: t.String(),
     instance: t.Optional(t.String()),
@@ -47,7 +48,7 @@ export const TesseractModel = {
   validationError: t.Object({
     type: t.String(),
     title: t.String(),
-    status: t.Literal(422),
+    status: t.Literal(HTTP_STATUS.UNPROCESSABLE_ENTITY),
     detail: t.String(),
     code: t.String(),
   }),

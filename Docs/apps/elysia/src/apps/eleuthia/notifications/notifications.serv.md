@@ -6,27 +6,27 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface ActionInputDefinition` (L17)
+### `interface ActionInputDefinition` (L15)
 
-### `interface ActionSelectOption` (L26)
+### `interface ActionSelectOption` (L24)
 
-### `interface ActionSelectDefinition` (L33)
+### `interface ActionSelectDefinition` (L31)
 
-### `interface ActionConfirmDefinition` (L42)
+### `interface ActionConfirmDefinition` (L40)
 
-### `interface NotificationContent` (L49)
+### `interface NotificationContent` (L47)
 
-### `interface EncryptedNotificationPayload` (L62)
+### `interface EncryptedNotificationPayload` (L60)
 
-### `interface SendNotificationParams` (L67)
+### `interface SendNotificationParams` (L65)
 
-### `interface ListNotificationsQuery` (L79)
+### `interface ListNotificationsQuery` (L77)
 
-### `type NotificationSendListener` (L89)
+### `type NotificationSendListener` (L87)
 
-### `class EleuthiaNotificationsServ` extends `BaseService` (L93)
+### `class EleuthiaNotificationsServ` extends `BaseService` (L91)
 
-#### `encryptNotificationPayload(content, recipientPublicKeyPem)`: `EncryptedNotificationPayload` (L97)
+#### `encryptNotificationPayload(content, recipientPublicKeyPem)`: `EncryptedNotificationPayload` (L95)
 Encrypts arbitrary notification content using standard RSA-OAEP (2048-bit) and AES-256-GCM.
 
 - **1.** `[Sequence]` Define `targetPublicKey`
@@ -47,19 +47,19 @@ Encrypts arbitrary notification content using standard RSA-OAEP (2048-bit) and A
 - **8.** `[Sequence]` Calls `cipher.getAuthTag` and stores result as `authTag`
 - **9.** `[Sequence]` Define `encryptedData`, `encryptedKeyBuffer`
   ```typescript
-  const encryptedData = `${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted.toString('hex')}`
+  const encryptedData = `${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted.toString("hex")}`
   let encryptedKeyBuffer: Buffer
   ```
 - **10.** `[Try]` Try block
   - **10.1.** `[Sequence]` Assign `encryptedKeyBuffer`
     ```typescript
-    encryptedKeyBuffer = crypto.publicEncrypt( { key: targetPublicKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256', }, aesKey ...
+    encryptedKeyBuffer = crypto.publicEncrypt( { key: targetPublicKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256", }, aesKey ...
     ```
 - **11.** `[Catch]` Catch (`err`)
   - **11.1.** `[Sequence]` Calls `crypto.generateKeyPairSync` and stores result as `{ publicKey }`
   - **11.2.** `[Sequence]` Assign `encryptedKeyBuffer`
     ```typescript
-    encryptedKeyBuffer = crypto.publicEncrypt( { key: publicKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256', }, aesKey ...
+    encryptedKeyBuffer = crypto.publicEncrypt( { key: publicKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256", }, aesKey ...
     ```
 - **12.** `[Sequence]` Define `encryptedKey`
   ```typescript
@@ -73,7 +73,7 @@ Encrypts arbitrary notification content using standard RSA-OAEP (2048-bit) and A
   }
   ```
 
-#### `decryptNotificationPayload(encryptedKeyBase64, encryptedData, privateKeyPem)`: `NotificationContent` (L156)
+#### `decryptNotificationPayload(encryptedKeyBase64, encryptedData, privateKeyPem)`: `NotificationContent` (L157)
 Decrypts an encrypted notification payload using an RSA-OAEP private key.
 
 - **1.** `[Sequence]` Define `parts`
@@ -95,7 +95,7 @@ Decrypts an encrypted notification payload using an RSA-OAEP private key.
 - **10.** `[Sequence]` Calls `Buffer.concat` and stores result as `decrypted`
 - **11.** `[Return]`  — `JSON.parse(decrypted.toString('utf8'))`
 
-#### `createNotification(params)` (L192)
+#### `createNotification(params)` (L198)
 Helper to create, encrypt, persist, and send a new encrypted notification.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -106,7 +106,7 @@ Helper to create, encrypt, persist, and send a new encrypted notification.
 - **3.** `[If]` `!userPublicKey || !userPublicKey.includes('BEGIN')`
   - **3.1.** `[Sequence]` Define `msg`
     ```typescript
-    const msg = `User ${params.userId} does not have a valid RSA public key (found: ${userPublicKey ? 'legacy/invalid' : 'none'}).`
+    const msg = `User ${params.userId} does not have a valid RSA public key (found: ${userPublicKey ? "legacy/invalid" : "none"}).`
     ```
   - **3.2.** `[Warning]` Logs warning — `[EleuthiaNotifications] ${msg}`
   - **3.3.** `[Error]` Throws `Error` — msg
@@ -123,7 +123,7 @@ Helper to create, encrypt, persist, and send a new encrypted notification.
   - **8.1.** `[Warning]` Logs warning — `Failed to dispatch real-time notification over WebSocket: ${err}`
 - **9.** `[Return]`  — `notification`
 
-#### `listNotifications(userId, query)` (L254)
+#### `listNotifications(userId, query)` (L262)
 Get notifications for authenticated user (10 per page default).
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -136,7 +136,7 @@ Get notifications for authenticated user (10 per page default).
 - **5.** `[If]` `query?.isRead !== undefined`
   - **5.1.** `[Sequence]` Define `isReadVal`
     ```typescript
-    const isReadVal = typeof query.isRead === 'string' ? query.isRead === 'true' : Boolean(query.isRead)
+    const isReadVal = typeof query.isRead === "string" ? query.isRead === "true" : Boolean(query.isRead)
     ```
   - **5.2.** `[Sequence]` Assign `notifQuery`
     ```typescript
@@ -155,7 +155,7 @@ Get notifications for authenticated user (10 per page default).
 - **8.** `[If]` `query?.priority`
   - **8.1.** `[Sequence]` Assign `notifQuery`
     ```typescript
-    notifQuery = notifQuery.where({ priority: query.priority as NotificationPriority })
+    notifQuery = notifQuery.where({ priority: query.priority as NotificationPriority, })
     ```
 - **9.** `[If]` `query?.type`
   - **9.1.** `[Sequence]` Assign `notifQuery`
@@ -186,13 +186,13 @@ Get notifications for authenticated user (10 per page default).
   }
   ```
 
-#### `deleteAllNotifications(userId, query)` (L331)
+#### `deleteAllNotifications(userId, query)` (L344)
 Delete all notifications for authenticated user.
 
 - **1.** `[Sequence]` Database `query` on `Notification` and stores it as `delQuery`
 - **2.** `[Sequence]` Define `onlyRead`
   ```typescript
-  const onlyRead = typeof query?.onlyRead === 'string' ? query.onlyRead === 'true' : Boolean(query?.onlyRead)
+  const onlyRead = typeof query?.onlyRead === "string" ? query.onlyRead === "true" : Boolean(query?.onlyRead)
   ```
 - **3.** `[If]` `onlyRead`
   - **3.1.** `[Sequence]` Assign `delQuery`
@@ -214,7 +214,7 @@ Delete all notifications for authenticated user.
   }
   ```
 
-#### `getNotification(userId, notificationId, secretKey)` (L360)
+#### `getNotification(userId, notificationId, secretKey)` (L380)
 Get single notification details strictly by notification ID. If secretKey is provided, optionally decrypts and returns content.
 
 - **1.** `[Sequence]` Database `first` on `Notification` and stores it as `notification`
@@ -228,7 +228,7 @@ Get single notification details strictly by notification ID. If secretKey is pro
   - **4.1.** `[Try]` Try block
     - **4.1.1.** `[Sequence]` Assign `decryptedContent`
       ```typescript
-      decryptedContent = this.decryptNotificationPayload( notification.encryptedKey, notification.encryptedData, typeof secretKey === 'string' ? secretKey : Buffer.from(secretKey).toString('utf8') )
+      decryptedContent = this.decryptNotificationPayload( notification.encryptedKey, notification.encryptedData, typeof secretKey === "string" ? secretKey : Buffer.from(secretKey).toString("utf8") )
       ```
   - **4.2.** `[Catch]` Catch (`err`)
     - **4.2.1.** `[Warning]` Logs warning — `Failed to decrypt notification ${notification.id}: ${err}`
@@ -258,7 +258,7 @@ Get single notification details strictly by notification ID. If secretKey is pro
   }
   ```
 
-#### `deleteNotification(userId, notificationId)` (L411)
+#### `deleteNotification(userId, notificationId)` (L439)
 Delete single notification strictly by notification ID.
 
 - **1.** `[Sequence]` Database `first` on `Notification` and stores it as `notification`
@@ -279,7 +279,7 @@ Delete single notification strictly by notification ID.
   }
   ```
 
-#### `executeNotificationAction(userId, notificationId, body)` (L437)
+#### `executeNotificationAction(userId, notificationId, body)` (L474)
 Execute an interactive action on a notification.
 
 - **1.** `[Sequence]` Database `first` on `Notification` and stores it as `notification`
@@ -293,13 +293,13 @@ Execute an interactive action on a notification.
 - **4.** `[If]` `normAction === 'REJECT' || normAction === 'DECLINE'`
   - **4.1.** `[Sequence]` Assign `actionStatus`
     ```typescript
-    actionStatus = 'REJECTED'
+    actionStatus = "REJECTED"
     ```
 - **5.** `[Else]` Otherwise
   - **5.1.** `[If]` `normAction === 'SUBMIT'`
     - **5.1.1.** `[Sequence]` Assign `actionStatus`
       ```typescript
-      actionStatus = 'SUBMITTED'
+      actionStatus = "SUBMITTED"
       ```
 - **6.** `[Sequence]` Database `update` on `Notification` and stores it as `updated`
 - **7.** `[If]` `!updated`
@@ -313,9 +313,15 @@ Execute an interactive action on a notification.
   - **9.2.** `[If]` `otherId`
     - **9.2.1.** `[Try]` Try block
       - **9.2.1.1.** `[Sequence]` Database `first` on `User` and stores it as `userRecord`
-      - **9.2.1.2.** `[Sequence]` Calls `import` and stores result as `{ hasPermission, IRISFlags }`
+      - **9.2.1.2.** `[Sequence]` Define `{ hasPermission, IRISFlags }`
+        ```typescript
+        const { hasPermission, IRISFlags } = await import("@NamelessLiberty/permissions")
+        ```
       - **9.2.1.3.** `[Sequence]` Calls `hasPermission` and stores result as `isAdmin`
-      - **9.2.1.4.** `[Sequence]` Calls `import` and stores result as `{ BorealisOtherServ }`
+      - **9.2.1.4.** `[Sequence]` Define `{ BorealisOtherServ }`
+        ```typescript
+        const { BorealisOtherServ } = await import("../../borealis/other/other.serv")
+        ```
       - **9.2.1.5.** `[Sequence]` Calls `BorealisOtherServ.forkItem`
     - **9.2.2.** `[Catch]` Catch (`forkErr`)
       - **9.2.2.1.** `[Warning]` Logs warning — `Failed to fork item on notification action: ${forkErr}`
@@ -335,7 +341,7 @@ Execute an interactive action on a notification.
   }
   ```
 
-#### `markNotificationRead(userId, notificationId)` (L508)
+#### `markNotificationRead(userId, notificationId)` (L562)
 Mark single notification as read strictly by notification ID.
 
 - **1.** `[Sequence]` Database `first` on `Notification` and stores it as `notification`
@@ -368,7 +374,7 @@ Mark single notification as read strictly by notification ID.
   }
   ```
 
-#### `markAllRead(userId)` (L549)
+#### `markAllRead(userId)` (L614)
 Mark all notifications as read for authenticated user.
 
 - **1.** `[Sequence]` Database `query` on `Notification` and stores it as `markedCount`
@@ -385,22 +391,22 @@ Mark all notifications as read for authenticated user.
   }
   ```
 
-#### `countUnread(userId)`: `Promise<number>` (L575)
+#### `countUnread(userId)`: `Promise<number>` (L642)
 Count unread notifications for a user.
 
 - **1.** `[Return]`  — `await countOf(prisma.orm.public.Notification.where({ userId, isRead: false, }))`
 
-#### `onSend(listener)`: `() => void` (L585)
+#### `onSend(listener)`: `() => void` (L654)
 Subscribe to new notification send events.
 
 - **1.** `[Sequence]` Calls `sendListeners.add`
 - **2.** `[Return]`  — `() => sendListeners.delete(listener)`
 
-### `const NotificationService` (L603)
+### `const NotificationService` (L673)
 
 Convenience alias
 
-### `const notificationService` (L604)
+### `const notificationService` (L674)
 
 Convenience alias
 
@@ -413,7 +419,8 @@ Convenience alias
 
 ### External / Workspace Packages
 - `node:crypto` — `crypto`
-- `@NamelessLiberty/db` — `prisma`, `countOf`, `toDate`, `NotificationType`, `NotificationPriority`, `NotificationActionStatus`
+- `@NamelessLiberty/db` — `prisma`, `countOf`, `toDate`
+- `@NamelessLiberty/db` — `NotificationType`, `NotificationPriority`, `NotificationActionStatus`
 - `@NamelessLiberty/logger` — `LogFactory`
 
 ### Called By / Imported By

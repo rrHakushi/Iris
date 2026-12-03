@@ -1,12 +1,6 @@
 import { BaseBorealisMediaService } from "../_shared/base-media.serv"
-import {
-  prisma,
-  countOf,
-  or,
-  and,
-  toDate,
-  type MediaType,
-} from "@NamelessLiberty/db"
+import { prisma, countOf, or, and, toDate } from "@NamelessLiberty/db"
+import type { MediaType } from "@NamelessLiberty/db"
 import { NotFound } from "../../../core/errors/http-errors"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { MediaQueueManager } from "../sync/media.queue"
@@ -283,7 +277,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
       throw new NotFound(`TV show with ID ${id} not found`)
     }
 
-    if (tv.tvdbUpdatedAt == null && tv.tvDBId) {
+    if (!tv.tvdbUpdatedAt && tv.tvDBId) {
       await MediaEntitySyncer.syncTv(id, tv.tvDBId).catch(() => {})
       tv = (await load()) ?? tv
     }

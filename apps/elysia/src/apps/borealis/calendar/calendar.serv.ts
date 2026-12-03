@@ -1,3 +1,4 @@
+import { CACHE_TTL } from "../../../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { prisma, and, or, toDate } from "@NamelessLiberty/db"
 import { cache } from "../../../core/utils/cache"
@@ -42,8 +43,6 @@ export interface CalendarResponse {
     counts: Record<string, number>
   }
 }
-
-const CALENDAR_CACHE_TTL = 24 * 60 * 60 // 24 hours
 
 const TYPE_ALIAS_MAP: Record<string, CalendarMediaType> = {
   movies: "movie",
@@ -759,7 +758,7 @@ export class BorealisCalendarServ extends BaseService {
           },
         }
       },
-      CALENDAR_CACHE_TTL
+      CACHE_TTL.ONE_DAY_SECONDS
     )
   }
 }

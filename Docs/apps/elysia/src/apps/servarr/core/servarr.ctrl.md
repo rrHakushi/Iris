@@ -76,349 +76,349 @@
 | `PUT` | `/sonarr/episode/monitor` | Batch toggle episode monitor state | Servarr - Sonarr | body: `ServarrModel.episodeMonitorBody` | `200`: `ServarrModel.episodeMonitorResponse`<br>`401`: `ServarrModel.unauthorizedError`<br>`422`: `ServarrModel.validationError` | `ServarrServ.setEpisodeMonitoring` |
 | `PUT` | `/sonarr/episode/:id` | Update episode details | Servarr - Sonarr | params: `ServarrModel.idParam`<br>body: `ServarrModel.sonarrEpisodeUpdateBody` | `200`: `ServarrModel.sonarrEpisodeUpdateResponse`<br>`401`: `ServarrModel.unauthorizedError`<br>`422`: `ServarrModel.validationError` | `ServarrServ.updateSonarrEpisode` |
 
-### `GET /blocklist` (L8)
+### `GET /blocklist` (L10)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.blocklistQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getBlocklist(app, user.id, query)`
 
-### `DELETE /blocklist` (L8)
+### `DELETE /blocklist` (L10)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.deleteBlocklistQuery`, body: `ServarrModel.deleteBlocklistBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.deleteBlocklist(app, user.id, query, ...)`
 
-### `POST /command` (L8)
+### `POST /command` (L10)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `ServarrModel.commandBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.executeCommand(app, user.id, body)`
 
-### `GET /files` (L8)
+### `GET /files` (L10)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.filesQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getFiles(app, user.id, query)`
 
-### `DELETE /files` (L8)
+### `DELETE /files` (L10)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.deleteFileQuery`, body: `ServarrModel.deleteFileBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.deleteFile(app, user.id, query, ...)`
 
-### `GET /history` (L8)
+### `GET /history` (L10)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.historyQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getHistory(app, user.id, query)`
 
-### `GET /indexer` (L8)
+### `GET /indexer` (L10)
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await ServarrServ.getIndexers(app, user.id)`
 
-### `GET /library` (L8)
+### `GET /library` (L10)
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await ServarrServ.getLibrary(app, user.id)`
 
-### `GET /lookup` (L8)
+### `GET /lookup` (L10)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.lookupQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.lookup(app, user.id, query)`
 
-### `POST /lookup` (L8)
+### `POST /lookup` (L10)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `ServarrModel.addLookupBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.addMedia(app, user.id, body)`
 
-### `PUT /manage` (L8)
+### `PUT /manage` (L10)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `ServarrModel.managePutBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.bulkUpdate(app, user.id, body)`
 
-### `DELETE /manage` (L8)
+### `DELETE /manage` (L10)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `ServarrModel.manageDeleteBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.bulkDelete(app, user.id, body)`
 
-### `GET /manualimport` (L205)
+### `GET /manualimport` (L236)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.manualImportQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getManualImport(app, user.id, query)`
 
-### `POST /manualimport` (L205)
+### `POST /manualimport` (L236)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `ServarrModel.manualImportBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.executeManualImport(app, user.id, body)`
 
-### `GET /queue` (L205)
+### `GET /queue` (L236)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.queueQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getQueue(app, user.id, query)`
 
-### `DELETE /queue` (L205)
+### `DELETE /queue` (L236)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.deleteQueueQuery`, body: `ServarrModel.deleteQueueBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.deleteQueue(app, user.id, query, ...)`
 
-### `GET /release` (L205)
+### `GET /release` (L236)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.releaseQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getReleases(app, user.id, query)`
 
-### `POST /release` (L205)
+### `POST /release` (L236)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `ServarrModel.grabReleaseBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.grabRelease(app, user.id, body)`
 
-### `GET /rename` (L205)
+### `GET /rename` (L236)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.renameQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getRenamePreview(app, user.id, query)`
 
-### `POST /rename` (L205)
+### `POST /rename` (L236)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `ServarrModel.renameBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.executeRename(app, user.id, body)`
 
-### `GET /wanted/cutoff` (L205)
+### `GET /wanted/cutoff` (L236)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.wantedQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getWantedCutoff(app, user.id, query)`
 
-### `GET /wanted/missing` (L205)
+### `GET /wanted/missing` (L236)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `ServarrModel.wantedQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getWantedMissing(app, user.id, query)`
 
-### `GET /:app/blocklist` (L370)
+### `GET /:app/blocklist` (L431)
 Fetches blacklisted releases that failed or were manually rejected.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.blocklistQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getBlocklist(app, user.id, query)`
 
-### `DELETE /:app/blocklist` (L370)
+### `DELETE /:app/blocklist` (L431)
 Removes one or more releases from the blocklist to allow re-downloading.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.deleteBlocklistQuery`, body: `ServarrModel.deleteBlocklistBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.deleteBlocklist(app, user.id, query, ...)`
 
-### `POST /:app/command` (L370)
+### `POST /:app/command` (L431)
 Triggers maintenance commands (Refresh, RssSync, MissingSearch, RenameFiles, etc.).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, body: `ServarrModel.commandBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.executeCommand(app, user.id, body)`
 
-### `GET /:app/files` (L370)
+### `GET /:app/files` (L431)
 Fetches downloaded media files and media info for a movie or TV series.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.filesQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getFiles(app, user.id, query)`
 
-### `DELETE /:app/files` (L370)
+### `DELETE /:app/files` (L431)
 Deletes a specific movie or episode media file from disk.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.deleteFileQuery`, body: `ServarrModel.deleteFileBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.deleteFile(app, user.id, query, ...)`
 
-### `GET /:app/history` (L370)
+### `GET /:app/history` (L431)
 Fetches audit log of grab, import, upgrade, and file deletion events.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.historyQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getHistory(app, user.id, query)`
 
-### `GET /:app/indexer` (L370)
+### `GET /:app/indexer` (L431)
 Returns configured torrent/usenet indexers.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getIndexers(app, user.id)`
 
-### `GET /:app/library` (L370)
+### `GET /:app/library` (L431)
 Fetches added media library directly from the connected instance with local database fallback.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getLibrary(app, user.id)`
 
-### `GET /:app/lookup` (L370)
+### `GET /:app/lookup` (L431)
 Searches for new media items to add, including root folders and quality profiles.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.lookupQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.lookup(app, user.id, query)`
 
-### `POST /:app/lookup` (L370)
+### `POST /:app/lookup` (L431)
 Adds a new media item to library.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, body: `ServarrModel.addLookupBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.addMedia(app, user.id, body)`
 
-### `PUT /:app/manage` (L370)
+### `PUT /:app/manage` (L431)
 Mass edits media items (monitored, profile, series type, root folder).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, body: `ServarrModel.managePutBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.bulkUpdate(app, user.id, body)`
 
-### `DELETE /:app/manage` (L370)
+### `DELETE /:app/manage` (L431)
 Mass deletes media items from library.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, body: `ServarrModel.manageDeleteBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.bulkDelete(app, user.id, body)`
 
-### `GET /:app/manualimport` (L694)
+### `GET /:app/manualimport` (L755)
 Scans a folder or download for manual importing.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.manualImportQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getManualImport(app, user.id, query)`
 
-### `POST /:app/manualimport` (L694)
+### `POST /:app/manualimport` (L755)
 Imports selected files into library.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, body: `ServarrModel.manualImportBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.executeManualImport(app, user.id, body)`
 
-### `GET /:app/queue` (L694)
+### `GET /:app/queue` (L755)
 Fetches active and queued downloads.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.queueQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getQueue(app, user.id, query)`
 
-### `DELETE /:app/queue` (L694)
+### `DELETE /:app/queue` (L755)
 Cancels or removes a queued download item.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.deleteQueueQuery`, body: `ServarrModel.deleteQueueBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.deleteQueue(app, user.id, query, ...)`
 
-### `GET /:app/release` (L694)
+### `GET /:app/release` (L755)
 Searches indexers for available releases (interactive search).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.releaseQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getReleases(app, user.id, query)`
 
-### `POST /:app/release` (L694)
+### `POST /:app/release` (L755)
 Instructs the application to download a specific release.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, body: `ServarrModel.grabReleaseBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.grabRelease(app, user.id, body)`
 
-### `GET /:app/rename` (L694)
+### `GET /:app/rename` (L755)
 Returns preview diff of proposed filename changes for media files.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.renameQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getRenamePreview(app, user.id, query)`
 
-### `POST /:app/rename` (L694)
+### `POST /:app/rename` (L755)
 Applies standard naming conventions to selected files.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, body: `ServarrModel.renameBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.executeRename(app, user.id, body)`
 
-### `GET /:app/wanted/cutoff` (L900)
+### `GET /:app/wanted/cutoff` (L962)
 Fetches media whose file quality is below the profile cutoff.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.wantedQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getWantedCutoff(app, user.id, query)`
 
-### `GET /:app/wanted/missing` (L900)
+### `GET /:app/wanted/missing` (L962)
 Fetches monitored media that is missing from disk.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.appParam`, query: `ServarrModel.wantedQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getWantedMissing(app, user.id, query)`
 
-### `GET /radarr/movies` (L900)
+### `GET /radarr/movies` (L962)
 Fetches Radarr movie import feed based on user settings and library.
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await ServarrServ.getRadarrMoviesFeed(user.id)`
 
-### `GET /radarr/movies/anime` (L900)
+### `GET /radarr/movies/anime` (L962)
 Fetches Radarr anime movie import feed based on user settings and library.
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await ServarrServ.getRadarrAnimeMoviesFeed(user.id)`
 
-### `GET /radarr/movies/anime/api/v3/movie` (L900)
+### `GET /radarr/movies/anime/api/v3/movie` (L962)
 Emulates Radarr movie endpoint for anime movie import lists.
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await ServarrServ.getRadarrAnimeMoviesFeed(user.id)`
 
-### `GET /radarr/movies/anime/api/v3/qualityprofile` (L900)
+### `GET /radarr/movies/anime/api/v3/qualityprofile` (L962)
 Returns mock quality profiles for Radarr list validation.
 
 - **1.** `[Return]` Returns expression — `ServarrServ.getQualityProfiles()`
 
-### `GET /radarr/movies/anime/api/v3/system/status` (L900)
+### `GET /radarr/movies/anime/api/v3/system/status` (L962)
 Returns mock system status for Radarr list validation.
 
 - **1.** `[Return]` Returns expression — `ServarrServ.getSystemStatus()`
 
-### `GET /radarr/movies/api/v3/movie` (L900)
+### `GET /radarr/movies/api/v3/movie` (L962)
 Emulates Radarr movie endpoint for standard movie import lists.
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await ServarrServ.getRadarrMoviesFeed(user.id)`
 
-### `GET /radarr/movies/api/v3/qualityprofile` (L900)
+### `GET /radarr/movies/api/v3/qualityprofile` (L962)
 Returns mock quality profiles for Radarr list validation.
 
 - **1.** `[Return]` Returns expression — `ServarrServ.getQualityProfiles()`
 
-### `GET /radarr/movies/api/v3/system/status` (L900)
+### `GET /radarr/movies/api/v3/system/status` (L962)
 Returns mock system status for Radarr list validation.
 
 - **1.** `[Return]` Returns expression — `ServarrServ.getSystemStatus()`
 
-### `GET /radarr/movies/:id` (L900)
+### `GET /radarr/movies/:id` (L962)
 Fetches full movie data, media info, and disk files.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.idParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getRadarrMovieById(user.id, Number(id))`
 
-### `PUT /radarr/movies/:id` (L900)
+### `PUT /radarr/movies/:id` (L962)
 Updates movie metadata, monitoring, or profile configuration.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.idParam`, body: `ServarrModel.radarrMovieUpdateBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.updateRadarrMovie(user.id, Number(id), body)`
 
-### `DELETE /radarr/movies/:id` (L900)
+### `DELETE /radarr/movies/:id` (L962)
 Removes movie and optionally deletes files from disk.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.idParam`, query: `ServarrModel.deleteItemQuery`, body: `ServarrModel.deleteItemBody`
@@ -430,65 +430,65 @@ Removes movie and optionally deletes files from disk.
   ```
 - **4.** `[Return]`  — `await ServarrServ.deleteRadarrMovie(user.id, Number(id), { deleteFiles, addImportListExclusion: addExclusion, })`
 
-### `GET /sonarr/anime` (L1188)
+### `GET /sonarr/anime` (L1252)
 Fetches Sonarr anime series import feed based on user settings and library.
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await ServarrServ.getSonarrAnimeFeed(user.id)`
 
-### `GET /sonarr/anime/api/v3/series` (L1188)
+### `GET /sonarr/anime/api/v3/series` (L1252)
 Emulates Sonarr series endpoint for anime series import lists.
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await ServarrServ.getSonarrAnimeFeed(user.id)`
 
-### `GET /sonarr/anime/api/v3/qualityprofile` (L1188)
+### `GET /sonarr/anime/api/v3/qualityprofile` (L1252)
 Returns mock quality profiles for Sonarr list validation.
 
 - **1.** `[Return]` Returns expression — `ServarrServ.getQualityProfiles()`
 
-### `GET /sonarr/anime/api/v3/system/status` (L1188)
+### `GET /sonarr/anime/api/v3/system/status` (L1252)
 Returns mock system status for Sonarr list validation.
 
 - **1.** `[Return]` Returns expression — `ServarrServ.getSystemStatus()`
 
-### `GET /sonarr/tv` (L1188)
+### `GET /sonarr/tv` (L1252)
 Fetches Sonarr TV series import feed based on user settings and library.
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await ServarrServ.getSonarrTvFeed(user.id)`
 
-### `GET /sonarr/tv/api/v3/series` (L1188)
+### `GET /sonarr/tv/api/v3/series` (L1252)
 Emulates Sonarr series endpoint for TV series import lists.
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await ServarrServ.getSonarrTvFeed(user.id)`
 
-### `GET /sonarr/tv/api/v3/qualityprofile` (L1188)
+### `GET /sonarr/tv/api/v3/qualityprofile` (L1252)
 Returns mock quality profiles for Sonarr list validation.
 
 - **1.** `[Return]` Returns expression — `ServarrServ.getQualityProfiles()`
 
-### `GET /sonarr/tv/api/v3/system/status` (L1188)
+### `GET /sonarr/tv/api/v3/system/status` (L1252)
 Returns mock system status for Sonarr list validation.
 
 - **1.** `[Return]` Returns expression — `ServarrServ.getSystemStatus()`
 
-### `GET /sonarr/series/:id` (L1188)
+### `GET /sonarr/series/:id` (L1252)
 Fetches full series data, season/episode list, and episode files.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.idParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.getSonarrSeriesById(user.id, Number(id))`
 
-### `PUT /sonarr/series/:id` (L1188)
+### `PUT /sonarr/series/:id` (L1252)
 Updates series metadata, monitoring, or profile configuration.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.idParam`, body: `ServarrModel.sonarrSeriesUpdateBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.updateSonarrSeries(user.id, Number(id), body)`
 
-### `DELETE /sonarr/series/:id` (L1188)
+### `DELETE /sonarr/series/:id` (L1252)
 Removes series and optionally deletes files from disk.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.idParam`, query: `ServarrModel.deleteItemQuery`, body: `ServarrModel.deleteItemBody`
@@ -500,14 +500,14 @@ Removes series and optionally deletes files from disk.
   ```
 - **4.** `[Return]`  — `await ServarrServ.deleteSonarrSeries(user.id, Number(id), { deleteFiles, addImportListExclusion: addExclusion, })`
 
-### `PUT /sonarr/episode/monitor` (L1188)
+### `PUT /sonarr/episode/monitor` (L1252)
 Enables or disables monitoring for a list of episode IDs.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `ServarrModel.episodeMonitorBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await ServarrServ.setEpisodeMonitoring(user.id, body.episodeIds, body.monitored)`
 
-### `PUT /sonarr/episode/:id` (L1188)
+### `PUT /sonarr/episode/:id` (L1252)
 Updates episode properties, including monitoring status.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `ServarrModel.idParam`, body: `ServarrModel.sonarrEpisodeUpdateBody`
@@ -516,7 +516,7 @@ Updates episode properties, including monitoring status.
 
 ## Exported Types, Methods & Algorithms
 
-### `const servarrController` (L1472)
+### `const servarrController` (L1538)
 
 ## Dependencies & Call Graph
 
@@ -530,4 +530,4 @@ Updates episode properties, including monitoring status.
 - `elysia` — `Elysia`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_38`
+- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_40`

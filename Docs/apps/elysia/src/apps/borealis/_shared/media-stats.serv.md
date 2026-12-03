@@ -6,7 +6,7 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `function initScoreDistribution` (L7)
+### `function initScoreDistribution` (L8)
 
 - **1.** `[Sequence]` Define `dist`
   ```typescript
@@ -19,9 +19,9 @@
     ```
 - **3.** `[Return]`  — `dist`
 
-### `interface EntryItem` (L15)
+### `interface EntryItem` (L16)
 
-### `function computeMediaStats` (L20)
+### `function computeMediaStats` (L21)
 
 - **1.** `[Sequence]` Define `popularity`, `statusDistribution`
   ```typescript
@@ -80,9 +80,9 @@
   }
   ```
 
-### `class MediaStatsServ` extends `BaseService` (L59)
+### `class MediaStatsServ` extends `BaseService` (L62)
 
-#### `recalculateMediaStats(mediaType, mediaId)`: `Promise<void>` (L64)
+#### `recalculateMediaStats(mediaType, mediaId)`: `Promise<void>` (L67)
 Recalculates community statistics (averageScore, popularity, totalScoreSum, scoredCount, statusDistribution, scoreDistribution) for a single media item.
 
 - **1.** `[Sequence]` Define `normType`
@@ -104,7 +104,7 @@ Recalculates community statistics (averageScore, popularity, totalScoreSum, scor
 - **3.** `[Catch]` Catch (`err`)
   - **3.1.** `[Sequence]` Calls `logger.error`
 
-#### `recalculateFavoritesCount(favoriteType, targetId)`: `Promise<void>` (L157)
+#### `recalculateFavoritesCount(favoriteType, targetId)`: `Promise<void>` (L169)
 Recalculates the exact favorite count for a target entity from the Favorite table.
 
 - **1.** `[Sequence]` Define `normType`
@@ -147,7 +147,8 @@ Recalculates the exact favorite count for a target entity from the Favorite tabl
 - [core/base/base.serv.ts](../../../core/base/base.serv.md) ([[core/base/base.serv]]) — `BaseService`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `countOf`, `FavoriteType`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `countOf`
+- `@NamelessLiberty/db` — `FavoriteType`, `MediaType`
 - `@NamelessLiberty/logger` — `LogFactory`, `c`
 
 ### Called By / Imported By

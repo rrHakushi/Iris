@@ -46,62 +46,62 @@ Enqueues background metadata refresh from external sources.
 - **2.** `[Sequence]` Calls `userSession.requireUser`
 - **3.** `[Return]`  — `await BorealisAnimeServ.refresh(animeId)`
 
-### `GET /:animeId/similar` (L88)
+### `GET /:animeId/similar` (L92)
 Retrieves algorithmic similarity recommendations (default 24 items).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisAnimeModel.param`, query: `BorealisAnimeModel.similarQuery`
 - **2.** `[Return]`  — `await BorealisAnimeServ.getSimilar(animeId, query?.limit)`
 
-### `GET /:animeId/relations` (L88)
+### `GET /:animeId/relations` (L92)
 Retrieves cross-media relations and franchise connections.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisAnimeModel.param`
 - **2.** `[Return]`  — `await BorealisAnimeServ.getRelations(animeId)`
 
-### `GET /:animeId/characters` (L88)
+### `GET /:animeId/characters` (L92)
 Retrieves character cast and voice actor mappings.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisAnimeModel.param`
 - **2.** `[Return]`  — `await BorealisAnimeServ.getCharacters(animeId)`
 
-### `GET /:animeId/staff` (L88)
+### `GET /:animeId/staff` (L92)
 Retrieves production staff and credits.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisAnimeModel.param`
 - **2.** `[Return]`  — `await BorealisAnimeServ.getStaff(animeId)`
 
-### `GET /:animeId/episodes` (L172)
+### `GET /:animeId/episodes` (L178)
 Retrieves list of anime episodes.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisAnimeModel.param`
 - **2.** `[Return]`  — `await BorealisAnimeServ.getEpisodes(animeId)`
 
-### `GET /:animeId/images` (L172)
+### `GET /:animeId/images` (L178)
 Retrieves poster, banner, and image gallery.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisAnimeModel.param`
 - **2.** `[Return]`  — `await BorealisAnimeServ.getImages(animeId)`
 
-### `GET /:animeId/stats` (L172)
+### `GET /:animeId/stats` (L178)
 Retrieves score distribution, status counts, and aggregate metrics.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisAnimeModel.param`
 - **2.** `[Return]`  — `await BorealisAnimeServ.getStats(animeId)`
 
-### `GET /:animeId/friends` (L172)
+### `GET /:animeId/friends` (L178)
 Retrieves friends tracking status and standardized primary/secondary progress.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisAnimeModel.param`
 - **2.** `[Sequence]` Calls `userSession.getUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisAnimeServ.getFriends(animeId, user?.id)`
 
-### `GET /:animeId/people` (L256)
+### `GET /:animeId/people` (L264)
 Retrieves paginated public user list entries for this anime item.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisAnimeModel.param`, query: `BorealisAnimeModel.peopleQuery`
 - **2.** `[Return]`  — `await BorealisAnimeServ.getPeople(animeId, query)`
 
-### `GET /:animeId/recommendations` (L256)
+### `GET /:animeId/recommendations` (L264)
 Retrieves user community recommendations.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisAnimeModel.param`
@@ -109,7 +109,7 @@ Retrieves user community recommendations.
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisAnime` (L300)
+### `const borealisAnime` (L309)
 
 ## Dependencies & Call Graph
 

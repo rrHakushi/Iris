@@ -251,7 +251,9 @@ export abstract class EleuthiaOAuthServ extends BaseService {
         const [u, p] = decoded.split(":")
         if (u && !effectiveClientId) effectiveClientId = u
         if (p && !effectiveClientSecret) effectiveClientSecret = p
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     }
 
     const { grant_type } = body

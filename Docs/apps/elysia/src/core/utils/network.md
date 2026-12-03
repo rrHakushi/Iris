@@ -58,7 +58,7 @@ Checks whether an IPv4 or IPv6 address belongs to loopback, private, link-local,
   - **6.5.** `[Return]`  — `false`
 - **7.** `[Return]`  — `false`
 
-### `function normalizeIpAddress` (L52)
+### `function normalizeIpAddress` (L60)
 
 Normalizes raw IP strings by stripping brackets, port suffixes, and IPv4-mapped prefixes.
 
@@ -79,7 +79,7 @@ Normalizes raw IP strings by stripping brackets, port suffixes, and IPv4-mapped 
   - **4.1.** `[If]` `ip.includes('.') && ip.includes(':')`
     - **4.1.1.** `[Sequence]` Assign `ip`
       ```typescript
-      ip = ip.split(':')[0] || ip
+      ip = ip.split(":")[0] || ip
       ```
 - **5.** `[Sequence]` Calls `ip.indexOf` and stores result as `zoneIdx`
 - **6.** `[If]` `zoneIdx !== -1`
@@ -94,7 +94,7 @@ Normalizes raw IP strings by stripping brackets, port suffixes, and IPv4-mapped 
     ```
 - **8.** `[Return]`  — `ip.trim()`
 
-### `function extractTrustedClientIp` (L75)
+### `function extractTrustedClientIp` (L83)
 
 Extracts client IP from forwarded headers ONLY when the immediate peer is a trusted proxy or `TRUST_PROXY=true` is explicitly configured.
 
@@ -117,7 +117,7 @@ Extracts client IP from forwarded headers ONLY when the immediate peer is a trus
     - **3.6.1.** `[Return]`  — `realIp`
 - **4.** `[Return]`  — `peerIp || 'unknown'`
 
-### `function assertSafeExternalUrl` (L104)
+### `function assertSafeExternalUrl` (L115)
 
 Validates that a target URL is a safe public HTTP(S) URL and does not resolve to loopback, link-local, metadata, or private RFC1918/ULA addresses (SSRF protection).
 
@@ -161,7 +161,7 @@ Validates that a target URL is a safe public HTTP(S) URL and does not resolve to
   - **12.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Remote hostname resolves to a restricted network address'
 - **13.** `[Return]`  — `parsed`
 
-### `function validateReturnToUrl` (L158)
+### `function validateReturnToUrl` (L178)
 
 Validates a `returnTo` redirect target against relative paths or allowlisted application origins. Prevents Open Redirect vulnerabilities on OAuth callbacks.
 
@@ -222,4 +222,3 @@ Validates a `returnTo` redirect target against relative paths or allowlisted app
 - [apps/borealis/lists/_base/base-list.serv.ts](../../apps/borealis/lists/_base/base-list.serv.md) ([[apps/borealis/lists/_base/base-list.serv]]) — `assertSafeExternalUrl`
 - [apps/eleuthia/connections/connections.ctrl.ts](../../apps/eleuthia/connections/connections.ctrl.md) ([[apps/eleuthia/connections/connections.ctrl]]) — `validateReturnToUrl`
 - [apps/tesseract/signaling/tesseract.serv.ts](../../apps/tesseract/signaling/tesseract.serv.md) ([[apps/tesseract/signaling/tesseract.serv]]) — `extractTrustedClientIp`, `isPrivateOrLoopbackIp`, `normalizeIpAddress`
-- [core/plugins/rate-limiter.ts](../plugins/rate-limiter.md) ([[core/plugins/rate-limiter]]) — `extractTrustedClientIp`

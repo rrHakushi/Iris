@@ -22,25 +22,25 @@
   - **5.1.** `[Return]`  — ``https://artworks.thetvdb.com${trimmed}``
 - **6.** `[Return]`  — ``https://artworks.thetvdb.com/${trimmed}``
 
-### `interface TvdbCharacter` (L15)
+### `interface TvdbCharacter` (L16)
 
-### `interface TvdbEpisode` (L28)
+### `interface TvdbEpisode` (L29)
 
-### `interface TvdbCompany` (L41)
+### `interface TvdbCompany` (L42)
 
-### `interface TvdbSearchItem` (L47)
+### `interface TvdbSearchItem` (L48)
 
-### `interface TvdbSeriesPayload` (L62)
+### `interface TvdbSeriesPayload` (L63)
 
-### `interface TvdbMoviePayload` (L127)
+### `interface TvdbMoviePayload` (L131)
 
-### `class TheTVDBProvider` extends `BaseMediaProvider` (L181)
+### `class TheTVDBProvider` extends `BaseMediaProvider` (L188)
 
-#### `constructor()` (L182)
+#### `constructor()` (L189)
 
 - _No executable statements_
 
-#### `getApiKey()`: `string` (L191)
+#### `getApiKey()`: `string` (L198)
 
 - **1.** `[Sequence]` Define `key`
   ```typescript
@@ -50,7 +50,7 @@
   - **2.1.** `[Error]` Throws `Error` — '[TheTVDBProvider] Missing required environment variable: TVDB_API_KEY'
 - **3.** `[Return]`  — `key`
 
-#### `waitForRateLimit()`: `Promise<void>` (L199)
+#### `waitForRateLimit()`: `Promise<void>` (L208)
 
 - **1.** `[Sequence]` Calls `Date.now` and stores result as `now`
 - **2.** `[Sequence]` Define `elapsed`
@@ -63,7 +63,7 @@
   this.lastRequestTime = Date.now()
   ```
 
-#### `getValidToken()`: `Promise<string>` (L208)
+#### `getValidToken()`: `Promise<string>` (L217)
 
 - **1.** `[Sequence]` Calls `Date.now` and stores result as `now`
 - **2.** `[If]` `this.token && this.tokenExpiresAt > now + 60000`
@@ -93,13 +93,13 @@
   ```
 - **11.** `[Return]`  — `this.token`
 
-#### `fetchJson(endpoint)`: `Promise<T | null>` (L241)
+#### `fetchJson(endpoint)`: `Promise<T | null>` (L252)
 
 - **1.** `[Sequence]` Calls `this.waitForRateLimit`
 - **2.** `[Sequence]` Calls `this.getValidToken` and stores result as `token`
 - **3.** `[Sequence]` Define `url`
   ```typescript
-  const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint}`
+  const url = endpoint.startsWith("http") ? endpoint : `${this.baseUrl}${endpoint}`
   ```
 - **4.** `[Sequence]` Calls `fetch` and stores result as `res`
 - **5.** `[If]` `!res.ok`
@@ -112,7 +112,7 @@
   ```
 - **7.** `[Return]`  — `json.data ?? null`
 
-#### `searchTvSeries(query, limit = 25)`: `Promise<TvdbSearchItem[]>` (L265)
+#### `searchTvSeries(query, limit = 25)`: `Promise<TvdbSearchItem[]>` (L280)
 Searches TVDB specifically for TV Series and returns search preview items.
 
 - **1.** `[Sequence]` Define `clean`
@@ -133,7 +133,7 @@ Searches TVDB specifically for TV Series and returns search preview items.
   - **4.1.** `[Sequence]` Calls `logger.error`
   - **4.2.** `[Return]`  — `[]`
 
-#### `searchMovies(query, limit = 25)`: `Promise<TvdbSearchItem[]>` (L283)
+#### `searchMovies(query, limit = 25)`: `Promise<TvdbSearchItem[]>` (L301)
 Searches TVDB specifically for Movies and returns search preview items.
 
 - **1.** `[Sequence]` Define `clean`
@@ -154,7 +154,7 @@ Searches TVDB specifically for Movies and returns search preview items.
   - **4.1.** `[Sequence]` Calls `logger.error`
   - **4.2.** `[Return]`  — `[]`
 
-#### `fetchMovieTranslation(tvdbId, language = 'eng')`: `Promise<{ name?: string overview?: string language?: string aliases?: string[] } | null>` (L301)
+#### `fetchMovieTranslation(tvdbId, language = 'eng')`: `Promise<{ name?: string overview?: string language?: string aliases?: string[] } | null>` (L322)
 Fetches translation for a Movie (e.g. English name & overview).
 
 - **1.** `[Try]` Try block
@@ -162,7 +162,7 @@ Fetches translation for a Movie (e.g. English name & overview).
 - **2.** `[Catch]` Catch (`err`)
   - **2.1.** `[Return]`  — `null`
 
-#### `fetchTvSeriesTranslation(tvdbId, language = 'eng')`: `Promise<{ name?: string overview?: string language?: string aliases?: string[] } | null>` (L325)
+#### `fetchTvSeriesTranslation(tvdbId, language = 'eng')`: `Promise<{ name?: string overview?: string language?: string aliases?: string[] } | null>` (L346)
 Fetches translation for a TV series (e.g. English name & overview).
 
 - **1.** `[Try]` Try block
@@ -170,7 +170,7 @@ Fetches translation for a TV series (e.g. English name & overview).
 - **2.** `[Catch]` Catch (`err`)
   - **2.1.** `[Return]`  — `null`
 
-#### `fetchTvCharacters(tvdbId)`: `Promise<TvdbCharacter[]>` (L349)
+#### `fetchTvCharacters(tvdbId)`: `Promise<TvdbCharacter[]>` (L370)
 Fetches all characters & cast for a TV series.
 
 - **1.** `[Try]` Try block
@@ -179,7 +179,7 @@ Fetches all characters & cast for a TV series.
 - **2.** `[Catch]` Catch (`err`)
   - **2.1.** `[Return]`  — `[]`
 
-#### `fetchTvEpisodes(tvdbId, language = 'eng')`: `Promise<TvdbEpisode[]>` (L361)
+#### `fetchTvEpisodes(tvdbId, language = 'eng')`: `Promise<TvdbEpisode[]>` (L384)
 Fetches all episodes across all seasons for a TV series (paginated).
 
 - **1.** `[Sequence]` Define `allEpisodes`, `page`, `hasMore`
@@ -227,11 +227,11 @@ Fetches all episodes across all seasons for a TV series (paginated).
       ```
 - **3.** `[Return]`  — `allEpisodes`
 
-#### `fetchTvSeries(tvdbId)`: `Promise<TvdbSeriesPayload | null>` (L406)
+#### `fetchTvSeries(tvdbId)`: `Promise<TvdbSeriesPayload | null>` (L429)
 Fetches full details for a TV Series.
 
 - **1.** `[Sequence]` Calls `this.fetchJson` and stores result as `series`
-- **2.** `[If]` `series && series.originalLanguage?.toLowerCase() !== 'eng' || series.nameTranslations?.includes('eng') || series.overviewTranslations?.includes('eng')`
+- **2.** `[If]` `series && series.originalLanguage?.toLowerCase() !== 'eng' || series.nameTranslations?.includes("eng") || series.overviewTranslations?.includes("eng")`
   - **2.1.** `[Sequence]` Calls `this.fetchTvSeriesTranslation(tvdbId, 'eng').catch` and stores result as `eng`
   - **2.2.** `[If]` `eng`
     - **2.2.1.** `[Sequence]` Assign `series.engTranslation`
@@ -240,11 +240,11 @@ Fetches full details for a TV Series.
       ```
 - **3.** `[Return]`  — `series`
 
-#### `fetchMovie(tvdbId)`: `Promise<TvdbMoviePayload | null>` (L425)
+#### `fetchMovie(tvdbId)`: `Promise<TvdbMoviePayload | null>` (L452)
 Fetches full details for a Movie.
 
 - **1.** `[Sequence]` Calls `this.fetchJson` and stores result as `movie`
-- **2.** `[If]` `movie && movie.originalLanguage?.toLowerCase() !== 'eng' || movie.nameTranslations?.includes('eng') || movie.overviewTranslations?.includes('eng')`
+- **2.** `[If]` `movie && movie.originalLanguage?.toLowerCase() !== 'eng' || movie.nameTranslations?.includes("eng") || movie.overviewTranslations?.includes("eng")`
   - **2.1.** `[Sequence]` Calls `this.fetchMovieTranslation(tvdbId, 'eng').catch` and stores result as `eng`
   - **2.2.** `[If]` `eng`
     - **2.2.1.** `[Sequence]` Assign `movie.engTranslation`
@@ -253,7 +253,7 @@ Fetches full details for a Movie.
       ```
 - **3.** `[Return]`  — `movie`
 
-#### `fetchTvSeriesArtworks(tvdbId)`: `Promise<string[]>` (L444)
+#### `fetchTvSeriesArtworks(tvdbId)`: `Promise<string[]>` (L475)
 Fetches all discovered artwork/image URLs for a series.
 
 - **1.** `[Sequence]` Define `urls`
@@ -298,4 +298,5 @@ Fetches all discovered artwork/image URLs for a series.
 
 ### Called By / Imported By
 - [apps/borealis/providers/index.ts](./index.md) ([[apps/borealis/providers/index]]) — `TheTVDBProvider`
-- [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `normalizeTvdbImageUrl`, `TvdbSearchItem`
+- [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `normalizeTvdbImageUrl`
+- [apps/borealis/sync/media-preview.syncer.ts](../sync/media-preview.syncer.md) ([[apps/borealis/sync/media-preview.syncer]]) — `TvdbSearchItem`

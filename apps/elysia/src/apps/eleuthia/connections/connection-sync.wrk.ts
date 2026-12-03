@@ -1,11 +1,7 @@
-import { Worker, UnrecoverableError, type Job } from "bullmq"
-import {
-  prisma,
-  and,
-  toDate,
-  type ConnectionProvider,
-  type MediaType,
-} from "@NamelessLiberty/db"
+import { Worker, UnrecoverableError } from "bullmq"
+import type { Job } from "bullmq"
+import { prisma, and, toDate } from "@NamelessLiberty/db"
+import type { ConnectionProvider, MediaType } from "@NamelessLiberty/db"
 import { LogFactory, c } from "@NamelessLiberty/logger"
 import { BaseBullMQWorker } from "../../../core/bullmq/base.wrk"
 import {
@@ -14,8 +10,10 @@ import {
   encryptConnectionData,
   ConnectionAuthError,
   ConnectionRateLimitError,
-  type ConnectionCredentials,
-  type UpdateMediaPayload,
+} from "@NamelessLiberty/connections"
+import type {
+  ConnectionCredentials,
+  UpdateMediaPayload,
 } from "@NamelessLiberty/connections"
 import { EleuthiaNotificationsServ } from "../notifications/notifications.serv"
 
@@ -237,7 +235,9 @@ export async function processConnectionSyncJob(
       if (worker && typeof (worker as any).rateLimit === "function") {
         try {
           await (worker as any).rateLimit(Math.max(retryAfterSec, 60) * 1000)
-        } catch {}
+        } catch {
+          /* ignored */
+        }
       }
       // Re-throw regular error to allow BullMQ fixed 60s backoff (retry 3x)
       throw firstErr
@@ -342,7 +342,9 @@ export async function handleJobFailure(
   if (isUnrecoverable && typeof (job as any).discard === "function") {
     try {
       await (job as any).discard()
-    } catch {}
+    } catch {
+      /* ignored */
+    }
   }
 
   const isExhausted = job.attemptsMade >= maxAttempts
@@ -370,7 +372,9 @@ export async function handleJobFailure(
     let adapter
     try {
       adapter = getConnectionAdapter(provider)
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     // 1. Send in-app notification to user
     await EleuthiaNotificationsServ.createNotification({

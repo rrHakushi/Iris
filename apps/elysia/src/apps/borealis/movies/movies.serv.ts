@@ -1,12 +1,6 @@
 import { BaseBorealisMediaService } from "../_shared/base-media.serv"
-import {
-  prisma,
-  countOf,
-  or,
-  and,
-  toDate,
-  type MediaType,
-} from "@NamelessLiberty/db"
+import { prisma, countOf, or, and, toDate } from "@NamelessLiberty/db"
+import type { MediaType } from "@NamelessLiberty/db"
 import { NotFound } from "../../../core/errors/http-errors"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { MediaQueueManager } from "../sync/media.queue"
@@ -266,7 +260,7 @@ export class BorealisMoviesServ extends BaseBorealisMediaService {
       throw new NotFound(`Movie with ID ${id} not found`)
     }
 
-    if (movie.tvdbUpdatedAt == null && movie.tvDBId) {
+    if (!movie.tvdbUpdatedAt && movie.tvDBId) {
       await MediaEntitySyncer.syncMovie(id, movie.tvDBId).catch(() => {})
       movie = (await load()) ?? movie
     }
@@ -303,8 +297,12 @@ export class BorealisMoviesServ extends BaseBorealisMediaService {
           "trailers",
         ]),
         duration: m.runtime ?? null,
-        budget: m.budget != null ? Number(m.budget) : null,
-        revenue: m.revenue != null ? Number(m.revenue) : null,
+        budget:
+          m.budget !== null && m.budget !== undefined ? Number(m.budget) : null,
+        revenue:
+          m.revenue !== null && m.revenue !== undefined
+            ? Number(m.revenue)
+            : null,
         startDateYear: m.releaseDateYear ?? null,
         startDateMonth: m.releaseDateMonth ?? null,
         startDateDay: m.releaseDateDay ?? null,

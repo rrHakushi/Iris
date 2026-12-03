@@ -27,13 +27,13 @@ Parses a space or comma separated scope string into an array of scopes. If empty
 
 Generates a public Client ID for registered OAuth applications.
 
-- **1.** `[Return]`  — ``iris_app_${randomBytes(16).toString('hex')}``
+- **1.** `[Return]`  — ``iris_app_${randomBytes(16).toString("hex")}``
 
 ### `function generateClientSecret` (L47)
 
 Generates a secure random Client Secret.
 
-- **1.** `[Return]`  — ``iris_sec_${randomBytes(32).toString('base64url')}``
+- **1.** `[Return]`  — ``iris_sec_${randomBytes(32).toString("base64url")}``
 
 ### `function hashClientSecret` (L54)
 
@@ -73,7 +73,7 @@ Verifies RFC 7636 PKCE code verifier against code challenge.
 
 Generates an opaque, cryptographically secure bearer token or code with a custom prefix.
 
-- **1.** `[Return]`  — ``${prefix}${randomBytes(bytes).toString('base64url')}``
+- **1.** `[Return]`  — ``${prefix}${randomBytes(bytes).toString("base64url")}``
 
 ### `function getIssuerUrl` (L107)
 

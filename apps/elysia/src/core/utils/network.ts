@@ -203,7 +203,9 @@ export function validateReturnToUrl(
     if (Bun.env.NEXT_PUBLIC_URL) {
       try {
         allowedOrigins.add(new URL(Bun.env.NEXT_PUBLIC_URL).origin)
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     }
     if (Bun.env.CORS_ORIGINS) {
       for (const origin of Bun.env.CORS_ORIGINS.split(",")) {
@@ -211,7 +213,9 @@ export function validateReturnToUrl(
         if (clean) {
           try {
             allowedOrigins.add(new URL(clean).origin)
-          } catch {}
+          } catch {
+            /* ignored */
+          }
         }
       }
     }

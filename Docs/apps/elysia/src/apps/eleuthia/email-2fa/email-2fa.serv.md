@@ -60,7 +60,7 @@ Initiate Email 2FA setup for the authenticated user by generating and emailing a
   }
   ```
 
-#### `sendEmail2fa(userId, body)` (L103)
+#### `sendEmail2fa(userId, body)` (L105)
 Send or resend an email verification code. Supports either: 1. Login challenge: unauthenticated, provides `mfaTicket` in body. 2. Logged-in setup resend: authenticated session.
 
 - **1.** `[If]` `body?.mfaTicket`
@@ -118,7 +118,7 @@ Send or resend an email verification code. Supports either: 1. Login challenge: 
     ```
 - **3.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Authentication required or valid mfaTicket required.'
 
-#### `verifyEmail2fa(userId, body)` (L203)
+#### `verifyEmail2fa(userId, body)` (L211)
 Verify 2FA email code. Supports either: 1. Login challenge: unauthenticated, provides `mfaTicket` and `code`. 2. Setup verification: authenticated session, provides `code`.
 
 - **1.** `[If]` `!body || !body.code`
@@ -243,7 +243,7 @@ Verify 2FA email code. Supports either: 1. Login challenge: unauthenticated, pro
     ```
 - **5.** `[Error]` Throws `Unauthorized` (HTTP 401) — 'Authentication required or valid mfaTicket required.'
 
-#### `deleteEmail2fa(userId, body)` (L370)
+#### `deleteEmail2fa(userId, body)` (L392)
 Remove Email 2FA from account. Requires an authenticated session. Optionally accepts a confirmation password or verification code.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`

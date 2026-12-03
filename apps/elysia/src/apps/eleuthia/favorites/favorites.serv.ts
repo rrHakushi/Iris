@@ -1,4 +1,5 @@
-import { prisma, toDate, type FavoriteType } from "@NamelessLiberty/db"
+import { prisma, toDate } from "@NamelessLiberty/db"
+import type { FavoriteType } from "@NamelessLiberty/db"
 import { BaseService } from "../../../core/base/base.serv"
 import { NotFound, BadRequest } from "../../../core/errors/http-errors"
 import { MediaStatsServ } from "../../borealis/_shared/media-stats.serv"

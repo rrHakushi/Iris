@@ -6,7 +6,7 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaConnectionsServ` extends `BaseService` (L29)
+### `class EleuthiaConnectionsServ` extends `BaseService` (L28)
 
 #### `formatConnection(conn)` (L54)
 Helper to format a Prisma connection record for API responses (safely omitting raw tokens).
@@ -32,7 +32,7 @@ Helper to format a Prisma connection record for API responses (safely omitting r
   }
   ```
 
-#### `listConnections(userId, query)` (L93)
+#### `listConnections(userId, query)` (L95)
 Lists connected accounts for authenticated user (10 per page default).
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -83,7 +83,7 @@ Lists connected accounts for authenticated user (10 per page default).
   }
   ```
 
-#### `listProviders()` (L148)
+#### `listProviders()` (L152)
 Lists all available third-party providers with capabilities and configuration state.
 
 - **1.** `[Sequence]` Calls `getSupportedProviders` and stores result as `providers`
@@ -96,7 +96,7 @@ Lists all available third-party providers with capabilities and configuration st
   }
   ```
 
-#### `createManualConnection(userId, body)` (L160)
+#### `createManualConnection(userId, body)` (L164)
 Manually creates or updates a connected account with API key or credentials.
 
 - **1.** `[Sequence]` Define `provider`, `adapter`
@@ -136,12 +136,12 @@ Manually creates or updates a connected account with API key or credentials.
 - **12.** `[If]` `existing`
   - **12.1.** `[Sequence]` Assign `connection`
     ```typescript
-    connection = await prisma.orm.public.Connection.where((c) => c.id.eq(existing.id)).update({ displayName: profile?.displayName || profile?.username || body.username || provider, avatarUrl: profile?.avatarUrl ?? null, ...
+    connection = await prisma.orm.public.Connection.where((c) => c.id.eq(existing.id) ).update({ displayName: profile?.displayName || profile?.username || body.username || ...
     ```
 - **13.** `[Else]` Otherwise
   - **13.1.** `[Sequence]` Assign `connection`
     ```typescript
-    connection = await prisma.orm.public.Connection.create({ userId, provider, authType: (body.authType?.toUpperCase() as any) || (adapter.authType as any) || 'API_KEY', ...
+    connection = await prisma.orm.public.Connection.create({ userId, provider, authType: (body.authType?.toUpperCase() as any) || (adapter.authType as any) || "API_KEY", ...
     ```
 - **14.** `[If]` `!connection`
   - **14.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Failed to save connection'
@@ -158,7 +158,7 @@ Manually creates or updates a connected account with API key or credentials.
   }
   ```
 
-#### `getConnection(userId, connectionId)` (L272)
+#### `getConnection(userId, connectionId)` (L280)
 Retrieves single connected account details strictly by connection ID.
 
 - **1.** `[Sequence]` Database `first` on `Connection` and stores it as `connection`
@@ -172,7 +172,7 @@ Retrieves single connected account details strictly by connection ID.
   }
   ```
 
-#### `updateConnection(userId, connectionId, body)` (L290)
+#### `updateConnection(userId, connectionId, body)` (L298)
 Updates settings or custom profile fields for a connected account.
 
 - **1.** `[Sequence]` Database `first` on `Connection` and stores it as `connection`
@@ -185,7 +185,7 @@ Updates settings or custom profile fields for a connected account.
 - **4.** `[If]` `body.settings !== undefined`
   - **4.1.** `[Sequence]` Define `current`
     ```typescript
-    const current = typeof connection.settings === 'object' && connection.settings !== null ? connection.settings : {}
+    const current = typeof connection.settings === "object" && connection.settings !== null ? connection.settings : {}
     ```
   - **4.2.** `[Sequence]` Assign `mergedSettings`
     ```typescript
@@ -203,7 +203,7 @@ Updates settings or custom profile fields for a connected account.
   }
   ```
 
-#### `deleteConnection(userId, connectionId)` (L337)
+#### `deleteConnection(userId, connectionId)` (L354)
 Disconnects / deletes a connected account strictly by connection ID.
 
 - **1.** `[Sequence]` Database `first` on `Connection` and stores it as `connection`
@@ -219,16 +219,15 @@ Disconnects / deletes a connected account strictly by connection ID.
   }
   ```
 
-#### `getAuthUrl(userId, connectionIdOrProvider, query)` (L358)
+#### `getAuthUrl(userId, connectionIdOrProvider, query)` (L377)
 Generates OAuth authorization initiation URL for target connection or provider.
 
-- **1.** `[Sequence]` Define `normalized`, `provider`, `registeredProviders`
+- **1.** `[Sequence]` Define `normalized`, `provider`
   ```typescript
   const normalized = connectionIdOrProvider.trim().toUpperCase()
   let provider: ConnectionProvider | null = null
-  const registeredProviders: readonly string[] = [ 'ANILIST', 'MAL', 'SIMKL', 'BANGUMI', 'RIOT_GAMES', 'RADARR', ...
   ```
-- **2.** `[If]` `registeredProviders.includes(normalized)`
+- **2.** `[If]` `this.REGISTERED_PROVIDERS.includes(normalized)`
   - **2.1.** `[Sequence]` Assign `provider`
     ```typescript
     provider = normalized as ConnectionProvider
@@ -249,7 +248,7 @@ Generates OAuth authorization initiation URL for target connection or provider.
   - **7.1.** `[Error]` Throws `Error` — 'Missing required environment variable: NEXT_PUBLIC_URL'
 - **8.** `[Sequence]` Define `apiBaseUrl`, `redirectUri`, `codeVerifier`
   ```typescript
-  const apiBaseUrl = `${Bun.env.NEXT_PUBLIC_URL.replace(/\/+$/, '')}/elysia`
+  const apiBaseUrl = `${Bun.env.NEXT_PUBLIC_URL.replace(/\/+$/, "")}/elysia`
   const redirectUri = query?.redirectUri?.trim() || `${apiBaseUrl}/eleuthia/connections/${provider.toLowerCase()}/callback`
   const codeVerifier = crypto.randomBytes(32).toString('base64url')
   ```
@@ -280,7 +279,7 @@ Handles OAuth authorization code exchange callback and securely persists encrypt
   - **4.1.** `[Error]` Throws `Error` — 'Missing required environment variable: NEXT_PUBLIC_URL'
 - **5.** `[Sequence]` Define `apiBaseUrl`, `provider`, `redirectUri`, `codeVerifier`, `hostUrl`
   ```typescript
-  const apiBaseUrl = `${Bun.env.NEXT_PUBLIC_URL.replace(/\/+$/, '')}/elysia`
+  const apiBaseUrl = `${Bun.env.NEXT_PUBLIC_URL.replace(/\/+$/, "")}/elysia`
   let provider: ConnectionProvider | null = null
   let redirectUri: string
   let codeVerifier: string | undefined
@@ -309,12 +308,11 @@ Handles OAuth authorization code exchange callback and securely persists encrypt
     hostUrl = statePayload.hostUrl
     ```
 - **7.** `[Else]` Otherwise
-  - **7.1.** `[Sequence]` Define `normalized`, `registeredProviders`
+  - **7.1.** `[Sequence]` Define `normalized`
     ```typescript
     const normalized = connectionIdOrProvider.trim().toUpperCase()
-    const registeredProviders: readonly string[] = [ 'ANILIST', 'MAL', 'SIMKL', 'BANGUMI', 'RIOT_GAMES', 'RADARR', ...
     ```
-  - **7.2.** `[If]` `registeredProviders.includes(normalized)`
+  - **7.2.** `[If]` `this.REGISTERED_PROVIDERS.includes(normalized)`
     - **7.2.1.** `[Sequence]` Assign `provider`
       ```typescript
       provider = normalized as ConnectionProvider
@@ -354,7 +352,7 @@ Handles OAuth authorization code exchange callback and securely persists encrypt
 - **16.** `[If]` `target && target.userId === userId`
   - **16.1.** `[Sequence]` Assign `target`
     ```typescript
-    target = await prisma.orm.public.Connection.where((c) => c.id.eq(target!.id)).update({ encryptedData, status: 'CONNECTED', errorMessage: null, externalId, displayName, avatarUrl, ...
+    target = await prisma.orm.public.Connection.where((c) => c.id.eq(target!.id) ).update({ encryptedData, status: "CONNECTED", errorMessage: null, externalId, ...
     ```
 - **17.** `[Else]` Otherwise
   - **17.1.** `[Sequence]` Database `query` on `Connection` and stores it as `existingQuery`
@@ -367,12 +365,12 @@ Handles OAuth authorization code exchange callback and securely persists encrypt
   - **17.4.** `[If]` `existing`
     - **17.4.1.** `[Sequence]` Assign `target`
       ```typescript
-      target = await prisma.orm.public.Connection.where((c) => c.id.eq(existing.id)).update({ encryptedData, status: 'CONNECTED', errorMessage: null, displayName, avatarUrl, profileUrl, ...
+      target = await prisma.orm.public.Connection.where((c) => c.id.eq(existing.id) ).update({ encryptedData, status: "CONNECTED", errorMessage: null, displayName, ...
       ```
   - **17.5.** `[Else]` Otherwise
     - **17.5.1.** `[Sequence]` Assign `target`
       ```typescript
-      target = await prisma.orm.public.Connection.create({ userId, provider, authType: adapter.authType ?? 'OAUTH2', encryptedData, status: 'CONNECTED', externalId, ...
+      target = await prisma.orm.public.Connection.create({ userId, provider, authType: adapter.authType ?? "OAUTH2", encryptedData, status: "CONNECTED", externalId, ...
       ```
 - **18.** `[If]` `!target`
   - **18.1.** `[Error]` Throws `BadRequest` (HTTP 400) — 'Failed to connect account'
@@ -385,7 +383,7 @@ Handles OAuth authorization code exchange callback and securely persists encrypt
   }
   ```
 
-#### `syncConnection(userId, connectionId)` (L631)
+#### `syncConnection(userId, connectionId)` (L616)
 Triggers immediate synchronization of library, watchlist, or games from provider.
 
 - **1.** `[Sequence]` Database `first` on `Connection` and stores it as `connection`
@@ -414,7 +412,7 @@ Triggers immediate synchronization of library, watchlist, or games from provider
   - **9.1.** `[Try]` Try block
     - **9.1.1.** `[Sequence]` Define `mappedItems`
       ```typescript
-      const mappedItems = rawItems.map((item: any) => { const prov = (item.provider || connection.provider || '').toUpperCase() const externalIds: Record<string, any> = { ...(item.externalIds || {}), } if (prov.includes('ANILIST')) externalIds.anilistId = item.externalId else if (prov.includes('MAL')) externalIds.malId = item.externalId ...)
+      const mappedItems = rawItems.map((item: any) => { const prov = ( item.provider || connection.provider || "" ).toUpperCase() const externalIds: Record<string, any> = { ...)
       ```
     - **9.1.2.** `[Sequence]` Calls `BorealisListsServ.importUserLists` and stores result as `importSummary`
     - **9.1.3.** `[Sequence]` Calls `Array.from` and stores result as `touchedTypes`
@@ -436,7 +434,7 @@ Triggers immediate synchronization of library, watchlist, or games from provider
   }
   ```
 
-#### `testConnection(userId, connectionId)` (L760)
+#### `testConnection(userId, connectionId)` (L763)
 Tests connection health and validity against external provider API.
 
 - **1.** `[Sequence]` Database `first` on `Connection` and stores it as `connection`
@@ -447,8 +445,8 @@ Tests connection health and validity against external provider API.
 - **5.** `[Sequence]` Calls `adapter.testConnection` and stores result as `testResult`
 - **6.** `[Sequence]` Define `newStatus`, `newErrorMessage`
   ```typescript
-  const newStatus: ConnectionStatus = testResult.ok ? 'CONNECTED' : 'ERROR'
-  const newErrorMessage = testResult.ok ? null : (testResult.message || 'Health check failed')
+  const newStatus: ConnectionStatus = testResult.ok ? "CONNECTED" : "ERROR"
+  const newErrorMessage = testResult.ok ? null : testResult.message || "Health check failed"
   ```
 - **7.** `[Sequence]` Database `update` on `Connection`
 - **8.** `[Return]` 
@@ -457,12 +455,12 @@ Tests connection health and validity against external provider API.
     "success": true,
     "ok": "<testResult.ok>",
     "status": "<newStatus>",
-    "message": "<testResult.message || testResult.ok ? 'Connection active' : 'Connection failed'>",
+    "message": "<testResult.message || testResult.ok ? \"Connection active\" : \"Connection failed\">",
     "profile": "<testResult.profile ?? null>"
   }
   ```
 
-#### `searchProxy(userId, query)` (L797)
+#### `searchProxy(userId, query)` (L806)
 Dispatches media search query or direct ID lookup via third-party provider proxy.
 
 - **1.** `[Sequence]` Define `rawProvider`, `provider`
@@ -498,7 +496,7 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
       - **2.3.3.1.** `[Sequence]` Define `mbid`, `method`
         ```typescript
         const mbid = mbidMatch[1]
-        const method = isAlbum ? 'album.getInfo' : 'track.getInfo'
+        const method = isAlbum ? "album.getInfo" : "track.getInfo"
         ```
       - **2.3.3.2.** `[Sequence]` Calls `fetch` and stores result as `res`
       - **2.3.3.3.** `[If]` `res.ok`
@@ -510,8 +508,8 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
         - **2.3.3.3.2.** `[If]` `item`
           - **2.3.3.3.2.1.** `[Sequence]` Define `img`, `artistName`
             ```typescript
-            const img = (item.image || item.album?.image) ?.slice() ?.reverse() ?.find((i: any) => i['#text']?.trim())?.['#text'] || null
-            const artistName = typeof item.artist === 'string' ? item.artist : item.artist?.name || ''
+            const img = (item.image || item.album?.image) ?.slice() ?.reverse() ?.find((i: any) => i["#text"]?.trim())?.["#text"] || null
+            const artistName = typeof item.artist === "string" ? item.artist : item.artist?.name || ""
             ```
           - **2.3.3.3.2.2.** `[Return]` 
             ```json
@@ -523,10 +521,10 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
                   "id": "<item.mbid || item.url || mbid>",
                   "externalId": "<item.url || item.mbid || mbid>",
                   "provider": "LASTFM",
-                  "mediaType": "<isAlbum ? 'MUSIC_ALBUM' : 'MUSIC_TRACK'>",
-                  "format": "<isAlbum ? 'ALBUM' : 'TRACK'>",
+                  "mediaType": "<isAlbum ? \"MUSIC_ALBUM\" : \"MUSIC_TRACK\">",
+                  "format": "<isAlbum ? \"ALBUM\" : \"TRACK\">",
                   "title": {
-                    "userPreferred": "<`${item.name}${artistName ? ` - ${artistName}` : ''}`.trim()>",
+                    "userPreferred": "<`${item.name}${artistName ? ` - ${artistName}` : \"\"}`.trim()>",
                     "english": "<item.name>"
                   },
                   "coverImage": "<img ? { large: img, medium: img } : undefined>",
@@ -551,7 +549,7 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
             - **2.3.4.3.4.2.1.** `[Sequence]` Define `tr`, `img`
               ```typescript
               const tr = data.track
-              const img = tr.album?.image?.reverse()?.find((i: any) => i['#text']?.trim())?.['#text'] || null
+              const img = tr.album?.image ?.reverse() ?.find((i: any) => i["#text"]?.trim())?.["#text"] || null
               ```
             - **2.3.4.3.4.2.2.** `[Return]` 
               ```json
@@ -566,7 +564,7 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
                     "mediaType": "MUSIC_TRACK",
                     "format": "TRACK",
                     "title": {
-                      "userPreferred": "<`${tr.name} - ${tr.artist?.name || ''}`.trim()>",
+                      "userPreferred": "<`${tr.name} - ${tr.artist?.name || \"\"}`.trim()>",
                       "english": "<tr.name>"
                     },
                     "coverImage": "<img ? { large: img, medium: img } : undefined>",
@@ -589,7 +587,7 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
               - **2.3.4.4.1.4.2.1.** `[Sequence]` Define `al`, `img`
                 ```typescript
                 const al = data.album
-                const img = al.image?.reverse()?.find((i: any) => i['#text']?.trim())?.['#text'] || null
+                const img = al.image?.reverse()?.find((i: any) => i["#text"]?.trim())?.[ "#text" ] || null
                 ```
               - **2.3.4.4.1.4.2.2.** `[Return]` 
                 ```json
@@ -615,8 +613,8 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
                 ```
     - **2.3.5.** `[Sequence]` Define `method`, `paramKey`
       ```typescript
-      const method = isAlbum ? 'album.search' : 'track.search'
-      const paramKey = isAlbum ? 'album' : 'track'
+      const method = isAlbum ? "album.search" : "track.search"
+      const paramKey = isAlbum ? "album" : "track"
       ```
     - **2.3.6.** `[Sequence]` Calls `Math.min` and stores result as `limit`
     - **2.3.7.** `[Sequence]` Calls `fetch` and stores result as `res`
@@ -626,7 +624,7 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
         const data = (await res.json()) as any
         const list = isAlbum ? data?.results?.albummatches?.album : data?.results?.trackmatches?.track
         const normalized = Array.isArray(list) ? list : list ? [list] : []
-        const results = normalized.map((item: any) => { const img = item.image?.reverse()?.find((i: any) => i['#text']?.trim())?.['#text'] || null return { id: item.mbid || item.url, externalId: item.url || item.mbid || `${item.artist} - ${item.name}`, provider: 'LASTFM', mediaType: isAlbum ? 'MUSIC_ALBUM' : 'MUSIC_TRACK', ...)
+        const results = normalized.map((item: any) => { const img = item.image?.reverse()?.find((i: any) => i["#text"]?.trim())?.[ "#text" ] || null return { id: item.mbid || item.url, ...)
         ```
       - **2.3.8.2.** `[Return]` 
         ```json
@@ -648,7 +646,7 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
 - **3.** `[Sequence]` Database `first` on `Connection` and stores it as `userConnRaw`
 - **4.** `[Sequence]` Define `userConnection`, `searchQuery`, `isExplicitIdOnly`, `directItem`
   ```typescript
-  const userConnection = userConnRaw ? { ...userConnRaw, expiresAt: userConnRaw.expiresAt ? toDate(userConnRaw.expiresAt) : null, } : null
+  const userConnection = userConnRaw ? { ...userConnRaw, expiresAt: userConnRaw.expiresAt ? toDate(userConnRaw.expiresAt) : null, } ...
   const searchQuery = query.q || ''.trim()
   const isExplicitIdOnly = Boolean(query.id) && !searchQuery || /^(?:id:|#|[a-z]+:|https?:\/\/|tt\d+$)/i.test(searchQuery)
   let directItem: any = null
@@ -691,9 +689,9 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
 - **7.** `[Sequence]` Calls `SearchProxyManager.search` and stores result as `results`
 - **8.** `[Sequence]` Define `buildFallbackUrl`, `combinedRaw`, `cleanedResults`
   ```typescript
-  const buildFallbackUrl = (prov: string, extId: string, mType?: string): string => { const isManga = mType === 'MANGA' || mType === 'BOOK' const isMovie = mType === 'MOVIE' const isTv = mType === 'TV' switch (prov) { case 'ANILIST': return `https://anilist.co/${isManga ? 'manga' : 'anime'}/${extId}` ...
-  const combinedRaw = directItem ? [ directItem, ...(results || []).filter( (r) => String(r.externalId || r.id) !== String(directItem.externalId || directItem.id) ), ] ...
-  const cleanedResults = combinedRaw.map((r, idx: number) => { const hasValidExt = Boolean(r.externalId) && r.externalId !== 'undefined' && r.externalId !== 'null' const hasValidId = Boolean(r.id) && r.id !== 'undefined' && r.id !== 'null' ...)
+  const buildFallbackUrl = ( prov: string, extId: string, mType?: string ): string => { const isManga = mType === "MANGA" || mType === "BOOK" const isMovie = mType === "MOVIE" ...
+  const combinedRaw = directItem ? [ directItem, ...(results || []).filter( (r) => String(r.externalId || r.id) !== String(directItem.externalId || directItem.id) ...
+  const cleanedResults = combinedRaw.map((r, idx: number) => { const hasValidExt = Boolean(r.externalId) && r.externalId !== "undefined" && r.externalId !== "null" const hasValidId = Boolean(r.id) && r.id !== "undefined" && r.id !== "null" ...)
   ```
 - **9.** `[Return]` 
   ```json
@@ -715,8 +713,10 @@ Dispatches media search query or direct ID lookup via third-party provider proxy
 
 ### External / Workspace Packages
 - `node:crypto` — `crypto`
-- `@NamelessLiberty/db` — `prisma`, `and`, `toDate`, `countOf`, `ConnectionProvider`, `ConnectionStatus`, `ConnectionAuthType`
-- `@NamelessLiberty/connections` — `encryptConnectionData`, `decryptConnectionData`, `createOAuthStateToken`, `verifyOAuthStateToken`, `getConnectionAdapter`, `getSupportedProviders`, `SearchProxyManager`, `MediaType`, `OAuthTokens`, `ConnectionCredentials`
+- `@NamelessLiberty/db` — `prisma`, `and`, `toDate`, `countOf`
+- `@NamelessLiberty/db` — `ConnectionProvider`, `ConnectionStatus`, `ConnectionAuthType`
+- `@NamelessLiberty/connections` — `encryptConnectionData`, `decryptConnectionData`, `createOAuthStateToken`, `verifyOAuthStateToken`, `getConnectionAdapter`, `getSupportedProviders`, `SearchProxyManager`
+- `@NamelessLiberty/connections` — `MediaType`, `OAuthTokens`, `ConnectionCredentials`
 
 ### Called By / Imported By
 - [apps/eleuthia/connections/connections.ctrl.ts](./connections.ctrl.md) ([[apps/eleuthia/connections/connections.ctrl]]) — `EleuthiaConnectionsServ`

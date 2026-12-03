@@ -6,9 +6,8 @@ import {
   MEDIA_QUEUE_NAME,
   syncActiveMedia,
   MediaQueueManager,
-  type MediaJobData,
-  type MediaType,
 } from "./media.queue"
+import type { MediaJobData, MediaType } from "./media.queue"
 import { MediaEntitySyncer } from "./media-entity.syncer"
 
 const logger = new LogFactory("Worker:Media")

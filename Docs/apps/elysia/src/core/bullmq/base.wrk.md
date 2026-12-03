@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface BaseWorkerConfig` (L6)
+### `interface BaseWorkerConfig` (L7)
 
-### `class BaseBullMQWorker` (L20)
+### `class BaseBullMQWorker` (L21)
 
 Abstract base class for BullMQ workers. Provides standardized lifecycle management, `active`/`completed`/`failed`/`stalled`/`error` instrumentation, and coordinated graceful shutdown via `BullMQRegistry`.
 
-#### `constructor(config)` (L27)
+#### `constructor(config)` (L28)
 
 - **1.** `[Sequence]` Assign `this.queueName`
   ```typescript
@@ -27,7 +27,7 @@ Abstract base class for BullMQ workers. Provides standardized lifecycle manageme
   this.logger = new LogFactory(`BullMQ:Worker:${config.queueName}`)
   ```
 
-#### `start()`: `Worker<TData, TResult>` (L41)
+#### `start()`: `Worker<TData, TResult>` (L42)
 Starts the BullMQ Worker if not already running and registers it for shutdown.
 
 - **1.** `[If]` `this._worker`
@@ -44,12 +44,12 @@ Starts the BullMQ Worker if not already running and registers it for shutdown.
 - **8.** `[Sequence]` Calls `this.logger.info`
 - **9.** `[Return]`  — `this._worker`
 
-#### `isRunning()`: `boolean` (L84)
+#### `isRunning()`: `boolean` (L96)
 Returns true if the worker is currently instantiated.
 
 - **1.** `[Return]`  — `this._worker !== null`
 
-#### `shutdown()`: `Promise<void>` (L91)
+#### `shutdown()`: `Promise<void>` (L103)
 Gracefully pauses intake and drains in-flight jobs before closing the Redis connection.
 
 - **1.** `[If]` `!this._worker`
@@ -76,7 +76,8 @@ Gracefully pauses intake and drains in-flight jobs before closing the Redis conn
 - [core/bullmq/registry.ts](./registry.md) ([[core/bullmq/registry]]) — `BullMQRegistry`
 
 ### External / Workspace Packages
-- `bullmq` — `Worker`, `Job`, `WorkerOptions`
+- `bullmq` — `Worker`
+- `bullmq` — `Job`, `WorkerOptions`
 - `@NamelessLiberty/logger` — `LogFactory`
 
 ### Called By / Imported By

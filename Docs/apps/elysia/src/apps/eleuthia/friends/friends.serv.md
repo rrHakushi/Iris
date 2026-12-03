@@ -6,9 +6,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaFriendsServ` extends `BaseService` (L19)
+### `class EleuthiaFriendsServ` extends `BaseService` (L20)
 
-#### `listFriends(currentUserId, query)` (L23)
+#### `listFriends(currentUserId, query)` (L24)
 Get friends list for authenticated user with pagination.
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -46,7 +46,7 @@ Get friends list for authenticated user with pagination.
   }
   ```
 
-#### `updateFriend(currentUserId, friendId, body)` (L184)
+#### `updateFriend(currentUserId, friendId, body)` (L188)
 Update friend relationship (privacy, nickname).
 
 - **1.** `[Sequence]` Define `trimmedId`
@@ -73,7 +73,7 @@ Update friend relationship (privacy, nickname).
 - **7.** `[Sequence]` Database `update` on `Friend` and stores it as `updated`
 - **8.** `[If]` `body.isPrivate !== undefined`
   - **8.1.** `[Sequence]` Calls `Boolean` and stores result as `nextPrivate`
-  - **8.2.** `[Sequence]` Database `all` on `ActivityLog`
+  - **8.2.** `[Sequence]` Database `query` on `ActivityLog`
 - **9.** `[Return]` 
   ```json
   {
@@ -82,7 +82,7 @@ Update friend relationship (privacy, nickname).
   }
   ```
 
-#### `removeFriend(currentUserId, friendId)` (L236)
+#### `removeFriend(currentUserId, friendId)` (L249)
 Remove friend strictly by target friend user ID or friendship record ID.
 
 - **1.** `[Sequence]` Define `trimmedFriendId`
@@ -105,7 +105,7 @@ Remove friend strictly by target friend user ID or friendship record ID.
   }
   ```
 
-#### `listFriendRequests(currentUserId, query)` (L270)
+#### `listFriendRequests(currentUserId, query)` (L283)
 Get pending friend requests (incoming, outgoing, or all).
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -154,7 +154,7 @@ Get pending friend requests (incoming, outgoing, or all).
   }
   ```
 
-#### `sendFriendRequest(currentUserId, body)` (L352)
+#### `sendFriendRequest(currentUserId, body)` (L367)
 Send a friend request by target user ID (UUID) or username.
 
 - **1.** `[Sequence]` Define `targetUserId`
@@ -206,7 +206,7 @@ Send a friend request by target user ID (UUID) or username.
   }
   ```
 
-#### `acceptFriendRequest(currentUserId, requestId)` (L478)
+#### `acceptFriendRequest(currentUserId, requestId)` (L501)
 Accept a pending friend request by request ID.
 
 - **1.** `[Sequence]` Database `first` on `FriendRequest` and stores it as `friendRequest`
@@ -231,7 +231,7 @@ Accept a pending friend request by request ID.
   }
   ```
 
-#### `declineFriendRequest(currentUserId, requestId)` (L549)
+#### `declineFriendRequest(currentUserId, requestId)` (L578)
 Decline a pending friend request by request ID.
 
 - **1.** `[Sequence]` Database `first` on `FriendRequest` and stores it as `friendRequest`
@@ -246,7 +246,7 @@ Decline a pending friend request by request ID.
   }
   ```
 
-#### `respondFriendRequest(currentUserId, requestId, action)` (L572)
+#### `respondFriendRequest(currentUserId, requestId, action)` (L603)
 Respond to a friend request (ACCEPT, DECLINE, or BLOCK).
 
 - **1.** `[If]` `action === 'ACCEPT'`
@@ -272,7 +272,7 @@ Respond to a friend request (ACCEPT, DECLINE, or BLOCK).
     ```
 - **4.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid action "${action}"`
 
-#### `cancelFriendRequest(currentUserId, requestId)` (L607)
+#### `cancelFriendRequest(currentUserId, requestId)` (L640)
 Cancel an outgoing friend request by request ID.
 
 - **1.** `[Sequence]` Database `first` on `FriendRequest` and stores it as `friendRequest`
@@ -287,7 +287,7 @@ Cancel an outgoing friend request by request ID.
   }
   ```
 
-#### `blockUser(currentUserId, body)` (L630)
+#### `blockUser(currentUserId, body)` (L665)
 Block a user by target user ID or username.
 
 - **1.** `[Sequence]` Define `targetUserId`
@@ -318,7 +318,7 @@ Block a user by target user ID or username.
   }
   ```
 
-#### `unblockUser(currentUserId, blockId)` (L695)
+#### `unblockUser(currentUserId, blockId)` (L732)
 Unblock a user by block record ID or blocked user ID.
 
 - **1.** `[Sequence]` Define `trimmed`
@@ -337,7 +337,7 @@ Unblock a user by block record ID or blocked user ID.
   }
   ```
 
-#### `getFriendsMediaTracking(currentUserId, mediaType, mediaId)` (L722)
+#### `getFriendsMediaTracking(currentUserId, mediaType, mediaId)` (L758)
 Get friends tracking status for a media item.
 
 - **1.** `[Sequence]` Define `normType`
@@ -345,7 +345,7 @@ Get friends tracking status for a media item.
   const normType = mediaType.toLowerCase().trim() as ValidMediaType
   ```
 - **2.** `[If]` `!VALID_MEDIA_TYPES.includes(normType)`
-  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid media type "${mediaType}". Valid types: ${VALID_MEDIA_TYPES.join(', ')}`
+  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid media type "${mediaType}". Valid types: ${VALID_MEDIA_TYPES.join(", ")}`
 - **3.** `[Sequence]` Database `all` on `Friend` and stores it as `friends`
 - **4.** `[If]` `friends.length === 0`
   - **4.1.** `[Return]` 
@@ -408,7 +408,7 @@ Get friends tracking status for a media item.
   }
   ```
 
-#### `recommendToFriends(currentUserId, body)` (L876)
+#### `recommendToFriends(currentUserId, body)` (L914)
 Recommend media directly to friends strictly by user IDs (UUIDs).
 
 - **1.** `[Sequence]` Database `all` on `Friend` and stores it as `validFriends`
@@ -438,7 +438,8 @@ Recommend media directly to friends strictly by user IDs (UUIDs).
 - [apps/eleuthia/activity/activity.serv.ts](../activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `ActivityServ`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `countOf`, `or`, `and`, `toDate`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `countOf`, `or`, `and`, `toDate`
+- `@NamelessLiberty/db` — `MediaType`
 - `@NamelessLiberty/shared` — `getProfileCustomization`
 
 ### Called By / Imported By

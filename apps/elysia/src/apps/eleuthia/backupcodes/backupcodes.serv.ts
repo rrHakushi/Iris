@@ -1,4 +1,5 @@
 import { prisma, toDate } from "@NamelessLiberty/db"
+import { CACHE_TTL } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
 import { cache } from "../../../core/utils/cache"
 import {
@@ -137,7 +138,11 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
             "Too many failed verification attempts. Please log in again."
           )
         }
-        await cache.set(attemptKey, attempts + 1, 300)
+        await cache.set(
+          attemptKey,
+          attempts + 1,
+          CACHE_TTL.FIVE_MINUTES_SECONDS
+        )
         throw new Unauthorized(
           `Invalid or previously used backup recovery code. ${4 - attempts} attempt(s) remaining.`
         )

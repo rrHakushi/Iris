@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaTotpServ` extends `BaseMfaService` (L15)
+### `class EleuthiaTotpServ` extends `BaseMfaService` (L19)
 
-#### `constructor()` (L18)
+#### `constructor()` (L22)
 
 - _No executable statements_
 
-#### `setupTotp(userId)` (L24)
+#### `setupTotp(userId)` (L28)
 Generate a new TOTP secret and QR code for authenticator setup.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -22,7 +22,7 @@ Generate a new TOTP secret and QR code for authenticator setup.
 - **4.** `[Sequence]` Define `isDev`, `issuer`, `label`
   ```typescript
   const isDev = Bun.env.BUN_ENV === 'development'
-  const issuer = isDev ? 'Eleuthia Dev' : 'Eleuthia'
+  const issuer = isDev ? "Eleuthia Dev" : "Eleuthia"
   const label = user.email ? `${user.username} (${user.email})` : user.username
   ```
 - **5.** `[Sequence]` Calls `generateURI` and stores result as `otpauthUrl`
@@ -37,7 +37,7 @@ Generate a new TOTP secret and QR code for authenticator setup.
   }
   ```
 
-#### `verifyTotp(userId, body)` (L65)
+#### `verifyTotp(userId, body)` (L71)
 Verify the TOTP code. Handles either an active login challenge (via mfaTicket) or setup verification (authenticated).
 
 - **1.** `[If]` `body.mfaTicket`
@@ -146,7 +146,7 @@ Verify the TOTP code. Handles either an active login challenge (via mfaTicket) o
   }
   ```
 
-#### `deleteTotp(userId, body)` (L203)
+#### `deleteTotp(userId, body)` (L221)
 Remove TOTP authenticator from user account.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`

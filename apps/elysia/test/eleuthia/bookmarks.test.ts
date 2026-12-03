@@ -98,7 +98,7 @@ function setupPrismaMock() {
     take = 10,
     orderBy,
   }: any) => {
-    let filtered = mockBookmarks.filter((b) => {
+    const filtered = mockBookmarks.filter((b) => {
       if (where.userId && b.userId !== where.userId) return false
       if (where.group !== undefined && b.group !== where.group) return false
       if (where.pinned !== undefined && b.pinned !== where.pinned) return false

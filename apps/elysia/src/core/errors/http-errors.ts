@@ -1,4 +1,5 @@
-import { ElysiaError, t, type UnwrapSchema } from "elysia"
+import { ElysiaError, t } from "elysia"
+import type { UnwrapSchema } from "elysia"
 
 /**
  * RFC 9457 Problem Details Response Schema for OpenAPI & Eden Treaty

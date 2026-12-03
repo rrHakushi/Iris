@@ -1,4 +1,5 @@
 import { CacheManager } from "@NamelessLiberty/cache"
+import { CACHE_TTL } from "../../constants"
 
 /**
  * Shared CacheManager instance for @NamelessLiberty/elysia.
@@ -28,7 +29,7 @@ export const cache = new CacheManager({
       : undefined,
   defaultTtlSeconds: Bun.env.CACHE_DEFAULT_TTL
     ? Number(Bun.env.CACHE_DEFAULT_TTL)
-    : 300,
+    : CACHE_TTL.DEFAULT_SECONDS,
   fallbackToMemory: true,
   logger: false,
 })

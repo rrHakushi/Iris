@@ -118,21 +118,21 @@ Upserts an anime entry in the user list.
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.upsertAnimeEntry(user.id, animeId, body)`
 
-### `DELETE /anime/:animeId` (L123)
+### `DELETE /anime/:animeId` (L126)
 Deletes an anime entry from the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.animeParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.deleteAnimeEntry(user.id, animeId)`
 
-### `POST /anime/:animeId/increment` (L123)
+### `POST /anime/:animeId/increment` (L126)
 Increments the episodes watched count for an anime entry.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.animeParam`, body: `BorealisListsModel.animeIncrementBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.incrementAnime(user.id, animeId, body)`
 
-### `GET /manga` (L123)
+### `GET /manga` (L126)
 Retrieves user manga list with pagination and optional filters.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.listQuery`
@@ -142,7 +142,7 @@ Retrieves user manga list with pagination and optional filters.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getMangaList(targetUserId, query)`
 
-### `GET /manga/stats` (L123)
+### `GET /manga/stats` (L126)
 Aggregates statistics for the user manga list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -154,7 +154,7 @@ Aggregates statistics for the user manga list.
 - **3.** `[Sequence]` Calls `Boolean` and stores result as `isOwner`
 - **4.** `[Return]`  — `await BorealisListsServ.getMangaStats(targetUserId, query, isOwner)`
 
-### `GET /manga/filters` (L123)
+### `GET /manga/filters` (L126)
 Returns available filter facets from the user manga list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -164,35 +164,35 @@ Returns available filter facets from the user manga list.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getMangaFilters(targetUserId)`
 
-### `GET /manga/:mangaId` (L244)
+### `GET /manga/:mangaId` (L250)
 Retrieves a single manga list entry for the user if present.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.mangaParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.getMangaEntry(user.id, mangaId)`
 
-### `POST /manga/:mangaId` (L244)
+### `POST /manga/:mangaId` (L250)
 Upserts a manga entry in the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.mangaParam`, body: `BorealisListsModel.mangaBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.upsertMangaEntry(user.id, mangaId, body)`
 
-### `DELETE /manga/:mangaId` (L244)
+### `DELETE /manga/:mangaId` (L250)
 Deletes a manga entry from the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.mangaParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.deleteMangaEntry(user.id, mangaId)`
 
-### `POST /manga/:mangaId/increment` (L244)
+### `POST /manga/:mangaId/increment` (L250)
 Increments the chapters or volumes read count for a manga entry.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.mangaParam`, body: `BorealisListsModel.mangaIncrementBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.incrementManga(user.id, mangaId, body)`
 
-### `GET /movies` (L244)
+### `GET /movies` (L250)
 Retrieves user movies list with pagination and optional filters.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.listQuery`
@@ -202,7 +202,7 @@ Retrieves user movies list with pagination and optional filters.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getMovieList(targetUserId, query)`
 
-### `GET /movies/stats` (L367)
+### `GET /movies/stats` (L376)
 Aggregates statistics for the user movie list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -214,7 +214,7 @@ Aggregates statistics for the user movie list.
 - **3.** `[Sequence]` Calls `Boolean` and stores result as `isOwner`
 - **4.** `[Return]`  — `await BorealisListsServ.getMovieStats(targetUserId, query, isOwner)`
 
-### `GET /movies/filters` (L367)
+### `GET /movies/filters` (L376)
 Returns available filter facets from the user movie list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -224,35 +224,35 @@ Returns available filter facets from the user movie list.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getMovieFilters(targetUserId)`
 
-### `GET /movies/:movieId` (L367)
+### `GET /movies/:movieId` (L376)
 Retrieves a single movie list entry for the user if present.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.movieParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.getMovieEntry(user.id, movieId)`
 
-### `POST /movies/:movieId` (L367)
+### `POST /movies/:movieId` (L376)
 Upserts a movie entry in the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.movieParam`, body: `BorealisListsModel.movieBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.upsertMovieEntry(user.id, movieId, body)`
 
-### `DELETE /movies/:movieId` (L367)
+### `DELETE /movies/:movieId` (L376)
 Deletes a movie entry from the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.movieParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.deleteMovieEntry(user.id, movieId)`
 
-### `POST /movies/:movieId/increment` (L484)
+### `POST /movies/:movieId/increment` (L495)
 Increments the rewatched count for a movie entry.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.movieParam`, body: `BorealisListsModel.movieIncrementBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.incrementMovie(user.id, movieId, body)`
 
-### `GET /tv` (L484)
+### `GET /tv` (L495)
 Retrieves user TV series list with pagination and optional filters.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.listQuery`
@@ -262,7 +262,7 @@ Retrieves user TV series list with pagination and optional filters.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getTvList(targetUserId, query)`
 
-### `GET /tv/stats` (L484)
+### `GET /tv/stats` (L495)
 Aggregates statistics for the user TV list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -274,7 +274,7 @@ Aggregates statistics for the user TV list.
 - **3.** `[Sequence]` Calls `Boolean` and stores result as `isOwner`
 - **4.** `[Return]`  — `await BorealisListsServ.getTvStats(targetUserId, query, isOwner)`
 
-### `GET /tv/filters` (L484)
+### `GET /tv/filters` (L495)
 Returns available filter facets from the user TV list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -284,35 +284,35 @@ Returns available filter facets from the user TV list.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getTvFilters(targetUserId)`
 
-### `GET /tv/:tvId` (L484)
+### `GET /tv/:tvId` (L495)
 Retrieves a single TV series list entry for the user if present.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.tvParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.getTvEntry(user.id, tvId)`
 
-### `POST /tv/:tvId` (L604)
+### `POST /tv/:tvId` (L617)
 Upserts a TV series entry in the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.tvParam`, body: `BorealisListsModel.tvBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.upsertTvEntry(user.id, tvId, body)`
 
-### `DELETE /tv/:tvId` (L604)
+### `DELETE /tv/:tvId` (L617)
 Deletes a TV series entry from the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.tvParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.deleteTvEntry(user.id, tvId)`
 
-### `POST /tv/:tvId/increment` (L604)
+### `POST /tv/:tvId/increment` (L617)
 Increments the episodes watched count for a TV series entry.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.tvParam`, body: `BorealisListsModel.tvIncrementBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.incrementTv(user.id, tvId, body)`
 
-### `GET /games` (L604)
+### `GET /games` (L617)
 Retrieves user games list with pagination and optional filters.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.listQuery`
@@ -322,7 +322,7 @@ Retrieves user games list with pagination and optional filters.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getGameList(targetUserId, query)`
 
-### `GET /games/stats` (L604)
+### `GET /games/stats` (L617)
 Aggregates statistics for the user game list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -334,7 +334,7 @@ Aggregates statistics for the user game list.
 - **3.** `[Sequence]` Calls `Boolean` and stores result as `isOwner`
 - **4.** `[Return]`  — `await BorealisListsServ.getGameStats(targetUserId, query, isOwner)`
 
-### `GET /games/filters` (L728)
+### `GET /games/filters` (L743)
 Returns available filter facets from the user game list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -344,35 +344,35 @@ Returns available filter facets from the user game list.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getGameFilters(targetUserId)`
 
-### `GET /games/:gameId` (L728)
+### `GET /games/:gameId` (L743)
 Retrieves a single game list entry for the user if present.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.gameParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.getGameEntry(user.id, gameId)`
 
-### `POST /games/:gameId` (L728)
+### `POST /games/:gameId` (L743)
 Upserts a game entry in the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.gameParam`, body: `BorealisListsModel.gameBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.upsertGameEntry(user.id, gameId, body)`
 
-### `DELETE /games/:gameId` (L728)
+### `DELETE /games/:gameId` (L743)
 Deletes a game entry from the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.gameParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.deleteGameEntry(user.id, gameId)`
 
-### `POST /games/:gameId/increment` (L728)
+### `POST /games/:gameId/increment` (L743)
 Increments the playtime progress for a game entry.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.gameParam`, body: `BorealisListsModel.gameIncrementBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.incrementGame(user.id, gameId, body)`
 
-### `GET /books` (L850)
+### `GET /books` (L866)
 Retrieves user books list with pagination and optional filters.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.listQuery`
@@ -382,7 +382,7 @@ Retrieves user books list with pagination and optional filters.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getBookList(targetUserId, query)`
 
-### `GET /books/stats` (L850)
+### `GET /books/stats` (L866)
 Aggregates statistics for the user book list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -394,7 +394,7 @@ Aggregates statistics for the user book list.
 - **3.** `[Sequence]` Calls `Boolean` and stores result as `isOwner`
 - **4.** `[Return]`  — `await BorealisListsServ.getBookStats(targetUserId, query, isOwner)`
 
-### `GET /books/filters` (L850)
+### `GET /books/filters` (L866)
 Returns available filter facets from the user book list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -404,35 +404,35 @@ Returns available filter facets from the user book list.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getBookFilters(targetUserId)`
 
-### `GET /books/:bookId` (L850)
+### `GET /books/:bookId` (L866)
 Retrieves a single book list entry for the user if present.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.bookParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.getBookEntry(user.id, bookId)`
 
-### `POST /books/:bookId` (L850)
+### `POST /books/:bookId` (L866)
 Upserts a book entry in the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.bookParam`, body: `BorealisListsModel.bookBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.upsertBookEntry(user.id, bookId, body)`
 
-### `DELETE /books/:bookId` (L966)
+### `DELETE /books/:bookId` (L984)
 Deletes a book entry from the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.bookParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.deleteBookEntry(user.id, bookId)`
 
-### `POST /books/:bookId/increment` (L966)
+### `POST /books/:bookId/increment` (L984)
 Increments the pages or chapters read count for a book entry.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.bookParam`, body: `BorealisListsModel.bookIncrementBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.incrementBook(user.id, bookId, body)`
 
-### `GET /music` (L966)
+### `GET /music` (L984)
 Retrieves user music list with pagination and optional filters.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.listQuery`
@@ -442,7 +442,7 @@ Retrieves user music list with pagination and optional filters.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getMusicList(targetUserId, query)`
 
-### `GET /music/stats` (L966)
+### `GET /music/stats` (L984)
 Aggregates statistics for the user music list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -454,7 +454,7 @@ Aggregates statistics for the user music list.
 - **3.** `[Sequence]` Calls `Boolean` and stores result as `isOwner`
 - **4.** `[Return]`  — `await BorealisListsServ.getMusicStats(targetUserId, query, isOwner)`
 
-### `GET /music/filters` (L966)
+### `GET /music/filters` (L984)
 Returns available filter facets from the user music list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -464,35 +464,35 @@ Returns available filter facets from the user music list.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getMusicFilters(targetUserId)`
 
-### `GET /music/:musicId` (L1087)
+### `GET /music/:musicId` (L1108)
 Retrieves a single music list entry for the user if present.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.musicParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.getMusicEntry(user.id, musicId)`
 
-### `POST /music/:musicId` (L1087)
+### `POST /music/:musicId` (L1108)
 Upserts a music entry in the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.musicParam`, body: `BorealisListsModel.musicBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.upsertMusicEntry(user.id, musicId, body)`
 
-### `DELETE /music/:musicId` (L1087)
+### `DELETE /music/:musicId` (L1108)
 Deletes a music entry from the user list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.musicParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.deleteMusicEntry(user.id, musicId)`
 
-### `POST /music/:musicId/increment` (L1087)
+### `POST /music/:musicId/increment` (L1108)
 Increments the listen count for a music entry.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.musicParam`, body: `BorealisListsModel.musicIncrementBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.incrementMusic(user.id, musicId, body)`
 
-### `GET /other` (L1087)
+### `GET /other` (L1108)
 Retrieves custom/other list items with pagination.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.listQuery`
@@ -502,17 +502,19 @@ Retrieves custom/other list items with pagination.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getOtherList(targetUserId, query)`
 
-### `GET /other/stats` (L1209)
+### `GET /other/stats` (L1231)
 Aggregates statistics for the user other list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
-- **2.** `[Sequence]` Define `targetUserId`
+- **2.** `[Sequence]` Define `currentUser`, `targetUserId`
   ```typescript
+  const currentUser = userSession.user
   const targetUserId = query?.userId || userSession.requireUser().id
   ```
-- **3.** `[Return]`  — `await BorealisListsServ.getOtherStats(targetUserId)`
+- **3.** `[Sequence]` Calls `Boolean` and stores result as `isOwner`
+- **4.** `[Return]`  — `await BorealisListsServ.getOtherStats(targetUserId, query, isOwner)`
 
-### `GET /other/filters` (L1209)
+### `GET /other/filters` (L1231)
 Returns available filter facets from the user other list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.statsQuery`
@@ -522,72 +524,72 @@ Returns available filter facets from the user other list.
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getOtherFilters(targetUserId)`
 
-### `GET /other/:otherId` (L1209)
+### `GET /other/:otherId` (L1231)
 Retrieves a single entry in other list if present.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.otherParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.getOtherEntry(user.id, otherId)`
 
-### `POST /other/:otherId` (L1209)
+### `POST /other/:otherId` (L1231)
 Upserts an item in the other list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.otherParam`, body: `BorealisListsModel.otherBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.upsertOtherEntry(user.id, otherId, body)`
 
-### `DELETE /other/:otherId` (L1209)
+### `DELETE /other/:otherId` (L1231)
 Deletes an item from the other list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.otherParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.deleteOtherEntry(user.id, otherId)`
 
-### `POST /other/:otherId/increment` (L1324)
+### `POST /other/:otherId/increment` (L1349)
 Increments the progress value for an item in the other list.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.otherParam`, body: `BorealisListsModel.otherIncrementBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.incrementOther(user.id, otherId, body)`
 
-### `GET /export` (L1324)
+### `GET /export` (L1349)
 Exports all user media lists and custom lists as canonical IRIS JSON backup.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.exportQuery`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.exportUserLists(user.id, query)`
 
-### `GET /export/shares` (L1324)
+### `GET /export/shares` (L1349)
 
 - **1.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **2.** `[Return]`  — `await BorealisListsServ.listExportShares(user.id)`
 
-### `POST /export/shares` (L1324)
+### `POST /export/shares` (L1349)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `BorealisListsModel.createShareBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.createExportShare(user.id, body)`
 
-### `DELETE /export/shares/:shareId` (L1324)
+### `DELETE /export/shares/:shareId` (L1349)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisListsModel.revokeShareParam`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.revokeExportShare(user.id, shareId)`
 
-### `POST /import` (L1440)
+### `POST /import` (L1467)
 Imports or synchronizes user media lists from IRIS JSON backup or list items.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `BorealisListsModel.importBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisListsServ.importUserLists(user.id, body)`
 
-### `POST /import/fetch-remote` (L1440)
+### `POST /import/fetch-remote` (L1467)
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — body: `BorealisListsModel.fetchRemoteBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser`
 - **3.** `[Return]`  — `await BorealisListsServ.fetchRemoteExport(body.url, body.password)`
 
-### `GET /stats` (L1440)
+### `GET /stats` (L1467)
 Calculates overarching statistics across all 7 media types with optional period filtering.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.globalStatsQuery`
@@ -597,7 +599,7 @@ Calculates overarching statistics across all 7 media types with optional period 
   ```
 - **3.** `[Return]`  — `await BorealisListsServ.getGlobalListStats(targetUserId, query)`
 
-### `GET /watching` (L1440)
+### `GET /watching` (L1467)
 Retrieves all currently in-progress items across anime, tv, movie, manga, game, book, music, and other lists at once.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — query: `BorealisListsModel.watchingQuery`
@@ -609,7 +611,7 @@ Retrieves all currently in-progress items across anime, tv, movie, manga, game, 
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisLists` (L1528)
+### `const borealisLists` (L1561)
 
 ## Dependencies & Call Graph
 

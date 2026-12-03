@@ -4,7 +4,8 @@ import { BullMQRegistry } from "./core/bullmq/registry"
 import { emailWorker } from "./core/email/email.wrk"
 import { MediaQueueManager } from "./apps/borealis/sync/media.queue"
 import { ConnectionSyncQueueManager } from "./apps/eleuthia/connections/connection-sync.queue"
-import { app, type App, startServer } from "./server"
+import { app, startServer } from "./server"
+import type { App } from "./server"
 import { isElysiaAppEnabled } from "./core/plugins/controllers"
 import { tesseractServ } from "./apps/tesseract/signaling/tesseract.serv"
 
@@ -53,7 +54,9 @@ if (Bun.env.BUN_ENV !== "test") {
         tesseractServ.shutdown(),
         app.stop(),
       ])
-    } catch {}
+    } catch {
+      /* ignored */
+    }
 
     process.exit(0)
   }

@@ -1,6 +1,8 @@
 import type { Job } from "bullmq"
+import { EMAIL_EXPIRY_MINUTES } from "../../constants"
 import { BaseBullMQWorker } from "../bullmq/base.wrk"
-import { EMAIL_QUEUE_NAME, type EmailJobData } from "./email.queue"
+import { EMAIL_QUEUE_NAME } from "./email.queue"
+import type { EmailJobData } from "./email.queue"
 import {
   sendDirectMail as sendEmail,
   sendMfaVerificationEmailDirect as sendMfaVerificationEmail,
@@ -34,13 +36,14 @@ export class EmailWorker extends BaseBullMQWorker<
       await sendMfaVerificationEmail({
         to: data.to,
         code: data.code,
-        validityMinutes: data.expiryMinutes ?? 5,
+        validityMinutes: data.expiryMinutes ?? EMAIL_EXPIRY_MINUTES.MFA,
       })
     } else if (data.type === "password-reset") {
       await sendPasswordResetEmail({
         to: data.to,
         resetUrl: data.resetUrl,
-        validityMinutes: data.expiryMinutes ?? 15,
+        validityMinutes:
+          data.expiryMinutes ?? EMAIL_EXPIRY_MINUTES.PASSWORD_RESET,
       })
     } else if (data.type === "raw") {
       await sendEmail({

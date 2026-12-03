@@ -40,7 +40,9 @@ export const kiroshiSearch = new Elysia({ prefix: "/kiroshi" })
           request.headers.get("x-api-key") || request.headers.get("api-key")
         const apiKey =
           xApiKey ||
-          (authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : null)
+          (authHeader.startsWith("Bearer ")
+            ? authHeader.slice("Bearer ".length).trim()
+            : null)
 
         if (apiKey) {
           const hash = createHash("sha256").update(apiKey).digest("hex")

@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto"
 import { verify as verifyTotpCode } from "otplib"
 import { prisma, toDate } from "@NamelessLiberty/db"
+import { CACHE_TTL } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
 import { cache } from "../../../core/utils/cache"
 import {
@@ -80,11 +81,15 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
     await cache.set(
       `auth:email-2fa:setup:${user.id}`,
       { code, email: user.email },
-      600
+      CACHE_TTL.TEN_MINUTES_SECONDS
     )
 
     // Set 60-second cooldown
-    await cache.set(`auth:email-2fa:cooldown:${user.id}`, "1", 60)
+    await cache.set(
+      `auth:email-2fa:cooldown:${user.id}`,
+      "1",
+      CACHE_TTL.ONE_MINUTE_SECONDS
+    )
 
     // Dispatch verification email via BullMQ / EmailService
     await EmailService.sendMfaVerificationEmail(user.email, code, 10)
@@ -140,8 +145,16 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       const code = randomInt(100000, 1000000).toString()
 
       // Cache login code for 5 minutes (300 seconds)
-      await cache.set(`auth:mfa-email-code:${user.id}`, code, 300)
-      await cache.set(`auth:email-2fa:cooldown:${user.id}`, "1", 60)
+      await cache.set(
+        `auth:mfa-email-code:${user.id}`,
+        code,
+        CACHE_TTL.FIVE_MINUTES_SECONDS
+      )
+      await cache.set(
+        `auth:email-2fa:cooldown:${user.id}`,
+        "1",
+        CACHE_TTL.ONE_MINUTE_SECONDS
+      )
 
       await EmailService.sendMfaVerificationEmail(user.email, code, 5)
 
@@ -184,9 +197,13 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       await cache.set(
         `auth:email-2fa:setup:${user.id}`,
         { code, email: user.email },
-        600
+        CACHE_TTL.TEN_MINUTES_SECONDS
       )
-      await cache.set(`auth:email-2fa:cooldown:${user.id}`, "1", 60)
+      await cache.set(
+        `auth:email-2fa:cooldown:${user.id}`,
+        "1",
+        CACHE_TTL.ONE_MINUTE_SECONDS
+      )
 
       await EmailService.sendMfaVerificationEmail(user.email, code, 10)
 
@@ -258,7 +275,9 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
           if (totpResult?.valid) {
             isVerified = true
           }
-        } catch {}
+        } catch {
+          /* ignored */
+        }
       }
 
       // Option B: Check cached Email OTP if not yet verified and email MFA is active
@@ -295,7 +314,11 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
             "Too many failed verification attempts. Please log in again."
           )
         }
-        await cache.set(attemptKey, attempts + 1, 300)
+        await cache.set(
+          attemptKey,
+          attempts + 1,
+          CACHE_TTL.FIVE_MINUTES_SECONDS
+        )
         throw new Unauthorized(
           `Invalid verification code. ${4 - attempts} attempt(s) remaining.`
         )

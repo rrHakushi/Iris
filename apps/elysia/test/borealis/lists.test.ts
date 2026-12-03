@@ -258,7 +258,7 @@ function setupPrismaMock() {
     }
 
     model.findMany = async ({ where, skip = 0, take = 40 }: any) => {
-      let filtered = mockListArray.filter((item) => {
+      const filtered = mockListArray.filter((item) => {
         if (where.userId && item.userId !== where.userId) return false
         if (where.status && item.status !== where.status) return false
         return true

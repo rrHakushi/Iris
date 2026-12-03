@@ -1,4 +1,5 @@
-import { Worker, type Job, type WorkerOptions } from "bullmq"
+import { Worker } from "bullmq"
+import type { Job, WorkerOptions } from "bullmq"
 import { LogFactory } from "@NamelessLiberty/logger"
 import { attachBullMQErrorHandler, getBullMQConnectionOptions } from "./redis"
 import { BullMQRegistry } from "./registry"

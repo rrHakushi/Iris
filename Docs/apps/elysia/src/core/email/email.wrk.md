@@ -6,16 +6,15 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EmailWorker` extends `BaseBullMQWorker` (L13)
+### `class EmailWorker` extends `BaseBullMQWorker` (L15)
 
 BullMQ worker processing outbound transactional email jobs on cluster primary.
 
-#### `constructor()` (L14)
-BullMQ worker processing outbound transactional email jobs on cluster primary.
+#### `constructor()` (L19)
 
 - _No executable statements_
 
-#### `processJob(job)`: `Promise<{ delivered: boolean; to: string }>` (L24)
+#### `processJob(job)`: `Promise<{ delivered: boolean; to: string }>` (L29)
 Dispatches each email job by template type via Nodemailer.
 
 - **1.** `[Sequence]` Define `data`
@@ -40,17 +39,19 @@ Dispatches each email job by template type via Nodemailer.
   }
   ```
 
-### `const emailWorker` (L56)
+### `const emailWorker` (L64)
 
-### `function getEmailWorker` (L58)
+### `function getEmailWorker` (L66)
 
 - **1.** `[Return]`  — `emailWorker.start()`
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [constants.ts](../../constants.md) ([[constants]]) — `EMAIL_EXPIRY_MINUTES`
 - [core/bullmq/base.wrk.ts](../bullmq/base.wrk.md) ([[core/bullmq/base.wrk]]) — `BaseBullMQWorker`
-- [core/email/email.queue.ts](./email.queue.md) ([[core/email/email.queue]]) — `EMAIL_QUEUE_NAME`, `EmailJobData`
+- [core/email/email.queue.ts](./email.queue.md) ([[core/email/email.queue]]) — `EMAIL_QUEUE_NAME`
+- [core/email/email.queue.ts](./email.queue.md) ([[core/email/email.queue]]) — `EmailJobData`
 - [core/email/mailer.ts](./mailer.md) ([[core/email/mailer]]) — `sendEmail`, `sendMfaVerificationEmail`, `sendPasswordResetEmail`
 
 ### External / Workspace Packages

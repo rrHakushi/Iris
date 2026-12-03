@@ -171,7 +171,7 @@ describe("Comprehensive Akaromi Encryption Test Suite", () => {
     })
 
     it("throws NotFound (404) in service when user ID is not found in database", async () => {
-      expect(
+      await expect(
         AkaromiEncryptionServ.getEncryptionKeys(
           "00000000-0000-0000-0000-999999999999"
         )

@@ -256,6 +256,8 @@ export async function getEntityFreshness(
         }
         break
       }
+      default:
+        break
     }
   } catch (err: any) {
     logger.warn(

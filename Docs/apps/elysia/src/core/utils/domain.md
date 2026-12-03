@@ -36,7 +36,7 @@ Canonical domain, origin, and cookie configuration derived strictly from `NEXT_P
     ```
   - **6.2.** `[Sequence]` Assign `cookieDomain`
     ```typescript
-    cookieDomain = parts.length >= 2 ? `.${parts.slice(-2).join('.')}` : `.${hostname}`
+    cookieDomain = parts.length >= 2 ? `.${parts.slice(-2).join(".")}` : `.${hostname}`
     ```
 - **7.** `[Sequence]` Define `isSecure`
   ```typescript

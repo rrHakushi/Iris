@@ -104,7 +104,7 @@ function setupPrismaMock() {
     skip = 0,
     take = 20,
   }: any) => {
-    let filtered = mockPlaylists.filter((p) => {
+    const filtered = mockPlaylists.filter((p) => {
       if (where.userId && p.userId !== where.userId) return false
       if (
         where.name?.contains &&
@@ -206,7 +206,7 @@ function setupPrismaMock() {
     take = 40,
     orderBy,
   }: any) => {
-    let filtered = mockEntries.filter((e) => {
+    const filtered = mockEntries.filter((e) => {
       if (where.listId && e.listId !== where.listId) return false
       if (where.mediaType && e.mediaType !== where.mediaType) return false
       return true

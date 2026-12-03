@@ -1,13 +1,5 @@
-import {
-  prisma,
-  and,
-  or,
-  countOf,
-  toDate,
-  type ActivityType,
-  type FavoriteType,
-  type MediaType,
-} from "@NamelessLiberty/db"
+import { prisma, and, or, countOf, toDate } from "@NamelessLiberty/db"
+import type { ActivityType, FavoriteType, MediaType } from "@NamelessLiberty/db"
 import {
   getBadgeById,
   getProfileCustomization,
@@ -26,62 +18,42 @@ import {
   extractS3Key,
 } from "../../../core/utils/s3"
 import { ActivityServ } from "../activity/activity.serv"
+import {
+  CUSTOM_LIST_BADGE_IDS,
+  CUSTOM_LIST_MILESTONES,
+  IMAGE_MAGIC,
+  MEDIA_BADGE_MAP,
+  MEDIA_MILESTONES,
+} from "../constants"
 
 function matchesImageMagicBytes(buffer: Buffer, mimeType: string): boolean {
-  if (buffer.length < 12) return false
+  if (buffer.length < IMAGE_MAGIC.MIN_HEADER_BYTES) return false
   if (mimeType === "image/jpeg") {
-    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff
-  }
-  if (mimeType === "image/png") {
     return (
-      buffer[0] === 0x89 &&
-      buffer[1] === 0x50 &&
-      buffer[2] === 0x4e &&
-      buffer[3] === 0x47 &&
-      buffer[4] === 0x0d &&
-      buffer[5] === 0x0a &&
-      buffer[6] === 0x1a &&
-      buffer[7] === 0x0a
+      buffer[0] === IMAGE_MAGIC.JPEG_BYTE_0 &&
+      buffer[1] === IMAGE_MAGIC.JPEG_BYTE_1 &&
+      buffer[2] === IMAGE_MAGIC.JPEG_BYTE_2
     )
   }
+  if (mimeType === "image/png") {
+    return IMAGE_MAGIC.PNG_BYTES.every((byte, idx) => buffer[idx] === byte)
+  }
   if (mimeType === "image/gif") {
-    const header = buffer.subarray(0, 6).toString("ascii")
+    const header = buffer
+      .subarray(0, IMAGE_MAGIC.GIF_HEADER_BYTES)
+      .toString("ascii")
     return header === "GIF87a" || header === "GIF89a"
   }
   if (mimeType === "image/webp") {
     return (
-      buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
-      buffer.subarray(8, 12).toString("ascii") === "WEBP"
+      buffer.subarray(0, IMAGE_MAGIC.RIFF_BYTES).toString("ascii") === "RIFF" &&
+      buffer
+        .subarray(IMAGE_MAGIC.WEBP_OFFSET_START, IMAGE_MAGIC.WEBP_OFFSET_END)
+        .toString("ascii") === "WEBP"
     )
   }
   return false
 }
-
-/**
- * Milestone thresholds for media consumption badges (11 tiers).
- */
-const MEDIA_MILESTONES = [
-  1, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 5000,
-] as const
-
-/**
- * Mapping of media domains to their 11 badge IDs in badges.json.
- */
-const MEDIA_BADGE_MAP: Record<string, readonly number[]> = {
-  ANIME: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
-  MANGA: [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
-  MOVIE: [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36],
-  TV: [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47],
-  GAME: [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58],
-  BOOK: [59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69],
-  MUSIC: [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80],
-} as const
-
-/**
- * Custom list curation milestone thresholds and badge IDs.
- */
-const CUSTOM_LIST_MILESTONES = [1, 5, 10, 25] as const
-const CUSTOM_LIST_BADGE_IDS = [81, 82, 83, 84] as const
 
 /**
  * Activity category groupings

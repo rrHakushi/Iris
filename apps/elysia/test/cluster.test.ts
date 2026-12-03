@@ -19,6 +19,8 @@ describe("Elysia Single-Process Server Architecture", () => {
 
     try {
       await app.stop()
-    } catch {}
+    } catch {
+      /* ignored */
+    }
   })
 })

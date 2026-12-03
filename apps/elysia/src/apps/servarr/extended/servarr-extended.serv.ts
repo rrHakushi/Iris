@@ -5,9 +5,8 @@ import {
   extractServarrValidationErrors,
   formatServarrError,
   rewriteServarrImages,
-  type ServarrApp,
-  type ServarrConnectionContext,
 } from "../core/servarr.serv"
+import type { ServarrApp, ServarrConnectionContext } from "../core/servarr.serv"
 import { ServarrRealtimeServ } from "../realtime/servarr-realtime.serv"
 
 type ConnectedContext = Required<

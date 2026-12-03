@@ -1,6 +1,3 @@
-Bun.env.JWT_SECRET = "iris-default-secret-key-32-chars!!"
-Bun.env.NEXT_PUBLIC_URL = "http://localhost:3000"
-
 import { describe, expect, it, beforeEach, afterEach } from "bun:test"
 import { Elysia } from "elysia"
 import {
@@ -10,6 +7,9 @@ import {
 import { signUserJwt } from "../../src/core/utils/auth-crypto"
 import { isHttpError, Unauthorized } from "../../src/core/errors/http-errors"
 import { prisma } from "@NamelessLiberty/db"
+
+Bun.env.JWT_SECRET = "iris-default-secret-key-32-chars!!"
+Bun.env.NEXT_PUBLIC_URL = "http://localhost:3000"
 
 interface MockUser {
   id: string

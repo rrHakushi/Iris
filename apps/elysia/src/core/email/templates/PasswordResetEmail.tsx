@@ -1,4 +1,5 @@
 import React from "react"
+import { EMAIL_EXPIRY_MINUTES } from "../../../constants"
 import {
   Html,
   Head,
@@ -20,7 +21,7 @@ export interface PasswordResetEmailProps {
 
 export const PasswordResetEmail: React.FC<PasswordResetEmailProps> = ({
   resetUrl,
-  validityMinutes = 15,
+  validityMinutes = EMAIL_EXPIRY_MINUTES.PASSWORD_RESET,
   appName = "IRIS",
 }) => {
   return (

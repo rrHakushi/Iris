@@ -1,9 +1,5 @@
-import {
-  prisma,
-  countOf,
-  type FavoriteType,
-  type MediaType,
-} from "@NamelessLiberty/db"
+import { prisma, countOf } from "@NamelessLiberty/db"
+import type { FavoriteType, MediaType } from "@NamelessLiberty/db"
 import { LogFactory, c } from "@NamelessLiberty/logger"
 import { BaseService } from "../../../core/base/base.serv"
 

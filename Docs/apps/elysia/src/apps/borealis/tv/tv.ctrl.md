@@ -46,62 +46,62 @@ Enqueues background metadata refresh from external sources.
 - **2.** `[Sequence]` Calls `userSession.requireUser`
 - **3.** `[Return]`  — `await BorealisTvServ.refresh(tvId)`
 
-### `GET /:tvId/similar` (L88)
+### `GET /:tvId/similar` (L92)
 Retrieves algorithmic similarity recommendations (default 24 items).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisTvModel.param`, query: `BorealisTvModel.similarQuery`
 - **2.** `[Return]`  — `await BorealisTvServ.getSimilar(tvId, query?.limit)`
 
-### `GET /:tvId/characters` (L88)
+### `GET /:tvId/characters` (L92)
 Retrieves character cast members and actors.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisTvModel.param`
 - **2.** `[Return]`  — `await BorealisTvServ.getCharacters(tvId)`
 
-### `GET /:tvId/staff` (L88)
+### `GET /:tvId/staff` (L92)
 Retrieves creators, directors, and production credits.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisTvModel.param`
 - **2.** `[Return]`  — `await BorealisTvServ.getStaff(tvId)`
 
-### `GET /:tvId/seasons` (L152)
+### `GET /:tvId/seasons` (L157)
 Retrieves list of seasons.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisTvModel.param`
 - **2.** `[Return]`  — `await BorealisTvServ.getSeasons(tvId)`
 
-### `GET /:tvId/episodes` (L152)
+### `GET /:tvId/episodes` (L157)
 Retrieves list of episodes.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisTvModel.param`
 - **2.** `[Return]`  — `await BorealisTvServ.getEpisodes(tvId)`
 
-### `GET /:tvId/images` (L152)
+### `GET /:tvId/images` (L157)
 Retrieves poster, backdrop, and image gallery.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisTvModel.param`
 - **2.** `[Return]`  — `await BorealisTvServ.getImages(tvId)`
 
-### `GET /:tvId/stats` (L152)
+### `GET /:tvId/stats` (L157)
 Retrieves score distribution, status counts, and aggregate metrics.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisTvModel.param`
 - **2.** `[Return]`  — `await BorealisTvServ.getStats(tvId)`
 
-### `GET /:tvId/friends` (L235)
+### `GET /:tvId/friends` (L241)
 Retrieves friends tracking status and standardized primary progress.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisTvModel.param`
 - **2.** `[Sequence]` Calls `userSession.getUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisTvServ.getFriends(tvId, user?.id)`
 
-### `GET /:tvId/people` (L235)
+### `GET /:tvId/people` (L241)
 Retrieves paginated public user list entries for this TV show.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisTvModel.param`, query: `BorealisTvModel.peopleQuery`
 - **2.** `[Return]`  — `await BorealisTvServ.getPeople(tvId, query)`
 
-### `GET /:tvId/recommendations` (L235)
+### `GET /:tvId/recommendations` (L241)
 Retrieves user community recommendations.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisTvModel.param`
@@ -109,7 +109,7 @@ Retrieves user community recommendations.
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisTv` (L300)
+### `const borealisTv` (L308)
 
 ## Dependencies & Call Graph
 
@@ -122,4 +122,4 @@ Retrieves user community recommendations.
 - `elysia` — `Elysia`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_15`
+- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_16`

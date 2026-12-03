@@ -28,13 +28,13 @@ Retrieves the authenticated user's post-quantum encryption keys and cryptographi
 - **4.** `[If]` `user.encryptedPrivateKey && user.encryptedPrivateKey.includes(':')`
   - **4.1.** `[Sequence]` Assign `salt`
     ```typescript
-    salt = user.encryptedPrivateKey.split(':')[0] || null
+    salt = user.encryptedPrivateKey.split(":")[0] || null
     ```
 - **5.** `[Else]` Otherwise
   - **5.1.** `[If]` `user.passwordHash && user.passwordHash.includes(':')`
     - **5.1.1.** `[Sequence]` Assign `salt`
       ```typescript
-      salt = user.passwordHash.split(':')[0] || null
+      salt = user.passwordHash.split(":")[0] || null
       ```
 - **6.** `[Return]` 
   ```json
@@ -48,13 +48,13 @@ Retrieves the authenticated user's post-quantum encryption keys and cryptographi
   }
   ```
 
-### `const akaromiEncryptionServ` (L46)
+### `const akaromiEncryptionServ` (L49)
 
-### `class AkaromiEncryptionServ` (L51)
+### `class AkaromiEncryptionServ` (L54)
 
 Static facade preserving legacy callers.
 
-#### `getEncryptionKeys(userId)` (L52)
+#### `getEncryptionKeys(userId)` (L55)
 Static facade preserving legacy callers.
 
 - **1.** `[Return]`  — `await akaromiEncryptionServ.getEncryptionKeys(userId)`

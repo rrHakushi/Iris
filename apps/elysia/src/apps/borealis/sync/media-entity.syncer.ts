@@ -1,22 +1,21 @@
-import {
-  prisma,
-  normalizeMediaStatus,
-  type RelationType,
-} from "@NamelessLiberty/db"
+import { prisma, normalizeMediaStatus } from "@NamelessLiberty/db"
+import type { RelationType } from "@NamelessLiberty/db"
 import { LogFactory, c } from "@NamelessLiberty/logger"
 import {
   anilistProvider,
-  type AniListAnimePayload,
-  type AniListHeight,
-  type AniListMangaPayload,
   tvdbProvider,
   normalizeTvdbImageUrl,
-  type TvdbCharacter,
-  type TvdbEpisode,
   igdbProvider,
   googleBooksProvider,
   deezerProvider,
   animeMappingProvider,
+} from "../providers"
+import type {
+  AniListAnimePayload,
+  AniListHeight,
+  AniListMangaPayload,
+  TvdbCharacter,
+  TvdbEpisode,
 } from "../providers"
 import { BaseMediaSyncer } from "../_shared/base-syncer"
 import { resolveCharacterDescriptionLinks } from "../_shared/character-description.helper"
@@ -26,9 +25,10 @@ import {
   mapMangaFormat,
   mapMovieStatus,
   mapTvStatus,
-  type PreviewResult,
 } from "./media-preview.syncer"
-import { MediaQueueManager, type MediaType } from "./media.queue"
+import type { PreviewResult } from "./media-preview.syncer"
+import { MediaQueueManager } from "./media.queue"
+import type { MediaType } from "./media.queue"
 
 const logger = new LogFactory("Borealis:EntitySyncer")
 
@@ -42,7 +42,9 @@ function normalizeAniListHeight(
   const cleanVal = (
     v?: { metric?: number | null; imperial?: string | null } | null
   ) => {
-    if (!v || (v.metric == null && !v.imperial)) return null
+    if (!v || ((v.metric === null || v.metric === undefined) && !v.imperial)) {
+      return null
+    }
     return {
       metric: typeof v.metric === "number" ? v.metric : null,
       imperial:
@@ -294,7 +296,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           genre = await prisma.orm.public.Genre.create({ name: clean, slug })
         }
         results.push({ id: genre.id })
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     }
     return results
   }
@@ -355,7 +359,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             .select("id")
             .first()
           if (fallback) results.push({ id: fallback.id })
-        } catch {}
+        } catch {
+          /* ignored */
+        }
       }
     }
     return results
@@ -437,7 +443,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           bookId: mediaType === "BOOK" ? mediaId : null,
         })
       }
-    } catch {}
+    } catch {
+      /* ignored */
+    }
   }
 
   private static async syncTvdbCharactersAndStaff(
@@ -1050,7 +1058,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           tvdbImages = await tvdbProvider.fetchTvSeriesArtworks(
             mappedIds.tvdbId
           )
-        } catch {}
+        } catch {
+          /* ignored */
+        }
       }
 
       // Fetch MAL pictures via Jikan if malId is available
@@ -1138,7 +1148,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (genreRecords.length > 0) {
         try {
           await prisma.orm.public.AnimeGenre.where({ animeId }).deleteAll()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         for (const g of genreRecords) {
           await prisma.orm.public.AnimeGenre.create({
             animeId,
@@ -1153,7 +1165,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         if (tagRecords.length > 0) {
           try {
             await prisma.orm.public.AnimeTag.where({ animeId }).deleteAll()
-          } catch {}
+          } catch {
+            /* ignored */
+          }
           for (const t of tagRecords) {
             await prisma.orm.public.AnimeTag.create({
               animeId,
@@ -1180,7 +1194,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
               studio.id,
               Boolean(edge.isMain)
             )
-          } catch {}
+          } catch {
+            /* ignored */
+          }
         }
       }
 
@@ -1447,7 +1463,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (genreRecords.length > 0) {
         try {
           await prisma.orm.public.MangaGenre.where({ mangaId }).deleteAll()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         for (const g of genreRecords) {
           await prisma.orm.public.MangaGenre.create({
             mangaId,
@@ -1462,7 +1480,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         if (tagRecords.length > 0) {
           try {
             await prisma.orm.public.MangaTag.where({ mangaId }).deleteAll()
-          } catch {}
+          } catch {
+            /* ignored */
+          }
           for (const t of tagRecords) {
             await prisma.orm.public.MangaTag.create({
               mangaId,
@@ -1899,7 +1919,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (genreRecords.length > 0) {
         try {
           await prisma.orm.public.TvGenre.where({ tvId }).deleteAll()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         for (const g of genreRecords) {
           await prisma.orm.public.TvGenre.create({ tvId, genreId: g.id }).catch(
             () => {}
@@ -1911,7 +1933,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (tagRecords.length > 0) {
         try {
           await prisma.orm.public.TvTag.where({ tvId }).deleteAll()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         for (const t of tagRecords) {
           await prisma.orm.public.TvTag.create({ tvId, tagId: t.id }).catch(
             () => {}
@@ -2326,7 +2350,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (genreRecords.length > 0) {
         try {
           await prisma.orm.public.MovieGenre.where({ movieId }).deleteAll()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         for (const g of genreRecords) {
           await prisma.orm.public.MovieGenre.create({
             movieId,
@@ -2339,7 +2365,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (tagRecords.length > 0) {
         try {
           await prisma.orm.public.MovieTag.where({ movieId }).deleteAll()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         for (const t of tagRecords) {
           await prisma.orm.public.MovieTag.create({
             movieId,
@@ -2537,7 +2565,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (genreRecords.length > 0) {
         try {
           await prisma.orm.public.GameGenre.where({ gameId }).deleteAll()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         for (const g of genreRecords) {
           await prisma.orm.public.GameGenre.create({
             gameId,
@@ -2549,7 +2579,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (tagRecords.length > 0) {
         try {
           await prisma.orm.public.GameTag.where({ gameId }).deleteAll()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         for (const t of tagRecords) {
           await prisma.orm.public.GameTag.create({ gameId, tagId: t.id }).catch(
             () => {}
@@ -2571,7 +2603,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
               studio.id,
               Boolean(ic.developer)
             )
-          } catch {}
+          } catch {
+            /* ignored */
+          }
         }
       }
 
@@ -2704,7 +2738,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (genreRecords.length > 0) {
         try {
           await prisma.orm.public.BookGenre.where({ bookId }).deleteAll()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         for (const g of genreRecords) {
           await prisma.orm.public.BookGenre.create({
             bookId,
@@ -2716,7 +2752,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (tagRecords.length > 0) {
         try {
           await prisma.orm.public.BookTag.where({ bookId }).deleteAll()
-        } catch {}
+        } catch {
+          /* ignored */
+        }
         for (const t of tagRecords) {
           await prisma.orm.public.BookTag.create({ bookId, tagId: t.id }).catch(
             () => {}

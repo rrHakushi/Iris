@@ -1,11 +1,5 @@
-import {
-  prisma,
-  countOf,
-  or,
-  and,
-  toDate,
-  type MediaType,
-} from "@NamelessLiberty/db"
+import { prisma, countOf, or, and, toDate } from "@NamelessLiberty/db"
+import type { MediaType } from "@NamelessLiberty/db"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { BaseService } from "../../../core/base/base.serv"
 import { BadRequest, NotFound } from "../../../core/errors/http-errors"
@@ -237,7 +231,9 @@ export class EleuthiaFriendsServ extends BaseService {
               a.id.in(matchingIds)
             ).update({ isPrivate: nextPrivate })
           }
-        } catch {}
+        } catch {
+          /* ignored */
+        }
       })
     }
 

@@ -1,10 +1,8 @@
 import { Elysia } from "elysia"
 import { bearer } from "@elysia/bearer"
-import {
-  prisma as defaultPrisma,
-  type PrismaClient,
-  toDate,
-} from "@NamelessLiberty/db"
+import { prisma as defaultPrisma, toDate } from "@NamelessLiberty/db"
+import type { PrismaClient } from "@NamelessLiberty/db"
+import { CACHE_TTL, TIME } from "../../constants"
 import { Unauthorized } from "../errors/http-errors"
 import { hashApiKey, verifyJwtToken } from "../utils/auth-crypto"
 import { cache } from "../utils/cache"
@@ -30,9 +28,6 @@ interface CachedApiKeyRecord {
   hash: string
   expiresAt: number | null
 }
-
-const USER_SESSION_CACHE_TTL_SECONDS = 30
-const API_KEY_CACHE_TTL_SECONDS = 300
 
 function isTestMode(): boolean {
   return Bun.env.BUN_ENV === "test" || Bun.env.NODE_ENV === "test"
@@ -78,9 +73,9 @@ function extractSessionCookie(cookieHeader: string | null): string | null {
     const trimmed = part.trim()
     if (trimmed.startsWith("session=")) {
       try {
-        return decodeURIComponent(trimmed.slice(8))
+        return decodeURIComponent(trimmed.slice("session=".length))
       } catch {
-        return trimmed.slice(8)
+        return trimmed.slice("session=".length)
       }
     }
   }
@@ -116,7 +111,7 @@ async function getCachedSessionUser(
   return await cache.getOrSet(
     `session:user:${userId}`,
     fetcher,
-    USER_SESSION_CACHE_TTL_SECONDS
+    CACHE_TTL.SESSION_USER_SECONDS
   )
 }
 
@@ -142,7 +137,7 @@ async function getCachedApiKeyRecord(
   return await cache.getOrSet(
     `apikey:valid:${keyId}`,
     fetcher,
-    API_KEY_CACHE_TTL_SECONDS
+    CACHE_TTL.FIVE_MINUTES_SECONDS
   )
 }
 
@@ -170,7 +165,7 @@ export async function resolveSessionFromRequest(
     rawToken = injectedBearer.trim()
     fromBearerOrCookie = true
   } else if (authHeader?.startsWith("Bearer ")) {
-    rawToken = authHeader.slice(7).trim()
+    rawToken = authHeader.slice("Bearer ".length).trim()
     fromBearerOrCookie = true
   }
 
@@ -193,7 +188,9 @@ export async function resolveSessionFromRequest(
     request.headers.get("x-api-key") ||
     request.headers.get("apikey") ||
     request.headers.get("x-api") ||
-    (authHeader?.startsWith("ApiKey ") ? authHeader.slice(7).trim() : null)
+    (authHeader?.startsWith("ApiKey ")
+      ? authHeader.slice("ApiKey ".length).trim()
+      : null)
 
   const candidateJwt = rawToken || apiKeyHeader?.trim() || null
 
@@ -235,7 +232,7 @@ export async function resolveSessionFromRequest(
             let isRevoked = false
             if (dbUser.passwordChangedAt && typeof payload.iat === "number") {
               const pwdChangedSeconds = Math.floor(
-                toDate(dbUser.passwordChangedAt).getTime() / 1000
+                toDate(dbUser.passwordChangedAt).getTime() / TIME.MS_PER_SECOND
               )
               if (payload.iat < pwdChangedSeconds) {
                 isRevoked = true
@@ -288,7 +285,9 @@ export async function resolveSessionFromRequest(
             token: rawToken,
           }
         }
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     }
   }
 

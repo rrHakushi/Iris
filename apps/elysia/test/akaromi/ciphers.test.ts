@@ -3,11 +3,8 @@ import { Elysia, ValidationError } from "elysia"
 import { akaromiCiphers } from "../../src/apps/akaromi/ciphers/ciphers.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
 import { signUserJwt } from "../../src/core/utils/auth-crypto"
-import {
-  prisma,
-  type PassCipherType,
-  type PassRepromptType,
-} from "@NamelessLiberty/db"
+import { prisma } from "@NamelessLiberty/db"
+import type { PassCipherType, PassRepromptType } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for PassCipher and User
@@ -79,7 +76,7 @@ function setupPrismaMock() {
     where,
     orderBy,
   }: any) => {
-    let result = mockCiphers.filter((c) => {
+    const result = mockCiphers.filter((c) => {
       if (where.userId && c.userId !== where.userId) return false
       if (where.type && c.type !== where.type) return false
       if (typeof where.favorite === "boolean" && c.favorite !== where.favorite)

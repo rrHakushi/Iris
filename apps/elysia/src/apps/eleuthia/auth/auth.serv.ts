@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto"
 import { prisma, or, toDate, countOf } from "@NamelessLiberty/db"
 import { isReservedKeyword } from "@NamelessLiberty/shared"
 import { IRISFlags } from "@NamelessLiberty/permissions"
+import { CACHE_TTL } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { cache } from "../../../core/utils/cache"
 import { invalidateUserSessionCache } from "../../../core/plugins/session"
@@ -24,7 +25,7 @@ import type { EleuthiaAuthModel } from "./auth.model"
 import { getDomainConfig } from "../../../core/utils/domain"
 
 /** In-memory cache tracking whether an administrator account already exists. */
-let hasAdminCached: boolean | null = null
+const hasAdminCached: boolean | null = null
 
 export class EleuthiaAuthServ extends BaseService {
   private static readonly instance = new EleuthiaAuthServ()
@@ -74,7 +75,11 @@ export class EleuthiaAuthServ extends BaseService {
       const mfaTicket = `mfa_${randomBytes(24).toString("hex")}`
 
       // Cache ticket for 5 minutes (300 seconds)
-      await cache.set(`auth:mfa-ticket:${mfaTicket}`, { userId: user.id }, 300)
+      await cache.set(
+        `auth:mfa-ticket:${mfaTicket}`,
+        { userId: user.id },
+        CACHE_TTL.FIVE_MINUTES_SECONDS
+      )
 
       const allowedMfaTypes: ("totp" | "email" | "passkey")[] = []
       if (hasTotp) allowedMfaTypes.push("totp")
@@ -324,7 +329,11 @@ export class EleuthiaAuthServ extends BaseService {
       const resetToken = randomBytes(32).toString("hex")
 
       // Cache token for 15 minutes (900 seconds)
-      await cache.set(`auth:pwd-reset:${resetToken}`, user.id, 900)
+      await cache.set(
+        `auth:pwd-reset:${resetToken}`,
+        user.id,
+        CACHE_TTL.FIFTEEN_MINUTES_SECONDS
+      )
 
       // 3. Dispatch reset link (empty service function as requested)
       await this.sendPasswordResetEmail(user.email, resetToken)

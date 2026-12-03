@@ -6,11 +6,11 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface MusicCatalogQuery` (L9)
+### `interface MusicCatalogQuery` (L16)
 
-### `class BorealisMusicServ` extends `BaseBorealisMediaService` (L38)
+### `class BorealisMusicServ` extends `BaseBorealisMediaService` (L45)
 
-#### `getCatalog(query)` (L39)
+#### `getCatalog(query)` (L46)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
@@ -26,7 +26,7 @@
   ```typescript
   const years = parseList(query?.years).map((y) => Number(y)).filter((y) => !isNaN(y))
   const sortBy = query?.sortBy ?? 'popularity'
-  const sortOrder = query?.sortOrder ?? sortBy === 'title' ? 'asc' : 'desc'
+  const sortOrder = query?.sortOrder ?? sortBy === "title" ? "asc" : "desc"
   ```
 - **8.** `[Sequence]` Database `query` on `Music` and stores it as `q`
 - **9.** `[If]` `search`
@@ -57,7 +57,7 @@
 - **14.** `[If]` `query?.cursor`
   - **14.1.** `[Sequence]` Assign `q`
     ```typescript
-    q = q.where((m) => sortOrder === 'asc' ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!) )
+    q = q.where((m) => sortOrder === "asc" ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!) )
     ```
 - **15.** `[Sequence]` Define `itemsQ`
   ```typescript
@@ -66,30 +66,30 @@
 - **16.** `[If]` `sortBy === 'title'`
   - **16.1.** `[Sequence]` Assign `itemsQ`
     ```typescript
-    itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.titlePrimary.asc() : x.titlePrimary.desc() )
+    itemsQ = itemsQ.orderBy([ (x) => sortOrder === "asc" ? x.titlePrimary.asc() : x.titlePrimary.desc(), (x) => x.id.asc(), ])
     ```
 - **17.** `[Else]` Otherwise
   - **17.1.** `[If]` `sortBy === 'releaseDate'`
     - **17.1.1.** `[Sequence]` Assign `itemsQ`
       ```typescript
-      itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.releaseDateYear.asc() : x.releaseDateYear.desc() )
+      itemsQ = itemsQ.orderBy([ (x) => sortOrder === "asc" ? x.releaseDateYear.asc({ nulls: "last" }) : x.releaseDateYear.desc({ nulls: "last" }), (x) => x.id.asc(), ])
       ```
   - **17.2.** `[Else]` Otherwise
     - **17.2.1.** `[If]` `sortBy === 'trending' || sortBy === 'favorites'`
       - **17.2.1.1.** `[Sequence]` Assign `itemsQ`
         ```typescript
-        itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.favorites.asc() : x.favorites.desc() )
+        itemsQ = itemsQ.orderBy([ (x) => (sortOrder === "asc" ? x.favorites.asc() : x.favorites.desc()), (x) => x.id.asc(), ])
         ```
     - **17.2.2.** `[Else]` Otherwise
       - **17.2.2.1.** `[If]` `sortBy === 'updatedAt'`
         - **17.2.2.1.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.updatedAt.asc() : x.updatedAt.desc() )
+          itemsQ = itemsQ.orderBy([ (x) => (sortOrder === "asc" ? x.updatedAt.asc() : x.updatedAt.desc()), (x) => x.id.asc(), ])
           ```
       - **17.2.2.2.** `[Else]` Otherwise
         - **17.2.2.2.1.** `[Sequence]` Assign `itemsQ`
           ```typescript
-          itemsQ = itemsQ.orderBy((x) => sortOrder === 'asc' ? x.popularity.asc() : x.popularity.desc() )
+          itemsQ = itemsQ.orderBy([ (x) => (sortOrder === "asc" ? x.popularity.asc() : x.popularity.desc()), (x) => x.id.asc(), ])
           ```
 - **18.** `[Sequence]` Calls `Promise.all` and stores result as `[total, rawItems]`
 - **19.** `[Sequence]` Define `items`, `hasMore`
@@ -115,44 +115,11 @@
   }
   ```
 
-#### `getFilters()` (L170)
+#### `getFilters()` (L192)
 
-- **1.** `[Sequence]` Database `all` on `Music` and stores it as `[allMusic, allGenres]`
-- **2.** `[Sequence]` Define `statusCounts`, `formatCounts`, `yearCounts`
-  ```typescript
-  const statusCounts: Record<string, number> = {}
-  const formatCounts: Record<string, number> = {}
-  const yearCounts: Record<number, number> = {}
-  ```
-- **3.** `[Loop]` Iterate `const m` over `allMusic`
-  - **3.1.** `[If]` `m.status`
-    - **3.1.1.** `[Sequence]` Assign `statusCounts[m.status]`
-      ```typescript
-      statusCounts[m.status] = (statusCounts[m.status] || 0) + 1
-      ```
-  - **3.2.** `[If]` `m.type`
-    - **3.2.1.** `[Sequence]` Assign `formatCounts[m.type]`
-      ```typescript
-      formatCounts[m.type] = (formatCounts[m.type] || 0) + 1
-      ```
-  - **3.3.** `[If]` `m.releaseDateYear`
-    - **3.3.1.** `[Sequence]` Assign `yearCounts[m.releaseDateYear]`
-      ```typescript
-      yearCounts[m.releaseDateYear] = (yearCounts[m.releaseDateYear] || 0) + 1
-      ```
-- **4.** `[Return]` 
-  ```json
-  {
-    "success": true,
-    "statuses": "<Object.entries(statusCounts).map(([value, count]) => ({ value, count }))>",
-    "formats": "<Object.entries(formatCounts).map(([value, count]) => ({ value, count }))>",
-    "genres": "<allGenres.map((g: any) => ({ value: g.name, count: g.music ?? 0 }))>",
-    "tags": [],
-    "years": "<Object.entries(yearCounts).map(([value, count]) => ({ value: Number(value), count })).sort((a, b) => b.value - a.value)>"
-  }
-  ```
+- **1.** `[Return]`  — `cache.getOrSet('borealis:filters:music', async () => { const [statuses, formats, years, allGenres] = await Promise.all([ prisma.orm.public.Music.groupBy("status").aggregate((a) => ({ count: a.count(), })), prisma.orm.public.Music.groupBy("type").aggregate((a) => ({ count: a.count(), ..., 600)`
 
-#### `getById(id)` (L201)
+#### `getById(id)` (L234)
 
 - **1.** `[Sequence]` Database `first` on `Music` and stores it as `music`
 - **2.** `[If]` `!music`
@@ -167,7 +134,7 @@
   {
     "success": true,
     "media": {
-      "...pick(music, [ 'id', 'type', 'titlePrimary', 'titleSecondary', 'titleNative', 'titleVersion', 'coverImage', 'description', 'duration', 'trackPosition', 'diskNumber', 'status', 'label', 'nbTracks', 'audioPreviewUrl', 'bpm', 'artistId', 'artistName', 'albumId', 'favorites', 'popularity', 'listeners', 'playCount', 'updatedAt', 'deezerId', 'isrc', 'upc', ...)": "...",
+      "...pick(music, [ \"id\", \"type\", \"titlePrimary\", \"titleSecondary\", \"titleNative\", \"titleVersion\", ...)": "...",
       "bannerImage": null,
       "averageScore": null,
       "format": "<music.type ? String(music.type) : null>",
@@ -186,13 +153,13 @@
   }
   ```
 
-#### `refresh(id)` (L251)
+#### `refresh(id)` (L309)
 
 - **1.** `[Sequence]` Database `first` on `Music` and stores it as `music`
 - **2.** `[If]` `!music`
   - **2.1.** `[Error]` Throws `NotFound` (HTTP 404) — `Music with ID ${id} not found`
 - **3.** `[Sequence]` Database `update` on `Music`
-- **4.** `[Sequence]` Calls `MediaQueueManager.enqueueMediaUpdate('MUSIC', id, { externalId: music.deezerId, priority: 1, depth: 0, maxDepth: 0, triggeredBy: 'manual', forceRefresh: true, ...).catch`
+- **4.** `[Sequence]` Calls `MediaQueueManager.enqueueMediaUpdate('MUSIC', id, { externalId: music.deezerId, priority: 1, depth: 0, maxDepth: 0, triggeredBy: "manual", forceRefresh: true, ...).catch`
 - **5.** `[Return]` 
   ```json
   {
@@ -202,7 +169,7 @@
   }
   ```
 
-#### `getSimilar(id, limit = 24)` (L275)
+#### `getSimilar(id, limit = 24)` (L337)
 
 - **1.** `[Sequence]` Database `first` on `Music` and stores it as `source`
 - **2.** `[If]` `!source`
@@ -226,11 +193,11 @@
     ```typescript
     candidatesQ = candidatesQ.where((m) => or(...conds.map((c) => c(m))))
     ```
-- **9.** `[Sequence]` Calls `candidatesQ.limit(120).include('genres', (g) => g.include('genre', (ge) => ge.select('id', 'name'))).include('tags', (t) => t.include('tag', (te) => te.select('id', 'name'))).all` and stores result as `rawCandidates`
+- **9.** `[Sequence]` Calls `candidatesQ.limit(120).include('genres', (g) => g.include("genre", (ge) => ge.select("id", "name"))).include('tags', (t) => t.include("tag", (te) => te.select("id", "name"))).all` and stores result as `rawCandidates`
 - **10.** `[Sequence]` Define `candidates`, `scored`, `items`
   ```typescript
-  const candidates = rawCandidates.map((candidate: any) => ({ ...candidate, genres: (candidate.genres || []).filter((g: any) => Boolean(g.genre)).map((g: any) => g.genre!), tags: (candidate.tags || []).filter((t: any) => Boolean(t.tag)).map((t: any) => t.tag!), }))
-  const scored = candidates.map((candidate) => { let similarityScore = 0 const candGenreIds = new Set(candidate.genres.map((g) => g.id)) const genreIntersection = Array.from(sourceGenreIds).filter((gid) => candGenreIds.has(gid)) const genreUnion = new Set([...sourceGenreIds, ...candGenreIds]) if (genreUnion.size > 0 && genreIntersection.length > 0) { similarityScore += Math.round((genreIntersection.length / genreUnion.size) * 40) ...)
+  const candidates = rawCandidates.map((candidate: any) => ({ ...candidate, genres: (candidate.genres || []) .filter((g: any) => Boolean(g.genre)) .map((g: any) => g.genre!), tags: (candidate.tags || []) .filter((t: any) => Boolean(t.tag)) ...)
+  const scored = candidates.map((candidate) => { let similarityScore = 0 const candGenreIds = new Set(candidate.genres.map((g) => g.id)) const genreIntersection = Array.from(sourceGenreIds).filter((gid) => candGenreIds.has(gid) ) const genreUnion = new Set([...sourceGenreIds, ...candGenreIds]) ...)
   const items = scored.filter((s) => s.similarityScore > 0).sort((a, b) => b.similarityScore - a.similarityScore).slice(0, limit).map(({ similarityScore, ...rest }) => rest)
   ```
 - **11.** `[Return]` 
@@ -242,7 +209,7 @@
   }
   ```
 
-#### `getRelations(id)` (L356)
+#### `getRelations(id)` (L444)
 
 - **1.** `[Sequence]` Calls `fetchMediaRelations` and stores result as `hydrated`
 - **2.** `[Return]` 
@@ -253,18 +220,18 @@
   }
   ```
 
-#### `getTracks(musicId)` (L373)
+#### `getTracks(musicId)` (L461)
 
 - **1.** `[Sequence]` Database `all` on `Music` and stores it as `tracks`
 - **2.** `[Return]` 
   ```json
   {
     "success": true,
-    "tracks": "<tracks.map((t: any) => ({ ...pick(t, ['id', 'trackPosition', 'diskNumber', 'titlePrimary', 'titleSecondary', 'duration', 'audioPreviewUrl', 'artistName']), explicitLyrics: t.explicitLyrics ?? false, }))>"
+    "tracks": "<tracks.map((t: any) => ({ ...pick(t, [ \"id\", \"trackPosition\", \"diskNumber\", \"titlePrimary\", \"titleSecondary\", ...)>"
   }
   ```
 
-#### `getLyrics(musicId)` (L386)
+#### `getLyrics(musicId)` (L482)
 
 - **1.** `[Sequence]` Database `first` on `Music` and stores it as `music`
 - **2.** `[If]` `!music`
@@ -280,7 +247,7 @@
   }
   ```
 
-#### `getStaff(id)` (L403)
+#### `getStaff(id)` (L498)
 
 - **1.** `[Sequence]` Database `all` on `MediaStaff` and stores it as `raw`
 - **2.** `[Return]` 
@@ -291,7 +258,7 @@
   }
   ```
 
-#### `getImages(id)` (L432)
+#### `getImages(id)` (L528)
 
 - **1.** `[Sequence]` Database `first` on `Music` and stores it as `music`
 - **2.** `[If]` `!music`
@@ -307,7 +274,7 @@
   }
   ```
 
-#### `getStats(id)` (L446)
+#### `getStats(id)` (L542)
 
 - **1.** `[Sequence]` Database `first` on `Music` and stores it as `music`
 - **2.** `[If]` `!music`
@@ -328,7 +295,7 @@
   }
   ```
 
-#### `getFriends(id, currentUserId)` (L464)
+#### `getFriends(id, currentUserId)` (L560)
 
 - **1.** `[If]` `!currentUserId`
   - **1.1.** `[Return]` 
@@ -364,7 +331,7 @@
   }
   ```
 
-#### `getPeople(id, query)` (L507)
+#### `getPeople(id, query)` (L605)
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **2.** `[Sequence]` Calls `Math.max` and stores result as `limit`
@@ -399,7 +366,7 @@
   }
   ```
 
-#### `getRecommendations(id)` (L563)
+#### `getRecommendations(id)` (L666)
 
 - **1.** `[Sequence]` Database `all` on `MediaRecommendation` and stores it as `recs`
 - **2.** `[Return]` 
@@ -418,9 +385,11 @@
 - [apps/borealis/sync/media.queue.ts](../sync/media.queue.md) ([[apps/borealis/sync/media.queue]]) — `MediaQueueManager`
 - [apps/borealis/_shared/media-relations.helper.ts](../_shared/media-relations.helper.md) ([[apps/borealis/_shared/media-relations.helper]]) — `fetchMediaRelations`
 - [apps/borealis/_shared/media-overview.helper.ts](../_shared/media-overview.helper.md) ([[apps/borealis/_shared/media-overview.helper]]) — `pick`, `flattenGenres`, `flattenTags`, `imageSource`
+- [core/utils/cache.ts](../../../core/utils/cache.md) ([[core/utils/cache]]) — `cache`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `countOf`, `or`, `and`, `toDate`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `countOf`, `or`, `and`, `toDate`
+- `@NamelessLiberty/db` — `MediaType`
 - `@NamelessLiberty/shared` — `getProfileCustomization`
 
 ### Called By / Imported By

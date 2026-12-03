@@ -1,4 +1,10 @@
 import { LogFactory } from "@NamelessLiberty/logger"
+import {
+  SERVARR_RECONNECT_BASE_DELAY_MS,
+  SERVARR_RECONNECT_MAX_DELAY_MS,
+  SIGNALR_PING_TYPE,
+  WS_CLOSE_CODE,
+} from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { wsHub } from "../../../core/ws/ws.serv"
 
@@ -110,8 +116,10 @@ export class ServarrRealtimeServ extends BaseService {
     }
     if (entry.ws) {
       try {
-        entry.ws.close(1000, "Stopped")
-      } catch {}
+        entry.ws.close(WS_CLOSE_CODE.NORMAL, "Stopped")
+      } catch {
+        /* ignored */
+      }
       entry.ws = null
     }
     entry.status = "disconnected"
@@ -192,9 +200,11 @@ export class ServarrRealtimeServ extends BaseService {
               target?: string
               arguments?: any[]
             }
-            if (msg.type === 6) {
+            if (msg.type === SIGNALR_PING_TYPE) {
               // SignalR ping -> respond with ping
-              ws.send(JSON.stringify({ type: 6 }) + RECORD_SEPARATOR)
+              ws.send(
+                JSON.stringify({ type: SIGNALR_PING_TYPE }) + RECORD_SEPARATOR
+              )
               continue
             }
             if (
@@ -248,7 +258,10 @@ export class ServarrRealtimeServ extends BaseService {
 
   private static scheduleReconnect(entry: ActiveHubEntry) {
     if (entry.stopped || entry.reconnectTimer) return
-    const delay = Math.min(2000 * 2 ** entry.attempts, 30000)
+    const delay = Math.min(
+      SERVARR_RECONNECT_BASE_DELAY_MS * 2 ** entry.attempts,
+      SERVARR_RECONNECT_MAX_DELAY_MS
+    )
     entry.attempts += 1
     entry.reconnectTimer = setTimeout(() => {
       entry.reconnectTimer = null

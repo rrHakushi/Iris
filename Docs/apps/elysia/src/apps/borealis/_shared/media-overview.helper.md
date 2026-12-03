@@ -5,7 +5,7 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `function fetchTopCharacters` (L4)
+### `function fetchTopCharacters` (L5)
 
 Top 16 characters for a media overview (MAIN first).
 
@@ -21,7 +21,7 @@ Top 16 characters for a media overview (MAIN first).
   - **4.1.** `[Sequence]` Calls `collect`
 - **5.** `[Return]`  — `result.map((c: any) => ({ id: c.id, mediaId: c.mediaId, mediaType: c.mediaType, characterId: c.characterId, actorId: c.actorId ?? null, role: c.role, ...)`
 
-### `function pick` (L74)
+### `function pick` (L78)
 
 Pick listed keys from a record, defaulting missing values to null.
 
@@ -36,15 +36,15 @@ Pick listed keys from a record, defaulting missing values to null.
     ```
 - **3.** `[Return]`  — `out`
 
-### `function flattenGenres` (L84)
+### `function flattenGenres` (L88)
 
 - **1.** `[Return]`  — `rows || [].flatMap((g: any) => unwrap(g.genre)).map((ge: any) => ({ id: ge.id, name: ge.name }))`
 
-### `function flattenTags` (L88)
+### `function flattenTags` (L94)
 
 - **1.** `[Return]`  — `rows || [].flatMap((t: any) => unwrap(t.tag)).map((te: any) => ({ id: te.id, name: te.name }))`
 
-### `function similarItem` (L93)
+### `function similarItem` (L101)
 
 Normalised similar/catalog item (spec fields only).
 
@@ -67,7 +67,7 @@ Normalised similar/catalog item (spec fields only).
   }
   ```
 
-### `function imageSource` (L112)
+### `function imageSource` (L120)
 
 Read a key out of a Jsonb `images` blob (object keyed by provider).
 
@@ -81,7 +81,8 @@ Read a key out of a Jsonb `images` blob (object keyed by provider).
 - _None_
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `and`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `and`
+- `@NamelessLiberty/db` — `MediaType`
 
 ### Called By / Imported By
 - [apps/borealis/anime/anime.serv.ts](../anime/anime.serv.md) ([[apps/borealis/anime/anime.serv]]) — `imageSource`, `fetchTopCharacters`

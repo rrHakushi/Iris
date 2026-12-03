@@ -10,13 +10,13 @@
 
 ### `interface IgdbGamePayload` (L13)
 
-### `class IGDBProvider` extends `BaseMediaProvider` (L43)
+### `class IGDBProvider` extends `BaseMediaProvider` (L48)
 
-#### `constructor()` (L44)
+#### `constructor()` (L49)
 
 - _No executable statements_
 
-#### `getClientId()`: `string` (L53)
+#### `getClientId()`: `string` (L58)
 
 - **1.** `[Sequence]` Define `id`
   ```typescript
@@ -26,7 +26,7 @@
   - **2.1.** `[Error]` Throws `Error` — '[IGDBProvider] Missing required environment variable: IGDB_CLIENT_ID'
 - **3.** `[Return]`  — `id`
 
-#### `getClientSecret()`: `string` (L61)
+#### `getClientSecret()`: `string` (L68)
 
 - **1.** `[Sequence]` Define `secret`
   ```typescript
@@ -36,7 +36,7 @@
   - **2.1.** `[Error]` Throws `Error` — '[IGDBProvider] Missing required environment variable: IGDB_CLIENT_SECRET'
 - **3.** `[Return]`  — `secret`
 
-#### `waitForRateLimit()`: `Promise<void>` (L69)
+#### `waitForRateLimit()`: `Promise<void>` (L78)
 
 - **1.** `[Sequence]` Calls `Date.now` and stores result as `now`
 - **2.** `[Sequence]` Define `elapsed`
@@ -49,7 +49,7 @@
   this.lastRequestTime = Date.now()
   ```
 
-#### `getValidToken()`: `Promise<string>` (L78)
+#### `getValidToken()`: `Promise<string>` (L87)
 
 - **1.** `[Sequence]` Calls `Date.now` and stores result as `now`
 - **2.** `[If]` `this.accessToken && this.tokenExpiresAt > now + 60000`
@@ -68,7 +68,7 @@
   - **8.2.** `[Error]` Throws `Error` — `[IGDBProvider] Twitch OAuth token failed HTTP ${res.status}: ${errText}`
 - **9.** `[Sequence]` Define `json`
   ```typescript
-  const json = (await res.json()) as { access_token: string; expires_in: number }
+  const json = (await res.json()) as { access_token: string expires_in: number }
   ```
 - **10.** `[Sequence]` Assign `this.accessToken`
   ```typescript
@@ -80,7 +80,7 @@
   ```
 - **12.** `[Return]`  — `this.accessToken`
 
-#### `searchGames(query, limit = 25)`: `Promise<IgdbSearchPreview[]>` (L108)
+#### `searchGames(query, limit = 25)`: `Promise<IgdbSearchPreview[]>` (L124)
 Searches IGDB for games by title/query.
 
 - **1.** `[Sequence]` Define `clean`
@@ -115,12 +115,12 @@ Searches IGDB for games by title/query.
     ```
   - **3.10.** `[If]` `!Array.isArray(items)`
     - **3.10.1.** `[Return]`  — `[]`
-  - **3.11.** `[Return]`  — `items.filter((g) => Boolean(g && typeof g.id === 'number'))`
+  - **3.11.** `[Return]`  — `items.filter((g) => Boolean(g && typeof g.id === "number"))`
 - **4.** `[Catch]` Catch (`err`)
   - **4.1.** `[Sequence]` Calls `logger.error`
   - **4.2.** `[Return]`  — `[]`
 
-#### `fetchGame(igdbId)`: `Promise<IgdbGamePayload | null>` (L158)
+#### `fetchGame(igdbId)`: `Promise<IgdbGamePayload | null>` (L177)
 Fetches game details by IGDB Game ID.
 
 - **1.** `[Sequence]` Calls `this.waitForRateLimit`

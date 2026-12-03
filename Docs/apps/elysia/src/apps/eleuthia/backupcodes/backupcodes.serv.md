@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaBackupCodesServ` extends `BaseMfaService` (L8)
+### `class EleuthiaBackupCodesServ` extends `BaseMfaService` (L15)
 
-#### `constructor()` (L11)
+#### `constructor()` (L18)
 
 - _No executable statements_
 
-#### `generateCodes(userId)` (L17)
+#### `generateCodes(userId)` (L24)
 Generate initial backup codes for an MFA-protected user account.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -38,7 +38,7 @@ Generate initial backup codes for an MFA-protected user account.
   }
   ```
 
-#### `regenerateCodes(userId)` (L59)
+#### `regenerateCodes(userId)` (L66)
 Regenerate 10 new backup recovery codes, replacing all previous ones.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -62,7 +62,7 @@ Regenerate 10 new backup recovery codes, replacing all previous ones.
   }
   ```
 
-#### `verifyCode(userId, body)` (L96)
+#### `verifyCode(userId, body)` (L103)
 Verify and consume a single-use backup recovery code. Supports both active login challenges (via mfaTicket) and authenticated verification.
 
 - **1.** `[If]` `body.mfaTicket`

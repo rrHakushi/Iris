@@ -1,5 +1,7 @@
-import { t, type UnwrapSchema } from "elysia"
+import { t } from "elysia"
+import type { UnwrapSchema } from "elysia"
 import type { ReliquarySidebarNode } from "@NamelessLiberty/shared"
+import { HTTP_STATUS } from "./constants"
 
 function problemDetailsErrorSchema<S extends number>(
   status: S,
@@ -302,29 +304,33 @@ export const ReliquaryModel = {
   }),
 
   // --- RFC 9457 Errors ---
-  badRequestError: problemDetailsErrorSchema(400, "bad-request", "Bad request"),
+  badRequestError: problemDetailsErrorSchema(
+    HTTP_STATUS.BAD_REQUEST,
+    "bad-request",
+    "Bad request"
+  ),
   unauthorizedError: problemDetailsErrorSchema(
-    401,
+    HTTP_STATUS.UNAUTHORIZED,
     "unauthorized",
     "Authentication required"
   ),
   forbiddenError: problemDetailsErrorSchema(
-    403,
+    HTTP_STATUS.FORBIDDEN,
     "forbidden",
     "Insufficient permissions"
   ),
   notFoundError: problemDetailsErrorSchema(
-    404,
+    HTTP_STATUS.NOT_FOUND,
     "not-found",
     "Resource not found"
   ),
   conflictError: problemDetailsErrorSchema(
-    409,
+    HTTP_STATUS.CONFLICT,
     "conflict",
     "Edit lock conflict"
   ),
   validationError: problemDetailsErrorSchema(
-    422,
+    HTTP_STATUS.UNPROCESSABLE_ENTITY,
     "validation",
     "Validation failed"
   ),

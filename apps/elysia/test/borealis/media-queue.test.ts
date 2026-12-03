@@ -4,8 +4,8 @@ import {
   MediaQueueManager,
   syncActiveMedia,
   MEDIA_QUEUE_NAME,
-  type MediaJobData,
 } from "../../src/apps/borealis/sync/media.queue"
+import type { MediaJobData } from "../../src/apps/borealis/sync/media.queue"
 import {
   executeMediaUpdate,
   createMediaWorker,

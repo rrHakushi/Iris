@@ -5,9 +5,9 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface TesseractPeerTransport` (L30)
+### `interface TesseractPeerTransport` (L31)
 
-### `function isPrivateLanOrigin` (L42)
+### `function isPrivateLanOrigin` (L43)
 
 - **1.** `[Try]` Try block
   - **1.1.** `[Sequence]` Define `parsed`, `host`
@@ -21,14 +21,14 @@
 - **2.** `[Catch]` Catch (`err`)
   - **2.1.** `[Return]`  — `false`
 
-### `function extractClientIp` (L58)
+### `function extractClientIp` (L59)
 
 Extracts client IP from forwarded headers only when the immediate peer is a trusted proxy.
 
 - **1.** `[Sequence]` Calls `extractTrustedClientIp` and stores result as `resolved`
-- **2.** `[Return]`  — `resolved === 'unknown' ? '' : resolved`
+- **2.** `[Return]`  — `resolved === "unknown" ? "" : resolved`
 
-### `function resolveLanLobbyId` (L86)
+### `function resolveLanLobbyId` (L91)
 
 - **1.** `[Sequence]` Calls `normalizeIpAddress` and stores result as `ip`
 - **2.** `[If]` `!ip`
@@ -63,9 +63,9 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
   }
   ```
 
-### `class TesseractServ` (L412)
+### `class TesseractServ` (L432)
 
-#### `getInstance()`: `TesseractServ` (L423)
+#### `getInstance()`: `TesseractServ` (L443)
 
 - **1.** `[If]` `!TesseractServ.instance`
   - **1.1.** `[Sequence]` Assign `TesseractServ.instance`
@@ -74,7 +74,7 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
     ```
 - **2.** `[Return]`  — `TesseractServ.instance`
 
-#### `getStore()`: `TesseractStore` (L430)
+#### `getStore()`: `TesseractStore` (L450)
 
 - **1.** `[If]` `this.store`
   - **1.1.** `[Return]`  — `this.store`
@@ -98,11 +98,11 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
 - **5.** `[If]` `!this.cleanupTimer && !isTest`
   - **5.1.** `[Sequence]` Assign `this.cleanupTimer`
     ```typescript
-    this.cleanupTimer = setInterval(() => { void this.pruneActiveRooms() }, 20_000)
+    this.cleanupTimer = setInterval(() => { void this.pruneActiveRooms() }, TESSERACT.CLEANUP_INTERVAL_MS)
     ```
 - **6.** `[Return]`  — `this.store`
 
-#### `shutdown()`: `Promise<void>` (L464)
+#### `shutdown()`: `Promise<void>` (L484)
 
 - **1.** `[If]` `this.cleanupTimer`
   - **1.1.** `[Sequence]` Calls `clearInterval`
@@ -117,7 +117,7 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
   this.store = null
   ```
 
-#### `resetForTests()`: `void` (L475)
+#### `resetForTests()`: `void` (L495)
 
 - **1.** `[Loop]` Iterate `const [peerId, session]` over `this.localPeers.entries()`
   - **1.1.** `[Try]` Try block
@@ -133,7 +133,7 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
     this.store = null
     ```
 
-#### `handleBusEnvelope(envelope)`: `void` (L491)
+#### `handleBusEnvelope(envelope)`: `void` (L513)
 
 - **1.** `[If]` `envelope.event.event === 'peer:updated'`
   - **1.1.** `[Sequence]` Define `updatedPeer`
@@ -175,7 +175,7 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
     - **5.1.4.** `[Catch]` Catch (`err`)
       - **5.1.4.1.** `[Warning]` Logs warning — `Failed broadcasting to peer ${session.peer.peerId}: ${err}`
 
-#### `pruneActiveRooms()`: `Promise<void>` (L539)
+#### `pruneActiveRooms()`: `Promise<void>` (L568)
 
 - **1.** `[Sequence]` Calls `this.getStore` and stores result as `store`
 - **2.** `[Sequence]` Define `roomIds`
@@ -191,7 +191,7 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
       - **4.1.2.1.** `[Sequence]` Calls `store.publishBus`
   - **4.2.** `[Catch]` Catch (`err`)
 
-#### `resolveAuthenticatedPeerUser(request)`: `Promise<TesseractPeerUser | null>` (L563)
+#### `resolveAuthenticatedPeerUser(request)`: `Promise<TesseractPeerUser | null>` (L594)
 
 - **1.** `[Try]` Try block
   - **1.1.** `[Sequence]` Calls `resolveSessionFromRequest` and stores result as `{ user }`
@@ -227,7 +227,7 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
 - **2.** `[Catch]` Catch (`err`)
   - **2.1.** `[Return]`  — `null`
 
-#### `getIdentity(request, remoteAddress)` (L597)
+#### `getIdentity(request, remoteAddress)` (L630)
 
 - **1.** `[Sequence]` Calls `extractClientIp` and stores result as `clientIp`
 - **2.** `[Sequence]` Calls `resolveLanLobbyId` and stores result as `{ roomId, lanScope }`
@@ -242,7 +242,7 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
   }
   ```
 
-#### `connectPeer(params)`: `Promise<{ peerId: string; sseSecret?: string } | null>` (L610)
+#### `connectPeer(params)`: `Promise<{ peerId: string; sseSecret?: string } | null>` (L643)
 
 - **1.** `[Sequence]` Define `isCancelled`
   ```typescript
@@ -271,8 +271,8 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
 - **13.** `[Sequence]` Calls `sanitizeClientId` and stores result as `deviceId`
 - **14.** `[Sequence]` Define `defaultAlias`, `peer`
   ```typescript
-  const defaultAlias = verifiedUser?.displayName ? `${verifiedUser.displayName}'s ${params.os || 'Device'}` : `${params.os || 'Local'} ${params.browser || 'Browser'}`
-  const peer: TesseractPeer = { peerId, deviceId, alias: sanitizeAlias(params.alias, defaultAlias), deviceType: normalizeDeviceType(params.deviceType), os: (params.os || 'Unknown OS').slice(0, 32), browser: (params.browser || 'Browser').slice(0, 32), ...
+  const defaultAlias = verifiedUser?.displayName ? `${verifiedUser.displayName}'s ${params.os || "Device"}` : `${params.os || "Local"} ${params.browser || "Browser"}`
+  const peer: TesseractPeer = { peerId, deviceId, alias: sanitizeAlias(params.alias, defaultAlias), deviceType: normalizeDeviceType(params.deviceType), os: (params.os || "Unknown OS").slice(0, TESSERACT.MAX_OS_BROWSER_LENGTH), browser: (params.browser || "Browser").slice( ...
   ```
 - **15.** `[Sequence]` Calls `store.putPeer`
 - **16.** `[Sequence]` Define `sseSecret`
@@ -282,7 +282,7 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
 - **17.** `[If]` `params.issueSseSecret`
   - **17.1.** `[Sequence]` Assign `sseSecret`
     ```typescript
-    sseSecret = randomBytes(24).toString('hex')
+    sseSecret = randomBytes(TESSERACT.SSE_SECRET_BYTES).toString("hex")
     ```
   - **17.2.** `[Sequence]` Calls `store.setSseSecret`
 - **18.** `[If]` `isCancelled()`
@@ -300,7 +300,7 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
 - **24.** `[Sequence]` Define `existingPeers`, `joinedEvent`
   ```typescript
   const existingPeers = alive.filter((p) => p.peerId !== peerId)
-  const joinedEvent: TesseractServerEvent = { event: 'room:joined', data: { selfPeerId: peerId, selfPeer: peer, room: roomInfo, peers: existingPeers, ...
+  const joinedEvent: TesseractServerEvent = { event: "room:joined", data: { selfPeerId: peerId, selfPeer: peer, room: roomInfo, peers: existingPeers, ...
   ```
 - **25.** `[Sequence]` Calls `params.transport.send`
 - **26.** `[Sequence]` Calls `store.publishBus`
@@ -312,11 +312,11 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
   }
   ```
 
-#### `getPeerIdByTransportKey(key)`: `string | undefined` (L742)
+#### `getPeerIdByTransportKey(key)`: `string | undefined` (L781)
 
 - **1.** `[Return]`  — `this.socketKeyToPeerId.get(key)`
 
-#### `verifySseSignalAccess(peerId, secret)`: `Promise<boolean>` (L746)
+#### `verifySseSignalAccess(peerId, secret)`: `Promise<boolean>` (L785)
 
 - **1.** `[If]` `!peerId || !secret`
   - **1.1.** `[Return]`  — `false`
@@ -330,7 +330,7 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
   - **7.1.** `[Return]`  — `false`
 - **8.** `[Return]`  — `timingSafeEqual(a, b)`
 
-#### `handleClientSignal(peerId, rawMessage)`: `Promise<void>` (L757)
+#### `handleClientSignal(peerId, rawMessage)`: `Promise<void>` (L799)
 
 - **1.** `[Sequence]` Calls `this.getStore` and stores result as `store`
 - **2.** `[Sequence]` Calls `this.localPeers.get` and stores result as `session`
@@ -380,10 +380,13 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
   - **10.4.** `[Case]` Case `'rtc:offer'`
   - **10.5.** `[Case]` Case `'rtc:answer'`
   - **10.6.** `[Case]` Case `'rtc:ice'`
-  - **10.7.** `[Case]` Case `'direct:offer'`
-  - **10.8.** `[Case]` Case `'direct:response'`
+  - **10.7.** `[Case]` Case `'relay:ctrl'`
+  - **10.8.** `[Case]` Case `'relay:xfer'`
+  - **10.9.** `[Case]` Case `'direct:offer'`
+  - **10.10.** `[Case]` Case `'direct:response'`
+  - **10.11.** `[Case]` Default
 
-#### `disconnectPeer(peerIdOrTransportKey)`: `Promise<void>` (L929)
+#### `disconnectPeer(peerIdOrTransportKey)`: `Promise<void>` (L1022)
 
 - **1.** `[Sequence]` Define `peerId`
   ```typescript
@@ -425,11 +428,12 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
 - **13.** `[Sequence]` Calls `store.removePeer`
 - **14.** `[Sequence]` Calls `store.publishBus`
 
-### `const tesseractServ` (L970)
+### `const tesseractServ` (L1065)
 
 ## Dependencies & Call Graph
 
 ### Internal Modules (Calls / Imports)
+- [apps/tesseract/constants.ts](../constants.md) ([[apps/tesseract/constants]]) — `TESSERACT`, `TIME`, `WS_CLOSE_CODE`
 - [core/plugins/session.ts](../../../core/plugins/session.md) ([[core/plugins/session]]) — `resolveSessionFromRequest`
 - [core/utils/network.ts](../../../core/utils/network.md) ([[core/utils/network]]) — `extractTrustedClientIp`, `isPrivateOrLoopbackIp`, `normalizeIpAddress`
 
@@ -438,9 +442,11 @@ Extracts client IP from forwarded headers only when the immediate peer is a trus
 - `node:events` — `EventEmitter`
 - `ioredis` — `Redis`
 - `@NamelessLiberty/db` — `prisma`
-- `@NamelessLiberty/shared` — `getProfileCustomization`, `TesseractClientSignal`, `TesseractDeviceType`, `TesseractPeer`, `TesseractPeerUser`, `TesseractRoomInfo`, `TesseractServerEvent`
+- `@NamelessLiberty/shared` — `getProfileCustomization`
+- `@NamelessLiberty/shared` — `TesseractClientSignal`, `TesseractDeviceType`, `TesseractPeer`, `TesseractPeerUser`, `TesseractRoomInfo`, `TesseractServerEvent`
 - `@NamelessLiberty/logger` — `LogFactory`
 
 ### Called By / Imported By
 - [apps/tesseract/signaling/tesseract.ctrl.ts](./tesseract.ctrl.md) ([[apps/tesseract/signaling/tesseract.ctrl]]) — `tesseractServ`
+- [index.ts](../../../index.md) ([[index]]) — `tesseractServ`
 - [server.ts](../../../server.md) ([[server]]) — `isPrivateLanOrigin`, `tesseractServ`

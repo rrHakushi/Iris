@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `class EleuthiaPasskeysServ` extends `BaseMfaService` (L40)
+### `class EleuthiaPasskeysServ` extends `BaseMfaService` (L46)
 
-#### `constructor()` (L43)
+#### `constructor()` (L49)
 
 - _No executable statements_
 
-#### `listPasskeys(userId, query = {})` (L49)
+#### `listPasskeys(userId, query = {})` (L55)
 List registered passkeys for the user with pagination (10 per page default).
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -33,7 +33,7 @@ List registered passkeys for the user with pagination (10 per page default).
   }
   ```
 
-#### `createRegistrationChallenge(userId, request)` (L84)
+#### `createRegistrationChallenge(userId, request)` (L90)
 Generate WebAuthn passkey registration options challenge.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -44,7 +44,7 @@ Generate WebAuthn passkey registration options challenge.
 - **5.** `[Sequence]` Cache `set`
 - **6.** `[Return]`  — `options`
 
-#### `createLoginChallenge(body, request)` (L122)
+#### `createLoginChallenge(body, request)` (L128)
 Generate WebAuthn passkey authentication/login options challenge.
 
 - **1.** `[Sequence]` Calls `getOriginAndRpId` and stores result as `{ rpID }`
@@ -62,7 +62,7 @@ Generate WebAuthn passkey authentication/login options challenge.
   - **3.3.** `[If]` `user && user.passkeys.length > 0`
     - **3.3.1.** `[Sequence]` Assign `allowCredentials`
       ```typescript
-      allowCredentials = user.passkeys.map((pk) => ({ id: pk.id, type: 'public-key' as const, transports: pk.transports as any, }))
+      allowCredentials = user.passkeys.map((pk) => ({ id: pk.id, type: "public-key" as const, transports: pk.transports as any, }))
       ```
 - **4.** `[Sequence]` Calls `generateAuthenticationOptions` and stores result as `options`
 - **5.** `[Sequence]` Cache `set`
@@ -71,13 +71,13 @@ Generate WebAuthn passkey authentication/login options challenge.
   {
     "challenge": "<options.challenge>",
     "rpId": "<options.rpId ?? rpID>",
-    "allowCredentials": "<options.allowCredentials?.map((cred) => ({ id: cred.id, type: 'public-key' as const, transports: cred.transports, }))>",
+    "allowCredentials": "<options.allowCredentials?.map((cred) => ({ id: cred.id, type: \"public-key\" as const, transports: cred.transports, }))>",
     "timeout": "<options.timeout ?? 60000>",
     "userVerification": "<options.userVerification>"
   }
   ```
 
-#### `verifyLogin(body, request)` (L177)
+#### `verifyLogin(body, request)` (L185)
 Verify WebAuthn passkey authentication/login assertion response.
 
 - **1.** `[If]` `!body?.passkeyResponse`
@@ -105,12 +105,12 @@ Verify WebAuthn passkey authentication/login assertion response.
 - **9.** `[Try]` Try block
   - **9.1.** `[Sequence]` Assign `clientDataJSONString`
     ```typescript
-    clientDataJSONString = Buffer.from(clientDataJSONB64, 'base64url').toString('utf8')
+    clientDataJSONString = Buffer.from( clientDataJSONB64, "base64url" ).toString("utf8")
     ```
 - **10.** `[Catch]` Catch (`err`)
   - **10.1.** `[Sequence]` Assign `clientDataJSONString`
     ```typescript
-    clientDataJSONString = Buffer.from(clientDataJSONB64, 'base64').toString('utf8')
+    clientDataJSONString = Buffer.from(clientDataJSONB64, "base64").toString( "utf8" )
     ```
 - **11.** `[Sequence]` Define `clientDataObj`
   ```typescript
@@ -152,13 +152,13 @@ Verify WebAuthn passkey authentication/login assertion response.
     - **21.1.2.** `[Catch]` Catch (`retryErr`)
       - **21.1.2.1.** `[Sequence]` Define `msg`
         ```typescript
-        const msg = retryErr instanceof Error ? retryErr.message : 'Passkey assertion verification failed'
+        const msg = retryErr instanceof Error ? retryErr.message : "Passkey assertion verification failed"
         ```
       - **21.1.2.2.** `[Error]` Throws `BadRequest` (HTTP 400) — msg
   - **21.2.** `[Else]` Otherwise
     - **21.2.1.** `[Sequence]` Define `msg`
       ```typescript
-      const msg = err instanceof Error ? err.message : 'Passkey assertion verification failed'
+      const msg = err instanceof Error ? err.message : "Passkey assertion verification failed"
       ```
     - **21.2.2.** `[Error]` Throws `BadRequest` (HTTP 400) — msg
 - **22.** `[If]` `!verification.verified`
@@ -185,7 +185,7 @@ Verify WebAuthn passkey authentication/login assertion response.
   }
   ```
 
-#### `verifyRegistration(userId, body, request)` (L307)
+#### `verifyRegistration(userId, body, request)` (L331)
 Verify WebAuthn registration response and save new passkey.
 
 - **1.** `[Sequence]` Database `first` on `User` and stores it as `user`
@@ -207,7 +207,7 @@ Verify WebAuthn registration response and save new passkey.
 - **8.** `[Catch]` Catch (`err`)
   - **8.1.** `[Sequence]` Define `msg`
     ```typescript
-    const msg = err instanceof Error ? err.message : 'Passkey registration verification error'
+    const msg = err instanceof Error ? err.message : "Passkey registration verification error"
     ```
   - **8.2.** `[Error]` Throws `BadRequest` (HTTP 400) — msg
 - **9.** `[If]` `!verification.verified || !verification.registrationInfo`
@@ -238,7 +238,7 @@ Verify WebAuthn registration response and save new passkey.
   }
   ```
 
-#### `deletePasskey(userId, passkeyId)` (L390)
+#### `deletePasskey(userId, passkeyId)` (L420)
 Delete a registered passkey belonging to the user.
 
 - **1.** `[Sequence]` Database `first` on `Passkey` and stores it as `passkey`

@@ -16,13 +16,13 @@
 | `POST` | `/eleuthia/oauth/register` | Dynamic client registration | Eleuthia OAuth Provider | body: `EleuthiaOAuthModel.registerClientBody` | `200`: `EleuthiaOAuthModel.registerClientResponse`<br>`400`: `EleuthiaOAuthModel.badRequestError`<br>`422`: `EleuthiaOAuthModel.validationError` | `EleuthiaOAuthServ.postRegisterClient` |
 | `GET` | `/eleuthia/oauth/apps` | List registered OAuth applications | Eleuthia OAuth Apps | — | `200`: `EleuthiaOAuthModel.listAppsResponse`<br>`401`: `EleuthiaOAuthModel.unauthorizedError` | `EleuthiaOAuthServ.listApps` |
 | `POST` | `/eleuthia/oauth/apps` | Create new OAuth application | Eleuthia OAuth Apps | body: `EleuthiaOAuthModel.createAppBody` | `200`: `EleuthiaOAuthModel.createAppResponse`<br>`400`: `EleuthiaOAuthModel.badRequestError`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`422`: `EleuthiaOAuthModel.validationError` | `EleuthiaOAuthServ.createApp` |
-| `GET` | `/eleuthia/oauth/apps/:id` | Get OAuth application details | Eleuthia OAuth Apps | params: `t.Object({ id: t.String({ description: 'Application database ID or Client ID' }), })` | `200`: `EleuthiaOAuthModel.appDetailsResponse`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError` | `EleuthiaOAuthServ.getApp` |
-| `PATCH` | `/eleuthia/oauth/apps/:id` | Update OAuth application | Eleuthia OAuth Apps | params: `t.Object({ id: t.String({ description: 'Application database ID or Client ID' }), })`<br>body: `EleuthiaOAuthModel.updateAppBody` | `200`: `EleuthiaOAuthModel.appDetailsResponse`<br>`400`: `EleuthiaOAuthModel.badRequestError`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError`<br>`422`: `EleuthiaOAuthModel.validationError` | `EleuthiaOAuthServ.updateApp` |
-| `PUT` | `/eleuthia/oauth/apps/:id` | Update OAuth application | Eleuthia OAuth Apps | params: `t.Object({ id: t.String({ description: 'Application database ID or Client ID' }), })`<br>body: `EleuthiaOAuthModel.updateAppBody` | `200`: `EleuthiaOAuthModel.appDetailsResponse`<br>`400`: `EleuthiaOAuthModel.badRequestError`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError`<br>`422`: `EleuthiaOAuthModel.validationError` | `EleuthiaOAuthServ.updateApp` |
-| `DELETE` | `/eleuthia/oauth/apps/:id` | Delete OAuth application | Eleuthia OAuth Apps | params: `t.Object({ id: t.String({ description: 'Application database ID or Client ID' }), })` | `200`: `EleuthiaOAuthModel.deleteAppResponse`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError` | `EleuthiaOAuthServ.deleteApp` |
-| `POST` | `/eleuthia/oauth/apps/:id/regenerate-secret` | Regenerate OAuth application client secret | Eleuthia OAuth Apps | params: `t.Object({ id: t.String({ description: 'Application database ID or Client ID' }), })` | `200`: `EleuthiaOAuthModel.regenerateSecretResponse`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError` | `EleuthiaOAuthServ.regenerateSecret` |
+| `GET` | `/eleuthia/oauth/apps/:id` | Get OAuth application details | Eleuthia OAuth Apps | params: `t.Object({ id: t.String({ description: "Application database ID or Client ID" }), })` | `200`: `EleuthiaOAuthModel.appDetailsResponse`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError` | `EleuthiaOAuthServ.getApp` |
+| `PATCH` | `/eleuthia/oauth/apps/:id` | Update OAuth application | Eleuthia OAuth Apps | params: `t.Object({ id: t.String({ description: "Application database ID or Client ID" }), })`<br>body: `EleuthiaOAuthModel.updateAppBody` | `200`: `EleuthiaOAuthModel.appDetailsResponse`<br>`400`: `EleuthiaOAuthModel.badRequestError`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError`<br>`422`: `EleuthiaOAuthModel.validationError` | `EleuthiaOAuthServ.updateApp` |
+| `PUT` | `/eleuthia/oauth/apps/:id` | Update OAuth application | Eleuthia OAuth Apps | params: `t.Object({ id: t.String({ description: "Application database ID or Client ID" }), })`<br>body: `EleuthiaOAuthModel.updateAppBody` | `200`: `EleuthiaOAuthModel.appDetailsResponse`<br>`400`: `EleuthiaOAuthModel.badRequestError`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError`<br>`422`: `EleuthiaOAuthModel.validationError` | `EleuthiaOAuthServ.updateApp` |
+| `DELETE` | `/eleuthia/oauth/apps/:id` | Delete OAuth application | Eleuthia OAuth Apps | params: `t.Object({ id: t.String({ description: "Application database ID or Client ID" }), })` | `200`: `EleuthiaOAuthModel.deleteAppResponse`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError` | `EleuthiaOAuthServ.deleteApp` |
+| `POST` | `/eleuthia/oauth/apps/:id/regenerate-secret` | Regenerate OAuth application client secret | Eleuthia OAuth Apps | params: `t.Object({ id: t.String({ description: "Application database ID or Client ID" }), })` | `200`: `EleuthiaOAuthModel.regenerateSecretResponse`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError` | `EleuthiaOAuthServ.regenerateSecret` |
 | `GET` | `/eleuthia/oauth/authorizations` | List user authorized OAuth applications | Eleuthia OAuth Grants | — | `200`: `EleuthiaOAuthModel.listAuthorizationsResponse`<br>`401`: `EleuthiaOAuthModel.unauthorizedError` | `EleuthiaOAuthServ.listAuthorizations` |
-| `DELETE` | `/eleuthia/oauth/authorizations/:id` | Revoke authorized OAuth application | Eleuthia OAuth Grants | params: `t.Object({ id: t.String({ description: 'Authorization ID or Client ID to revoke' }), })` | `200`: `EleuthiaOAuthModel.revokeAuthorizationResponse`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError` | `EleuthiaOAuthServ.revokeAuthorization` |
+| `DELETE` | `/eleuthia/oauth/authorizations/:id` | Revoke authorized OAuth application | Eleuthia OAuth Grants | params: `t.Object({ id: t.String({ description: "Authorization ID or Client ID to revoke", }), })` | `200`: `EleuthiaOAuthModel.revokeAuthorizationResponse`<br>`401`: `EleuthiaOAuthModel.unauthorizedError`<br>`404`: `EleuthiaOAuthModel.notFoundError` | `EleuthiaOAuthServ.revokeAuthorization` |
 
 ### `GET /eleuthia/oauth/authorize` (L6)
 Validates client application credentials and returns details for the user consent screen.
@@ -86,35 +86,35 @@ Registers a new OAuth client application and returns its credentials.
 ### `GET /eleuthia/oauth/apps/:id` (L6)
 Retrieves metadata for an application owned by the authenticated user.
 
-- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: 'Application database ID or Client ID' }), })`
+- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: "Application database ID or Client ID" }), })`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await EleuthiaOAuthServ.getApp(user.id, id)`
 
 ### `PATCH /eleuthia/oauth/apps/:id` (L6)
 Modifies application configuration, redirect URIs, or display information.
 
-- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: 'Application database ID or Client ID' }), })`, body: `EleuthiaOAuthModel.updateAppBody`
+- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: "Application database ID or Client ID" }), })`, body: `EleuthiaOAuthModel.updateAppBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await EleuthiaOAuthServ.updateApp(user.id, id, body)`
 
 ### `PUT /eleuthia/oauth/apps/:id` (L6)
 Modifies application configuration, redirect URIs, or display information.
 
-- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: 'Application database ID or Client ID' }), })`, body: `EleuthiaOAuthModel.updateAppBody`
+- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: "Application database ID or Client ID" }), })`, body: `EleuthiaOAuthModel.updateAppBody`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await EleuthiaOAuthServ.updateApp(user.id, id, body)`
 
 ### `DELETE /eleuthia/oauth/apps/:id` (L6)
 Permanently deletes an OAuth application and revokes all issued tokens.
 
-- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: 'Application database ID or Client ID' }), })`
+- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: "Application database ID or Client ID" }), })`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await EleuthiaOAuthServ.deleteApp(user.id, id)`
 
 ### `POST /eleuthia/oauth/apps/:id/regenerate-secret` (L6)
 Invalidates existing client secret and generates a new secret.
 
-- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: 'Application database ID or Client ID' }), })`
+- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: "Application database ID or Client ID" }), })`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await EleuthiaOAuthServ.regenerateSecret(user.id, id)`
 
@@ -127,7 +127,7 @@ Lists all third-party applications the authenticated user has granted access to.
 ### `DELETE /eleuthia/oauth/authorizations/:id` (L6)
 Revokes access for a third-party application and invalidates all associated tokens.
 
-- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: 'Authorization ID or Client ID to revoke' }), })`
+- **1.** `[Sequence]` Validates request input (TypeBox) — params: `t.Object({ id: t.String({ description: "Authorization ID or Client ID to revoke", }), })`
 - **2.** `[Sequence]` Calls `userSession.requireUser` and stores result as `user`
 - **3.** `[Return]`  — `await EleuthiaOAuthServ.revokeAuthorization(user.id, id)`
 
@@ -146,4 +146,4 @@ Revokes access for a third-party application and invalidates all associated toke
 - `elysia` — `Elysia`, `t`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_28`
+- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_29`

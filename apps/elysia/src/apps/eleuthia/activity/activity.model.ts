@@ -1,4 +1,5 @@
-import { t, type UnwrapSchema } from "elysia"
+import { t } from "elysia"
+import type { UnwrapSchema } from "elysia"
 
 export const ActivityPaginationMetaSchema = t.Object({
   page: t.Number({ description: "Current page number" }),

@@ -1,11 +1,6 @@
 import { BaseService } from "../../../core/base/base.serv"
-import {
-  prisma,
-  countOf,
-  toDate,
-  or,
-  type MediaType,
-} from "@NamelessLiberty/db"
+import { prisma, countOf, toDate, or } from "@NamelessLiberty/db"
+import type { MediaType } from "@NamelessLiberty/db"
 import {
   NotFound,
   BadRequest,
@@ -395,7 +390,9 @@ export class BorealisPlaylistsServ extends BaseService {
               a.id.in(matchingIds)
             ).update({ isPrivate: nextPrivate })
           }
-        } catch {}
+        } catch {
+          /* ignored */
+        }
       })
     }
 
@@ -705,7 +702,9 @@ export class BorealisPlaylistsServ extends BaseService {
             action: "ENTRY_ADDED",
           },
         })
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     })
 
     return {
@@ -858,7 +857,9 @@ export class BorealisPlaylistsServ extends BaseService {
             action: "ENTRY_REMOVED",
           },
         })
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     })
 
     return {

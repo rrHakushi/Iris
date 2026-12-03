@@ -6,39 +6,39 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface PreviewResult` (L13)
+### `interface PreviewResult` (L20)
 
-### `function mapAnimeFormat` (L31)
-
-- **1.** `[Sequence]` Define `map`
-  ```typescript
-  const map: Record<string, string> = { TV: 'TV', TV_SHORT: 'TV_SHORT', MOVIE: 'MOVIE', SPECIAL: 'SPECIAL', OVA: 'OVA', ONA: 'ONA', ...
-  ```
-- **2.** `[Return]`  — `fmt && map[fmt.toUpperCase()] || 'UNKNOWN'`
-
-### `function mapMangaFormat` (L44)
+### `function mapAnimeFormat` (L38)
 
 - **1.** `[Sequence]` Define `map`
   ```typescript
-  const map: Record<string, string> = { MANGA: 'MANGA', NOVEL: 'NOVEL', LIGHT_NOVEL: 'LIGHT_NOVEL', ONE_SHOT: 'ONE_SHOT', MANHWA: 'MANHWA', MANHUA: 'MANHUA', ...
+  const map: Record<string, string> = { TV: "TV", TV_SHORT: "TV_SHORT", MOVIE: "MOVIE", SPECIAL: "SPECIAL", OVA: "OVA", ONA: "ONA", ...
   ```
 - **2.** `[Return]`  — `fmt && map[fmt.toUpperCase()] || 'UNKNOWN'`
 
-### `function mapTvStatus` (L56)
+### `function mapMangaFormat` (L51)
 
-- **1.** `[Return]`  — `st ? normalizeMediaStatus(st) : 'UNKNOWN'`
+- **1.** `[Sequence]` Define `map`
+  ```typescript
+  const map: Record<string, string> = { MANGA: "MANGA", NOVEL: "NOVEL", LIGHT_NOVEL: "LIGHT_NOVEL", ONE_SHOT: "ONE_SHOT", MANHWA: "MANHWA", MANHUA: "MANHUA", ...
+  ```
+- **2.** `[Return]`  — `fmt && map[fmt.toUpperCase()] || 'UNKNOWN'`
 
-### `function mapMovieStatus` (L60)
+### `function mapTvStatus` (L63)
+
+- **1.** `[Return]`  — `st ? normalizeMediaStatus(st) : "UNKNOWN"`
+
+### `function mapMovieStatus` (L67)
 
 - **1.** `[Sequence]` Define `mapped`
   ```typescript
-  const mapped = st ? normalizeMediaStatus(st) : 'UNKNOWN'
+  const mapped = st ? normalizeMediaStatus(st) : "UNKNOWN"
   ```
-- **2.** `[Return]`  — `mapped === 'UNKNOWN' ? 'RELEASED' : mapped`
+- **2.** `[Return]`  — `mapped === "UNKNOWN" ? "RELEASED" : mapped`
 
-### `class MediaPreviewSyncer` extends `BaseMediaSyncer` (L65)
+### `class MediaPreviewSyncer` extends `BaseMediaSyncer` (L72)
 
-#### `upsertAnimeSearchPreview(item)`: `Promise<PreviewResult>` (L69)
+#### `upsertAnimeSearchPreview(item)`: `Promise<PreviewResult>` (L76)
 Upserts lightweight search preview stub for Anime.
 
 - **1.** `[Sequence]` Define `titlePrimary`, `titleSecondary`, `titleNative`, `coverImage`
@@ -51,7 +51,7 @@ Upserts lightweight search preview stub for Anime.
 - **2.** `[Sequence]` Calls `mapAnimeFormat` and stores result as `format`
 - **3.** `[Sequence]` Define `seasonSeason`
   ```typescript
-  const seasonSeason = ( item.season && ['WINTER', 'SPRING', 'SUMMER', 'FALL'].includes(item.season) ? item.season : 'UNKNOWN' ) as any
+  const seasonSeason = ( item.season && ["WINTER", "SPRING", "SUMMER", "FALL"].includes(item.season) ? item.season : "UNKNOWN" ) as any
   ```
 - **4.** `[Sequence]` Database `first` on `Anime` and stores it as `existing`
 - **5.** `[If]` `existing`
@@ -76,7 +76,7 @@ Upserts lightweight search preview stub for Anime.
   }
   ```
 
-#### `upsertMangaSearchPreview(item)`: `Promise<PreviewResult>` (L143)
+#### `upsertMangaSearchPreview(item)`: `Promise<PreviewResult>` (L157)
 Upserts lightweight search preview stub for Manga.
 
 - **1.** `[Sequence]` Define `titlePrimary`, `titleSecondary`, `titleNative`, `coverImage`
@@ -110,18 +110,18 @@ Upserts lightweight search preview stub for Manga.
   }
   ```
 
-#### `upsertTvSearchPreview(item)`: `Promise<PreviewResult>` (L210)
+#### `upsertTvSearchPreview(item)`: `Promise<PreviewResult>` (L230)
 Upserts lightweight search preview stub for TV series.
 
 - **1.** `[Sequence]` Define `rawId`, `tvdbId`, `engTitle`, `engOverview`, `titlePrimary`, `titleSecondary`, `titleNative`
   ```typescript
   const rawId = item.tvdb_id || item.id || item.objectID
-  const tvdbId = typeof rawId === 'number' ? rawId : parseInt(String(rawId).replace(/\D/g, ''), 10)
+  const tvdbId = typeof rawId === "number" ? rawId : parseInt(String(rawId).replace(/\D/g, ""), 10)
   const engTitle = item.translations?.eng?.trim()
   const engOverview = item.overviews?.eng?.trim()
   const titlePrimary = engTitle || item.name || 'Unknown TV Series'
   const titleSecondary = engTitle && engTitle !== item.name ? item.name : undefined
-  const titleNative = item.primary_language && ['kor', 'jpn', 'zho', 'zhtw', 'ko', 'ja', 'zh'].includes(item.primary_language.toLowerCase()) ? item.name : undefined
+  const titleNative = item.primary_language && ["kor", "jpn", "zho", "zhtw", "ko", "ja", "zh"].includes( item.primary_language.toLowerCase() ) ? item.name : undefined
   ```
 - **2.** `[Sequence]` Calls `normalizeTvdbImageUrl` and stores result as `coverImage`
 - **3.** `[Sequence]` Define `firstAiredYear`
@@ -159,18 +159,18 @@ Upserts lightweight search preview stub for TV series.
   }
   ```
 
-#### `upsertMovieSearchPreview(item)`: `Promise<PreviewResult>` (L293)
+#### `upsertMovieSearchPreview(item)`: `Promise<PreviewResult>` (L322)
 Upserts lightweight search preview stub for Movie.
 
 - **1.** `[Sequence]` Define `rawId`, `tvdbId`, `engTitle`, `engOverview`, `titlePrimary`, `titleSecondary`, `titleNative`
   ```typescript
   const rawId = item.tvdb_id || item.id || item.objectID
-  const tvdbId = typeof rawId === 'number' ? rawId : parseInt(String(rawId).replace(/\D/g, ''), 10)
+  const tvdbId = typeof rawId === "number" ? rawId : parseInt(String(rawId).replace(/\D/g, ""), 10)
   const engTitle = item.translations?.eng?.trim()
   const engOverview = item.overviews?.eng?.trim()
   const titlePrimary = engTitle || item.name || 'Unknown Movie'
   const titleSecondary = engTitle && engTitle !== item.name ? item.name : undefined
-  const titleNative = item.primary_language && ['kor', 'jpn', 'zho', 'zhtw', 'ko', 'ja', 'zh'].includes(item.primary_language.toLowerCase()) ? item.name : undefined
+  const titleNative = item.primary_language && ["kor", "jpn", "zho", "zhtw", "ko", "ja", "zh"].includes( item.primary_language.toLowerCase() ) ? item.name : undefined
   ```
 - **2.** `[Sequence]` Calls `normalizeTvdbImageUrl` and stores result as `coverImage`
 - **3.** `[Sequence]` Define `releaseDateYear`
@@ -206,7 +206,7 @@ Upserts lightweight search preview stub for Movie.
   }
   ```
 
-#### `upsertBookSearchPreview(item)`: `Promise<PreviewResult>` (L373)
+#### `upsertBookSearchPreview(item)`: `Promise<PreviewResult>` (L411)
 Upserts lightweight search preview stub for Book.
 
 - **1.** `[Sequence]` Define `info`, `titlePrimary`, `titleSecondary`, `coverImage`
@@ -219,7 +219,7 @@ Upserts lightweight search preview stub for Book.
 - **2.** `[If]` `coverImage && coverImage.startsWith('http://')`
   - **2.1.** `[Sequence]` Assign `coverImage`
     ```typescript
-    coverImage = coverImage.replace('http://', 'https://')
+    coverImage = coverImage.replace("http://", "https://")
     ```
 - **3.** `[Sequence]` Define `authors`, `releaseDateYear`
   ```typescript
@@ -256,7 +256,7 @@ Upserts lightweight search preview stub for Book.
   }
   ```
 
-#### `upsertGameSearchPreview(item)`: `Promise<PreviewResult>` (L449)
+#### `upsertGameSearchPreview(item)`: `Promise<PreviewResult>` (L491)
 Upserts lightweight search preview stub for Game.
 
 - **1.** `[Sequence]` Define `titlePrimary`, `coverImage`, `releaseDateYear`
@@ -268,7 +268,7 @@ Upserts lightweight search preview stub for Game.
 - **2.** `[If]` `item.first_release_date`
   - **2.1.** `[Sequence]` Assign `releaseDateYear`
     ```typescript
-    releaseDateYear = new Date(item.first_release_date * 1000).getUTCFullYear()
+    releaseDateYear = new Date( item.first_release_date * 1000 ).getUTCFullYear()
     ```
 - **3.** `[Sequence]` Database `first` on `Game` and stores it as `existing`
 - **4.** `[If]` `existing`
@@ -282,8 +282,13 @@ Upserts lightweight search preview stub for Game.
       "queuedForFetch": "<!freshness.isFresh>"
     }
     ```
-- **5.** `[Sequence]` Database `create` on `Game` and stores it as `created`
-- **6.** `[Return]` 
+- **5.** `[Sequence]` Calls `Math.floor` and stores result as `nowUnix`
+- **6.** `[Sequence]` Define `status`
+  ```typescript
+  const status = typeof item.first_release_date === "number" && item.first_release_date > 0 ? item.first_release_date <= nowUnix ? "RELEASED" : "UPCOMING" : "UNKNOWN"
+  ```
+- **7.** `[Sequence]` Database `create` on `Game` and stores it as `created`
+- **8.** `[Return]` 
   ```json
   {
     "...created": "...",
@@ -293,7 +298,7 @@ Upserts lightweight search preview stub for Game.
   }
   ```
 
-#### `upsertMusicTrackSearchPreview(item)`: `Promise<PreviewResult>` (L514)
+#### `upsertMusicTrackSearchPreview(item)`: `Promise<PreviewResult>` (L569)
 Upserts lightweight search preview stub for Music Track.
 
 - **1.** `[Sequence]` Define `titlePrimary`, `artist`
@@ -335,7 +340,7 @@ Upserts lightweight search preview stub for Music Track.
   }
   ```
 
-#### `upsertMusicAlbumSearchPreview(item)`: `Promise<PreviewResult>` (L588)
+#### `upsertMusicAlbumSearchPreview(item)`: `Promise<PreviewResult>` (L651)
 Upserts lightweight search preview stub for Music Album.
 
 - **1.** `[Sequence]` Define `titlePrimary`, `artist`
@@ -391,7 +396,8 @@ Upserts lightweight search preview stub for Music Album.
 
 ### Internal Modules (Calls / Imports)
 - [apps/borealis/_shared/base-syncer.ts](../_shared/base-syncer.md) ([[apps/borealis/_shared/base-syncer]]) — `BaseMediaSyncer`
-- [apps/borealis/providers/tvdb.provider.ts](../providers/tvdb.provider.md) ([[apps/borealis/providers/tvdb.provider]]) — `normalizeTvdbImageUrl`, `TvdbSearchItem`
+- [apps/borealis/providers/tvdb.provider.ts](../providers/tvdb.provider.md) ([[apps/borealis/providers/tvdb.provider]]) — `normalizeTvdbImageUrl`
+- [apps/borealis/providers/tvdb.provider.ts](../providers/tvdb.provider.md) ([[apps/borealis/providers/tvdb.provider]]) — `TvdbSearchItem`
 - [apps/borealis/providers/anilist.provider.ts](../providers/anilist.provider.md) ([[apps/borealis/providers/anilist.provider]]) — `AniListAnimeSearchPreview`, `AniListMangaSearchPreview`
 - [apps/borealis/providers/google-books.provider.ts](../providers/google-books.provider.md) ([[apps/borealis/providers/google-books.provider]]) — `GoogleBookPayload`
 - [apps/borealis/providers/igdb.provider.ts](../providers/igdb.provider.md) ([[apps/borealis/providers/igdb.provider]]) — `IgdbSearchPreview`
@@ -403,6 +409,8 @@ Upserts lightweight search preview stub for Music Album.
 - `@NamelessLiberty/logger` — `LogFactory`, `c`
 
 ### Called By / Imported By
-- [apps/borealis/search/external-search.serv.ts](../search/external-search.serv.md) ([[apps/borealis/search/external-search.serv]]) — `MediaPreviewSyncer`, `PreviewResult`
+- [apps/borealis/search/external-search.serv.ts](../search/external-search.serv.md) ([[apps/borealis/search/external-search.serv]]) — `MediaPreviewSyncer`
+- [apps/borealis/search/external-search.serv.ts](../search/external-search.serv.md) ([[apps/borealis/search/external-search.serv]]) — `PreviewResult`
 - [apps/borealis/search/search.serv.ts](../search/search.serv.md) ([[apps/borealis/search/search.serv]]) — `PreviewResult`
-- [apps/borealis/sync/media-entity.syncer.ts](./media-entity.syncer.md) ([[apps/borealis/sync/media-entity.syncer]]) — `MediaPreviewSyncer`, `mapAnimeFormat`, `mapMangaFormat`, `mapMovieStatus`, `mapTvStatus`, `PreviewResult`
+- [apps/borealis/sync/media-entity.syncer.ts](./media-entity.syncer.md) ([[apps/borealis/sync/media-entity.syncer]]) — `MediaPreviewSyncer`, `mapAnimeFormat`, `mapMangaFormat`, `mapMovieStatus`, `mapTvStatus`
+- [apps/borealis/sync/media-entity.syncer.ts](./media-entity.syncer.md) ([[apps/borealis/sync/media-entity.syncer]]) — `PreviewResult`

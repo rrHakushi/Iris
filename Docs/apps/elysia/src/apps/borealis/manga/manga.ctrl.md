@@ -45,56 +45,56 @@ Enqueues background metadata refresh from external sources.
 - **2.** `[Sequence]` Calls `userSession.requireUser`
 - **3.** `[Return]`  — `await BorealisMangaServ.refresh(mangaId)`
 
-### `GET /:mangaId/similar` (L88)
+### `GET /:mangaId/similar` (L92)
 Retrieves algorithmic similarity recommendations (default 24 items).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMangaModel.param`, query: `BorealisMangaModel.similarQuery`
 - **2.** `[Return]`  — `await BorealisMangaServ.getSimilar(mangaId, query?.limit)`
 
-### `GET /:mangaId/relations` (L88)
+### `GET /:mangaId/relations` (L92)
 Retrieves cross-media relations and franchise connections.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMangaModel.param`
 - **2.** `[Return]`  — `await BorealisMangaServ.getRelations(mangaId)`
 
-### `GET /:mangaId/characters` (L88)
+### `GET /:mangaId/characters` (L92)
 Retrieves character cast members.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMangaModel.param`
 - **2.** `[Return]`  — `await BorealisMangaServ.getCharacters(mangaId)`
 
-### `GET /:mangaId/staff` (L88)
+### `GET /:mangaId/staff` (L92)
 Retrieves author, illustrator, and publishing staff credits.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMangaModel.param`
 - **2.** `[Return]`  — `await BorealisMangaServ.getStaff(mangaId)`
 
-### `GET /:mangaId/images` (L172)
+### `GET /:mangaId/images` (L179)
 Retrieves cover, banner, and image gallery.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMangaModel.param`
 - **2.** `[Return]`  — `await BorealisMangaServ.getImages(mangaId)`
 
-### `GET /:mangaId/stats` (L172)
+### `GET /:mangaId/stats` (L179)
 Retrieves score distribution, status counts, and aggregate metrics.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMangaModel.param`
 - **2.** `[Return]`  — `await BorealisMangaServ.getStats(mangaId)`
 
-### `GET /:mangaId/friends` (L172)
+### `GET /:mangaId/friends` (L179)
 Retrieves friends tracking status and standardized primary (chapters) and secondary (volumes) progress.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMangaModel.param`
 - **2.** `[Sequence]` Calls `userSession.getUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisMangaServ.getFriends(mangaId, user?.id)`
 
-### `GET /:mangaId/people` (L172)
+### `GET /:mangaId/people` (L179)
 Retrieves paginated public user list entries for this manga item.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMangaModel.param`, query: `BorealisMangaModel.peopleQuery`
 - **2.** `[Return]`  — `await BorealisMangaServ.getPeople(mangaId, query)`
 
-### `GET /:mangaId/recommendations` (L257)
+### `GET /:mangaId/recommendations` (L267)
 Retrieves user community recommendations.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMangaModel.param`
@@ -102,7 +102,7 @@ Retrieves user community recommendations.
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisManga` (L280)
+### `const borealisManga` (L290)
 
 ## Dependencies & Call Graph
 

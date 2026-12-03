@@ -1,10 +1,8 @@
 import { prisma, normalizeMediaStatus } from "@NamelessLiberty/db"
 import { LogFactory, c } from "@NamelessLiberty/logger"
 import { BaseMediaSyncer } from "../_shared/base-syncer"
-import {
-  normalizeTvdbImageUrl,
-  type TvdbSearchItem,
-} from "../providers/tvdb.provider"
+import { normalizeTvdbImageUrl } from "../providers/tvdb.provider"
+import type { TvdbSearchItem } from "../providers/tvdb.provider"
 import type {
   AniListAnimeSearchPreview,
   AniListMangaSearchPreview,

@@ -1,6 +1,7 @@
 import { prisma } from "@NamelessLiberty/db"
 import { LogFactory, c } from "@NamelessLiberty/logger"
-import { executeMediaUpdate, type MediaType } from "./media.queue"
+import { executeMediaUpdate } from "./media.queue"
+import type { MediaType } from "./media.queue"
 
 const logger = new LogFactory("Borealis:FullUpdate")
 

@@ -6,13 +6,13 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `const VALID_RECOMMENDATION_MEDIA_TYPES` (L8)
+### `const VALID_RECOMMENDATION_MEDIA_TYPES` (L13)
 
-### `type ValidRecommendationMediaType` (L22)
+### `type ValidRecommendationMediaType` (L27)
 
-### `class EleuthiaRecommendationsServ` extends `BaseService` (L25)
+### `class EleuthiaRecommendationsServ` extends `BaseService` (L30)
 
-#### `parseMediaType(rawType)`: `MediaType` (L29)
+#### `parseMediaType(rawType)`: `MediaType` (L34)
 Helper to normalize and validate media type strings into Prisma MediaType enum.
 
 - **1.** `[Sequence]` Define `normalized`
@@ -20,30 +20,30 @@ Helper to normalize and validate media type strings into Prisma MediaType enum.
   const normalized = rawType.trim().toUpperCase()
   ```
 - **2.** `[If]` `!VALID_RECOMMENDATION_MEDIA_TYPES.includes(normalized as ValidRecommendationMediaType)`
-  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid media type: '${rawType}'. Must be one of: ${VALID_RECOMMENDATION_MEDIA_TYPES.map((t) => t.toLowerCase()).join(', ')}`
+  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid media type: '${rawType}'. Must be one of: ${VALID_RECOMMENDATION_MEDIA_TYPES.map((t) => t.toLowerCase()).join(", ")}`
 - **3.** `[Return]`  — `normalized as MediaType`
 
-#### `formatAuthor(user)` (L46)
+#### `formatAuthor(user)` (L51)
 Helper to format an author profile summary.
 
 - **1.** `[Sequence]` Calls `getProfileCustomization` and stores result as `profile`
 - **2.** `[Sequence]` Define `trimmedDisplayName`
   ```typescript
-  const trimmedDisplayName = typeof profile.displayName === 'string' ? profile.displayName.trim() : ''
+  const trimmedDisplayName = typeof profile.displayName === "string" ? profile.displayName.trim() : ""
   ```
 - **3.** `[Return]` 
   ```json
   {
     "id": "<user.id>",
     "username": "<user.username>",
-    "displayName": "<trimmedDisplayName !== '' ? trimmedDisplayName : null>",
+    "displayName": "<trimmedDisplayName !== \"\" ? trimmedDisplayName : null>",
     "avatarUrl": "<profile.avatarUrl ?? null>",
     "avatarFrame": "<profile.avatarFrame ?? null>",
     "bannerUrl": "<profile.bannerUrl ?? null>"
   }
   ```
 
-#### `formatRecommendation(item, userVote)` (L68)
+#### `formatRecommendation(item, userVote)` (L73)
 Helper to format a recommendation item for API responses.
 
 - **1.** `[Return]` 
@@ -66,7 +66,7 @@ Helper to format a recommendation item for API responses.
   }
   ```
 
-#### `submitRecommendation(userId, body)` (L111)
+#### `submitRecommendation(userId, body)` (L116)
 Submit or update a media recommendation strictly by media IDs.
 
 - **1.** `[Sequence]` Calls `this.parseMediaType` and stores result as `normSourceType`
@@ -85,7 +85,7 @@ Submit or update a media recommendation strictly by media IDs.
 - **7.** `[If]` `rec`
   - **7.1.** `[Sequence]` Assign `rec`
     ```typescript
-    rec = await prisma.orm.public.MediaRecommendation.where({ id: rec.id }) .update({ body: trimmedBody })
+    rec = await prisma.orm.public.MediaRecommendation.where({ id: rec.id, }).update({ body: trimmedBody })
     ```
 - **8.** `[Else]` Otherwise
   - **8.1.** `[Sequence]` Assign `rec`
@@ -108,7 +108,7 @@ Submit or update a media recommendation strictly by media IDs.
   }
   ```
 
-#### `getMediaRecommendations(type, id, query, requestingUserId)` (L191)
+#### `getMediaRecommendations(type, id, query, requestingUserId)` (L196)
 Get recommendations for media (10 per page default). Finds recommendations where media is either source or target.
 
 - **1.** `[Sequence]` Calls `this.parseMediaType` and stores result as `normType`
@@ -154,7 +154,7 @@ Get recommendations for media (10 per page default). Finds recommendations where
   }
   ```
 
-#### `deleteRecommendation(user, id)` (L260)
+#### `deleteRecommendation(user, id)` (L267)
 Delete recommendation strictly by recommendation ID. Allowed for recommendation author or system administrator.
 
 - **1.** `[Sequence]` Database `first` on `MediaRecommendation` and stores it as `recommendation`
@@ -177,7 +177,7 @@ Delete recommendation strictly by recommendation ID. Allowed for recommendation 
   }
   ```
 
-#### `voteRecommendation(userId, id, voteType)` (L290)
+#### `voteRecommendation(userId, id, voteType)` (L303)
 Vote on recommendation (UPVOTE, DOWNVOTE, or NONE). Recalculates and updates upvotes, downvotes, and net score.
 
 - **1.** `[Sequence]` Database `first` on `MediaRecommendation` and stores it as `recommendation`
@@ -205,8 +205,8 @@ Vote on recommendation (UPVOTE, DOWNVOTE, or NONE). Recalculates and updates upv
     "upvotes": "<upvotes>",
     "downvotes": "<downvotes>",
     "score": "<score>",
-    "userVote": "<voteType === 'NONE' ? null : voteType>",
-    "message": "<voteType === 'NONE' ? 'Vote removed successfully' : `Recommendation ${voteType.toLowerCase()}d successfully`>"
+    "userVote": "<voteType === \"NONE\" ? null : voteType>",
+    "message": "<voteType === \"NONE\" ? \"Vote removed successfully\" : `Recommendation ${voteType.toLowerCase()}d successfully`>"
   }
   ```
 
@@ -218,7 +218,8 @@ Vote on recommendation (UPVOTE, DOWNVOTE, or NONE). Recalculates and updates upv
 - [apps/eleuthia/activity/activity.serv.ts](../activity/activity.serv.md) ([[apps/eleuthia/activity/activity.serv]]) — `ActivityServ`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `and`, `or`, `countOf`, `toDate`, `MediaType`
+- `@NamelessLiberty/db` — `prisma`, `and`, `or`, `countOf`, `toDate`
+- `@NamelessLiberty/db` — `MediaType`
 - `@NamelessLiberty/shared` — `getProfileCustomization`
 - `@NamelessLiberty/permissions` — `IRISBitField`, `IRISFlags`
 

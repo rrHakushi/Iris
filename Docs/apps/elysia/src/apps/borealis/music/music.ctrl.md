@@ -45,56 +45,56 @@ Enqueues background metadata refresh from external sources.
 - **2.** `[Sequence]` Calls `userSession.requireUser`
 - **3.** `[Return]`  — `await BorealisMusicServ.refresh(musicId)`
 
-### `GET /:musicId/similar` (L88)
+### `GET /:musicId/similar` (L92)
 Retrieves algorithmic similarity recommendations (default 24 items).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMusicModel.param`, query: `BorealisMusicModel.similarQuery`
 - **2.** `[Return]`  — `await BorealisMusicServ.getSimilar(musicId, query?.limit)`
 
-### `GET /:musicId/tracks` (L88)
+### `GET /:musicId/tracks` (L92)
 Retrieves tracklist of a music album.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMusicModel.param`
 - **2.** `[Return]`  — `await BorealisMusicServ.getTracks(musicId)`
 
-### `GET /:musicId/lyrics` (L88)
+### `GET /:musicId/lyrics` (L92)
 Retrieves plain and synchronized lyrics for a track.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMusicModel.param`
 - **2.** `[Return]`  — `await BorealisMusicServ.getLyrics(musicId)`
 
-### `GET /:musicId/staff` (L152)
+### `GET /:musicId/staff` (L157)
 Retrieves artists, composers, lyricists, and producers.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMusicModel.param`
 - **2.** `[Return]`  — `await BorealisMusicServ.getStaff(musicId)`
 
-### `GET /:musicId/images` (L152)
+### `GET /:musicId/images` (L157)
 Retrieves cover artwork and image variations.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMusicModel.param`
 - **2.** `[Return]`  — `await BorealisMusicServ.getImages(musicId)`
 
-### `GET /:musicId/stats` (L152)
+### `GET /:musicId/stats` (L157)
 Retrieves listeners, play counts, and popularity metrics.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMusicModel.param`
 - **2.** `[Return]`  — `await BorealisMusicServ.getStats(musicId)`
 
-### `GET /:musicId/friends` (L152)
+### `GET /:musicId/friends` (L157)
 Retrieves friends tracking status and standardized primary progress (playCount).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMusicModel.param`
 - **2.** `[Sequence]` Calls `userSession.getUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisMusicServ.getFriends(musicId, user?.id)`
 
-### `GET /:musicId/people` (L236)
+### `GET /:musicId/people` (L243)
 Retrieves paginated public user list entries for this music item.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMusicModel.param`, query: `BorealisMusicModel.peopleQuery`
 - **2.** `[Return]`  — `await BorealisMusicServ.getPeople(musicId, query)`
 
-### `GET /:musicId/recommendations` (L236)
+### `GET /:musicId/recommendations` (L243)
 Retrieves user community recommendations.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMusicModel.param`
@@ -102,7 +102,7 @@ Retrieves user community recommendations.
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisMusic` (L280)
+### `const borealisMusic` (L288)
 
 ## Dependencies & Call Graph
 

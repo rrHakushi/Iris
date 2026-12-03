@@ -6,29 +6,33 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface AniListMediaRelationNode` (L6)
+### `interface AniListHeightValue` (L6)
 
-### `interface AniListMediaRelationEdge` (L24)
+### `interface AniListHeight` (L11)
 
-### `interface AniListAnimePayload` (L29)
+### `interface AniListMediaRelationNode` (L17)
 
-### `interface AniListMangaPayload` (L143)
+### `interface AniListMediaRelationEdge` (L35)
 
-### `interface AniListAnimeSearchPreview` (L226)
+### `interface AniListAnimePayload` (L40)
 
-### `interface AniListMangaSearchPreview` (L245)
+### `interface AniListMangaPayload` (L157)
 
-### `interface AniListCharacterPayload` (L265)
+### `interface AniListAnimeSearchPreview` (L242)
 
-### `interface AniListStaffPayload` (L285)
+### `interface AniListMangaSearchPreview` (L261)
 
-### `class AniListProvider` extends `BaseMediaProvider` (L304)
+### `interface AniListCharacterPayload` (L281)
 
-#### `constructor()` (L305)
+### `interface AniListStaffPayload` (L302)
+
+### `class AniListProvider` extends `BaseMediaProvider` (L322)
+
+#### `constructor()` (L323)
 
 - _No executable statements_
 
-#### `getAppToken()`: `Promise<string | null>` (L319)
+#### `getAppToken()`: `Promise<string | null>` (L337)
 
 - **1.** `[Sequence]` Define `clientId`, `clientSecret`
   ```typescript
@@ -45,7 +49,7 @@
   - **5.2.** `[If]` `res.ok`
     - **5.2.1.** `[Sequence]` Define `data`
       ```typescript
-      const data = (await res.json()) as { access_token: string; expires_in: number }
+      const data = (await res.json()) as { access_token: string expires_in: number }
       ```
     - **5.2.2.** `[If]` `data.access_token`
       - **5.2.2.1.** `[Sequence]` Assign `this.appToken`
@@ -60,7 +64,7 @@
 - **6.** `[Catch]` Catch (`err`)
 - **7.** `[Return]`  — `null`
 
-#### `waitForRateLimit()`: `Promise<void>` (L358)
+#### `waitForRateLimit()`: `Promise<void>` (L379)
 
 - **1.** `[Sequence]` Calls `Date.now` and stores result as `now`
 - **2.** `[If]` `this.pauseUntil > now`
@@ -87,7 +91,7 @@
   ```
 - **6.** `[If]` `elapsed < this.minDelayMs`
 
-#### `executeGraphQL(query, variables)`: `Promise<T>` (L387)
+#### `executeGraphQL(query, variables)`: `Promise<T>` (L413)
 
 - **1.** `[Sequence]` Calls `this.requestQueue.then` and stores result as `queuePromise`
 - **2.** `[Sequence]` Assign `this.requestQueue`
@@ -96,18 +100,18 @@
   ```
 - **3.** `[Return]`  — `queuePromise`
 
-#### `performGraphQLRequest(query, variables)`: `Promise<T>` (L395)
+#### `performGraphQLRequest(query, variables)`: `Promise<T>` (L424)
 
 - **1.** `[Sequence]` Calls `this.waitForRateLimit`
 - **2.** `[Sequence]` Define `headers`
   ```typescript
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'IRIS-Platform/1.0 (https://iris.app)', }
+  const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "IRIS-Platform/1.0 (https://iris.app)", }
   ```
 - **3.** `[Sequence]` Calls `this.getAppToken` and stores result as `token`
 - **4.** `[If]` `token`
-  - **4.1.** `[Sequence]` Assign `headers['Authorization']`
+  - **4.1.** `[Sequence]` Assign `headers.Authorization`
     ```typescript
-    headers['Authorization'] = `Bearer ${token}`
+    headers.Authorization = `Bearer ${token}`
     ```
 - **5.** `[Sequence]` Calls `fetch` and stores result as `res`
 - **6.** `[Sequence]` Assign `this.lastRequestTime`
@@ -146,15 +150,15 @@
   - **12.2.** `[Error]` Throws `Error` — `AniList GraphQL failed HTTP ${res.status}: ${text}`
 - **13.** `[Sequence]` Define `json`
   ```typescript
-  const json = (await res.json()) as { data?: T; errors?: Array<{ message: string }> }
+  const json = (await res.json()) as { data?: T errors?: Array<{ message: string }> }
   ```
 - **14.** `[If]` `json.errors && json.errors.length > 0`
-  - **14.1.** `[Error]` Throws `Error` — `AniList GraphQL Error: ${json.errors[0]?.message || 'Unknown error'}`
+  - **14.1.** `[Error]` Throws `Error` — `AniList GraphQL Error: ${json.errors[0]?.message || "Unknown error"}`
 - **15.** `[If]` `!json.data`
   - **15.1.** `[Error]` Throws `Error` — 'AniList GraphQL response contained no data payload'
 - **16.** `[Return]`  — `json.data`
 
-#### `searchAnime(query, limit = 25)`: `Promise<AniListAnimeSearchPreview[]>` (L456)
+#### `searchAnime(query, limit = 25)`: `Promise<AniListAnimeSearchPreview[]>` (L493)
 Searches AniList for anime by title/query and returns minimal search preview items.
 
 - **1.** `[Sequence]` Define `clean`
@@ -174,7 +178,7 @@ Searches AniList for anime by title/query and returns minimal search preview ite
   - **5.1.** `[Sequence]` Calls `logger.error`
   - **5.2.** `[Return]`  — `[]`
 
-#### `searchManga(query, limit = 25)`: `Promise<AniListMangaSearchPreview[]>` (L500)
+#### `searchManga(query, limit = 25)`: `Promise<AniListMangaSearchPreview[]>` (L540)
 Searches AniList for manga by title/query and returns minimal search preview items.
 
 - **1.** `[Sequence]` Define `clean`
@@ -194,7 +198,7 @@ Searches AniList for manga by title/query and returns minimal search preview ite
   - **5.1.** `[Sequence]` Calls `logger.error`
   - **5.2.** `[Return]`  — `[]`
 
-#### `fetchAnime(anilistId)`: `Promise<AniListAnimePayload>` (L545)
+#### `fetchAnime(anilistId)`: `Promise<AniListAnimePayload>` (L588)
 Fetches rich anime details from AniList by ID.
 
 - **1.** `[Sequence]` Define `query`
@@ -204,7 +208,7 @@ Fetches rich anime details from AniList by ID.
 - **2.** `[Sequence]` Calls `this.executeGraphQL` and stores result as `data`
 - **3.** `[Return]`  — `data.Media`
 
-#### `fetchManga(anilistId)`: `Promise<AniListMangaPayload>` (L725)
+#### `fetchManga(anilistId)`: `Promise<AniListMangaPayload>` (L813)
 Fetches rich manga details from AniList by ID.
 
 - **1.** `[Sequence]` Define `query`
@@ -214,7 +218,7 @@ Fetches rich manga details from AniList by ID.
 - **2.** `[Sequence]` Calls `this.executeGraphQL` and stores result as `data`
 - **3.** `[Return]`  — `data.Media`
 
-#### `fetchCharacter(anilistId)`: `Promise<AniListCharacterPayload | null>` (L850)
+#### `fetchCharacter(anilistId)`: `Promise<AniListCharacterPayload | null>` (L969)
 Fetches character details from AniList by ID with medium & large images.
 
 - **1.** `[Sequence]` Define `query`
@@ -228,7 +232,7 @@ Fetches character details from AniList by ID with medium & large images.
   - **3.1.** `[Sequence]` Calls `logger.error`
   - **3.2.** `[Return]`  — `null`
 
-#### `searchCharacters(query, limit = 25)`: `Promise<AniListCharacterPayload[]>` (L891)
+#### `searchCharacters(query, limit = 25)`: `Promise<AniListCharacterPayload[]>` (L1030)
 Searches AniList for characters by name/query with medium & large images.
 
 - **1.** `[Sequence]` Define `clean`
@@ -248,7 +252,7 @@ Searches AniList for characters by name/query with medium & large images.
   - **5.1.** `[Sequence]` Calls `logger.error`
   - **5.2.** `[Return]`  — `[]`
 
-#### `fetchStaff(anilistId)`: `Promise<AniListStaffPayload | null>` (L933)
+#### `fetchStaff(anilistId)`: `Promise<AniListStaffPayload | null>` (L1089)
 Fetches staff details from AniList by ID with medium & large images.
 
 - **1.** `[Sequence]` Define `query`
@@ -262,7 +266,7 @@ Fetches staff details from AniList by ID with medium & large images.
   - **3.1.** `[Sequence]` Calls `logger.error`
   - **3.2.** `[Return]`  — `null`
 
-#### `searchStaff(query, limit = 25)`: `Promise<AniListStaffPayload[]>` (L973)
+#### `searchStaff(query, limit = 25)`: `Promise<AniListStaffPayload[]>` (L1148)
 Searches AniList for staff/people by name/query with medium & large images.
 
 - **1.** `[Sequence]` Define `clean`

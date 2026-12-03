@@ -224,7 +224,7 @@ function setupPrismaMock() {
     update,
   }: any) => {
     const key = where.userId_sourceType_sourceId_targetType_targetId
-    let existingIndex = mockRecommendations.findIndex(
+    const existingIndex = mockRecommendations.findIndex(
       (r) =>
         r.userId === key.userId &&
         r.sourceType === key.sourceType &&

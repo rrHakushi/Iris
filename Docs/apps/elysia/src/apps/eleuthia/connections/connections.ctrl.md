@@ -61,7 +61,7 @@
   const statePayload = rawState ? verifyOAuthStateToken(rawState) : null
   ```
 - **3.** `[If]` `query.error`
-  - **3.1.** `[If]` `request.headers.get('accept')?.includes('text/html')`
+  - **3.1.** `[If]` `request.headers.get("accept")?.includes("text/html")`
     - **3.1.1.** `[Sequence]` Calls `validateReturnToUrl` and stores result as `redirectUrl`
     - **3.1.2.** `[Sequence]` Calls `redirectUrl.searchParams.set`
     - **3.1.3.** `[Sequence]` Calls `redirectUrl.searchParams.set`
@@ -82,7 +82,7 @@
   - **8.1.** `[Try]` Try block
     - **8.1.1.** `[Sequence]` Calls `cookie as any.oauth_state.remove`
   - **8.2.** `[Catch]` Catch (`err`)
-- **9.** `[If]` `request.headers.get('accept')?.includes('text/html')`
+- **9.** `[If]` `request.headers.get("accept")?.includes("text/html")`
   - **9.1.** `[Sequence]` Calls `validateReturnToUrl` and stores result as `redirectUrl`
   - **9.2.** `[Sequence]` Calls `redirectUrl.searchParams.set`
   - **9.3.** `[Sequence]` Calls `redirectUrl.searchParams.set`
@@ -99,7 +99,7 @@
   const statePayload = rawState ? verifyOAuthStateToken(rawState) : null
   ```
 - **3.** `[If]` `query.error`
-  - **3.1.** `[If]` `request.headers.get('accept')?.includes('text/html')`
+  - **3.1.** `[If]` `request.headers.get("accept")?.includes("text/html")`
     - **3.1.1.** `[Sequence]` Calls `validateReturnToUrl` and stores result as `redirectUrl`
     - **3.1.2.** `[Sequence]` Calls `redirectUrl.searchParams.set`
     - **3.1.3.** `[Sequence]` Calls `redirectUrl.searchParams.set`
@@ -121,7 +121,7 @@
   - **8.1.** `[Try]` Try block
     - **8.1.1.** `[Sequence]` Calls `cookie as any.oauth_state.remove`
   - **8.2.** `[Catch]` Catch (`err`)
-- **9.** `[If]` `request.headers.get('accept')?.includes('text/html')`
+- **9.** `[If]` `request.headers.get("accept")?.includes("text/html")`
   - **9.1.** `[Sequence]` Calls `validateReturnToUrl` and stores result as `redirectUrl`
   - **9.2.** `[Sequence]` Calls `redirectUrl.searchParams.set`
   - **9.3.** `[Sequence]` Calls `redirectUrl.searchParams.set`
@@ -176,4 +176,4 @@
 - `@NamelessLiberty/connections` — `verifyOAuthStateToken`
 
 ### Called By / Imported By
-- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_22`
+- [apps/controllers.generated.ts](../../controllers.generated.md) ([[apps/controllers.generated]]) — `_ctrl_23`

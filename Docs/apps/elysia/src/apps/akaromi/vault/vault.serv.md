@@ -6,20 +6,20 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `interface ImportCipherItem` (L5)
+### `interface ImportCipherItem` (L6)
 
-### `interface ImportVaultBody` (L12)
+### `interface ImportVaultBody` (L13)
 
-### `class AkaromiVaultService` extends `BaseService` (L19)
+### `class AkaromiVaultService` extends `BaseService` (L20)
 
 Service handling Akaromi vault synchronization, backup export, and cipher import.
 
-#### `constructor()` (L20)
+#### `constructor()` (L21)
 Service handling Akaromi vault synchronization, backup export, and cipher import.
 
 - _No executable statements_
 
-#### `syncVault(userId, since)` (L27)
+#### `syncVault(userId, since)` (L28)
 Synchronizes full or incremental vault state for the authenticated user.
 
 - **1.** `[Sequence]` Define `now`, `sinceDate`, `hasValidSince`
@@ -49,7 +49,7 @@ Synchronizes full or incremental vault state for the authenticated user.
   }
   ```
 
-#### `exportVault(userId)` (L59)
+#### `exportVault(userId)` (L58)
 Exports full non-deleted vault data for backup or client migration.
 
 - **1.** `[Sequence]` Database `all` on `PassCipher` and stores it as `ciphers`
@@ -58,21 +58,24 @@ Exports full non-deleted vault data for backup or client migration.
   {
     "success": true,
     "exportedAt": "<new Date().toISOString()>",
-    "ciphers": "<ciphers.map((c) => ({ id: c.id, type: c.type as 'LOGIN' | 'SSH_KEY', favorite: c.favorite, encryptedTitle: c.encryptedTitle, encryptedData: c.encryptedData, createdAt: toDate(c.createdAt).toISOString(), ...)>"
+    "ciphers": "<ciphers.map((c) => ({ id: c.id, type: c.type as \"LOGIN\" | \"SSH_KEY\", favorite: c.favorite, encryptedTitle: c.encryptedTitle, encryptedData: c.encryptedData, createdAt: toDate(c.createdAt).toISOString(), ...)>"
   }
   ```
 
-#### `importVault(userId, body)` (L87)
+#### `importVault(userId, body)` (L93)
 Imports ciphers into the user's vault.
 
-- **1.** `[Sequence]` Define `importedCiphersCount`
+- **1.** `[Sequence]` Define `validCiphers`
   ```typescript
-  let importedCiphersCount = 0
+  const validCiphers = body.ciphers.filter((c) => c.encryptedTitle?.trim() && c.encryptedData?.trim())
   ```
-- **2.** `[Loop]` Iterate `const cipherItem` over `body.ciphers`
-  - **2.1.** `[If]` `cipherItem.encryptedTitle?.trim() && cipherItem.encryptedData?.trim()`
-    - **2.1.1.** `[Sequence]` Database `create` on `PassCipher`
-- **3.** `[Return]` 
+- **2.** `[If]` `validCiphers.length > 0`
+  - **2.1.** `[Sequence]` Database `all` on `PassCipher`
+- **3.** `[Sequence]` Define `importedCiphersCount`
+  ```typescript
+  const importedCiphersCount = validCiphers.length
+  ```
+- **4.** `[Return]` 
   ```json
   {
     "success": true,
@@ -81,22 +84,22 @@ Imports ciphers into the user's vault.
   }
   ```
 
-### `const akaromiVaultServ` (L112)
+### `const akaromiVaultServ` (L124)
 
-### `class AkaromiVaultServ` (L117)
+### `class AkaromiVaultServ` (L129)
 
 Static facade preserving legacy callers.
 
-#### `syncVault(userId, since)` (L118)
+#### `syncVault(userId, since)` (L130)
 Static facade preserving legacy callers.
 
 - **1.** `[Return]`  — `await akaromiVaultServ.syncVault(userId, since)`
 
-#### `exportVault(userId)` (L122)
+#### `exportVault(userId)` (L134)
 
 - **1.** `[Return]`  — `await akaromiVaultServ.exportVault(userId)`
 
-#### `importVault(userId, body)` (L126)
+#### `importVault(userId, body)` (L138)
 
 - **1.** `[Return]`  — `await akaromiVaultServ.importVault(userId, body)`
 
@@ -107,7 +110,8 @@ Static facade preserving legacy callers.
 - [apps/akaromi/ciphers/ciphers.serv.ts](../ciphers/ciphers.serv.md) ([[apps/akaromi/ciphers/ciphers.serv]]) — `AkaromiCiphersServ`
 
 ### External / Workspace Packages
-- `@NamelessLiberty/db` — `prisma`, `toDate`, `PassCipherType`
+- `@NamelessLiberty/db` — `prisma`, `toDate`
+- `@NamelessLiberty/db` — `PassCipherType`
 
 ### Called By / Imported By
 - [apps/akaromi/vault/vault.ctrl.ts](./vault.ctrl.md) ([[apps/akaromi/vault/vault.ctrl]]) — `AkaromiVaultServ`

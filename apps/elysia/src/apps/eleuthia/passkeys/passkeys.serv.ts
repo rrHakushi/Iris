@@ -5,6 +5,7 @@ import {
   verifyAuthenticationResponse,
 } from "@simplewebauthn/server"
 import { prisma, countOf, or, toDate } from "@NamelessLiberty/db"
+import { CACHE_TTL } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
 import { cache } from "../../../core/utils/cache"
 import { generateBackupCodes } from "../../../core/utils/auth-crypto"
@@ -32,7 +33,9 @@ function getOriginAndRpId(request: Request) {
     try {
       const u = new URL(originHeader)
       allowedOrigins.add(`${u.protocol}//${u.host}`)
-    } catch {}
+    } catch {
+      /* ignored */
+    }
   }
 
   return {
@@ -115,7 +118,11 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
     })
 
     // Cache challenge for 5 minutes (300 seconds)
-    await cache.set(`auth:passkey-reg:${user.id}`, options.challenge, 300)
+    await cache.set(
+      `auth:passkey-reg:${user.id}`,
+      options.challenge,
+      CACHE_TTL.FIVE_MINUTES_SECONDS
+    )
 
     return options
   }
@@ -161,7 +168,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
     await cache.set(
       `auth:passkey-auth:${options.challenge}`,
       options.challenge,
-      300
+      CACHE_TTL.FIVE_MINUTES_SECONDS
     )
 
     return {

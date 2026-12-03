@@ -6,33 +6,33 @@
 
 ## Exported Types, Methods & Algorithms
 
-### `const VALID_MEDIA_TYPES` (L7)
+### `const VALID_MEDIA_TYPES` (L11)
 
-### `type ValidMediaType` (L18)
+### `type ValidMediaType` (L22)
 
-### `class EleuthiaCommentsServ` extends `BaseService` (L20)
+### `class EleuthiaCommentsServ` extends `BaseService` (L24)
 
-#### `formatAuthor(user)` (L24)
+#### `formatAuthor(user)` (L28)
 Helper to format an author profile summary.
 
 - **1.** `[Sequence]` Calls `getProfileCustomization` and stores result as `profile`
 - **2.** `[Sequence]` Define `trimmedDisplayName`
   ```typescript
-  const trimmedDisplayName = typeof profile.displayName === 'string' ? profile.displayName.trim() : ''
+  const trimmedDisplayName = typeof profile.displayName === "string" ? profile.displayName.trim() : ""
   ```
 - **3.** `[Return]` 
   ```json
   {
     "id": "<user.id>",
     "username": "<user.username>",
-    "displayName": "<trimmedDisplayName !== '' ? trimmedDisplayName : null>",
+    "displayName": "<trimmedDisplayName !== \"\" ? trimmedDisplayName : null>",
     "avatarUrl": "<profile.avatarUrl ?? null>",
     "avatarFrame": "<profile.avatarFrame ?? null>",
     "bannerUrl": "<profile.bannerUrl ?? null>"
   }
   ```
 
-#### `formatComment(item)` (L46)
+#### `formatComment(item)` (L50)
 Helper to format a comment and its nested reply for API responses.
 
 - **1.** `[Return]` 
@@ -51,7 +51,7 @@ Helper to format a comment and its nested reply for API responses.
   }
   ```
 
-#### `formatReply(reply)` (L101)
+#### `formatReply(reply)` (L105)
 Helper to format a single reply.
 
 - **1.** `[Return]` 
@@ -67,7 +67,7 @@ Helper to format a single reply.
   }
   ```
 
-#### `getProfileComments(targetUserId, query)` (L128)
+#### `getProfileComments(targetUserId, query)` (L132)
 Get comments on a user's profile (10 per page default).
 
 - **1.** `[Sequence]` Calls `Math.max` and stores result as `page`
@@ -102,7 +102,7 @@ Get comments on a user's profile (10 per page default).
   }
   ```
 
-#### `createProfileComment(authorId, targetUserId, body)` (L181)
+#### `createProfileComment(authorId, targetUserId, body)` (L187)
 Post a comment on a user's profile.
 
 - **1.** `[Sequence]` Define `trimmed`
@@ -140,7 +140,7 @@ Post a comment on a user's profile.
   }
   ```
 
-#### `getListComments(targetUserId, mediaType, query)` (L259)
+#### `getListComments(targetUserId, mediaType, query)` (L268)
 Get comments on a user's media list (10 per page default).
 
 - **1.** `[Sequence]` Define `normMediaType`
@@ -148,7 +148,7 @@ Get comments on a user's media list (10 per page default).
   const normMediaType = mediaType.trim().toLowerCase()
   ```
 - **2.** `[If]` `!VALID_MEDIA_TYPES.includes(normMediaType as ValidMediaType)`
-  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(', ')}`
+  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(", ")}`
 - **3.** `[Sequence]` Calls `Math.max` and stores result as `page`
 - **4.** `[Sequence]` Calls `Math.max` and stores result as `limit`
 - **5.** `[Sequence]` Define `skip`
@@ -181,7 +181,7 @@ Get comments on a user's media list (10 per page default).
   }
   ```
 
-#### `createListComment(authorId, targetUserId, mediaType, body)` (L320)
+#### `createListComment(authorId, targetUserId, mediaType, body)` (L331)
 Post a comment on a user's media list.
 
 - **1.** `[Sequence]` Define `normMediaType`
@@ -189,7 +189,7 @@ Post a comment on a user's media list.
   const normMediaType = mediaType.trim().toLowerCase()
   ```
 - **2.** `[If]` `!VALID_MEDIA_TYPES.includes(normMediaType as ValidMediaType)`
-  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(', ')}`
+  - **2.1.** `[Error]` Throws `BadRequest` (HTTP 400) — `Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(", ")}`
 - **3.** `[Sequence]` Define `trimmed`
   ```typescript
   const trimmed = body.content.trim()
@@ -214,7 +214,7 @@ Post a comment on a user's media list.
   }
   ```
 
-#### `deleteComment(user, commentId)` (L385)
+#### `deleteComment(user, commentId)` (L400)
 Delete a comment strictly by comment ID. Allowed for comment author, list/profile owner, or administrator.
 
 - **1.** `[Sequence]` Database `first` on `ListComment` and stores it as `comment`
@@ -238,7 +238,7 @@ Delete a comment strictly by comment ID. Allowed for comment author, list/profil
   }
   ```
 
-#### `createReply(authorId, commentId, body)` (L415)
+#### `createReply(authorId, commentId, body)` (L434)
 Post a reply to a comment (only owner can reply, max 1 reply per comment).
 
 - **1.** `[Sequence]` Define `trimmed`
@@ -266,7 +266,7 @@ Post a reply to a comment (only owner can reply, max 1 reply per comment).
   }
   ```
 
-#### `deleteReply(user, commentId, replyId)` (L468)
+#### `deleteReply(user, commentId, replyId)` (L491)
 Delete a reply to a comment strictly by reply ID. Allowed for reply author, list/profile owner, or administrator.
 
 - **1.** `[Sequence]` Database `first` on `ListCommentReply` and stores it as `reply`
@@ -290,7 +290,7 @@ Delete a reply to a comment strictly by reply ID. Allowed for reply author, list
   }
   ```
 
-#### `updateReply(user, commentId, replyId, body)` (L502)
+#### `updateReply(user, commentId, replyId, body)` (L529)
 Update a reply to a comment strictly by reply ID. Allowed for reply author or administrator.
 
 - **1.** `[Sequence]` Define `trimmed`

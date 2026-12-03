@@ -2,16 +2,17 @@ import { randomBytes, timingSafeEqual } from "node:crypto"
 import { EventEmitter } from "node:events"
 import Redis from "ioredis"
 import { prisma } from "@NamelessLiberty/db"
-import {
-  getProfileCustomization,
-  type TesseractClientSignal,
-  type TesseractDeviceType,
-  type TesseractPeer,
-  type TesseractPeerUser,
-  type TesseractRoomInfo,
-  type TesseractServerEvent,
+import { getProfileCustomization } from "@NamelessLiberty/shared"
+import type {
+  TesseractClientSignal,
+  TesseractDeviceType,
+  TesseractPeer,
+  TesseractPeerUser,
+  TesseractRoomInfo,
+  TesseractServerEvent,
 } from "@NamelessLiberty/shared"
 import { LogFactory } from "@NamelessLiberty/logger"
+import { CACHE_TTL, TESSERACT, TIME, WS_CLOSE_CODE } from "../constants"
 import { resolveSessionFromRequest } from "../../../core/plugins/session"
 import {
   extractTrustedClientIp,
@@ -23,8 +24,8 @@ export { isPrivateOrLoopbackIp, normalizeIpAddress }
 
 const logger = new LogFactory("Elysia:Tesseract")
 
-const PEER_TTL_SECONDS = 45
-const PEER_HASH_TTL_SECONDS = 60 * 60 * 24
+const PEER_TTL_SECONDS = CACHE_TTL.PEER_ALIVE_SECONDS
+const PEER_HASH_TTL_SECONDS = CACHE_TTL.ONE_DAY_SECONDS
 const REDIS_BUS_CHANNEL = "tesseract:bus"
 
 export interface TesseractPeerTransport {
@@ -70,17 +71,20 @@ function getIpv6Prefix64(ip: string): string {
   if (halves.length === 1) {
     return ip
       .split(":")
-      .slice(0, 4)
-      .map((h) => h.padStart(4, "0"))
+      .slice(0, TESSERACT.IPV6_PREFIX_HEXTETS)
+      .map((h) => h.padStart(TESSERACT.IPV6_HEXTET_PAD, "0"))
       .join(":")
   }
   const left = (halves[0] || "").split(":").filter(Boolean)
   const right = (halves[1] || "").split(":").filter(Boolean)
-  const missing = Math.max(0, 8 - left.length - right.length)
+  const missing = Math.max(
+    0,
+    TESSERACT.IPV6_HEXTET_COUNT - left.length - right.length
+  )
   const full = [...left, ...Array(missing).fill("0"), ...right]
   return full
-    .slice(0, 4)
-    .map((h) => h.padStart(4, "0"))
+    .slice(0, TESSERACT.IPV6_PREFIX_HEXTETS)
+    .map((h) => h.padStart(TESSERACT.IPV6_HEXTET_PAD, "0"))
     .join(":")
 }
 
@@ -119,11 +123,13 @@ export function resolveLanLobbyId(rawIp: string): {
 function sanitizeAlias(raw?: string | null, fallback = "LAN Device"): string {
   const cleaned = (raw || "").replace(/[\r\n\t]+/g, " ").trim()
   if (!cleaned) return fallback
-  return cleaned.slice(0, 40)
+  return cleaned.slice(0, TESSERACT.MAX_ALIAS_LENGTH)
 }
 
 function sanitizeClientId(raw?: string | null): string | undefined {
-  const cleaned = (raw || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64)
+  const cleaned = (raw || "")
+    .replace(/[^a-zA-Z0-9_-]/g, "")
+    .slice(0, TESSERACT.MAX_ID_LENGTH)
   return cleaned || undefined
 }
 
@@ -210,7 +216,7 @@ class MemoryTesseractStore implements TesseractStore {
   async refreshPeerAlive(peerId: string, roomId: string): Promise<void> {
     this.alivePeers.set(peerId, {
       roomId,
-      expiresAt: Date.now() + PEER_TTL_SECONDS * 1000,
+      expiresAt: Date.now() + PEER_TTL_SECONDS * TIME.MS_PER_SECOND,
     })
   }
 
@@ -293,7 +299,9 @@ class RedisTesseractStore implements TesseractStore {
       try {
         const envelope = JSON.parse(message) as BusEnvelope
         onBus(envelope)
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     })
 
     this.subReady = this.sub.subscribe(REDIS_BUS_CHANNEL).then(() => undefined)
@@ -403,11 +411,15 @@ class RedisTesseractStore implements TesseractStore {
   async disconnect(): Promise<void> {
     try {
       await this.sub.unsubscribe(REDIS_BUS_CHANNEL)
-    } catch {}
+    } catch {
+      /* ignored */
+    }
     try {
       this.pub.disconnect()
       this.sub.disconnect()
-    } catch {}
+    } catch {
+      /* ignored */
+    }
   }
 }
 
@@ -463,7 +475,7 @@ export class TesseractServ {
     if (!this.cleanupTimer && !isTest) {
       this.cleanupTimer = setInterval(() => {
         void this.pruneActiveRooms()
-      }, 20_000)
+      }, TESSERACT.CLEANUP_INTERVAL_MS)
     }
 
     return this.store
@@ -483,8 +495,10 @@ export class TesseractServ {
   public resetForTests(): void {
     for (const [peerId, session] of this.localPeers.entries()) {
       try {
-        session.transport.close?.(1000, "Reset")
-      } catch {}
+        session.transport.close?.(WS_CLOSE_CODE.NORMAL, "Reset")
+      } catch {
+        /* ignored */
+      }
       this.localPeers.delete(peerId)
     }
     this.tabIdToPeerId.clear()
@@ -510,8 +524,10 @@ export class TesseractServ {
       if (localSession) {
         this.localPeers.delete(leftPeerId)
         try {
-          localSession.transport.close?.(1000, "Left")
-        } catch {}
+          localSession.transport.close?.(WS_CLOSE_CODE.NORMAL, "Left")
+        } catch {
+          /* ignored */
+        }
       }
     }
 
@@ -569,7 +585,9 @@ export class TesseractServ {
             },
           })
         }
-      } catch {}
+      } catch {
+        /* ignored */
+      }
     }
   }
 
@@ -677,8 +695,11 @@ export class TesseractServ {
       deviceId,
       alias: sanitizeAlias(params.alias, defaultAlias),
       deviceType: normalizeDeviceType(params.deviceType),
-      os: (params.os || "Unknown OS").slice(0, 32),
-      browser: (params.browser || "Browser").slice(0, 32),
+      os: (params.os || "Unknown OS").slice(0, TESSERACT.MAX_OS_BROWSER_LENGTH),
+      browser: (params.browser || "Browser").slice(
+        0,
+        TESSERACT.MAX_OS_BROWSER_LENGTH
+      ),
       isAuthenticated: verifiedUser !== null,
       user: verifiedUser,
       // Only authenticated users may enable shelf download approval gating
@@ -692,7 +713,7 @@ export class TesseractServ {
 
     let sseSecret: string | undefined
     if (params.issueSseSecret) {
-      sseSecret = randomBytes(24).toString("hex")
+      sseSecret = randomBytes(TESSERACT.SSE_SECRET_BYTES).toString("hex")
       await store.setSseSecret(peerId, sseSecret)
     }
 
@@ -780,7 +801,7 @@ export class TesseractServ {
     rawMessage: unknown
   ): Promise<void> {
     const store = this.getStore()
-    let session = this.localPeers.get(peerId)
+    const session = this.localPeers.get(peerId)
     let peer: TesseractPeer | null = session?.peer ?? null
     let roomId: string | null = session?.roomId ?? null
 
@@ -946,14 +967,14 @@ export class TesseractServ {
           event: {
             event: "direct:offer",
             data: {
-              offerId: String(msg.offerId).slice(0, 64),
+              offerId: String(msg.offerId).slice(0, TESSERACT.MAX_ID_LENGTH),
               fromPeerId: peerId,
               fromAlias: peer.alias,
               // Always stamped server-side so receivers can trust same-account auto-accept
               fromUserId: peer.user.id,
               fromUser: peer.user,
               toPeerId: msg.toPeerId,
-              items: msg.items.slice(0, 500),
+              items: msg.items.slice(0, TESSERACT.MAX_DIRECT_OFFER_ITEMS),
               totalBytes: Number(msg.totalBytes) || 0,
               createdAt: Date.now(),
             },
@@ -973,17 +994,22 @@ export class TesseractServ {
           event: {
             event: "direct:response",
             data: {
-              offerId: String(msg.offerId).slice(0, 64),
+              offerId: String(msg.offerId).slice(0, TESSERACT.MAX_ID_LENGTH),
               fromPeerId: peerId,
               toPeerId: msg.toPeerId,
               accepted: Boolean(msg.accepted),
               autoAccepted: Boolean(msg.autoAccepted),
-              reason: msg.reason ? String(msg.reason).slice(0, 160) : undefined,
+              reason: msg.reason
+                ? String(msg.reason).slice(0, TESSERACT.MAX_REASON_LENGTH)
+                : undefined,
             },
             timestamp: Date.now(),
           },
         })
+        break
       }
+      default:
+        break
     }
   }
 

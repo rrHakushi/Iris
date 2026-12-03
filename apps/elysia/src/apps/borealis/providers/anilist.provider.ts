@@ -435,7 +435,7 @@ export class AniListProvider extends BaseMediaProvider {
 
     const token = await this.getAppToken()
     if (token) {
-      headers["Authorization"] = `Bearer ${token}`
+      headers.Authorization = `Bearer ${token}`
     }
 
     const res = await fetch(this.endpoint, {

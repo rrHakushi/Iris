@@ -44,50 +44,50 @@ Enqueues background metadata refresh from external sources.
 - **2.** `[Sequence]` Calls `userSession.requireUser`
 - **3.** `[Return]`  — `await BorealisMoviesServ.refresh(movieId)`
 
-### `GET /:movieId/similar` (L88)
+### `GET /:movieId/similar` (L91)
 Retrieves algorithmic similarity recommendations (default 24 items).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMoviesModel.param`, query: `BorealisMoviesModel.similarQuery`
 - **2.** `[Return]`  — `await BorealisMoviesServ.getSimilar(movieId, query?.limit)`
 
-### `GET /:movieId/characters` (L88)
+### `GET /:movieId/characters` (L91)
 Retrieves character cast members and actors.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMoviesModel.param`
 - **2.** `[Return]`  — `await BorealisMoviesServ.getCharacters(movieId)`
 
-### `GET /:movieId/staff` (L88)
+### `GET /:movieId/staff` (L91)
 Retrieves directors, writers, and production credits.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMoviesModel.param`
 - **2.** `[Return]`  — `await BorealisMoviesServ.getStaff(movieId)`
 
-### `GET /:movieId/images` (L152)
+### `GET /:movieId/images` (L156)
 Retrieves poster, backdrop, and image gallery.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMoviesModel.param`
 - **2.** `[Return]`  — `await BorealisMoviesServ.getImages(movieId)`
 
-### `GET /:movieId/stats` (L152)
+### `GET /:movieId/stats` (L156)
 Retrieves score distribution, status counts, and aggregate metrics.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMoviesModel.param`
 - **2.** `[Return]`  — `await BorealisMoviesServ.getStats(movieId)`
 
-### `GET /:movieId/friends` (L152)
+### `GET /:movieId/friends` (L156)
 Retrieves friends tracking status (primary/secondary progress are null for movies).
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMoviesModel.param`
 - **2.** `[Sequence]` Calls `userSession.getUser` and stores result as `user`
 - **3.** `[Return]`  — `await BorealisMoviesServ.getFriends(movieId, user?.id)`
 
-### `GET /:movieId/people` (L152)
+### `GET /:movieId/people` (L156)
 Retrieves paginated public user list entries for this movie.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMoviesModel.param`, query: `BorealisMoviesModel.peopleQuery`
 - **2.** `[Return]`  — `await BorealisMoviesServ.getPeople(movieId, query)`
 
-### `GET /:movieId/recommendations` (L237)
+### `GET /:movieId/recommendations` (L244)
 Retrieves user community recommendations.
 
 - **1.** `[Sequence]` Validates request input (TypeBox) — params: `BorealisMoviesModel.param`
@@ -95,7 +95,7 @@ Retrieves user community recommendations.
 
 ## Exported Types, Methods & Algorithms
 
-### `const borealisMovies` (L260)
+### `const borealisMovies` (L267)
 
 ## Dependencies & Call Graph
 

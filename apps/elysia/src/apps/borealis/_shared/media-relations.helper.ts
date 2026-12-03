@@ -1,4 +1,5 @@
-import { prisma, and, or, type MediaType } from "@NamelessLiberty/db"
+import { prisma, and, or } from "@NamelessLiberty/db"
+import type { MediaType } from "@NamelessLiberty/db"
 
 export interface HydratedMediaTarget {
   id: number
@@ -133,6 +134,8 @@ export async function fetchMediaRelations(
       case "MUSIC_TRACK":
       case "MUSIC_ALBUM":
         musicIds.push(r.targetId)
+        break
+      default:
         break
     }
   }

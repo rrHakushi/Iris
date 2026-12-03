@@ -99,7 +99,9 @@ export class WsServ {
           for (const listener of this.userDisconnectListeners) {
             try {
               listener(userId)
-            } catch {}
+            } catch {
+              /* ignored */
+            }
           }
         }
       }
@@ -324,7 +326,7 @@ export class WsServ {
         const currentUid = this.getUserId(ws)
         // Restrict private user channels strictly to the authenticated user
         if (channel.startsWith("user:")) {
-          const targetUid = channel.slice(5)
+          const targetUid = channel.slice("user:".length)
           if (!currentUid || currentUid !== targetUid) {
             this.send(ws, "error", {
               message: "Unauthorized channel subscription",

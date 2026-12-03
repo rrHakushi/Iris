@@ -28,9 +28,9 @@ Returns whether an external provider adapter supports updating a specific media 
   - **1.9.** `[Case]` Default
     - **1.9.1.** `[Return]`  — `false`
 
-### `interface EnqueueSyncOptions` (L58)
+### `interface EnqueueSyncOptions` (L60)
 
-### `function getConnectionSyncQueue` (L103)
+### `function getConnectionSyncQueue` (L108)
 
 Returns a dedicated BullMQ queue for a specific connection provider. Queues are isolated per provider so outages and rate-limiting on one service never delay operations on others.
 
@@ -43,14 +43,14 @@ Returns a dedicated BullMQ queue for a specific connection provider. Queues are 
   - **2.2.** `[Sequence]` Calls `providerQueues.set`
 - **3.** `[Return]`  — `wrapper.getQueue()`
 
-### `class ConnectionSyncQueueManager` (L118)
+### `class ConnectionSyncQueueManager` (L123)
 
-#### `getQueue(provider)`: `Queue<ConnectionSyncJobData>` (L122)
+#### `getQueue(provider)`: `Queue<ConnectionSyncJobData>` (L127)
 Retrieves or initializes the provider's dedicated queue.
 
 - **1.** `[Return]`  — `getConnectionSyncQueue(provider)`
 
-#### `enqueueSyncJobs(options)`: `Promise<void>` (L131)
+#### `enqueueSyncJobs(options)`: `Promise<void>` (L138)
 Enqueues connection sync jobs for each valid provider configured on the entry. Performs validation, resolves progress/status overrides, and dispatches to provider-specific BullMQ queues in fire-and-forget mode.
 
 - **1.** `[Sequence]` Define `{ connections, userId, mediaType, mediaId, mediaTitle, entry }`
@@ -175,14 +175,14 @@ Enqueues connection sync jobs for each valid provider configured on the entry. P
     - **5.28.1.** `[Sequence]` Calls `this.getQueue` and stores result as `queue`
     - **5.28.2.** `[Sequence]` Calls `queue.add`
   - **5.29.** `[Catch]` Catch (`err`)
-    - **5.29.1.** `[Warning]` Logs warning — `${c.red('⚠️ [Sync Enqueue Error]')}: Failed to enqueue ${normProvider} job for media #${mediaId}: ${err?.message || err}`
+    - **5.29.1.** `[Warning]` Logs warning — `${c.red("⚠️ [Sync Enqueue Error]")}: Failed to enqueue ${normProvider} job for media #${mediaId}: ${err?.message || err}`
 
-#### `initWorkers()`: `void` (L287)
+#### `initWorkers()`: `void` (L304)
 Initializes all provider background workers.
 
 - **1.** `[Sequence]` Calls `initConnectionWorkers`
 
-#### `shutdown()`: `Promise<void>` (L294)
+#### `shutdown()`: `Promise<void>` (L311)
 Graceful shutdown of all connection sync queues and workers.
 
 - **1.** `[If]` `isShuttingDown`
@@ -209,7 +209,8 @@ Graceful shutdown of all connection sync queues and workers.
 
 ### Internal Modules (Calls / Imports)
 - [core/bullmq/base.queue.ts](../../../core/bullmq/base.queue.md) ([[core/bullmq/base.queue]]) — `BaseBullMQQueue`
-- [apps/eleuthia/connections/connection-sync.wrk.ts](./connection-sync.wrk.md) ([[apps/eleuthia/connections/connection-sync.wrk]]) — `initConnectionWorkers`, `closeConnectionWorkers`, `ConnectionSyncJobData`
+- [apps/eleuthia/connections/connection-sync.wrk.ts](./connection-sync.wrk.md) ([[apps/eleuthia/connections/connection-sync.wrk]]) — `initConnectionWorkers`, `closeConnectionWorkers`
+- [apps/eleuthia/connections/connection-sync.wrk.ts](./connection-sync.wrk.md) ([[apps/eleuthia/connections/connection-sync.wrk]]) — `ConnectionSyncJobData`
 
 ### External / Workspace Packages
 - `bullmq` — `Queue`
