@@ -22,13 +22,13 @@
     "db:migrate": "bun -e \"process.exit(Bun.spawnSync(['infisical', 'run', '--env=' + (process.env.INFISICAL_ENV || 'dev'), '--', 'prisma', 'db', 'migrate'], { stdio: ['inherit', 'inherit', 'inherit'] }).exitCode ?? 1)\""
   },
   "dependencies": {
-    "@prisma/orm-postgres": "8.0.0-rc.24"
+    "@prisma/orm-postgres": "8.0.0-rc.28"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.4.5",
     "@types/pg": "^8.23.1",
     "pg": "^8.23.1",
-    "prisma": "8.0.0-rc.34",
+    "prisma": "8.0.0-rc.39",
     "typescript": "^7.0.2"
   }
 }
