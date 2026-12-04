@@ -61,6 +61,10 @@
     - scan receipts and extract place, items and its prices, date, total, tax
     - banknote counter (eur, usd, cad, jpy, rmb, czk) [use their images and values]
 
+# Minerva
+
+    - Data collection (for stats, wrapped etc)
+
 # Elysia
 
     --- Elysia 2 docs https://next.elysiajs.com/at-glance/
@@ -99,4 +103,4 @@
 
 # Akaromi For Firefox
 
-    - 
+    - Check new auth
