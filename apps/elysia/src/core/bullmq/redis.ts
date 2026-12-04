@@ -1,8 +1,6 @@
 import type { ConnectionOptions } from "bullmq"
 import { BULLMQ_DEFAULTS } from "../../constants"
-import { LogFactory } from "@NamelessLiberty/logger"
 
-const logger = new LogFactory("BullMQ:Redis")
 
 /**
  * Parses and validates Redis environment variables for BullMQ queues and workers.
@@ -67,11 +65,11 @@ export function attachBullMQErrorHandler(
 ): void {
   emitter.on("error", (err: Error) => {
     if (isTransientSocketError(err)) {
-      logger.warn(
+      console.warn(
         `[${scope}] Transient Redis socket error (auto-reconnecting): ${err.message}`
       )
       return
     }
-    logger.error(`[${scope}] BullMQ error:`, err)
+    console.error(`[${scope}] BullMQ error:`, err)
   })
 }

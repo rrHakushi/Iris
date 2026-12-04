@@ -1,4 +1,3 @@
-import { LogFactory } from "@NamelessLiberty/logger"
 import {
   SERVARR_RECONNECT_BASE_DELAY_MS,
   SERVARR_RECONNECT_MAX_DELAY_MS,
@@ -8,7 +7,6 @@ import {
 import { BaseService } from "../../../core/base/base.serv"
 import { wsHub } from "../../../core/ws/ws.serv"
 
-const logger = new LogFactory("Servarr:Realtime")
 const RECORD_SEPARATOR = "\x1e"
 
 export type ServarrRealtimeApp = "radarr" | "sonarr"
@@ -250,7 +248,7 @@ export class ServarrRealtimeServ extends BaseService {
         // onclose handles reconnect
       }
     } catch (err) {
-      logger.debug(
+      console.debug(
         `SignalR connect failed for ${entry.provider} (${entry.userId}): ${err instanceof Error ? err.message : err}`
       )
       this.emitStatus(entry, "disconnected")

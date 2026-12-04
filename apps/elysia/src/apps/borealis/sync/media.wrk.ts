@@ -1,7 +1,6 @@
 import { TIME } from "../constants"
 import type { Worker, Job } from "bullmq"
 import { prisma } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import { BaseBullMQWorker } from "../../../core/bullmq/base.wrk"
 import {
   MEDIA_QUEUE_NAME,
@@ -11,7 +10,6 @@ import {
 import type { MediaJobData, MediaType } from "./media.queue"
 import { MediaEntitySyncer } from "./media-entity.syncer"
 
-const logger = new LogFactory("Worker:Media")
 
 /**
  * Updates a single media item record in the database.
@@ -38,21 +36,21 @@ async function enqueueDiscoveredRelations(params: {
   const currentJobId = `media-update-${mediaType}-${mediaId}`
   const updatedLineage = [...lineage, currentJobId]
 
-  logger.info(
-    `${c.magenta(c.bold("[Worker:Media]"))} ${c.yellow(`⚡ Discovered ${discoveredRelations.length} relations for ${mediaType} #${mediaId}:`)} queueing connected nodes (depth=${depth + 1})...`
+  console.info(
+    `${"[Worker:Media]"} ${`⚡ Discovered ${discoveredRelations.length} relations for ${mediaType} #${mediaId}:`} queueing connected nodes (depth=${depth + 1})...`
   )
 
   for (const rel of discoveredRelations) {
     const targetJobId = `media-update-${rel.targetType}-${rel.targetLocalId}`
     if (updatedLineage.includes(targetJobId)) {
-      logger.info(
-        `  ↳ ${c.cyan(`[${rel.type}]`)} ${c.yellow(`${rel.targetType} #${rel.targetLocalId}`)} (Ext ID: ${rel.targetExternalId}) ${c.dim("⏩ Skipped (Cycle detected in lineage)")}`
+      console.info(
+        `  ↳ ${`[${rel.type}]`} ${`${rel.targetType} #${rel.targetLocalId}`} (Ext ID: ${rel.targetExternalId}) ${"⏩ Skipped (Cycle detected in lineage)"}`
       )
       continue
     }
 
-    logger.info(
-      `  ↳ ${c.cyan(`[${rel.type}]`)} ${c.yellow(`${rel.targetType} #${rel.targetLocalId}`)} (Ext ID: ${rel.targetExternalId}) ${c.dim(`(depth=${depth + 1})`)}`
+    console.info(
+      `  ↳ ${`[${rel.type}]`} ${`${rel.targetType} #${rel.targetLocalId}`} (Ext ID: ${rel.targetExternalId}) ${`(depth=${depth + 1})`}`
     )
 
     await MediaQueueManager.enqueueMediaUpdate(
@@ -68,8 +66,8 @@ async function enqueueDiscoveredRelations(params: {
         jobId: targetJobId,
       }
     ).catch((err) => {
-      logger.warn(
-        `${c.red("⚠️ [Relation Enqueue Error]")}: Failed to enqueue relation ${rel.targetType} #${rel.targetLocalId}: ${err instanceof Error ? err.message : err}`
+      console.warn(
+        `${"⚠️ [Relation Enqueue Error]"}: Failed to enqueue relation ${rel.targetType} #${rel.targetLocalId}: ${err instanceof Error ? err.message : err}`
       )
     })
   }
@@ -85,8 +83,8 @@ export async function executeMediaUpdate(
 ): Promise<boolean> {
   const syncStart = performance.now()
   const depthStr = `Depth: ${depth}${maxDepth !== undefined ? ` (max: ${maxDepth})` : ""}`
-  logger.info(
-    `${c.blue("🔄 [Syncing Entity]")} ${c.bold(mediaType)} #${mediaId} | External ID: ${c.cyan(String(externalId ?? "none"))} | ${depthStr}`
+  console.info(
+    `${"🔄 [Syncing Entity]"} ${mediaType} #${mediaId} | External ID: ${String(externalId ?? "none")} | ${depthStr}`
   )
 
   try {
@@ -97,8 +95,8 @@ export async function executeMediaUpdate(
     )
     const elapsed = Math.round(performance.now() - syncStart)
     if (syncResult.synced) {
-      logger.info(
-        `${c.green("✅ [Sync Success]")} Synchronized ${c.bold(mediaType)} #${mediaId} in ${c.bold(`${elapsed}ms`)}`
+      console.info(
+        `${"✅ [Sync Success]"} Synchronized ${mediaType} #${mediaId} in ${`${elapsed}ms`}`
       )
 
       await enqueueDiscoveredRelations({
@@ -176,13 +174,13 @@ export async function executeMediaUpdate(
         throw new Error(`Unsupported media type: ${mediaType}`)
     }
 
-    logger.info(
-      `${c.yellow("⏩ [Fallback Touch]")} External provider had no fresh payload for ${c.bold(mediaType)} #${mediaId}; touched updatedAt in ${elapsed}ms`
+    console.info(
+      `${"⏩ [Fallback Touch]"} External provider had no fresh payload for ${mediaType} #${mediaId}; touched updatedAt in ${elapsed}ms`
     )
     return true
   } catch (err) {
-    logger.error(
-      `${c.red("❌ [Sync Failed]")} Failed to execute update for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`
+    console.error(
+      `${"❌ [Sync Failed]"} Failed to execute update for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`
     )
     throw err
   }
@@ -197,24 +195,24 @@ export async function processMediaJob(
   const data = job.data
   const jobStart = performance.now()
 
-  logger.info(
-    `${c.magenta(c.bold("⚡ [Processing Job]"))} ${c.cyan(job.id ?? "unknown")} | Type: ${c.bold(data.type)} | Priority: ${job.opts.priority ?? 1}`
+  console.info(
+    `${"⚡ [Processing Job]"} ${job.id ?? "unknown"} | Type: ${data.type} | Priority: ${job.opts.priority ?? 1}`
   )
 
   if (data.type === "weekly-active-sync") {
     if (Bun.env.BUN_ENV !== "production") {
-      logger.info(
-        `${c.yellow("⏩ [Cron Skipped]")}: Weekly active media sync is disabled in development mode (BUN_ENV=${Bun.env.BUN_ENV || "development"})`
+      console.info(
+        `${"⏩ [Cron Skipped]"}: Weekly active media sync is disabled in development mode (BUN_ENV=${Bun.env.BUN_ENV || "development"})`
       )
       return true
     }
-    logger.info(
-      `${c.blue("🔄 [Cron Trigger]")} Triggering weekly active media sync...`
+    console.info(
+      `${"🔄 [Cron Trigger]"} Triggering weekly active media sync...`
     )
     const stats = await syncActiveMedia()
     const elapsed = Math.round(performance.now() - jobStart)
-    logger.info(
-      `${c.green("✅ [Cron Complete]")} Weekly active media sync finished in ${elapsed}ms: enqueued ${stats.total} items`
+    console.info(
+      `${"✅ [Cron Complete]"} Weekly active media sync finished in ${elapsed}ms: enqueued ${stats.total} items`
     )
     return true
   }
@@ -232,8 +230,8 @@ export async function processMediaJob(
       lineage
     )
     const elapsed = Math.round(performance.now() - jobStart)
-    logger.info(
-      `${c.green("✨ [Job Processed]")} ${c.cyan(job.id ?? "unknown")} (${data.mediaType} #${data.mediaId}) finished in ${c.bold(`${elapsed}ms`)}`
+    console.info(
+      `${"✨ [Job Processed]"} ${job.id ?? "unknown"} (${data.mediaType} #${data.mediaId}) finished in ${`${elapsed}ms`}`
     )
     return result
   }
@@ -296,8 +294,8 @@ export async function closeMediaWorker(): Promise<void> {
 
 // Standalone CLI execution entrypoint
 if (import.meta.main) {
-  logger.info(
-    `${c.cyan("🚀 [Standalone]")} Starting standalone Media Worker process...`
+  console.info(
+    `${"🚀 [Standalone]"} Starting standalone Media Worker process...`
   )
   getMediaWorker()
 }

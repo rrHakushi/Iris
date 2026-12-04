@@ -1,7 +1,7 @@
 import { TIME, HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
-import { isAccountCreationAllowed } from "../../../core/plugins/controllers"
+import { isAccountCreationAllowed } from "../../../core/utils/iris-config"
 import { Forbidden } from "../../../core/errors/http-errors"
 import { EleuthiaAuthModel } from "./auth.model"
 import { EleuthiaAuthServ } from "./auth.serv"

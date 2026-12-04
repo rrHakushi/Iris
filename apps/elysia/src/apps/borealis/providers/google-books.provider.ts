@@ -1,9 +1,7 @@
 import { BOREALIS_LIMITS, BOREALIS_PROVIDERS, TIME } from "../constants"
 import { HTTP_STATUS } from "../../../constants"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory("Borealis:Provider:GoogleBooks")
 
 export interface GoogleBookPayload {
   id: string
@@ -78,7 +76,7 @@ export class GoogleBooksProvider extends BaseMediaProvider {
         const retryAfter =
           Number(res.headers.get("Retry-After")) ||
           BOREALIS_PROVIDERS.DEFAULT_RETRY_AFTER_SECONDS
-        logger.warn(`Google Books HTTP 429. Backing off for ${retryAfter}s...`)
+        console.warn(`Google Books HTTP 429. Backing off for ${retryAfter}s...`)
         await new Promise((r) => setTimeout(r, retryAfter * TIME.MS_PER_SECOND))
         return this.searchBooks(query, limit)
       }
@@ -90,7 +88,7 @@ export class GoogleBooksProvider extends BaseMediaProvider {
 
       return searchJson.items.filter((b) => Boolean(b && b.id))
     } catch (err) {
-      logger.error(
+      console.error(
         `searchBooks failed: ${err instanceof Error ? err.message : String(err)}`
       )
       return []
@@ -110,7 +108,7 @@ export class GoogleBooksProvider extends BaseMediaProvider {
       if (!res.ok) return null
       return (await res.json()) as GoogleBookPayload
     } catch (err) {
-      logger.error(
+      console.error(
         `fetchBook failed: ${err instanceof Error ? err.message : String(err)}`
       )
       return null

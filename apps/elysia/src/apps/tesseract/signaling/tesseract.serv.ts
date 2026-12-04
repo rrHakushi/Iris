@@ -12,7 +12,6 @@ import type {
   TesseractRoomInfo,
   TesseractServerEvent,
 } from "@NamelessLiberty/shared"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { TESSERACT, WS_CLOSE_CODE } from "../constants"
 import { resolveSessionFromRequest } from "../../../core/plugins/session"
 import {
@@ -23,7 +22,6 @@ import {
 
 export { isPrivateOrLoopbackIp, normalizeIpAddress }
 
-const logger = new LogFactory("Elysia:Tesseract")
 
 export interface TesseractPeerTransport {
   send(serialized: string): void
@@ -244,7 +242,7 @@ export class TesseractServ {
         try {
           session.transport.send(serialized)
         } catch (err) {
-          logger.warn(`Failed sending to peer ${envelope.targetPeerId}: ${err}`)
+          console.warn(`Failed sending to peer ${envelope.targetPeerId}: ${err}`)
         }
       }
       return
@@ -262,7 +260,7 @@ export class TesseractServ {
         try {
           session.transport.send(serialized)
         } catch (err) {
-          logger.warn(
+          console.warn(
             `Failed broadcasting to peer ${session.peer.peerId}: ${err}`
           )
         }

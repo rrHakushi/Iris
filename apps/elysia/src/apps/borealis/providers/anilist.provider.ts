@@ -1,9 +1,7 @@
 import { BOREALIS_PROVIDERS, TIME, BOREALIS_LIMITS } from "../constants"
 import { HTTP_STATUS } from "../../../constants"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory("Borealis:Provider:AniList")
 
 const ANIME_DETAILS_QUERY = `
       query GetAnimeDetails($id: Int) {
@@ -765,7 +763,7 @@ export class AniListProvider extends BaseMediaProvider {
           BOREALIS_PROVIDERS.ANILIST_DELAY_MS * 2
         ) {
           this.last429LogTime = now2
-          logger.warn(
+          console.warn(
             `AniList threshold reached (remaining: ${this.rateLimitRemaining}). Pausing for ${sec}s...`
           )
         }
@@ -789,7 +787,7 @@ export class AniListProvider extends BaseMediaProvider {
     this.requestQueue = queuePromise
       .then(() => undefined)
       .catch((err) => {
-        logger.warn("Background operation failed:", err)
+        console.warn("Background operation failed:", err)
       })
     return queuePromise
   }
@@ -834,7 +832,7 @@ export class AniListProvider extends BaseMediaProvider {
       const retryAfter =
         Number(res.headers.get("Retry-After")) || TIME.SECONDS_PER_MINUTE
       this.pauseUntil = Date.now() + retryAfter * TIME.MS_PER_SECOND
-      logger.warn(`AniList HTTP 429. Pausing for ${retryAfter}s...`)
+      console.warn(`AniList HTTP 429. Pausing for ${retryAfter}s...`)
       await new Promise((r) => setTimeout(r, retryAfter * TIME.MS_PER_SECOND))
       return this.performGraphQLRequest<T>(query, variables)
     }
@@ -906,7 +904,7 @@ export class AniListProvider extends BaseMediaProvider {
 
       return data.Page?.media || []
     } catch (err) {
-      logger.error(
+      console.error(
         `searchAnime failed: ${err instanceof Error ? err.message : String(err)}`
       )
       return []
@@ -959,7 +957,7 @@ export class AniListProvider extends BaseMediaProvider {
 
       return data.Page?.media || []
     } catch (err) {
-      logger.error(
+      console.error(
         `searchManga failed: ${err instanceof Error ? err.message : String(err)}`
       )
       return []
@@ -1046,7 +1044,7 @@ export class AniListProvider extends BaseMediaProvider {
       }>(query, { id: anilistId })
       return data.Character || null
     } catch (err) {
-      logger.error(
+      console.error(
         `fetchCharacter failed for AniList #${anilistId}: ${err instanceof Error ? err.message : String(err)}`
       )
       return null
@@ -1110,7 +1108,7 @@ export class AniListProvider extends BaseMediaProvider {
 
       return data.Page?.characters || []
     } catch (err) {
-      logger.error(
+      console.error(
         `searchCharacters failed: ${err instanceof Error ? err.message : String(err)}`
       )
       return []
@@ -1169,7 +1167,7 @@ export class AniListProvider extends BaseMediaProvider {
       )
       return data.Staff || null
     } catch (err) {
-      logger.error(
+      console.error(
         `fetchStaff failed for AniList #${anilistId}: ${err instanceof Error ? err.message : String(err)}`
       )
       return null
@@ -1232,7 +1230,7 @@ export class AniListProvider extends BaseMediaProvider {
 
       return data.Page?.staff || []
     } catch (err) {
-      logger.error(
+      console.error(
         `searchStaff failed: ${err instanceof Error ? err.message : String(err)}`
       )
       return []

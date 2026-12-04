@@ -18,7 +18,6 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useSession } from "@/context/session-context"
 import { useUser } from "@/context/user-context"
 import { useWebSocket } from "@/context/websocket-context"
-import { ALL_APPS, isAppEnabled } from "@/config/enabled-apps"
 import {
   collectReactComponents,
   safeSerialize,
@@ -377,11 +376,6 @@ export function StatePanel() {
         : undefined,
   }
 
-  const appsStatus = ALL_APPS.map((id) => ({
-    id,
-    enabled: isAppEnabled(id),
-  }))
-
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* Sub-tab bar */}
@@ -547,28 +541,6 @@ export function StatePanel() {
                   (session?.user as { username?: string })?.username ||
                   "Guest"}
               </div>
-            </div>
-          </div>
-
-          {/* Enabled Apps Pills */}
-          <div className="rounded-lg border border-border/70 bg-muted/20 p-3">
-            <div className="mb-2 font-mono text-xs font-semibold text-foreground">
-              Enabled Apps
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {appsStatus.map((app) => (
-                <span
-                  key={app.id}
-                  className={cn(
-                    "rounded border px-2 py-0.5 font-mono text-[10px]",
-                    app.enabled
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                      : "border-border bg-muted/40 text-muted-foreground line-through"
-                  )}
-                >
-                  {app.id}
-                </span>
-              ))}
             </div>
           </div>
 

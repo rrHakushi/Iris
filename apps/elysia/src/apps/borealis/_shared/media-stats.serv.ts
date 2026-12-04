@@ -1,10 +1,8 @@
 import { MATH, BOREALIS_MATH } from "../constants"
 import { prisma, countOf } from "@NamelessLiberty/db"
 import type { FavoriteType, MediaType } from "@NamelessLiberty/db"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseService } from "../../../core/base/base.serv"
 
-const logger = new LogFactory("MediaStatsServ")
 
 export function initScoreDistribution(): Record<string, number> {
   const dist: Record<string, number> = {}
@@ -161,12 +159,12 @@ export class MediaStatsServ extends BaseService {
           break
         }
         default:
-          logger.warn(
+          console.warn(
             `Unknown media type for stats recalculation: ${mediaType}`
           )
       }
     } catch (err) {
-      logger.error(
+      console.error(
         `Failed to recalculate stats for ${normType} #${mediaId}: ${err instanceof Error ? err.message : err}`
       )
     }
@@ -247,7 +245,7 @@ export class MediaStatsServ extends BaseService {
           break
       }
     } catch (err) {
-      logger.error(
+      console.error(
         `Failed to recalculate favorites for ${normType} #${targetId}: ${err instanceof Error ? err.message : err}`
       )
     }

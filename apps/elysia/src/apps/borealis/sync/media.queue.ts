@@ -1,7 +1,6 @@
 import { BOREALIS_LIMITS, TIME } from "../constants"
 import type { Queue, Job, JobsOptions } from "bullmq"
 import { prisma, and, or, not, toDate } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import { BaseBullMQQueue } from "../../../core/bullmq/base.queue"
 import {
   getMediaWorker,
@@ -16,7 +15,6 @@ import type { FreshnessRecord } from "../_shared/freshness"
 
 export { getMediaWorker, closeMediaWorker, executeMediaUpdate }
 
-const logger = new LogFactory("BullMQ:MediaQueue")
 
 export const MEDIA_QUEUE_NAME = "media-updates"
 
@@ -76,8 +74,8 @@ let isShuttingDown = false
 export function getMediaQueue(): Queue<MediaJobData> {
   if (!mediaQueueWrapper) {
     mediaQueueWrapper = new MediaUpdatesQueue()
-    logger.info(
-      `${c.cyan("🚀 [MediaQueue Initialized]")}: Connected to Redis queue "${c.bold(MEDIA_QUEUE_NAME)}"`
+    console.info(
+      `${"🚀 [MediaQueue Initialized]"}: Connected to Redis queue "${MEDIA_QUEUE_NAME}"`
     )
   }
 
@@ -140,12 +138,12 @@ async function scanAndEnqueueDomain(
   try {
     const items = await fetchItems()
     const count = await enqueueActiveMediaBatch(mediaType, items, weekKey)
-    logger.info(
-      `${c.cyan(label)}: enqueued ${c.bold(String(count))} active items`
+    console.info(
+      `${label}: enqueued ${String(count)} active items`
     )
     return count
   } catch (err) {
-    logger.error(
+    console.error(
       `Error scanning ${label.toLowerCase()}: ${err instanceof Error ? err.message : err}`
     )
     return 0
@@ -153,8 +151,8 @@ async function scanAndEnqueueDomain(
 }
 
 export async function syncActiveMedia(): Promise<ActiveMediaSyncResult> {
-  logger.info(
-    `${c.blue("🔄 [SyncScan]")} Starting weekly active media synchronization scan (depth: 0)...`
+  console.info(
+    `${"🔄 [SyncScan]"} Starting weekly active media synchronization scan (depth: 0)...`
   )
   const weekKey = getWeekIdentifier()
 
@@ -225,9 +223,9 @@ export async function syncActiveMedia(): Promise<ActiveMediaSyncResult> {
     total: anime + manga + tv + movie + book + game,
   }
 
-  logger.info(
-    `${c.green(c.bold("✅ [SyncScan Complete]"))}: Enqueued ${c.bold(String(result.total))} active items ` +
-      `(${c.cyan(`Anime: ${result.anime}`)}, ${c.cyan(`Manga: ${result.manga}`)}, ${c.cyan(`TV: ${result.tv}`)}, ${c.cyan(`Movies: ${result.movie}`)}, ${c.cyan(`Books: ${result.book}`)}, ${c.cyan(`Games: ${result.game}`)})`
+  console.info(
+    `${"✅ [SyncScan Complete]"}: Enqueued ${String(result.total)} active items ` +
+      `(${`Anime: ${result.anime}`}, ${`Manga: ${result.manga}`}, ${`TV: ${result.tv}`}, ${`Movies: ${result.movie}`}, ${`Books: ${result.book}`}, ${`Games: ${result.game}`})`
   )
 
   return result
@@ -266,8 +264,8 @@ export const MediaQueueManager = {
     }
   ): Promise<Job<MediaJobData> | null> {
     if (isShuttingDown) {
-      logger.warn(
-        `${c.yellow("⚠️ [Queue Shutdown]")}: Skipping enqueue for ${mediaType} #${mediaId} because queue is shutting down`
+      console.warn(
+        `${"⚠️ [Queue Shutdown]"}: Skipping enqueue for ${mediaType} #${mediaId} because queue is shutting down`
       )
       return null
     }
@@ -279,8 +277,8 @@ export const MediaQueueManager = {
     if (!options?.forceRefresh) {
       const freshness = await getEntityFreshness(mediaType, mediaId)
       if (freshness.isFresh) {
-        logger.info(
-          `${c.magenta("⏩ [Skipped (Fresh in DB)]")}: ${c.cyan(deterministicJobId)} | ${c.bold(mediaType)} #${mediaId} is already fresh (${freshness.reason})`
+        console.info(
+          `${"⏩ [Skipped (Fresh in DB)]"}: ${deterministicJobId} | ${mediaType} #${mediaId} is already fresh (${freshness.reason})`
         )
         return null
       }
@@ -312,13 +310,13 @@ export const MediaQueueManager = {
       const queue = this.getQueue()
       const job = await queue.add(jobName, jobData, opts)
       const depthStr = `Depth: ${jobData.depth}${jobData.maxDepth !== undefined ? ` (max: ${jobData.maxDepth})` : ""}`
-      logger.info(
-        `${c.yellow("📥 [Enqueued]")}: ${c.cyan(c.bold(deterministicJobId))} | ${c.bold(mediaType)} #${mediaId} | Priority: ${jobData.priority} | ${depthStr} | External ID: ${jobData.externalId ?? "none"} | Trigger: ${c.dim(jobData.triggeredBy || "manual")}`
+      console.info(
+        `${"📥 [Enqueued]"}: ${deterministicJobId} | ${mediaType} #${mediaId} | Priority: ${jobData.priority} | ${depthStr} | External ID: ${jobData.externalId ?? "none"} | Trigger: ${jobData.triggeredBy || "manual"}`
       )
       return job
     } catch (err) {
-      logger.warn(
-        `${c.red("❌ [Queue Error]")}: Failed to enqueue media update for ${mediaType} #${mediaId} (${deterministicJobId}): ${err instanceof Error ? err.message : err}`
+      console.warn(
+        `${"❌ [Queue Error]"}: Failed to enqueue media update for ${mediaType} #${mediaId} (${deterministicJobId}): ${err instanceof Error ? err.message : err}`
       )
       return null
     }
@@ -355,7 +353,7 @@ export const MediaQueueManager = {
       jobId: `media-update-${mediaType}-${mediaId}-${todayKey}`,
       forceRefresh: true,
     }).catch((err) => {
-      logger.warn("Background operation failed:", err)
+      console.warn("Background operation failed:", err)
     })
   },
 
@@ -369,8 +367,8 @@ export const MediaQueueManager = {
     }
 
     if (Bun.env.BUN_ENV !== "production") {
-      logger.info(
-        `${c.yellow("⏩ [Schedule Cron Skipped]")}: Weekly active media sync cron is disabled in development mode (BUN_ENV=${Bun.env.BUN_ENV || "development"})`
+      console.info(
+        `${"⏩ [Schedule Cron Skipped]"}: Weekly active media sync cron is disabled in development mode (BUN_ENV=${Bun.env.BUN_ENV || "development"})`
       )
       return null
     }
@@ -409,13 +407,13 @@ export const MediaQueueManager = {
           }
         )
       }
-      logger.info(
-        `${c.green("📅 [Schedule Cron]")}: Weekly active media sync scheduled (pattern: "0 0 * * 0")`
+      console.info(
+        `${"📅 [Schedule Cron]"}: Weekly active media sync scheduled (pattern: "0 0 * * 0")`
       )
       return res
     } catch (err) {
-      logger.warn(
-        `${c.red("⚠️ [Schedule Error]")}: Failed to register weekly active media sync cron: ${err instanceof Error ? err.message : err}`
+      console.warn(
+        `${"⚠️ [Schedule Error]"}: Failed to register weekly active media sync cron: ${err instanceof Error ? err.message : err}`
       )
       return null
     }
@@ -449,13 +447,13 @@ export const MediaQueueManager = {
         delayed,
         total: waiting + active + delayed,
       }
-      logger.info(
-        `${c.cyan("📊 [Queue Status]")}: ${c.bold(MEDIA_QUEUE_NAME)} -> Waiting: ${waiting}, Active: ${active}, Delayed: ${delayed}, Completed: ${completed}, Failed: ${failed}`
+      console.info(
+        `${"📊 [Queue Status]"}: ${MEDIA_QUEUE_NAME} -> Waiting: ${waiting}, Active: ${active}, Delayed: ${delayed}, Completed: ${completed}, Failed: ${failed}`
       )
       return status
     } catch (err) {
-      logger.warn(
-        `${c.red("⚠️ [Queue Status Error]")}: ${(err instanceof Error ? err.message : String(err)) || String(err)}`
+      console.warn(
+        `${"⚠️ [Queue Status Error]"}: ${(err instanceof Error ? err.message : String(err)) || String(err)}`
       )
       return {
         queue: MEDIA_QUEUE_NAME,
@@ -472,12 +470,12 @@ export const MediaQueueManager = {
     try {
       getMediaWorker()
       await this.scheduleWeeklyActiveMediaSync()
-      logger.info(
-        `${c.green("✨ [Worker & Cron Ready]")}: Media worker initialized and weekly Sunday midnight cron registered`
+      console.info(
+        `${"✨ [Worker & Cron Ready]"}: Media worker initialized and weekly Sunday midnight cron registered`
       )
     } catch (err) {
-      logger.warn(
-        `${c.yellow("⚠️ [Startup Notice]")}: Media worker/cron startup notice: ${err instanceof Error ? err.message : err}`
+      console.warn(
+        `${"⚠️ [Startup Notice]"}: Media worker/cron startup notice: ${err instanceof Error ? err.message : err}`
       )
     }
   },
@@ -487,8 +485,8 @@ export const MediaQueueManager = {
    */
   async shutdown() {
     isShuttingDown = true
-    logger.info(
-      `${c.yellow("🛑 [Queue Shutdown]")}: Closing Media worker and BullMQ queue...`
+    console.info(
+      `${"🛑 [Queue Shutdown]"}: Closing Media worker and BullMQ queue...`
     )
     try {
       await closeMediaWorker()
@@ -500,8 +498,8 @@ export const MediaQueueManager = {
       mediaQueueWrapper = null
     }
     isShuttingDown = false
-    logger.info(
-      `${c.green("✅ [Queue Shutdown]")}: Media queue shut down cleanly`
+    console.info(
+      `${"✅ [Queue Shutdown]"}: Media queue shut down cleanly`
     )
   },
 }

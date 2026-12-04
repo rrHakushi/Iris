@@ -7,7 +7,6 @@ import {
 } from "../constants"
 import { prisma, and, countOf, toDate } from "@NamelessLiberty/db"
 import type { ActivityType, MediaType } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import { getBadgeById, getProfileCustomization } from "@NamelessLiberty/shared"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
 import { BaseService } from "../../../core/base/base.serv"
@@ -17,7 +16,6 @@ import {
   NotFound,
 } from "../../../core/errors/http-errors"
 
-const logger = new LogFactory("ActivityServ")
 
 export type MediaListAction =
   | "ADDED"
@@ -245,8 +243,8 @@ export class ActivityServ extends BaseService {
       try {
         await task()
       } catch (err) {
-        logger.warn(
-          `${c.red(`⚠️ [${context}]`)} Failed to record activity log asynchronously: ${err instanceof Error ? err.message : err}`
+        console.warn(
+          `${`⚠️ [${context}]`} Failed to record activity log asynchronously: ${err instanceof Error ? err.message : err}`
         )
       }
     })

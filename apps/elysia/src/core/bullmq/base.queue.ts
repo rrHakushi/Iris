@@ -1,7 +1,6 @@
 import { Queue, QueueEvents } from "bullmq"
 import type { JobsOptions, RepeatOptions } from "bullmq"
 import { BULLMQ_DEFAULTS, TIME } from "../../constants"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { attachBullMQErrorHandler, getBullMQConnectionOptions } from "./redis"
 
 export interface BaseQueueConfig {
@@ -15,7 +14,6 @@ export interface BaseQueueConfig {
  * bounded job retention, and repeatable schedule registration.
  */
 export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
-  protected readonly logger: LogFactory
   public readonly queueName: string
   protected readonly defaultJobOptions: JobsOptions
 
@@ -24,7 +22,6 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
 
   protected constructor(config: BaseQueueConfig) {
     this.queueName = config.queueName
-    this.logger = new LogFactory(`BullMQ:Queue:${config.queueName}`)
     this.defaultJobOptions = {
       attempts: BULLMQ_DEFAULTS.ATTEMPTS,
       backoff: {
@@ -131,13 +128,13 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
     // Step 1: Close QueueEvents first, then Queue
     if (this._events) {
       await this._events.close().catch((err) => {
-        this.logger.warn("Background operation failed:", err)
+        console.warn("Background operation failed:", err)
       })
       this._events = null
     }
     if (this._queue) {
       await this._queue.close().catch((err) => {
-        this.logger.warn("Background operation failed:", err)
+        console.warn("Background operation failed:", err)
       })
       this._queue = null
     }

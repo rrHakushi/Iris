@@ -1,12 +1,10 @@
 import { prisma } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import {
   executeMediaUpdate,
   MediaQueueManager,
 } from "../src/apps/borealis/sync/media.queue"
 import type { MediaType } from "../src/apps/borealis/sync/media.queue"
 
-const logger = new LogFactory("Script:UpdateAllMedia")
 
 type SyncTargetKey = "books" | "games" | "tv" | "movies" | "manga" | "anime"
 
@@ -160,15 +158,15 @@ let lastProcessedId = 0
 process.on("SIGINT", () => {
   if (stopRequested) process.exit(130)
   stopRequested = true
-  logger.warn(
-    `${c.yellow("🛑 [Interrupt Received]")} Stopping cleanly after current item...`
+  console.warn(
+    `${"🛑 [Interrupt Received]"} Stopping cleanly after current item...`
   )
 })
 
 process.on("SIGTERM", () => {
   stopRequested = true
-  logger.warn(
-    `${c.yellow("🛑 [SIGTERM Received]")} Stopping cleanly after current item...`
+  console.warn(
+    `${"🛑 [SIGTERM Received]"} Stopping cleanly after current item...`
   )
 })
 
@@ -246,10 +244,10 @@ async function main() {
   const runStamp = new Date().toISOString().replace(/[:.]/g, "-")
   const startedAt = Date.now()
 
-  logger.info(
-    `${c.cyan(c.bold("🚀 [Full Media Update]"))} Starting sequential update ` +
+  console.info(
+    `${"🚀 [Full Media Update]"} Starting sequential update ` +
       `(${targets.map((t) => t.key).join(" -> ")}) | ` +
-      `Mode: ${c.bold(isDryRun ? "DRY RUN" : useQueue ? "BULLMQ QUEUE" : "DIRECT SEQUENTIAL")}` +
+      `Mode: ${isDryRun ? "DRY RUN" : useQueue ? "BULLMQ QUEUE" : "DIRECT SEQUENTIAL"}` +
       (limitPerType > 0 ? ` | Limit/type: ${limitPerType}` : "") +
       (delayMs > 0 ? ` | Delay: ${delayMs}ms` : "")
   )
@@ -272,8 +270,8 @@ async function main() {
     const startAfterId = tIdx === 0 && startIdArg > 0 ? startIdArg : 0
     const items = await loadAllItems(target, startAfterId, limitPerType)
 
-    logger.info(
-      `\n${c.blue(c.bold(`═══ [${tIdx + 1}/${targets.length}] ${target.label.toUpperCase()} (${items.length} items) ═══`))}`
+    console.info(
+      `\n${`═══ [${tIdx + 1}/${targets.length}] ${target.label.toUpperCase()} (${items.length} items) ═══`}`
     )
 
     let synced = 0
@@ -297,8 +295,8 @@ async function main() {
       if (isDryRun) {
         synced++
         if (i < 5 || i === items.length - 1) {
-          logger.info(
-            `  ${c.dim(progressTag)} Would ${useQueue ? "enqueue" : "sync"} #${item.id} ("${item.title}", ext=${item.externalId})`
+          console.info(
+            `  ${progressTag} Would ${useQueue ? "enqueue" : "sync"} #${item.id} ("${item.title}", ext=${item.externalId})`
           )
         }
         continue
@@ -322,8 +320,8 @@ async function main() {
           if (job) synced++
           else failed++
         } else {
-          logger.info(
-            `  ${c.cyan(progressTag)} Updating #${item.id} "${item.title}" (ext=${item.externalId})...`
+          console.info(
+            `  ${progressTag} Updating #${item.id} "${item.title}" (ext=${item.externalId})...`
           )
           await executeMediaUpdate(
             target.mediaType,
@@ -336,8 +334,8 @@ async function main() {
         }
       } catch (err) {
         failed++
-        logger.error(
-          `  ${c.red(`❌ ${progressTag}`)} Failed #${item.id} "${item.title}": ${err instanceof Error ? err.message : err}`
+        console.error(
+          `  ${`❌ ${progressTag}`} Failed #${item.id} "${item.title}": ${err instanceof Error ? err.message : err}`
         )
       }
 
@@ -357,30 +355,30 @@ async function main() {
       durationMs,
     })
 
-    logger.info(
-      `${c.green(`✅ [${target.label} Complete]`)} total=${items.length}, ${useQueue ? "enqueued" : "synced"}=${synced}, skipped(no extId)=${skipped}, failed=${failed} (${formatDuration(durationMs)})`
+    console.info(
+      `${`✅ [${target.label} Complete]`} total=${items.length}, ${useQueue ? "enqueued" : "synced"}=${synced}, skipped(no extId)=${skipped}, failed=${failed} (${formatDuration(durationMs)})`
     )
   }
 
   const totalElapsed = Date.now() - startedAt
-  logger.info(
-    `\n${c.green(c.bold("📊 [Full Media Update Summary]"))} (${formatDuration(totalElapsed)})`
+  console.info(
+    `\n${"📊 [Full Media Update Summary]"} (${formatDuration(totalElapsed)})`
   )
   for (const row of summary) {
-    logger.info(
+    console.info(
       `  • ${row.label.padEnd(10)} total=${String(row.total).padStart(5)} | ok=${String(row.synced).padStart(5)} | skipped=${String(row.skipped).padStart(4)} | failed=${String(row.failed).padStart(4)} | ${formatDuration(row.durationMs)}`
     )
   }
 
   if (stopRequested && lastProcessedTarget) {
-    logger.warn(
-      `\n${c.yellow("💡 [Resume Hint]")} To resume from where you stopped, run with: --start-from=${lastProcessedTarget} --start-id=${lastProcessedId}`
+    console.warn(
+      `\n${"💡 [Resume Hint]"} To resume from where you stopped, run with: --start-from=${lastProcessedTarget} --start-id=${lastProcessedId}`
     )
   }
 
   if (useQueue) {
     await MediaQueueManager.shutdown().catch((err) => {
-      logger.warn("Background operation failed:", err)
+      console.warn("Background operation failed:", err)
     })
   }
 }
@@ -390,7 +388,7 @@ main()
     process.exit(0)
   })
   .catch((err) => {
-    logger.error(
+    console.error(
       `Fatal error in update-all-media script: ${err instanceof Error ? err.message : err}`
     )
     process.exit(1)

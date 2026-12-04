@@ -1,6 +1,5 @@
 import "reflect-metadata"
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
+import { describe, it, expect } from "bun:test"
 import { Test, TestingModule } from "@nestjs/testing"
 import { CacheManager } from "../src/core/cache-manager"
 import { CACHE_MANAGER } from "../src/nestjs/cache.constants"
@@ -28,12 +27,12 @@ describe("CacheModule (NestJS)", () => {
       const cacheService = moduleRef.get<CacheService>(CacheService)
       const cacheManager = moduleRef.get<CacheManager>(CACHE_MANAGER)
 
-      assert.equal(cacheService !== null && cacheService !== undefined, true)
-      assert.equal(cacheManager !== null && cacheManager !== undefined, true)
-      assert.equal(cacheService.manager, cacheManager)
+      expect(cacheService !== null && cacheService !== undefined).toBe(true)
+      expect(cacheManager !== null && cacheManager !== undefined).toBe(true)
+      expect(cacheService.manager).toBe(cacheManager)
 
       await cacheService.set("nest:key", { ok: true })
-      assert.deepEqual(await cacheService.get("nest:key"), { ok: true })
+      expect(await cacheService.get("nest:key")).toEqual({ ok: true })
     } finally {
       await moduleRef.close()
     }
@@ -59,10 +58,10 @@ describe("CacheModule (NestJS)", () => {
 
     try {
       const cacheService = moduleRef.get<CacheService>(CacheService)
-      assert.equal(cacheService !== null && cacheService !== undefined, true)
+      expect(cacheService !== null && cacheService !== undefined).toBe(true)
 
       await cacheService.set("async:key", "hello-async")
-      assert.deepEqual(await cacheService.get("async:key"), "hello-async")
+      expect(await cacheService.get("async:key")).toEqual("hello-async")
     } finally {
       await moduleRef.close()
     }

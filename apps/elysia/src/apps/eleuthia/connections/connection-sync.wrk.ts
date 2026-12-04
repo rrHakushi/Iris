@@ -3,7 +3,6 @@ import { Worker, UnrecoverableError } from "bullmq"
 import type { Job } from "bullmq"
 import { prisma, and, toDate } from "@NamelessLiberty/db"
 import type { ConnectionProvider, MediaType } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import { BaseBullMQWorker } from "../../../core/bullmq/base.wrk"
 import {
   getConnectionAdapter,
@@ -18,7 +17,6 @@ import type {
 } from "@NamelessLiberty/connections"
 import { EleuthiaNotificationsServ } from "../notifications/notifications.serv"
 
-const logger = new LogFactory("Worker:ConnectionSync")
 
 export interface ConnectionSyncJobData {
   userId: string
@@ -134,8 +132,8 @@ async function executeSyncEntryWithRetry(params: {
     if (isRateLimit) {
       const retryAfterSec =
         firstErr?.retryAfterSeconds || ELEUTHIA_SYNC.DEFAULT_RATE_LIMIT_SECONDS
-      logger.warn(
-        `${c.yellow("⏳ [Rate Limited]")}: ${provider} rate limit hit. Pausing worker for ${retryAfterSec}s...`
+      console.warn(
+        `${"⏳ [Rate Limited]"}: ${provider} rate limit hit. Pausing worker for ${retryAfterSec}s...`
       )
       const rateLimitWorker = worker as
         { rateLimit?: (ms: number) => Promise<void> } | undefined
@@ -158,7 +156,7 @@ async function executeSyncEntryWithRetry(params: {
         firstErr?.message || ""
       )
     if (is404) {
-      logger.warn(
+      console.warn(
         `[Worker:${provider}] Media #${providerMediaId} not found (404) on ${provider}. Skipping retries.`
       )
       throw new UnrecoverableError(
@@ -228,11 +226,11 @@ async function proactiveRefreshCredentials(params: {
         expiresAt: refreshed.expiresAt ? new Date(refreshed.expiresAt) : null,
         status: "CONNECTED",
       })
-      logger.info(
+      console.info(
         `[Worker:${provider}] Proactive token refresh succeeded for user ${userId}`
       )
     } catch (refreshErr) {
-      logger.warn(
+      console.warn(
         `[Worker:${provider}] Proactive token refresh failed: ${refreshErr instanceof Error ? refreshErr.message : refreshErr}`
       )
     }
@@ -254,7 +252,7 @@ async function resolveSyncContext(
     try {
       adapter = getConnectionAdapter(provider)
     } catch (_err) {
-      logger.warn(
+      console.warn(
         `[Worker:${provider}] Unsupported connection provider: ${provider}`
       )
       throw new UnrecoverableError(
@@ -263,7 +261,7 @@ async function resolveSyncContext(
     }
   }
   if (!adapter.updateMediaEntry) {
-    logger.warn(
+    console.warn(
       `[Worker:${provider}] Adapter does not support updateMediaEntry`
     )
     throw new UnrecoverableError(
@@ -294,7 +292,7 @@ async function resolveSyncContext(
           link: "/settings?tab=connections",
         },
       }).catch((notifErr) => {
-        logger.warn(
+        console.warn(
           `Failed to dispatch not connected notification: ${notifErr?.message || notifErr}`
         )
       })
@@ -372,8 +370,8 @@ export async function processConnectionSyncJob(
     errorMessage: null,
   })
 
-  logger.info(
-    `${c.green("✅ [Sync Success]")}: Synced ${mediaTitle} to ${displayName} for user ${c.cyan(userId)}`
+  console.info(
+    `${"✅ [Sync Success]"}: Synced ${mediaTitle} to ${displayName} for user ${userId}`
   )
   return true
 }
@@ -422,12 +420,12 @@ export async function handleJobFailure(
   const isTerminal = isUnrecoverable || isExhausted
 
   if (is404) {
-    logger.warn(
-      `${c.red(c.bold("❌ [Job Dropped (404 Not Found)]"))}: [${provider}] "${job.data.mediaTitle}" was not found on ${provider}. Discarding job without retrying.`
+    console.warn(
+      `${"❌ [Job Dropped (404 Not Found)]"}: [${provider}] "${job.data.mediaTitle}" was not found on ${provider}. Discarding job without retrying.`
     )
   } else {
-    logger.warn(
-      `${c.red(c.bold("❌ [Job Attempt Failed]"))}: [${provider}] Attempt ${job.attemptsMade}/${maxAttempts} failed: ${err instanceof Error ? err.message : err}`
+    console.warn(
+      `${"❌ [Job Attempt Failed]"}: [${provider}] Attempt ${job.attemptsMade}/${maxAttempts} failed: ${err instanceof Error ? err.message : err}`
     )
   }
 
@@ -437,8 +435,8 @@ export async function handleJobFailure(
     const errMsg =
       (err instanceof Error ? err.message : String(err)) || String(err)
 
-    logger.error(
-      `${c.red(c.bold("🚨 [Sync Completely Failed]"))}: [${provider}] Sync failed for "${job.data.mediaTitle}" (User: ${job.data.userId}): ${errMsg}`
+    console.error(
+      `${"🚨 [Sync Completely Failed]"}: [${provider}] Sync failed for "${job.data.mediaTitle}" (User: ${job.data.userId}): ${errMsg}`
     )
 
     let adapter
@@ -462,7 +460,7 @@ export async function handleJobFailure(
         link: "/settings?tab=connections",
       },
     }).catch((notifErr) => {
-      logger.warn(
+      console.warn(
         `Failed to dispatch failure notification: ${notifErr?.message || notifErr}`
       )
     })
@@ -475,7 +473,7 @@ export async function handleJobFailure(
         errorMessage: `Sync failed: ${errMsg}`,
       })
       .catch((err) => {
-        logger.warn("Background operation failed:", err)
+        console.warn("Background operation failed:", err)
       })
   }
 }
@@ -581,8 +579,8 @@ export async function closeConnectionWorkers(): Promise<void> {
   if (isShuttingDown) return
   isShuttingDown = true
 
-  logger.info(
-    `${c.yellow("🛑 [Worker Shutdown]")}: Closing all connection sync workers gracefully...`
+  console.info(
+    `${"🛑 [Worker Shutdown]"}: Closing all connection sync workers gracefully...`
   )
 
   for (const [provider, worker] of workerInstances.entries()) {
@@ -590,7 +588,7 @@ export async function closeConnectionWorkers(): Promise<void> {
       await worker.pause()
       await worker.close()
     } catch (err) {
-      logger.warn(
+      console.warn(
         `Error closing worker for ${provider}: ${err instanceof Error ? err.message : err}`
       )
     }
@@ -598,8 +596,8 @@ export async function closeConnectionWorkers(): Promise<void> {
 
   workerInstances.clear()
   isShuttingDown = false
-  logger.info(
-    `${c.green("✅ [Worker Shutdown]")}: All connection workers closed successfully`
+  console.info(
+    `${"✅ [Worker Shutdown]"}: All connection workers closed successfully`
   )
 }
 

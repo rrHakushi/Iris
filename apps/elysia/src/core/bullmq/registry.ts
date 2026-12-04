@@ -1,8 +1,6 @@
-import { LogFactory } from "@NamelessLiberty/logger"
 import type { BaseBullMQWorker } from "./base.wrk"
 import type { BaseBullMQQueue } from "./base.queue"
 
-const logger = new LogFactory("BullMQ:Registry")
 
 /**
  * Coordinates primary-only BullMQ worker startup and graceful shutdown across the cluster.
@@ -35,7 +33,7 @@ export class BullMQRegistry {
   public static async shutdownAll(): Promise<void> {
     // Step 1: Pause and close all active workers in parallel
     if (this.workers.size > 0) {
-      logger.info(`Shutting down ${this.workers.size} BullMQ worker(s)...`)
+      console.info(`Shutting down ${this.workers.size} BullMQ worker(s)...`)
       await Promise.allSettled([...this.workers].map((w) => w.shutdown()))
       this.workers.clear()
     }

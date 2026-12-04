@@ -114,11 +114,11 @@ export class EleuthiaAuthServ extends BaseService {
             publicKey,
             encryptedPrivateKey,
           })
-          EleuthiaAuthServ.instance.logger.info(
+          console.info(
             `Auto-upgraded encryption keys to RSA-2048 for user ${user.username}`
           )
         } catch (keyErr) {
-          EleuthiaAuthServ.instance.logger.warn(
+          console.warn(
             `Failed to auto-upgrade keys for ${user.username}: ${keyErr}`
           )
         }

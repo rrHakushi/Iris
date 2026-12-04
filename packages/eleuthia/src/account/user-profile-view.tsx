@@ -17,7 +17,6 @@ import {
 import { StatsTab } from "./tabs/stats-tab"
 // @app:borealis:end
 import { ProfileFriendsTab } from "./tabs/friends-tab"
-import { isAppEnabled } from "@/config/enabled-apps"
 import { useTranslations } from "next-intl"
 import { useEleuthiaUserSidebarConfig } from "@NamelessLiberty/eleuthia/config/eleuthia-user-sidebar-config"
 import { SidebarInset, useSidebar } from "@workspace/ui/components/sidebar"
@@ -145,7 +144,7 @@ export function UserProfileView({
           )}
 
           {/* @app:borealis:start */}
-          {isAppEnabled("borealis") && activeTab === "activity" && (
+          {activeTab === "activity" && (
             <ActivityTab
               username={user.username}
               userId={user.id}
@@ -153,7 +152,7 @@ export function UserProfileView({
             />
           )}
 
-          {isAppEnabled("borealis") && activeTab === "lists" && (
+          {activeTab === "lists" && (
             <ListsTab
               username={user.username}
               userId={user.id}
@@ -161,7 +160,7 @@ export function UserProfileView({
             />
           )}
 
-          {isAppEnabled("borealis") && activeTab === "favorites" && (
+          {activeTab === "favorites" && (
             <FavoritesTab
               username={user.username}
               userId={user.id}
@@ -179,7 +178,7 @@ export function UserProfileView({
           )}
 
           {/* @app:borealis:start */}
-          {isAppEnabled("borealis") && activeTab === "stats" && (
+          {activeTab === "stats" && (
             <StatsTab
               username={user.username}
               userId={user.id}

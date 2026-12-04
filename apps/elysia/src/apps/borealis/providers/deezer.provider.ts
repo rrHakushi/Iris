@@ -1,8 +1,6 @@
 import { BOREALIS_LIMITS, BOREALIS_PROVIDERS } from "../constants"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
 
-const _logger = new LogFactory("Borealis:Provider:Deezer")
 
 export interface DeezerTrackPayload {
   id: number

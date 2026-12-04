@@ -3,7 +3,6 @@ import Image from "next/image"
 import { useTranslations } from "next-intl"
 import { type IRISBitFieldResolvable } from "@NamelessLiberty/permissions"
 import { cn } from "@workspace/ui/lib/utils"
-import { isAppEnabled } from "./enabled-apps"
 
 export interface IrisApp {
   id: string
@@ -185,7 +184,7 @@ export function getIrisApps(t: (key: string) => string): IrisApp[] {
     //   descriptionShort: "Financial tracking",
     // },
   ]
-  return apps.filter((app) => isAppEnabled(app.id))
+  return apps
 }
 
 export function useIrisApps(): IrisApp[] {

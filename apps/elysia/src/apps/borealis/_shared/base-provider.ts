@@ -1,15 +1,12 @@
 import { BOREALIS_PROVIDERS } from "../constants"
-import { LogFactory } from "@NamelessLiberty/logger"
 
 /**
  * Abstract base class for external metadata providers (AniList, TVDB, IGDB, Deezer, Google Books, AnimeMapping).
  * Provides unified structured logging, timeout-bounded HTTP JSON fetching, and normalized error handling.
  */
 export abstract class BaseMediaProvider {
-  protected readonly logger: LogFactory
 
   protected constructor(providerName: string) {
-    this.logger = new LogFactory(`Provider:${providerName}`)
   }
 
   /**
@@ -36,7 +33,7 @@ export abstract class BaseMediaProvider {
       const data = (await response.json()) as T
       return { ok: true, status: response.status, data }
     } catch (err) {
-      this.logger.warn(
+      console.warn(
         `HTTP request failed for ${url}: ${err instanceof Error ? err.message : String(err)}`
       )
       return { ok: false, status: 0, data: null }

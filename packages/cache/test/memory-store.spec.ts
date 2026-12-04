@@ -1,5 +1,4 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
+import { describe, it, expect } from "bun:test"
 import { MemoryStore } from "../src/core/memory-store"
 
 describe("MemoryStore", () => {
@@ -8,7 +7,7 @@ describe("MemoryStore", () => {
     try {
       await store.set("test:key", { foo: "bar" })
       const result = await store.get<{ foo: string }>("test:key")
-      assert.deepEqual(result, { foo: "bar" })
+      expect(result).toEqual({ foo: "bar" })
     } finally {
       await store.close()
     }
@@ -18,7 +17,7 @@ describe("MemoryStore", () => {
     const store = new MemoryStore()
     try {
       const result = await store.get("non-existent")
-      assert.equal(result, null)
+      expect(result).toBe(null)
     } finally {
       await store.close()
     }
@@ -28,8 +27,8 @@ describe("MemoryStore", () => {
     const store = new MemoryStore()
     try {
       await store.set("exists:key", 123)
-      assert.equal(await store.has("exists:key"), true)
-      assert.equal(await store.has("not:exists"), false)
+      expect(await store.has("exists:key")).toBe(true)
+      expect(await store.has("not:exists")).toBe(false)
     } finally {
       await store.close()
     }
@@ -42,11 +41,11 @@ describe("MemoryStore", () => {
       await store.set("del:key2", "val2")
 
       const deletedOne = await store.del("del:key1")
-      assert.equal(deletedOne, 1)
-      assert.equal(await store.get("del:key1"), null)
+      expect(deletedOne).toBe(1)
+      expect(await store.get("del:key1")).toBe(null)
 
       const deletedMany = await store.del(["del:key2", "del:nonexistent"])
-      assert.equal(deletedMany, 1)
+      expect(deletedMany).toBe(1)
     } finally {
       await store.close()
     }
@@ -61,7 +60,7 @@ describe("MemoryStore", () => {
       ])
 
       const results = await store.mget<string>(["m:1", "m:2", "m:missing"])
-      assert.deepEqual(results, ["one", "two", null])
+      expect(results).toEqual(["one", "two", null])
     } finally {
       await store.close()
     }
@@ -76,9 +75,9 @@ describe("MemoryStore", () => {
 
       await store.clear("user:*")
 
-      assert.equal(await store.get("user:1"), null)
-      assert.equal(await store.get("user:2"), null)
-      assert.equal(await store.get("post:1"), "Post 1")
+      expect(await store.get("user:1")).toBe(null)
+      expect(await store.get("user:2")).toBe(null)
+      expect(await store.get("post:1")).toBe("Post 1")
     } finally {
       await store.close()
     }
@@ -88,10 +87,10 @@ describe("MemoryStore", () => {
     const store = new MemoryStore()
     try {
       await store.set("expire:key", "short-lived", 0.05) // 50ms
-      assert.equal(await store.get("expire:key"), "short-lived")
+      expect(await store.get("expire:key")).toBe("short-lived")
 
       await new Promise((resolve) => setTimeout(resolve, 80))
-      assert.equal(await store.get("expire:key"), null)
+      expect(await store.get("expire:key")).toBe(null)
     } finally {
       await store.close()
     }

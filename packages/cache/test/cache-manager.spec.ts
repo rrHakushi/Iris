@@ -1,5 +1,4 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
+import { describe, it, expect } from "bun:test"
 import { CacheManager } from "../src/core/cache-manager"
 import { MissingEnvError } from "../src/errors"
 import { resolveCacheOptions } from "../src/utils/env"
@@ -10,19 +9,16 @@ describe("CacheManager", () => {
     try {
       delete Bun.env["REDIS_HOST"]
 
-      assert.throws(
-        () => {
-          resolveCacheOptions({ autoEnv: true })
-        },
-        (err: Error) => {
-          assert.equal(err instanceof MissingEnvError, true)
-          assert.equal(
-            (err as MissingEnvError).missingVariables.includes("REDIS_HOST"),
-            true
-          )
-          return true
-        }
-      )
+      let caught: unknown
+      try {
+        resolveCacheOptions({ autoEnv: true })
+      } catch (err) {
+        caught = err
+      }
+      expect(caught instanceof MissingEnvError).toBe(true)
+      expect(
+        (caught as MissingEnvError).missingVariables.includes("REDIS_HOST")
+      ).toBe(true)
     } finally {
       if (originalHost !== undefined) Bun.env["REDIS_HOST"] = originalHost
     }
@@ -44,8 +40,8 @@ describe("CacheManager", () => {
     try {
       await cache.set("hero:1", { name: "Iris" })
       const result = await cache.get<{ name: string }>("hero:1")
-      assert.deepEqual(result, { name: "Iris" })
-      assert.equal(cache.activeStoreName, "memory")
+      expect(result).toEqual({ name: "Iris" })
+      expect(cache.activeStoreName).toBe("memory")
     } finally {
       await cache.close()
     }
@@ -84,12 +80,12 @@ describe("CacheManager", () => {
       ])
 
       // Factory should have only executed once!
-      assert.equal(factoryExecutionCount, 1)
-      assert.deepEqual(results[0], { count: 1, data: "computed" })
-      assert.deepEqual(results[1], { count: 1, data: "computed" })
-      assert.deepEqual(results[2], { count: 1, data: "computed" })
-      assert.deepEqual(results[3], { count: 1, data: "computed" })
-      assert.deepEqual(results[4], { count: 1, data: "computed" })
+      expect(factoryExecutionCount).toBe(1)
+      expect(results[0]).toEqual({ count: 1, data: "computed" })
+      expect(results[1]).toEqual({ count: 1, data: "computed" })
+      expect(results[2]).toEqual({ count: 1, data: "computed" })
+      expect(results[3]).toEqual({ count: 1, data: "computed" })
+      expect(results[4]).toEqual({ count: 1, data: "computed" })
     } finally {
       await cache.close()
     }
@@ -111,9 +107,9 @@ describe("CacheManager", () => {
       const userCache = cache.withNamespace("users")
       await userCache.set("profile:100", { username: "alex" })
 
-      assert.deepEqual(await userCache.get("profile:100"), { username: "alex" })
+      expect(await userCache.get("profile:100")).toEqual({ username: "alex" })
       // Root cache should have the key prefixed
-      assert.deepEqual(await cache.get("users:profile:100"), {
+      expect(await cache.get("users:profile:100")).toEqual({
         username: "alex",
       })
     } finally {
@@ -137,12 +133,12 @@ describe("CacheManager", () => {
       await cache.set("item:1", "A")
       await cache.set("item:2", "B")
 
-      assert.equal(await cache.has("item:1"), true)
+      expect(await cache.has("item:1")).toBe(true)
       await cache.del("item:1")
-      assert.equal(await cache.has("item:1"), false)
+      expect(await cache.has("item:1")).toBe(false)
 
       await cache.clear()
-      assert.equal(await cache.has("item:2"), false)
+      expect(await cache.has("item:2")).toBe(false)
     } finally {
       await cache.close()
     }

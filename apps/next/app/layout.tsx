@@ -7,7 +7,6 @@ import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getMessages } from "next-intl/server"
 import { Providers } from "@/components/providers"
 import { TauriTitlebar } from "@/components/tauri-titlebar"
-import { getRuntimeEnabledApps } from "@/config/enabled-apps-server"
 import { Metadata, Viewport } from "next"
 
 export const dynamic = "force-dynamic"
@@ -68,7 +67,6 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   const [locale, messages] = await Promise.all([getLocale(), getMessages()])
-  const enabledApps = getRuntimeEnabledApps()
 
   return (
     <html
@@ -88,7 +86,7 @@ export default async function RootLayout({
       >
         <NextIntlClientProvider locale={locale} messages={messages}>
           <TauriTitlebar />
-          <Providers enabledApps={enabledApps}>{children}</Providers>
+          <Providers>{children}</Providers>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1,9 +1,7 @@
 import { CACHE_TTL } from "../../../constants"
 import { cache } from "../../../core/utils/cache"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory("Borealis:Provider:AnimeMapping")
 
 export interface AnimeMappingEntry {
   anilistId?: number
@@ -81,8 +79,8 @@ export class AnimeMappingProvider extends BaseMediaProvider {
       let bangumiItems = await cache.get<BangumiRawItem[]>(CACHE_KEY_BANGUMI)
 
       if (!fribbData) {
-        logger.info(
-          `${c.cyan("📥 [Fribb Mapping]")}: Fetching anime-lists database from GitHub...`
+        console.info(
+          `${"📥 [Fribb Mapping]"}: Fetching anime-lists database from GitHub...`
         )
         const res = await fetch(
           "https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json"
@@ -95,16 +93,16 @@ export class AnimeMappingProvider extends BaseMediaProvider {
               fribbData,
               CACHE_TTL.THREE_DAYS_SECONDS
             ) // 3 days TTL
-            logger.info(
-              `${c.green("✅ [Fribb Mapping]")}: Cached ${fribbData.length} mappings`
+            console.info(
+              `${"✅ [Fribb Mapping]"}: Cached ${fribbData.length} mappings`
             )
           }
         }
       }
 
       if (!bangumiItems) {
-        logger.info(
-          `${c.cyan("📥 [Bangumi Mapping]")}: Fetching bangumi-data database from GitHub...`
+        console.info(
+          `${"📥 [Bangumi Mapping]"}: Fetching bangumi-data database from GitHub...`
         )
         const res = await fetch(
           "https://raw.githubusercontent.com/bangumi-data/bangumi-data/master/dist/data.json"
@@ -118,8 +116,8 @@ export class AnimeMappingProvider extends BaseMediaProvider {
               bangumiItems,
               CACHE_TTL.THREE_DAYS_SECONDS
             )
-            logger.info(
-              `${c.green("✅ [Bangumi Mapping]")}: Cached ${bangumiItems.length} mappings`
+            console.info(
+              `${"✅ [Bangumi Mapping]"}: Cached ${bangumiItems.length} mappings`
             )
           }
         }
@@ -152,7 +150,7 @@ export class AnimeMappingProvider extends BaseMediaProvider {
         }
       }
     } catch (err) {
-      logger.warn(
+      console.warn(
         `Failed to load remote mappings: ${err instanceof Error ? err.message : err}`
       )
     }

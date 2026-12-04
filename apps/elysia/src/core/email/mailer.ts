@@ -2,11 +2,9 @@ import React from "react"
 import nodemailer from "nodemailer"
 import type { Transporter } from "nodemailer"
 import { render } from "@react-email/render"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import { EMAIL_EXPIRY_MINUTES } from "../../constants"
 import { MfaVerificationEmail, PasswordResetEmail } from "./templates/index"
 
-const logger = new LogFactory("Mailer")
 
 export interface SendMailParams {
   to: string
@@ -39,7 +37,7 @@ export function getTransporter(): Transporter | null {
     secure: port === "465",
     auth: { user, pass },
   })
-  logger.info(`SMTP client configured for ${c.cyan(`${host}:${port}`)}`)
+  console.info(`SMTP client configured for ${`${host}:${port}`}`)
 
   return transporter
 }
@@ -77,10 +75,10 @@ export async function sendDirectMail({
         html,
         text,
       })
-      logger.info(`Email dispatched successfully to ${c.cyan(to)} (${subject})`)
+      console.info(`Email dispatched successfully to ${to} (${subject})`)
       return true
     } catch (error) {
-      logger.error(
+      console.error(
         `Failed to dispatch email to ${to}:`,
         error instanceof Error ? error.message : error
       )
@@ -90,14 +88,14 @@ export async function sendDirectMail({
 
   // Development Console Outbox Fallback
   console.log(`
-${c.yellow(c.bold("========================================="))}
-${c.yellow(c.bold("[DEV MAIL OUTBOX]"))}
-${c.bold("To:")}      ${c.cyan(to)}
-${c.bold("From:")}    ${c.dim(from)}
-${c.bold("Subject:")} ${c.green(subject)}
+${"========================================="}
+${"[DEV MAIL OUTBOX]"}
+${"To:"}      ${to}
+${"From:"}    ${from}
+${"Subject:"} ${subject}
 -----------------------------------------
 ${text.trim()}
-${c.yellow(c.bold("========================================="))}
+${"========================================="}
 `)
 
   return true

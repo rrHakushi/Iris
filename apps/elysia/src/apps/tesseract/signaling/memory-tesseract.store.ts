@@ -1,4 +1,3 @@
-import { EventEmitter } from "node:events"
 import type { TesseractPeer } from "@NamelessLiberty/shared"
 import { TIME } from "../constants"
 import type { BusEnvelope, TesseractStore } from "./tesseract.store"
@@ -9,10 +8,10 @@ export class MemoryTesseractStore implements TesseractStore {
   private roomPeers = new Map<string, Map<string, TesseractPeer>>()
   private alivePeers = new Map<string, { roomId: string; expiresAt: number }>()
   private sseSecrets = new Map<string, string>()
-  private emitter = new EventEmitter()
+  private onBus: (envelope: BusEnvelope) => void
 
   constructor(onBus: (envelope: BusEnvelope) => void) {
-    this.emitter.on("bus", onBus)
+    this.onBus = onBus
   }
 
   reset() {
@@ -97,6 +96,6 @@ export class MemoryTesseractStore implements TesseractStore {
   }
 
   async publishBus(envelope: BusEnvelope): Promise<void> {
-    this.emitter.emit("bus", envelope)
+    this.onBus(envelope)
   }
 }

@@ -1,4 +1,3 @@
-import { LogFactory } from "@NamelessLiberty/logger"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
 import { PAGINATION } from "../../constants"
 import { Forbidden } from "../errors/http-errors"
@@ -10,12 +9,10 @@ import { cache } from "../utils/cache"
  * and controlled access to the existing `@NamelessLiberty/cache` manager.
  */
 export abstract class BaseService {
-  protected readonly logger: LogFactory
   protected readonly cache = cache
 
   protected constructor(loggerName: string) {
     // Step 1: Bind a scoped LogFactory instance for the concrete service
-    this.logger = new LogFactory(loggerName)
   }
 
   /**

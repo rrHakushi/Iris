@@ -1,10 +1,8 @@
 import { TIME, MATH, BOREALIS_MATH } from "../constants"
 import { prisma } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import { executeMediaUpdate } from "./media.queue"
 import type { MediaType } from "./media.queue"
 
-const logger = new LogFactory("Borealis:FullUpdate")
 
 export type FullUpdateStageKey =
   "books" | "games" | "tv" | "movies" | "manga" | "anime"
@@ -355,8 +353,8 @@ class BorealisFullUpdateManager {
       "warn",
       "Cancellation requested. Stopping after current item finishes..."
     )
-    logger.warn(
-      `${c.yellow("🛑 [FullUpdate]")} Cancellation requested by admin`
+    console.warn(
+      `${"🛑 [FullUpdate]"} Cancellation requested by admin`
     )
     return { cancelled: true, status: this.getStatus() }
   }
@@ -458,8 +456,8 @@ class BorealisFullUpdateManager {
         }
       }
 
-      logger.info(
-        `${c.cyan("🚀 [FullUpdate]")} Loaded counts across ${selectedTargets.length} media types; starting sequential execution...`
+      console.info(
+        `${"🚀 [FullUpdate]"} Loaded counts across ${selectedTargets.length} media types; starting sequential execution...`
       )
 
       for (const target of selectedTargets) {
@@ -485,7 +483,7 @@ class BorealisFullUpdateManager {
       this.error =
         (err instanceof Error ? err.message : String(err)) || String(err)
       this.pushLog("error", `Fatal error: ${this.error}`)
-      logger.error(`${c.red("❌ [FullUpdate Fatal]")}: ${this.error}`)
+      console.error(`${"❌ [FullUpdate Fatal]"}: ${this.error}`)
     }
   }
 }

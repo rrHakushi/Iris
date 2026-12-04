@@ -5,10 +5,8 @@ import {
   CACHE_TTL,
 } from "../constants"
 import { HTTP_STATUS } from "../../../constants"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory("Borealis:Provider:IGDB")
 
 export interface IgdbSearchPreview {
   id: number
@@ -168,7 +166,7 @@ export class IGDBProvider extends BaseMediaProvider {
         const retryAfter =
           Number(res.headers.get("Retry-After")) ||
           BOREALIS_PROVIDERS.DEFAULT_RETRY_AFTER_SECONDS
-        logger.warn(`IGDB HTTP 429. Backing off for ${retryAfter}s...`)
+        console.warn(`IGDB HTTP 429. Backing off for ${retryAfter}s...`)
         await new Promise((r) => setTimeout(r, retryAfter * TIME.MS_PER_SECOND))
         return this.searchGames(query, limit)
       }
@@ -180,7 +178,7 @@ export class IGDBProvider extends BaseMediaProvider {
 
       return items.filter((g) => Boolean(g && typeof g.id === "number"))
     } catch (err) {
-      logger.error(
+      console.error(
         `searchGames failed: ${err instanceof Error ? err.message : String(err)}`
       )
       return []

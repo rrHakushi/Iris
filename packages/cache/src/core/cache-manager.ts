@@ -1,5 +1,4 @@
-import { EventEmitter } from "node:events"
-import type { Redis as RedisClient } from "ioredis"
+import type { RedisClient } from "bun"
 import { CacheError, RedisConnectionError } from "../errors.js"
 import type {
   CacheEvents,
@@ -17,46 +16,48 @@ import { defaultSerializer, type ISerializer } from "./serializer.js"
 /**
  * Interface merging for strictly typed EventEmitter on CacheManager.
  */
-export interface CacheManager {
-  /**
-   * Registers a listener for cache lifecycle events.
-   * @param event - Lifecycle event name
-   * @param listener - Event callback function
-   */
-  on<U extends keyof CacheEvents>(event: U, listener: CacheEvents[U]): this
+export class CacheManager {
+  private readonly listeners = new Map<
+    keyof CacheEvents,
+    Set<(...args: any[]) => void>
+  >()
 
-  /**
-   * Emits a typed cache lifecycle event.
-   * @param event - Lifecycle event name
-   * @param args - Event parameters
-   */
-  emit<U extends keyof CacheEvents>(
+  public on<U extends keyof CacheEvents>(
+    event: U,
+    listener: CacheEvents[U]
+  ): this {
+    let set = this.listeners.get(event)
+    if (!set) {
+      set = new Set()
+      this.listeners.set(event, set)
+    }
+    set.add(listener as (...args: any[]) => void)
+    return this
+  }
+
+  public off<U extends keyof CacheEvents>(
+    event: U,
+    listener: CacheEvents[U]
+  ): this {
+    this.listeners.get(event)?.delete(listener as (...args: any[]) => void)
+    return this
+  }
+
+  public emit<U extends keyof CacheEvents>(
     event: U,
     ...args: Parameters<CacheEvents[U]>
-  ): boolean
-}
+  ): boolean {
+    const set = this.listeners.get(event)
+    if (!set || set.size === 0) return false
+    for (const listener of set) {
+      listener(...args)
+    }
+    return true
+  }
 
-/**
- * Main cache orchestrator managing Redis connectivity with automatic in-memory fallback,
- * cache stampede (thundering herd) protection, namespaces, and lifecycle event telemetry.
- *
- * @example
- * ```typescript
- * const cache = new CacheManager({
- *   redis: { host: 'localhost', port: 6379 },
- *   defaultTtlSeconds: 300,
- *   fallbackToMemory: true,
- * });
- *
- * // Standard operations
- * await cache.set('key', { message: 'hello' });
- * const val = await cache.get<{ message: string }>('key');
- *
- * // Stampede-protected get-or-set
- * const user = await cache.getOrSet('user:1', async () => fetchUser(1), 600);
- * ```
- */
-export class CacheManager extends EventEmitter {
+  public listenerCount(event: keyof CacheEvents): number {
+    return this.listeners.get(event)?.size ?? 0
+  }
   /**
    * Normalized cache options.
    */
@@ -115,7 +116,6 @@ export class CacheManager extends EventEmitter {
       status: CacheStatus
     }
   ) {
-    super()
     this.options = resolveCacheOptions(options)
     this.serializer = serializer
 

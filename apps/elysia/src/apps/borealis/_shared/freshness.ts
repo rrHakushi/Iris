@@ -1,9 +1,7 @@
 import { BOREALIS_TIME, TIME } from "../constants"
 import { prisma, toDate, normalizeMediaStatus } from "@NamelessLiberty/db"
-import { LogFactory } from "@NamelessLiberty/logger"
 import type { MediaType } from "../sync/media.queue"
 
-const logger = new LogFactory("Borealis:Freshness")
 
 export interface FreshnessRecord {
   updatedAt?: Date | string | null
@@ -263,7 +261,7 @@ export async function getEntityFreshness(
   try {
     record = await fetchFreshnessRecord(mediaType, mediaId)
   } catch (err) {
-    logger.warn(
+    console.warn(
       `Failed to query ${mediaType} #${mediaId} for freshness check: ${err instanceof Error ? err.message : err}`
     )
     return {

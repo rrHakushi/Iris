@@ -1,4 +1,4 @@
-import type { RedisOptions } from "ioredis"
+import type { RedisOptions } from "bun"
 
 /**
  * Basic JSON-compatible primitive value (string, number, boolean, or null).
@@ -35,11 +35,34 @@ export type CacheStatus = "redis" | "memory" | "connecting" | "error"
 /**
  * Configuration options for the Redis connection.
  */
-export interface RedisConfig extends Omit<RedisOptions, "keyPrefix"> {
+export interface RedisConfig extends RedisOptions {
   /**
    * Redis connection URI (e.g. `redis://:password@localhost:6379/0`).
    */
   url?: string
+  /**
+   * Redis server hostname.
+   * @default "localhost"
+   */
+  host?: string
+  /**
+   * Redis server port.
+   * @default 6379
+   */
+  port?: number
+  /**
+   * Redis authentication username.
+   */
+  username?: string
+  /**
+   * Redis authentication password.
+   */
+  password?: string
+  /**
+   * Redis logical database index.
+   * @default 0
+   */
+  db?: number
   /**
    * Connection timeout in milliseconds before failing or triggering fallback.
    * @default 5000

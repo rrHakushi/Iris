@@ -1,9 +1,7 @@
 import { BOREALIS_LIMITS, TIME, BOREALIS_PROVIDERS } from "../constants"
 import { HTTP_STATUS } from "../../../constants"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseMediaProvider } from "../_shared/base-provider"
 
-const logger = new LogFactory("Borealis:Provider:TheTVDB")
 
 export function normalizeTvdbImageUrl(url?: string | null): string | null {
   if (!url) return null
@@ -296,7 +294,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
       const results = await this.fetchJson<TvdbSearchItem[]>(url)
       return Array.isArray(results) ? results : []
     } catch (err) {
-      logger.error(
+      console.error(
         `searchTvSeries failed: ${err instanceof Error ? err.message : String(err)}`
       )
       return []
@@ -322,7 +320,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
       const results = await this.fetchJson<TvdbSearchItem[]>(url)
       return Array.isArray(results) ? results : []
     } catch (err) {
-      logger.error(
+      console.error(
         `searchMovies failed: ${err instanceof Error ? err.message : String(err)}`
       )
       return []

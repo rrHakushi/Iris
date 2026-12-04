@@ -643,7 +643,7 @@ export class ReliquaryServ extends BaseService {
 
     if (user && !opts?.skipVisitTracking) {
       this.recordRecentVisit(user.id, doc.id, null).catch((err) => {
-        this._instance.logger.warn(
+        console.warn(
           `Failed to record visit for doc ${doc.id}: ${err}`
         )
       })
@@ -928,7 +928,7 @@ export class ReliquaryServ extends BaseService {
 
     if (user) {
       this.recordRecentVisit(user.id, doc.id, page.id).catch((err) => {
-        this._instance.logger.warn(
+        console.warn(
           `Failed to record visit for page ${page.id}: ${err}`
         )
       })

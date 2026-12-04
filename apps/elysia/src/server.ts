@@ -18,14 +18,9 @@ import {
 } from "elysia-nazli"
 import type { RedisClientLike } from "elysia-nazli"
 import { redisStore } from "elysia-nazli/redis"
-import Redis from "ioredis"
-import {
-  generateControllersManifest,
-  isElysiaAppEnabled,
-} from "./core/plugins/controllers"
+import { RedisClient } from "bun"
 import { resolveSessionFromRequest } from "./core/plugins/session"
 import { isHttpError } from "./core/errors/http-errors"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { wsHub } from "./core/ws/ws.serv"
 import type { IrisWebSocket } from "./core/ws/ws.serv"
 import {
@@ -35,8 +30,7 @@ import {
 import { HTTP_STATUS, SERVER_LIMITS, TIME, WS_CLOSE_CODE } from "./constants"
 import { ActivityServ } from "./apps/eleuthia/activity/activity.serv"
 import { MediaQueueManager } from "./apps/borealis/sync/media.queue"
-import { controllers } from "./apps/controllers.generated"
-import type { ControllersApp } from "./apps/controllers.generated"
+import { apps } from "./apps"
 import { websocket } from "elysia/websocket"
 
 declare global {
@@ -53,22 +47,10 @@ if (!("toJSON" in BigInt.prototype)) {
     }
 }
 
-const logger = new LogFactory("Elysia:Server")
 const authTimeouts = new WeakMap<object, ReturnType<typeof setTimeout>>()
 
 const isTest = Bun.env.BUN_ENV === "test" || Bun.env.NODE_ENV === "test"
 const isDev = Bun.env.BUN_ENV !== "production"
-
-// In development, auto-sync static controllers manifest when running against source
-if (isDev && !isTest) {
-  try {
-    generateControllersManifest()
-  } catch (err) {
-    logger.warn(
-      `Failed to auto-sync controllers manifest: ${err instanceof Error ? err.message : err}`
-    )
-  }
-}
 
 function extractPathname(url: string): string {
   const schemeIdx = url.indexOf("://")
@@ -103,36 +85,25 @@ if (isDev) {
   allowedOrigins.add("http://127.0.0.1:4000")
 }
 
-const ELYSIA_APP_PREFIXES = new Set([
-  "akaromi",
-  "borealis",
-  "eleuthia",
-  "kiroshi",
-  "reliquary",
-  "servarr",
-  "tesseract",
-])
-
 function createRateLimitPlugin() {
   const redisHost = Bun.env.REDIS_HOST
   const redisPort = Number(Bun.env.REDIS_PORT || 0)
 
   const useRedis = !isTest && Boolean(redisHost && redisPort)
+  const auth = Bun.env.REDIS_PASSWORD
+    ? `:${encodeURIComponent(Bun.env.REDIS_PASSWORD)}@`
+    : ""
+  const db = Number(Bun.env.REDIS_DB || 0)
+  const redisUrl = `redis://${auth}${redisHost}:${redisPort}/${Number.isFinite(db) ? db : 0}`
+
   const store = useRedis
     ? redisStore({
-        client: new Redis({
-          host: redisHost,
-          port: redisPort,
-          ...(Bun.env.REDIS_PASSWORD
-            ? { password: Bun.env.REDIS_PASSWORD }
-            : {}),
-          db: Number(Bun.env.REDIS_DB || 0),
-          lazyConnect: true,
-          maxRetriesPerRequest: 1,
-          enableReadyCheck: false,
+        client: new RedisClient(redisUrl, {
+          maxRetries: 1,
+          enableOfflineQueue: false,
         }) as unknown as RedisClientLike,
         prefix: "iris:rl",
-        adapter: "ioredis",
+        adapter: "bun",
       })
     : memoryStore({ maxEntries: 50_000 })
 
@@ -190,25 +161,23 @@ if (!isTest) {
     })
   )
 
-  if (isElysiaAppEnabled("eleuthia")) {
-    baseApp.use(
-      cron({
-        name: "activity-retention-cleanup",
-        pattern: Patterns.everyDayAt("03:00"),
-        run: async () => {
-          try {
-            await ActivityServ.purgeOldActivities(TIME.DAYS_PER_MONTH)
-          } catch (err) {
-            logger.warn(
-              `Activity retention cron failed: ${err instanceof Error ? err.message : err}`
-            )
-          }
-        },
-      })
-    )
-  }
+  baseApp.use(
+    cron({
+      name: "activity-retention-cleanup",
+      pattern: Patterns.everyDayAt("03:00"),
+      run: async () => {
+        try {
+          await ActivityServ.purgeOldActivities(TIME.DAYS_PER_MONTH)
+        } catch (err) {
+          console.warn(
+            `Activity retention cron failed: ${err instanceof Error ? err.message : err}`
+          )
+        }
+      },
+    })
+  )
 
-  if (isElysiaAppEnabled("borealis") && !isDev) {
+  if (!isDev) {
     baseApp.use(
       cron({
         name: "borealis-weekly-active-sync",
@@ -217,7 +186,7 @@ if (!isTest) {
           try {
             await MediaQueueManager.triggerActiveMediaSync()
           } catch (err) {
-            logger.warn(
+            console.warn(
               `Borealis weekly active sync cron failed: ${err instanceof Error ? err.message : err}`
             )
           }
@@ -228,20 +197,6 @@ if (!isTest) {
 }
 
 export const app = baseApp
-  .onRequest(({ request, set }) => {
-    const pathname = extractPathname(request.url)
-    const slashIdx = pathname.indexOf("/", 1)
-    const seg = (
-      slashIdx === -1 ? pathname.slice(1) : pathname.slice(1, slashIdx)
-    ).toLowerCase()
-    if (seg && ELYSIA_APP_PREFIXES.has(seg) && !isElysiaAppEnabled(seg)) {
-      set.status = HTTP_STATUS.NOT_FOUND
-      return new Response(JSON.stringify({ error: "App is disabled" }), {
-        status: HTTP_STATUS.NOT_FOUND,
-        headers: { "Content-Type": "application/json" },
-      })
-    }
-  })
   .use(
     cors({
       origin: (request: Request): boolean => {
@@ -272,12 +227,12 @@ export const app = baseApp
     // 1. Custom RFC 9457 HttpErrors (4xx, 5xx)
     if (isHttpError(error)) {
       if (error.status >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
-        logger.error(
+        console.error(
           `${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`,
           error.cause ?? error.stack
         )
       } else {
-        logger.warn(
+        console.warn(
           `${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`
         )
       }
@@ -286,7 +241,7 @@ export const app = baseApp
 
     // 2. TypeBox / Schema Validation errors
     if (error instanceof ValidationError) {
-      logger.warn(`${method} ${url} -> 422 [validation]: ${error.message}`)
+      console.warn(`${method} ${url} -> 422 [validation]: ${error.message}`)
       set.status = HTTP_STATUS.UNPROCESSABLE_ENTITY
       return {
         type: "validation",
@@ -299,12 +254,12 @@ export const app = baseApp
 
     // 3. Built-in 404 Route Not Found
     if (error instanceof NotFound) {
-      logger.warn(`${method} ${url} -> 404 [not-found]: Route not found`)
+      console.warn(`${method} ${url} -> 404 [not-found]: Route not found`)
       return error.toResponse()
     }
 
     // 4. Uncaught server exceptions
-    logger.error(`${method} ${url} -> 500 [internal-error]:`, error)
+    console.error(`${method} ${url} -> 500 [internal-error]:`, error)
     set.status = HTTP_STATUS.INTERNAL_SERVER_ERROR
     return {
       type: "internal-server-error",
@@ -319,7 +274,7 @@ export const app = baseApp
             : String(error),
     }
   })
-  .use(controllers as unknown as Elysia)
+  .use(apps)
   .use(
     openapi({
       provider: "scalar",
@@ -375,7 +330,7 @@ export const app = baseApp
       if (authenticatedUserId) {
         wsHub.register(conn, authenticatedUserId)
         if (isDev) {
-          logger.info(`WebSocket connected: user ${authenticatedUserId}`)
+          console.info(`WebSocket connected: user ${authenticatedUserId}`)
         }
         wsHub.send(conn, "auth:success", { userId: authenticatedUserId })
       } else {
@@ -408,7 +363,7 @@ export const app = baseApp
       const hadUser = wsHub.hasConnection(conn)
       wsHub.unregister(conn)
       if (hadUser && isDev) {
-        logger.info("WebSocket disconnected")
+        console.info("WebSocket disconnected")
       }
     },
   })
@@ -470,7 +425,7 @@ export const app = baseApp
     },
   })
 
-export type App = ControllersApp
+export type App = typeof app
 
 /**
  * Starts listening for incoming HTTP connections.
@@ -492,9 +447,9 @@ export function startServer(port?: number) {
     },
     ({ hostname, port }) => {
       const host = hostname === "0.0.0.0" ? "localhost" : hostname
-      logger.info(`Server ${process.pid} listening on http://${host}:${port}`)
-      logger.info(`Server ${process.pid} loaded ${app.routes.length} routes`)
-      logger.info(`OpenAPI docs available at http://${host}:${port}/openapi`)
+      console.info(`Server ${process.pid} listening on http://${host}:${port}`)
+      console.info(`Server ${process.pid} loaded ${app.routes.length} routes`)
+      console.info(`OpenAPI docs available at http://${host}:${port}/openapi`)
     }
   )
 }

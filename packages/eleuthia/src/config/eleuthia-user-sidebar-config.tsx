@@ -2,7 +2,6 @@
 
 import React, { useMemo } from "react"
 import type { SidebarConfig } from "@/types/sidebar-config"
-import { isAppEnabled } from "@/config/enabled-apps"
 import {
   IconLayoutDashboard,
   IconPlayerPlay,
@@ -48,15 +47,7 @@ export function getEleuthiaUserSidebarConfig({
 
   const targetId = userId || username
   const userBaseHref = `/eleuthia/users/${targetId}`
-  const borealisEnabled = isAppEnabled("borealis")
-  const visibleTabs = ELEUTHIA_USER_TABS.filter(
-    (tab) =>
-      borealisEnabled ||
-      (tab.id !== "activity" &&
-        tab.id !== "lists" &&
-        tab.id !== "favorites" &&
-        tab.id !== "stats")
-  )
+  const visibleTabs = ELEUTHIA_USER_TABS
 
   return [
     // ----------------------------------------------------

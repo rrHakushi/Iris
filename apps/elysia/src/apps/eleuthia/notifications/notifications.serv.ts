@@ -7,12 +7,10 @@ import type {
   NotificationPriority,
   NotificationActionStatus,
 } from "@NamelessLiberty/db"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { BaseService } from "../../../core/base/base.serv"
 import { NotFound } from "../../../core/errors/http-errors"
 import { wsHub } from "../../../core/ws/ws.serv"
 
-const logger = new LogFactory("EleuthiaNotifications")
 
 export interface ActionInputDefinition {
   id: string
@@ -219,7 +217,7 @@ export class EleuthiaNotificationsServ extends BaseService {
     const userPublicKey = user?.publicKey?.trim()
     if (!userPublicKey || !userPublicKey.includes("BEGIN")) {
       const msg = `User ${params.userId} does not have a valid RSA public key (found: ${userPublicKey ? "legacy/invalid" : "none"}).`
-      logger.warn(`[EleuthiaNotifications] ${msg}`)
+      console.warn(`[EleuthiaNotifications] ${msg}`)
       throw new Error(msg)
     }
 
@@ -247,14 +245,14 @@ export class EleuthiaNotificationsServ extends BaseService {
       try {
         listener(notification)
       } catch (err) {
-        logger.warn(`Error in notification send listener: ${err}`)
+        console.warn(`Error in notification send listener: ${err}`)
       }
     }
 
     try {
       wsHub.sendToUser(params.userId, "notification:new", { notification })
     } catch (err) {
-      logger.warn(
+      console.warn(
         `Failed to dispatch real-time notification over WebSocket: ${err}`
       )
     }
@@ -413,7 +411,7 @@ export class EleuthiaNotificationsServ extends BaseService {
             : Buffer.from(secretKey).toString("utf8")
         )
       } catch (err) {
-        logger.warn(`Failed to decrypt notification ${notification.id}: ${err}`)
+        console.warn(`Failed to decrypt notification ${notification.id}: ${err}`)
       }
     }
 
@@ -549,7 +547,7 @@ export class EleuthiaNotificationsServ extends BaseService {
             await import("../../borealis/other/other.serv")
           await BorealisOtherServ.forkItem(userId, Number(otherId), isAdmin)
         } catch (forkErr) {
-          logger.warn(`Failed to fork item on notification action: ${forkErr}`)
+          console.warn(`Failed to fork item on notification action: ${forkErr}`)
         }
       }
     }

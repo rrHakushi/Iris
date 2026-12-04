@@ -1,6 +1,5 @@
-import Redis from "ioredis"
+import { RedisClient } from "bun"
 import type { TesseractPeer } from "@NamelessLiberty/shared"
-import { LogFactory } from "@NamelessLiberty/logger"
 import { CACHE_TTL } from "../constants"
 import {
   getPeerAliveKey,
@@ -9,14 +8,25 @@ import {
 } from "./tesseract.store"
 import type { BusEnvelope, TesseractStore } from "./tesseract.store"
 
-const logger = new LogFactory("Elysia:Tesseract")
 const PEER_TTL_SECONDS = CACHE_TTL.PEER_ALIVE_SECONDS
 const PEER_HASH_TTL_SECONDS = CACHE_TTL.ONE_DAY_SECONDS
 const REDIS_BUS_CHANNEL = "tesseract:bus"
 
+function buildRedisUrl(redisConfig: {
+  host: string
+  port: number
+  password?: string
+  db: number
+}): string {
+  const auth = redisConfig.password
+    ? `:${encodeURIComponent(redisConfig.password)}@`
+    : ""
+  return `redis://${auth}${redisConfig.host}:${redisConfig.port}/${redisConfig.db}`
+}
+
 export class RedisTesseractStore implements TesseractStore {
-  private pub: Redis
-  private sub: Redis
+  private pub: RedisClient
+  private sub: RedisClient
   private subReady: Promise<void>
 
   constructor(
@@ -28,46 +38,43 @@ export class RedisTesseractStore implements TesseractStore {
     },
     onBus: (envelope: BusEnvelope) => void
   ) {
-    const common = {
-      host: redisConfig.host,
-      port: redisConfig.port,
-      password: redisConfig.password,
-      db: redisConfig.db,
-      maxRetriesPerRequest: 3,
-      enableReadyCheck: true,
+    const url = buildRedisUrl(redisConfig)
+    const options = { maxRetries: 3 }
+
+    this.pub = new RedisClient(url, options)
+    this.sub = new RedisClient(url, options)
+
+    this.pub.onclose = (err) => {
+      if (err) {
+        console.warn(`Tesseract Redis pub error: ${err.message}`)
+      }
+    }
+    this.sub.onclose = (err) => {
+      if (err) {
+        console.warn(`Tesseract Redis sub error: ${err.message}`)
+      }
     }
 
-    this.pub = new Redis(common)
-    this.sub = new Redis(common)
-
-    this.pub.on("error", (err) => {
-      logger.warn(`Tesseract Redis pub error: ${err.message}`)
-    })
-    this.sub.on("error", (err) => {
-      logger.warn(`Tesseract Redis sub error: ${err.message}`)
-    })
-
-    this.sub.on("message", (channel, message) => {
-      if (channel !== REDIS_BUS_CHANNEL) return
-      try {
-        const envelope = JSON.parse(message) as BusEnvelope
-        onBus(envelope)
-      } catch {
-        /* ignored */
-      }
-    })
-
-    this.subReady = this.sub.subscribe(REDIS_BUS_CHANNEL).then(() => undefined)
+    this.subReady = this.sub
+      .subscribe(REDIS_BUS_CHANNEL, (message, channel) => {
+        if (channel !== REDIS_BUS_CHANNEL) return
+        try {
+          const envelope = JSON.parse(message) as BusEnvelope
+          onBus(envelope)
+        } catch {
+          /* ignored */
+        }
+      })
+      .then(() => undefined)
   }
 
   async putPeer(roomId: string, peer: TesseractPeer): Promise<void> {
     const peersKey = getRoomPeersKey(roomId)
-    await this.pub
-      .multi()
-      .hset(peersKey, peer.peerId, JSON.stringify(peer))
-      .expire(peersKey, PEER_HASH_TTL_SECONDS)
-      .set(getPeerAliveKey(peer.peerId), roomId, "EX", PEER_TTL_SECONDS)
-      .exec()
+    await Promise.all([
+      this.pub.hset(peersKey, peer.peerId, JSON.stringify(peer)),
+      this.pub.expire(peersKey, PEER_HASH_TTL_SECONDS),
+      this.pub.set(getPeerAliveKey(peer.peerId), roomId, "EX", PEER_TTL_SECONDS),
+    ])
   }
 
   async getPeer(roomId: string, peerId: string): Promise<TesseractPeer | null> {
@@ -85,20 +92,18 @@ export class RedisTesseractStore implements TesseractStore {
   }
 
   async removePeer(roomId: string, peerId: string): Promise<void> {
-    await this.pub
-      .multi()
-      .hdel(getRoomPeersKey(roomId), peerId)
-      .del(getPeerAliveKey(peerId))
-      .del(getSseSecretKey(peerId))
-      .exec()
+    await Promise.all([
+      this.pub.hdel(getRoomPeersKey(roomId), peerId),
+      this.pub.del(getPeerAliveKey(peerId)),
+      this.pub.del(getSseSecretKey(peerId)),
+    ])
   }
 
   async refreshPeerAlive(peerId: string, roomId: string): Promise<void> {
-    await this.pub
-      .multi()
-      .set(getPeerAliveKey(peerId), roomId, "EX", PEER_TTL_SECONDS)
-      .expire(getRoomPeersKey(roomId), PEER_HASH_TTL_SECONDS)
-      .exec()
+    await Promise.all([
+      this.pub.set(getPeerAliveKey(peerId), roomId, "EX", PEER_TTL_SECONDS),
+      this.pub.expire(getRoomPeersKey(roomId), PEER_HASH_TTL_SECONDS),
+    ])
   }
 
   async listAlivePeers(
@@ -109,19 +114,16 @@ export class RedisTesseractStore implements TesseractStore {
     const peerIds = Object.keys(rawEntries)
     if (peerIds.length === 0) return { alive: [], prunedPeerIds: [] }
 
-    const pipeline = this.pub.pipeline()
-    for (const id of peerIds) {
-      pipeline.exists(getPeerAliveKey(id))
-    }
-    const existsRes = await pipeline.exec()
+    const existsRes = await Promise.all(
+      peerIds.map((id) => this.pub.exists(getPeerAliveKey(id)))
+    )
 
     const alive: TesseractPeer[] = []
     const prunedPeerIds: string[] = []
 
     for (let i = 0; i < peerIds.length; i++) {
       const peerId = peerIds[i]!
-      const existsTuple = existsRes?.[i]
-      const isAlive = existsTuple && existsTuple[1] === 1
+      const isAlive = Boolean(existsRes[i])
       if (!isAlive) {
         prunedPeerIds.push(peerId)
         continue
@@ -134,7 +136,8 @@ export class RedisTesseractStore implements TesseractStore {
     }
 
     if (prunedPeerIds.length > 0) {
-      await this.pub.hdel(peersKey, ...prunedPeerIds)
+      const [first, ...rest] = prunedPeerIds
+      await this.pub.hdel(peersKey, first!, ...rest)
     }
 
     return { alive, prunedPeerIds }
@@ -161,6 +164,7 @@ export class RedisTesseractStore implements TesseractStore {
     await this.subReady
     await this.pub.publish(REDIS_BUS_CHANNEL, JSON.stringify(envelope))
   }
+
   async disconnect(): Promise<void> {
     try {
       await this.sub.unsubscribe(REDIS_BUS_CHANNEL)
@@ -168,8 +172,8 @@ export class RedisTesseractStore implements TesseractStore {
       /* ignored */
     }
     try {
-      this.pub.disconnect()
-      this.sub.disconnect()
+      this.pub.close()
+      this.sub.close()
     } catch {
       /* ignored */
     }

@@ -1,34 +1,32 @@
-import { LogFactory } from "@NamelessLiberty/logger"
-
 export class LynxLogger {
-  private readonly factory: LogFactory
+  private readonly prefix: string
 
   constructor(context: string) {
-    this.factory = new LogFactory(context, { parentModule: "Lynx" })
+    this.prefix = `[Lynx:${context}]`
   }
 
   log(message: unknown, ...optionalParams: unknown[]) {
-    this.factory.info(String(message), ...optionalParams)
+    console.info(this.prefix, message, ...optionalParams)
   }
 
   info(message: unknown, ...optionalParams: unknown[]) {
-    this.factory.info(String(message), ...optionalParams)
+    console.info(this.prefix, message, ...optionalParams)
   }
 
   error(message: unknown, ...optionalParams: unknown[]) {
-    this.factory.error(String(message), ...optionalParams)
+    console.error(this.prefix, message, ...optionalParams)
   }
 
   warn(message: unknown, ...optionalParams: unknown[]) {
-    this.factory.warn(String(message), ...optionalParams)
+    console.warn(this.prefix, message, ...optionalParams)
   }
 
   debug(message: unknown, ...optionalParams: unknown[]) {
-    this.factory.debug(String(message), ...optionalParams)
+    console.debug(this.prefix, message, ...optionalParams)
   }
 
   verbose(message: unknown, ...optionalParams: unknown[]) {
-    this.factory.debug(String(message), ...optionalParams)
+    console.debug(this.prefix, message, ...optionalParams)
   }
 }
 

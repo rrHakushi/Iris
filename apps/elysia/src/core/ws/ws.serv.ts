@@ -1,7 +1,5 @@
-import { LogFactory } from "@NamelessLiberty/logger"
 import { verifyJwtToken } from "../utils/auth-crypto"
 
-const logger = new LogFactory("Elysia:WebSocket")
 
 export interface IrisWebSocket {
   send(data: string, compress?: boolean): unknown
@@ -178,7 +176,7 @@ export class WsServ {
       }
       ws.send(JSON.stringify(payload))
     } catch (err) {
-      logger.warn(`Error sending message over WebSocket: ${err}`)
+      console.warn(`Error sending message over WebSocket: ${err}`)
     }
   }
 
@@ -200,7 +198,7 @@ export class WsServ {
       try {
         ws.send(raw)
       } catch (err) {
-        logger.warn(`Error sending message over WebSocket: ${err}`)
+        console.warn(`Error sending message over WebSocket: ${err}`)
       }
     }
   }
@@ -229,7 +227,7 @@ export class WsServ {
       try {
         ws.send(raw)
       } catch (err) {
-        logger.warn(`Error sending message over WebSocket: ${err}`)
+        console.warn(`Error sending message over WebSocket: ${err}`)
       }
     }
   }
@@ -248,7 +246,7 @@ export class WsServ {
       try {
         ws.send(raw)
       } catch (err) {
-        logger.warn(`Error sending message over WebSocket: ${err}`)
+        console.warn(`Error sending message over WebSocket: ${err}`)
       }
     }
     this.broadcastChannel("media", event, data)
@@ -299,7 +297,7 @@ export class WsServ {
               this.register(conn, uid)
               this.send(conn, "auth:success", { userId: uid })
               if (!alreadyRegistered) {
-                logger.info(`Client authenticated via token: user ${uid}`)
+                console.info(`Client authenticated via token: user ${uid}`)
               }
               return
             }

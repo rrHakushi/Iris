@@ -1,6 +1,20 @@
-import { lookup } from "node:dns/promises"
-import { isIP } from "node:net"
 import { BadRequest } from "../errors/http-errors"
+
+function isIP(input: string): 0 | 4 | 6 {
+  if (/^(\d{1,3}\.){3}\d{1,3}$/.test(input)) {
+    const parts = input.split(".").map(Number)
+    if (parts.every((n) => n >= 0 && n <= 255)) return 4
+  }
+  if (input.includes(":")) {
+    try {
+      new URL(`http://[${input}]`)
+      return 6
+    } catch {
+      return 0
+    }
+  }
+  return 0
+}
 
 const IPV4_MAPPED_PREFIX = "::ffff:"
 const IPV4_FAMILY = 4
@@ -180,7 +194,7 @@ export async function assertSafeExternalUrl(rawUrl: string): Promise<URL> {
   // Step 3: Resolve DNS records and verify none point to private/internal networks (rebinding defense)
   let addresses: Array<{ address: string }>
   try {
-    addresses = await lookup(hostname, { all: true })
+    addresses = await Bun.dns.lookup(hostname)
   } catch {
     throw new BadRequest("Could not resolve remote hostname")
   }

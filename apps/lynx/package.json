@@ -18,7 +18,6 @@
     "@NamelessLiberty/cache": "workspace:*",
     "@NamelessLiberty/connections": "workspace:*",
     "@NamelessLiberty/db": "workspace:*",
-    "@NamelessLiberty/logger": "workspace:*",
     "discord.js": "^14.28.1",
     "yt-dlp-exec": "^1.0.2"
   },

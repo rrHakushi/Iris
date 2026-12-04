@@ -1,6 +1,5 @@
 import type { Queue } from "bullmq"
 import type { ConnectionProvider, MediaType } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import { ConnectionSyncProviderQueue } from "./connection-sync-provider.queue"
 import {
   initConnectionWorkers,
@@ -10,7 +9,6 @@ import type { ConnectionSyncJobData } from "./connection-sync.wrk"
 
 export { type ConnectionSyncJobData }
 
-const logger = new LogFactory("BullMQ:ConnectionSync")
 
 export const SYNC_PROVIDERS: readonly ConnectionProvider[] = [
   "ANILIST",
@@ -95,8 +93,8 @@ export function getConnectionSyncQueue(
   if (!wrapper) {
     wrapper = new ConnectionSyncProviderQueue(provider)
     providerQueues.set(provider, wrapper)
-    logger.info(
-      `${c.cyan("🚀 [ConnectionSync Queue Ready]")}: Initialized BullMQ queue "${c.bold(wrapper.queueName)}"`
+    console.info(
+      `${"🚀 [ConnectionSync Queue Ready]"}: Initialized BullMQ queue "${wrapper.queueName}"`
     )
   }
 
@@ -299,12 +297,12 @@ export class ConnectionSyncQueueManager {
           removeOnComplete: { count: 1000 },
           removeOnFail: { count: 5000 },
         })
-        logger.info(
-          `${c.blue("🔄 [Sync Enqueued]")} Enqueued ${normProvider} sync job for user ${c.cyan(userId)} | Media #${mediaId} (${mediaTitle})`
+        console.info(
+          `${"🔄 [Sync Enqueued]"} Enqueued ${normProvider} sync job for user ${userId} | Media #${mediaId} (${mediaTitle})`
         )
       } catch (err) {
-        logger.warn(
-          `${c.red("⚠️ [Sync Enqueue Error]")}: Failed to enqueue ${normProvider} job for media #${mediaId}: ${err instanceof Error ? err.message : err}`
+        console.warn(
+          `${"⚠️ [Sync Enqueue Error]"}: Failed to enqueue ${normProvider} job for media #${mediaId}: ${err instanceof Error ? err.message : err}`
         )
       }
     }
@@ -324,8 +322,8 @@ export class ConnectionSyncQueueManager {
     if (isShuttingDown) return
     isShuttingDown = true
 
-    logger.info(
-      `${c.yellow("🛑 [ConnectionSync Shutdown]")}: Stopping all provider workers and queues...`
+    console.info(
+      `${"🛑 [ConnectionSync Shutdown]"}: Stopping all provider workers and queues...`
     )
     try {
       await closeConnectionWorkers()
@@ -337,15 +335,15 @@ export class ConnectionSyncQueueManager {
       try {
         await wrapper.close()
       } catch (err) {
-        logger.warn(
+        console.warn(
           `Error closing queue for ${provider}: ${err instanceof Error ? err.message : err}`
         )
       }
     }
     providerQueues.clear()
     isShuttingDown = false
-    logger.info(
-      `${c.green("✅ [ConnectionSync Shutdown]")}: All provider queues stopped cleanly`
+    console.info(
+      `${"✅ [ConnectionSync Shutdown]"}: All provider queues stopped cleanly`
     )
   }
 }

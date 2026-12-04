@@ -7,7 +7,6 @@ import {
 } from "../constants"
 import { prisma, normalizeMediaStatus } from "@NamelessLiberty/db"
 import type { RelationType } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import {
   anilistProvider,
   tvdbProvider,
@@ -36,7 +35,6 @@ import type { PreviewResult } from "./media-preview.syncer"
 import { MediaQueueManager } from "./media.queue"
 import type { MediaType } from "./media.queue"
 
-const logger = new LogFactory("Borealis:EntitySyncer")
 
 /**
  * Normalizes AniList's structured Height object, returning null if no values are present.
@@ -486,7 +484,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     if (!personRecord.image && pImg) {
       await prisma.orm.public.Person.where({ id: personRecord.id })
         .update({ image: pImg })
-        .catch((err) => logger.warn("Background operation failed:", err))
+        .catch((err) => console.warn("Background operation failed:", err))
     }
     return personRecord
   }
@@ -520,7 +518,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     if (!charRecord.image && cImg) {
       await prisma.orm.public.Character.where({ id: charRecord.id })
         .update({ image: cImg })
-        .catch((err) => logger.warn("Background operation failed:", err))
+        .catch((err) => console.warn("Background operation failed:", err))
     }
     return charRecord
   }
@@ -576,7 +574,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
               movieId: mediaType === "MOVIE" ? mediaId : null,
               tvId: mediaType === "TV" ? mediaId : null,
             })
-            .catch((err) => logger.warn("Background operation failed:", err))
+            .catch((err) => console.warn("Background operation failed:", err))
         }
       } else {
         await prisma.orm.public.MediaCharacter.create({
@@ -587,7 +585,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           role,
           movieId: mediaType === "MOVIE" ? mediaId : null,
           tvId: mediaType === "TV" ? mediaId : null,
-        }).catch((err) => logger.warn("Background operation failed:", err))
+        }).catch((err) => console.warn("Background operation failed:", err))
       }
       return
     }
@@ -612,7 +610,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         customRole: c.typeName || c.peopleType || null,
         movieId: mediaType === "MOVIE" ? mediaId : null,
         tvId: mediaType === "TV" ? mediaId : null,
-      }).catch((err) => logger.warn("Background operation failed:", err))
+      }).catch((err) => console.warn("Background operation failed:", err))
     }
   }
 
@@ -676,8 +674,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     if (!musicTitle) return
 
     try {
-      logger.info(
-        `${c.cyan("🎵 [Music Relation]")}: Discovered music relation "${c.yellow(musicTitle)}" for ${sourceType} #${sourceId}; querying Deezer...`
+      console.info(
+        `${"🎵 [Music Relation]"}: Discovered music relation "${musicTitle}" for ${sourceType} #${sourceId}; querying Deezer...`
       )
 
       const tracks = await deezerProvider
@@ -716,7 +714,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             targetId: musicStub.id,
             type: "OTHER" as RelationType,
           }).catch((err) => {
-            logger.warn("Background operation failed:", err)
+            console.warn("Background operation failed:", err)
           })
         }
 
@@ -727,20 +725,20 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           maxDepth: 0,
           jobId: `media-update-MUSIC-${musicStub.id}`,
         }).catch((err) => {
-          logger.warn("Background operation failed:", err)
+          console.warn("Background operation failed:", err)
         })
 
-        logger.info(
-          `${c.green("✅ [Music Relation Synced]")}: Linked Deezer Music #${musicStub.id} ("${musicStub.titlePrimary}") to ${sourceType} #${sourceId}`
+        console.info(
+          `${"✅ [Music Relation Synced]"}: Linked Deezer Music #${musicStub.id} ("${musicStub.titlePrimary}") to ${sourceType} #${sourceId}`
         )
       } else {
-        logger.info(
-          `${c.dim("⏩ [Music Relation Skipped]")}: No matching Deezer track/album found for "${musicTitle}"`
+        console.info(
+          `${"⏩ [Music Relation Skipped]"}: No matching Deezer track/album found for "${musicTitle}"`
         )
       }
     } catch (err) {
-      logger.warn(
-        `${c.red("⚠️ [Music Relation Error]")}: Failed to resolve music relation "${musicTitle}": ${err instanceof Error ? err.message : err}`
+      console.warn(
+        `${"⚠️ [Music Relation Error]"}: Failed to resolve music relation "${musicTitle}": ${err instanceof Error ? err.message : err}`
       )
     }
   }
@@ -793,7 +791,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             }
           : {}),
       })
-      .catch((err) => logger.warn("Background operation failed:", err))
+      .catch((err) => console.warn("Background operation failed:", err))
 
     return char
   }
@@ -842,7 +840,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
               }
             : {}),
         })
-        .catch((err) => logger.warn("Background operation failed:", err))
+        .catch((err) => console.warn("Background operation failed:", err))
     }
 
     return person
@@ -869,7 +867,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           animeId: mediaType === "ANIME" ? mediaId : null,
           mangaId: mediaType === "MANGA" ? mediaId : null,
         })
-        .catch((err) => logger.warn("Background operation failed:", err))
+        .catch((err) => console.warn("Background operation failed:", err))
     } else {
       await prisma.orm.public.MediaCharacter.create({
         mediaType,
@@ -879,7 +877,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         role,
         animeId: mediaType === "ANIME" ? mediaId : null,
         mangaId: mediaType === "MANGA" ? mediaId : null,
-      }).catch((err) => logger.warn("Background operation failed:", err))
+      }).catch((err) => console.warn("Background operation failed:", err))
     }
   }
 
@@ -942,7 +940,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           )
         }
       } catch (err) {
-        logger.warn(
+        console.warn(
           `Failed to sync character for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`
         )
       }
@@ -953,7 +951,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         syncedCharacterIds,
         knownAnilistToLocal
       ).catch((err) => {
-        logger.warn(
+        console.warn(
           `Failed to resolve character description links for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`
         )
       })
@@ -1013,7 +1011,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
                 : {}),
             })
             .catch((err) => {
-              logger.warn("Background operation failed:", err)
+              console.warn("Background operation failed:", err)
             })
         }
 
@@ -1032,7 +1030,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
               mangaId: mediaType === "MANGA" ? mediaId : null,
             })
             .catch((err) => {
-              logger.warn("Background operation failed:", err)
+              console.warn("Background operation failed:", err)
             })
         } else {
           await prisma.orm.public.MediaStaff.create({
@@ -1044,11 +1042,11 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             animeId: mediaType === "ANIME" ? mediaId : null,
             mangaId: mediaType === "MANGA" ? mediaId : null,
           }).catch((err) => {
-            logger.warn("Background operation failed:", err)
+            console.warn("Background operation failed:", err)
           })
         }
       } catch (err) {
-        logger.warn(
+        console.warn(
           `Failed to sync staff member for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`
         )
       }
@@ -1269,7 +1267,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           targetType,
           targetId: localTargetId,
           type: relType,
-        }).catch((err) => logger.warn("Background operation failed:", err))
+        }).catch((err) => console.warn("Background operation failed:", err))
       }
 
       discoveredRelations.push({
@@ -1301,7 +1299,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         await prisma.orm.public.AnimeGenre.create({
           animeId,
           genreId: g.id,
-        }).catch((err) => logger.warn("Background operation failed:", err))
+        }).catch((err) => console.warn("Background operation failed:", err))
       }
     }
 
@@ -1327,7 +1325,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           await prisma.orm.public.AnimeTag.create({
             animeId,
             tagId: t.id,
-          }).catch((err) => logger.warn("Background operation failed:", err))
+          }).catch((err) => console.warn("Background operation failed:", err))
         }
       }
     }
@@ -1349,7 +1347,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             Boolean(edge.isMain)
           )
         } catch (err) {
-          logger.warn("Failed to link anime studio:", err)
+          console.warn("Failed to link anime studio:", err)
         }
       }
     }
@@ -1433,19 +1431,19 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       }
 
       if (!anilistId) {
-        logger.warn(
-          `${c.yellow("⚠️ [Missing ID]")}: Cannot sync Anime #${animeId}: missing AniList ID`
+        console.warn(
+          `${"⚠️ [Missing ID]"}: Cannot sync Anime #${animeId}: missing AniList ID`
         )
         return { synced: false, discoveredRelations: [] }
       }
 
-      logger.info(
-        `${c.magenta("📡 [1/2]")} Querying AniList GraphQL API for Anime #${anilistId} (Local #${animeId})...`
+      console.info(
+        `${"📡 [1/2]"} Querying AniList GraphQL API for Anime #${anilistId} (Local #${animeId})...`
       )
       const alData = await anilistProvider.fetchAnime(anilistId)
       if (!alData) {
-        logger.warn(
-          `${c.yellow("⚠️ [AniList Empty]")}: No anime data returned for AniList #${anilistId}`
+        console.warn(
+          `${"⚠️ [AniList Empty]"}: No anime data returned for AniList #${anilistId}`
         )
         return { synced: false, discoveredRelations: [] }
       }
@@ -1456,8 +1454,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         alData.title.romaji ||
         "Unknown"
       const genreRecords = await this.upsertGenres(alData.genres)
-      logger.info(
-        `${c.magenta("📥 [1/2]")} AniList received: "${c.bold(displayTitle)}" (episodes=${alData.episodes || "N/A"}, duration=${alData.duration || "N/A"}m, genres=${genreRecords.length})`
+      console.info(
+        `${"📥 [1/2]"} AniList received: "${displayTitle}" (episodes=${alData.episodes || "N/A"}, duration=${alData.duration || "N/A"}m, genres=${genreRecords.length})`
       )
 
       const mappedIds = await animeMappingProvider
@@ -1483,8 +1481,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       const now = new Date()
       const nowUnix = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
 
-      logger.info(
-        `${c.blue("💾 [2/2]")} Upserting Anime #${animeId} record to database...`
+      console.info(
+        `${"💾 [2/2]"} Upserting Anime #${animeId} record to database...`
       )
       await this.persistAnimeRecord(
         animeId,
@@ -1509,13 +1507,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         alData.relations?.edges
       )
 
-      logger.info(
-        `${c.green("✅ [Sync Complete]")} Successfully synced Anime #${animeId} ("${displayTitle}") with ${discoveredRelations.length} relations`
+      console.info(
+        `${"✅ [Sync Complete]"} Successfully synced Anime #${animeId} ("${displayTitle}") with ${discoveredRelations.length} relations`
       )
       return { synced: true, discoveredRelations }
     } catch (err) {
-      logger.error(
-        `${c.red("❌ [Sync Error]")}: Failed to sync Anime #${animeId}: ${err instanceof Error ? err.message : err}`
+      console.error(
+        `${"❌ [Sync Error]"}: Failed to sync Anime #${animeId}: ${err instanceof Error ? err.message : err}`
       )
       return { synced: false, discoveredRelations: [] }
     }
@@ -1569,7 +1567,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         await prisma.orm.public.MangaGenre.create({
           mangaId,
           genreId: g.id,
-        }).catch((err) => logger.warn("Background operation failed:", err))
+        }).catch((err) => console.warn("Background operation failed:", err))
       }
     }
 
@@ -1595,7 +1593,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           await prisma.orm.public.MangaTag.create({
             mangaId,
             tagId: t.id,
-          }).catch((err) => logger.warn("Background operation failed:", err))
+          }).catch((err) => console.warn("Background operation failed:", err))
         }
       }
     }
@@ -1669,19 +1667,19 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       }
 
       if (!anilistId) {
-        logger.warn(
-          `${c.yellow("⚠️ [Missing ID]")}: Cannot sync Manga #${mangaId}: missing AniList ID`
+        console.warn(
+          `${"⚠️ [Missing ID]"}: Cannot sync Manga #${mangaId}: missing AniList ID`
         )
         return { synced: false, discoveredRelations: [] }
       }
 
-      logger.info(
-        `${c.magenta("📡 [1/2]")} Querying AniList GraphQL API for Manga #${anilistId} (Local #${mangaId})...`
+      console.info(
+        `${"📡 [1/2]"} Querying AniList GraphQL API for Manga #${anilistId} (Local #${mangaId})...`
       )
       const alData = await anilistProvider.fetchManga(anilistId)
       if (!alData) {
-        logger.warn(
-          `${c.yellow("⚠️ [AniList Empty]")}: No manga data returned for AniList #${anilistId}`
+        console.warn(
+          `${"⚠️ [AniList Empty]"}: No manga data returned for AniList #${anilistId}`
         )
         return { synced: false, discoveredRelations: [] }
       }
@@ -1692,8 +1690,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         alData.title.romaji ||
         "Unknown"
       const genreRecords = await this.upsertGenres(alData.genres)
-      logger.info(
-        `${c.magenta("📥 [1/2]")} AniList received: "${c.bold(displayTitle)}" (chapters=${alData.chapters || "N/A"}, volumes=${alData.volumes || "N/A"}, genres=${genreRecords.length})`
+      console.info(
+        `${"📥 [1/2]"} AniList received: "${displayTitle}" (chapters=${alData.chapters || "N/A"}, volumes=${alData.volumes || "N/A"}, genres=${genreRecords.length})`
       )
 
       const mappedIds = await animeMappingProvider
@@ -1721,8 +1719,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       const now = new Date()
       const nowUnix = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
 
-      logger.info(
-        `${c.blue("💾 [2/2]")} Upserting Manga #${mangaId} record to database...`
+      console.info(
+        `${"💾 [2/2]"} Upserting Manga #${mangaId} record to database...`
       )
       await this.persistMangaRecord(
         mangaId,
@@ -1748,13 +1746,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         >["edges"]
       )
 
-      logger.info(
-        `${c.green("✅ [Sync Complete]")} Successfully synced Manga #${mangaId} ("${displayTitle}") with ${discoveredRelations.length} relations`
+      console.info(
+        `${"✅ [Sync Complete]"} Successfully synced Manga #${mangaId} ("${displayTitle}") with ${discoveredRelations.length} relations`
       )
       return { synced: true, discoveredRelations }
     } catch (err) {
-      logger.error(
-        `${c.red("❌ [Sync Error]")}: Failed to sync Manga #${mangaId}: ${err instanceof Error ? err.message : err}`
+      console.error(
+        `${"❌ [Sync Error]"}: Failed to sync Manga #${mangaId}: ${err instanceof Error ? err.message : err}`
       )
       return { synced: false, discoveredRelations: [] }
     }
@@ -1943,7 +1941,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             thumbnail: epThumb || undefined,
             airDate: epAirDate || undefined,
           })
-          .catch((err) => logger.warn("Background operation failed:", err))
+          .catch((err) => console.warn("Background operation failed:", err))
       } else {
         await prisma.orm.public.TvEpisode.create({
           tvId,
@@ -1955,7 +1953,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           duration: ep.runtime || null,
           thumbnail: epThumb || null,
           airDate: epAirDate || null,
-        }).catch((err) => logger.warn("Background operation failed:", err))
+        }).catch((err) => console.warn("Background operation failed:", err))
       }
     }
   }
@@ -2003,7 +2001,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             airDateDay: parsedDate.day || undefined,
             episodeCount: seasonEpisodes.length || undefined,
           })
-          .catch((err) => logger.warn("Background operation failed:", err))
+          .catch((err) => console.warn("Background operation failed:", err))
       } else {
         localSeason = await prisma.orm.public.TvSeason.create({
           tvId,
@@ -2037,7 +2035,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       }
       for (const g of genreRecords) {
         await prisma.orm.public.TvGenre.create({ tvId, genreId: g.id }).catch(
-          (err) => logger.warn("Background operation failed:", err)
+          (err) => console.warn("Background operation failed:", err)
         )
       }
     }
@@ -2049,7 +2047,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       }
       for (const t of tagRecords) {
         await prisma.orm.public.TvTag.create({ tvId, tagId: t.id }).catch(
-          (err) => logger.warn("Background operation failed:", err)
+          (err) => console.warn("Background operation failed:", err)
         )
       }
     }
@@ -2070,7 +2068,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
               .includes("network") ?? false
           )
         } catch (err) {
-          logger.warn("Failed to link TV studio:", err)
+          console.warn("Failed to link TV studio:", err)
         }
       }
     }
@@ -2296,19 +2294,19 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         tvdbId = record?.tvDBId ?? null
       }
       if (!tvdbId) {
-        logger.warn(
-          `${c.yellow("⚠️ [Missing ID]")}: Cannot sync TV #${tvId}: missing TVDB ID`
+        console.warn(
+          `${"⚠️ [Missing ID]"}: Cannot sync TV #${tvId}: missing TVDB ID`
         )
         return false
       }
 
-      logger.info(
-        `${c.blue("📡 [1/2]")} Querying TheTVDB API v4 for TV Series #${tvdbId} (Local #${tvId})...`
+      console.info(
+        `${"📡 [1/2]"} Querying TheTVDB API v4 for TV Series #${tvdbId} (Local #${tvId})...`
       )
       const series = await tvdbProvider.fetchTvSeries(tvdbId)
       if (!series) {
-        logger.warn(
-          `${c.yellow("⚠️ [TVDB Empty]")}: No series data returned for TVDB #${tvdbId}`
+        console.warn(
+          `${"⚠️ [TVDB Empty]"}: No series data returned for TVDB #${tvdbId}`
         )
         return false
       }
@@ -2324,8 +2322,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         series.genres?.map((g) => g.name).filter(Boolean)
       )
       const tagRecords = await this.upsertTags(series.tags)
-      logger.info(
-        `${c.blue("📥 [1/2]")} TVDB received Series: "${c.bold(titlePrimary)}" (firstAired=${series.firstAired || "N/A"}, score=${series.score || "N/A"}, genres=${genreRecords.length})`
+      console.info(
+        `${"📥 [1/2]"} TVDB received Series: "${titlePrimary}" (firstAired=${series.firstAired || "N/A"}, score=${series.score || "N/A"}, genres=${genreRecords.length})`
       )
 
       const [episodes, tvCharacters] = await Promise.all([
@@ -2334,8 +2332,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       ])
 
       const meta = this.buildTvSyncMeta(series, episodes, tvCharacters)
-      logger.info(
-        `${c.blue("💾 [2/2]")} Upserting TV Series #${tvId} record to database...`
+      console.info(
+        `${"💾 [2/2]"} Upserting TV Series #${tvId} record to database...`
       )
       await this.persistTvRecord({
         tvId,
@@ -2362,13 +2360,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         meta.seasonNumbers
       )
 
-      logger.info(
-        `${c.green("✅ [Sync Complete]")} Successfully synced TV Series #${tvId} ("${titlePrimary}")`
+      console.info(
+        `${"✅ [Sync Complete]"} Successfully synced TV Series #${tvId} ("${titlePrimary}")`
       )
       return true
     } catch (err) {
-      logger.error(
-        `${c.red("❌ [Sync Error]")}: Failed to sync TV #${tvId}: ${err instanceof Error ? err.message : err}`
+      console.error(
+        `${"❌ [Sync Error]"}: Failed to sync TV #${tvId}: ${err instanceof Error ? err.message : err}`
       )
       return false
     }
@@ -2390,7 +2388,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         await prisma.orm.public.MovieGenre.create({
           movieId,
           genreId: g.id,
-        }).catch((err) => logger.warn("Background operation failed:", err))
+        }).catch((err) => console.warn("Background operation failed:", err))
       }
     }
     if (tagRecords.length > 0) {
@@ -2401,7 +2399,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       }
       for (const t of tagRecords) {
         await prisma.orm.public.MovieTag.create({ movieId, tagId: t.id }).catch(
-          (err) => logger.warn("Background operation failed:", err)
+          (err) => console.warn("Background operation failed:", err)
         )
       }
     }
@@ -2421,7 +2419,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
               false
           )
         } catch (err) {
-          logger.warn("Failed to link movie studio:", err)
+          console.warn("Failed to link movie studio:", err)
         }
       }
     }
@@ -2610,19 +2608,19 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         tvdbId = record?.tvDBId ?? null
       }
       if (!tvdbId) {
-        logger.warn(
-          `${c.yellow("⚠️ [Missing ID]")}: Cannot sync Movie #${movieId}: missing TVDB ID`
+        console.warn(
+          `${"⚠️ [Missing ID]"}: Cannot sync Movie #${movieId}: missing TVDB ID`
         )
         return false
       }
 
-      logger.info(
-        `${c.blue("📡 [1/2]")} Querying TheTVDB API v4 for Movie #${tvdbId} (Local #${movieId})...`
+      console.info(
+        `${"📡 [1/2]"} Querying TheTVDB API v4 for Movie #${tvdbId} (Local #${movieId})...`
       )
       const movie = await tvdbProvider.fetchMovie(tvdbId)
       if (!movie) {
-        logger.warn(
-          `${c.yellow("⚠️ [TVDB Empty]")}: No movie data returned for TVDB #${tvdbId}`
+        console.warn(
+          `${"⚠️ [TVDB Empty]"}: No movie data returned for TVDB #${tvdbId}`
         )
         return false
       }
@@ -2638,13 +2636,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         movie.genres?.map((g) => g.name).filter(Boolean)
       )
       const tagRecords = await this.upsertTags(movie.tags)
-      logger.info(
-        `${c.blue("📥 [1/2]")} TVDB received Movie: "${c.bold(titlePrimary)}" (runtime=${movie.runtime || "N/A"}m, score=${movie.score || "N/A"}, genres=${genreRecords.length})`
+      console.info(
+        `${"📥 [1/2]"} TVDB received Movie: "${titlePrimary}" (runtime=${movie.runtime || "N/A"}m, score=${movie.score || "N/A"}, genres=${genreRecords.length})`
       )
 
       const meta = this.buildMovieSyncMeta(movie)
-      logger.info(
-        `${c.blue("💾 [2/2]")} Upserting Movie #${movieId} record to database...`
+      console.info(
+        `${"💾 [2/2]"} Upserting Movie #${movieId} record to database...`
       )
       await this.persistMovieRecord({
         movieId,
@@ -2664,13 +2662,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         tagRecords
       )
 
-      logger.info(
-        `${c.green("✅ [Sync Complete]")} Successfully synced Movie #${movieId} ("${titlePrimary}")`
+      console.info(
+        `${"✅ [Sync Complete]"} Successfully synced Movie #${movieId} ("${titlePrimary}")`
       )
       return true
     } catch (err) {
-      logger.error(
-        `${c.red("❌ [Sync Error]")}: Failed to sync Movie #${movieId}: ${err instanceof Error ? err.message : err}`
+      console.error(
+        `${"❌ [Sync Error]"}: Failed to sync Movie #${movieId}: ${err instanceof Error ? err.message : err}`
       )
       return false
     }
@@ -2746,7 +2744,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         await prisma.orm.public.GameGenre.create({
           gameId,
           genreId: g.id,
-        }).catch((err) => logger.warn("Background operation failed:", err))
+        }).catch((err) => console.warn("Background operation failed:", err))
       }
     }
     if (tagRecords.length > 0) {
@@ -2757,7 +2755,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       }
       for (const t of tagRecords) {
         await prisma.orm.public.GameTag.create({ gameId, tagId: t.id }).catch(
-          (err) => logger.warn("Background operation failed:", err)
+          (err) => console.warn("Background operation failed:", err)
         )
       }
     }
@@ -2772,7 +2770,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           Boolean(ic.developer)
         )
       } catch (err) {
-        logger.warn("Failed to link game studio:", err)
+        console.warn("Failed to link game studio:", err)
       }
     }
   }
@@ -2835,19 +2833,19 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         igdbId = record?.igdbId ?? null
       }
       if (!igdbId) {
-        logger.warn(
-          `${c.yellow("⚠️ [Missing ID]")}: Cannot sync Game #${gameId}: missing IGDB ID`
+        console.warn(
+          `${"⚠️ [Missing ID]"}: Cannot sync Game #${gameId}: missing IGDB ID`
         )
         return false
       }
 
-      logger.info(
-        `${c.magenta("📡 [1/2]")} Querying IGDB API v4 for Game #${igdbId} (Local #${gameId})...`
+      console.info(
+        `${"📡 [1/2]"} Querying IGDB API v4 for Game #${igdbId} (Local #${gameId})...`
       )
       const game = await igdbProvider.fetchGame(igdbId)
       if (!game) {
-        logger.warn(
-          `${c.yellow("⚠️ [IGDB Empty]")}: No game data returned for IGDB #${igdbId}`
+        console.warn(
+          `${"⚠️ [IGDB Empty]"}: No game data returned for IGDB #${igdbId}`
         )
         return false
       }
@@ -2866,8 +2864,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       ]
       const tagRecords = await this.upsertTags(rawTags)
       const platforms = game.platforms?.map((p) => p.name).filter(Boolean) || []
-      logger.info(
-        `${c.magenta("📥 [1/2]")} IGDB received Game: "${c.bold(displayTitle)}" (rating=${game.rating ? Math.round(game.rating) : "N/A"}, platforms=${platforms.length}, genres=${genreRecords.length})`
+      console.info(
+        `${"📥 [1/2]"} IGDB received Game: "${displayTitle}" (rating=${game.rating ? Math.round(game.rating) : "N/A"}, platforms=${platforms.length}, genres=${genreRecords.length})`
       )
 
       const now = new Date()
@@ -2881,8 +2879,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         .map((a) => a.name)
         .filter(Boolean)
 
-      logger.info(
-        `${c.blue("💾 [2/2]")} Upserting Game #${gameId} record to database...`
+      console.info(
+        `${"💾 [2/2]"} Upserting Game #${gameId} record to database...`
       )
       await this.persistGameRecord(
         gameId,
@@ -2904,13 +2902,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         genreRecords,
         tagRecords
       )
-      logger.info(
-        `${c.green("✅ [Sync Complete]")} Successfully synced Game #${gameId} ("${displayTitle}")`
+      console.info(
+        `${"✅ [Sync Complete]"} Successfully synced Game #${gameId} ("${displayTitle}")`
       )
       return true
     } catch (err) {
-      logger.error(
-        `${c.red("❌ [Sync Error]")}: Failed to sync Game #${gameId}: ${err instanceof Error ? err.message : err}`
+      console.error(
+        `${"❌ [Sync Error]"}: Failed to sync Game #${gameId}: ${err instanceof Error ? err.message : err}`
       )
       return false
     }
@@ -3020,19 +3018,19 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         volumeId = record?.googleBookId ?? null
       }
       if (!volumeId) {
-        logger.warn(
-          `${c.yellow("⚠️ [Missing ID]")}: Cannot sync Book #${bookId}: missing Google Books ID`
+        console.warn(
+          `${"⚠️ [Missing ID]"}: Cannot sync Book #${bookId}: missing Google Books ID`
         )
         return false
       }
 
-      logger.info(
-        `${c.yellow("📡 [1/2]")} Querying Google Books API for Volume "${volumeId}" (Local #${bookId})...`
+      console.info(
+        `${"📡 [1/2]"} Querying Google Books API for Volume "${volumeId}" (Local #${bookId})...`
       )
       const book = await googleBooksProvider.fetchBook(volumeId)
       if (!book) {
-        logger.warn(
-          `${c.yellow("⚠️ [Google Books Empty]")}: No book data returned for Google Books ID "${volumeId}"`
+        console.warn(
+          `${"⚠️ [Google Books Empty]"}: No book data returned for Google Books ID "${volumeId}"`
         )
         return false
       }
@@ -3044,8 +3042,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       const genreNames = info.categories?.filter(Boolean)
       const genreRecords = await this.upsertGenres(genreNames)
       const tagRecords = await this.upsertTags(genreNames)
-      logger.info(
-        `${c.yellow("📥 [1/2]")} Google Books received: "${c.bold(displayTitle)}" (pages=${info.pageCount || "N/A"}, authors=${info.authors?.join(", ") || "N/A"}, genres=${genreRecords.length})`
+      console.info(
+        `${"📥 [1/2]"} Google Books received: "${displayTitle}" (pages=${info.pageCount || "N/A"}, authors=${info.authors?.join(", ") || "N/A"}, genres=${genreRecords.length})`
       )
 
       const now = new Date()
@@ -3053,8 +3051,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       const { releaseDate, cleanDescription, coverImage, bookImages, sources } =
         this.buildGoogleBookDetails(volumeId, info)
 
-      logger.info(
-        `${c.blue("💾 [2/2]")} Upserting Book #${bookId} record to database...`
+      console.info(
+        `${"💾 [2/2]"} Upserting Book #${bookId} record to database...`
       )
       await this.persistBookRecord(
         bookId,
@@ -3078,7 +3076,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           await prisma.orm.public.BookGenre.create({
             bookId,
             genreId: g.id,
-          }).catch((err) => logger.warn("Background operation failed:", err))
+          }).catch((err) => console.warn("Background operation failed:", err))
         }
       }
       if (tagRecords.length > 0) {
@@ -3089,18 +3087,18 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         }
         for (const t of tagRecords) {
           await prisma.orm.public.BookTag.create({ bookId, tagId: t.id }).catch(
-            (err) => logger.warn("Background operation failed:", err)
+            (err) => console.warn("Background operation failed:", err)
           )
         }
       }
 
-      logger.info(
-        `${c.green("✅ [Sync Complete]")} Successfully synced Book #${bookId} ("${displayTitle}")`
+      console.info(
+        `${"✅ [Sync Complete]"} Successfully synced Book #${bookId} ("${displayTitle}")`
       )
       return true
     } catch (err) {
-      logger.error(
-        `${c.red("❌ [Sync Error]")}: Failed to sync Book #${bookId}: ${err instanceof Error ? err.message : err}`
+      console.error(
+        `${"❌ [Sync Error]"}: Failed to sync Book #${bookId}: ${err instanceof Error ? err.message : err}`
       )
       return false
     }
@@ -3112,8 +3110,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     now: Date,
     nowUnix: number
   ): Promise<boolean> {
-    logger.info(
-      `${c.cyan("📥 [1/2]")} Deezer received Track: "${c.bold(track.title)}" (artist=${track.artist?.name || "N/A"}, duration=${track.duration || 0}s)`
+    console.info(
+      `${"📥 [1/2]"} Deezer received Track: "${track.title}" (artist=${track.artist?.name || "N/A"}, duration=${track.duration || 0}s)`
     )
     const albumExtra = track.album as { cover_xl?: string } | undefined
     const artistExtra = track.artist as
@@ -3139,8 +3137,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         track.artist?.picture,
       ],
     })
-    logger.info(
-      `${c.blue("💾 [2/2]")} Upserting Music Track #${musicId} record to database...`
+    console.info(
+      `${"💾 [2/2]"} Upserting Music Track #${musicId} record to database...`
     )
     await prisma.orm.public.Music.where({ id: musicId }).update({
       titlePrimary: track.title || undefined,
@@ -3154,8 +3152,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       deezerUpdatedAt: nowUnix,
       updatedAt: now,
     })
-    logger.info(
-      `${c.green("✅ [Sync Complete]")} Successfully synced Music Track #${musicId} ("${track.title}")`
+    console.info(
+      `${"✅ [Sync Complete]"} Successfully synced Music Track #${musicId} ("${track.title}")`
     )
     return true
   }
@@ -3166,8 +3164,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     now: Date,
     nowUnix: number
   ): Promise<boolean> {
-    logger.info(
-      `${c.cyan("📥 [1/2]")} Deezer received Album: "${c.bold(album.title)}" (artist=${album.artist?.name || "N/A"}, duration=${album.duration || 0}s)`
+    console.info(
+      `${"📥 [1/2]"} Deezer received Album: "${album.title}" (artist=${album.artist?.name || "N/A"}, duration=${album.duration || 0}s)`
     )
     const albumExtra = album as { cover_xl?: string } | undefined
     const artistExtra = album.artist as
@@ -3198,8 +3196,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         album.artist?.picture,
       ],
     })
-    logger.info(
-      `${c.blue("💾 [2/2]")} Upserting Music Album #${musicId} record to database...`
+    console.info(
+      `${"💾 [2/2]"} Upserting Music Album #${musicId} record to database...`
     )
     await prisma.orm.public.Music.where({ id: musicId }).update({
       titlePrimary: album.title || undefined,
@@ -3212,8 +3210,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       deezerUpdatedAt: nowUnix,
       updatedAt: now,
     })
-    logger.info(
-      `${c.green("✅ [Sync Complete]")} Successfully synced Music Album #${musicId} ("${album.title}")`
+    console.info(
+      `${"✅ [Sync Complete]"} Successfully synced Music Album #${musicId} ("${album.title}")`
     )
     return true
   }
@@ -3234,14 +3232,14 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         deezerId = record?.deezerId ?? null
       }
       if (!deezerId) {
-        logger.warn(
-          `${c.yellow("⚠️ [Missing ID]")}: Cannot sync Music #${musicId}: missing Deezer ID`
+        console.warn(
+          `${"⚠️ [Missing ID]"}: Cannot sync Music #${musicId}: missing Deezer ID`
         )
         return false
       }
 
-      logger.info(
-        `${c.cyan("📡 [1/2]")} Querying Deezer API for Track/Album #${deezerId} (Local #${musicId})...`
+      console.info(
+        `${"📡 [1/2]"} Querying Deezer API for Track/Album #${deezerId} (Local #${musicId})...`
       )
       const now = new Date()
       const nowUnix = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
@@ -3251,13 +3249,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       const album = await deezerProvider.getAlbum(deezerId)
       if (album) return await this.syncDeezerAlbum(musicId, album, now, nowUnix)
 
-      logger.warn(
-        `${c.yellow("⚠️ [Deezer Empty]")}: No track or album data returned for Deezer ID "${deezerId}"`
+      console.warn(
+        `${"⚠️ [Deezer Empty]"}: No track or album data returned for Deezer ID "${deezerId}"`
       )
       return false
     } catch (err) {
-      logger.error(
-        `${c.red("❌ [Sync Error]")}: Failed to sync Music #${musicId}: ${err instanceof Error ? err.message : err}`
+      console.error(
+        `${"❌ [Sync Error]"}: Failed to sync Music #${musicId}: ${err instanceof Error ? err.message : err}`
       )
       return false
     }
@@ -3298,8 +3296,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         return { synced, discoveredRelations: [] }
       }
       default:
-        logger.warn(
-          `${c.yellow("⚠️ [Unknown Type]")}: Unsupported media type for sync: ${mediaType}`
+        console.warn(
+          `${"⚠️ [Unknown Type]"}: Unsupported media type for sync: ${mediaType}`
         )
         return { synced: false, discoveredRelations: [] }
     }

@@ -5,7 +5,7 @@ import { AuthHeader } from "@NamelessLiberty/eleuthia"
 import { AuthFooterLink } from "@NamelessLiberty/eleuthia"
 import { RegisterForm } from "@NamelessLiberty/eleuthia"
 import { LanguageSelector } from "@NamelessLiberty/eleuthia"
-import { isAccountCreationAllowed } from "@/config/enabled-apps-server"
+import { isAccountCreationAllowed } from "@/config/iris-config"
 
 export const metadata: Metadata = {
   title: "Eleuthia | Auth > Register",

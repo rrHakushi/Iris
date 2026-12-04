@@ -6,7 +6,6 @@ import type {
   MangaFormat,
   MediaStatus,
 } from "@NamelessLiberty/db"
-import { LogFactory, c } from "@NamelessLiberty/logger"
 import { BaseMediaSyncer } from "../_shared/base-syncer"
 import { normalizeTvdbImageUrl } from "../providers/tvdb.provider"
 import type { TvdbSearchItem } from "../providers/tvdb.provider"
@@ -22,7 +21,6 @@ import type {
 } from "../providers/deezer.provider"
 import { evaluateRecordFreshness } from "../_shared/freshness"
 
-const logger = new LogFactory("Borealis:PreviewSyncer")
 
 export interface PreviewResult {
   id: number
@@ -123,8 +121,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
 
     if (existing) {
       const freshness = evaluateRecordFreshness("ANIME", existing)
-      logger.info(
-        `${c.dim("⏩ [Existing Stub]")}: Found Anime #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
+      console.info(
+        `${"⏩ [Existing Stub]"}: Found Anime #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
       )
       return {
         ...existing,
@@ -148,8 +146,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       alUpdatedAt: null, // Marks as unhydrated stub -> full background fetch will proceed
     })
 
-    logger.info(
-      `${c.green("✨ [Created Stub]")}: Created Anime preview stub #${created.id} ("${created.titlePrimary}")`
+    console.info(
+      `${"✨ [Created Stub]"}: Created Anime preview stub #${created.id} ("${created.titlePrimary}")`
     )
     return {
       ...created,
@@ -197,8 +195,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
 
     if (existing) {
       const freshness = evaluateRecordFreshness("MANGA", existing)
-      logger.info(
-        `${c.dim("⏩ [Existing Stub]")}: Found Manga #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
+      console.info(
+        `${"⏩ [Existing Stub]"}: Found Manga #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
       )
       return {
         ...existing,
@@ -221,8 +219,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       alUpdatedAt: null,
     })
 
-    logger.info(
-      `${c.green("✨ [Created Stub]")}: Created Manga preview stub #${created.id} ("${created.titlePrimary}")`
+    console.info(
+      `${"✨ [Created Stub]"}: Created Manga preview stub #${created.id} ("${created.titlePrimary}")`
     )
     return {
       ...created,
@@ -285,8 +283,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
 
       if (existing) {
         const freshness = evaluateRecordFreshness("TV", existing)
-        logger.info(
-          `${c.dim("⏩ [Existing Stub]")}: Found TV Series #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
+        console.info(
+          `${"⏩ [Existing Stub]"}: Found TV Series #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
         )
         return {
           ...existing,
@@ -315,8 +313,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       tvdbUpdatedAt: null,
     })
 
-    logger.info(
-      `${c.green("✨ [Created Stub]")}: Created TV preview stub #${created.id} ("${created.titlePrimary}")`
+    console.info(
+      `${"✨ [Created Stub]"}: Created TV preview stub #${created.id} ("${created.titlePrimary}")`
     )
     return {
       ...created,
@@ -381,8 +379,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
 
       if (existing) {
         const freshness = evaluateRecordFreshness("MOVIE", existing)
-        logger.info(
-          `${c.dim("⏩ [Existing Stub]")}: Found Movie #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
+        console.info(
+          `${"⏩ [Existing Stub]"}: Found Movie #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
         )
         return {
           ...existing,
@@ -408,8 +406,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       tvdbUpdatedAt: null,
     })
 
-    logger.info(
-      `${c.green("✨ [Created Stub]")}: Created Movie preview stub #${created.id} ("${created.titlePrimary}")`
+    console.info(
+      `${"✨ [Created Stub]"}: Created Movie preview stub #${created.id} ("${created.titlePrimary}")`
     )
     return {
       ...created,
@@ -464,8 +462,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
 
     if (existing) {
       const freshness = evaluateRecordFreshness("BOOK", existing)
-      logger.info(
-        `${c.dim("⏩ [Existing Stub]")}: Found Book #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
+      console.info(
+        `${"⏩ [Existing Stub]"}: Found Book #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
       )
       return {
         ...existing,
@@ -491,8 +489,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       googleBooksUpdatedAt: null,
     })
 
-    logger.info(
-      `${c.green("✨ [Created Stub]")}: Created Book preview stub #${created.id} ("${created.titlePrimary}")`
+    console.info(
+      `${"✨ [Created Stub]"}: Created Book preview stub #${created.id} ("${created.titlePrimary}")`
     )
     return {
       ...created,
@@ -534,8 +532,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
 
     if (existing) {
       const freshness = evaluateRecordFreshness("GAME", existing)
-      logger.info(
-        `${c.dim("⏩ [Existing Stub]")}: Found Game #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
+      console.info(
+        `${"⏩ [Existing Stub]"}: Found Game #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
       )
       return {
         ...existing,
@@ -569,8 +567,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       igdbUpdatedAt: null,
     })
 
-    logger.info(
-      `${c.green("✨ [Created Stub]")}: Created Game preview stub #${created.id} ("${created.titlePrimary}")`
+    console.info(
+      `${"✨ [Created Stub]"}: Created Game preview stub #${created.id} ("${created.titlePrimary}")`
     )
     return {
       ...created,
@@ -614,8 +612,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
 
     if (existing) {
       const freshness = evaluateRecordFreshness("MUSIC", existing)
-      logger.info(
-        `${c.dim("⏩ [Existing Stub]")}: Found Music Track #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
+      console.info(
+        `${"⏩ [Existing Stub]"}: Found Music Track #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
       )
       return {
         ...existing,
@@ -648,8 +646,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       },
     })
 
-    logger.info(
-      `${c.green("✨ [Created Stub]")}: Upserted Music Track preview stub #${created.id} ("${created.titlePrimary}")`
+    console.info(
+      `${"✨ [Created Stub]"}: Upserted Music Track preview stub #${created.id} ("${created.titlePrimary}")`
     )
     return {
       ...created,
@@ -699,8 +697,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
 
     if (existing) {
       const freshness = evaluateRecordFreshness("MUSIC", existing)
-      logger.info(
-        `${c.dim("⏩ [Existing Stub]")}: Found Music Album #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
+      console.info(
+        `${"⏩ [Existing Stub]"}: Found Music Album #${existing.id} ("${existing.titlePrimary}") in local DB${freshness.isFresh ? " (already fresh)" : ""}`
       )
       return {
         ...existing,
@@ -732,8 +730,8 @@ export class MediaPreviewSyncer extends BaseMediaSyncer {
       },
     })
 
-    logger.info(
-      `${c.green("✨ [Created Stub]")}: Upserted Music Album preview stub #${created.id} ("${created.titlePrimary}")`
+    console.info(
+      `${"✨ [Created Stub]"}: Upserted Music Album preview stub #${created.id} ("${created.titlePrimary}")`
     )
     return {
       ...created,
