@@ -1,9 +1,10 @@
-import { TIME, HTTP_STATUS } from "../../../constants"
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
+import { setSessionCookies } from "../../../core/utils/session-cookies"
+import type { SessionCookieBag } from "../../../core/utils/session-cookies"
 import { EleuthiaBackupCodesModel } from "./backupcodes.model"
 import { EleuthiaBackupCodesServ } from "./backupcodes.serv"
-import { getDomainConfig } from "../../../core/utils/domain"
 
 export const eleuthiaBackupCodes = new Elysia({
   prefix: "/eleuthia/auth/twofactor/backupcodes",
@@ -69,18 +70,12 @@ export const eleuthiaBackupCodes = new Elysia({
         [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaBackupCodesModel.validationError,
       },
     },
-    async ({ body, session: userSession, cookie: { session: sessionCookie } }) => {
-      const res = await EleuthiaBackupCodesServ.verifyCode(userSession.user?.id, body)
-      if (res.token && sessionCookie) {
-        const { isSecure, cookieDomain } = getDomainConfig()
-        sessionCookie.set({
-          value: res.token,
-          httpOnly: true,
-          sameSite: "lax",
-          path: "/",
-          secure: isSecure,
-          maxAge: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
-          ...(cookieDomain ? { domain: cookieDomain } : {}),
+    async ({ body, request, session: userSession, cookie }) => {
+      const res = await EleuthiaBackupCodesServ.verifyCode(userSession.user?.id, body, request)
+      if (res.token && res.refreshToken) {
+        setSessionCookies(cookie as unknown as SessionCookieBag, {
+          accessToken: res.token,
+          refreshToken: res.refreshToken,
         })
       }
       return res

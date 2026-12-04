@@ -56,10 +56,13 @@ export const EleuthiaEmail2faModel = {
     token: t.Optional(
       t.Nullable(
         t.String({
-          description: "Authenticated JWT session token issued when completing login",
+          description: "Authenticated opaque session token issued when completing login",
         })
       )
     ),
+    refreshToken: t.Optional(t.Nullable(t.String())),
+    accessExpiresAt: t.Optional(t.Nullable(t.Number())),
+    sessionId: t.Optional(t.Nullable(t.String())),
     user: t.Optional(
       t.Nullable(
         t.Object({

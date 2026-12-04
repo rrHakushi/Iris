@@ -32,6 +32,7 @@ import { eleuthiaFriends } from "./eleuthia/friends/friends.ctrl"
 import { eleuthiaNotifications } from "./eleuthia/notifications/notifications.ctrl"
 import { eleuthiaOAuthDiscovery } from "./eleuthia/oauth/oauth-discovery.ctrl"
 import { eleuthiaOAuth } from "./eleuthia/oauth/oauth.ctrl"
+import { eleuthiaOAuthLogin } from "./eleuthia/oauth-login/oauth-login.ctrl"
 import { eleuthiaPasskeys } from "./eleuthia/passkeys/passkeys.ctrl"
 import { eleuthiaPublic } from "./eleuthia/public/public.ctrl"
 import { eleuthiaQc } from "./eleuthia/qc/qc.ctrl"
@@ -82,6 +83,7 @@ const eleuthia = new Elysia({ name: "app:eleuthia" })
   .use(eleuthiaNotifications)
   .use(eleuthiaOAuthDiscovery)
   .use(eleuthiaOAuth)
+  .use(eleuthiaOAuthLogin)
   .use(eleuthiaPasskeys)
   .use(eleuthiaPublic)
   .use(eleuthiaQc)

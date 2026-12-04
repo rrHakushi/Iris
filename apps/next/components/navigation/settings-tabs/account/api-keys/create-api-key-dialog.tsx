@@ -6,40 +6,19 @@ import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/c
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { IconKey, IconPlus, IconClock } from "@tabler/icons-react"
-import { cn } from "@workspace/ui/lib/utils"
-import { EXPIRATION_OPTIONS, type ExpirationOption } from "./types"
+import { IconKey, IconPlus } from "@tabler/icons-react"
 
 export interface CreateApiKeyDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  onCreate: (name: string, expirationDays: number | null) => Promise<boolean>
+  onCreate: (name: string) => Promise<boolean>
   isCreating: boolean
 }
 
 export function CreateApiKeyDialog({ isOpen, onOpenChange, onCreate, isCreating }: CreateApiKeyDialogProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.apiKeys")
   const [name, setName] = useState("")
-  const [selectedDays, setSelectedDays] = useState<number | null>(30)
   const [error, setError] = useState<string | null>(null)
-
-  const getDurationLabel = (days: number | null): string => {
-    switch (days) {
-      case 7:
-        return t("durations.7days")
-      case 30:
-        return t("durations.30days")
-      case 60:
-        return t("durations.60days")
-      case 90:
-        return t("durations.90days")
-      case 365:
-        return t("durations.1year")
-      case null:
-      default:
-        return t("durations.never")
-    }
-  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -54,10 +33,9 @@ export function CreateApiKeyDialog({ isOpen, onOpenChange, onCreate, isCreating 
     }
 
     setError(null)
-    const success = await onCreate(cleanName, selectedDays)
+    const success = await onCreate(cleanName)
     if (success) {
       setName("")
-      setSelectedDays(30)
     }
   }
 
@@ -65,7 +43,6 @@ export function CreateApiKeyDialog({ isOpen, onOpenChange, onCreate, isCreating 
     if (isCreating) return
     setError(null)
     setName("")
-    setSelectedDays(30)
     onOpenChange(false)
   }
 
@@ -111,34 +88,6 @@ export function CreateApiKeyDialog({ isOpen, onOpenChange, onCreate, isCreating 
             autoFocus
           />
           {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
-        </div>
-
-        {/* Expiration Presets */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-            <IconClock className="size-3.5 text-muted-foreground" />
-            <span>{t("expiration")}</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {EXPIRATION_OPTIONS.map((opt: ExpirationOption) => {
-              const isSelected = selectedDays === opt.days
-              return (
-                <button
-                  key={opt.days ?? "never"}
-                  type="button"
-                  onClick={() => setSelectedDays(opt.days)}
-                  disabled={isCreating}
-                  className={cn(
-                    "rounded-xl border px-3 py-2 text-center text-xs font-medium transition-all",
-                    isSelected ? "border-primary bg-primary/15 font-semibold text-primary shadow-xs ring-1 ring-primary/40" : "border-border/70 bg-background/50 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-                  )}
-                >
-                  {getDurationLabel(opt.days)}
-                </button>
-              )
-            })}
-          </div>
-          <p className="text-[11px] text-muted-foreground">{selectedDays === null ? t("neverExpireDesc") : t("expireInDaysDesc", { days: selectedDays })}</p>
         </div>
 
         <DialogFooter className="pt-2">

@@ -49,7 +49,7 @@ export function LoginMfa({ identifier, allowedTypes, activeType, setActiveType, 
   const handleOtpChange = (value: string) => {
     const cleaned = value.replace(/[^0-9]/g, "").slice(0, 6)
     setMfaCode(cleaned)
-    if (cleaned.length === 6 && !loading) {
+    if (activeType !== "totp" && cleaned.length === 6 && !loading) {
       onSubmit(undefined, cleaned)
     }
   }

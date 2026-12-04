@@ -216,6 +216,10 @@
       "model": "OAuthAccessToken",
       "namespace": "public"
     },
+    "OAuthAccount": {
+      "model": "OAuthAccount",
+      "namespace": "public"
+    },
     "OAuthAuthorizationCode": {
       "model": "OAuthAuthorizationCode",
       "namespace": "public"
@@ -314,6 +318,10 @@
     },
     "SearchHistory": {
       "model": "SearchHistory",
+      "namespace": "public"
+    },
+    "Session": {
+      "model": "Session",
       "namespace": "public"
     },
     "Studio": {
@@ -3401,13 +3409,6 @@
                   "kind": "scalar"
                 }
               },
-              "expiresAt": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar"
-                }
-              },
               "hash": {
                 "nullable": false,
                 "type": {
@@ -3476,9 +3477,6 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
-                },
-                "expiresAt": {
-                  "column": "expiresAt"
                 },
                 "hash": {
                   "column": "hash"
@@ -13367,17 +13365,7 @@
                   "kind": "scalar"
                 }
               },
-              "scopes": {
-                "many": {
-                  "elementNullable": false
-                },
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "token": {
+              "tokenHash": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -13435,11 +13423,8 @@
                 "revokedAt": {
                   "column": "revokedAt"
                 },
-                "scopes": {
-                  "column": "scopes"
-                },
-                "token": {
-                  "column": "token"
+                "tokenHash": {
+                  "column": "tokenHash"
                 },
                 "userId": {
                   "column": "userId"
@@ -13449,16 +13434,123 @@
               "table": "OAuthAccessToken"
             }
           },
-          "OAuthAuthorizationCode": {
+          "OAuthAccount": {
             "fields": {
-              "clientId": {
+              "avatarUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
+              "displayName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "email": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "code": {
+              "provider": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerAccountId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": ["userId"],
+                  "targetFields": ["id"]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "avatarUrl": {
+                  "column": "avatarUrl"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "displayName": {
+                  "column": "displayName"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "provider": {
+                  "column": "provider"
+                },
+                "providerAccountId": {
+                  "column": "providerAccountId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "OAuthAccount"
+            }
+          },
+          "OAuthAuthorizationCode": {
+            "fields": {
+              "clientId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -13474,6 +13566,13 @@
               },
               "codeChallengeMethod": {
                 "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "codeHash": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -13500,6 +13599,13 @@
                   "kind": "scalar"
                 }
               },
+              "nonce": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "redirectUri": {
                 "nullable": false,
                 "type": {
@@ -13507,11 +13613,8 @@
                   "kind": "scalar"
                 }
               },
-              "scopes": {
-                "many": {
-                  "elementNullable": false
-                },
-                "nullable": false,
+              "requestedScope": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -13563,14 +13666,14 @@
                 "clientId": {
                   "column": "clientId"
                 },
-                "code": {
-                  "column": "code"
-                },
                 "codeChallenge": {
                   "column": "codeChallenge"
                 },
                 "codeChallengeMethod": {
                   "column": "codeChallengeMethod"
+                },
+                "codeHash": {
+                  "column": "codeHash"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -13581,11 +13684,14 @@
                 "id": {
                   "column": "id"
                 },
+                "nonce": {
+                  "column": "nonce"
+                },
                 "redirectUri": {
                   "column": "redirectUri"
                 },
-                "scopes": {
-                  "column": "scopes"
+                "requestedScope": {
+                  "column": "requestedScope"
                 },
                 "usedAt": {
                   "column": "usedAt"
@@ -13600,16 +13706,6 @@
           },
           "OAuthClient": {
             "fields": {
-              "allowedScopes": {
-                "many": {
-                  "elementNullable": false
-                },
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "clientId": {
                 "nullable": false,
                 "type": {
@@ -13765,9 +13861,6 @@
             },
             "storage": {
               "fields": {
-                "allowedScopes": {
-                  "column": "allowedScopes"
-                },
                 "clientId": {
                   "column": "clientId"
                 },
@@ -13835,16 +13928,6 @@
                   "kind": "scalar"
                 }
               },
-              "scopes": {
-                "many": {
-                  "elementNullable": false
-                },
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -13897,9 +13980,6 @@
                 "id": {
                   "column": "id"
                 },
-                "scopes": {
-                  "column": "scopes"
-                },
                 "updatedAt": {
                   "column": "updatedAt"
                 },
@@ -13927,15 +14007,15 @@
                   "kind": "scalar"
                 }
               },
-              "expiresAt": {
+              "id": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "id": {
-                "nullable": false,
+              "requestedScope": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -13948,20 +14028,17 @@
                   "kind": "scalar"
                 }
               },
-              "scopes": {
-                "many": {
-                  "elementNullable": false
-                },
+              "tokenHash": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "token": {
-                "nullable": false,
+              "usedAt": {
+                "nullable": true,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar"
                 }
               },
@@ -14007,20 +14084,20 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
-                "expiresAt": {
-                  "column": "expiresAt"
-                },
                 "id": {
                   "column": "id"
+                },
+                "requestedScope": {
+                  "column": "requestedScope"
                 },
                 "revokedAt": {
                   "column": "revokedAt"
                 },
-                "scopes": {
-                  "column": "scopes"
+                "tokenHash": {
+                  "column": "tokenHash"
                 },
-                "token": {
-                  "column": "token"
+                "usedAt": {
+                  "column": "usedAt"
                 },
                 "userId": {
                   "column": "userId"
@@ -18043,6 +18120,180 @@
               "table": "SearchHistory"
             }
           },
+          "Session": {
+            "fields": {
+              "accessExpiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
+              "accessTokenHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "authMethod": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "clientType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
+              "deviceName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ipAddress": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastActiveAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastIpAddress": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "previousRefreshGraceUntil": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar"
+                }
+              },
+              "previousRefreshTokenHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refreshTokenHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userAgent": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": ["userId"],
+                  "targetFields": ["id"]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "accessExpiresAt": {
+                  "column": "accessExpiresAt"
+                },
+                "accessTokenHash": {
+                  "column": "accessTokenHash"
+                },
+                "authMethod": {
+                  "column": "authMethod"
+                },
+                "clientType": {
+                  "column": "clientType"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "deviceName": {
+                  "column": "deviceName"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ipAddress": {
+                  "column": "ipAddress"
+                },
+                "lastActiveAt": {
+                  "column": "lastActiveAt"
+                },
+                "lastIpAddress": {
+                  "column": "lastIpAddress"
+                },
+                "previousRefreshGraceUntil": {
+                  "column": "previousRefreshGraceUntil"
+                },
+                "previousRefreshTokenHash": {
+                  "column": "previousRefreshTokenHash"
+                },
+                "refreshTokenHash": {
+                  "column": "refreshTokenHash"
+                },
+                "userAgent": {
+                  "column": "userAgent"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Session"
+            }
+          },
           "Studio": {
             "fields": {
               "alFavorites": {
@@ -20890,6 +21141,17 @@
                   "namespace": "public"
                 }
               },
+              "oauthAccounts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": ["id"],
+                  "targetFields": ["userId"]
+                },
+                "to": {
+                  "model": "OAuthAccount",
+                  "namespace": "public"
+                }
+              },
               "oauthAuthorizationCodes": {
                 "cardinality": "1:N",
                 "on": {
@@ -21118,6 +21380,17 @@
                 },
                 "to": {
                   "model": "FriendRequest",
+                  "namespace": "public"
+                }
+              },
+              "sessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": ["id"],
+                  "targetFields": ["userId"]
+                },
+                "to": {
+                  "model": "Session",
                   "namespace": "public"
                 }
               },
@@ -23092,11 +23365,6 @@
                   },
                   "nullable": false
                 },
-                "expiresAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true
-                },
                 "hash": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -23153,12 +23421,6 @@
               ],
               "indexes": [
                 {
-                  "columns": ["hash"],
-                  "name": "ApiKey_hash_idx_d25bc543",
-                  "prefix": "ApiKey_hash_idx",
-                  "unique": false
-                },
-                {
                   "columns": ["userId"],
                   "name": "ApiKey_userId_idx_a489d58a",
                   "prefix": "ApiKey_userId_idx",
@@ -23168,7 +23430,11 @@
               "primaryKey": {
                 "columns": ["id"]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": ["hash"]
+                }
+              ]
             },
             "Book": {
               "checks": [
@@ -30824,13 +31090,6 @@
               "uniques": []
             },
             "OAuthAccessToken": {
-              "checks": [
-                {
-                  "expression": "array_position(\"scopes\", NULL) IS NULL",
-                  "name": "OAuthAccessToken_scopes_elem_not_null_de6fcc8e",
-                  "prefix": "OAuthAccessToken_scopes_elem_not_null"
-                }
-              ],
               "columns": {
                 "clientId": {
                   "codecId": "pg/text@1",
@@ -30861,15 +31120,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true
                 },
-                "scopes": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
-                  "nullable": false
-                },
-                "token": {
+                "tokenHash": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -30933,25 +31184,103 @@
               },
               "uniques": [
                 {
-                  "columns": ["token"]
+                  "columns": ["tokenHash"]
                 }
               ]
             },
-            "OAuthAuthorizationCode": {
-              "checks": [
-                {
-                  "expression": "array_position(\"scopes\", NULL) IS NULL",
-                  "name": "OAuthAuthorizationCode_scopes_elem_not_null_de6fcc8e",
-                  "prefix": "OAuthAuthorizationCode_scopes_elem_not_null"
-                }
-              ],
+            "OAuthAccount": {
               "columns": {
-                "clientId": {
+                "avatarUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "displayName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "code": {
+                "provider": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "providerAccountId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "OAuthAccount_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": ["userId"],
+                    "namespaceId": "public",
+                    "tableName": "OAuthAccount"
+                  },
+                  "target": {
+                    "columns": ["id"],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": ["userId"],
+                  "name": "OAuthAccount_userId_idx_a489d58a",
+                  "prefix": "OAuthAccount_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": ["id"]
+              },
+              "uniques": [
+                {
+                  "columns": ["provider", "providerAccountId"]
+                },
+                {
+                  "columns": ["userId", "provider"]
+                }
+              ]
+            },
+            "OAuthAuthorizationCode": {
+              "columns": {
+                "clientId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -30965,6 +31294,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "codeHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -30985,18 +31319,20 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "nonce": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "redirectUri": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "scopes": {
+                "requestedScope": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
-                  "nullable": false
+                  "nullable": true
                 },
                 "usedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -31062,17 +31398,12 @@
               },
               "uniques": [
                 {
-                  "columns": ["code"]
+                  "columns": ["codeHash"]
                 }
               ]
             },
             "OAuthClient": {
               "checks": [
-                {
-                  "expression": "array_position(\"allowedScopes\", NULL) IS NULL",
-                  "name": "OAuthClient_allowedScopes_elem_not_null_161e9a52",
-                  "prefix": "OAuthClient_allowedScopes_elem_not_null"
-                },
                 {
                   "expression": "array_position(\"redirectUris\", NULL) IS NULL",
                   "name": "OAuthClient_redirectUris_elem_not_null_57e7d982",
@@ -31080,18 +31411,6 @@
                 }
               ],
               "columns": {
-                "allowedScopes": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ["identify", "profile"]
-                  },
-                  "many": {
-                    "elementNullable": false
-                  },
-                  "nullable": false
-                },
                 "clientId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -31209,13 +31528,6 @@
               ]
             },
             "OAuthConsent": {
-              "checks": [
-                {
-                  "expression": "array_position(\"scopes\", NULL) IS NULL",
-                  "name": "OAuthConsent_scopes_elem_not_null_de6fcc8e",
-                  "prefix": "OAuthConsent_scopes_elem_not_null"
-                }
-              ],
               "columns": {
                 "clientId": {
                   "codecId": "pg/text@1",
@@ -31234,14 +31546,6 @@
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
-                },
-                "scopes": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
                   "nullable": false
                 },
                 "updatedAt": {
@@ -31313,13 +31617,6 @@
               ]
             },
             "OAuthRefreshToken": {
-              "checks": [
-                {
-                  "expression": "array_position(\"scopes\", NULL) IS NULL",
-                  "name": "OAuthRefreshToken_scopes_elem_not_null_de6fcc8e",
-                  "prefix": "OAuthRefreshToken_scopes_elem_not_null"
-                }
-              ],
               "columns": {
                 "clientId": {
                   "codecId": "pg/text@1",
@@ -31335,33 +31632,30 @@
                   },
                   "nullable": false
                 },
-                "expiresAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false
-                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "requestedScope": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "revokedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "nullable": true
                 },
-                "scopes": {
+                "tokenHash": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
                   "nullable": false
                 },
-                "token": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
+                "usedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
                 },
                 "userId": {
                   "codecId": "pg/text@1",
@@ -31422,7 +31716,7 @@
               },
               "uniques": [
                 {
-                  "columns": ["token"]
+                  "columns": ["tokenHash"]
                 }
               ]
             },
@@ -34788,6 +35082,144 @@
               },
               "uniques": []
             },
+            "Session": {
+              "columns": {
+                "accessExpiresAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                },
+                "accessTokenHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "authMethod": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "password"
+                  },
+                  "nullable": false
+                },
+                "clientType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "web"
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "deviceName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ipAddress": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "lastActiveAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "lastIpAddress": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "previousRefreshGraceUntil": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "previousRefreshTokenHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "refreshTokenHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "userAgent": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Session_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": ["userId"],
+                    "namespaceId": "public",
+                    "tableName": "Session"
+                  },
+                  "target": {
+                    "columns": ["id"],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": ["previousRefreshTokenHash"],
+                  "name": "Session_previousRefreshTokenHash_idx_cef89222",
+                  "prefix": "Session_previousRefreshTokenHash_idx",
+                  "unique": false
+                },
+                {
+                  "columns": ["userId"],
+                  "name": "Session_userId_idx_a489d58a",
+                  "prefix": "Session_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": ["id"]
+              },
+              "uniques": [
+                {
+                  "columns": ["accessTokenHash"]
+                },
+                {
+                  "columns": ["refreshTokenHash"]
+                }
+              ]
+            },
             "Studio": {
               "columns": {
                 "alFavorites": {
@@ -37929,10 +38361,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e57995ceb24b8c98db52547d6c4ed7b7afb47204101711eb4532d1d5b2f11b9c"
+    "storageHash": "82b62ebf668eb619feadb988475a8804d5895a3bb2446163d2223d9ca6471442"
   },
   "execution": {
-    "executionHash": "02fd62301926e0e9ade26009efc14ccaa3383c57e94f3b0f3690fb8d0cc61f2f",
+    "executionHash": "c5d76fcdaf02b7eefc8a918e5e782ce656a529704e3ad40b13f9325f2b586f34",
     "mutations": {
       "defaults": [
         {
@@ -38775,6 +39207,32 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "OAuthAccount",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "OAuthAccount",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "OAuthAuthorizationCode",
             "field": "id",
             "namespace": "public"
@@ -39043,6 +39501,17 @@
           },
           "ref": {
             "entry": "SearchHistory",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Session",
             "field": "id",
             "namespace": "public"
           }

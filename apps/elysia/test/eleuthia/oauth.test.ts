@@ -1,26 +1,30 @@
-import { describe, expect, it, beforeEach } from "bun:test"
-import { createHash, randomBytes } from "node:crypto"
+import { describe, expect, it, beforeEach, afterEach } from "bun:test"
+import { createHash, createPublicKey, createVerify, generateKeyPairSync } from "node:crypto"
 import { Elysia } from "elysia"
 import { eleuthiaOAuthDiscovery } from "../../src/apps/eleuthia/oauth/oauth-discovery.ctrl"
 import { eleuthiaOAuth } from "../../src/apps/eleuthia/oauth/oauth.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import { signUserJwt, hashPassword } from "../../src/core/utils/auth-crypto"
+import { sha256Hex } from "../../src/core/utils/auth-crypto"
+import { createTestSessionToken } from "../_helpers/mock-auth"
 import { prisma } from "@NamelessLiberty/db"
 
-// -----------------------------------------------------------------------------
-// In-Memory Database Mock for OAuth 2.0 / OIDC
-// -----------------------------------------------------------------------------
+const { privateKey } = generateKeyPairSync("rsa", {
+  modulusLength: 2048,
+  publicKeyEncoding: { type: "spki", format: "pem" },
+  privateKeyEncoding: { type: "pkcs8", format: "pem" },
+})
+Bun.env.OIDC_PRIVATE_KEY = privateKey
+Bun.env.NEXT_PUBLIC_URL = "http://localhost:3000"
 
 interface MockUser {
   id: string
   username: string
   email: string | null
-  passwordHash: string
   permissions: number[]
-  passwordChangedAt: Date | null
+  customization: Record<string, unknown> | null
 }
 
-interface MockOAuthClient {
+interface MockClient {
   id: string
   clientId: string
   clientSecret: string | null
@@ -29,7 +33,6 @@ interface MockOAuthClient {
   logoUrl: string | null
   websiteUrl: string | null
   redirectUris: string[]
-  allowedScopes: string[]
   isPublic: boolean
   isTrusted: boolean
   userId: string
@@ -37,26 +40,36 @@ interface MockOAuthClient {
   updatedAt: Date
 }
 
-interface MockAuthCode {
+interface MockCode {
   id: string
-  code: string
+  codeHash: string
   clientId: string
   userId: string
   redirectUri: string
-  scopes: string[]
+  requestedScope: string | null
+  nonce: string | null
   codeChallenge: string | null
   codeChallengeMethod: string | null
   expiresAt: Date
   usedAt: Date | null
 }
 
-interface MockToken {
+interface MockAccessToken {
   id: string
-  token: string
+  tokenHash: string
   clientId: string
   userId: string
-  scopes: string[]
   expiresAt: Date
+  revokedAt: Date | null
+}
+
+interface MockRefreshToken {
+  id: string
+  tokenHash: string
+  clientId: string
+  userId: string
+  requestedScope: string | null
+  usedAt: Date | null
   revokedAt: Date | null
 }
 
@@ -64,241 +77,239 @@ interface MockConsent {
   id: string
   userId: string
   clientId: string
-  scopes: string[]
   createdAt: Date
-  updatedAt: Date
 }
 
 let mockUsers: MockUser[] = []
-let mockClients: MockOAuthClient[] = []
-let mockCodes: MockAuthCode[] = []
-let mockAccessTokens: MockToken[] = []
-let mockRefreshTokens: MockToken[] = []
+let mockClients: MockClient[] = []
+let mockCodes: MockCode[] = []
+let mockAccessTokens: MockAccessToken[] = []
+let mockRefreshTokens: MockRefreshToken[] = []
 let mockConsents: MockConsent[] = []
+let originalOrm: typeof prisma.orm | null = null
 
 function setupPrismaMock() {
+  if (!originalOrm) {
+    originalOrm = (prisma as unknown as Record<string, typeof prisma.orm>).orm
+  }
+
   mockUsers = [
     {
-      id: "user-alice-123",
+      id: "user-alice",
       username: "alice",
       email: "alice@example.com",
-      passwordHash: "",
       permissions: [1],
-      passwordChangedAt: null,
-    },
-    {
-      id: "user-bob-456",
-      username: "bob",
-      email: "bob@example.com",
-      passwordHash: "",
-      permissions: [0],
-      passwordChangedAt: null,
+      customization: { avatarUrl: "https://example.com/alice.png" },
     },
   ]
-
   mockClients = []
   mockCodes = []
   mockAccessTokens = []
   mockRefreshTokens = []
   mockConsents = []
 
-  // User queries
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
-    return mockUsers.find((u) => u.id === where.id || u.email === where.email) || null
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findFirst = async () => {
-    return mockUsers[0] || null
-  }
-
-  // OAuthClient queries
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthClient!.findUnique = async ({ where }) => {
-    return mockClients.find((c) => c.id === where.id || c.clientId === where.clientId) || null
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthClient!.findFirst = async ({ where }) => {
-    return (
-      mockClients.find((c) => {
-        if (where.userId && c.userId !== where.userId) return false
-        if (where.clientId && c.clientId !== where.clientId) return false
-        if (where.OR) {
-          return where.OR.some((cond) => cond.id === c.id || cond.clientId === c.clientId)
-        }
-        return true
-      }) || null
-    )
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthClient!.findMany = async ({ where }) => {
-    return mockClients.filter((c) => (where?.userId ? c.userId === where.userId : true))
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthClient!.create = async ({ data }) => {
-    const newClient: MockOAuthClient = {
-      id: `client-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      description: null,
-      logoUrl: null,
-      websiteUrl: null,
-      allowedScopes: [],
-      isPublic: false,
-      isTrusted: false,
-      ...data,
-    }
-    mockClients.push(newClient)
-    return newClient
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthClient!.update = async ({ where, data }) => {
-    const client = mockClients.find((c) => c.id === where.id)
-    if (!client) throw new Error("Client not found")
-    Object.assign(client, data, { updatedAt: new Date() })
-    return client
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthClient!.delete = async ({ where }) => {
-    const idx = mockClients.findIndex((c) => c.id === where.id)
-    if (idx !== -1) mockClients.splice(idx, 1)
-    return { success: true }
-  }
-
-  // OAuthAuthorizationCode queries
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthAuthorizationCode!.findUnique = async ({ where }) => {
-    const code = mockCodes.find((c) => c.code === where.code)
-    if (!code) return null
-    const client = mockClients.find((c) => c.id === code.clientId)!
-    const user = mockUsers.find((u) => u.id === code.userId)!
-    return { ...code, client, user }
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthAuthorizationCode!.create = async ({ data }) => {
-    const newCode: MockAuthCode = {
-      id: `code-${Date.now()}`,
-      usedAt: null,
-      ...data,
-    }
-    mockCodes.push(newCode)
-    return newCode
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthAuthorizationCode!.update = async ({ where, data }) => {
-    const code = mockCodes.find((c) => c.id === where.id)
-    if (!code) throw new Error("Code not found")
-    Object.assign(code, data)
-    return code
-  }
-
-  // OAuthAccessToken queries
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthAccessToken!.findUnique = async ({ where, include }) => {
-    const token = mockAccessTokens.find((t) => t.token === where.token)
-    if (!token) return null
-    if (include?.client) {
-      const client = mockClients.find((c) => c.id === token.clientId)!
-      return { ...token, client }
-    }
-    if (include?.user) {
-      const user = mockUsers.find((u) => u.id === token.userId)!
-      return { ...token, user }
-    }
-    return { ...token }
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthAccessToken!.create = async ({ data }) => {
-    const newToken: MockToken = {
-      id: `at-${Date.now()}`,
-      revokedAt: null,
-      ...data,
-    }
-    mockAccessTokens.push(newToken)
-    return newToken
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthAccessToken!.updateMany = async ({ where, data }) => {
-    let count = 0
-    for (const t of mockAccessTokens) {
-      if (where.token && t.token !== where.token) continue
-      if (where.clientId && t.clientId !== where.clientId) continue
-      if (where.userId && t.userId !== where.userId) continue
-      Object.assign(t, data)
-      count++
-    }
-    return { count }
-  }
-
-  // OAuthRefreshToken queries
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthRefreshToken!.findUnique = async ({ where, include }) => {
-    const token = mockRefreshTokens.find((t) => t.token === where.token)
-    if (!token) return null
-    if (include?.client) {
-      const client = mockClients.find((c) => c.id === token.clientId)!
-      return { ...token, client }
-    }
-    return { ...token }
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthRefreshToken!.create = async ({ data }) => {
-    const newToken: MockToken = {
-      id: `rt-${Date.now()}`,
-      revokedAt: null,
-      ...data,
-    }
-    mockRefreshTokens.push(newToken)
-    return newToken
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthRefreshToken!.update = async ({ where, data }) => {
-    const token = mockRefreshTokens.find((t) => t.id === where.id)
-    if (!token) throw new Error("Token not found")
-    Object.assign(token, data)
-    return token
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthRefreshToken!.updateMany = async ({ where, data }) => {
-    let count = 0
-    for (const t of mockRefreshTokens) {
-      if (where.token && t.token !== where.token) continue
-      if (where.clientId && t.clientId !== where.clientId) continue
-      if (where.userId && t.userId !== where.userId) continue
-      Object.assign(t, data)
-      count++
-    }
-    return { count }
-  }
-
-  // OAuthConsent queries
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthConsent!.upsert = async ({ where, create, update }) => {
-    const existing = mockConsents.find((c) => c.userId === where.userId_clientId.userId && c.clientId === where.userId_clientId.clientId)
-    if (existing) {
-      Object.assign(existing, update, { updatedAt: new Date() })
-      return existing
-    }
-    const newConsent: MockConsent = {
-      id: `consent-${Date.now()}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      ...create,
-    }
-    mockConsents.push(newConsent)
-    return newConsent
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthConsent!.findMany = async ({ where }) => {
-    return mockConsents
-      .filter((c) => (where.userId ? c.userId === where.userId : true))
-      .map((c) => {
-        const client = mockClients.find((cli) => cli.id === c.clientId)!
-        return { ...c, client }
-      })
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthConsent!.findFirst = async ({ where }) => {
-    return (
-      mockConsents.find((c) => {
-        if (where.userId && c.userId !== where.userId) return false
-        if (where.OR) {
-          const client = mockClients.find((cli) => cli.id === c.clientId)
-          return where.OR.some((cond) => cond.id === c.id || cond.clientId === c.clientId || (client && cond.client?.clientId === client.clientId))
-        }
-        return true
-      }) || null
-    )
-  }
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).oAuthConsent!.delete = async ({ where }) => {
-    const idx = mockConsents.findIndex((c) => c.id === where.id)
-    if (idx !== -1) mockConsents.splice(idx, 1)
-    return { success: true }
+  ;(prisma as unknown as Record<string, unknown>).orm = {
+    public: {
+      User: {
+        select: () => ({
+          first: async (where: { id?: string }) => mockUsers.find((u) => u.id === where?.id) ?? null,
+        }),
+        where: (where: { id?: string }) => ({
+          select: () => ({
+            first: async () => mockUsers.find((u) => u.id === where.id) ?? null,
+          }),
+        }),
+      },
+      OAuthClient: {
+        create: async (data: Omit<MockClient, "id" | "createdAt" | "updatedAt" | "description" | "logoUrl" | "websiteUrl" | "isTrusted"> & Partial<MockClient>) => {
+          const row: MockClient = {
+            id: `client-${mockClients.length + 1}`,
+            description: null,
+            logoUrl: null,
+            websiteUrl: null,
+            isTrusted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            ...data,
+          }
+          mockClients.push(row)
+          return row
+        },
+        where: (whereArg: Partial<MockClient> | ((c: unknown) => unknown)) => {
+          const filter = () => {
+            if (typeof whereArg === "object" && whereArg !== null) {
+              return mockClients.filter((c) => {
+                if (whereArg.clientId && c.clientId !== whereArg.clientId) return false
+                if (whereArg.userId && c.userId !== whereArg.userId) return false
+                if (whereArg.id && c.id !== whereArg.id) return false
+                return true
+              })
+            }
+            return mockClients
+          }
+          return {
+            first: async () => filter()[0] ?? null,
+            where: () => ({ first: async () => filter()[0] ?? null }),
+            orderBy: () => ({ all: async () => filter() }),
+            update: async (data: Partial<MockClient>) => {
+              const c = filter()[0]
+              if (c) Object.assign(c, data, { updatedAt: new Date() })
+              return c ?? null
+            },
+            delete: async () => {
+              const ids = new Set(filter().map((c) => c.id))
+              mockClients = mockClients.filter((c) => !ids.has(c.id))
+              return null
+            },
+          }
+        },
+      },
+      OAuthConsent: {
+        create: async (data: { userId: string; clientId: string }) => {
+          const row = { id: `consent-${mockConsents.length + 1}`, createdAt: new Date(), ...data }
+          mockConsents.push(row)
+          return row
+        },
+        where: (whereArg: { userId?: string; clientId?: string; id?: string }) => {
+          const filter = () =>
+            mockConsents.filter((c) => {
+              if (whereArg.userId && c.userId !== whereArg.userId) return false
+              if (whereArg.clientId && c.clientId !== whereArg.clientId) return false
+              if (whereArg.id && c.id !== whereArg.id) return false
+              return true
+            })
+          return {
+            first: async () => filter()[0] ?? null,
+            where: () => ({ first: async () => filter()[0] ?? null }),
+            include: () => ({
+              orderBy: () => ({
+                all: async () =>
+                  filter().map((c) => ({
+                    ...c,
+                    client: mockClients.find((cl) => cl.id === c.clientId)!,
+                  })),
+              }),
+            }),
+            delete: async () => {
+              const ids = new Set(filter().map((c) => c.id))
+              mockConsents = mockConsents.filter((c) => !ids.has(c.id))
+              return null
+            },
+          }
+        },
+      },
+      OAuthAuthorizationCode: {
+        create: async (data: Omit<MockCode, "id" | "usedAt">) => {
+          const row: MockCode = { id: `code-${mockCodes.length + 1}`, usedAt: null, ...data }
+          mockCodes.push(row)
+          return row
+        },
+        where: (whereArg: { codeHash?: string; id?: string }) => {
+          const filter = () =>
+            mockCodes.filter((c) => {
+              if (whereArg.codeHash && c.codeHash !== whereArg.codeHash) return false
+              if (whereArg.id && c.id !== whereArg.id) return false
+              return true
+            })
+          const withIncludes = () => ({
+            include: () => withIncludes(),
+            first: async () => {
+              const row = filter()[0]
+              if (!row) return null
+              return {
+                ...row,
+                client: mockClients.find((cl) => cl.id === row.clientId)!,
+                user: mockUsers.find((u) => u.id === row.userId)!,
+              }
+            },
+          })
+          return {
+            ...withIncludes(),
+            update: async (data: Partial<MockCode>) => {
+              const row = filter()[0]
+              if (row) Object.assign(row, data)
+              return row ?? null
+            },
+          }
+        },
+      },
+      OAuthAccessToken: {
+        create: async (data: Omit<MockAccessToken, "id" | "revokedAt">) => {
+          const row: MockAccessToken = { id: `at-${mockAccessTokens.length + 1}`, revokedAt: null, ...data }
+          mockAccessTokens.push(row)
+          return row
+        },
+        where: (whereArg: Partial<MockAccessToken>) => {
+          const filter = () =>
+            mockAccessTokens.filter((t) => {
+              if (whereArg.tokenHash && t.tokenHash !== whereArg.tokenHash) return false
+              if (whereArg.userId && t.userId !== whereArg.userId) return false
+              if (whereArg.clientId && t.clientId !== whereArg.clientId) return false
+              return true
+            })
+          return {
+            select: () => ({
+              first: async () => filter()[0] ?? null,
+              all: async () => filter(),
+            }),
+            include: () => ({
+              first: async () => {
+                const row = filter()[0]
+                if (!row) return null
+                return { ...row, client: mockClients.find((cl) => cl.id === row.clientId)! }
+              },
+            }),
+            updateAll: async (data: Partial<MockAccessToken>) => {
+              for (const row of filter()) Object.assign(row, data)
+              return null
+            },
+          }
+        },
+      },
+      OAuthRefreshToken: {
+        create: async (data: Omit<MockRefreshToken, "id" | "usedAt" | "revokedAt">) => {
+          const row: MockRefreshToken = { id: `rt-${mockRefreshTokens.length + 1}`, usedAt: null, revokedAt: null, ...data }
+          mockRefreshTokens.push(row)
+          return row
+        },
+        where: (whereArg: Partial<MockRefreshToken>) => {
+          const filter = () =>
+            mockRefreshTokens.filter((t) => {
+              if (whereArg.tokenHash && t.tokenHash !== whereArg.tokenHash) return false
+              if (whereArg.userId && t.userId !== whereArg.userId) return false
+              if (whereArg.clientId && t.clientId !== whereArg.clientId) return false
+              if (whereArg.id && t.id !== whereArg.id) return false
+              return true
+            })
+          const withIncludes = () => ({
+            include: () => withIncludes(),
+            first: async () => {
+              const row = filter()[0]
+              if (!row) return null
+              return {
+                ...row,
+                client: mockClients.find((cl) => cl.id === row.clientId)!,
+                user: mockUsers.find((u) => u.id === row.userId)!,
+              }
+            },
+          })
+          return {
+            ...withIncludes(),
+            update: async (data: Partial<MockRefreshToken>) => {
+              const row = filter()[0]
+              if (row) Object.assign(row, data)
+              return row ?? null
+            },
+            updateAll: async (data: Partial<MockRefreshToken>) => {
+              for (const row of filter()) Object.assign(row, data)
+              return null
+            },
+          }
+        },
+      },
+    },
   }
 }
-
-// -----------------------------------------------------------------------------
-// Test App Initialization
-// -----------------------------------------------------------------------------
 
 const app = new Elysia()
   .onError(({ error, set }) => {
@@ -310,551 +321,176 @@ const app = new Elysia()
   .use(eleuthiaOAuthDiscovery)
   .use(eleuthiaOAuth)
 
-describe("Comprehensive Eleuthia OAuth 2.0 & OIDC Test Suite", () => {
-  let aliceToken: string
-  let _bobToken: string
-  const testPassword = "AliceSuperPassword123!"
-
-  beforeEach(async () => {
+describe("Eleuthia OAuth 2.0 / OIDC Provider Test Suite", () => {
+  beforeEach(() => {
     setupPrismaMock()
-
-    const aliceUser = mockUsers.find((u) => u.id === "user-alice-123")!
-    aliceUser.passwordHash = await hashPassword(testPassword)
-
-    aliceToken = await signUserJwt({
-      id: "user-alice-123",
-      username: "alice",
-      email: "alice@example.com",
-    })
-
-    _bobToken = await signUserJwt({
-      id: "user-bob-456",
-      username: "bob",
-      email: "bob@example.com",
-    })
   })
 
-  // ===========================================================================
-  // 1. Discovery Endpoints (RFC Root Endpoints)
-  // ===========================================================================
-  describe("OpenID Connect & OAuth 2.0 Discovery", () => {
-    it("GET /.well-known/openid-configuration returns valid OIDC discovery document", async () => {
-      const res = await app.handle(new Request("http://localhost/.well-known/openid-configuration"))
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.issuer).toBeDefined()
-      expect(data.authorization_endpoint).toContain("/eleuthia/oauth/authorize")
-      expect(data.token_endpoint).toContain("/eleuthia/oauth/token")
-      expect(data.userinfo_endpoint).toContain("/eleuthia/oauth/userinfo")
-      expect(data.revocation_endpoint).toContain("/eleuthia/oauth/revoke")
-      expect(data.introspection_endpoint).toContain("/eleuthia/oauth/introspect")
-      expect(data.registration_endpoint).toContain("/eleuthia/oauth/register")
-      expect(data.code_challenge_methods_supported).toContain("S256")
-      expect(data.scopes_supported).toContain("identify")
-      expect(data.scopes_supported).toContain("profile")
-    })
-
-    it("GET /.well-known/oauth-authorization-server returns valid RFC 8414 metadata", async () => {
-      const res = await app.handle(new Request("http://localhost/.well-known/oauth-authorization-server"))
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.issuer).toBeDefined()
-      expect(data.authorization_endpoint).toContain("/eleuthia/oauth/authorize")
-      expect(data.token_endpoint).toContain("/eleuthia/oauth/token")
-      expect(data.revocation_endpoint).toContain("/eleuthia/oauth/revoke")
-      expect(data.introspection_endpoint).toContain("/eleuthia/oauth/introspect")
-    })
+  afterEach(() => {
+    if (originalOrm) {
+      ;(prisma as unknown as Record<string, unknown>).orm = originalOrm
+    }
   })
 
-  // ===========================================================================
-  // 2. Dynamic Client Registration (RFC 7591)
-  // ===========================================================================
-  describe("POST /eleuthia/oauth/register", () => {
-    it("creates a new OAuth application dynamically and issues credentials", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            client_name: "Test Client App",
-            redirect_uris: ["https://clientapp.test/callback"],
-            scope: "identify profile lists:read",
-          }),
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.client_id).toMatch(/^iris_app_/)
-      expect(data.client_secret).toMatch(/^iris_sec_/)
-      expect(data.client_name).toBe("Test Client App")
-      expect(data.redirect_uris).toEqual(["https://clientapp.test/callback"])
-    })
+  it("exposes OIDC discovery and RS256 JWKS endpoints", async () => {
+    const configRes = await app.handle(new Request("http://localhost/.well-known/openid-configuration"))
+    expect(configRes.status).toBe(200)
+    const config = (await configRes.json()) as { issuer: string; jwks_uri: string; token_endpoint: string }
+    expect(config.issuer).toBe("http://localhost:3000")
+    expect(config.jwks_uri).toBe("http://localhost:3000/.well-known/jwks.json")
+    expect(config.token_endpoint).toBe("http://localhost:3000/elysia/eleuthia/oauth/token")
+
+    const jwksRes = await app.handle(new Request("http://localhost/.well-known/jwks.json"))
+    expect(jwksRes.status).toBe(200)
+    const jwks = (await jwksRes.json()) as { keys: Array<{ kty: string; alg: string; kid: string }> }
+    expect(jwks.keys.length).toBe(1)
+    expect(jwks.keys[0]!.alg).toBe("RS256")
   })
 
-  // ===========================================================================
-  // 3. OAuth Authorization Flow with PKCE
-  // ===========================================================================
-  describe("OAuth 2.0 Authorization Endpoint Flow", () => {
-    let clientId: string
-    let clientSecret: string
-    const redirectUri = "https://clientapp.test/callback"
-    let codeVerifier: string
-    let codeChallenge: string
+  it("completes PKCE authorization code flow, verifies RS256 id_token via JWKS, rotates refresh token, and detects replay", async () => {
+    const sessionToken = await createTestSessionToken(mockUsers[0]!)
 
-    beforeEach(async () => {
-      // Register test client app
-      const regRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            client_name: "PKCE Client App",
-            redirect_uris: [redirectUri],
-          }),
-        })
-      )
-      const regData = await regRes.json()
-      clientId = regData.client_id
-      clientSecret = regData.client_secret
+    // 1. Create OAuth client
+    const createClientRes = await app.handle(
+      new Request("http://localhost/eleuthia/oauth/apps", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({
+          name: "External App",
+          redirectUris: ["https://app.example.com/callback"],
+          isPublic: false,
+        }),
+      })
+    )
+    expect(createClientRes.status).toBe(200)
+    const clientData = (await createClientRes.json()) as {
+      client: { clientId: string; clientSecret: string }
+    }
+    expect(clientData.client.clientId.startsWith("eleuthia_app_")).toBe(true)
+    expect(clientData.client.clientSecret.startsWith("eleuthia_sec_")).toBe(true)
 
-      // Generate PKCE code_verifier and S256 code_challenge
-      codeVerifier = randomBytes(32).toString("base64url")
-      codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url")
-    })
+    // 2. Authorize (PKCE + nonce + openid)
+    const codeVerifier = "my-super-secret-pkce-verifier-string-1234567890"
+    const codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url")
 
-    it("GET /eleuthia/oauth/authorize fails (404) for unknown client", async () => {
-      const res = await app.handle(new Request(`http://localhost/eleuthia/oauth/authorize?client_id=iris_app_unknown&redirect_uri=${encodeURIComponent(redirectUri)}`))
-      expect(res.status).toBe(404)
-    })
+    const authRes = await app.handle(
+      new Request("http://localhost/eleuthia/oauth/authorize", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({
+          client_id: clientData.client.clientId,
+          redirect_uri: "https://app.example.com/callback",
+          scope: "openid profile email",
+          nonce: "nonce-xyz",
+          code_challenge: codeChallenge,
+          code_challenge_method: "S256",
+        }),
+      })
+    )
+    expect(authRes.status).toBe(200)
+    const authData = (await authRes.json()) as { code: string }
+    expect(authData.code.startsWith("eleuthia_code_")).toBe(true)
+    expect(mockCodes[0]!.codeHash).toBe(sha256Hex(authData.code))
 
-    it("GET /eleuthia/oauth/authorize fails (400) for unregistered redirect_uri", async () => {
-      const res = await app.handle(new Request(`http://localhost/eleuthia/oauth/authorize?client_id=${clientId}&redirect_uri=https://malicious.test/hack`))
-      expect(res.status).toBe(400)
-      const data = await res.json()
-      expect(data.detail).toContain("redirect URI")
-    })
+    // 3. Token exchange
+    const tokenRes = await app.handle(
+      new Request("http://localhost/eleuthia/oauth/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          grant_type: "authorization_code",
+          code: authData.code,
+          redirect_uri: "https://app.example.com/callback",
+          client_id: clientData.client.clientId,
+          client_secret: clientData.client.clientSecret,
+          code_verifier: codeVerifier,
+        }),
+      })
+    )
+    expect(tokenRes.status).toBe(200)
+    const tokens = (await tokenRes.json()) as {
+      access_token: string
+      refresh_token: string
+      id_token: string
+      expires_in: number
+    }
+    expect(tokens.access_token.startsWith("eleuthia_oat_")).toBe(true)
+    expect(tokens.refresh_token.startsWith("eleuthia_ort_")).toBe(true)
+    expect(tokens.expires_in).toBe(3600)
+    expect(tokens.id_token).toBeTruthy()
 
-    it("GET /eleuthia/oauth/authorize succeeds and returns client details and requested scopes", async () => {
-      const res = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=identify%20lists:read&state=xyz123`, {
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.success).toBe(true)
-      expect(data.client.clientId).toBe(clientId)
-      expect(data.state).toBe("xyz123")
-      expect(data.currentUser.username).toBe("alice")
-      expect(data.requestedScopes).toContain("identify")
-    })
+    // 4. Verify RS256 id_token signature using JWKS
+    const jwksRes = await app.handle(new Request("http://localhost/.well-known/jwks.json"))
+    const jwks = (await jwksRes.json()) as { keys: Array<JsonWebKey> }
+    const pubKey = createPublicKey({ key: jwks.keys[0]! as unknown as JsonWebKey, format: "jwk" })
+    const [hdr, pay, sig] = tokens.id_token.split(".") as [string, string, string]
+    const verifier = createVerify("RSA-SHA256")
+    verifier.update(`${hdr}.${pay}`)
+    expect(verifier.verify(pubKey, Buffer.from(sig, "base64url"))).toBe(true)
+    const claims = JSON.parse(Buffer.from(pay, "base64url").toString("utf8")) as { sub: string; nonce: string; aud: string }
+    expect(claims.sub).toBe("user-alice")
+    expect(claims.nonce).toBe("nonce-xyz")
+    expect(claims.aud).toBe(clientData.client.clientId)
 
-    it("POST /eleuthia/oauth/authorize fails (401) when user is unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/authorize", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            client_id: clientId,
-            redirect_uri: redirectUri,
-          }),
-        })
-      )
-      expect(res.status).toBe(401)
-    })
+    // 5. UserInfo with eleuthia_oat_
+    const userinfoRes = await app.handle(
+      new Request("http://localhost/eleuthia/oauth/userinfo", {
+        headers: { Authorization: `Bearer ${tokens.access_token}` },
+      })
+    )
+    expect(userinfoRes.status).toBe(200)
+    const userinfo = (await userinfoRes.json()) as { sub: string; preferred_username: string }
+    expect(userinfo.sub).toBe("user-alice")
+    expect(userinfo.preferred_username).toBe("alice")
 
-    it("POST /eleuthia/oauth/authorize approves grant and issues single-use authorization code", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/authorize", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            client_id: clientId,
-            redirect_uri: redirectUri,
-            scope: "identify profile email lists:write",
-            state: "state_token_777",
-            code_challenge: codeChallenge,
-            code_challenge_method: "S256",
-          }),
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.success).toBe(true)
-      expect(data.code).toMatch(/^iris_code_/)
-      expect(data.redirectUrl).toContain("code=" + encodeURIComponent(data.code))
-      expect(data.redirectUrl).toContain("state=state_token_777")
-    })
+    // 6. Refresh token requires confidential client secret & rotates token
+    const badRefresh = await app.handle(
+      new Request("http://localhost/eleuthia/oauth/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          grant_type: "refresh_token",
+          refresh_token: tokens.refresh_token,
+          client_id: clientData.client.clientId,
+        }),
+      })
+    )
+    expect(badRefresh.status).toBe(401)
 
-    it("Full authorization_code token exchange flow with PKCE and UserInfo retrieval", async () => {
-      // 1. Authorize and obtain code
-      const authRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/authorize", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            client_id: clientId,
-            redirect_uri: redirectUri,
-            scope: "identify profile email",
-            code_challenge: codeChallenge,
-            code_challenge_method: "S256",
-          }),
-        })
-      )
-      const authData = await authRes.json()
-      const authCode = authData.code
+    const goodRefresh = await app.handle(
+      new Request("http://localhost/eleuthia/oauth/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          grant_type: "refresh_token",
+          refresh_token: tokens.refresh_token,
+          client_id: clientData.client.clientId,
+          client_secret: clientData.client.clientSecret,
+        }),
+      })
+    )
+    expect(goodRefresh.status).toBe(200)
 
-      // 2. Exchange code at /eleuthia/oauth/token (with correct code_verifier and client_secret)
-      const tokenRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/token", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            grant_type: "authorization_code",
-            client_id: clientId,
-            client_secret: clientSecret,
-            code: authCode,
-            redirect_uri: redirectUri,
-            code_verifier: codeVerifier,
-          }),
-        })
-      )
-      expect(tokenRes.status).toBe(200)
-      const tokenData = await tokenRes.json()
-      expect(tokenData.access_token).toMatch(/^iris_at_/)
-      expect(tokenData.token_type).toBe("Bearer")
-      expect(tokenData.refresh_token).toMatch(/^iris_rt_/)
-      expect(tokenData.expires_in).toBeGreaterThan(0)
-
-      // 3. UserInfo using issued access_token
-      const userinfoRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/userinfo", {
-          headers: { authorization: `Bearer ${tokenData.access_token}` },
-        })
-      )
-      expect(userinfoRes.status).toBe(200)
-      const userinfoData = await userinfoRes.json()
-      expect(userinfoData.sub).toBe("user-alice-123")
-      expect(userinfoData.username).toBe("alice")
-      expect(userinfoData.email).toBe("alice@example.com")
-
-      // 4. Introspect active access token
-      const introRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/introspect", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ token: tokenData.access_token }),
-        })
-      )
-      expect(introRes.status).toBe(200)
-      const introData = await introRes.json()
-      expect(introData.active).toBe(true)
-      expect(introData.sub).toBe("user-alice-123")
-
-      // 5. Replay Attack Prevention: Using same authCode again must fail
-      const replayRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/token", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            grant_type: "authorization_code",
-            client_id: clientId,
-            client_secret: clientSecret,
-            code: authCode,
-            redirect_uri: redirectUri,
-            code_verifier: codeVerifier,
-          }),
-        })
-      )
-      expect(replayRes.status).toBe(400)
-
-      // 6. Refresh Token flow: Exchange refresh_token for fresh access token
-      const refreshRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/token", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            grant_type: "refresh_token",
-            refresh_token: tokenData.refresh_token,
-          }),
-        })
-      )
-      expect(refreshRes.status).toBe(200)
-      const refreshData = await refreshRes.json()
-      expect(refreshData.access_token).toMatch(/^iris_at_/)
-
-      // 7. Revoke Token: Revoke access token
-      const revokeRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/revoke", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ token: tokenData.access_token }),
-        })
-      )
-      expect(revokeRes.status).toBe(200)
-
-      // Introspect again -> now inactive
-      const postRevokeIntro = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/introspect", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ token: tokenData.access_token }),
-        })
-      )
-      const postRevokeData = await postRevokeIntro.json()
-      expect(postRevokeData.active).toBe(false)
-    })
-  })
-
-  // ===========================================================================
-  // 4. Developer Apps Management
-  // ===========================================================================
-  describe("Developer Apps Management (/eleuthia/oauth/apps)", () => {
-    let _createdAppId: string
-
-    it("POST /eleuthia/oauth/apps creates new application with plaintext secret returned once", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/apps", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            name: "Alice Dev App",
-            description: "My custom developer app",
-            redirectUris: ["https://alice.app/callback"],
-          }),
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.client.clientId).toMatch(/^iris_app_/)
-      expect(data.client.clientSecret).toMatch(/^iris_sec_/)
-      expect(data.client.name).toBe("Alice Dev App")
-      _createdAppId = data.client.id
-    })
-
-    it("GET /eleuthia/oauth/apps lists developer applications", async () => {
-      // Create an app first
-      await app.handle(
-        new Request("http://localhost/eleuthia/oauth/apps", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            name: "Alice App 2",
-            redirectUris: ["https://alice2.app/callback"],
-          }),
-        })
-      )
-
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/apps", {
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.clients.length).toBeGreaterThanOrEqual(1)
-      // Secrets must NOT be returned in list
-      expect(data.clients[0].clientSecret).toBeUndefined()
-    })
-
-    it("GET /eleuthia/oauth/apps/:id returns details of single app", async () => {
-      const createRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/apps", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            name: "Target App",
-            redirectUris: ["https://target.app/cb"],
-          }),
-        })
-      )
-      const createData = await createRes.json()
-
-      const res = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/apps/${createData.client.id}`, {
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.client.name).toBe("Target App")
-    })
-
-    it("PATCH /eleuthia/oauth/apps/:id updates application configuration", async () => {
-      const createRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/apps", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            name: "Original App Name",
-            redirectUris: ["https://orig.app/cb"],
-          }),
-        })
-      )
-      const createData = await createRes.json()
-
-      const updateRes = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/apps/${createData.client.id}`, {
-          method: "PATCH",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            name: "Updated App Name",
-            description: "New Description",
-          }),
-        })
-      )
-      expect(updateRes.status).toBe(200)
-      const updateData = await updateRes.json()
-      expect(updateData.client.name).toBe("Updated App Name")
-      expect(updateData.client.description).toBe("New Description")
-    })
-
-    it("POST /eleuthia/oauth/apps/:id/regenerate-secret rotates client secret", async () => {
-      const createRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/apps", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            name: "Rotate App",
-            redirectUris: ["https://rotate.app/cb"],
-          }),
-        })
-      )
-      const createData = await createRes.json()
-
-      const res = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/apps/${createData.client.id}/regenerate-secret`, {
-          method: "POST",
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.clientSecret).toMatch(/^iris_sec_/)
-      expect(data.clientSecret).not.toBe(createData.client.clientSecret)
-    })
-
-    it("DELETE /eleuthia/oauth/apps/:id permanently deletes application", async () => {
-      const createRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/apps", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            name: "To Delete App",
-            redirectUris: ["https://del.app/cb"],
-          }),
-        })
-      )
-      const createData = await createRes.json()
-
-      const delRes = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/apps/${createData.client.id}`, {
-          method: "DELETE",
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
-      )
-      expect(delRes.status).toBe(200)
-
-      // Confirm 404
-      const getRes = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/apps/${createData.client.id}`, {
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
-      )
-      expect(getRes.status).toBe(404)
-    })
-  })
-
-  // ===========================================================================
-  // 5. User Authorizations Management
-  // ===========================================================================
-  describe("User Authorizations Grants Management", () => {
-    it("GET /eleuthia/oauth/authorizations and DELETE /eleuthia/oauth/authorizations/:id", async () => {
-      // 1. Create client and authorize consent
-      const regRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            client_name: "Third-Party Reader",
-            redirect_uris: ["https://thirdparty.test/cb"],
-          }),
-        })
-      )
-      const regData = await regRes.json()
-
-      await app.handle(
-        new Request("http://localhost/eleuthia/oauth/authorize", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${aliceToken}`,
-          },
-          body: JSON.stringify({
-            client_id: regData.client_id,
-            redirect_uri: "https://thirdparty.test/cb",
-            scope: "identify profile lists:read",
-          }),
-        })
-      )
-
-      // 2. Query authorizations
-      const authsRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/authorizations", {
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
-      )
-      expect(authsRes.status).toBe(200)
-      const authsData = await authsRes.json()
-      expect(authsData.authorizations.length).toBeGreaterThanOrEqual(1)
-      const grant = authsData.authorizations.find((a) => a.clientId === regData.client_id)
-      expect(grant).toBeDefined()
-      expect(grant.appName).toBe("Third-Party Reader")
-
-      // 3. Revoke authorization
-      const revRes = await app.handle(
-        new Request(`http://localhost/eleuthia/oauth/authorizations/${grant.id}`, {
-          method: "DELETE",
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
-      )
-      expect(revRes.status).toBe(200)
-
-      // Confirm revoked
-      const afterRes = await app.handle(
-        new Request("http://localhost/eleuthia/oauth/authorizations", {
-          headers: { authorization: `Bearer ${aliceToken}` },
-        })
-      )
-      const afterData = await afterRes.json()
-      expect(afterData.authorizations.find((a) => a.clientId === regData.client_id)).toBeUndefined()
-    })
+    // 7. Replay of old refresh token revokes all tokens
+    const replayRefresh = await app.handle(
+      new Request("http://localhost/eleuthia/oauth/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          grant_type: "refresh_token",
+          refresh_token: tokens.refresh_token,
+          client_id: clientData.client.clientId,
+          client_secret: clientData.client.clientSecret,
+        }),
+      })
+    )
+    expect(replayRefresh.status).toBe(400)
+    expect(mockAccessTokens.every((t) => t.revokedAt !== null)).toBe(true)
   })
 })

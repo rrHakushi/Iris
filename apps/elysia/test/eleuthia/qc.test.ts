@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach, afterEach } from "bun:test"
 import { Elysia } from "elysia"
 import { eleuthiaQc } from "../../src/apps/eleuthia/qc/qc.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import { signUserJwt, verifyJwtToken } from "../../src/core/utils/auth-crypto"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
 import { cache } from "../../src/core/utils/cache"
 import { prisma } from "@NamelessLiberty/db"
 
@@ -271,13 +271,9 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
       expect(approvedData.user.username).toBe("alice")
       expect(approvedData.token).toBeDefined()
 
-      // 5. Verify issued JWT token
-      const decoded = await verifyJwtToken(approvedData.token)
-      expect(decoded).not.toBe(false)
-      if (decoded) {
-        expect(decoded.id).toBe("user-alice-123")
-        expect(decoded.username).toBe("alice")
-      }
+      // 5. Verify issued opaque session + refresh tokens
+      expect(approvedData.token.startsWith("eleuthia_ses_")).toBe(true)
+      expect(approvedData.refreshToken.startsWith("eleuthia_rfs_")).toBe(true)
 
       // 6. Attempting to approve the code a second time fails (single-use code)
       const approveAgain = await app.handle(

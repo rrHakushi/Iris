@@ -4,9 +4,10 @@ import { isReservedKeyword } from "@NamelessLiberty/shared"
 import { IRISFlags } from "@NamelessLiberty/permissions"
 import { CACHE_TTL, TIME, ELEUTHIA_AUTH, ELEUTHIA_OAUTH } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
-import { cache } from "../../../core/utils/cache"
+import { getCachedData, invalidateCache, setCachedData } from "../../../core/utils/cache"
 import { invalidateUserSessionCache } from "../../../core/plugins/session"
-import { hashPassword, verifyPassword, signUserJwt, generateUserKeypair, encryptPrivateKey, decryptPrivateKey } from "../../../core/utils/auth-crypto"
+import { SessionServ } from "../../../core/services/session.serv"
+import { hashPassword, verifyPassword, generateUserKeypair, encryptPrivateKey, decryptPrivateKey } from "../../../core/utils/auth-crypto"
 import { BadRequest, Conflict, NotFound, Unauthorized } from "../../../core/errors/http-errors"
 import { EmailService } from "../../../core/email/email.serv"
 import type { EleuthiaAuthModel } from "./auth.model"
@@ -23,9 +24,9 @@ export class EleuthiaAuthServ extends BaseService {
   }
   /**
    * Authenticate a user via username/email and password.
-   * Returns JWT session token or MFA challenge ticket if 2FA is active.
+   * Returns opaque session + refresh tokens or MFA challenge ticket if 2FA is active.
    */
-  static async login(body: EleuthiaAuthModel["loginBody"]) {
+  static async login(body: EleuthiaAuthModel["loginBody"], request: Request) {
     const rawIdentifier = body.identifier.trim()
     const lowerIdentifier = rawIdentifier.toLowerCase()
 
@@ -54,7 +55,7 @@ export class EleuthiaAuthServ extends BaseService {
       const mfaTicket = `mfa_${randomBytes(ELEUTHIA_OAUTH.AUTH_CODE_BYTES).toString("hex")}`
 
       // Cache ticket for 5 minutes (300 seconds)
-      await cache.set(`auth:mfa-ticket:${mfaTicket}`, { userId: user.id }, CACHE_TTL.FIVE_MINUTES_SECONDS)
+      await setCachedData(`eleuthia:auth:mfa-ticket:${mfaTicket}`, { userId: user.id, authMethod: "password" }, CACHE_TTL.FIVE_MINUTES_SECONDS)
 
       const allowedMfaTypes: ("totp" | "email" | "passkey")[] = []
       if (hasTotp) allowedMfaTypes.push("totp")
@@ -68,6 +69,9 @@ export class EleuthiaAuthServ extends BaseService {
         allowedMfaTypes,
         user: null,
         token: null,
+        refreshToken: null,
+        accessExpiresAt: null,
+        sessionId: null,
       }
     }
 
@@ -90,11 +94,11 @@ export class EleuthiaAuthServ extends BaseService {
       }
     }
 
-    // 5. Issue authenticated session token
-    const token = await signUserJwt({
-      ...user,
-      permissions: [...user.permissions],
-      username: user.username.trim(),
+    // 5. Create server-backed session + rotating refresh token
+    const issued = await SessionServ.createSession({
+      userId: user.id,
+      request,
+      authMethod: "password",
     })
 
     return {
@@ -108,7 +112,10 @@ export class EleuthiaAuthServ extends BaseService {
         email: user.email,
         passwordChangedAt: user.passwordChangedAt ? Math.floor(toDate(user.passwordChangedAt).getTime() / TIME.MS_PER_SECOND) : null,
       },
-      token,
+      token: issued.accessToken,
+      refreshToken: issued.refreshToken,
+      accessExpiresAt: issued.accessExpiresAt,
+      sessionId: issued.sessionId,
     }
   }
 
@@ -231,7 +238,7 @@ export class EleuthiaAuthServ extends BaseService {
       passwordChangedAt: now,
     })
 
-    await invalidateUserSessionCache(user.id)
+    await Promise.all([SessionServ.revokeAllUserSessions(user.id), invalidateUserSessionCache(user.id)])
 
     return {
       success: true,
@@ -255,7 +262,7 @@ export class EleuthiaAuthServ extends BaseService {
       const resetToken = randomBytes(ELEUTHIA_AUTH.TOKEN_BYTES).toString("hex")
 
       // Cache token for 15 minutes (900 seconds)
-      await cache.set(`auth:pwd-reset:${resetToken}`, user.id, CACHE_TTL.FIFTEEN_MINUTES_SECONDS)
+      await setCachedData(`eleuthia:auth:pwd-reset:${resetToken}`, user.id, CACHE_TTL.FIFTEEN_MINUTES_SECONDS)
 
       // 3. Dispatch reset link (empty service function as requested)
       await this.sendPasswordResetEmail(user.email, resetToken)
@@ -282,7 +289,7 @@ export class EleuthiaAuthServ extends BaseService {
    */
   static async resetPassword(body: EleuthiaAuthModel["resetPasswordBody"]) {
     // 1. Validate reset token from cache
-    const userId = await cache.get<string>(`auth:pwd-reset:${body.token}`)
+    const userId = await getCachedData<string>(`eleuthia:auth:pwd-reset:${body.token}`)
 
     if (!userId) {
       throw new BadRequest("The password reset token is either invalid, has expired, or has already been used. Please request a new reset link.")
@@ -300,8 +307,8 @@ export class EleuthiaAuthServ extends BaseService {
       passwordChangedAt: now,
     })
 
-    // 3. Invalidate token and user session cache immediately
-    await Promise.all([cache.del(`auth:pwd-reset:${body.token}`), invalidateUserSessionCache(userId)])
+    // 3. Invalidate reset token, all active user sessions, and user session cache immediately
+    await Promise.all([invalidateCache(`eleuthia:auth:pwd-reset:${body.token}`), SessionServ.revokeAllUserSessions(userId), invalidateUserSessionCache(userId)])
 
     return {
       success: true,

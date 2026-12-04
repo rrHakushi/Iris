@@ -10,6 +10,12 @@ import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { cn } from "@workspace/ui/lib/utils"
 
+interface OAuthLoginProviderItem {
+  id: string
+  name: string
+  icon?: string
+}
+
 interface LoginCredentialsProps {
   identifier: string
   setIdentifier: (val: string) => void
@@ -23,6 +29,8 @@ interface LoginCredentialsProps {
   onSubmit: (e: React.FormEvent) => void
   onPasskeyLogin: () => void
   onGenerateQuickConnect: () => void
+  oauthProviders?: OAuthLoginProviderItem[]
+  onOAuthLogin?: (providerId: string) => void
   header?: React.ReactNode
   footer?: React.ReactNode
 }
@@ -40,6 +48,8 @@ export function LoginCredentials({
   onSubmit,
   onPasskeyLogin,
   onGenerateQuickConnect,
+  oauthProviders = [],
+  onOAuthLogin,
   header,
   footer,
 }: LoginCredentialsProps) {
@@ -136,6 +146,16 @@ export function LoginCredentials({
             <span className="truncate">{t("loginWithCode")}</span>
           </Button>
         </Field>
+
+        {oauthProviders.length > 0 && onOAuthLogin && (
+          <Field className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {oauthProviders.map((provider) => (
+              <Button key={provider.id} variant="outline" type="button" isDisabled={loading} onClick={() => onOAuthLogin(provider.id)} className="h-10 w-full gap-2 rounded-xl px-3 text-xs font-medium sm:text-sm">
+                <span className="truncate">{provider.name}</span>
+              </Button>
+            ))}
+          </Field>
+        )}
 
         {footer}
       </FieldGroup>

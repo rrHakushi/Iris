@@ -40,6 +40,9 @@ export const EleuthiaBackupCodesModel = {
       description: "Count of remaining valid single-use backup recovery codes",
     }),
     token: t.Optional(t.Nullable(t.String())),
+    refreshToken: t.Optional(t.Nullable(t.String())),
+    accessExpiresAt: t.Optional(t.Nullable(t.Number())),
+    sessionId: t.Optional(t.Nullable(t.String())),
     user: t.Optional(
       t.Nullable(
         t.Object({

@@ -1,5 +1,5 @@
 import { IS_TEST } from "../../constants"
-import { verifyJwtToken } from "../utils/auth-crypto"
+import { resolveSessionToken } from "../plugins/session"
 
 export interface IrisWebSocket {
   send(data: string, compress?: boolean): unknown
@@ -266,31 +266,26 @@ export class WsServ {
       }
 
       if (msg.type === "auth" && typeof msg.token === "string" && msg.token.trim().length > 0) {
-        if (Bun.env.JWT_SECRET) {
-          try {
-            const payload = await verifyJwtToken(msg.token.trim())
-            if (payload && payload.id && typeof payload.id === "string") {
-              const uid = payload.id.trim()
-              const conn = (ws as unknown as { raw?: IrisWebSocket }).raw ?? ws
-              const alreadyRegistered = this.connectionUsers.get(conn) === uid
-              this.register(conn, uid)
-              this.send(conn, "auth:success", { userId: uid })
-              if (!alreadyRegistered) {
-                console.info(`Client authenticated via token: user ${uid}`)
-              }
-              return
+        try {
+          const { user } = await resolveSessionToken(msg.token.trim())
+          if (user?.id) {
+            const uid = user.id.trim()
+            const conn = (ws as unknown as { raw?: IrisWebSocket }).raw ?? ws
+            const alreadyRegistered = this.connectionUsers.get(conn) === uid
+            this.register(conn, uid)
+            this.send(conn, "auth:success", { userId: uid })
+            if (!alreadyRegistered) {
+              console.info(`Client authenticated via token: user ${uid}`)
             }
-          } catch {
-            this.send(ws, "auth:error", {
-              message: "Invalid or expired authentication token",
-            })
             return
           }
-          this.send(ws, "auth:error", {
-            message: "Invalid or expired authentication token",
-          })
-          return
+        } catch {
+          /* fall through to auth:error */
         }
+        this.send(ws, "auth:error", {
+          message: "Invalid or expired authentication token",
+        })
+        return
       }
 
       if (msg.type === "ping") {

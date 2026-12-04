@@ -3,7 +3,7 @@ import { Elysia, ValidationError } from "elysia"
 import { eleuthiaConnections } from "../../src/apps/eleuthia/connections/connections.ctrl"
 import { encryptConnectionData, decryptConnectionData, getConnectionAdapter, createOAuthStateToken } from "@NamelessLiberty/connections"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import { signUserJwt } from "../../src/core/utils/auth-crypto"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
 import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------

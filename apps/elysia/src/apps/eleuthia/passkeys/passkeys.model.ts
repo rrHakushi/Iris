@@ -103,11 +103,15 @@ export const EleuthiaPasskeysModel = {
     passkeyResponse: t.Any({
       description: "WebAuthn authentication assertion response payload",
     }),
+    mfaTicket: t.Optional(t.String({ description: "Optional MFA challenge ticket" })),
   }),
 
   verifyLoginResponse: t.Object({
     success: t.Boolean(),
     token: t.Optional(t.Nullable(t.String())),
+    refreshToken: t.Optional(t.Nullable(t.String())),
+    accessExpiresAt: t.Optional(t.Nullable(t.Number())),
+    sessionId: t.Optional(t.Nullable(t.String())),
     user: t.Object({
       id: t.String(),
       username: t.String(),

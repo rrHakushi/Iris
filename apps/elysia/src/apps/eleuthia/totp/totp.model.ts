@@ -38,6 +38,9 @@ export const EleuthiaTotpModel = {
     success: t.Boolean(),
     message: t.String({ description: "Success confirmation message" }),
     token: t.Optional(t.Nullable(t.String())),
+    refreshToken: t.Optional(t.Nullable(t.String())),
+    accessExpiresAt: t.Optional(t.Nullable(t.Number())),
+    sessionId: t.Optional(t.Nullable(t.String())),
     user: t.Optional(
       t.Nullable(
         t.Object({

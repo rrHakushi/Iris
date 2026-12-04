@@ -1,14 +1,24 @@
-// types for apps\elysia\src\core\plugins\session.ts
-
 export interface SessionUser {
   id: string
   username: string
   email: string | null
   permissions: number[]
-  passwordChangedAt: Date | null
 }
 
-interface CachedApiKeyRecord {
-  hash: string
-  expiresAt: Date | null
+export type SessionAuthKind = "session" | "apikey" | "oauth"
+
+export interface CachedSessionAccessRecord {
+  sessionId: string
+  userId: string
+  accessExpiresAtMs: number
+}
+
+export interface CachedApiKeyRecord {
+  keyId: string
+  userId: string
+}
+
+export interface CachedOAuthTokenRecord {
+  userId: string
+  expiresAtMs: number
 }

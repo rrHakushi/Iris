@@ -1,9 +1,10 @@
-import { TIME, HTTP_STATUS } from "../../../constants"
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
+import { setSessionCookies } from "../../../core/utils/session-cookies"
+import type { SessionCookieBag } from "../../../core/utils/session-cookies"
 import { EleuthiaTotpModel } from "./totp.model"
 import { EleuthiaTotpServ } from "./totp.serv"
-import { getDomainConfig } from "../../../core/utils/domain"
 
 export const eleuthiaTotp = new Elysia({
   prefix: "/eleuthia/auth/twofactor/totp",
@@ -47,18 +48,12 @@ export const eleuthiaTotp = new Elysia({
         [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaTotpModel.validationError,
       },
     },
-    async ({ body, session: userSession, cookie: { session: sessionCookie } }) => {
-      const res = await EleuthiaTotpServ.verifyTotp(userSession.user?.id, body)
-      if ("token" in res && res.token && sessionCookie) {
-        const { isSecure, cookieDomain } = getDomainConfig()
-        sessionCookie.set({
-          value: res.token,
-          httpOnly: true,
-          sameSite: "lax",
-          path: "/",
-          secure: isSecure,
-          maxAge: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
-          ...(cookieDomain ? { domain: cookieDomain } : {}),
+    async ({ body, request, session: userSession, cookie }) => {
+      const res = await EleuthiaTotpServ.verifyTotp(userSession.user?.id, body, request)
+      if ("token" in res && res.token && "refreshToken" in res && res.refreshToken) {
+        setSessionCookies(cookie as unknown as SessionCookieBag, {
+          accessToken: res.token,
+          refreshToken: res.refreshToken,
         })
       }
       return res

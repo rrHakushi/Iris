@@ -21,6 +21,8 @@ model User {
     backupCodes     String[]       @default([])
     passkeys        Passkey[]
     apiKeys         ApiKey[]
+    sessions        Session[]
+    oauthAccounts   OAuthAccount[]
     notifications   Notification[]
     connections     Connection[]
     bookmarks       Bookmark[]
@@ -118,16 +120,59 @@ model Passkey {
 
 model ApiKey {
     id         String    @id @onCreate(uuid())
-    hash       String
+    hash       String    @unique
     prefix     String
     name       String
     lastUsedAt DateTime?
-    expiresAt  DateTime?
     createdAt  DateTime  @default(now())
     updatedAt  DateTime  @onCreate(now()) @onUpdate(now())
     userId     String
     user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     @@index([hash])
+    @@index([userId])
+}
+
+model Session {
+    id                        String    @id @onCreate(uuid())
+    userId                    String
+    user                      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    accessTokenHash           String    @unique
+    accessExpiresAt           DateTime
+    refreshTokenHash          String    @unique
+    previousRefreshTokenHash  String?
+    previousRefreshGraceUntil DateTime?
+
+    ipAddress                 String?
+    lastIpAddress             String?
+    userAgent                 String?
+    deviceName                String
+    clientType                String    @default("web")
+    authMethod                String    @default("password")
+
+    lastActiveAt              DateTime  @default(now())
+    createdAt                 DateTime  @default(now())
+
+    @@index([userId])
+    @@index([accessTokenHash])
+    @@index([refreshTokenHash])
+    @@index([previousRefreshTokenHash])
+}
+
+model OAuthAccount {
+    id                String   @id @onCreate(uuid())
+    userId            String
+    user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    provider          String
+    providerAccountId String
+    email             String?
+    displayName       String?
+    avatarUrl         String?
+    createdAt         DateTime @default(now())
+    updatedAt         DateTime @onCreate(now()) @onUpdate(now())
+
+    @@unique([provider, providerAccountId])
+    @@unique([userId, provider])
     @@index([userId])
 }

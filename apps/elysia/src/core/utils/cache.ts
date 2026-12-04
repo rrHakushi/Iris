@@ -57,7 +57,7 @@ export async function getCachedData<T extends SerializableValue = SerializableVa
  * @param value - The value to store in the cache.
  * @param ttl - Optional time-to-live in seconds; falls back to the cache default if omitted.
  */
-export async function setCachedData(key: string, value: any, ttl?: number): Promise<void> {
+export async function setCachedData(key: string, value: unknown, ttl?: number): Promise<void> {
   await cache.set(key, value, ttl)
 }
 

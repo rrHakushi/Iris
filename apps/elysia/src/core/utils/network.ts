@@ -1,27 +1,27 @@
 import { API_URLS } from "../../constants"
 import { BadRequest } from "../errors/http-errors"
 
-function isIP(input: string): 0 | 4 | 6 {
+const IPV4_MAPPED_PREFIX = "::ffff:"
+const IPV4_FAMILY = 4
+const IPV6_FAMILY = 6
+const IPV4_OCTET_COUNT = 4
+const IPV4_OCTET_MAX = 255
+
+function isIP(input: string): 0 | typeof IPV4_FAMILY | typeof IPV6_FAMILY {
   if (/^(\d{1,3}\.){3}\d{1,3}$/.test(input)) {
     const parts = input.split(".").map(Number)
-    if (parts.every((n) => n >= 0 && n <= 255)) return 4
+    if (parts.every((n) => n >= 0 && n <= IPV4_OCTET_MAX)) return IPV4_FAMILY
   }
   if (input.includes(":")) {
     try {
       new URL(`http://[${input}]`)
-      return 6
+      return IPV6_FAMILY
     } catch {
       return 0
     }
   }
   return 0
 }
-
-const IPV4_MAPPED_PREFIX = "::ffff:"
-const IPV4_FAMILY = 4
-const IPV6_FAMILY = 6
-const IPV4_OCTET_COUNT = 4
-const IPV4_OCTET_MAX = 255
 const IPV4_PRIVATE_CLASS_A = 10
 const IPV4_LOOPBACK_OCTET = 127
 const IPV4_LINK_LOCAL_A = 169

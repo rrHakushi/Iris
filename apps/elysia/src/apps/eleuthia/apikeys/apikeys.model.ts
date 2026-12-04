@@ -9,18 +9,13 @@ export const EleuthiaApiKeysModel = {
       id: t.String({ description: "Unique API key database identifier" }),
       name: t.String({ description: "Human-readable name or label" }),
       prefix: t.String({
-        description: "Public identifier prefix (e.g. iris-key-12345678)",
+        description: "Public identifier prefix (e.g. eleuthia_key_1234)",
       }),
       createdAt: t.String({ description: "ISO 8601 creation timestamp" }),
       updatedAt: t.String({ description: "ISO 8601 last update timestamp" }),
       lastUsedAt: t.Nullable(
         t.String({
           description: "ISO 8601 last usage timestamp or null if never used",
-        })
-      ),
-      expiresAt: t.Nullable(
-        t.String({
-          description: "ISO 8601 expiration timestamp or null if permanent",
         })
       ),
     },
@@ -59,7 +54,6 @@ export const EleuthiaApiKeysModel = {
         createdAt: t.String(),
         updatedAt: t.String(),
         lastUsedAt: t.Nullable(t.String()),
-        expiresAt: t.Nullable(t.String()),
       })
     ),
   }),
@@ -71,14 +65,6 @@ export const EleuthiaApiKeysModel = {
       maxLength: 64,
       description: "Human-readable name for the new API key",
     }),
-    expirationDays: t.Optional(
-      t.Nullable(
-        t.Number({
-          minimum: 1,
-          description: "Optional validity duration in days from today",
-        })
-      )
-    ),
   }),
 
   createResponse: t.Object({
@@ -93,7 +79,6 @@ export const EleuthiaApiKeysModel = {
       createdAt: t.String(),
       updatedAt: t.String(),
       lastUsedAt: t.Nullable(t.String()),
-      expiresAt: t.Nullable(t.String()),
     }),
   }),
 
@@ -120,7 +105,6 @@ export const EleuthiaApiKeysModel = {
       createdAt: t.String(),
       updatedAt: t.String(),
       lastUsedAt: t.Nullable(t.String()),
-      expiresAt: t.Nullable(t.String()),
     }),
   }),
 
@@ -143,7 +127,6 @@ export const EleuthiaApiKeysModel = {
       createdAt: t.String(),
       updatedAt: t.String(),
       lastUsedAt: t.Nullable(t.String()),
-      expiresAt: t.Nullable(t.String()),
     }),
   }),
 

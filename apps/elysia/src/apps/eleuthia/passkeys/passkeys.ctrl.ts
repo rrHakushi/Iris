@@ -1,9 +1,10 @@
-import { TIME, HTTP_STATUS } from "../../../constants"
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
+import { setSessionCookies } from "../../../core/utils/session-cookies"
+import type { SessionCookieBag } from "../../../core/utils/session-cookies"
 import { EleuthiaPasskeysModel } from "./passkeys.model"
 import { EleuthiaPasskeysServ } from "./passkeys.serv"
-import { getDomainConfig } from "../../../core/utils/domain"
 
 export const eleuthiaPasskeys = new Elysia({
   prefix: "/eleuthia/auth/twofactor/passkeys",
@@ -85,18 +86,12 @@ export const eleuthiaPasskeys = new Elysia({
         [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaPasskeysModel.validationError,
       },
     },
-    async ({ body, request, cookie: { session: sessionCookie } }) => {
+    async ({ body, request, cookie }) => {
       const res = await EleuthiaPasskeysServ.verifyLogin(body, request)
-      if (res.token && sessionCookie) {
-        const { isSecure, cookieDomain } = getDomainConfig()
-        sessionCookie.set({
-          value: res.token,
-          httpOnly: true,
-          sameSite: "lax",
-          path: "/",
-          secure: isSecure,
-          maxAge: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
-          ...(cookieDomain ? { domain: cookieDomain } : {}),
+      if (res.token && res.refreshToken) {
+        setSessionCookies(cookie as unknown as SessionCookieBag, {
+          accessToken: res.token,
+          refreshToken: res.refreshToken,
         })
       }
       return res

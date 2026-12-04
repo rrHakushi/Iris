@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach } from "bun:test"
 import { Elysia, ValidationError } from "elysia"
 import { eleuthiaRecommendations } from "../../src/apps/eleuthia/recommendations/recommendations.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import { signUserJwt } from "../../src/core/utils/auth-crypto"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
 import { prisma } from "@NamelessLiberty/db"
 

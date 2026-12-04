@@ -67,6 +67,45 @@ export function LoginForm({ header, footer }: LoginFormProps) {
   const [quickConnectSessionToken, setQuickConnectSessionToken] = useState<string | null>(null)
   const quickConnectPollingRef = useRef<NodeJS.Timeout | null>(null)
 
+  // Configured External OAuth Login Providers
+  const [oauthProviders, setOauthProviders] = useState<Array<{ id: string; name: string; icon?: string }>>([])
+
+  useEffect(() => {
+    let cancelled = false
+    elysia.eleuthia.auth.oauth.providers
+      .get()
+      .then((res: any) => {
+        if (!cancelled && res.data?.providers) {
+          setOauthProviders(res.data.providers)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Handle OAuth callback MFA handoff or error query params
+  useEffect(() => {
+    const ticketParam = searchParams.get("mfaTicket")
+    const typesParam = searchParams.get("mfaTypes")
+    const errorParam = searchParams.get("error")
+
+    if (ticketParam) {
+      const types = (typesParam ? typesParam.split(",").filter(Boolean) : ["totp"]) as MfaType[]
+      setMfaTicket(ticketParam)
+      setAllowedMfaTypes(types)
+      setActiveMfaType(types[0] || "totp")
+      setMfaError(null)
+      setMfaCode("")
+      setView("mfa")
+    } else if (errorParam === "oauth_not_linked") {
+      setCredentialsError("This external account is not linked to any IRIS account. Sign in with your password and link it in Settings.")
+    } else if (errorParam) {
+      setCredentialsError(errorParam)
+    }
+  }, [searchParams])
+
   // Email resend cooldown timer
   useEffect(() => {
     if (emailCooldown <= 0) return
@@ -400,6 +439,15 @@ export function LoginForm({ header, footer }: LoginFormProps) {
           onSubmit={handleCredentialsSubmit}
           onPasskeyLogin={handlePasskeyLogin}
           onGenerateQuickConnect={() => handleGenerateQuickConnect()}
+          oauthProviders={oauthProviders}
+          onOAuthLogin={(providerId) => {
+            const startUrl = new URL(`${window.location.origin}/elysia/eleuthia/auth/oauth/${encodeURIComponent(providerId)}/start`)
+            startUrl.searchParams.set("mode", "login")
+            if (callbackUrl && callbackUrl !== "/") {
+              startUrl.searchParams.set("callbackUrl", callbackUrl)
+            }
+            window.location.href = startUrl.toString()
+          }}
           header={header}
           footer={footer}
         />

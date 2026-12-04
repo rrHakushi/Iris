@@ -10,9 +10,10 @@ import { cache } from "../utils/cache"
  */
 export abstract class BaseService {
   protected readonly cache = cache
+  protected readonly loggerName: string
 
   protected constructor(loggerName: string) {
-    // Step 1: Bind a scoped LogFactory instance for the concrete service
+    this.loggerName = loggerName
   }
 
   /**

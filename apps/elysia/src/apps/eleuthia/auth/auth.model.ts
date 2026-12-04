@@ -31,6 +31,83 @@ export const EleuthiaAuthModel = {
       })
     ),
     token: t.Nullable(t.String()),
+    refreshToken: t.Optional(t.Nullable(t.String())),
+    accessExpiresAt: t.Optional(t.Nullable(t.Number())),
+    sessionId: t.Optional(t.Nullable(t.String())),
+  }),
+
+  // --- Refresh ---
+  refreshBody: t.Optional(
+    t.Object({
+      refreshToken: t.Optional(t.String()),
+    })
+  ),
+
+  refreshResponse: t.Object({
+    success: t.Boolean(),
+    token: t.String(),
+    refreshToken: t.String(),
+    accessExpiresAt: t.Number(),
+    sessionId: t.String(),
+  }),
+
+  // --- Current Session ---
+  currentSessionResponse: t.Object({
+    authenticated: t.Boolean(),
+    sessionId: t.Nullable(t.String()),
+    authKind: t.Nullable(t.Union([t.Literal("session"), t.Literal("apikey"), t.Literal("oauth")])),
+    user: t.Object({
+      id: t.String(),
+      username: t.String(),
+      email: t.Nullable(t.String()),
+      permissions: t.Array(t.Number()),
+    }),
+  }),
+
+  // --- Active Sessions Management ---
+  sessionItem: t.Object({
+    id: t.String(),
+    deviceName: t.String(),
+    clientType: t.String(),
+    authMethod: t.String(),
+    ipAddress: t.Nullable(t.String()),
+    lastIpAddress: t.Nullable(t.String()),
+    userAgent: t.Nullable(t.String()),
+    lastActiveAt: t.String(),
+    createdAt: t.String(),
+    isCurrent: t.Boolean(),
+  }),
+
+  listSessionsResponse: t.Object({
+    success: t.Boolean(),
+    sessions: t.Array(
+      t.Object({
+        id: t.String(),
+        deviceName: t.String(),
+        clientType: t.String(),
+        authMethod: t.String(),
+        ipAddress: t.Nullable(t.String()),
+        lastIpAddress: t.Nullable(t.String()),
+        userAgent: t.Nullable(t.String()),
+        lastActiveAt: t.String(),
+        createdAt: t.String(),
+        isCurrent: t.Boolean(),
+      })
+    ),
+  }),
+
+  sessionParams: t.Object({
+    sessionId: t.String({ description: "Session UUID to revoke" }),
+  }),
+
+  revokeSessionsQuery: t.Object({
+    includeCurrent: t.Optional(t.Boolean()),
+  }),
+
+  revokeSessionResponse: t.Object({
+    success: t.Boolean(),
+    message: t.String(),
+    revokedCount: t.Optional(t.Number()),
   }),
 
   // --- Register ---
@@ -112,6 +189,12 @@ export const EleuthiaAuthModel = {
   }),
 
   // --- Logout ---
+  logoutBody: t.Optional(
+    t.Object({
+      refreshToken: t.Optional(t.String()),
+    })
+  ),
+
   logoutResponse: t.Object({
     success: t.Boolean(),
     message: t.String(),

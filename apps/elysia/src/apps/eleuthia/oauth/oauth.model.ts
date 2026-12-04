@@ -12,11 +12,15 @@ export const EleuthiaOAuthModel = {
     revocation_endpoint: t.String(),
     introspection_endpoint: t.String(),
     registration_endpoint: t.String(),
+    jwks_uri: t.String(),
     scopes_supported: t.Array(t.String()),
     response_types_supported: t.Array(t.String()),
     grant_types_supported: t.Array(t.String()),
     token_endpoint_auth_methods_supported: t.Array(t.String()),
     code_challenge_methods_supported: t.Array(t.String()),
+    id_token_signing_alg_values_supported: t.Array(t.String()),
+    subject_types_supported: t.Array(t.String()),
+    claims_supported: t.Array(t.String()),
   }),
 
   oauthServerConfigResponse: t.Object({
@@ -26,10 +30,24 @@ export const EleuthiaOAuthModel = {
     revocation_endpoint: t.String(),
     introspection_endpoint: t.String(),
     registration_endpoint: t.String(),
+    jwks_uri: t.String(),
     scopes_supported: t.Array(t.String()),
     response_types_supported: t.Array(t.String()),
     grant_types_supported: t.Array(t.String()),
     code_challenge_methods_supported: t.Array(t.String()),
+  }),
+
+  jwksResponse: t.Object({
+    keys: t.Array(
+      t.Object({
+        kty: t.String(),
+        use: t.String(),
+        alg: t.String(),
+        kid: t.String(),
+        n: t.String(),
+        e: t.String(),
+      })
+    ),
   }),
 
   // --- /eleuthia/oauth/authorize ---
@@ -41,6 +59,7 @@ export const EleuthiaOAuthModel = {
     response_type: t.Optional(t.String({ default: "code" })),
     scope: t.Optional(t.String()),
     state: t.Optional(t.String()),
+    nonce: t.Optional(t.String()),
     code_challenge: t.Optional(t.String()),
     code_challenge_method: t.Optional(t.String()),
   }),
@@ -57,7 +76,6 @@ export const EleuthiaOAuthModel = {
       isPublic: t.Boolean(),
       isTrusted: t.Boolean(),
     }),
-    requestedScopes: t.Array(t.String()),
     redirectUri: t.String(),
     state: t.Nullable(t.String()),
     currentUser: t.Nullable(
@@ -74,6 +92,7 @@ export const EleuthiaOAuthModel = {
     redirect_uri: t.String(),
     scope: t.Optional(t.String()),
     state: t.Optional(t.String()),
+    nonce: t.Optional(t.String()),
     code_challenge: t.Optional(t.String()),
     code_challenge_method: t.Optional(t.String()),
   }),
@@ -106,6 +125,7 @@ export const EleuthiaOAuthModel = {
     token_type: t.Literal("Bearer"),
     expires_in: t.Number({ description: "Lifespan in seconds" }),
     refresh_token: t.Optional(t.String()),
+    id_token: t.Optional(t.String()),
     scope: t.String(),
   }),
 
@@ -114,9 +134,11 @@ export const EleuthiaOAuthModel = {
     sub: t.String(),
     id: t.String(),
     username: t.String(),
+    preferred_username: t.String(),
     name: t.String(),
     email: t.Nullable(t.String()),
     email_verified: t.Boolean(),
+    picture: t.Nullable(t.String()),
     permissions: t.Array(t.Number()),
   }),
 
@@ -164,7 +186,6 @@ export const EleuthiaOAuthModel = {
     client_secret: t.Optional(t.String()),
     client_name: t.String(),
     redirect_uris: t.Array(t.String()),
-    scopes: t.Array(t.String()),
   }),
 
   // --- Apps Management ---
@@ -262,7 +283,6 @@ export const EleuthiaOAuthModel = {
         appName: t.String(),
         appLogo: t.Nullable(t.String()),
         websiteUrl: t.Nullable(t.String()),
-        scopes: t.Array(t.String()),
         authorizedAt: t.String(),
       })
     ),

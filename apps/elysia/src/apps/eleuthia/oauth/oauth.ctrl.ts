@@ -102,6 +102,27 @@ export const eleuthiaOAuth = new Elysia({ prefix: "/eleuthia/oauth" })
     }
   )
 
+  // POST /eleuthia/oauth/userinfo
+  .post(
+    "/userinfo",
+    {
+      detail: {
+        summary: "Get userinfo profile for access token (POST)",
+        description: "OpenID Connect UserInfo endpoint (POST per OIDC Core 5.3.1).",
+        tags: ["Eleuthia OAuth Provider"],
+      },
+      response: {
+        [HTTP_STATUS.OK]: EleuthiaOAuthModel.userinfoResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaOAuthModel.unauthorizedError,
+        [HTTP_STATUS.NOT_FOUND]: EleuthiaOAuthModel.notFoundError,
+      },
+    },
+    async ({ session: userSession }) => {
+      const user = userSession.requireUser()
+      return await EleuthiaOAuthServ.getUserinfo(user)
+    }
+  )
+
   // POST /eleuthia/oauth/revoke
   .post(
     "/revoke",

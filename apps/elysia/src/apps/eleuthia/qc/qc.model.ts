@@ -67,7 +67,10 @@ export const EleuthiaQcModel = {
         passwordChangedAt: t.Nullable(t.Number()),
       })
     ),
-    token: t.Nullable(t.String({ description: "Signed JWT authentication token once approved" })),
+    token: t.Nullable(t.String({ description: "Opaque session access token once approved" })),
+    refreshToken: t.Optional(t.Nullable(t.String({ description: "Opaque session refresh token once approved" }))),
+    accessExpiresAt: t.Optional(t.Nullable(t.Number())),
+    sessionId: t.Optional(t.Nullable(t.String())),
   }),
 
   // --- Detailed RFC 9457 Error Schemas ---

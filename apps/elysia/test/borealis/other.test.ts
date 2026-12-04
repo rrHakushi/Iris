@@ -5,7 +5,7 @@ import { isHttpError } from "../../src/core/errors/http-errors"
 import { BorealisAnimeServ } from "../../src/apps/borealis/anime/anime.serv"
 import { borealisOther } from "../../src/apps/borealis/other/other.ctrl"
 import { borealisLists } from "../../src/apps/borealis/lists/lists.ctrl"
-import { signUserJwt } from "../../src/core/utils/auth-crypto"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
 
 describe("Borealis Other & Custom Item System", () => {
   let app: { handle: (req: Request) => Promise<Response> }

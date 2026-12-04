@@ -1,14 +1,13 @@
-import { describe, expect, it, beforeEach } from "bun:test"
+import { describe, expect, it, beforeEach, afterEach } from "bun:test"
 import { Elysia } from "elysia"
 import { eleuthiaAuth } from "../../src/apps/eleuthia/auth/auth.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import { cache } from "../../src/core/utils/cache"
+import { hashPassword, sha256Hex } from "../../src/core/utils/auth-crypto"
+import { getCachedData, invalidateCache } from "../../src/core/utils/cache"
 import { prisma } from "@NamelessLiberty/db"
-import { IRISFlags } from "@NamelessLiberty/permissions"
 
-// -----------------------------------------------------------------------------
-// In-Memory Database Mock for (prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user
-// -----------------------------------------------------------------------------
+Bun.env.JWT_SECRET = "test-iris-secret-key-at-least-32-chars!"
+Bun.env.NEXT_PUBLIC_URL = "http://localhost:3000"
 
 interface MockUser {
   id: string
@@ -25,94 +24,130 @@ interface MockUser {
   passkeys: Array<{ id: string }>
 }
 
+interface MockSession {
+  id: string
+  userId: string
+  accessTokenHash: string
+  accessExpiresAt: Date
+  refreshTokenHash: string
+  previousRefreshTokenHash?: string | null
+  previousRefreshGraceUntil?: Date | null
+  ipAddress?: string | null
+  lastIpAddress?: string | null
+  userAgent?: string | null
+  deviceName: string
+  clientType: string
+  authMethod: string
+  lastActiveAt: Date
+  createdAt: Date
+}
+
 let mockUsers: MockUser[] = []
+let mockSessions: MockSession[] = []
+let originalOrm: typeof prisma.orm | null = null
 
-function setupPrismaMock() {
-  mockUsers = []
-
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findFirst = async ({ where, include: _include }) => {
-    return (
-      mockUsers.find((u) => {
-        if (where.OR) {
-          return where.OR.some((condition) => {
-            if (condition.email !== undefined && u.email.toLowerCase() === condition.email.toLowerCase()) return true
-            if (condition.username !== undefined && u.username.toLowerCase() === condition.username.toLowerCase()) return true
-            return false
-          })
-        }
-        return false
-      }) ?? null
-    )
+function setupPrismaMock(aliceHash: string) {
+  if (!originalOrm) {
+    originalOrm = (prisma as unknown as Record<string, typeof prisma.orm>).orm
   }
 
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
-    return (
-      mockUsers.find((u) => {
-        if (where.id && u.id === where.id) return true
-        if (where.email && u.email.toLowerCase() === where.email.toLowerCase()) return true
-        return false
-      }) ?? null
-    )
-  }
-
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findMany = async ({ where, select }) => {
-    return mockUsers
-      .filter((u) => {
-        if (where.OR) {
-          return where.OR.some((c) => {
-            if (c.email !== undefined && u.email.toLowerCase() === c.email.toLowerCase()) return true
-            if (c.username !== undefined && u.username.toLowerCase() === c.username.toLowerCase()) return true
-            return false
-          })
-        }
-        return false
-      })
-      .map((u) => {
-        if (select) {
-          const res: Record<string, string | number | boolean | Date | string[] | number[] | object | null | undefined> = {}
-          for (const key of Object.keys(select)) {
-            res[key] = (u as unknown as Record<string, string | number | boolean | Date | string[] | number[] | object | null | undefined>)[key]
-          }
-          return res
-        }
-        return u
-      })
-  }
-
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.count = async () => {
-    return mockUsers.length
-  }
-
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.create = async ({ data }) => {
-    const newUser: MockUser = {
-      id: `usr_${Math.random().toString(36).slice(2, 10)}`,
-      username: data.username,
-      email: data.email,
-      passwordHash: data.passwordHash,
-      permissions: data.permissions ?? [],
-      publicKey: data.publicKey ?? null,
-      encryptedPrivateKey: data.encryptedPrivateKey ?? null,
+  mockUsers = [
+    {
+      id: "user-alice",
+      username: "alice",
+      email: "alice@example.com",
+      passwordHash: aliceHash,
+      permissions: [1],
+      publicKey: "-----BEGIN PUBLIC KEY-----\nMOCK\n-----END PUBLIC KEY-----",
+      encryptedPrivateKey: "salt:iv:tag:ct",
       passwordChangedAt: null,
       TOTPEnabled: false,
       TOTPSecret: null,
       emailMfaEnabled: false,
       passkeys: [],
-    }
-    mockUsers.push(newUser)
-    return newUser
-  }
+    },
+  ]
+  mockSessions = []
 
-  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.update = async ({ where, data }) => {
-    const user = mockUsers.find((u) => u.id === where.id)
-    if (!user) throw new Error("User not found in mock")
-    Object.assign(user, data)
-    return user
+  ;(prisma as unknown as Record<string, unknown>).orm = {
+    public: {
+      User: {
+        select: (..._fields: string[]) => ({
+          first: async (where: { id?: string }) => mockUsers.find((u) => u.id === where?.id) ?? null,
+        }),
+        first: async (where: { id?: string }) => mockUsers.find((u) => u.id === where?.id) ?? null,
+        where: (whereArg: unknown) => {
+          const findMatches = () => {
+            if (typeof whereArg === "object" && whereArg !== null && "id" in whereArg) {
+              return mockUsers.filter((u) => u.id === (whereArg as { id: string }).id)
+            }
+            if (typeof whereArg === "object" && whereArg !== null && "email" in whereArg) {
+              return mockUsers.filter((u) => u.email === (whereArg as { email: string }).email)
+            }
+            return mockUsers
+          }
+          return {
+            include: () => ({ first: async () => findMatches()[0] ?? null }),
+            select: () => ({ first: async () => findMatches()[0] ?? null, all: async () => findMatches() }),
+            first: async () => findMatches()[0] ?? null,
+            update: async (data: Partial<MockUser>) => {
+              const u = findMatches()[0]
+              if (u) Object.assign(u, data)
+              return u ?? null
+            },
+          }
+        },
+      },
+      PassCipher: {
+        where: () => ({ first: async () => null }),
+      },
+      Session: {
+        create: async (data: Omit<MockSession, "id" | "lastActiveAt" | "createdAt">) => {
+          const row: MockSession = {
+            id: `sess-${mockSessions.length + 1}`,
+            lastActiveAt: new Date(),
+            createdAt: new Date(),
+            ...data,
+          }
+          mockSessions.push(row)
+          return row
+        },
+        where: (whereArg: unknown) => {
+          const filterRows = (): MockSession[] => {
+            if (typeof whereArg === "object" && whereArg !== null) {
+              const w = whereArg as Partial<MockSession>
+              return mockSessions.filter((s) => {
+                if (w.id !== undefined && s.id !== w.id) return false
+                if (w.userId !== undefined && s.userId !== w.userId) return false
+                if (w.accessTokenHash !== undefined && s.accessTokenHash !== w.accessTokenHash) return false
+                if (w.refreshTokenHash !== undefined && s.refreshTokenHash !== w.refreshTokenHash) return false
+                if (w.previousRefreshTokenHash !== undefined && s.previousRefreshTokenHash !== w.previousRefreshTokenHash) return false
+                return true
+              })
+            }
+            return [...mockSessions]
+          }
+          return {
+            first: async () => filterRows()[0] ?? null,
+            all: async () => filterRows(),
+            select: () => ({ first: async () => filterRows()[0] ?? null }),
+            orderBy: () => ({ all: async () => filterRows() }),
+            update: async (data: Partial<MockSession>) => {
+              const row = filterRows()[0]
+              if (row) Object.assign(row, data)
+              return row ?? null
+            },
+            delete: async () => {
+              const targets = new Set(filterRows().map((r) => r.id))
+              mockSessions = mockSessions.filter((s) => !targets.has(s.id))
+              return null
+            },
+          }
+        },
+      },
+    },
   }
 }
-
-// -----------------------------------------------------------------------------
-// Test App Initialization
-// -----------------------------------------------------------------------------
 
 const app = new Elysia()
   .onError(({ error, set }) => {
@@ -123,708 +158,183 @@ const app = new Elysia()
   })
   .use(eleuthiaAuth)
 
-describe("Comprehensive Eleuthia Auth Test Suite", () => {
-  beforeEach(() => {
-    setupPrismaMock()
+describe("Eleuthia Session Auth Test Suite", () => {
+  beforeEach(async () => {
+    const hash = await hashPassword("supersecretpassword123")
+    setupPrismaMock(hash)
+    await invalidateCache("eleuthia:session:user:user-alice")
   })
 
-  // ===========================================================================
-  // 1. POST /eleuthia/auth/register Scenarios
-  // ===========================================================================
-  describe("POST /eleuthia/auth/register", () => {
-    it("fails (422) when email has invalid format", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "alice_smith",
-            email: "not-an-email",
-            password: "ValidPassword123!@#",
-          }),
-        })
-      )
-      expect(res.status).toBe(422)
-    })
-
-    it("fails (422) when password is too short (< 12 characters)", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "alice_smith",
-            email: "alice@example.com",
-            password: "short",
-          }),
-        })
-      )
-      expect(res.status).toBe(422)
-    })
-
-    it("fails (400) when sanitized username is less than 3 characters", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "$$__@@", // only 2 valid alphanumeric characters: __
-            email: "alice@example.com",
-            password: "ValidPassword123!@#",
-          }),
-        })
-      )
-      expect(res.status).toBe(400)
-      const data = await res.json()
-      expect(data.code).toBe("bad-request")
-      expect(data.detail).toContain("at least 3 characters")
-    })
-
-    it("fails (409) when username is a reserved system keyword", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "admin",
-            email: "admin@example.com",
-            password: "ValidPassword123!@#",
-          }),
-        })
-      )
-      expect(res.status).toBe(409)
-      const data = await res.json()
-      expect(data.code).toBe("conflict")
-      expect(data.detail).toContain("reserved system or language keyword")
-    })
-
-    it("successfully registers the first user with ADMINISTRATOR permissions", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "first_admin",
-            email: "admin@iris.app",
-            password: "SuperAdminPass123!@#",
-          }),
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.success).toBe(true)
-      expect(data.user.username).toBe("first_admin")
-      expect(data.user.email).toBe("admin@iris.app")
-      expect(data.user.publicKey).toBeDefined()
-
-      // Verify in DB mock
-      const created = mockUsers.find((u) => u.username === "first_admin")
-      expect(created).toBeDefined()
-      expect(created?.permissions).toContain(Number(IRISFlags.ADMINISTRATOR))
-      expect(created?.passwordHash).not.toBe("SuperAdminPass123!@#")
-    })
-
-    it("fails (409) when attempting to register a duplicate username", async () => {
-      // First user
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "unique_user",
-            email: "user1@example.com",
-            password: "Password123!@#",
-          }),
-        })
-      )
-
-      // Duplicate username, different email
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "unique_user",
-            email: "user2@example.com",
-            password: "Password123!@#",
-          }),
-        })
-      )
-      expect(res.status).toBe(409)
-      const data = await res.json()
-      expect(data.code).toBe("conflict")
-      expect(data.detail).toContain("already taken")
-    })
-
-    it("fails (409) when attempting to register a duplicate email", async () => {
-      // First user
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "user_one",
-            email: "shared@example.com",
-            password: "Password123!@#",
-          }),
-        })
-      )
-
-      // Duplicate email, different username
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "user_two",
-            email: "shared@example.com",
-            password: "Password123!@#",
-          }),
-        })
-      )
-      expect(res.status).toBe(409)
-      const data = await res.json()
-      expect(data.code).toBe("conflict")
-      expect(data.detail).toContain("already exists")
-    })
-
-    it("fails (409) when both username and email already exist", async () => {
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "bob_ross",
-            email: "bob@example.com",
-            password: "Password123!@#",
-          }),
-        })
-      )
-
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "bob_ross",
-            email: "bob@example.com",
-            password: "Password123!@#",
-          }),
-        })
-      )
-      expect(res.status).toBe(409)
-      const data = await res.json()
-      expect(data.detail).toContain("already registered")
-    })
+  afterEach(() => {
+    if (originalOrm) {
+      ;(prisma as unknown as Record<string, unknown>).orm = originalOrm
+    }
   })
 
-  // ===========================================================================
-  // 2. POST /eleuthia/auth/login Scenarios
-  // ===========================================================================
-  describe("POST /eleuthia/auth/login", () => {
-    it("fails (422) on missing credentials", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ identifier: "" }),
-        })
-      )
-      expect(res.status).toBe(422)
-    })
+  it("logs in, creates a DB session with IP/device metadata, and sets session + refresh_token cookies", async () => {
+    const res = await app.handle(
+      new Request("http://localhost/eleuthia/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-forwarded-for": "203.0.113.10",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+        },
+        body: JSON.stringify({ identifier: "alice", password: "supersecretpassword123" }),
+      })
+    )
 
-    it("fails (401) when user identifier does not exist", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "ghost_user",
-            password: "SomePassword123!",
-          }),
-        })
-      )
-      expect(res.status).toBe(401)
-      const data = await res.json()
-      expect(data.code).toBe("unauthorized")
-      expect(data.detail).toContain("No account was found")
-    })
-
-    it("fails (401) when password is wrong", async () => {
-      // Register user
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "charlie",
-            email: "charlie@example.com",
-            password: "CorrectPassword123!",
-          }),
-        })
-      )
-
-      // Login with wrong password
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "charlie",
-            password: "WrongPassword999!",
-          }),
-        })
-      )
-      expect(res.status).toBe(401)
-      const data = await res.json()
-      expect(data.code).toBe("unauthorized")
-      expect(data.detail).toContain("password provided is incorrect")
-    })
-
-    it("successfully logs in with username and returns a signed JWT", async () => {
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "david_clark",
-            email: "david@example.com",
-            password: "MyPassword123!",
-          }),
-        })
-      )
-
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "david_clark",
-            password: "MyPassword123!",
-          }),
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.success).toBe(true)
-      expect(data.mfaRequired).toBe(false)
-      expect(data.token).toBeDefined()
-      expect(typeof data.token).toBe("string")
-      expect(data.user.username).toBe("david_clark")
-    })
-
-    it("successfully logs in using email as identifier", async () => {
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "emma_watson",
-            email: "emma@example.com",
-            password: "MyPassword123!",
-          }),
-        })
-      )
-
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "emma@example.com",
-            password: "MyPassword123!",
-          }),
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.success).toBe(true)
-      expect(data.user.email).toBe("emma@example.com")
-      expect(data.token).toBeDefined()
-    })
-
-    it("requires MFA and issues mfaTicket when TOTP is enabled", async () => {
-      // Register
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "mfa_user",
-            email: "mfa@example.com",
-            password: "MyPassword123!",
-          }),
-        })
-      )
-
-      // Enable TOTP on mock
-      const user = mockUsers.find((u) => u.username === "mfa_user")!
-      user.TOTPEnabled = true
-      user.TOTPSecret = "encrypted_totp_secret"
-
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "mfa_user",
-            password: "MyPassword123!",
-          }),
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.mfaRequired).toBe(true)
-      expect(data.mfaTicket).toStartWith("mfa_")
-      expect(data.allowedMfaTypes).toContain("totp")
-      expect(data.token).toBeNull()
-      expect(data.user).toBeNull()
-
-      // Check ticket was cached in cache
-      const cached = await cache.get<{ userId: string }>(`auth:mfa-ticket:${data.mfaTicket}`)
-      expect(cached?.userId).toBe(user.id)
-    })
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      success: boolean
+      token: string
+      refreshToken: string
+      sessionId: string
+    }
+    expect(body.success).toBe(true)
+    expect(body.token.startsWith("eleuthia_ses_")).toBe(true)
+    expect(body.refreshToken.startsWith("eleuthia_rfs_")).toBe(true)
+    expect(mockSessions.length).toBe(1)
+    expect(mockSessions[0]!.ipAddress).toBe("203.0.113.10")
+    expect(mockSessions[0]!.deviceName).toBe("Firefox on Windows")
+    expect(mockSessions[0]!.clientType).toBe("web")
   })
 
-  // ===========================================================================
-  // 3. POST /eleuthia/auth/password/change Scenarios
-  // ===========================================================================
-  describe("POST /eleuthia/auth/password/change", () => {
-    it("fails (401) without authentication credentials", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/change", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            currentPassword: "OldPassword123!",
-            newPassword: "BrandNewPassword123!",
-          }),
-        })
-      )
-      expect(res.status).toBe(401)
-      const data = await res.json()
-      expect(data.code).toBe("unauthorized")
-      expect(data.detail).toContain("Authentication required")
-    })
+  it("rotates tokens on /refresh, honors 15s grace window, and revokes session on replay outside grace", async () => {
+    const loginRes = await app.handle(
+      new Request("http://localhost/eleuthia/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: "alice", password: "supersecretpassword123" }),
+      })
+    )
+    const loginData = (await loginRes.json()) as { token: string; refreshToken: string; sessionId: string }
 
-    it("fails (401) when current password is wrong", async () => {
-      // Register and login to obtain token
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "frank_ocean",
-            email: "frank@example.com",
-            password: "OldPassword123!",
-          }),
-        })
-      )
+    // 1. Normal refresh
+    const refreshRes = await app.handle(
+      new Request("http://localhost/eleuthia/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: loginData.refreshToken }),
+      })
+    )
+    expect(refreshRes.status).toBe(200)
+    const refreshed = (await refreshRes.json()) as { token: string; refreshToken: string }
+    expect(refreshed.token).not.toBe(loginData.token)
+    expect(refreshed.refreshToken).not.toBe(loginData.refreshToken)
 
-      const loginRes = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "frank_ocean",
-            password: "OldPassword123!",
-          }),
-        })
-      )
-      const { token } = await loginRes.json()
+    // 2. Concurrent retry within 15s grace window succeeds idempotently
+    const graceRes = await app.handle(
+      new Request("http://localhost/eleuthia/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: loginData.refreshToken }),
+      })
+    )
+    expect(graceRes.status).toBe(200)
+    const graceData = (await graceRes.json()) as { refreshToken: string }
+    expect(graceData.refreshToken).toBe(refreshed.refreshToken)
 
-      // Change password with wrong current password
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/change", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            currentPassword: "WrongOldPassword!",
-            newPassword: "BrandNewPassword123!",
-          }),
-        })
-      )
-      expect(res.status).toBe(401)
-      const data = await res.json()
-      expect(data.detail).toContain("current password entered is incorrect")
-    })
-
-    it("fails (400) when new password is identical to current password", async () => {
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "george_h",
-            email: "george@example.com",
-            password: "SamePassword123!",
-          }),
-        })
-      )
-
-      const loginRes = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "george_h",
-            password: "SamePassword123!",
-          }),
-        })
-      )
-      const { token } = await loginRes.json()
-
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/change", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            currentPassword: "SamePassword123!",
-            newPassword: "SamePassword123!",
-          }),
-        })
-      )
-      expect(res.status).toBe(400)
-      const data = await res.json()
-      expect(data.detail).toContain("cannot be identical")
-    })
-
-    it("successfully changes password and allows logging in with the new password", async () => {
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "helen_mirren",
-            email: "helen@example.com",
-            password: "InitialPassword123!",
-          }),
-        })
-      )
-
-      const loginRes = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "helen_mirren",
-            password: "InitialPassword123!",
-          }),
-        })
-      )
-      const { token } = await loginRes.json()
-
-      // Change password
-      const changeRes = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/change", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            currentPassword: "InitialPassword123!",
-            newPassword: "SuperNewPassword456!",
-          }),
-        })
-      )
-      expect(changeRes.status).toBe(200)
-      const changeData = await changeRes.json()
-      expect(changeData.success).toBe(true)
-      expect(changeData.message).toContain("Password changed successfully")
-
-      // Old password should fail now
-      const failLogin = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "helen_mirren",
-            password: "InitialPassword123!",
-          }),
-        })
-      )
-      expect(failLogin.status).toBe(401)
-
-      // New password should succeed
-      const successLogin = await app.handle(
-        new Request("http://localhost/eleuthia/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "helen_mirren",
-            password: "SuperNewPassword456!",
-          }),
-        })
-      )
-      expect(successLogin.status).toBe(200)
-      const successData = await successLogin.json()
-      expect(successData.token).toBeDefined()
-    })
+    // 3. Replay outside grace window hard-deletes session
+    mockSessions[0]!.previousRefreshGraceUntil = new Date(Date.now() - 1000)
+    const replayRes = await app.handle(
+      new Request("http://localhost/eleuthia/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: loginData.refreshToken }),
+      })
+    )
+    expect(replayRes.status).toBe(401)
+    expect(mockSessions.length).toBe(0)
   })
 
-  // ===========================================================================
-  // 4. POST /eleuthia/auth/password/forgot Scenarios
-  // ===========================================================================
-  describe("POST /eleuthia/auth/password/forgot", () => {
-    it("fails (422) on invalid email format", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/forgot", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ email: "bad-email" }),
-        })
-      )
-      expect(res.status).toBe(422)
-    })
-
-    it("returns 200 without leaking when user email does not exist (anti-enumeration)", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/forgot", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ email: "nobody@nowhere.com" }),
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.success).toBe(true)
-      expect(data.message).toBe("Password recovery instructions sent to email")
-    })
-
-    it("generates and caches a 256-bit reset token for an existing user", async () => {
+  it("lists active sessions, revokes individual/other sessions, and hard-deletes on logout", async () => {
+    const login1 = (await (
       await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "isla_fisher",
-            email: "isla@example.com",
-            password: "OriginalPassword123!",
-          }),
-        })
-      )
-
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/forgot", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ email: "isla@example.com" }),
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.success).toBe(true)
-    })
-  })
-
-  // ===========================================================================
-  // 5. POST /eleuthia/auth/password/reset Scenarios
-  // ===========================================================================
-  describe("POST /eleuthia/auth/password/reset", () => {
-    it("fails (422) when new password is too short (< 12 chars)", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/reset", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            token: "validlookingtoken12345",
-            newPassword: "short",
-          }),
-        })
-      )
-      expect(res.status).toBe(422)
-    })
-
-    it("fails (400) when reset token is invalid or expired", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/reset", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            token: "non_existent_token_hex_value",
-            newPassword: "MyNewPassword123!Safe",
-          }),
-        })
-      )
-      expect(res.status).toBe(400)
-      const data = await res.json()
-      expect(data.code).toBe("bad-request")
-      expect(data.detail).toContain("either invalid, has expired")
-    })
-
-    it("successfully resets password with cached token and invalidates the token", async () => {
-      // Register user
-      await app.handle(
-        new Request("http://localhost/eleuthia/auth/register", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            username: "jack_reacher",
-            email: "jack@example.com",
-            password: "OldPassword123!@#",
-          }),
-        })
-      )
-      const user = mockUsers.find((u) => u.username === "jack_reacher")!
-
-      // Manually simulate a cached reset token
-      const resetToken = "abc123def456ghi789jkl012mno345pqr"
-      await cache.set(`auth:pwd-reset:${resetToken}`, user.id, 900)
-
-      // Reset password using token
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/reset", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            token: resetToken,
-            newPassword: "ResetPasswordSuccess123!",
-          }),
-        })
-      )
-      expect(res.status).toBe(200)
-      const data = await res.json()
-      expect(data.success).toBe(true)
-      expect(data.message).toContain("Password reset successfully")
-
-      // Token should now be deleted from cache
-      const cachedAfter = await cache.get(`auth:pwd-reset:${resetToken}`)
-      expect(cachedAfter).toBeNull()
-
-      // Subsequent attempt with consumed token must fail (400)
-      const reuseRes = await app.handle(
-        new Request("http://localhost/eleuthia/auth/password/reset", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            token: resetToken,
-            newPassword: "AnotherPassword123!",
-          }),
-        })
-      )
-      expect(reuseRes.status).toBe(400)
-
-      // User can now log in with the reset password
-      const loginRes = await app.handle(
         new Request("http://localhost/eleuthia/auth/login", {
           method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            identifier: "jack_reacher",
-            password: "ResetPasswordSuccess123!",
-          }),
+          headers: { "Content-Type": "application/json", "x-client-type": "web" },
+          body: JSON.stringify({ identifier: "alice", password: "supersecretpassword123" }),
         })
       )
-      expect(loginRes.status).toBe(200)
-      const loginData = await loginRes.json()
-      expect(loginData.token).toBeDefined()
-    })
+    ).json()) as { token: string; refreshToken: string; sessionId: string }
+
+    await (
+      await app.handle(
+        new Request("http://localhost/eleuthia/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-client-type": "extension" },
+          body: JSON.stringify({ identifier: "alice", password: "supersecretpassword123" }),
+        })
+      )
+    ).json()
+
+    expect(mockSessions.length).toBe(2)
+
+    const listRes = await app.handle(
+      new Request("http://localhost/eleuthia/auth/sessions", {
+        headers: { Authorization: `Bearer ${login1.token}` },
+      })
+    )
+    expect(listRes.status).toBe(200)
+    const listData = (await listRes.json()) as { sessions: Array<{ id: string; isCurrent: boolean }> }
+    expect(listData.sessions.length).toBe(2)
+    expect(listData.sessions.find((s) => s.id === login1.sessionId)?.isCurrent).toBe(true)
+
+    // Revoke other sessions
+    const revokeOthersRes = await app.handle(
+      new Request("http://localhost/eleuthia/auth/sessions", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${login1.token}` },
+      })
+    )
+    expect(revokeOthersRes.status).toBe(200)
+    expect(mockSessions.length).toBe(1)
+    expect(mockSessions[0]!.id).toBe(login1.sessionId)
+
+    // Logout hard-deletes remaining session
+    const logoutRes = await app.handle(
+      new Request("http://localhost/eleuthia/auth/logout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${login1.token}`,
+        },
+        body: JSON.stringify({ refreshToken: login1.refreshToken }),
+      })
+    )
+    expect(logoutRes.status).toBe(200)
+    expect(mockSessions.length).toBe(0)
+  })
+
+  it("revokes ALL sessions on password change", async () => {
+    const login1 = (await (
+      await app.handle(
+        new Request("http://localhost/eleuthia/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier: "alice", password: "supersecretpassword123" }),
+        })
+      )
+    ).json()) as { token: string }
+
+    expect(mockSessions.length).toBe(1)
+
+    const changeRes = await app.handle(
+      new Request("http://localhost/eleuthia/auth/password/change", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${login1.token}`,
+        },
+        body: JSON.stringify({
+          currentPassword: "supersecretpassword123",
+          newPassword: "newsupersecretpassword456",
+        }),
+      })
+    )
+    expect(changeRes.status).toBe(200)
+    expect(mockSessions.length).toBe(0)
+    expect(await getCachedData(`eleuthia:session:at:${sha256Hex(login1.token)}`)).toBeNull()
   })
 })

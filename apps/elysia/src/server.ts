@@ -178,7 +178,7 @@ export const app = baseApp
       },
       credentials: true,
       methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "apikey", "x-device-id"],
+      allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "apikey", "x-device-id", "x-client-type", "x-device-name"],
     })
   )
   .use(createRateLimitPlugin())

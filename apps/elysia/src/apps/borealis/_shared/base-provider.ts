@@ -5,7 +5,11 @@ import { BOREALIS_PROVIDERS } from "../constants"
  * Provides unified structured logging, timeout-bounded HTTP JSON fetching, and normalized error handling.
  */
 export abstract class BaseMediaProvider {
-  protected constructor(providerName: string) {}
+  protected readonly providerName: string
+
+  protected constructor(providerName: string) {
+    this.providerName = providerName
+  }
 
   /**
    * Executes a timeout-bounded HTTP request and parses JSON, returning null on non-OK status when `allowNotFound` is set.

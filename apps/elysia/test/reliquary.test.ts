@@ -5,7 +5,7 @@ import { prisma } from "@NamelessLiberty/db"
 import { reliquary } from "../src/apps/reliquary/reliquary.ctrl"
 import { ReliquaryServ } from "../src/apps/reliquary/reliquary.serv"
 import { isHttpError } from "../src/core/errors/http-errors"
-import { signUserJwt } from "../src/core/utils/auth-crypto"
+import { createTestSessionToken as signUserJwt } from "./_helpers/mock-auth"
 import { wsHub } from "../src/core/ws/ws.serv"
 
 const UUID_V7_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i

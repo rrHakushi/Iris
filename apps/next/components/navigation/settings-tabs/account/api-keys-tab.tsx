@@ -83,14 +83,13 @@ export function ApiKeysSettingsTab({ setFooterContent }: SettingsTabProps): Reac
   }, [fetchApiKeys])
 
   // Create API Key handler
-  const handleCreateApiKey = async (name: string, expirationDays: number | null): Promise<boolean> => {
+  const handleCreateApiKey = async (name: string): Promise<boolean> => {
     setIsCreating(true)
     setError(null)
 
     try {
       const res = await elysia.eleuthia.auth.apikeys.post({
         name,
-        expirationDays: expirationDays ?? undefined,
       })
 
       if (res.error || !res.data) {

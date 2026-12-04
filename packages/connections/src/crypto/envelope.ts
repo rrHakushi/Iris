@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes } from "node:crypto"
+import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from "node:crypto"
 import type { ConnectionProvider } from "../types/index.js"
 
 const ALGORITHM = "aes-256-gcm"
@@ -165,7 +165,9 @@ export function verifyOAuthStateToken(token: string, maxAgeMs = 15 * 60 * 1000):
 
   const master = getMasterSecret()
   const expectedSig = createHmac("sha256", master).update(dataB64).digest("base64url")
-  if (signature !== expectedSig) {
+  const sigBuf = Buffer.from(signature, "utf8")
+  const expBuf = Buffer.from(expectedSig, "utf8")
+  if (sigBuf.length === 0 || sigBuf.length !== expBuf.length || !timingSafeEqual(sigBuf, expBuf)) {
     return null
   }
 

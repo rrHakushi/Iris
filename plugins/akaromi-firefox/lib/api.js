@@ -133,21 +133,25 @@
     }
   }
 
-  async function saveTokens(authToken, apiKey, user) {
+  async function saveTokens(authToken, refreshToken, apiKey, user) {
     const cleanAuth = authToken || ""
+    const cleanRefresh = refreshToken || ""
     const cleanApi = apiKey || ""
     if (ext.storage?.session) {
       await ext.storage.session
         .set({
           sessionAuthToken: cleanAuth,
+          sessionRefreshToken: cleanRefresh,
           sessionApiKey: cleanApi,
         })
         .catch(() => {})
     }
     const encAuth = cleanAuth ? await encryptTokenValue(cleanAuth) : ""
+    const encRefresh = cleanRefresh ? await encryptTokenValue(cleanRefresh) : ""
     const encApi = cleanApi ? await encryptTokenValue(cleanApi) : ""
     const payload = {}
     if (encAuth !== null) payload.authToken = encAuth
+    if (encRefresh !== null) payload.refreshToken = encRefresh
     if (encApi !== null) payload.apiKey = encApi
     if (user !== undefined) payload.user = user
     if (Object.keys(payload).length > 0) {
@@ -158,26 +162,29 @@
   IrisApi.getToken = async function () {
     if (ext.storage?.session) {
       try {
-        const sess = await ext.storage.session.get(["sessionAuthToken", "sessionApiKey"])
-        if (sess?.sessionAuthToken || sess?.sessionApiKey) {
+        const sess = await ext.storage.session.get(["sessionAuthToken", "sessionRefreshToken", "sessionApiKey"])
+        if (sess?.sessionAuthToken || sess?.sessionRefreshToken || sess?.sessionApiKey) {
           const authToken = sess.sessionAuthToken || ""
+          const refreshToken = sess.sessionRefreshToken || ""
           const apiKey = sess.sessionApiKey || ""
-          return { authToken, apiKey, token: authToken || apiKey }
+          return { authToken, refreshToken, apiKey, token: authToken || apiKey }
         }
       } catch {}
     }
 
-    const data = await storage.get(["authToken", "apiKey"])
+    const data = await storage.get(["authToken", "refreshToken", "apiKey"])
     const authToken = await decryptTokenValue(data.authToken || "")
+    const refreshToken = await decryptTokenValue(data.refreshToken || "")
     const apiKey = await decryptTokenValue(data.apiKey || "")
 
     // Migrate legacy plaintext tokens to encrypted-at-rest format on read
-    if ((data.authToken && !data.authToken.startsWith("enc:v1:")) || (data.apiKey && !data.apiKey.startsWith("enc:v1:"))) {
-      await saveTokens(authToken, apiKey).catch(() => {})
-    } else if ((authToken || apiKey) && ext.storage?.session) {
+    if ((data.authToken && !data.authToken.startsWith("enc:v1:")) || (data.refreshToken && !data.refreshToken.startsWith("enc:v1:")) || (data.apiKey && !data.apiKey.startsWith("enc:v1:"))) {
+      await saveTokens(authToken, refreshToken, apiKey).catch(() => {})
+    } else if ((authToken || refreshToken || apiKey) && ext.storage?.session) {
       await ext.storage.session
         .set({
           sessionAuthToken: authToken,
+          sessionRefreshToken: refreshToken,
           sessionApiKey: apiKey,
         })
         .catch(() => {})
@@ -185,17 +192,80 @@
 
     return {
       authToken,
+      refreshToken,
       apiKey,
       token: authToken || apiKey || "",
     }
   }
 
-  async function request(path, options = {}) {
+  let inFlightRefreshPromise = null
+
+  async function refreshExtensionSession() {
+    if (inFlightRefreshPromise) return inFlightRefreshPromise
+
+    inFlightRefreshPromise = (async () => {
+      try {
+        const serverUrl = await IrisApi.getValidatedServerUrl()
+        const { refreshToken } = await IrisApi.getToken()
+        if (!refreshToken) return false
+
+        const res = await fetch(`${serverUrl}/eleuthia/auth/refresh`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-client-type": "extension",
+            "x-device-name": "Akaromi Firefox Extension",
+          },
+          body: JSON.stringify({ refreshToken }),
+          credentials: "include",
+        })
+
+        if (!res.ok) {
+          if (res.status === 401) {
+            await clearLocalAuth()
+          }
+          return false
+        }
+
+        const data = await res.json()
+        if (data?.token && data?.refreshToken) {
+          await saveTokens(data.token, data.refreshToken, "")
+          return true
+        }
+        return false
+      } catch {
+        return false
+      } finally {
+        inFlightRefreshPromise = null
+      }
+    })()
+
+    return inFlightRefreshPromise
+  }
+
+  async function clearLocalAuth() {
+    await storage.clear()
+    if (ext.storage?.local) {
+      await ext.storage.local.clear().catch(() => {})
+    }
+    if (ext.storage?.session) {
+      await ext.storage.session.clear().catch(() => {})
+    }
+    if (typeof indexedDB !== "undefined") {
+      try {
+        indexedDB.deleteDatabase(AUTH_KEYSTORE_DB)
+      } catch {}
+    }
+  }
+
+  async function request(path, options = {}, isRetry = false) {
     const serverUrl = await IrisApi.getValidatedServerUrl()
-    const { authToken, apiKey } = await IrisApi.getToken()
+    const { authToken, refreshToken, apiKey } = await IrisApi.getToken()
 
     const headers = {
       "Content-Type": "application/json",
+      "x-client-type": "extension",
+      "x-device-name": "Akaromi Firefox Extension",
       ...(options.headers || {}),
     }
 
@@ -211,11 +281,21 @@
       credentials: "include", // For session cookies
     })
 
+    const skipRefresh = path.includes("/eleuthia/auth/login") || path.includes("/eleuthia/auth/refresh") || path.includes("/eleuthia/auth/logout") || path.includes("/eleuthia/auth/twofactor/")
+
+    if (res.status === 401 && !isRetry && !skipRefresh && !apiKey && refreshToken) {
+      const refreshed = await refreshExtensionSession()
+      if (refreshed) {
+        return request(path, options, true)
+      }
+    }
+
     if (!res.ok) {
       let errMessage = `HTTP error ${res.status}`
       try {
         const body = await res.json()
-        if (body?.message) errMessage = body.message
+        if (body?.detail) errMessage = body.detail
+        else if (body?.message) errMessage = body.message
         else if (body?.error) errMessage = body.error
       } catch {}
       throw new Error(errMessage)
@@ -236,7 +316,7 @@
     })
 
     if (data?.token) {
-      await saveTokens(data.token, "", data.user)
+      await saveTokens(data.token, data.refreshToken || "", "", data.user)
 
       // Fetch full profile (avatar, customization)
       try {
@@ -270,7 +350,7 @@
     })
 
     if (data?.token) {
-      await saveTokens(data.token, "", data.user)
+      await saveTokens(data.token, data.refreshToken || "", "", data.user)
 
       try {
         const auth = await IrisApi.checkAuth()
@@ -323,27 +403,35 @@
     const data = await res.json()
     const user = data?.user || data
 
-    await saveTokens("", cleanKey, user)
+    await saveTokens("", "", cleanKey, user)
 
     return user
   }
 
   /**
-   * Log out of IRIS account and clear all credentials
+   * Log out of IRIS account, revoke server session, and clear all credentials
    */
   IrisApi.logout = async function () {
-    await storage.clear()
-    if (ext.storage?.local) {
-      await ext.storage.local.clear().catch(() => {})
-    }
-    if (ext.storage?.session) {
-      await ext.storage.session.clear().catch(() => {})
-    }
-    if (typeof indexedDB !== "undefined") {
-      try {
-        indexedDB.deleteDatabase(AUTH_KEYSTORE_DB)
-      } catch {}
-    }
+    try {
+      const serverUrl = await IrisApi.getValidatedServerUrl()
+      const { authToken, refreshToken } = await IrisApi.getToken()
+      if (authToken || refreshToken) {
+        const headers = {
+          "Content-Type": "application/json",
+          "x-client-type": "extension",
+          "x-device-name": "Akaromi Firefox Extension",
+        }
+        if (authToken) headers["Authorization"] = `Bearer ${authToken}`
+        await fetch(`${serverUrl}/eleuthia/auth/logout`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(refreshToken ? { refreshToken } : {}),
+          credentials: "include",
+        }).catch(() => {})
+      }
+    } catch {}
+
+    await clearLocalAuth()
   }
 
   /**

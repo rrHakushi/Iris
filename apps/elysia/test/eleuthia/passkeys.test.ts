@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach, mock } from "bun:test"
 import * as realWebAuthn from "@simplewebauthn/server"
 import { Elysia } from "elysia"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import { signUserJwt } from "../../src/core/utils/auth-crypto"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
 import { cache } from "../../src/core/utils/cache"
 import { prisma } from "@NamelessLiberty/db"
 

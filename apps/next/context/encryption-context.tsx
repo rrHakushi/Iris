@@ -155,10 +155,11 @@ export function EncryptionProvider({ children }: { children: React.ReactNode }) 
         fetchKeys()
       }
     } else if (status === "unauthenticated") {
+      void clearSessionSecretKey()
       if (initialFetchDone.current) {
-        clearSessionSecretKey()
         initialFetchDone.current = null
         setIsActive(false)
+        setSecretKey(null)
         setPublicKey(null)
         setEncryptedPrivateKey(null)
         setFingerprint(null)

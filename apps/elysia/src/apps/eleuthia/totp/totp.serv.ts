@@ -58,8 +58,8 @@ export class EleuthiaTotpServ extends BaseMfaService {
    * Verify the TOTP code.
    * Handles either an active login challenge (via mfaTicket) or setup verification (authenticated).
    */
-  private static async verifyTotpTicketLogin(mfaTicket: string, code: string) {
-    const ticketData = await cache.get<{ userId: string }>(`auth:mfa-ticket:${mfaTicket}`)
+  private static async verifyTotpTicketLogin(mfaTicket: string, code: string, request: Request) {
+    const ticketData = await cache.get<{ userId: string; authMethod?: string }>(`eleuthia:auth:mfa-ticket:${mfaTicket}`)
     if (!ticketData?.userId) {
       throw new BadRequest("Invalid or expired MFA session ticket.")
     }
@@ -85,10 +85,10 @@ export class EleuthiaTotpServ extends BaseMfaService {
     }
 
     if (!isCodeValid) {
-      const attemptKey = `auth:mfa-ticket:attempts:${mfaTicket}`
+      const attemptKey = `eleuthia:auth:mfa-ticket:attempts:${mfaTicket}`
       const attempts = (await cache.get<number>(attemptKey)) || 0
       if (attempts >= ELEUTHIA_MFA.MAX_CODE_ATTEMPTS) {
-        await cache.del(`auth:mfa-ticket:${mfaTicket}`)
+        await cache.del(`eleuthia:auth:mfa-ticket:${mfaTicket}`)
         await cache.del(attemptKey)
         throw new Unauthorized("Too many failed verification attempts. Please log in again.")
       }
@@ -98,15 +98,15 @@ export class EleuthiaTotpServ extends BaseMfaService {
 
     await EleuthiaTotpServ.instance.clearMfaTicket(mfaTicket)
     const pwdChangedAt = toDate(user.passwordChangedAt)
-    const token = await EleuthiaTotpServ.instance.issueMfaSessionToken({
-      ...user,
-      passwordChangedAt: pwdChangedAt,
-    })
+    const issued = await EleuthiaTotpServ.instance.issueMfaSession(user.id, request, ticketData.authMethod)
 
     return {
       success: true,
       message: "Successfully verified and logged in",
-      token,
+      token: issued.accessToken,
+      refreshToken: issued.refreshToken,
+      accessExpiresAt: issued.accessExpiresAt,
+      sessionId: issued.sessionId,
       user: {
         id: user.id,
         username: user.username.trim(),
@@ -116,10 +116,10 @@ export class EleuthiaTotpServ extends BaseMfaService {
     }
   }
 
-  static async verifyTotp(userId: string | null | undefined, body: EleuthiaTotpModel["verifyBody"]) {
+  static async verifyTotp(userId: string | null | undefined, body: EleuthiaTotpModel["verifyBody"], request: Request) {
     // 1. Unauthenticated Login Challenge Flow via mfaTicket
     if (body.mfaTicket) {
-      return await this.verifyTotpTicketLogin(body.mfaTicket, body.code)
+      return await this.verifyTotpTicketLogin(body.mfaTicket, body.code, request)
     }
 
     // 2. Setup Verification Flow (requires authenticated session)

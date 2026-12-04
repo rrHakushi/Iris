@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach } from "bun:test"
 import { Elysia, ValidationError } from "elysia"
 import { akaromiEncryption } from "../../src/apps/akaromi/encryption/encryption.ctrl"
 import { isHttpError, NotFound } from "../../src/core/errors/http-errors"
-import { signUserJwt } from "../../src/core/utils/auth-crypto"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
 import { AkaromiEncryptionServ } from "../../src/apps/akaromi/encryption/encryption.serv"
 import { prisma } from "@NamelessLiberty/db"
 

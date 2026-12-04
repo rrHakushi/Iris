@@ -206,6 +206,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
   static async verifyLogin(
     body: {
       passkeyResponse: Parameters<typeof verifyAuthenticationResponse>[0]["response"]
+      mfaTicket?: string
     },
     request: Request
   ) {
@@ -275,16 +276,26 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
 
     await cache.del(`auth:passkey-auth:${challenge}`)
 
-    // Issue authenticated JWT session token via BaseMfaService
+    let authMethod = "passkey"
+    if (body.mfaTicket) {
+      const ticketData = await EleuthiaPasskeysServ.instance.resolveMfaTicket(body.mfaTicket)
+      if (ticketData.userId !== passkey.user.id) {
+        throw new BadRequest("Passkey does not match the pending MFA account.")
+      }
+      authMethod = ticketData.authMethod ?? "password"
+      await EleuthiaPasskeysServ.instance.clearMfaTicket(body.mfaTicket)
+    }
+
+    // Issue server-backed session + rotating refresh token
     const pwdChangedAt = toDate(passkey.user.passwordChangedAt)
-    const token = await EleuthiaPasskeysServ.instance.issueMfaSessionToken({
-      ...passkey.user,
-      passwordChangedAt: pwdChangedAt,
-    })
+    const issued = await EleuthiaPasskeysServ.instance.issueMfaSession(passkey.user.id, request, authMethod)
 
     return {
       success: true,
-      token,
+      token: issued.accessToken,
+      refreshToken: issued.refreshToken,
+      accessExpiresAt: issued.accessExpiresAt,
+      sessionId: issued.sessionId,
       user: {
         id: passkey.user.id,
         username: passkey.user.username,

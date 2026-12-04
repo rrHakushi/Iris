@@ -1,9 +1,10 @@
-import { TIME, HTTP_STATUS } from "../../../constants"
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
+import { setSessionCookies } from "../../../core/utils/session-cookies"
+import type { SessionCookieBag } from "../../../core/utils/session-cookies"
 import { EleuthiaQcModel } from "./qc.model"
 import { EleuthiaQcServ } from "./qc.serv"
-import { getDomainConfig } from "../../../core/utils/domain"
 
 export const eleuthiaQc = new Elysia({ prefix: "/eleuthia/auth/qc" })
   .use(session())
@@ -63,18 +64,12 @@ export const eleuthiaQc = new Elysia({ prefix: "/eleuthia/auth/qc" })
         [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaQcModel.validationError,
       },
     },
-    async ({ query, cookie: { session: sessionCookie } }) => {
-      const res = await EleuthiaQcServ.checkStatus(query.sessionToken)
-      if (res.status === "approved" && res.token && sessionCookie) {
-        const { isSecure, cookieDomain } = getDomainConfig()
-        sessionCookie.set({
-          value: res.token,
-          httpOnly: true,
-          sameSite: "lax",
-          path: "/",
-          secure: isSecure,
-          maxAge: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
-          ...(cookieDomain ? { domain: cookieDomain } : {}),
+    async ({ query, request, cookie }) => {
+      const res = await EleuthiaQcServ.checkStatus(query.sessionToken, request)
+      if (res.status === "approved" && res.token && res.refreshToken) {
+        setSessionCookies(cookie as unknown as SessionCookieBag, {
+          accessToken: res.token,
+          refreshToken: res.refreshToken,
         })
       }
       return res

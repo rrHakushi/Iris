@@ -2,7 +2,8 @@ import { describe, expect, it, beforeEach } from "bun:test"
 import { Elysia } from "elysia"
 import { eleuthiaBackupCodes } from "../../src/apps/eleuthia/backupcodes/backupcodes.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import { signUserJwt, generateBackupCodes } from "../../src/core/utils/auth-crypto"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
+import { generateBackupCodes } from "../../src/core/utils/auth-crypto"
 import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react"
 import { elysia } from "@/lib/elysia"
+import { clearSessionSecretKey } from "@/lib/encryption-vault"
 
 export interface SessionUser {
   id: string
@@ -133,7 +134,15 @@ export function SessionProvider({ children, session: initialSession = null, refe
       cachedSessionResult = null
       fetchSession(true)
     }
+    const onSessionExpired = () => {
+      cachedSessionResult = { session: null, rawUser: null }
+      cachedSessionTimestamp = Date.now()
+      setRawUser(null)
+      setSession(null)
+      setStatus("unauthenticated")
+    }
     window.addEventListener("iris-session-updated", onSessionUpdate)
+    window.addEventListener("iris-session-expired", onSessionExpired)
 
     if (refetchOnWindowFocus) {
       window.addEventListener("focus", onSessionUpdate)
@@ -146,6 +155,7 @@ export function SessionProvider({ children, session: initialSession = null, refe
 
     return () => {
       window.removeEventListener("iris-session-updated", onSessionUpdate)
+      window.removeEventListener("iris-session-expired", onSessionExpired)
       if (refetchOnWindowFocus) {
         window.removeEventListener("focus", onSessionUpdate)
       }
@@ -229,7 +239,7 @@ export async function signIn(provider?: string, options?: any) {
           }
         }
 
-        if (data.success && (data as any).token) {
+        if (data.success && !(data as any).mfaRequired) {
           window.dispatchEvent(new Event("iris-session-updated"))
           return { ok: true, error: null }
         }
@@ -318,6 +328,9 @@ export async function signOut(options?: { callbackUrl?: string; redirect?: boole
     console.error("Logout error:", err)
   }
 
+  await clearSessionSecretKey()
+  cachedSessionResult = { session: null, rawUser: null }
+  cachedSessionTimestamp = Date.now()
   window.dispatchEvent(new Event("iris-session-updated"))
   const redirectUrl = options?.callbackUrl || "/eleuthia/auth/login"
   if (options?.redirect !== false) {

@@ -37,12 +37,6 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
   // Copied prefix state
   const [copiedPrefix, setCopiedPrefix] = useState(false)
 
-  // Expiration calculation
-  const now = Date.now()
-  const isExpired = apiKey.expiresAt ? new Date(apiKey.expiresAt).getTime() < now : false
-
-  const daysRemaining = apiKey.expiresAt ? Math.ceil((new Date(apiKey.expiresAt).getTime() - now) / (1000 * 60 * 60 * 24)) : null
-
   // Format dates
   const formattedCreated = new Date(apiKey.createdAt).toLocaleDateString(undefined, {
     year: "numeric",
@@ -59,14 +53,6 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
         minute: "2-digit",
       })
     : t("neverUsed")
-
-  const formattedExpires = apiKey.expiresAt
-    ? new Date(apiKey.expiresAt).toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      })
-    : t("neverExpires")
 
   // Handle prefix copy
   const handleCopyPrefix = async () => {
@@ -117,7 +103,7 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
         {/* Header row: Key Icon + Name + Badges + Actions */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-3">
-            <div className={cn("mt-0.5 flex size-8.5 shrink-0 items-center justify-center rounded-xl border", isExpired ? "border-destructive/20 bg-destructive/10 text-destructive" : "border-primary/20 bg-primary/10 text-primary")}>
+            <div className="mt-0.5 flex size-8.5 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
               <IconKey className="size-4" />
             </div>
 
@@ -125,23 +111,9 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
               <div className="flex flex-wrap items-center gap-2">
                 <h4 className="truncate text-sm font-semibold text-foreground">{apiKey.name}</h4>
 
-                {/* Status Badge */}
-                {isExpired ? (
-                  <Badge variant="outline" className="h-4.5 border-destructive/30 bg-destructive/10 px-2 text-[10px] font-semibold text-destructive">
-                    {t("expired")}
-                  </Badge>
-                ) : (
-                  <Badge variant="outline" className="h-4.5 border-emerald-500/30 bg-emerald-500/10 px-2 text-[10px] font-semibold text-emerald-400">
-                    {t("active")}
-                  </Badge>
-                )}
-
-                {/* Expiration badge */}
-                {!isExpired && (
-                  <Badge variant="outline" className="h-4.5 border-border/70 px-2 text-[10px] font-normal text-muted-foreground">
-                    {daysRemaining !== null ? (daysRemaining <= 1 ? t("expiresToday") : t("expiresInDays", { days: daysRemaining })) : t("neverExpires")}
-                  </Badge>
-                )}
+                <Badge variant="outline" className="h-4.5 border-emerald-500/30 bg-emerald-500/10 px-2 text-[10px] font-semibold text-emerald-400">
+                  {t("active")}
+                </Badge>
               </div>
 
               {/* Key Prefix Tag with Copy */}
@@ -186,18 +158,15 @@ export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRen
           </div>
         </div>
 
-        {/* Footer Meta: Created, Last used, Expiration */}
-        <div className="grid grid-cols-1 gap-2 border-t border-border/40 pt-1 text-[11px] text-muted-foreground sm:grid-cols-3">
+        {/* Footer Meta: Created, Last used */}
+        <div className="grid grid-cols-1 gap-2 border-t border-border/40 pt-1 text-[11px] text-muted-foreground sm:grid-cols-2">
           <div className="flex items-center gap-1.5">
             <IconClock className="size-3 shrink-0 text-muted-foreground/70" />
             <span>{t("created", { date: formattedCreated })}</span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 sm:justify-end">
             <IconActivity className="size-3 shrink-0 text-muted-foreground/70" />
             <span>{t("lastUsed", { date: formattedLastUsed })}</span>
-          </div>
-          <div className="flex items-center gap-1.5 sm:justify-end">
-            <span>{t("expires", { date: formattedExpires })}</span>
           </div>
         </div>
       </div>

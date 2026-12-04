@@ -82,7 +82,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
    * 2. Logged-in setup resend: authenticated session.
    */
   private static async sendChallengeEmail2fa(mfaTicket: string) {
-    const ticketData = await cache.get<{ userId: string }>(`auth:mfa-ticket:${mfaTicket}`)
+    const ticketData = await cache.get<{ userId: string }>(`eleuthia:auth:mfa-ticket:${mfaTicket}`)
 
     if (!ticketData || !ticketData.userId) {
       throw new BadRequest("Invalid or expired MFA session ticket.")
@@ -168,8 +168,8 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
    * 1. Login challenge: unauthenticated, provides `mfaTicket` and `code`.
    * 2. Setup verification: authenticated session, provides `code`.
    */
-  private static async verifyMfaTicketLogin(mfaTicket: string, cleanCode: string) {
-    const ticketData = await cache.get<{ userId: string }>(`auth:mfa-ticket:${mfaTicket}`)
+  private static async verifyMfaTicketLogin(mfaTicket: string, cleanCode: string, request: Request) {
+    const ticketData = await cache.get<{ userId: string; authMethod?: string }>(`eleuthia:auth:mfa-ticket:${mfaTicket}`)
 
     if (!ticketData || !ticketData.userId) {
       throw new BadRequest("Invalid or expired MFA session ticket.")
@@ -224,10 +224,10 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
     }
 
     if (!isVerified) {
-      const attemptKey = `auth:mfa-ticket:attempts:${mfaTicket}`
+      const attemptKey = `eleuthia:auth:mfa-ticket:attempts:${mfaTicket}`
       const attempts = (await cache.get<number>(attemptKey)) || 0
       if (attempts >= ELEUTHIA_MFA.MAX_CODE_ATTEMPTS) {
-        await cache.del(`auth:mfa-ticket:${mfaTicket}`)
+        await cache.del(`eleuthia:auth:mfa-ticket:${mfaTicket}`)
         await cache.del(attemptKey)
         throw new Unauthorized("Too many failed verification attempts. Please log in again.")
       }
@@ -237,15 +237,15 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
     await EleuthiaEmail2faServ.instance.clearMfaTicket(mfaTicket)
     const pwdChangedAt = toDate(user.passwordChangedAt)
-    const token = await EleuthiaEmail2faServ.instance.issueMfaSessionToken({
-      ...user,
-      passwordChangedAt: pwdChangedAt,
-    })
+    const issued = await EleuthiaEmail2faServ.instance.issueMfaSession(user.id, request, ticketData.authMethod)
 
     return {
       success: true,
       message: "Successfully verified and logged in",
-      token,
+      token: issued.accessToken,
+      refreshToken: issued.refreshToken,
+      accessExpiresAt: issued.accessExpiresAt,
+      sessionId: issued.sessionId,
       user: {
         id: user.id,
         username: user.username.trim(),
@@ -255,7 +255,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
     }
   }
 
-  static async verifyEmail2fa(userId?: string | null, body?: EleuthiaEmail2faModel["verifyBody"]) {
+  static async verifyEmail2fa(userId?: string | null, body?: EleuthiaEmail2faModel["verifyBody"], request?: Request) {
     if (!body || !body.code) {
       throw new BadRequest("Verification code is required.")
     }
@@ -264,7 +264,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
     // 1. Unauthenticated Login Challenge Verification
     if (body.mfaTicket) {
-      return await this.verifyMfaTicketLogin(body.mfaTicket, cleanCode)
+      return await this.verifyMfaTicketLogin(body.mfaTicket, cleanCode, request ?? new Request("http://localhost"))
     }
 
     // 2. Authenticated 2FA Setup Verification

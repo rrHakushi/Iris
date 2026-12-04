@@ -36,6 +36,9 @@
     "apps/*",
     "packages/*"
   ],
+  "overrides": {
+    "@peculiar/asn1-schema": "2.11.1"
+  },
   "trustedDependencies": [
     "@parcel/watcher",
     "@prisma/engines",

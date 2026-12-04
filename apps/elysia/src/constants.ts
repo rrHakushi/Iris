@@ -127,6 +127,17 @@ export const OAUTH_BYTES = {
   DEFAULT_TOKEN: 32,
 } as const
 
+export const TOKEN_PREFIX = {
+  SESSION_ACCESS: "eleuthia_ses_",
+  SESSION_REFRESH: "eleuthia_rfs_",
+  API_KEY: "eleuthia_key_",
+  OAUTH_ACCESS: "eleuthia_oat_",
+  OAUTH_REFRESH: "eleuthia_ort_",
+  OAUTH_CODE: "eleuthia_code_",
+  OAUTH_CLIENT_ID: "eleuthia_app_",
+  OAUTH_CLIENT_SECRET: "eleuthia_sec_",
+} as const
+
 export const SERVER_LIMITS = {
   MAX_COOKIE_LENGTH: 4096,
   RATE_LIMIT_MAX_REQUESTS: 100,

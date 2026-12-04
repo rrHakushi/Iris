@@ -1,7 +1,7 @@
 import { HTTP_STATUS } from "../../../constants"
 import { createHash } from "node:crypto"
 import { Elysia } from "elysia"
-import { prisma, toDate } from "@NamelessLiberty/db"
+import { prisma } from "@NamelessLiberty/db"
 import { session } from "../../../core/plugins/session"
 import { KiroshiSearchModel } from "./search.model"
 import { KiroshiSearchServ } from "./search.serv"
@@ -44,7 +44,7 @@ export const kiroshiSearch = new Elysia({ prefix: "/kiroshi" })
           const keyRecord = await prisma.orm.public.ApiKey.where({
             hash,
           }).first()
-          if (keyRecord && (!keyRecord.expiresAt || toDate(keyRecord.expiresAt).getTime() > Date.now())) {
+          if (keyRecord) {
             authenticatedUserId = keyRecord.userId
           }
         }

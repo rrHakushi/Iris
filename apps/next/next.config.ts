@@ -56,6 +56,18 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        source: "/.well-known/openid-configuration",
+        destination: `${apiUrl}/.well-known/openid-configuration`,
+      },
+      {
+        source: "/.well-known/oauth-authorization-server",
+        destination: `${apiUrl}/.well-known/oauth-authorization-server`,
+      },
+      {
+        source: "/.well-known/jwks.json",
+        destination: `${apiUrl}/.well-known/jwks.json`,
+      },
+      {
         source: "/public/:path*",
         destination: `${apiUrl}/public/:path*`,
       },

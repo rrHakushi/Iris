@@ -17,8 +17,8 @@ import type {
   TypeMaps as TypeMapsType,
 } from "@prisma/orm-postgres/contract-types"
 
-export type StorageHash = StorageHashBase<"e57995ceb24b8c98db52547d6c4ed7b7afb47204101711eb4532d1d5b2f11b9c">
-export type ExecutionHash = ExecutionHashBase<"02fd62301926e0e9ade26009efc14ccaa3383c57e94f3b0f3690fb8d0cc61f2f">
+export type StorageHash = StorageHashBase<"82b62ebf668eb619feadb988475a8804d5895a3bb2446163d2223d9ca6471442">
+export type ExecutionHash = ExecutionHashBase<"c5d76fcdaf02b7eefc8a918e5e782ce656a529704e3ad40b13f9325f2b586f34">
 export type ProfileHash = ProfileHashBase<"acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310">
 
 export type CodecTypes = PgTypes
@@ -27,216 +27,78 @@ export type QueryOperationTypes = PgTargetQueryOps<CodecTypes>
 export type AggregateTypes = {
   readonly avg: {
     readonly byCodec: {
-      readonly "pg/float4@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/float8@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/float@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/int2@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/int4@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8number@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/int@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
+      readonly "pg/float4@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/float8@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/float@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/int2@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/int4@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/int8@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/int8number@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/int@1": { readonly output: "pg/float8@1"; readonly nullable: true }
       readonly "pg/interval-string@1": {
         readonly output: "pg/interval-string@1"
         readonly nullable: true
       }
-      readonly "pg/interval@1": {
-        readonly output: "pg/interval@1"
-        readonly nullable: true
-      }
-      readonly "pg/numeric@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "pg/time-string@1": {
-        readonly output: "pg/interval@1"
-        readonly nullable: true
-      }
-      readonly "pg/time-temporal@1": {
-        readonly output: "pg/interval@1"
-        readonly nullable: true
-      }
-      readonly "pg/unboundedint@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "sql/float@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "sql/int@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
+      readonly "pg/interval@1": { readonly output: "pg/interval@1"; readonly nullable: true }
+      readonly "pg/numeric@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "pg/time-string@1": { readonly output: "pg/interval@1"; readonly nullable: true }
+      readonly "pg/time-temporal@1": { readonly output: "pg/interval@1"; readonly nullable: true }
+      readonly "pg/unboundedint@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "sql/float@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "sql/int@1": { readonly output: "pg/float8@1"; readonly nullable: true }
     }
   }
   readonly avgDecimal: {
     readonly byCodec: {
-      readonly "pg/int2@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "pg/int4@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8number@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "pg/int@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "pg/numeric@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "pg/unboundedint@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "sql/int@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
+      readonly "pg/int2@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "pg/int4@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "pg/int8@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "pg/int8number@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "pg/int@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "pg/numeric@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "pg/unboundedint@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "sql/int@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
     }
   }
   readonly count: {
     readonly byCodec: {}
-    readonly withoutInput: {
-      readonly output: "pg/int8number@1"
-      readonly nullable: false
-    }
-    readonly anyInput: {
-      readonly output: "pg/int8number@1"
-      readonly nullable: false
-    }
+    readonly withoutInput: { readonly output: "pg/int8number@1"; readonly nullable: false }
+    readonly anyInput: { readonly output: "pg/int8number@1"; readonly nullable: false }
   }
   readonly countBigInt: {
     readonly byCodec: {}
-    readonly withoutInput: {
-      readonly output: "pg/int8@1"
-      readonly nullable: false
-    }
-    readonly anyInput: {
-      readonly output: "pg/int8@1"
-      readonly nullable: false
-    }
+    readonly withoutInput: { readonly output: "pg/int8@1"; readonly nullable: false }
+    readonly anyInput: { readonly output: "pg/int8@1"; readonly nullable: false }
   }
   readonly max: {
     readonly byCodec: {
-      readonly "pg/char@1": {
-        readonly output: "pg/char@1"
-        readonly nullable: true
-      }
-      readonly "pg/date-string@1": {
-        readonly output: "pg/date-string@1"
-        readonly nullable: true
-      }
+      readonly "pg/char@1": { readonly output: "pg/char@1"; readonly nullable: true }
+      readonly "pg/date-string@1": { readonly output: "pg/date-string@1"; readonly nullable: true }
       readonly "pg/date-temporal@1": {
         readonly output: "pg/date-temporal@1"
         readonly nullable: true
       }
-      readonly "pg/enum@1": {
-        readonly output: "pg/enum@1"
-        readonly nullable: true
-      }
-      readonly "pg/float4@1": {
-        readonly output: "pg/float4@1"
-        readonly nullable: true
-      }
-      readonly "pg/float8@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/float@1": {
-        readonly output: "pg/float@1"
-        readonly nullable: true
-      }
-      readonly "pg/inet@1": {
-        readonly output: "pg/inet@1"
-        readonly nullable: true
-      }
-      readonly "pg/int2@1": {
-        readonly output: "pg/int2@1"
-        readonly nullable: true
-      }
-      readonly "pg/int4@1": {
-        readonly output: "pg/int4@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8@1": {
-        readonly output: "pg/int8@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8number@1": {
-        readonly output: "pg/int8number@1"
-        readonly nullable: true
-      }
-      readonly "pg/int@1": {
-        readonly output: "pg/int@1"
-        readonly nullable: true
-      }
+      readonly "pg/enum@1": { readonly output: "pg/enum@1"; readonly nullable: true }
+      readonly "pg/float4@1": { readonly output: "pg/float4@1"; readonly nullable: true }
+      readonly "pg/float8@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/float@1": { readonly output: "pg/float@1"; readonly nullable: true }
+      readonly "pg/inet@1": { readonly output: "pg/inet@1"; readonly nullable: true }
+      readonly "pg/int2@1": { readonly output: "pg/int2@1"; readonly nullable: true }
+      readonly "pg/int4@1": { readonly output: "pg/int4@1"; readonly nullable: true }
+      readonly "pg/int8@1": { readonly output: "pg/int8@1"; readonly nullable: true }
+      readonly "pg/int8number@1": { readonly output: "pg/int8number@1"; readonly nullable: true }
+      readonly "pg/int@1": { readonly output: "pg/int@1"; readonly nullable: true }
       readonly "pg/interval-string@1": {
         readonly output: "pg/interval-string@1"
         readonly nullable: true
       }
-      readonly "pg/interval@1": {
-        readonly output: "pg/interval@1"
-        readonly nullable: true
-      }
-      readonly "pg/money@1": {
-        readonly output: "pg/money@1"
-        readonly nullable: true
-      }
-      readonly "pg/numeric@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "pg/oid@1": {
-        readonly output: "pg/oid@1"
-        readonly nullable: true
-      }
-      readonly "pg/text-array@1": {
-        readonly output: "pg/text-array@1"
-        readonly nullable: true
-      }
-      readonly "pg/text@1": {
-        readonly output: "pg/text@1"
-        readonly nullable: true
-      }
-      readonly "pg/time-string@1": {
-        readonly output: "pg/time-string@1"
-        readonly nullable: true
-      }
+      readonly "pg/interval@1": { readonly output: "pg/interval@1"; readonly nullable: true }
+      readonly "pg/money@1": { readonly output: "pg/money@1"; readonly nullable: true }
+      readonly "pg/numeric@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "pg/oid@1": { readonly output: "pg/oid@1"; readonly nullable: true }
+      readonly "pg/text-array@1": { readonly output: "pg/text-array@1"; readonly nullable: true }
+      readonly "pg/text@1": { readonly output: "pg/text@1"; readonly nullable: true }
+      readonly "pg/time-string@1": { readonly output: "pg/time-string@1"; readonly nullable: true }
       readonly "pg/time-temporal@1": {
         readonly output: "pg/time-temporal@1"
         readonly nullable: true
@@ -269,126 +131,48 @@ export type AggregateTypes = {
         readonly output: "pg/timestamptz-temporal@1"
         readonly nullable: true
       }
-      readonly "pg/timetz@1": {
-        readonly output: "pg/timetz@1"
-        readonly nullable: true
-      }
+      readonly "pg/timetz@1": { readonly output: "pg/timetz@1"; readonly nullable: true }
       readonly "pg/unboundedint@1": {
         readonly output: "pg/unboundedint@1"
         readonly nullable: true
       }
-      readonly "pg/varchar@1": {
-        readonly output: "pg/text@1"
-        readonly nullable: true
-      }
-      readonly "sql/char@1": {
-        readonly output: "sql/char@1"
-        readonly nullable: true
-      }
-      readonly "sql/float@1": {
-        readonly output: "sql/float@1"
-        readonly nullable: true
-      }
-      readonly "sql/int@1": {
-        readonly output: "sql/int@1"
-        readonly nullable: true
-      }
-      readonly "sql/text@1": {
-        readonly output: "sql/text@1"
-        readonly nullable: true
-      }
-      readonly "sql/varchar@1": {
-        readonly output: "pg/text@1"
-        readonly nullable: true
-      }
+      readonly "pg/varchar@1": { readonly output: "pg/text@1"; readonly nullable: true }
+      readonly "sql/char@1": { readonly output: "sql/char@1"; readonly nullable: true }
+      readonly "sql/float@1": { readonly output: "sql/float@1"; readonly nullable: true }
+      readonly "sql/int@1": { readonly output: "sql/int@1"; readonly nullable: true }
+      readonly "sql/text@1": { readonly output: "sql/text@1"; readonly nullable: true }
+      readonly "sql/varchar@1": { readonly output: "pg/text@1"; readonly nullable: true }
     }
   }
   readonly min: {
     readonly byCodec: {
-      readonly "pg/char@1": {
-        readonly output: "pg/char@1"
-        readonly nullable: true
-      }
-      readonly "pg/date-string@1": {
-        readonly output: "pg/date-string@1"
-        readonly nullable: true
-      }
+      readonly "pg/char@1": { readonly output: "pg/char@1"; readonly nullable: true }
+      readonly "pg/date-string@1": { readonly output: "pg/date-string@1"; readonly nullable: true }
       readonly "pg/date-temporal@1": {
         readonly output: "pg/date-temporal@1"
         readonly nullable: true
       }
-      readonly "pg/enum@1": {
-        readonly output: "pg/enum@1"
-        readonly nullable: true
-      }
-      readonly "pg/float4@1": {
-        readonly output: "pg/float4@1"
-        readonly nullable: true
-      }
-      readonly "pg/float8@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/float@1": {
-        readonly output: "pg/float@1"
-        readonly nullable: true
-      }
-      readonly "pg/inet@1": {
-        readonly output: "pg/inet@1"
-        readonly nullable: true
-      }
-      readonly "pg/int2@1": {
-        readonly output: "pg/int2@1"
-        readonly nullable: true
-      }
-      readonly "pg/int4@1": {
-        readonly output: "pg/int4@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8@1": {
-        readonly output: "pg/int8@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8number@1": {
-        readonly output: "pg/int8number@1"
-        readonly nullable: true
-      }
-      readonly "pg/int@1": {
-        readonly output: "pg/int@1"
-        readonly nullable: true
-      }
+      readonly "pg/enum@1": { readonly output: "pg/enum@1"; readonly nullable: true }
+      readonly "pg/float4@1": { readonly output: "pg/float4@1"; readonly nullable: true }
+      readonly "pg/float8@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/float@1": { readonly output: "pg/float@1"; readonly nullable: true }
+      readonly "pg/inet@1": { readonly output: "pg/inet@1"; readonly nullable: true }
+      readonly "pg/int2@1": { readonly output: "pg/int2@1"; readonly nullable: true }
+      readonly "pg/int4@1": { readonly output: "pg/int4@1"; readonly nullable: true }
+      readonly "pg/int8@1": { readonly output: "pg/int8@1"; readonly nullable: true }
+      readonly "pg/int8number@1": { readonly output: "pg/int8number@1"; readonly nullable: true }
+      readonly "pg/int@1": { readonly output: "pg/int@1"; readonly nullable: true }
       readonly "pg/interval-string@1": {
         readonly output: "pg/interval-string@1"
         readonly nullable: true
       }
-      readonly "pg/interval@1": {
-        readonly output: "pg/interval@1"
-        readonly nullable: true
-      }
-      readonly "pg/money@1": {
-        readonly output: "pg/money@1"
-        readonly nullable: true
-      }
-      readonly "pg/numeric@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "pg/oid@1": {
-        readonly output: "pg/oid@1"
-        readonly nullable: true
-      }
-      readonly "pg/text-array@1": {
-        readonly output: "pg/text-array@1"
-        readonly nullable: true
-      }
-      readonly "pg/text@1": {
-        readonly output: "pg/text@1"
-        readonly nullable: true
-      }
-      readonly "pg/time-string@1": {
-        readonly output: "pg/time-string@1"
-        readonly nullable: true
-      }
+      readonly "pg/interval@1": { readonly output: "pg/interval@1"; readonly nullable: true }
+      readonly "pg/money@1": { readonly output: "pg/money@1"; readonly nullable: true }
+      readonly "pg/numeric@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "pg/oid@1": { readonly output: "pg/oid@1"; readonly nullable: true }
+      readonly "pg/text-array@1": { readonly output: "pg/text-array@1"; readonly nullable: true }
+      readonly "pg/text@1": { readonly output: "pg/text@1"; readonly nullable: true }
+      readonly "pg/time-string@1": { readonly output: "pg/time-string@1"; readonly nullable: true }
       readonly "pg/time-temporal@1": {
         readonly output: "pg/time-temporal@1"
         readonly nullable: true
@@ -421,142 +205,58 @@ export type AggregateTypes = {
         readonly output: "pg/timestamptz-temporal@1"
         readonly nullable: true
       }
-      readonly "pg/timetz@1": {
-        readonly output: "pg/timetz@1"
-        readonly nullable: true
-      }
+      readonly "pg/timetz@1": { readonly output: "pg/timetz@1"; readonly nullable: true }
       readonly "pg/unboundedint@1": {
         readonly output: "pg/unboundedint@1"
         readonly nullable: true
       }
-      readonly "pg/varchar@1": {
-        readonly output: "pg/text@1"
-        readonly nullable: true
-      }
-      readonly "sql/char@1": {
-        readonly output: "sql/char@1"
-        readonly nullable: true
-      }
-      readonly "sql/float@1": {
-        readonly output: "sql/float@1"
-        readonly nullable: true
-      }
-      readonly "sql/int@1": {
-        readonly output: "sql/int@1"
-        readonly nullable: true
-      }
-      readonly "sql/text@1": {
-        readonly output: "sql/text@1"
-        readonly nullable: true
-      }
-      readonly "sql/varchar@1": {
-        readonly output: "pg/text@1"
-        readonly nullable: true
-      }
+      readonly "pg/varchar@1": { readonly output: "pg/text@1"; readonly nullable: true }
+      readonly "sql/char@1": { readonly output: "sql/char@1"; readonly nullable: true }
+      readonly "sql/float@1": { readonly output: "sql/float@1"; readonly nullable: true }
+      readonly "sql/int@1": { readonly output: "sql/int@1"; readonly nullable: true }
+      readonly "sql/text@1": { readonly output: "sql/text@1"; readonly nullable: true }
+      readonly "sql/varchar@1": { readonly output: "pg/text@1"; readonly nullable: true }
     }
   }
   readonly sum: {
     readonly byCodec: {
-      readonly "pg/float4@1": {
-        readonly output: "pg/float4@1"
-        readonly nullable: true
-      }
-      readonly "pg/float8@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/float@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "pg/int2@1": {
-        readonly output: "pg/int8number@1"
-        readonly nullable: true
-      }
-      readonly "pg/int4@1": {
-        readonly output: "pg/int8number@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8@1": {
-        readonly output: "pg/int8number@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8number@1": {
-        readonly output: "pg/int8number@1"
-        readonly nullable: true
-      }
-      readonly "pg/int@1": {
-        readonly output: "pg/int8number@1"
-        readonly nullable: true
-      }
+      readonly "pg/float4@1": { readonly output: "pg/float4@1"; readonly nullable: true }
+      readonly "pg/float8@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/float@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "pg/int2@1": { readonly output: "pg/int8number@1"; readonly nullable: true }
+      readonly "pg/int4@1": { readonly output: "pg/int8number@1"; readonly nullable: true }
+      readonly "pg/int8@1": { readonly output: "pg/int8number@1"; readonly nullable: true }
+      readonly "pg/int8number@1": { readonly output: "pg/int8number@1"; readonly nullable: true }
+      readonly "pg/int@1": { readonly output: "pg/int8number@1"; readonly nullable: true }
       readonly "pg/interval-string@1": {
         readonly output: "pg/interval-string@1"
         readonly nullable: true
       }
-      readonly "pg/interval@1": {
-        readonly output: "pg/interval@1"
-        readonly nullable: true
-      }
-      readonly "pg/money@1": {
-        readonly output: "pg/money@1"
-        readonly nullable: true
-      }
-      readonly "pg/numeric@1": {
-        readonly output: "pg/numeric@1"
-        readonly nullable: true
-      }
-      readonly "pg/time-string@1": {
-        readonly output: "pg/interval@1"
-        readonly nullable: true
-      }
-      readonly "pg/time-temporal@1": {
-        readonly output: "pg/interval@1"
-        readonly nullable: true
-      }
+      readonly "pg/interval@1": { readonly output: "pg/interval@1"; readonly nullable: true }
+      readonly "pg/money@1": { readonly output: "pg/money@1"; readonly nullable: true }
+      readonly "pg/numeric@1": { readonly output: "pg/numeric@1"; readonly nullable: true }
+      readonly "pg/time-string@1": { readonly output: "pg/interval@1"; readonly nullable: true }
+      readonly "pg/time-temporal@1": { readonly output: "pg/interval@1"; readonly nullable: true }
       readonly "pg/unboundedint@1": {
         readonly output: "pg/unboundedint@1"
         readonly nullable: true
       }
-      readonly "sql/float@1": {
-        readonly output: "pg/float8@1"
-        readonly nullable: true
-      }
-      readonly "sql/int@1": {
-        readonly output: "pg/int8number@1"
-        readonly nullable: true
-      }
+      readonly "sql/float@1": { readonly output: "pg/float8@1"; readonly nullable: true }
+      readonly "sql/int@1": { readonly output: "pg/int8number@1"; readonly nullable: true }
     }
   }
   readonly sumBigInt: {
     readonly byCodec: {
-      readonly "pg/int2@1": {
-        readonly output: "pg/int8@1"
-        readonly nullable: true
-      }
-      readonly "pg/int4@1": {
-        readonly output: "pg/int8@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8@1": {
-        readonly output: "pg/unboundedint@1"
-        readonly nullable: true
-      }
-      readonly "pg/int8number@1": {
-        readonly output: "pg/unboundedint@1"
-        readonly nullable: true
-      }
-      readonly "pg/int@1": {
-        readonly output: "pg/int8@1"
-        readonly nullable: true
-      }
+      readonly "pg/int2@1": { readonly output: "pg/int8@1"; readonly nullable: true }
+      readonly "pg/int4@1": { readonly output: "pg/int8@1"; readonly nullable: true }
+      readonly "pg/int8@1": { readonly output: "pg/unboundedint@1"; readonly nullable: true }
+      readonly "pg/int8number@1": { readonly output: "pg/unboundedint@1"; readonly nullable: true }
+      readonly "pg/int@1": { readonly output: "pg/int8@1"; readonly nullable: true }
       readonly "pg/unboundedint@1": {
         readonly output: "pg/unboundedint@1"
         readonly nullable: true
       }
-      readonly "sql/int@1": {
-        readonly output: "pg/int8@1"
-        readonly nullable: true
-      }
+      readonly "sql/int@1": { readonly output: "pg/int8@1"; readonly nullable: true }
     }
   }
 }
@@ -899,10 +599,7 @@ type FieldTypeOverrides = {
           readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
           readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
         }
-        readonly type: {
-          readonly output: "TRACK" | "ALBUM"
-          readonly input: "TRACK" | "ALBUM"
-        }
+        readonly type: { readonly output: "TRACK" | "ALBUM"; readonly input: "TRACK" | "ALBUM" }
       }
       readonly MusicList: {
         readonly priority: {
@@ -1230,10 +927,7 @@ type ColumnTypeOverrides = {
       }
     }
     readonly CustomListCollaborator: {
-      readonly role: {
-        readonly output: "EDITOR" | "VIEWER"
-        readonly input: "EDITOR" | "VIEWER"
-      }
+      readonly role: { readonly output: "EDITOR" | "VIEWER"; readonly input: "EDITOR" | "VIEWER" }
     }
     readonly CustomListEntry: {
       readonly mediaType: {
@@ -1412,10 +1106,7 @@ type ColumnTypeOverrides = {
         readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
         readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
       }
-      readonly type: {
-        readonly output: "TRACK" | "ALBUM"
-        readonly input: "TRACK" | "ALBUM"
-      }
+      readonly type: { readonly output: "TRACK" | "ALBUM"; readonly input: "TRACK" | "ALBUM" }
     }
     readonly MusicList: {
       readonly priority: {
@@ -1526,16 +1217,10 @@ type ColumnTypeOverrides = {
         readonly output: "NONE" | "REQUIRE_MASTER_PASSWORD"
         readonly input: "NONE" | "REQUIRE_MASTER_PASSWORD"
       }
-      readonly type: {
-        readonly output: "LOGIN" | "SSH_KEY"
-        readonly input: "LOGIN" | "SSH_KEY"
-      }
+      readonly type: { readonly output: "LOGIN" | "SSH_KEY"; readonly input: "LOGIN" | "SSH_KEY" }
     }
     readonly ReliquaryCollaborator: {
-      readonly role: {
-        readonly output: "EDITOR" | "VIEWER"
-        readonly input: "EDITOR" | "VIEWER"
-      }
+      readonly role: { readonly output: "EDITOR" | "VIEWER"; readonly input: "EDITOR" | "VIEWER" }
     }
     readonly ReliquaryDoc: {
       readonly category: {
@@ -1801,7 +1486,6 @@ export namespace Models {
   }
   export type public_ApiKey = {
     createdAt: FieldOutputTypes["public"]["ApiKey"]["createdAt"]
-    expiresAt: FieldOutputTypes["public"]["ApiKey"]["expiresAt"]
     hash: FieldOutputTypes["public"]["ApiKey"]["hash"]
     id: FieldOutputTypes["public"]["ApiKey"]["id"]
     lastUsedAt: FieldOutputTypes["public"]["ApiKey"]["lastUsedAt"]
@@ -2844,23 +2528,36 @@ export namespace Models {
     expiresAt: FieldOutputTypes["public"]["OAuthAccessToken"]["expiresAt"]
     id: FieldOutputTypes["public"]["OAuthAccessToken"]["id"]
     revokedAt: FieldOutputTypes["public"]["OAuthAccessToken"]["revokedAt"]
-    scopes: FieldOutputTypes["public"]["OAuthAccessToken"]["scopes"]
-    token: FieldOutputTypes["public"]["OAuthAccessToken"]["token"]
+    tokenHash: FieldOutputTypes["public"]["OAuthAccessToken"]["tokenHash"]
     userId: FieldOutputTypes["public"]["OAuthAccessToken"]["userId"]
     client: public_OAuthClient
     user: public_User
     readonly [RelationKeys]?: "client" | "user"
   }
+  export type public_OAuthAccount = {
+    avatarUrl: FieldOutputTypes["public"]["OAuthAccount"]["avatarUrl"]
+    createdAt: FieldOutputTypes["public"]["OAuthAccount"]["createdAt"]
+    displayName: FieldOutputTypes["public"]["OAuthAccount"]["displayName"]
+    email: FieldOutputTypes["public"]["OAuthAccount"]["email"]
+    id: FieldOutputTypes["public"]["OAuthAccount"]["id"]
+    provider: FieldOutputTypes["public"]["OAuthAccount"]["provider"]
+    providerAccountId: FieldOutputTypes["public"]["OAuthAccount"]["providerAccountId"]
+    updatedAt: FieldOutputTypes["public"]["OAuthAccount"]["updatedAt"]
+    userId: FieldOutputTypes["public"]["OAuthAccount"]["userId"]
+    user: public_User
+    readonly [RelationKeys]?: "user"
+  }
   export type public_OAuthAuthorizationCode = {
     clientId: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["clientId"]
-    code: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["code"]
     codeChallenge: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["codeChallenge"]
     codeChallengeMethod: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["codeChallengeMethod"]
+    codeHash: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["codeHash"]
     createdAt: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["createdAt"]
     expiresAt: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["expiresAt"]
     id: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["id"]
+    nonce: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["nonce"]
     redirectUri: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["redirectUri"]
-    scopes: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["scopes"]
+    requestedScope: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["requestedScope"]
     usedAt: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["usedAt"]
     userId: FieldOutputTypes["public"]["OAuthAuthorizationCode"]["userId"]
     client: public_OAuthClient
@@ -2868,7 +2565,6 @@ export namespace Models {
     readonly [RelationKeys]?: "client" | "user"
   }
   export type public_OAuthClient = {
-    allowedScopes: FieldOutputTypes["public"]["OAuthClient"]["allowedScopes"]
     clientId: FieldOutputTypes["public"]["OAuthClient"]["clientId"]
     clientSecret: FieldOutputTypes["public"]["OAuthClient"]["clientSecret"]
     createdAt: FieldOutputTypes["public"]["OAuthClient"]["createdAt"]
@@ -2893,7 +2589,6 @@ export namespace Models {
     clientId: FieldOutputTypes["public"]["OAuthConsent"]["clientId"]
     createdAt: FieldOutputTypes["public"]["OAuthConsent"]["createdAt"]
     id: FieldOutputTypes["public"]["OAuthConsent"]["id"]
-    scopes: FieldOutputTypes["public"]["OAuthConsent"]["scopes"]
     updatedAt: FieldOutputTypes["public"]["OAuthConsent"]["updatedAt"]
     userId: FieldOutputTypes["public"]["OAuthConsent"]["userId"]
     client: public_OAuthClient
@@ -2903,11 +2598,11 @@ export namespace Models {
   export type public_OAuthRefreshToken = {
     clientId: FieldOutputTypes["public"]["OAuthRefreshToken"]["clientId"]
     createdAt: FieldOutputTypes["public"]["OAuthRefreshToken"]["createdAt"]
-    expiresAt: FieldOutputTypes["public"]["OAuthRefreshToken"]["expiresAt"]
     id: FieldOutputTypes["public"]["OAuthRefreshToken"]["id"]
+    requestedScope: FieldOutputTypes["public"]["OAuthRefreshToken"]["requestedScope"]
     revokedAt: FieldOutputTypes["public"]["OAuthRefreshToken"]["revokedAt"]
-    scopes: FieldOutputTypes["public"]["OAuthRefreshToken"]["scopes"]
-    token: FieldOutputTypes["public"]["OAuthRefreshToken"]["token"]
+    tokenHash: FieldOutputTypes["public"]["OAuthRefreshToken"]["tokenHash"]
+    usedAt: FieldOutputTypes["public"]["OAuthRefreshToken"]["usedAt"]
     userId: FieldOutputTypes["public"]["OAuthRefreshToken"]["userId"]
     client: public_OAuthClient
     user: public_User
@@ -3328,6 +3023,25 @@ export namespace Models {
     user: public_User
     readonly [RelationKeys]?: "user"
   }
+  export type public_Session = {
+    accessExpiresAt: FieldOutputTypes["public"]["Session"]["accessExpiresAt"]
+    accessTokenHash: FieldOutputTypes["public"]["Session"]["accessTokenHash"]
+    authMethod: FieldOutputTypes["public"]["Session"]["authMethod"]
+    clientType: FieldOutputTypes["public"]["Session"]["clientType"]
+    createdAt: FieldOutputTypes["public"]["Session"]["createdAt"]
+    deviceName: FieldOutputTypes["public"]["Session"]["deviceName"]
+    id: FieldOutputTypes["public"]["Session"]["id"]
+    ipAddress: FieldOutputTypes["public"]["Session"]["ipAddress"]
+    lastActiveAt: FieldOutputTypes["public"]["Session"]["lastActiveAt"]
+    lastIpAddress: FieldOutputTypes["public"]["Session"]["lastIpAddress"]
+    previousRefreshGraceUntil: FieldOutputTypes["public"]["Session"]["previousRefreshGraceUntil"]
+    previousRefreshTokenHash: FieldOutputTypes["public"]["Session"]["previousRefreshTokenHash"]
+    refreshTokenHash: FieldOutputTypes["public"]["Session"]["refreshTokenHash"]
+    userAgent: FieldOutputTypes["public"]["Session"]["userAgent"]
+    userId: FieldOutputTypes["public"]["Session"]["userId"]
+    user: public_User
+    readonly [RelationKeys]?: "user"
+  }
   export type public_Studio = {
     alFavorites: FieldOutputTypes["public"]["Studio"]["alFavorites"]
     aniDBId: FieldOutputTypes["public"]["Studio"]["aniDBId"]
@@ -3625,6 +3339,7 @@ export namespace Models {
     musicReviews: public_MusicReview[]
     notifications: public_Notification[]
     oauthAccessTokens: public_OAuthAccessToken[]
+    oauthAccounts: public_OAuthAccount[]
     oauthAuthorizationCodes: public_OAuthAuthorizationCode[]
     oauthClients: public_OAuthClient[]
     oauthConsents: public_OAuthConsent[]
@@ -3646,6 +3361,7 @@ export namespace Models {
     reviewVotes: public_ReviewVote[]
     searchHistory: public_SearchHistory[]
     sentFriendRequests: public_FriendRequest[]
+    sessions: public_Session[]
     tvList: public_TvList[]
     tvReviews: public_TvReview[]
     userStats: public_UserStats[]
@@ -3682,6 +3398,7 @@ export namespace Models {
       | "musicReviews"
       | "notifications"
       | "oauthAccessTokens"
+      | "oauthAccounts"
       | "oauthAuthorizationCodes"
       | "oauthClients"
       | "oauthConsents"
@@ -3703,6 +3420,7 @@ export namespace Models {
       | "reviewVotes"
       | "searchHistory"
       | "sentFriendRequests"
+      | "sessions"
       | "tvList"
       | "tvReviews"
       | "userStats"
@@ -3815,6 +3533,7 @@ export declare const models: {
     MusicTag: Models.public_MusicTag
     Notification: Models.public_Notification
     OAuthAccessToken: Models.public_OAuthAccessToken
+    OAuthAccount: Models.public_OAuthAccount
     OAuthAuthorizationCode: Models.public_OAuthAuthorizationCode
     OAuthClient: Models.public_OAuthClient
     OAuthConsent: Models.public_OAuthConsent
@@ -3840,6 +3559,7 @@ export declare const models: {
     ReliquaryRecentVisit: Models.public_ReliquaryRecentVisit
     ReviewVote: Models.public_ReviewVote
     SearchHistory: Models.public_SearchHistory
+    Session: Models.public_Session
     Studio: Models.public_Studio
     Tag: Models.public_Tag
     Tv: Models.public_Tv
@@ -3879,10 +3599,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -3953,10 +3670,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -4139,10 +3853,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -4313,10 +4024,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -4706,10 +4414,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly episodeNumber: {
@@ -4790,10 +4495,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -4988,10 +4690,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -5176,10 +4875,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly downvotes: {
@@ -5308,16 +5004,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
-                  readonly many: false
-                }
-                readonly expiresAt: {
-                  readonly dataType: "pg/timestamptz"
-                  readonly codecId: "pg/timestamptz-date@1"
-                  readonly nullable: true
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly hash: {
@@ -5364,14 +5051,8 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly []
+              uniques: readonly [{ readonly columns: readonly ["hash"] }]
               indexes: readonly [
-                {
-                  readonly name: "ApiKey_hash_idx_d25bc543"
-                  readonly prefix: "ApiKey_hash_idx"
-                  readonly columns: readonly ["hash"]
-                  readonly unique: false
-                },
                 {
                   readonly name: "ApiKey_userId_idx_a489d58a"
                   readonly prefix: "ApiKey_userId_idx"
@@ -5460,10 +5141,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -5823,10 +5501,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -6031,10 +5706,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly downvotes: {
@@ -6175,10 +5847,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly group: {
@@ -6311,10 +5980,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly dateOfBirthDay: {
@@ -6468,10 +6134,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly displayName: {
@@ -6558,11 +6221,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                {
-                  readonly columns: readonly ["userId", "provider", "externalId"]
-                },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "provider", "externalId"] }]
               indexes: readonly [
                 {
                   readonly name: "Connection_provider_idx_faf3af28"
@@ -6610,10 +6269,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -6714,10 +6370,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -6798,10 +6451,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly animeId: {
@@ -6894,11 +6544,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                {
-                  readonly columns: readonly ["listId", "mediaType", "mediaId"]
-                },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["listId", "mediaType", "mediaId"] }]
               indexes: readonly [
                 {
                   readonly name: "CustomListEntry_animeId_idx_46bb9889"
@@ -7078,10 +6724,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -7146,10 +6789,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly friendId: {
@@ -7242,10 +6882,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -7399,10 +7036,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -7788,10 +7422,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly gameId: {
@@ -7976,10 +7607,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly downvotes: {
@@ -8114,10 +7742,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -8172,10 +7797,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly customListId: {
@@ -8316,10 +7938,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -8378,10 +7997,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -8464,10 +8080,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly duration: {
@@ -8543,10 +8156,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly guildId: {
@@ -8622,10 +8232,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly embeds: {
@@ -8722,11 +8329,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                {
-                  readonly columns: readonly ["guildId", "userId", "year", "commandName"]
-                },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["guildId", "userId", "year", "commandName"] }]
               indexes: readonly [
                 {
                   readonly name: "LynxCommandUsage_guildId_userId_year_idx_d54c720a"
@@ -8743,10 +8346,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly guildId: {
@@ -8900,10 +8500,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly customStatusQuotes: {
@@ -9492,10 +9089,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -9819,10 +9413,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -10007,10 +9598,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly downvotes: {
@@ -10223,11 +9811,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                {
-                  readonly columns: readonly ["mediaType", "mediaId", "characterId", "actorId"]
-                },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["mediaType", "mediaId", "characterId", "actorId"] }]
               indexes: readonly [
                 {
                   readonly name: "MediaCharacter_actorId_idx_a58f6b4b"
@@ -10377,10 +9961,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly downvotes: {
@@ -10513,10 +10094,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -10750,11 +10328,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                {
-                  readonly columns: readonly ["mediaType", "mediaId", "personId", "role"]
-                },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["mediaType", "mediaId", "personId", "role"] }]
               indexes: readonly [
                 {
                   readonly name: "MediaStaff_animeId_idx_46bb9889"
@@ -10968,11 +10542,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                {
-                  readonly columns: readonly ["mediaType", "mediaId", "studioId"]
-                },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["mediaType", "mediaId", "studioId"] }]
               indexes: readonly [
                 {
                   readonly name: "MediaStudio_animeId_idx_46bb9889"
@@ -11140,10 +10710,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -11425,10 +10992,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -11603,10 +11167,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly downvotes: {
@@ -11787,10 +11348,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly deezerArtistId: {
@@ -12185,10 +11743,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -12357,10 +11912,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly downvotes: {
@@ -12525,10 +12077,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly encryptedData: {
@@ -12665,10 +12214,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly expiresAt: {
@@ -12689,13 +12235,7 @@ type ContractBase = Omit<
                   readonly nullable: true
                   readonly many: false
                 }
-                readonly scopes: {
-                  readonly dataType: "pg/text"
-                  readonly codecId: "pg/text@1"
-                  readonly nullable: false
-                  readonly many: { readonly elementNullable: false }
-                }
-                readonly token: {
+                readonly tokenHash: {
                   readonly dataType: "pg/text"
                   readonly codecId: "pg/text@1"
                   readonly nullable: false
@@ -12709,7 +12249,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [{ readonly columns: readonly ["token"] }]
+              uniques: readonly [{ readonly columns: readonly ["tokenHash"] }]
               indexes: readonly [
                 {
                   readonly name: "OAuthAccessToken_clientId_idx_153a9a49"
@@ -12751,15 +12291,92 @@ type ContractBase = Omit<
                 },
               ]
             }
-            readonly OAuthAuthorizationCode: {
+            readonly OAuthAccount: {
               columns: {
-                readonly clientId: {
+                readonly avatarUrl: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly createdAt: {
+                  readonly dataType: "pg/timestamptz"
+                  readonly codecId: "pg/timestamptz-date@1"
+                  readonly nullable: false
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
+                  readonly many: false
+                }
+                readonly displayName: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly email: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly id: {
                   readonly dataType: "pg/text"
                   readonly codecId: "pg/text@1"
                   readonly nullable: false
                   readonly many: false
                 }
-                readonly code: {
+                readonly provider: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly providerAccountId: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly updatedAt: {
+                  readonly dataType: "pg/timestamptz"
+                  readonly codecId: "pg/timestamptz-date@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly userId: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
+              }
+              primaryKey: { readonly columns: readonly ["id"] }
+              uniques: readonly [{ readonly columns: readonly ["provider", "providerAccountId"] }, { readonly columns: readonly ["userId", "provider"] }]
+              indexes: readonly [
+                {
+                  readonly name: "OAuthAccount_userId_idx_a489d58a"
+                  readonly prefix: "OAuthAccount_userId_idx"
+                  readonly columns: readonly ["userId"]
+                  readonly unique: false
+                },
+              ]
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: "public" & NamespaceId
+                    readonly tableName: "OAuthAccount"
+                    readonly columns: readonly ["userId"]
+                  }
+                  readonly target: {
+                    readonly namespaceId: "public" & NamespaceId
+                    readonly tableName: "User"
+                    readonly columns: readonly ["id"]
+                  }
+                },
+              ]
+            }
+            readonly OAuthAuthorizationCode: {
+              columns: {
+                readonly clientId: {
                   readonly dataType: "pg/text"
                   readonly codecId: "pg/text@1"
                   readonly nullable: false
@@ -12777,14 +12394,17 @@ type ContractBase = Omit<
                   readonly nullable: true
                   readonly many: false
                 }
+                readonly codeHash: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
                 readonly createdAt: {
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly expiresAt: {
@@ -12799,17 +12419,23 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly many: false
                 }
+                readonly nonce: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: true
+                  readonly many: false
+                }
                 readonly redirectUri: {
                   readonly dataType: "pg/text"
                   readonly codecId: "pg/text@1"
                   readonly nullable: false
                   readonly many: false
                 }
-                readonly scopes: {
+                readonly requestedScope: {
                   readonly dataType: "pg/text"
                   readonly codecId: "pg/text@1"
-                  readonly nullable: false
-                  readonly many: { readonly elementNullable: false }
+                  readonly nullable: true
+                  readonly many: false
                 }
                 readonly usedAt: {
                   readonly dataType: "pg/timestamptz"
@@ -12825,7 +12451,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [{ readonly columns: readonly ["code"] }]
+              uniques: readonly [{ readonly columns: readonly ["codeHash"] }]
               indexes: readonly [
                 {
                   readonly name: "OAuthAuthorizationCode_clientId_idx_153a9a49"
@@ -12869,16 +12495,6 @@ type ContractBase = Omit<
             }
             readonly OAuthClient: {
               columns: {
-                readonly allowedScopes: {
-                  readonly dataType: "pg/text"
-                  readonly codecId: "pg/text@1"
-                  readonly nullable: false
-                  readonly default: {
-                    readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<"pg/text@1", readonly ["identify", "profile"]>
-                  }
-                  readonly many: { readonly elementNullable: false }
-                }
                 readonly clientId: {
                   readonly dataType: "pg/text"
                   readonly codecId: "pg/text@1"
@@ -12895,10 +12511,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -13007,10 +12620,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -13018,12 +12628,6 @@ type ContractBase = Omit<
                   readonly codecId: "pg/text@1"
                   readonly nullable: false
                   readonly many: false
-                }
-                readonly scopes: {
-                  readonly dataType: "pg/text"
-                  readonly codecId: "pg/text@1"
-                  readonly nullable: false
-                  readonly many: { readonly elementNullable: false }
                 }
                 readonly updatedAt: {
                   readonly dataType: "pg/timestamptz"
@@ -13093,16 +12697,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
-                  readonly many: false
-                }
-                readonly expiresAt: {
-                  readonly dataType: "pg/timestamptz"
-                  readonly codecId: "pg/timestamptz-date@1"
-                  readonly nullable: false
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -13111,22 +12706,28 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly many: false
                 }
+                readonly requestedScope: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: true
+                  readonly many: false
+                }
                 readonly revokedAt: {
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: true
                   readonly many: false
                 }
-                readonly scopes: {
+                readonly tokenHash: {
                   readonly dataType: "pg/text"
                   readonly codecId: "pg/text@1"
                   readonly nullable: false
-                  readonly many: { readonly elementNullable: false }
+                  readonly many: false
                 }
-                readonly token: {
-                  readonly dataType: "pg/text"
-                  readonly codecId: "pg/text@1"
-                  readonly nullable: false
+                readonly usedAt: {
+                  readonly dataType: "pg/timestamptz"
+                  readonly codecId: "pg/timestamptz-date@1"
+                  readonly nullable: true
                   readonly many: false
                 }
                 readonly userId: {
@@ -13137,7 +12738,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [{ readonly columns: readonly ["token"] }]
+              uniques: readonly [{ readonly columns: readonly ["tokenHash"] }]
               indexes: readonly [
                 {
                   readonly name: "OAuthRefreshToken_clientId_idx_153a9a49"
@@ -13321,10 +12922,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly creatorId: {
@@ -14015,11 +13613,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                {
-                  readonly columns: readonly ["otherId", "characterId", "actorId"]
-                },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["otherId", "characterId", "actorId"] }]
               indexes: readonly [
                 {
                   readonly name: "OtherCharacter_actorId_idx_a58f6b4b"
@@ -14265,10 +13859,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -14931,10 +14522,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly deletedAt: {
@@ -15065,10 +14653,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -15169,10 +14754,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly dateOfBirth: {
@@ -15461,10 +15043,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly docId: {
@@ -15541,10 +15120,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly docId: {
@@ -15635,10 +15211,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly creatorId: {
@@ -15807,10 +15380,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly creatorId: {
@@ -15993,10 +15563,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
               }
@@ -16073,10 +15640,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -16121,11 +15685,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                {
-                  readonly columns: readonly ["userId", "reviewType", "reviewId"]
-                },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "reviewType", "reviewId"] }]
               indexes: readonly [
                 {
                   readonly name: "ReviewVote_reviewType_reviewId_idx_b904ed3f"
@@ -16171,10 +15731,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly encryptedQuery: {
@@ -16261,6 +15818,140 @@ type ContractBase = Omit<
                 },
               ]
             }
+            readonly Session: {
+              columns: {
+                readonly accessExpiresAt: {
+                  readonly dataType: "pg/timestamptz"
+                  readonly codecId: "pg/timestamptz-date@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly accessTokenHash: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly authMethod: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly default: {
+                    readonly kind: "literal"
+                    readonly value: DefaultLiteralValue<"pg/text@1", "password">
+                  }
+                  readonly many: false
+                }
+                readonly clientType: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly default: {
+                    readonly kind: "literal"
+                    readonly value: DefaultLiteralValue<"pg/text@1", "web">
+                  }
+                  readonly many: false
+                }
+                readonly createdAt: {
+                  readonly dataType: "pg/timestamptz"
+                  readonly codecId: "pg/timestamptz-date@1"
+                  readonly nullable: false
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
+                  readonly many: false
+                }
+                readonly deviceName: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly id: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly ipAddress: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly lastActiveAt: {
+                  readonly dataType: "pg/timestamptz"
+                  readonly codecId: "pg/timestamptz-date@1"
+                  readonly nullable: false
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
+                  readonly many: false
+                }
+                readonly lastIpAddress: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly previousRefreshGraceUntil: {
+                  readonly dataType: "pg/timestamptz"
+                  readonly codecId: "pg/timestamptz-date@1"
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly previousRefreshTokenHash: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly refreshTokenHash: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly userAgent: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly userId: {
+                  readonly dataType: "pg/text"
+                  readonly codecId: "pg/text@1"
+                  readonly nullable: false
+                  readonly many: false
+                }
+              }
+              primaryKey: { readonly columns: readonly ["id"] }
+              uniques: readonly [{ readonly columns: readonly ["accessTokenHash"] }, { readonly columns: readonly ["refreshTokenHash"] }]
+              indexes: readonly [
+                {
+                  readonly name: "Session_previousRefreshTokenHash_idx_cef89222"
+                  readonly prefix: "Session_previousRefreshTokenHash_idx"
+                  readonly columns: readonly ["previousRefreshTokenHash"]
+                  readonly unique: false
+                },
+                {
+                  readonly name: "Session_userId_idx_a489d58a"
+                  readonly prefix: "Session_userId_idx"
+                  readonly columns: readonly ["userId"]
+                  readonly unique: false
+                },
+              ]
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: "public" & NamespaceId
+                    readonly tableName: "Session"
+                    readonly columns: readonly ["userId"]
+                  }
+                  readonly target: {
+                    readonly namespaceId: "public" & NamespaceId
+                    readonly tableName: "User"
+                    readonly columns: readonly ["id"]
+                  }
+                },
+              ]
+            }
             readonly Studio: {
               columns: {
                 readonly alFavorites: {
@@ -16291,10 +15982,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly favorites: {
@@ -16394,10 +16082,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -16519,10 +16204,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -16852,10 +16534,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -17022,11 +16701,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                {
-                  readonly columns: readonly ["tvId", "seasonNumber", "episodeNumber"]
-                },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["tvId", "seasonNumber", "episodeNumber"] }]
               indexes: readonly [
                 {
                   readonly name: "TvEpisode_seasonId_idx_aa50cbae"
@@ -17086,10 +16761,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -17274,10 +16946,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly downvotes: {
@@ -17454,10 +17123,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly description: {
@@ -17580,10 +17246,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -17758,19 +17421,12 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                {
-                  readonly columns: readonly ["tvListId", "seasonNumber", "episodeNumber"]
-                },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["tvListId", "seasonNumber", "episodeNumber"] }]
               indexes: readonly [
                 {
                   readonly name: "TvWatchedEpisode_episodeId_idx_c75534a6"
@@ -17854,10 +17510,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly customization: {
@@ -17964,10 +17617,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly id: {
@@ -18042,10 +17692,7 @@ type ContractBase = Omit<
                   readonly dataType: "pg/timestamptz"
                   readonly codecId: "pg/timestamptz-date@1"
                   readonly nullable: false
-                  readonly default: {
-                    readonly kind: "function"
-                    readonly expression: "now()"
-                  }
+                  readonly default: { readonly kind: "function"; readonly expression: "now()" }
                   readonly many: false
                 }
                 readonly currentCount: {
@@ -19277,10 +18924,7 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "ActivityReply"
     }
-    readonly Anime: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Anime"
-    }
+    readonly Anime: { readonly namespace: "public" & NamespaceId; readonly model: "Anime" }
     readonly AnimeAiringSchedule: {
       readonly namespace: "public" & NamespaceId
       readonly model: "AnimeAiringSchedule"
@@ -19289,38 +18933,20 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "AnimeEpisode"
     }
-    readonly AnimeList: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "AnimeList"
-    }
+    readonly AnimeList: { readonly namespace: "public" & NamespaceId; readonly model: "AnimeList" }
     readonly AnimeReview: {
       readonly namespace: "public" & NamespaceId
       readonly model: "AnimeReview"
     }
-    readonly ApiKey: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "ApiKey"
-    }
-    readonly Book: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Book"
-    }
-    readonly BookList: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "BookList"
-    }
+    readonly ApiKey: { readonly namespace: "public" & NamespaceId; readonly model: "ApiKey" }
+    readonly Book: { readonly namespace: "public" & NamespaceId; readonly model: "Book" }
+    readonly BookList: { readonly namespace: "public" & NamespaceId; readonly model: "BookList" }
     readonly BookReview: {
       readonly namespace: "public" & NamespaceId
       readonly model: "BookReview"
     }
-    readonly Bookmark: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Bookmark"
-    }
-    readonly Character: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Character"
-    }
+    readonly Bookmark: { readonly namespace: "public" & NamespaceId; readonly model: "Bookmark" }
+    readonly Character: { readonly namespace: "public" & NamespaceId; readonly model: "Character" }
     readonly Connection: {
       readonly namespace: "public" & NamespaceId
       readonly model: "Connection"
@@ -19337,34 +18963,19 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "CustomListEntry"
     }
-    readonly Favorite: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Favorite"
-    }
-    readonly Friend: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Friend"
-    }
+    readonly Favorite: { readonly namespace: "public" & NamespaceId; readonly model: "Favorite" }
+    readonly Friend: { readonly namespace: "public" & NamespaceId; readonly model: "Friend" }
     readonly FriendRequest: {
       readonly namespace: "public" & NamespaceId
       readonly model: "FriendRequest"
     }
-    readonly Game: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Game"
-    }
-    readonly GameList: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "GameList"
-    }
+    readonly Game: { readonly namespace: "public" & NamespaceId; readonly model: "Game" }
+    readonly GameList: { readonly namespace: "public" & NamespaceId; readonly model: "GameList" }
     readonly GameReview: {
       readonly namespace: "public" & NamespaceId
       readonly model: "GameReview"
     }
-    readonly Genre: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Genre"
-    }
+    readonly Genre: { readonly namespace: "public" & NamespaceId; readonly model: "Genre" }
     readonly ListComment: {
       readonly namespace: "public" & NamespaceId
       readonly model: "ListComment"
@@ -19409,14 +19020,8 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "LynxVoiceSession"
     }
-    readonly Manga: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Manga"
-    }
-    readonly MangaList: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "MangaList"
-    }
+    readonly Manga: { readonly namespace: "public" & NamespaceId; readonly model: "Manga" }
+    readonly MangaList: { readonly namespace: "public" & NamespaceId; readonly model: "MangaList" }
     readonly MangaReview: {
       readonly namespace: "public" & NamespaceId
       readonly model: "MangaReview"
@@ -19445,26 +19050,14 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "MediaStudio"
     }
-    readonly Movie: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Movie"
-    }
-    readonly MovieList: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "MovieList"
-    }
+    readonly Movie: { readonly namespace: "public" & NamespaceId; readonly model: "Movie" }
+    readonly MovieList: { readonly namespace: "public" & NamespaceId; readonly model: "MovieList" }
     readonly MovieReview: {
       readonly namespace: "public" & NamespaceId
       readonly model: "MovieReview"
     }
-    readonly Music: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Music"
-    }
-    readonly MusicList: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "MusicList"
-    }
+    readonly Music: { readonly namespace: "public" & NamespaceId; readonly model: "Music" }
+    readonly MusicList: { readonly namespace: "public" & NamespaceId; readonly model: "MusicList" }
     readonly MusicReview: {
       readonly namespace: "public" & NamespaceId
       readonly model: "MusicReview"
@@ -19476,6 +19069,10 @@ type ContractBase = Omit<
     readonly OAuthAccessToken: {
       readonly namespace: "public" & NamespaceId
       readonly model: "OAuthAccessToken"
+    }
+    readonly OAuthAccount: {
+      readonly namespace: "public" & NamespaceId
+      readonly model: "OAuthAccount"
     }
     readonly OAuthAuthorizationCode: {
       readonly namespace: "public" & NamespaceId
@@ -19493,10 +19090,7 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "OAuthRefreshToken"
     }
-    readonly Other: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Other"
-    }
+    readonly Other: { readonly namespace: "public" & NamespaceId; readonly model: "Other" }
     readonly OtherCharacter: {
       readonly namespace: "public" & NamespaceId
       readonly model: "OtherCharacter"
@@ -19509,10 +19103,7 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "OtherGenre"
     }
-    readonly OtherList: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "OtherList"
-    }
+    readonly OtherList: { readonly namespace: "public" & NamespaceId; readonly model: "OtherList" }
     readonly OtherRelation: {
       readonly namespace: "public" & NamespaceId
       readonly model: "OtherRelation"
@@ -19529,10 +19120,7 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "OtherStudio"
     }
-    readonly OtherTag: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "OtherTag"
-    }
+    readonly OtherTag: { readonly namespace: "public" & NamespaceId; readonly model: "OtherTag" }
     readonly OtherTrack: {
       readonly namespace: "public" & NamespaceId
       readonly model: "OtherTrack"
@@ -19541,14 +19129,8 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "PassCipher"
     }
-    readonly Passkey: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Passkey"
-    }
-    readonly Person: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Person"
-    }
+    readonly Passkey: { readonly namespace: "public" & NamespaceId; readonly model: "Passkey" }
+    readonly Person: { readonly namespace: "public" & NamespaceId; readonly model: "Person" }
     readonly ReliquaryBookmark: {
       readonly namespace: "public" & NamespaceId
       readonly model: "ReliquaryBookmark"
@@ -19577,34 +19159,14 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "SearchHistory"
     }
-    readonly Studio: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Studio"
-    }
-    readonly Tag: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Tag"
-    }
-    readonly Tv: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "Tv"
-    }
-    readonly TvEpisode: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "TvEpisode"
-    }
-    readonly TvList: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "TvList"
-    }
-    readonly TvReview: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "TvReview"
-    }
-    readonly TvSeason: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "TvSeason"
-    }
+    readonly Session: { readonly namespace: "public" & NamespaceId; readonly model: "Session" }
+    readonly Studio: { readonly namespace: "public" & NamespaceId; readonly model: "Studio" }
+    readonly Tag: { readonly namespace: "public" & NamespaceId; readonly model: "Tag" }
+    readonly Tv: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
+    readonly TvEpisode: { readonly namespace: "public" & NamespaceId; readonly model: "TvEpisode" }
+    readonly TvList: { readonly namespace: "public" & NamespaceId; readonly model: "TvList" }
+    readonly TvReview: { readonly namespace: "public" & NamespaceId; readonly model: "TvReview" }
+    readonly TvSeason: { readonly namespace: "public" & NamespaceId; readonly model: "TvSeason" }
     readonly TvSeasonProgress: {
       readonly namespace: "public" & NamespaceId
       readonly model: "TvSeasonProgress"
@@ -19613,18 +19175,9 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "TvWatchedEpisode"
     }
-    readonly User: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "User"
-    }
-    readonly UserBlock: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "UserBlock"
-    }
-    readonly UserStats: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "UserStats"
-    }
+    readonly User: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
+    readonly UserBlock: { readonly namespace: "public" & NamespaceId; readonly model: "UserBlock" }
+    readonly UserStats: { readonly namespace: "public" & NamespaceId; readonly model: "UserStats" }
     readonly _AnimeToGenre: {
       readonly namespace: "public" & NamespaceId
       readonly model: "AnimeGenre"
@@ -19637,18 +19190,12 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "BookGenre"
     }
-    readonly _BookToTag: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "BookTag"
-    }
+    readonly _BookToTag: { readonly namespace: "public" & NamespaceId; readonly model: "BookTag" }
     readonly _GameToGenre: {
       readonly namespace: "public" & NamespaceId
       readonly model: "GameGenre"
     }
-    readonly _GameToTag: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "GameTag"
-    }
+    readonly _GameToTag: { readonly namespace: "public" & NamespaceId; readonly model: "GameTag" }
     readonly _GenreToManga: {
       readonly namespace: "public" & NamespaceId
       readonly model: "MangaGenre"
@@ -19661,10 +19208,7 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "MusicGenre"
     }
-    readonly _GenreToTv: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "TvGenre"
-    }
+    readonly _GenreToTv: { readonly namespace: "public" & NamespaceId; readonly model: "TvGenre" }
     readonly _MangaToTag: {
       readonly namespace: "public" & NamespaceId
       readonly model: "MangaTag"
@@ -19677,10 +19221,7 @@ type ContractBase = Omit<
       readonly namespace: "public" & NamespaceId
       readonly model: "MusicTag"
     }
-    readonly _TagToTv: {
-      readonly namespace: "public" & NamespaceId
-      readonly model: "TvTag"
-    }
+    readonly _TagToTv: { readonly namespace: "public" & NamespaceId; readonly model: "TvTag" }
   }
   readonly domain: {
     readonly namespaces: {
@@ -19690,10 +19231,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly activityId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -19704,17 +19242,11 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -19731,10 +19263,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -19758,10 +19287,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly content: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -19772,101 +19298,59 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isPrivate: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly isSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly likeCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mediaId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mediaType: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly metadata: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly progress: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly progressVolumes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly replyCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly score: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly status: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly title: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly type: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -19877,10 +19361,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -19907,10 +19388,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -19948,17 +19426,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly activityId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly content: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -19969,17 +19441,11 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly likeCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -19990,10 +19456,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -20010,10 +19473,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -20040,101 +19500,59 @@ type ContractBase = Omit<
             readonly fields: {
               readonly ageRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly ageRatingGuide: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly alAverageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly alFavorites: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly alPopularity: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly alUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly aniDBId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly anidbUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly anilistId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly averageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly bangumiId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly bannerImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly countryOfOrigin: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly coverImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -20145,143 +19563,83 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly endDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly endDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly endDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly episodeCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly episodeDuration: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly externalLinks: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly favorites: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly format: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly hashtag: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly images: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly isAdult: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly kitsuId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly locked: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly malAverageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly malFavorites: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly malId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly malPopularity: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly malUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly nextAiringAt: {
                 readonly nullable: true
@@ -20292,158 +19650,92 @@ type ContractBase = Omit<
               }
               readonly nextAiringEpisodeNumber: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly popularity: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly scoreDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly scoredCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly seasonSeason: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly seasonYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly siteUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly source: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly startDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly startDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly startDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly statusDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly synonyms: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly themeSongs: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly titleNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly totalScoreSum: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly trailers: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly tvDBId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -20605,13 +19897,9 @@ type ContractBase = Omit<
                 readonly malPopularity: { readonly column: "malPopularity" }
                 readonly malUpdatedAt: { readonly column: "malUpdatedAt" }
                 readonly nextAiringAt: { readonly column: "nextAiringAt" }
-                readonly nextAiringEpisodeNumber: {
-                  readonly column: "nextAiringEpisodeNumber"
-                }
+                readonly nextAiringEpisodeNumber: { readonly column: "nextAiringEpisodeNumber" }
                 readonly popularity: { readonly column: "popularity" }
-                readonly scoreDistribution: {
-                  readonly column: "scoreDistribution"
-                }
+                readonly scoreDistribution: { readonly column: "scoreDistribution" }
                 readonly scoredCount: { readonly column: "scoredCount" }
                 readonly seasonSeason: { readonly column: "seasonSeason" }
                 readonly seasonYear: { readonly column: "seasonYear" }
@@ -20622,9 +19910,7 @@ type ContractBase = Omit<
                 readonly startDateMonth: { readonly column: "startDateMonth" }
                 readonly startDateYear: { readonly column: "startDateYear" }
                 readonly status: { readonly column: "status" }
-                readonly statusDistribution: {
-                  readonly column: "statusDistribution"
-                }
+                readonly statusDistribution: { readonly column: "statusDistribution" }
                 readonly synonyms: { readonly column: "synonyms" }
                 readonly themeSongs: { readonly column: "themeSongs" }
                 readonly titleNative: { readonly column: "titleNative" }
@@ -20648,17 +19934,11 @@ type ContractBase = Omit<
               }
               readonly anilistAiringId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly animeId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -20669,17 +19949,11 @@ type ContractBase = Omit<
               }
               readonly episodeNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -20728,17 +20002,11 @@ type ContractBase = Omit<
               }
               readonly anidbEpisodeId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly animeId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -20749,136 +20017,79 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly duration: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly edEnd: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly edStart: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isFiller: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly isRecap: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly number: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly opEnd: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly opStart: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly recapEnd: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly recapStart: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly skipTimestamps: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly streamingLinks: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly thumbnail: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly type: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -20937,17 +20148,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly animeId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly genreId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -20989,10 +20194,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly animeId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly completedAt: {
                 readonly nullable: true
@@ -21003,10 +20205,7 @@ type ContractBase = Omit<
               }
               readonly connections: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -21017,59 +20216,35 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly notes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly priority: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly private: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly progress: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly rewatchHistory: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly rewatched: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly score: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly startedAt: {
                 readonly nullable: true
@@ -21080,10 +20255,7 @@ type ContractBase = Omit<
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -21094,10 +20266,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -21114,10 +20283,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -21153,17 +20319,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly animeId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly body: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -21174,45 +20334,27 @@ type ContractBase = Omit<
               }
               readonly downvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly ratings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly score: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly summary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -21223,17 +20365,11 @@ type ContractBase = Omit<
               }
               readonly upvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -21250,10 +20386,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -21285,17 +20418,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly animeId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tagId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -21312,10 +20439,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tag: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tag"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tag" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -21342,26 +20466,13 @@ type ContractBase = Omit<
                   readonly codecId: "pg/timestamptz-date@1"
                 }
               }
-              readonly expiresAt: {
-                readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/timestamptz-date@1"
-                }
-              }
               readonly hash: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly lastUsedAt: {
                 readonly nullable: true
@@ -21372,17 +20483,11 @@ type ContractBase = Omit<
               }
               readonly name: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly prefix: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -21393,18 +20498,12 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -21418,7 +20517,6 @@ type ContractBase = Omit<
               readonly namespaceId: "public"
               readonly fields: {
                 readonly createdAt: { readonly column: "createdAt" }
-                readonly expiresAt: { readonly column: "expiresAt" }
                 readonly hash: { readonly column: "hash" }
                 readonly id: { readonly column: "id" }
                 readonly lastUsedAt: { readonly column: "lastUsedAt" }
@@ -21433,74 +20531,44 @@ type ContractBase = Omit<
             readonly fields: {
               readonly ageRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly ageRatingGuide: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly authors: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly averageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly bannerImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly buyLink: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly chapterCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly contentRatings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly countryOfOrigin: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly coverImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -21511,143 +20579,83 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly favorites: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly format: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly googleBookId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly googleBooksRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly googleBooksRatingsCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly googleBooksUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly images: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly infoLink: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isAdult: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly isbn10: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isbn13: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly locked: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly openLibraryId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly originalLanguage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly pageCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly popularity: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly previewLink: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly publishers: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly releaseDate: {
@@ -21659,152 +20667,89 @@ type ContractBase = Omit<
               }
               readonly releaseDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly retailPrice: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly retailPriceCurrency: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly scoreDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly scoredCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly series: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly seriesPosition: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly siteUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly slug: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly statusDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly subjects: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly subtitle: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly synonyms: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly tagline: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly totalScoreSum: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -21815,17 +20760,11 @@ type ContractBase = Omit<
               }
               readonly volumeCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly website: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -21937,15 +20876,9 @@ type ContractBase = Omit<
                 readonly favorites: { readonly column: "favorites" }
                 readonly format: { readonly column: "format" }
                 readonly googleBookId: { readonly column: "googleBookId" }
-                readonly googleBooksRating: {
-                  readonly column: "googleBooksRating"
-                }
-                readonly googleBooksRatingsCount: {
-                  readonly column: "googleBooksRatingsCount"
-                }
-                readonly googleBooksUpdatedAt: {
-                  readonly column: "googleBooksUpdatedAt"
-                }
+                readonly googleBooksRating: { readonly column: "googleBooksRating" }
+                readonly googleBooksRatingsCount: { readonly column: "googleBooksRatingsCount" }
+                readonly googleBooksUpdatedAt: { readonly column: "googleBooksUpdatedAt" }
                 readonly id: { readonly column: "id" }
                 readonly images: { readonly column: "images" }
                 readonly infoLink: { readonly column: "infoLink" }
@@ -21954,26 +20887,18 @@ type ContractBase = Omit<
                 readonly isbn13: { readonly column: "isbn13" }
                 readonly locked: { readonly column: "locked" }
                 readonly openLibraryId: { readonly column: "openLibraryId" }
-                readonly originalLanguage: {
-                  readonly column: "originalLanguage"
-                }
+                readonly originalLanguage: { readonly column: "originalLanguage" }
                 readonly pageCount: { readonly column: "pageCount" }
                 readonly popularity: { readonly column: "popularity" }
                 readonly previewLink: { readonly column: "previewLink" }
                 readonly publishers: { readonly column: "publishers" }
                 readonly releaseDate: { readonly column: "releaseDate" }
                 readonly releaseDateDay: { readonly column: "releaseDateDay" }
-                readonly releaseDateMonth: {
-                  readonly column: "releaseDateMonth"
-                }
+                readonly releaseDateMonth: { readonly column: "releaseDateMonth" }
                 readonly releaseDateYear: { readonly column: "releaseDateYear" }
                 readonly retailPrice: { readonly column: "retailPrice" }
-                readonly retailPriceCurrency: {
-                  readonly column: "retailPriceCurrency"
-                }
-                readonly scoreDistribution: {
-                  readonly column: "scoreDistribution"
-                }
+                readonly retailPriceCurrency: { readonly column: "retailPriceCurrency" }
+                readonly scoreDistribution: { readonly column: "scoreDistribution" }
                 readonly scoredCount: { readonly column: "scoredCount" }
                 readonly series: { readonly column: "series" }
                 readonly seriesPosition: { readonly column: "seriesPosition" }
@@ -21981,9 +20906,7 @@ type ContractBase = Omit<
                 readonly slug: { readonly column: "slug" }
                 readonly sources: { readonly column: "sources" }
                 readonly status: { readonly column: "status" }
-                readonly statusDistribution: {
-                  readonly column: "statusDistribution"
-                }
+                readonly statusDistribution: { readonly column: "statusDistribution" }
                 readonly subjects: { readonly column: "subjects" }
                 readonly subtitle: { readonly column: "subtitle" }
                 readonly synonyms: { readonly column: "synonyms" }
@@ -22001,25 +20924,16 @@ type ContractBase = Omit<
             readonly fields: {
               readonly bookId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly genreId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
               readonly book: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Book"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Book" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -22053,10 +20967,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly bookId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly completedAt: {
                 readonly nullable: true
@@ -22067,10 +20978,7 @@ type ContractBase = Omit<
               }
               readonly connections: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -22081,73 +20989,43 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly notes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly priority: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly private: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly progressChapters: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly progressPages: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly progressVolumes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly reread: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly rereadHistory: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly score: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly startedAt: {
                 readonly nullable: true
@@ -22158,10 +21036,7 @@ type ContractBase = Omit<
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -22172,18 +21047,12 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly book: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Book"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Book" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -22192,10 +21061,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -22216,9 +21082,7 @@ type ContractBase = Omit<
                 readonly notes: { readonly column: "notes" }
                 readonly priority: { readonly column: "priority" }
                 readonly private: { readonly column: "private" }
-                readonly progressChapters: {
-                  readonly column: "progressChapters"
-                }
+                readonly progressChapters: { readonly column: "progressChapters" }
                 readonly progressPages: { readonly column: "progressPages" }
                 readonly progressVolumes: { readonly column: "progressVolumes" }
                 readonly reread: { readonly column: "reread" }
@@ -22235,17 +21099,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly body: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly bookId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -22256,45 +21114,27 @@ type ContractBase = Omit<
               }
               readonly downvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly ratings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly score: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly summary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -22305,25 +21145,16 @@ type ContractBase = Omit<
               }
               readonly upvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly book: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Book"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Book" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -22332,10 +21163,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -22367,25 +21195,16 @@ type ContractBase = Omit<
             readonly fields: {
               readonly bookId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tagId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
               readonly book: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Book"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Book" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -22394,10 +21213,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tag: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tag"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tag" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -22419,17 +21235,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly appId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly color: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -22440,45 +21250,27 @@ type ContractBase = Omit<
               }
               readonly group: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly icon: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly order: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly pinned: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly title: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -22489,25 +21281,16 @@ type ContractBase = Omit<
               }
               readonly url: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -22539,31 +21322,19 @@ type ContractBase = Omit<
             readonly fields: {
               readonly age: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly aniDBId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly anilistId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly bangumiId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -22574,117 +21345,69 @@ type ContractBase = Omit<
               }
               readonly dateOfBirthDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly dateOfBirthMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly dateOfBirthYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly favorites: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly gender: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly height: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly image: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly images: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly malId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly nameAlternative: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly nameAlternativeSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly nameNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly namePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tvDBId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -22728,9 +21451,7 @@ type ContractBase = Omit<
                 readonly bangumiId: { readonly column: "bangumiId" }
                 readonly createdAt: { readonly column: "createdAt" }
                 readonly dateOfBirthDay: { readonly column: "dateOfBirthDay" }
-                readonly dateOfBirthMonth: {
-                  readonly column: "dateOfBirthMonth"
-                }
+                readonly dateOfBirthMonth: { readonly column: "dateOfBirthMonth" }
                 readonly dateOfBirthYear: { readonly column: "dateOfBirthYear" }
                 readonly description: { readonly column: "description" }
                 readonly favorites: { readonly column: "favorites" }
@@ -22741,9 +21462,7 @@ type ContractBase = Omit<
                 readonly images: { readonly column: "images" }
                 readonly malId: { readonly column: "malId" }
                 readonly nameAlternative: { readonly column: "nameAlternative" }
-                readonly nameAlternativeSpoiler: {
-                  readonly column: "nameAlternativeSpoiler"
-                }
+                readonly nameAlternativeSpoiler: { readonly column: "nameAlternativeSpoiler" }
                 readonly nameNative: { readonly column: "nameNative" }
                 readonly namePrimary: { readonly column: "namePrimary" }
                 readonly tvDBId: { readonly column: "tvDBId" }
@@ -22755,17 +21474,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly authType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly avatarUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -22776,24 +21489,15 @@ type ContractBase = Omit<
               }
               readonly displayName: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly encryptedData: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly errorMessage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly expiresAt: {
                 readonly nullable: true
@@ -22804,17 +21508,11 @@ type ContractBase = Omit<
               }
               readonly externalId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly lastSyncedAt: {
                 readonly nullable: true
@@ -22825,31 +21523,19 @@ type ContractBase = Omit<
               }
               readonly profileUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly provider: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly settings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -22860,18 +21546,12 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -22907,10 +21587,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly coverImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -22921,45 +21598,27 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isDefault: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly isPrivate: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly name: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly order: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -22970,10 +21629,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -23011,10 +21667,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -23051,31 +21704,19 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly listId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly role: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -23092,10 +21733,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -23127,101 +21765,59 @@ type ContractBase = Omit<
               }
               readonly animeId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly bookId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly customNotes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly gameId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly listId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly mangaId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mediaId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mediaType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly movieId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly musicId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly order: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly otherId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -23238,10 +21834,7 @@ type ContractBase = Omit<
                 }
               }
               readonly book: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Book"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Book" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -23262,10 +21855,7 @@ type ContractBase = Omit<
                 }
               }
               readonly game: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Game"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Game" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -23322,10 +21912,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tv: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tv"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -23367,39 +21954,24 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly targetId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly type: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -23431,31 +22003,19 @@ type ContractBase = Omit<
               }
               readonly friendId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isPrivate: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly nickname: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -23466,18 +22026,12 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly friend: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -23486,10 +22040,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -23523,10 +22074,7 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly message: {
                 readonly nullable: true
@@ -23538,24 +22086,15 @@ type ContractBase = Omit<
               }
               readonly receiverId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly senderId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -23567,10 +22106,7 @@ type ContractBase = Omit<
             }
             readonly relations: {
               readonly receiver: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -23579,10 +22115,7 @@ type ContractBase = Omit<
                 }
               }
               readonly sender: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -23609,73 +22142,43 @@ type ContractBase = Omit<
             readonly fields: {
               readonly achievements: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly ageRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly ageRatingGuide: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly averagePlaytime: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly averageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly backgroundImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly bannerImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly contentRatings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly controllerSupport: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly coverImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -23686,177 +22189,105 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly developers: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly esrbRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly favorites: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly franchise: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly gameModes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly giantbombId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly igdbId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly igdbRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly igdbRatingCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly igdbUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly images: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly isAdult: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly languages: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly linuxSupport: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly locked: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly pegiRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly platforms: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly playerPerspectives: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly playtimeCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly popularity: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly publishers: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly rawgId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseDate: {
                 readonly nullable: true
@@ -23867,158 +22298,92 @@ type ContractBase = Omit<
               }
               readonly releaseDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly requirements: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly scoreDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly scoredCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly slug: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly statusDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly steamAppId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly steamDeck: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly steamDeckStatus: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly steamUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly synonyms: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly tagline: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly totalPlaytimeSum: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly totalScoreSum: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly trailers: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -24029,10 +22394,7 @@ type ContractBase = Omit<
               }
               readonly vndbId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -24115,9 +22477,7 @@ type ContractBase = Omit<
                 readonly backgroundImage: { readonly column: "backgroundImage" }
                 readonly bannerImage: { readonly column: "bannerImage" }
                 readonly contentRatings: { readonly column: "contentRatings" }
-                readonly controllerSupport: {
-                  readonly column: "controllerSupport"
-                }
+                readonly controllerSupport: { readonly column: "controllerSupport" }
                 readonly coverImage: { readonly column: "coverImage" }
                 readonly createdAt: { readonly column: "createdAt" }
                 readonly description: { readonly column: "description" }
@@ -24139,30 +22499,22 @@ type ContractBase = Omit<
                 readonly locked: { readonly column: "locked" }
                 readonly pegiRating: { readonly column: "pegiRating" }
                 readonly platforms: { readonly column: "platforms" }
-                readonly playerPerspectives: {
-                  readonly column: "playerPerspectives"
-                }
+                readonly playerPerspectives: { readonly column: "playerPerspectives" }
                 readonly playtimeCount: { readonly column: "playtimeCount" }
                 readonly popularity: { readonly column: "popularity" }
                 readonly publishers: { readonly column: "publishers" }
                 readonly rawgId: { readonly column: "rawgId" }
                 readonly releaseDate: { readonly column: "releaseDate" }
                 readonly releaseDateDay: { readonly column: "releaseDateDay" }
-                readonly releaseDateMonth: {
-                  readonly column: "releaseDateMonth"
-                }
+                readonly releaseDateMonth: { readonly column: "releaseDateMonth" }
                 readonly releaseDateYear: { readonly column: "releaseDateYear" }
                 readonly requirements: { readonly column: "requirements" }
-                readonly scoreDistribution: {
-                  readonly column: "scoreDistribution"
-                }
+                readonly scoreDistribution: { readonly column: "scoreDistribution" }
                 readonly scoredCount: { readonly column: "scoredCount" }
                 readonly slug: { readonly column: "slug" }
                 readonly sources: { readonly column: "sources" }
                 readonly status: { readonly column: "status" }
-                readonly statusDistribution: {
-                  readonly column: "statusDistribution"
-                }
+                readonly statusDistribution: { readonly column: "statusDistribution" }
                 readonly steamAppId: { readonly column: "steamAppId" }
                 readonly steamDeck: { readonly column: "steamDeck" }
                 readonly steamDeckStatus: { readonly column: "steamDeckStatus" }
@@ -24172,9 +22524,7 @@ type ContractBase = Omit<
                 readonly titleNative: { readonly column: "titleNative" }
                 readonly titlePrimary: { readonly column: "titlePrimary" }
                 readonly titleSecondary: { readonly column: "titleSecondary" }
-                readonly totalPlaytimeSum: {
-                  readonly column: "totalPlaytimeSum"
-                }
+                readonly totalPlaytimeSum: { readonly column: "totalPlaytimeSum" }
                 readonly totalScoreSum: { readonly column: "totalScoreSum" }
                 readonly trailers: { readonly column: "trailers" }
                 readonly updatedAt: { readonly column: "updatedAt" }
@@ -24186,25 +22536,16 @@ type ContractBase = Omit<
             readonly fields: {
               readonly gameId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly genreId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
               readonly game: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Game"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Game" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -24245,10 +22586,7 @@ type ContractBase = Omit<
               }
               readonly connections: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -24259,66 +22597,39 @@ type ContractBase = Omit<
               }
               readonly gameId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly notes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly priority: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly private: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly progress: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly replayHistory: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly replayed: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly score: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly startedAt: {
                 readonly nullable: true
@@ -24329,10 +22640,7 @@ type ContractBase = Omit<
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -24343,18 +22651,12 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly game: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Game"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Game" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -24363,10 +22665,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -24402,10 +22701,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly body: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -24416,52 +22712,31 @@ type ContractBase = Omit<
               }
               readonly downvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly gameId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly ratings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly score: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly summary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -24472,25 +22747,16 @@ type ContractBase = Omit<
               }
               readonly upvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly game: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Game"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Game" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -24499,10 +22765,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -24534,25 +22797,16 @@ type ContractBase = Omit<
             readonly fields: {
               readonly gameId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tagId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
               readonly game: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Game"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Game" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -24561,10 +22815,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tag: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tag"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tag" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -24593,24 +22844,15 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly name: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly slug: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -24726,17 +22968,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly authorId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly content: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -24747,38 +22983,23 @@ type ContractBase = Omit<
               }
               readonly customListId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly listOwnerId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly mediaType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -24790,10 +23011,7 @@ type ContractBase = Omit<
             }
             readonly relations: {
               readonly author: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -24814,10 +23032,7 @@ type ContractBase = Omit<
                 }
               }
               readonly listOwner: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -24858,24 +23073,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly authorId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly commentId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly content: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -24886,10 +23092,7 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -24901,10 +23104,7 @@ type ContractBase = Omit<
             }
             readonly relations: {
               readonly author: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -24949,10 +23149,7 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly expiresAt: {
                 readonly nullable: true
@@ -24963,10 +23160,7 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly lastUsedAt: {
                 readonly nullable: true
@@ -24977,18 +23171,12 @@ type ContractBase = Omit<
               }
               readonly mediaTypes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly passwordHash: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -24999,18 +23187,12 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -25046,38 +23228,23 @@ type ContractBase = Omit<
               }
               readonly duration: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly guildId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly moderator: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly reason: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly until: {
                 readonly nullable: true
@@ -25088,10 +23255,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: Record<string, never>
@@ -25114,10 +23278,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly channelId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -25128,24 +23289,15 @@ type ContractBase = Omit<
               }
               readonly guildId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly moderatorId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -25177,38 +23329,23 @@ type ContractBase = Omit<
             readonly fields: {
               readonly attachments: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly authorId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly avatarUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly batchId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly content: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -25219,17 +23356,11 @@ type ContractBase = Omit<
               }
               readonly embeds: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly timestamp: {
                 readonly nullable: false
@@ -25240,10 +23371,7 @@ type ContractBase = Omit<
               }
               readonly username: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -25281,45 +23409,27 @@ type ContractBase = Omit<
             readonly fields: {
               readonly commandName: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly count: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly guildId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly year: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: Record<string, never>
@@ -25347,38 +23457,23 @@ type ContractBase = Omit<
               }
               readonly guildId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly moderator: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly reason: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: Record<string, never>
@@ -25399,24 +23494,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly announcementChannelId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly enabled: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly guildId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -25431,9 +23517,7 @@ type ContractBase = Omit<
               readonly table: "LynxRewindConfig"
               readonly namespaceId: "public"
               readonly fields: {
-                readonly announcementChannelId: {
-                  readonly column: "announcementChannelId"
-                }
+                readonly announcementChannelId: { readonly column: "announcementChannelId" }
                 readonly enabled: { readonly column: "enabled" }
                 readonly guildId: { readonly column: "guildId" }
                 readonly updatedAt: { readonly column: "updatedAt" }
@@ -25444,45 +23528,27 @@ type ContractBase = Omit<
             readonly fields: {
               readonly activeDaysCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly activeStreakDays: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly attachmentsSent: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly boostingSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly cameraSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly commandsUsed: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -25493,346 +23559,199 @@ type ContractBase = Omit<
               }
               readonly customStatusQuotes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly dailyActivity: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly deafenedSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly dndSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly gameActivity: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly gifsSent: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly guildId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly hourlyActivity: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly idleSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly invitesCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isBooster: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly lastActiveDate: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly linksShared: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly longestStreakDays: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly longestVcSessionSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mediaCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mentionsReceived: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mentionsSent: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly messagesClearedCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly messagesDeleted: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly messagesEdited: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly messagesSent: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly moderationActionsCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mostActiveChannelId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly mutedSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly onlineSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly peakDayOfWeek: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly peakHourOfDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly reactionsAdded: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly reactionsReceived: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly soloVcSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly spotifyArtists: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly spotifySeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly spotifyTracks: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly stickersSent: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly streamingSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly topEmojis: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly topGameName: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly topGameSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly topReactionEmojis: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly topReactionEmojisReceived: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly topSpotifyArtist: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly topSpotifyTrack: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly topVcCompanionUserId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly topVoiceChannelId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly totalCharCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int8@1" }
               }
               readonly totalVoiceSeconds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly totalWordCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int8@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -25843,24 +23762,15 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly vcJoinsCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly year: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: Record<string, never>
@@ -25869,17 +23779,13 @@ type ContractBase = Omit<
               readonly namespaceId: "public"
               readonly fields: {
                 readonly activeDaysCount: { readonly column: "activeDaysCount" }
-                readonly activeStreakDays: {
-                  readonly column: "activeStreakDays"
-                }
+                readonly activeStreakDays: { readonly column: "activeStreakDays" }
                 readonly attachmentsSent: { readonly column: "attachmentsSent" }
                 readonly boostingSeconds: { readonly column: "boostingSeconds" }
                 readonly cameraSeconds: { readonly column: "cameraSeconds" }
                 readonly commandsUsed: { readonly column: "commandsUsed" }
                 readonly createdAt: { readonly column: "createdAt" }
-                readonly customStatusQuotes: {
-                  readonly column: "customStatusQuotes"
-                }
+                readonly customStatusQuotes: { readonly column: "customStatusQuotes" }
                 readonly dailyActivity: { readonly column: "dailyActivity" }
                 readonly deafenedSeconds: { readonly column: "deafenedSeconds" }
                 readonly dndSeconds: { readonly column: "dndSeconds" }
@@ -25893,68 +23799,42 @@ type ContractBase = Omit<
                 readonly isBooster: { readonly column: "isBooster" }
                 readonly lastActiveDate: { readonly column: "lastActiveDate" }
                 readonly linksShared: { readonly column: "linksShared" }
-                readonly longestStreakDays: {
-                  readonly column: "longestStreakDays"
-                }
-                readonly longestVcSessionSeconds: {
-                  readonly column: "longestVcSessionSeconds"
-                }
+                readonly longestStreakDays: { readonly column: "longestStreakDays" }
+                readonly longestVcSessionSeconds: { readonly column: "longestVcSessionSeconds" }
                 readonly mediaCount: { readonly column: "mediaCount" }
-                readonly mentionsReceived: {
-                  readonly column: "mentionsReceived"
-                }
+                readonly mentionsReceived: { readonly column: "mentionsReceived" }
                 readonly mentionsSent: { readonly column: "mentionsSent" }
-                readonly messagesClearedCount: {
-                  readonly column: "messagesClearedCount"
-                }
+                readonly messagesClearedCount: { readonly column: "messagesClearedCount" }
                 readonly messagesDeleted: { readonly column: "messagesDeleted" }
                 readonly messagesEdited: { readonly column: "messagesEdited" }
                 readonly messagesSent: { readonly column: "messagesSent" }
-                readonly moderationActionsCount: {
-                  readonly column: "moderationActionsCount"
-                }
-                readonly mostActiveChannelId: {
-                  readonly column: "mostActiveChannelId"
-                }
+                readonly moderationActionsCount: { readonly column: "moderationActionsCount" }
+                readonly mostActiveChannelId: { readonly column: "mostActiveChannelId" }
                 readonly mutedSeconds: { readonly column: "mutedSeconds" }
                 readonly onlineSeconds: { readonly column: "onlineSeconds" }
                 readonly peakDayOfWeek: { readonly column: "peakDayOfWeek" }
                 readonly peakHourOfDay: { readonly column: "peakHourOfDay" }
                 readonly reactionsAdded: { readonly column: "reactionsAdded" }
-                readonly reactionsReceived: {
-                  readonly column: "reactionsReceived"
-                }
+                readonly reactionsReceived: { readonly column: "reactionsReceived" }
                 readonly soloVcSeconds: { readonly column: "soloVcSeconds" }
                 readonly spotifyArtists: { readonly column: "spotifyArtists" }
                 readonly spotifySeconds: { readonly column: "spotifySeconds" }
                 readonly spotifyTracks: { readonly column: "spotifyTracks" }
                 readonly stickersSent: { readonly column: "stickersSent" }
-                readonly streamingSeconds: {
-                  readonly column: "streamingSeconds"
-                }
+                readonly streamingSeconds: { readonly column: "streamingSeconds" }
                 readonly topEmojis: { readonly column: "topEmojis" }
                 readonly topGameName: { readonly column: "topGameName" }
                 readonly topGameSeconds: { readonly column: "topGameSeconds" }
-                readonly topReactionEmojis: {
-                  readonly column: "topReactionEmojis"
-                }
+                readonly topReactionEmojis: { readonly column: "topReactionEmojis" }
                 readonly topReactionEmojisReceived: {
                   readonly column: "topReactionEmojisReceived"
                 }
-                readonly topSpotifyArtist: {
-                  readonly column: "topSpotifyArtist"
-                }
+                readonly topSpotifyArtist: { readonly column: "topSpotifyArtist" }
                 readonly topSpotifyTrack: { readonly column: "topSpotifyTrack" }
-                readonly topVcCompanionUserId: {
-                  readonly column: "topVcCompanionUserId"
-                }
-                readonly topVoiceChannelId: {
-                  readonly column: "topVoiceChannelId"
-                }
+                readonly topVcCompanionUserId: { readonly column: "topVcCompanionUserId" }
+                readonly topVoiceChannelId: { readonly column: "topVoiceChannelId" }
                 readonly totalCharCount: { readonly column: "totalCharCount" }
-                readonly totalVoiceSeconds: {
-                  readonly column: "totalVoiceSeconds"
-                }
+                readonly totalVoiceSeconds: { readonly column: "totalVoiceSeconds" }
                 readonly totalWordCount: { readonly column: "totalWordCount" }
                 readonly updatedAt: { readonly column: "updatedAt" }
                 readonly userId: { readonly column: "userId" }
@@ -25967,24 +23847,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly channelId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly guildId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly joinedAt: {
                 readonly nullable: false
@@ -25995,10 +23866,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: Record<string, never>
@@ -26018,94 +23886,55 @@ type ContractBase = Omit<
             readonly fields: {
               readonly ageRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly ageRatingGuide: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly alAverageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly alFavorites: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly alPopularity: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly alUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly anilistId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly averageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly bangumiId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly bannerImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly chapterCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly countryOfOrigin: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly coverImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -26116,242 +23945,140 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly endDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly endDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly endDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly externalLinks: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly favorites: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly format: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly images: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly isAdult: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly kitsuId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly locked: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly malAverageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly malFavorites: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly malId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly malPopularity: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly malUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mangaUpdatesId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly popularity: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly scoreDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly scoredCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly siteUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly source: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly startDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly startDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly startDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly statusDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly synonyms: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly titleNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly totalScoreSum: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -26362,10 +24089,7 @@ type ContractBase = Omit<
               }
               readonly volumeCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -26484,9 +24208,7 @@ type ContractBase = Omit<
                 readonly malUpdatedAt: { readonly column: "malUpdatedAt" }
                 readonly mangaUpdatesId: { readonly column: "mangaUpdatesId" }
                 readonly popularity: { readonly column: "popularity" }
-                readonly scoreDistribution: {
-                  readonly column: "scoreDistribution"
-                }
+                readonly scoreDistribution: { readonly column: "scoreDistribution" }
                 readonly scoredCount: { readonly column: "scoredCount" }
                 readonly siteUrl: { readonly column: "siteUrl" }
                 readonly source: { readonly column: "source" }
@@ -26495,9 +24217,7 @@ type ContractBase = Omit<
                 readonly startDateMonth: { readonly column: "startDateMonth" }
                 readonly startDateYear: { readonly column: "startDateYear" }
                 readonly status: { readonly column: "status" }
-                readonly statusDistribution: {
-                  readonly column: "statusDistribution"
-                }
+                readonly statusDistribution: { readonly column: "statusDistribution" }
                 readonly synonyms: { readonly column: "synonyms" }
                 readonly titleNative: { readonly column: "titleNative" }
                 readonly titlePrimary: { readonly column: "titlePrimary" }
@@ -26512,17 +24232,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly genreId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mangaId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -26564,10 +24278,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly chaptersProgress: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly completedAt: {
                 readonly nullable: true
@@ -26578,10 +24289,7 @@ type ContractBase = Omit<
               }
               readonly connections: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -26592,59 +24300,35 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mangaId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly notes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly priority: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly private: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly reread: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly rereadHistory: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly score: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly startedAt: {
                 readonly nullable: true
@@ -26655,10 +24339,7 @@ type ContractBase = Omit<
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -26669,17 +24350,11 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly volumesProgress: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -26696,10 +24371,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -26712,9 +24384,7 @@ type ContractBase = Omit<
               readonly table: "MangaList"
               readonly namespaceId: "public"
               readonly fields: {
-                readonly chaptersProgress: {
-                  readonly column: "chaptersProgress"
-                }
+                readonly chaptersProgress: { readonly column: "chaptersProgress" }
                 readonly completedAt: { readonly column: "completedAt" }
                 readonly connections: { readonly column: "connections" }
                 readonly createdAt: { readonly column: "createdAt" }
@@ -26738,10 +24408,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly body: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -26752,52 +24419,31 @@ type ContractBase = Omit<
               }
               readonly downvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly mangaId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly ratings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly score: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly summary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -26808,17 +24454,11 @@ type ContractBase = Omit<
               }
               readonly upvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -26835,10 +24475,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -26870,17 +24507,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly mangaId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tagId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -26897,10 +24528,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tag: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tag"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tag" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -26922,87 +24550,51 @@ type ContractBase = Omit<
             readonly fields: {
               readonly actorId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly animeId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly bookId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly characterId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mangaId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mediaId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mediaType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly movieId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly order: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly role: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tvId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -27031,10 +24623,7 @@ type ContractBase = Omit<
                 }
               }
               readonly book: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Book"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Book" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -27079,10 +24668,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tv: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tv"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -27114,10 +24700,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly body: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -27128,52 +24711,31 @@ type ContractBase = Omit<
               }
               readonly downvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly score: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly sourceId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly sourceType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly targetId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly targetType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -27184,25 +24746,16 @@ type ContractBase = Omit<
               }
               readonly upvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -27252,17 +24805,11 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly recommendationId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -27273,17 +24820,11 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly voteType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -27300,10 +24841,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -27318,9 +24856,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly createdAt: { readonly column: "createdAt" }
                 readonly id: { readonly column: "id" }
-                readonly recommendationId: {
-                  readonly column: "recommendationId"
-                }
+                readonly recommendationId: { readonly column: "recommendationId" }
                 readonly updatedAt: { readonly column: "updatedAt" }
                 readonly userId: { readonly column: "userId" }
                 readonly voteType: { readonly column: "voteType" }
@@ -27331,45 +24867,27 @@ type ContractBase = Omit<
             readonly fields: {
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly sourceId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly sourceType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly targetId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly targetType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly type: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: Record<string, never>
@@ -27390,87 +24908,51 @@ type ContractBase = Omit<
             readonly fields: {
               readonly animeId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly bookId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly customRole: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mangaId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mediaId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mediaType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly movieId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly musicId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly personId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly role: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tvId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -27487,10 +24969,7 @@ type ContractBase = Omit<
                 }
               }
               readonly book: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Book"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Book" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -27547,10 +25026,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tv: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tv"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -27582,73 +25058,43 @@ type ContractBase = Omit<
             readonly fields: {
               readonly animeId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly bookId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly gameId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isMain: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly mediaId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly mediaType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly movieId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly studioId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -27665,10 +25111,7 @@ type ContractBase = Omit<
                 }
               }
               readonly book: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Book"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Book" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -27677,10 +25120,7 @@ type ContractBase = Omit<
                 }
               }
               readonly game: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Game"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Game" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -27713,10 +25153,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tv: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tv"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -27746,52 +25183,31 @@ type ContractBase = Omit<
             readonly fields: {
               readonly ageRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly ageRatingGuide: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly averageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly bannerImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly budget: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int8@1" }
               }
               readonly countryOfOrigin: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly coverImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -27802,228 +25218,132 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly favorites: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly images: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly imdbId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly imdbRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly imdbUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly imdbVotes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isAdult: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly locked: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly originalLanguage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly popularity: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly revenue: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int8@1" }
               }
               readonly runtime: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly scoreDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly scoredCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly simklId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly statusDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly synonyms: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly titleNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tmdbId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly totalScoreSum: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly trailers: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly tvDBId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvdbUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -28145,27 +25465,19 @@ type ContractBase = Omit<
                 readonly imdbVotes: { readonly column: "imdbVotes" }
                 readonly isAdult: { readonly column: "isAdult" }
                 readonly locked: { readonly column: "locked" }
-                readonly originalLanguage: {
-                  readonly column: "originalLanguage"
-                }
+                readonly originalLanguage: { readonly column: "originalLanguage" }
                 readonly popularity: { readonly column: "popularity" }
                 readonly releaseDateDay: { readonly column: "releaseDateDay" }
-                readonly releaseDateMonth: {
-                  readonly column: "releaseDateMonth"
-                }
+                readonly releaseDateMonth: { readonly column: "releaseDateMonth" }
                 readonly releaseDateYear: { readonly column: "releaseDateYear" }
                 readonly revenue: { readonly column: "revenue" }
                 readonly runtime: { readonly column: "runtime" }
-                readonly scoreDistribution: {
-                  readonly column: "scoreDistribution"
-                }
+                readonly scoreDistribution: { readonly column: "scoreDistribution" }
                 readonly scoredCount: { readonly column: "scoredCount" }
                 readonly simklId: { readonly column: "simklId" }
                 readonly sources: { readonly column: "sources" }
                 readonly status: { readonly column: "status" }
-                readonly statusDistribution: {
-                  readonly column: "statusDistribution"
-                }
+                readonly statusDistribution: { readonly column: "statusDistribution" }
                 readonly synonyms: { readonly column: "synonyms" }
                 readonly titleNative: { readonly column: "titleNative" }
                 readonly titlePrimary: { readonly column: "titlePrimary" }
@@ -28183,17 +25495,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly genreId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly movieId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -28242,10 +25548,7 @@ type ContractBase = Omit<
               }
               readonly connections: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -28256,59 +25559,35 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly movieId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly notes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly priority: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly private: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly rewatchHistory: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly rewatched: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly score: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly startedAt: {
                 readonly nullable: true
@@ -28319,10 +25598,7 @@ type ContractBase = Omit<
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -28333,10 +25609,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -28353,10 +25626,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -28391,10 +25661,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly body: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -28405,52 +25672,31 @@ type ContractBase = Omit<
               }
               readonly downvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly movieId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly ratings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly score: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly summary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -28461,17 +25707,11 @@ type ContractBase = Omit<
               }
               readonly upvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -28488,10 +25728,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -28523,17 +25760,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly movieId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tagId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -28550,10 +25781,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tag: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tag"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tag" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -28575,53 +25803,32 @@ type ContractBase = Omit<
             readonly fields: {
               readonly albumId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly artistId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly artistName: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly audioPreviewUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly availableCountries: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly bpm: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly coverImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -28632,185 +25839,107 @@ type ContractBase = Omit<
               }
               readonly deezerArtistId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly deezerId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly deezerUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly diskNumber: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly duration: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly explicitContentCover: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly explicitContentLyrics: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly explicitLyrics: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly fans: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly favorites: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly gain: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly images: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly isrc: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly label: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly link: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly listeners: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly lyrics: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly lyricsSource: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly md5Image: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly nbTracks: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly playCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly popularity: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly rank: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly recordType: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly releaseDate: {
                 readonly nullable: true
@@ -28821,101 +25950,59 @@ type ContractBase = Omit<
               }
               readonly releaseDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly share: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly syncedLyrics: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleVersion: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly trackPosition: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly type: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly upc: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -29036,9 +26123,7 @@ type ContractBase = Omit<
                 readonly artistId: { readonly column: "artistId" }
                 readonly artistName: { readonly column: "artistName" }
                 readonly audioPreviewUrl: { readonly column: "audioPreviewUrl" }
-                readonly availableCountries: {
-                  readonly column: "availableCountries"
-                }
+                readonly availableCountries: { readonly column: "availableCountries" }
                 readonly bpm: { readonly column: "bpm" }
                 readonly coverImage: { readonly column: "coverImage" }
                 readonly createdAt: { readonly column: "createdAt" }
@@ -29048,12 +26133,8 @@ type ContractBase = Omit<
                 readonly description: { readonly column: "description" }
                 readonly diskNumber: { readonly column: "diskNumber" }
                 readonly duration: { readonly column: "duration" }
-                readonly explicitContentCover: {
-                  readonly column: "explicitContentCover"
-                }
-                readonly explicitContentLyrics: {
-                  readonly column: "explicitContentLyrics"
-                }
+                readonly explicitContentCover: { readonly column: "explicitContentCover" }
+                readonly explicitContentLyrics: { readonly column: "explicitContentLyrics" }
                 readonly explicitLyrics: { readonly column: "explicitLyrics" }
                 readonly fans: { readonly column: "fans" }
                 readonly favorites: { readonly column: "favorites" }
@@ -29074,9 +26155,7 @@ type ContractBase = Omit<
                 readonly recordType: { readonly column: "recordType" }
                 readonly releaseDate: { readonly column: "releaseDate" }
                 readonly releaseDateDay: { readonly column: "releaseDateDay" }
-                readonly releaseDateMonth: {
-                  readonly column: "releaseDateMonth"
-                }
+                readonly releaseDateMonth: { readonly column: "releaseDateMonth" }
                 readonly releaseDateYear: { readonly column: "releaseDateYear" }
                 readonly share: { readonly column: "share" }
                 readonly sources: { readonly column: "sources" }
@@ -29097,17 +26176,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly genreId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly musicId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -29156,10 +26229,7 @@ type ContractBase = Omit<
               }
               readonly connections: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -29170,52 +26240,31 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly musicId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly notes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly playCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly priority: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly private: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly score: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly startedAt: {
                 readonly nullable: true
@@ -29226,10 +26275,7 @@ type ContractBase = Omit<
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -29240,10 +26286,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -29260,10 +26303,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -29297,10 +26337,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly body: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -29311,52 +26348,31 @@ type ContractBase = Omit<
               }
               readonly downvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly musicId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly ratings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly score: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly summary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -29367,17 +26383,11 @@ type ContractBase = Omit<
               }
               readonly upvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -29394,10 +26404,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -29429,17 +26436,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly musicId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tagId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -29456,10 +26457,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tag: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tag"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tag" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -29481,38 +26479,23 @@ type ContractBase = Omit<
             readonly fields: {
               readonly actionHandler: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly actionPayload: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly actionStatus: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly app: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly category: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -29523,17 +26506,11 @@ type ContractBase = Omit<
               }
               readonly encryptedData: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly encryptedKey: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly expiresAt: {
                 readonly nullable: true
@@ -29544,24 +26521,15 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isRead: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly priority: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly readAt: {
                 readonly nullable: true
@@ -29572,10 +26540,7 @@ type ContractBase = Omit<
               }
               readonly type: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -29586,18 +26551,12 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -29633,10 +26592,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly clientId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -29654,10 +26610,7 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly revokedAt: {
                 readonly nullable: true
@@ -29666,27 +26619,13 @@ type ContractBase = Omit<
                   readonly codecId: "pg/timestamptz-date@1"
                 }
               }
-              readonly scopes: {
+              readonly tokenHash: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
-                readonly many: { readonly elementNullable: false }
-              }
-              readonly token: {
-                readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -29703,10 +26642,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -29724,8 +26660,79 @@ type ContractBase = Omit<
                 readonly expiresAt: { readonly column: "expiresAt" }
                 readonly id: { readonly column: "id" }
                 readonly revokedAt: { readonly column: "revokedAt" }
-                readonly scopes: { readonly column: "scopes" }
-                readonly token: { readonly column: "token" }
+                readonly tokenHash: { readonly column: "tokenHash" }
+                readonly userId: { readonly column: "userId" }
+              }
+            }
+          }
+          readonly OAuthAccount: {
+            readonly fields: {
+              readonly avatarUrl: {
+                readonly nullable: true
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly createdAt: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: "scalar"
+                  readonly codecId: "pg/timestamptz-date@1"
+                }
+              }
+              readonly displayName: {
+                readonly nullable: true
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly email: {
+                readonly nullable: true
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly id: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly provider: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly providerAccountId: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly updatedAt: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: "scalar"
+                  readonly codecId: "pg/timestamptz-date@1"
+                }
+              }
+              readonly userId: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+            }
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
+                readonly cardinality: "N:1"
+                readonly nullable: false
+                readonly on: {
+                  readonly localFields: readonly ["userId"]
+                  readonly targetFields: readonly ["id"]
+                }
+              }
+            }
+            readonly storage: {
+              readonly table: "OAuthAccount"
+              readonly namespaceId: "public"
+              readonly fields: {
+                readonly avatarUrl: { readonly column: "avatarUrl" }
+                readonly createdAt: { readonly column: "createdAt" }
+                readonly displayName: { readonly column: "displayName" }
+                readonly email: { readonly column: "email" }
+                readonly id: { readonly column: "id" }
+                readonly provider: { readonly column: "provider" }
+                readonly providerAccountId: { readonly column: "providerAccountId" }
+                readonly updatedAt: { readonly column: "updatedAt" }
                 readonly userId: { readonly column: "userId" }
               }
             }
@@ -29734,31 +26741,19 @@ type ContractBase = Omit<
             readonly fields: {
               readonly clientId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
-              }
-              readonly code: {
-                readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly codeChallenge: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly codeChallengeMethod: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly codeHash: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -29776,25 +26771,19 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly nonce: {
+                readonly nullable: true
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly redirectUri: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
-              readonly scopes: {
-                readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
-                readonly many: { readonly elementNullable: false }
+              readonly requestedScope: {
+                readonly nullable: true
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly usedAt: {
                 readonly nullable: true
@@ -29805,10 +26794,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -29825,10 +26811,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -29842,16 +26825,15 @@ type ContractBase = Omit<
               readonly namespaceId: "public"
               readonly fields: {
                 readonly clientId: { readonly column: "clientId" }
-                readonly code: { readonly column: "code" }
                 readonly codeChallenge: { readonly column: "codeChallenge" }
-                readonly codeChallengeMethod: {
-                  readonly column: "codeChallengeMethod"
-                }
+                readonly codeChallengeMethod: { readonly column: "codeChallengeMethod" }
+                readonly codeHash: { readonly column: "codeHash" }
                 readonly createdAt: { readonly column: "createdAt" }
                 readonly expiresAt: { readonly column: "expiresAt" }
                 readonly id: { readonly column: "id" }
+                readonly nonce: { readonly column: "nonce" }
                 readonly redirectUri: { readonly column: "redirectUri" }
-                readonly scopes: { readonly column: "scopes" }
+                readonly requestedScope: { readonly column: "requestedScope" }
                 readonly usedAt: { readonly column: "usedAt" }
                 readonly userId: { readonly column: "userId" }
               }
@@ -29859,27 +26841,13 @@ type ContractBase = Omit<
           }
           readonly OAuthClient: {
             readonly fields: {
-              readonly allowedScopes: {
-                readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
-                readonly many: { readonly elementNullable: false }
-              }
               readonly clientId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly clientSecret: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -29890,52 +26858,31 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isPublic: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly isTrusted: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly logoUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly name: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly redirectUris: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly updatedAt: {
@@ -29947,17 +26894,11 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly websiteUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -30006,10 +26947,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -30022,7 +26960,6 @@ type ContractBase = Omit<
               readonly table: "OAuthClient"
               readonly namespaceId: "public"
               readonly fields: {
-                readonly allowedScopes: { readonly column: "allowedScopes" }
                 readonly clientId: { readonly column: "clientId" }
                 readonly clientSecret: { readonly column: "clientSecret" }
                 readonly createdAt: { readonly column: "createdAt" }
@@ -30043,10 +26980,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly clientId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -30057,18 +26991,7 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
-              }
-              readonly scopes: {
-                readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
-                readonly many: { readonly elementNullable: false }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -30079,10 +27002,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -30099,10 +27019,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -30118,7 +27035,6 @@ type ContractBase = Omit<
                 readonly clientId: { readonly column: "clientId" }
                 readonly createdAt: { readonly column: "createdAt" }
                 readonly id: { readonly column: "id" }
-                readonly scopes: { readonly column: "scopes" }
                 readonly updatedAt: { readonly column: "updatedAt" }
                 readonly userId: { readonly column: "userId" }
               }
@@ -30128,10 +27044,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly clientId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -30140,19 +27053,13 @@ type ContractBase = Omit<
                   readonly codecId: "pg/timestamptz-date@1"
                 }
               }
-              readonly expiresAt: {
-                readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/timestamptz-date@1"
-                }
-              }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly requestedScope: {
+                readonly nullable: true
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly revokedAt: {
                 readonly nullable: true
@@ -30161,27 +27068,20 @@ type ContractBase = Omit<
                   readonly codecId: "pg/timestamptz-date@1"
                 }
               }
-              readonly scopes: {
+              readonly tokenHash: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
-                readonly many: { readonly elementNullable: false }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
-              readonly token: {
-                readonly nullable: false
+              readonly usedAt: {
+                readonly nullable: true
                 readonly type: {
                   readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
+                  readonly codecId: "pg/timestamptz-date@1"
                 }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -30198,10 +27098,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -30216,11 +27113,11 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly clientId: { readonly column: "clientId" }
                 readonly createdAt: { readonly column: "createdAt" }
-                readonly expiresAt: { readonly column: "expiresAt" }
                 readonly id: { readonly column: "id" }
+                readonly requestedScope: { readonly column: "requestedScope" }
                 readonly revokedAt: { readonly column: "revokedAt" }
-                readonly scopes: { readonly column: "scopes" }
-                readonly token: { readonly column: "token" }
+                readonly tokenHash: { readonly column: "tokenHash" }
+                readonly usedAt: { readonly column: "usedAt" }
                 readonly userId: { readonly column: "userId" }
               }
             }
@@ -30229,147 +27126,87 @@ type ContractBase = Omit<
             readonly fields: {
               readonly ageRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly ageRatingGuide: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly albumType: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly artist: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly artistPersonId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly artists: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly audioPreviewUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly authors: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly averageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly awards: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly bannerImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly bpm: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly broadcastDays: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly broadcastTime: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly budget: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly buyLink: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly chapterCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly controllerSupport: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly countryOfOrigin: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly coverImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -30380,39 +27217,24 @@ type ContractBase = Omit<
               }
               readonly creatorId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly customFields: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly developers: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly duration: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly endDate: {
                 readonly nullable: true
@@ -30423,194 +27245,113 @@ type ContractBase = Omit<
               }
               readonly endDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly endDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly endDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly episodeCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly episodeDuration: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly esrbRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly explicitLyrics: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly externalLinks: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly favorites: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly format: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly franchise: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly gain: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly gameModes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly hashtag: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly images: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly incrementFieldKey: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly infoLink: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isAdult: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly isPublished: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly isbn10: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isbn13: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly isrc: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly label: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly languages: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly lyrics: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly networks: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly nextAiringAt: {
@@ -30622,188 +27363,110 @@ type ContractBase = Omit<
               }
               readonly nextAiringEpisodeNumber: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly originalLanguage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly pageCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly pegiRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly platforms: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly playerPerspectives: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly popularity: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly preUpdateSnapshot: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly previewLink: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly progressFields: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly publishers: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly requirements: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly retailPrice: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly retailPriceCurrency: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly revenue: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly runtime: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly scoreDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly scoredCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly seasonCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly seasonSeason: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly seasonYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly series: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly seriesPosition: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly showType: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly siteUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly source: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly startDate: {
                 readonly nullable: true
@@ -30814,117 +27477,69 @@ type ContractBase = Omit<
               }
               readonly startDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly startDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly startDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly statusDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly subjects: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly syncedLyrics: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly synonyms: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly tagline: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly themeSongs: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly titleNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly totalScoreSum: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly totalTracks: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly trailers: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -30935,10 +27550,7 @@ type ContractBase = Omit<
               }
               readonly volumeCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -30966,10 +27578,7 @@ type ContractBase = Omit<
                 }
               }
               readonly creator: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -31109,9 +27718,7 @@ type ContractBase = Omit<
                 readonly budget: { readonly column: "budget" }
                 readonly buyLink: { readonly column: "buyLink" }
                 readonly chapterCount: { readonly column: "chapterCount" }
-                readonly controllerSupport: {
-                  readonly column: "controllerSupport"
-                }
+                readonly controllerSupport: { readonly column: "controllerSupport" }
                 readonly countryOfOrigin: { readonly column: "countryOfOrigin" }
                 readonly coverImage: { readonly column: "coverImage" }
                 readonly createdAt: { readonly column: "createdAt" }
@@ -31137,9 +27744,7 @@ type ContractBase = Omit<
                 readonly hashtag: { readonly column: "hashtag" }
                 readonly id: { readonly column: "id" }
                 readonly images: { readonly column: "images" }
-                readonly incrementFieldKey: {
-                  readonly column: "incrementFieldKey"
-                }
+                readonly incrementFieldKey: { readonly column: "incrementFieldKey" }
                 readonly infoLink: { readonly column: "infoLink" }
                 readonly isAdult: { readonly column: "isAdult" }
                 readonly isPublished: { readonly column: "isPublished" }
@@ -31151,35 +27756,23 @@ type ContractBase = Omit<
                 readonly lyrics: { readonly column: "lyrics" }
                 readonly networks: { readonly column: "networks" }
                 readonly nextAiringAt: { readonly column: "nextAiringAt" }
-                readonly nextAiringEpisodeNumber: {
-                  readonly column: "nextAiringEpisodeNumber"
-                }
-                readonly originalLanguage: {
-                  readonly column: "originalLanguage"
-                }
+                readonly nextAiringEpisodeNumber: { readonly column: "nextAiringEpisodeNumber" }
+                readonly originalLanguage: { readonly column: "originalLanguage" }
                 readonly pageCount: { readonly column: "pageCount" }
                 readonly pegiRating: { readonly column: "pegiRating" }
                 readonly platforms: { readonly column: "platforms" }
-                readonly playerPerspectives: {
-                  readonly column: "playerPerspectives"
-                }
+                readonly playerPerspectives: { readonly column: "playerPerspectives" }
                 readonly popularity: { readonly column: "popularity" }
-                readonly preUpdateSnapshot: {
-                  readonly column: "preUpdateSnapshot"
-                }
+                readonly preUpdateSnapshot: { readonly column: "preUpdateSnapshot" }
                 readonly previewLink: { readonly column: "previewLink" }
                 readonly progressFields: { readonly column: "progressFields" }
                 readonly publishers: { readonly column: "publishers" }
                 readonly requirements: { readonly column: "requirements" }
                 readonly retailPrice: { readonly column: "retailPrice" }
-                readonly retailPriceCurrency: {
-                  readonly column: "retailPriceCurrency"
-                }
+                readonly retailPriceCurrency: { readonly column: "retailPriceCurrency" }
                 readonly revenue: { readonly column: "revenue" }
                 readonly runtime: { readonly column: "runtime" }
-                readonly scoreDistribution: {
-                  readonly column: "scoreDistribution"
-                }
+                readonly scoreDistribution: { readonly column: "scoreDistribution" }
                 readonly scoredCount: { readonly column: "scoredCount" }
                 readonly seasonCount: { readonly column: "seasonCount" }
                 readonly seasonSeason: { readonly column: "seasonSeason" }
@@ -31194,9 +27787,7 @@ type ContractBase = Omit<
                 readonly startDateMonth: { readonly column: "startDateMonth" }
                 readonly startDateYear: { readonly column: "startDateYear" }
                 readonly status: { readonly column: "status" }
-                readonly statusDistribution: {
-                  readonly column: "statusDistribution"
-                }
+                readonly statusDistribution: { readonly column: "statusDistribution" }
                 readonly subjects: { readonly column: "subjects" }
                 readonly syncedLyrics: { readonly column: "syncedLyrics" }
                 readonly synonyms: { readonly column: "synonyms" }
@@ -31217,45 +27808,27 @@ type ContractBase = Omit<
             readonly fields: {
               readonly actorId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly characterId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly order: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly otherId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly role: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -31320,73 +27893,43 @@ type ContractBase = Omit<
               }
               readonly episodeNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly episodeType: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly name: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly otherId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly overview: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly runtime: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly seasonId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly seasonNumber: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly stillPath: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -31437,17 +27980,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly genreId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly otherId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -31503,66 +28040,39 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly notes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly otherId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly priority: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly private: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly progressValues: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly rewatchHistory: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly rewatched: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly score: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly startedAt: {
                 readonly nullable: true
@@ -31573,10 +28083,7 @@ type ContractBase = Omit<
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -31587,10 +28094,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -31607,10 +28111,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -31645,38 +28146,23 @@ type ContractBase = Omit<
             readonly fields: {
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly otherId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly relationType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly targetId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly targetType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -31716,52 +28202,31 @@ type ContractBase = Omit<
               }
               readonly episodeCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly name: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly otherId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly overview: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly posterPath: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly seasonNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -31808,38 +28273,23 @@ type ContractBase = Omit<
             readonly fields: {
               readonly customRole: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly otherId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly personId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly role: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -31884,31 +28334,19 @@ type ContractBase = Omit<
             readonly fields: {
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isMain: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly otherId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly studioId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -31952,31 +28390,19 @@ type ContractBase = Omit<
             readonly fields: {
               readonly isSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly otherId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly rank: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tagId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -31993,10 +28419,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tag: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tag"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tag" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -32020,73 +28443,43 @@ type ContractBase = Omit<
             readonly fields: {
               readonly artistName: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly artistPersonId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly audioPreviewUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly discNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly duration: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly explicitLyrics: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly otherId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly trackNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -32150,45 +28543,27 @@ type ContractBase = Omit<
               }
               readonly encryptedData: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly encryptedTitle: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly favorite: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly reprompt: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly type: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -32199,18 +28574,12 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -32240,10 +28609,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly counter: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -32254,47 +28620,29 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly name: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly publicKey: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly transports: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -32321,45 +28669,27 @@ type ContractBase = Omit<
             readonly fields: {
               readonly age: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly aniDBId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly anilistId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly bangumiId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly birthPlace: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly bloodType: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -32377,24 +28707,15 @@ type ContractBase = Omit<
               }
               readonly dateOfBirthDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly dateOfBirthMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly dateOfBirthYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly dateOfDeath: {
                 readonly nullable: true
@@ -32405,222 +28726,129 @@ type ContractBase = Omit<
               }
               readonly dateOfDeathDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly dateOfDeathMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly dateOfDeathYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly deezerId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly deezerLink: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly deezerShare: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly familyName: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly favorites: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly gender: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly givenName: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly hasRadio: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly height: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly homeTown: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly image: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly images: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly imdbId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly language: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly lastFmUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly malId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly nameAlternative: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly nameNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly namePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly nbAlbum: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly nbFan: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly primaryOccupations: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly spotifyId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tmdbId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvDBId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -32631,10 +28859,7 @@ type ContractBase = Omit<
               }
               readonly yearsActive: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
                 readonly many: { readonly elementNullable: false }
               }
             }
@@ -32730,15 +28955,11 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: "createdAt" }
                 readonly dateOfBirth: { readonly column: "dateOfBirth" }
                 readonly dateOfBirthDay: { readonly column: "dateOfBirthDay" }
-                readonly dateOfBirthMonth: {
-                  readonly column: "dateOfBirthMonth"
-                }
+                readonly dateOfBirthMonth: { readonly column: "dateOfBirthMonth" }
                 readonly dateOfBirthYear: { readonly column: "dateOfBirthYear" }
                 readonly dateOfDeath: { readonly column: "dateOfDeath" }
                 readonly dateOfDeathDay: { readonly column: "dateOfDeathDay" }
-                readonly dateOfDeathMonth: {
-                  readonly column: "dateOfDeathMonth"
-                }
+                readonly dateOfDeathMonth: { readonly column: "dateOfDeathMonth" }
                 readonly dateOfDeathYear: { readonly column: "dateOfDeathYear" }
                 readonly deezerId: { readonly column: "deezerId" }
                 readonly deezerLink: { readonly column: "deezerLink" }
@@ -32763,9 +28984,7 @@ type ContractBase = Omit<
                 readonly namePrimary: { readonly column: "namePrimary" }
                 readonly nbAlbum: { readonly column: "nbAlbum" }
                 readonly nbFan: { readonly column: "nbFan" }
-                readonly primaryOccupations: {
-                  readonly column: "primaryOccupations"
-                }
+                readonly primaryOccupations: { readonly column: "primaryOccupations" }
                 readonly sources: { readonly column: "sources" }
                 readonly spotifyId: { readonly column: "spotifyId" }
                 readonly tmdbId: { readonly column: "tmdbId" }
@@ -32786,24 +29005,15 @@ type ContractBase = Omit<
               }
               readonly docId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -32820,10 +29030,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -32854,31 +29061,19 @@ type ContractBase = Omit<
               }
               readonly docId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly role: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -32895,10 +29090,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -32923,10 +29115,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly category: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -32937,31 +29126,19 @@ type ContractBase = Omit<
               }
               readonly creatorId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly icon: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly lockExpiresAt: {
                 readonly nullable: true
@@ -32979,47 +29156,29 @@ type ContractBase = Omit<
               }
               readonly lockedById: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly pageIds: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly schema: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly sidebarConfig: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly tags: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly title: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -33030,10 +29189,7 @@ type ContractBase = Omit<
               }
               readonly visibility: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -33060,10 +29216,7 @@ type ContractBase = Omit<
                 }
               }
               readonly creator: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -33072,10 +29225,7 @@ type ContractBase = Omit<
                 }
               }
               readonly lockedBy: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -33140,38 +29290,23 @@ type ContractBase = Omit<
               }
               readonly creatorId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly docId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly icon: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly lastEditedById: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly lockExpiresAt: {
                 readonly nullable: true
@@ -33189,24 +29324,15 @@ type ContractBase = Omit<
               }
               readonly lockedById: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly schema: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly title: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -33218,10 +29344,7 @@ type ContractBase = Omit<
             }
             readonly relations: {
               readonly creator: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -33242,10 +29365,7 @@ type ContractBase = Omit<
                 }
               }
               readonly lastEditedBy: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -33254,10 +29374,7 @@ type ContractBase = Omit<
                 }
               }
               readonly lockedBy: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: true
                 readonly on: {
@@ -33300,31 +29417,19 @@ type ContractBase = Omit<
             readonly fields: {
               readonly docId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly pageId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly visitedAt: {
                 readonly nullable: false
@@ -33360,10 +29465,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -33395,24 +29497,15 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly reviewId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly reviewType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -33423,25 +29516,16 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly voteType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -33468,10 +29552,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly category: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -33482,60 +29563,36 @@ type ContractBase = Omit<
               }
               readonly encryptedQuery: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly thumbnail: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly title: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly type: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly url: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -33560,35 +29617,133 @@ type ContractBase = Omit<
               }
             }
           }
+          readonly Session: {
+            readonly fields: {
+              readonly accessExpiresAt: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: "scalar"
+                  readonly codecId: "pg/timestamptz-date@1"
+                }
+              }
+              readonly accessTokenHash: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly authMethod: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly clientType: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly createdAt: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: "scalar"
+                  readonly codecId: "pg/timestamptz-date@1"
+                }
+              }
+              readonly deviceName: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly id: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly ipAddress: {
+                readonly nullable: true
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly lastActiveAt: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: "scalar"
+                  readonly codecId: "pg/timestamptz-date@1"
+                }
+              }
+              readonly lastIpAddress: {
+                readonly nullable: true
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly previousRefreshGraceUntil: {
+                readonly nullable: true
+                readonly type: {
+                  readonly kind: "scalar"
+                  readonly codecId: "pg/timestamptz-date@1"
+                }
+              }
+              readonly previousRefreshTokenHash: {
+                readonly nullable: true
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly refreshTokenHash: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly userAgent: {
+                readonly nullable: true
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+              readonly userId: {
+                readonly nullable: false
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
+              }
+            }
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
+                readonly cardinality: "N:1"
+                readonly nullable: false
+                readonly on: {
+                  readonly localFields: readonly ["userId"]
+                  readonly targetFields: readonly ["id"]
+                }
+              }
+            }
+            readonly storage: {
+              readonly table: "Session"
+              readonly namespaceId: "public"
+              readonly fields: {
+                readonly accessExpiresAt: { readonly column: "accessExpiresAt" }
+                readonly accessTokenHash: { readonly column: "accessTokenHash" }
+                readonly authMethod: { readonly column: "authMethod" }
+                readonly clientType: { readonly column: "clientType" }
+                readonly createdAt: { readonly column: "createdAt" }
+                readonly deviceName: { readonly column: "deviceName" }
+                readonly id: { readonly column: "id" }
+                readonly ipAddress: { readonly column: "ipAddress" }
+                readonly lastActiveAt: { readonly column: "lastActiveAt" }
+                readonly lastIpAddress: { readonly column: "lastIpAddress" }
+                readonly previousRefreshGraceUntil: {
+                  readonly column: "previousRefreshGraceUntil"
+                }
+                readonly previousRefreshTokenHash: { readonly column: "previousRefreshTokenHash" }
+                readonly refreshTokenHash: { readonly column: "refreshTokenHash" }
+                readonly userAgent: { readonly column: "userAgent" }
+                readonly userId: { readonly column: "userId" }
+              }
+            }
+          }
           readonly Studio: {
             readonly fields: {
               readonly alFavorites: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly aniDBId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly anilistId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly bangumiId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -33599,59 +29754,35 @@ type ContractBase = Omit<
               }
               readonly favorites: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isAnimationStudio: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly malId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly name: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly siteUrl: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly tvDBId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -33696,9 +29827,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: "createdAt" }
                 readonly favorites: { readonly column: "favorites" }
                 readonly id: { readonly column: "id" }
-                readonly isAnimationStudio: {
-                  readonly column: "isAnimationStudio"
-                }
+                readonly isAnimationStudio: { readonly column: "isAnimationStudio" }
                 readonly malId: { readonly column: "malId" }
                 readonly name: { readonly column: "name" }
                 readonly siteUrl: { readonly column: "siteUrl" }
@@ -33712,10 +29841,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly category: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -33726,31 +29852,19 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly name: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly slug: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -33868,81 +29982,48 @@ type ContractBase = Omit<
             readonly fields: {
               readonly ageRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly ageRatingGuide: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly averageRuntime: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly averageScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly awards: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly bannerImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly broadcastDays: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly broadcastTime: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly contentRatings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly countryOfOrigin: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly coverImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -33953,292 +30034,169 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly episodeCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly favorites: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly firstAiredDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly firstAiredMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly firstAiredYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly images: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly imdbId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly imdbRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly imdbUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly imdbVotes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isAdult: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly lastAiredDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly lastAiredMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly lastAiredYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly locked: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly networks: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly originalLanguage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly popularity: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly rottenTomatoesScore: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly scoreDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly scoredCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly seasonCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly showType: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly simklId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly statusDistribution: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly synonyms: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly titleNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tmdbId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly totalScoreSum: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly trailers: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly tvDBId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvdbUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvmazeId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvmazeRating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly tvmazeUpdatedAt: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -34394,25 +30352,17 @@ type ContractBase = Omit<
                 readonly lastAiredYear: { readonly column: "lastAiredYear" }
                 readonly locked: { readonly column: "locked" }
                 readonly networks: { readonly column: "networks" }
-                readonly originalLanguage: {
-                  readonly column: "originalLanguage"
-                }
+                readonly originalLanguage: { readonly column: "originalLanguage" }
                 readonly popularity: { readonly column: "popularity" }
-                readonly rottenTomatoesScore: {
-                  readonly column: "rottenTomatoesScore"
-                }
-                readonly scoreDistribution: {
-                  readonly column: "scoreDistribution"
-                }
+                readonly rottenTomatoesScore: { readonly column: "rottenTomatoesScore" }
+                readonly scoreDistribution: { readonly column: "scoreDistribution" }
                 readonly scoredCount: { readonly column: "scoredCount" }
                 readonly seasonCount: { readonly column: "seasonCount" }
                 readonly showType: { readonly column: "showType" }
                 readonly simklId: { readonly column: "simklId" }
                 readonly sources: { readonly column: "sources" }
                 readonly status: { readonly column: "status" }
-                readonly statusDistribution: {
-                  readonly column: "statusDistribution"
-                }
+                readonly statusDistribution: { readonly column: "statusDistribution" }
                 readonly synonyms: { readonly column: "synonyms" }
                 readonly titleNative: { readonly column: "titleNative" }
                 readonly titlePrimary: { readonly column: "titlePrimary" }
@@ -34447,171 +30397,99 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly duration: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly edEnd: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly edStart: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly episodeNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly episodeType: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isFiller: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly isRecap: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly opEnd: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly opStart: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly rating: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly recapEnd: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly recapStart: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly seasonId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly seasonNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly skipTimestamps: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly streamingLinks: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly thumbnail: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleNative: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tvId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -34635,10 +30513,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tv: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tv"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -34696,17 +30571,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly genreId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
@@ -34723,10 +30592,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tv: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tv"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -34755,10 +30621,7 @@ type ContractBase = Omit<
               }
               readonly connections: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -34769,59 +30632,35 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly notes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly priority: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly private: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly progress: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly rewatchHistory: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly rewatched: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly score: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly startedAt: {
                 readonly nullable: true
@@ -34832,17 +30671,11 @@ type ContractBase = Omit<
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tvId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -34853,10 +30686,7 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -34872,10 +30702,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tv: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tv"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -34884,10 +30711,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -34934,10 +30758,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly body: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -34948,59 +30769,35 @@ type ContractBase = Omit<
               }
               readonly downvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly isSpoiler: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly ratings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly score: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly seasonId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly summary: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tvId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -35011,17 +30808,11 @@ type ContractBase = Omit<
               }
               readonly upvotes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -35038,10 +30829,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tv: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tv"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -35050,10 +30838,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -35086,24 +30871,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly airDateDay: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly airDateMonth: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly airDateYear: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -35114,87 +30890,51 @@ type ContractBase = Omit<
               }
               readonly description: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly episodeCount: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly posterImage: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly seasonNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly sources: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly titlePrimary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly titleSecondary: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tmdbSeasonId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly trailers: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly tvId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvdbSeasonId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -35239,10 +30979,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tv: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tv"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -35293,59 +31030,35 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly notes: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly progress: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly rewatchHistory: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/jsonb@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/jsonb@1" }
               }
               readonly rewatched: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly score: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly seasonId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly seasonNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly startedAt: {
                 readonly nullable: true
@@ -35356,17 +31069,11 @@ type ContractBase = Omit<
               }
               readonly status: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly tvListId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -35427,25 +31134,16 @@ type ContractBase = Omit<
             readonly fields: {
               readonly tagId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
             }
             readonly relations: {
               readonly tag: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tag"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tag" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -35454,10 +31152,7 @@ type ContractBase = Omit<
                 }
               }
               readonly tv: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "Tv"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "Tv" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -35479,38 +31174,23 @@ type ContractBase = Omit<
             readonly fields: {
               readonly episodeId: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly episodeNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly seasonNumber: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly tvListId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly watchedAt: {
                 readonly nullable: false
@@ -35563,32 +31243,20 @@ type ContractBase = Omit<
             readonly fields: {
               readonly TOTPEnabled: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly TOTPSecret: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly backupCodes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly badges: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly createdAt: {
@@ -35600,38 +31268,23 @@ type ContractBase = Omit<
               }
               readonly customization: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly email: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly emailMfaEnabled: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/bool@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/bool@1" }
               }
               readonly encryptedPrivateKey: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly passwordChangedAt: {
                 readonly nullable: true
@@ -35642,32 +31295,20 @@ type ContractBase = Omit<
               }
               readonly passwordHash: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly permissions: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
                 readonly many: { readonly elementNullable: false }
               }
               readonly publicKey: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly settings: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -35678,10 +31319,7 @@ type ContractBase = Omit<
               }
               readonly username: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
@@ -36037,6 +31675,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ["userId"]
                 }
               }
+              readonly oauthAccounts: {
+                readonly to: {
+                  readonly namespace: "public" & NamespaceId
+                  readonly model: "OAuthAccount"
+                }
+                readonly cardinality: "1:N"
+                readonly on: {
+                  readonly localFields: readonly ["id"]
+                  readonly targetFields: readonly ["userId"]
+                }
+              }
               readonly oauthAuthorizationCodes: {
                 readonly to: {
                   readonly namespace: "public" & NamespaceId
@@ -36268,6 +31917,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ["senderId"]
                 }
               }
+              readonly sessions: {
+                readonly to: {
+                  readonly namespace: "public" & NamespaceId
+                  readonly model: "Session"
+                }
+                readonly cardinality: "1:N"
+                readonly on: {
+                  readonly localFields: readonly ["id"]
+                  readonly targetFields: readonly ["userId"]
+                }
+              }
               readonly tvList: {
                 readonly to: {
                   readonly namespace: "public" & NamespaceId
@@ -36314,13 +31974,9 @@ type ContractBase = Omit<
                 readonly customization: { readonly column: "customization" }
                 readonly email: { readonly column: "email" }
                 readonly emailMfaEnabled: { readonly column: "emailMfaEnabled" }
-                readonly encryptedPrivateKey: {
-                  readonly column: "encryptedPrivateKey"
-                }
+                readonly encryptedPrivateKey: { readonly column: "encryptedPrivateKey" }
                 readonly id: { readonly column: "id" }
-                readonly passwordChangedAt: {
-                  readonly column: "passwordChangedAt"
-                }
+                readonly passwordChangedAt: { readonly column: "passwordChangedAt" }
                 readonly passwordHash: { readonly column: "passwordHash" }
                 readonly permissions: { readonly column: "permissions" }
                 readonly publicKey: { readonly column: "publicKey" }
@@ -36334,17 +31990,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly blockedId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly blockerId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -36355,18 +32005,12 @@ type ContractBase = Omit<
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
             }
             readonly relations: {
               readonly blocked: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -36375,10 +32019,7 @@ type ContractBase = Omit<
                 }
               }
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -36402,17 +32043,11 @@ type ContractBase = Omit<
             readonly fields: {
               readonly completedCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly countryDistribution: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly createdAt: {
                 readonly nullable: false
@@ -36423,143 +32058,83 @@ type ContractBase = Omit<
               }
               readonly currentCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly customStats: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly droppedCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly formatDistribution: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly genreDistribution: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly id: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly meanScore: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly mediaType: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly onHoldCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly planningCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly releaseYearDistribution: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly scoreDistribution: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly staffDistribution: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly standardDeviation: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/float8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/float8@1" }
               }
               readonly studioDistribution: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly tagDistribution: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
               readonly totalCount: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly totalRewatches: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly totalTimeMinutes: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int8@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int8@1" }
               }
               readonly totalUnits: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/int4@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/int4@1" }
               }
               readonly updatedAt: {
                 readonly nullable: false
@@ -36570,25 +32145,16 @@ type ContractBase = Omit<
               }
               readonly userId: {
                 readonly nullable: false
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/text@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/text@1" }
               }
               readonly voiceActorDistribution: {
                 readonly nullable: true
-                readonly type: {
-                  readonly kind: "scalar"
-                  readonly codecId: "pg/json@1"
-                }
+                readonly type: { readonly kind: "scalar"; readonly codecId: "pg/json@1" }
               }
             }
             readonly relations: {
               readonly user: {
-                readonly to: {
-                  readonly namespace: "public" & NamespaceId
-                  readonly model: "User"
-                }
+                readonly to: { readonly namespace: "public" & NamespaceId; readonly model: "User" }
                 readonly cardinality: "N:1"
                 readonly nullable: false
                 readonly on: {
@@ -36602,51 +32168,31 @@ type ContractBase = Omit<
               readonly namespaceId: "public"
               readonly fields: {
                 readonly completedCount: { readonly column: "completedCount" }
-                readonly countryDistribution: {
-                  readonly column: "countryDistribution"
-                }
+                readonly countryDistribution: { readonly column: "countryDistribution" }
                 readonly createdAt: { readonly column: "createdAt" }
                 readonly currentCount: { readonly column: "currentCount" }
                 readonly customStats: { readonly column: "customStats" }
                 readonly droppedCount: { readonly column: "droppedCount" }
-                readonly formatDistribution: {
-                  readonly column: "formatDistribution"
-                }
-                readonly genreDistribution: {
-                  readonly column: "genreDistribution"
-                }
+                readonly formatDistribution: { readonly column: "formatDistribution" }
+                readonly genreDistribution: { readonly column: "genreDistribution" }
                 readonly id: { readonly column: "id" }
                 readonly meanScore: { readonly column: "meanScore" }
                 readonly mediaType: { readonly column: "mediaType" }
                 readonly onHoldCount: { readonly column: "onHoldCount" }
                 readonly planningCount: { readonly column: "planningCount" }
-                readonly releaseYearDistribution: {
-                  readonly column: "releaseYearDistribution"
-                }
-                readonly scoreDistribution: {
-                  readonly column: "scoreDistribution"
-                }
-                readonly staffDistribution: {
-                  readonly column: "staffDistribution"
-                }
-                readonly standardDeviation: {
-                  readonly column: "standardDeviation"
-                }
-                readonly studioDistribution: {
-                  readonly column: "studioDistribution"
-                }
+                readonly releaseYearDistribution: { readonly column: "releaseYearDistribution" }
+                readonly scoreDistribution: { readonly column: "scoreDistribution" }
+                readonly staffDistribution: { readonly column: "staffDistribution" }
+                readonly standardDeviation: { readonly column: "standardDeviation" }
+                readonly studioDistribution: { readonly column: "studioDistribution" }
                 readonly tagDistribution: { readonly column: "tagDistribution" }
                 readonly totalCount: { readonly column: "totalCount" }
                 readonly totalRewatches: { readonly column: "totalRewatches" }
-                readonly totalTimeMinutes: {
-                  readonly column: "totalTimeMinutes"
-                }
+                readonly totalTimeMinutes: { readonly column: "totalTimeMinutes" }
                 readonly totalUnits: { readonly column: "totalUnits" }
                 readonly updatedAt: { readonly column: "updatedAt" }
                 readonly userId: { readonly column: "userId" }
-                readonly voiceActorDistribution: {
-                  readonly column: "voiceActorDistribution"
-                }
+                readonly voiceActorDistribution: { readonly column: "voiceActorDistribution" }
               }
             }
           }
@@ -36655,65 +32201,23 @@ type ContractBase = Omit<
           readonly ActivityType: {
             readonly codecId: "pg/text@1"
             readonly members: readonly [
-              {
-                readonly name: "LIST_ITEM_ADDED"
-                readonly value: "LIST_ITEM_ADDED"
-              },
-              {
-                readonly name: "LIST_STATUS_UPDATED"
-                readonly value: "LIST_STATUS_UPDATED"
-              },
-              {
-                readonly name: "LIST_PROGRESS_UPDATED"
-                readonly value: "LIST_PROGRESS_UPDATED"
-              },
-              {
-                readonly name: "LIST_SCORE_UPDATED"
-                readonly value: "LIST_SCORE_UPDATED"
-              },
-              {
-                readonly name: "LIST_COMPLETED"
-                readonly value: "LIST_COMPLETED"
-              },
-              {
-                readonly name: "LIST_REWATCH_STARTED"
-                readonly value: "LIST_REWATCH_STARTED"
-              },
-              {
-                readonly name: "LIST_ITEM_REMOVED"
-                readonly value: "LIST_ITEM_REMOVED"
-              },
-              {
-                readonly name: "REVIEW_POSTED"
-                readonly value: "REVIEW_POSTED"
-              },
+              { readonly name: "LIST_ITEM_ADDED"; readonly value: "LIST_ITEM_ADDED" },
+              { readonly name: "LIST_STATUS_UPDATED"; readonly value: "LIST_STATUS_UPDATED" },
+              { readonly name: "LIST_PROGRESS_UPDATED"; readonly value: "LIST_PROGRESS_UPDATED" },
+              { readonly name: "LIST_SCORE_UPDATED"; readonly value: "LIST_SCORE_UPDATED" },
+              { readonly name: "LIST_COMPLETED"; readonly value: "LIST_COMPLETED" },
+              { readonly name: "LIST_REWATCH_STARTED"; readonly value: "LIST_REWATCH_STARTED" },
+              { readonly name: "LIST_ITEM_REMOVED"; readonly value: "LIST_ITEM_REMOVED" },
+              { readonly name: "REVIEW_POSTED"; readonly value: "REVIEW_POSTED" },
               { readonly name: "REVIEW_VOTED"; readonly value: "REVIEW_VOTED" },
-              {
-                readonly name: "RECOMMENDATION_POSTED"
-                readonly value: "RECOMMENDATION_POSTED"
-              },
-              {
-                readonly name: "WATCHLIST_CREATED"
-                readonly value: "WATCHLIST_CREATED"
-              },
-              {
-                readonly name: "CUSTOM_LIST_CREATED"
-                readonly value: "CUSTOM_LIST_CREATED"
-              },
-              {
-                readonly name: "FAVORITE_ADDED"
-                readonly value: "FAVORITE_ADDED"
-              },
-              {
-                readonly name: "FAVORITE_REMOVED"
-                readonly value: "FAVORITE_REMOVED"
-              },
+              { readonly name: "RECOMMENDATION_POSTED"; readonly value: "RECOMMENDATION_POSTED" },
+              { readonly name: "WATCHLIST_CREATED"; readonly value: "WATCHLIST_CREATED" },
+              { readonly name: "CUSTOM_LIST_CREATED"; readonly value: "CUSTOM_LIST_CREATED" },
+              { readonly name: "FAVORITE_ADDED"; readonly value: "FAVORITE_ADDED" },
+              { readonly name: "FAVORITE_REMOVED"; readonly value: "FAVORITE_REMOVED" },
               { readonly name: "FRIEND_ADDED"; readonly value: "FRIEND_ADDED" },
               { readonly name: "STATUS_POST"; readonly value: "STATUS_POST" },
-              {
-                readonly name: "USER_MILESTONE"
-                readonly value: "USER_MILESTONE"
-              },
+              { readonly name: "USER_MILESTONE"; readonly value: "USER_MILESTONE" },
             ]
           }
           readonly AnimeFormat: {
@@ -36755,10 +32259,7 @@ type ContractBase = Omit<
               { readonly name: "LIVE_ACTION"; readonly value: "LIVE_ACTION" },
               { readonly name: "GAME"; readonly value: "GAME" },
               { readonly name: "COMIC"; readonly value: "COMIC" },
-              {
-                readonly name: "MULTIMEDIA_PROJECT"
-                readonly value: "MULTIMEDIA_PROJECT"
-              },
+              { readonly name: "MULTIMEDIA_PROJECT"; readonly value: "MULTIMEDIA_PROJECT" },
               { readonly name: "PICTURE_BOOK"; readonly value: "PICTURE_BOOK" },
               { readonly name: "UNKNOWN"; readonly value: "UNKNOWN" },
             ]
@@ -36940,15 +32441,9 @@ type ContractBase = Omit<
             readonly codecId: "pg/text@1"
             readonly members: readonly [
               { readonly name: "INFO"; readonly value: "INFO" },
-              {
-                readonly name: "ACTION_CONFIRM"
-                readonly value: "ACTION_CONFIRM"
-              },
+              { readonly name: "ACTION_CONFIRM"; readonly value: "ACTION_CONFIRM" },
               { readonly name: "ACTION_INPUT"; readonly value: "ACTION_INPUT" },
-              {
-                readonly name: "ACTION_SELECT"
-                readonly value: "ACTION_SELECT"
-              },
+              { readonly name: "ACTION_SELECT"; readonly value: "ACTION_SELECT" },
             ]
           }
           readonly PassCipherType: {
@@ -37011,47 +32506,26 @@ type ContractBase = Omit<
             readonly codecId: "pg/text@1"
             readonly members: readonly [
               { readonly name: "DIRECTOR"; readonly value: "DIRECTOR" },
-              {
-                readonly name: "EPISODE_DIRECTOR"
-                readonly value: "EPISODE_DIRECTOR"
-              },
+              { readonly name: "EPISODE_DIRECTOR"; readonly value: "EPISODE_DIRECTOR" },
               {
                 readonly name: "CHIEF_ANIMATION_DIRECTOR"
                 readonly value: "CHIEF_ANIMATION_DIRECTOR"
               },
-              {
-                readonly name: "CHARACTER_DESIGN"
-                readonly value: "CHARACTER_DESIGN"
-              },
+              { readonly name: "CHARACTER_DESIGN"; readonly value: "CHARACTER_DESIGN" },
               { readonly name: "ART_DIRECTOR"; readonly value: "ART_DIRECTOR" },
               { readonly name: "COMPOSER"; readonly value: "COMPOSER" },
-              {
-                readonly name: "SOUND_DIRECTOR"
-                readonly value: "SOUND_DIRECTOR"
-              },
-              {
-                readonly name: "ORIGINAL_CREATOR"
-                readonly value: "ORIGINAL_CREATOR"
-              },
+              { readonly name: "SOUND_DIRECTOR"; readonly value: "SOUND_DIRECTOR" },
+              { readonly name: "ORIGINAL_CREATOR"; readonly value: "ORIGINAL_CREATOR" },
               { readonly name: "SCRIPT"; readonly value: "SCRIPT" },
-              {
-                readonly name: "KEY_ANIMATION"
-                readonly value: "KEY_ANIMATION"
-              },
+              { readonly name: "KEY_ANIMATION"; readonly value: "KEY_ANIMATION" },
               { readonly name: "COLOR_DESIGN"; readonly value: "COLOR_DESIGN" },
               { readonly name: "PRODUCER"; readonly value: "PRODUCER" },
-              {
-                readonly name: "EXECUTIVE_PRODUCER"
-                readonly value: "EXECUTIVE_PRODUCER"
-              },
+              { readonly name: "EXECUTIVE_PRODUCER"; readonly value: "EXECUTIVE_PRODUCER" },
               { readonly name: "AUTHOR"; readonly value: "AUTHOR" },
               { readonly name: "ILLUSTRATOR"; readonly value: "ILLUSTRATOR" },
               { readonly name: "CAST"; readonly value: "CAST" },
               { readonly name: "ARTIST"; readonly value: "ARTIST" },
-              {
-                readonly name: "FEATURED_ARTIST"
-                readonly value: "FEATURED_ARTIST"
-              },
+              { readonly name: "FEATURED_ARTIST"; readonly value: "FEATURED_ARTIST" },
               { readonly name: "LYRICIST"; readonly value: "LYRICIST" },
               { readonly name: "ARRANGER"; readonly value: "ARRANGER" },
               { readonly name: "OTHER"; readonly value: "OTHER" },
@@ -37060,62 +32534,23 @@ type ContractBase = Omit<
         }
         readonly enumMemberTypes?: {
           readonly ActivityType: readonly [
-            {
-              readonly name: "LIST_ITEM_ADDED"
-              readonly value: "LIST_ITEM_ADDED"
-            },
-            {
-              readonly name: "LIST_STATUS_UPDATED"
-              readonly value: "LIST_STATUS_UPDATED"
-            },
-            {
-              readonly name: "LIST_PROGRESS_UPDATED"
-              readonly value: "LIST_PROGRESS_UPDATED"
-            },
-            {
-              readonly name: "LIST_SCORE_UPDATED"
-              readonly value: "LIST_SCORE_UPDATED"
-            },
-            {
-              readonly name: "LIST_COMPLETED"
-              readonly value: "LIST_COMPLETED"
-            },
-            {
-              readonly name: "LIST_REWATCH_STARTED"
-              readonly value: "LIST_REWATCH_STARTED"
-            },
-            {
-              readonly name: "LIST_ITEM_REMOVED"
-              readonly value: "LIST_ITEM_REMOVED"
-            },
+            { readonly name: "LIST_ITEM_ADDED"; readonly value: "LIST_ITEM_ADDED" },
+            { readonly name: "LIST_STATUS_UPDATED"; readonly value: "LIST_STATUS_UPDATED" },
+            { readonly name: "LIST_PROGRESS_UPDATED"; readonly value: "LIST_PROGRESS_UPDATED" },
+            { readonly name: "LIST_SCORE_UPDATED"; readonly value: "LIST_SCORE_UPDATED" },
+            { readonly name: "LIST_COMPLETED"; readonly value: "LIST_COMPLETED" },
+            { readonly name: "LIST_REWATCH_STARTED"; readonly value: "LIST_REWATCH_STARTED" },
+            { readonly name: "LIST_ITEM_REMOVED"; readonly value: "LIST_ITEM_REMOVED" },
             { readonly name: "REVIEW_POSTED"; readonly value: "REVIEW_POSTED" },
             { readonly name: "REVIEW_VOTED"; readonly value: "REVIEW_VOTED" },
-            {
-              readonly name: "RECOMMENDATION_POSTED"
-              readonly value: "RECOMMENDATION_POSTED"
-            },
-            {
-              readonly name: "WATCHLIST_CREATED"
-              readonly value: "WATCHLIST_CREATED"
-            },
-            {
-              readonly name: "CUSTOM_LIST_CREATED"
-              readonly value: "CUSTOM_LIST_CREATED"
-            },
-            {
-              readonly name: "FAVORITE_ADDED"
-              readonly value: "FAVORITE_ADDED"
-            },
-            {
-              readonly name: "FAVORITE_REMOVED"
-              readonly value: "FAVORITE_REMOVED"
-            },
+            { readonly name: "RECOMMENDATION_POSTED"; readonly value: "RECOMMENDATION_POSTED" },
+            { readonly name: "WATCHLIST_CREATED"; readonly value: "WATCHLIST_CREATED" },
+            { readonly name: "CUSTOM_LIST_CREATED"; readonly value: "CUSTOM_LIST_CREATED" },
+            { readonly name: "FAVORITE_ADDED"; readonly value: "FAVORITE_ADDED" },
+            { readonly name: "FAVORITE_REMOVED"; readonly value: "FAVORITE_REMOVED" },
             { readonly name: "FRIEND_ADDED"; readonly value: "FRIEND_ADDED" },
             { readonly name: "STATUS_POST"; readonly value: "STATUS_POST" },
-            {
-              readonly name: "USER_MILESTONE"
-              readonly value: "USER_MILESTONE"
-            },
+            { readonly name: "USER_MILESTONE"; readonly value: "USER_MILESTONE" },
           ]
           readonly AnimeFormat: readonly [
             { readonly name: "TV"; readonly value: "TV" },
@@ -37148,10 +32583,7 @@ type ContractBase = Omit<
             { readonly name: "LIVE_ACTION"; readonly value: "LIVE_ACTION" },
             { readonly name: "GAME"; readonly value: "GAME" },
             { readonly name: "COMIC"; readonly value: "COMIC" },
-            {
-              readonly name: "MULTIMEDIA_PROJECT"
-              readonly value: "MULTIMEDIA_PROJECT"
-            },
+            { readonly name: "MULTIMEDIA_PROJECT"; readonly value: "MULTIMEDIA_PROJECT" },
             { readonly name: "PICTURE_BOOK"; readonly value: "PICTURE_BOOK" },
             { readonly name: "UNKNOWN"; readonly value: "UNKNOWN" },
           ]
@@ -37282,21 +32714,12 @@ type ContractBase = Omit<
           ]
           readonly NotificationType: readonly [
             { readonly name: "INFO"; readonly value: "INFO" },
-            {
-              readonly name: "ACTION_CONFIRM"
-              readonly value: "ACTION_CONFIRM"
-            },
+            { readonly name: "ACTION_CONFIRM"; readonly value: "ACTION_CONFIRM" },
             { readonly name: "ACTION_INPUT"; readonly value: "ACTION_INPUT" },
             { readonly name: "ACTION_SELECT"; readonly value: "ACTION_SELECT" },
           ]
           readonly PassCipherType: readonly [{ readonly name: "LOGIN"; readonly value: "LOGIN" }, { readonly name: "SSH_KEY"; readonly value: "SSH_KEY" }]
-          readonly PassRepromptType: readonly [
-            { readonly name: "NONE"; readonly value: "NONE" },
-            {
-              readonly name: "REQUIRE_MASTER_PASSWORD"
-              readonly value: "REQUIRE_MASTER_PASSWORD"
-            },
-          ]
+          readonly PassRepromptType: readonly [{ readonly name: "NONE"; readonly value: "NONE" }, { readonly name: "REQUIRE_MASTER_PASSWORD"; readonly value: "REQUIRE_MASTER_PASSWORD" }]
           readonly RecommendationVoteType: readonly [{ readonly name: "UPVOTE"; readonly value: "UPVOTE" }, { readonly name: "DOWNVOTE"; readonly value: "DOWNVOTE" }]
           readonly RelationType: readonly [
             { readonly name: "PREQUEL"; readonly value: "PREQUEL" },
@@ -37323,44 +32746,26 @@ type ContractBase = Omit<
           readonly SshKeyType: readonly [{ readonly name: "ED25519"; readonly value: "ED25519" }, { readonly name: "RSA_2048"; readonly value: "RSA_2048" }, { readonly name: "RSA_4096"; readonly value: "RSA_4096" }]
           readonly StaffRole: readonly [
             { readonly name: "DIRECTOR"; readonly value: "DIRECTOR" },
-            {
-              readonly name: "EPISODE_DIRECTOR"
-              readonly value: "EPISODE_DIRECTOR"
-            },
+            { readonly name: "EPISODE_DIRECTOR"; readonly value: "EPISODE_DIRECTOR" },
             {
               readonly name: "CHIEF_ANIMATION_DIRECTOR"
               readonly value: "CHIEF_ANIMATION_DIRECTOR"
             },
-            {
-              readonly name: "CHARACTER_DESIGN"
-              readonly value: "CHARACTER_DESIGN"
-            },
+            { readonly name: "CHARACTER_DESIGN"; readonly value: "CHARACTER_DESIGN" },
             { readonly name: "ART_DIRECTOR"; readonly value: "ART_DIRECTOR" },
             { readonly name: "COMPOSER"; readonly value: "COMPOSER" },
-            {
-              readonly name: "SOUND_DIRECTOR"
-              readonly value: "SOUND_DIRECTOR"
-            },
-            {
-              readonly name: "ORIGINAL_CREATOR"
-              readonly value: "ORIGINAL_CREATOR"
-            },
+            { readonly name: "SOUND_DIRECTOR"; readonly value: "SOUND_DIRECTOR" },
+            { readonly name: "ORIGINAL_CREATOR"; readonly value: "ORIGINAL_CREATOR" },
             { readonly name: "SCRIPT"; readonly value: "SCRIPT" },
             { readonly name: "KEY_ANIMATION"; readonly value: "KEY_ANIMATION" },
             { readonly name: "COLOR_DESIGN"; readonly value: "COLOR_DESIGN" },
             { readonly name: "PRODUCER"; readonly value: "PRODUCER" },
-            {
-              readonly name: "EXECUTIVE_PRODUCER"
-              readonly value: "EXECUTIVE_PRODUCER"
-            },
+            { readonly name: "EXECUTIVE_PRODUCER"; readonly value: "EXECUTIVE_PRODUCER" },
             { readonly name: "AUTHOR"; readonly value: "AUTHOR" },
             { readonly name: "ILLUSTRATOR"; readonly value: "ILLUSTRATOR" },
             { readonly name: "CAST"; readonly value: "CAST" },
             { readonly name: "ARTIST"; readonly value: "ARTIST" },
-            {
-              readonly name: "FEATURED_ARTIST"
-              readonly value: "FEATURED_ARTIST"
-            },
+            { readonly name: "FEATURED_ARTIST"; readonly value: "FEATURED_ARTIST" },
             { readonly name: "LYRICIST"; readonly value: "LYRICIST" },
             { readonly name: "ARRANGER"; readonly value: "ARRANGER" },
             { readonly name: "OTHER"; readonly value: "OTHER" },
@@ -37397,10 +32802,7 @@ type ContractBase = Omit<
     readonly mutations: {
       readonly defaults: readonly [
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ActivityLike"
             readonly field: "id"
@@ -37408,10 +32810,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ActivityLog"
             readonly field: "id"
@@ -37419,14 +32818,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ActivityLog"
             readonly field: "updatedAt"
@@ -37434,10 +32827,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ActivityReply"
             readonly field: "id"
@@ -37445,14 +32835,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ActivityReply"
             readonly field: "updatedAt"
@@ -37460,14 +32844,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Anime"
             readonly field: "updatedAt"
@@ -37475,14 +32853,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "AnimeAiringSchedule"
             readonly field: "updatedAt"
@@ -37490,14 +32862,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "AnimeEpisode"
             readonly field: "updatedAt"
@@ -37505,14 +32871,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "AnimeList"
             readonly field: "updatedAt"
@@ -37520,14 +32880,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "AnimeReview"
             readonly field: "updatedAt"
@@ -37535,10 +32889,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ApiKey"
             readonly field: "id"
@@ -37546,14 +32897,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ApiKey"
             readonly field: "updatedAt"
@@ -37561,14 +32906,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Book"
             readonly field: "updatedAt"
@@ -37576,14 +32915,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "BookList"
             readonly field: "updatedAt"
@@ -37591,14 +32924,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "BookReview"
             readonly field: "updatedAt"
@@ -37606,10 +32933,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Bookmark"
             readonly field: "id"
@@ -37617,14 +32941,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Bookmark"
             readonly field: "updatedAt"
@@ -37632,14 +32950,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Character"
             readonly field: "updatedAt"
@@ -37647,10 +32959,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Connection"
             readonly field: "id"
@@ -37658,14 +32967,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Connection"
             readonly field: "updatedAt"
@@ -37673,10 +32976,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "CustomList"
             readonly field: "id"
@@ -37684,14 +32984,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "CustomList"
             readonly field: "updatedAt"
@@ -37699,10 +32993,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "CustomListCollaborator"
             readonly field: "id"
@@ -37710,10 +33001,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "CustomListEntry"
             readonly field: "id"
@@ -37721,10 +33009,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Favorite"
             readonly field: "id"
@@ -37732,10 +33017,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Friend"
             readonly field: "id"
@@ -37743,14 +33025,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Friend"
             readonly field: "updatedAt"
@@ -37758,10 +33034,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "FriendRequest"
             readonly field: "id"
@@ -37769,14 +33042,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "FriendRequest"
             readonly field: "updatedAt"
@@ -37784,14 +33051,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Game"
             readonly field: "updatedAt"
@@ -37799,14 +33060,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "GameList"
             readonly field: "updatedAt"
@@ -37814,14 +33069,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "GameReview"
             readonly field: "updatedAt"
@@ -37829,14 +33078,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Genre"
             readonly field: "updatedAt"
@@ -37844,10 +33087,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ListComment"
             readonly field: "id"
@@ -37855,14 +33095,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ListComment"
             readonly field: "updatedAt"
@@ -37870,10 +33104,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ListCommentReply"
             readonly field: "id"
@@ -37881,14 +33112,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ListCommentReply"
             readonly field: "updatedAt"
@@ -37896,10 +33121,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ListExportShare"
             readonly field: "id"
@@ -37907,14 +33129,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ListExportShare"
             readonly field: "updatedAt"
@@ -37922,10 +33138,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "nanoid"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "nanoid"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "LynxBanHistory"
             readonly field: "id"
@@ -37933,10 +33146,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "nanoid"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "nanoid"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "LynxClearBatch"
             readonly field: "id"
@@ -37944,10 +33154,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "nanoid"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "nanoid"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "LynxClearedMessage"
             readonly field: "id"
@@ -37955,10 +33162,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "nanoid"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "nanoid"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "LynxCommandUsage"
             readonly field: "id"
@@ -37966,10 +33170,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "nanoid"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "nanoid"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "LynxKickHistory"
             readonly field: "id"
@@ -37977,14 +33178,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "LynxRewindConfig"
             readonly field: "updatedAt"
@@ -37992,10 +33187,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "nanoid"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "nanoid"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "LynxUserYearlyStats"
             readonly field: "id"
@@ -38003,14 +33195,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "LynxUserYearlyStats"
             readonly field: "updatedAt"
@@ -38018,10 +33204,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "nanoid"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "nanoid"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "LynxVoiceSession"
             readonly field: "id"
@@ -38029,14 +33212,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Manga"
             readonly field: "updatedAt"
@@ -38044,14 +33221,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "MangaList"
             readonly field: "updatedAt"
@@ -38059,14 +33230,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "MangaReview"
             readonly field: "updatedAt"
@@ -38074,14 +33239,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "MediaRecommendation"
             readonly field: "updatedAt"
@@ -38089,14 +33248,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "MediaRecommendationVote"
             readonly field: "updatedAt"
@@ -38104,14 +33257,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Movie"
             readonly field: "updatedAt"
@@ -38119,14 +33266,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "MovieList"
             readonly field: "updatedAt"
@@ -38134,14 +33275,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "MovieReview"
             readonly field: "updatedAt"
@@ -38149,14 +33284,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Music"
             readonly field: "updatedAt"
@@ -38164,14 +33293,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "MusicList"
             readonly field: "updatedAt"
@@ -38179,14 +33302,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "MusicReview"
             readonly field: "updatedAt"
@@ -38194,10 +33311,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Notification"
             readonly field: "id"
@@ -38205,14 +33319,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Notification"
             readonly field: "updatedAt"
@@ -38220,10 +33328,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "OAuthAccessToken"
             readonly field: "id"
@@ -38231,10 +33336,24 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
+          readonly ref: {
+            readonly entry: "OAuthAccount"
+            readonly field: "id"
+            readonly namespace: "public"
           }
+        },
+        {
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly ref: {
+            readonly entry: "OAuthAccount"
+            readonly field: "updatedAt"
+            readonly namespace: "public"
+          }
+        },
+        {
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "OAuthAuthorizationCode"
             readonly field: "id"
@@ -38242,10 +33361,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "OAuthClient"
             readonly field: "id"
@@ -38253,14 +33369,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "OAuthClient"
             readonly field: "updatedAt"
@@ -38268,10 +33378,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "OAuthConsent"
             readonly field: "id"
@@ -38279,14 +33386,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "OAuthConsent"
             readonly field: "updatedAt"
@@ -38294,10 +33395,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "OAuthRefreshToken"
             readonly field: "id"
@@ -38305,14 +33403,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Other"
             readonly field: "updatedAt"
@@ -38320,10 +33412,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "OtherList"
             readonly field: "id"
@@ -38331,14 +33420,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "OtherList"
             readonly field: "updatedAt"
@@ -38346,10 +33429,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "PassCipher"
             readonly field: "id"
@@ -38357,14 +33437,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "PassCipher"
             readonly field: "updatedAt"
@@ -38372,10 +33446,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Passkey"
             readonly field: "id"
@@ -38383,14 +33454,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Person"
             readonly field: "updatedAt"
@@ -38398,10 +33463,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ReliquaryBookmark"
             readonly field: "id"
@@ -38409,10 +33471,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ReliquaryCollaborator"
             readonly field: "id"
@@ -38420,10 +33479,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ReliquaryDoc"
             readonly field: "id"
@@ -38431,14 +33487,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ReliquaryDoc"
             readonly field: "updatedAt"
@@ -38446,10 +33496,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ReliquaryPage"
             readonly field: "id"
@@ -38457,14 +33504,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ReliquaryPage"
             readonly field: "updatedAt"
@@ -38472,10 +33513,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ReliquaryRecentVisit"
             readonly field: "id"
@@ -38483,14 +33521,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "ReviewVote"
             readonly field: "updatedAt"
@@ -38498,10 +33530,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "SearchHistory"
             readonly field: "id"
@@ -38509,14 +33538,16 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
+          readonly ref: {
+            readonly entry: "Session"
+            readonly field: "id"
+            readonly namespace: "public"
           }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+        },
+        {
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Studio"
             readonly field: "updatedAt"
@@ -38524,14 +33555,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Tag"
             readonly field: "updatedAt"
@@ -38539,14 +33564,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "Tv"
             readonly field: "updatedAt"
@@ -38554,14 +33573,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "TvEpisode"
             readonly field: "updatedAt"
@@ -38569,14 +33582,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "TvList"
             readonly field: "updatedAt"
@@ -38584,14 +33591,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "TvReview"
             readonly field: "updatedAt"
@@ -38599,14 +33600,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "TvSeason"
             readonly field: "updatedAt"
@@ -38614,14 +33609,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "TvSeasonProgress"
             readonly field: "updatedAt"
@@ -38629,10 +33618,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "User"
             readonly field: "id"
@@ -38640,14 +33626,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "User"
             readonly field: "updatedAt"
@@ -38655,10 +33635,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "UserBlock"
             readonly field: "id"
@@ -38666,10 +33643,7 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "uuidv4"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "uuidv4"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "UserStats"
             readonly field: "id"
@@ -38677,14 +33651,8 @@ type ContractBase = Omit<
           }
         },
         {
-          readonly onCreate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
-          readonly onUpdate: {
-            readonly id: "timestampNow"
-            readonly kind: "generator"
-          }
+          readonly onCreate: { readonly id: "timestampNow"; readonly kind: "generator" }
+          readonly onUpdate: { readonly id: "timestampNow"; readonly kind: "generator" }
           readonly ref: {
             readonly entry: "UserStats"
             readonly field: "updatedAt"

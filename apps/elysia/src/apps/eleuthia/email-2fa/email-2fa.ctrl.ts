@@ -1,9 +1,10 @@
-import { TIME, HTTP_STATUS } from "../../../constants"
+import { HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { session } from "../../../core/plugins/session"
+import { setSessionCookies } from "../../../core/utils/session-cookies"
+import type { SessionCookieBag } from "../../../core/utils/session-cookies"
 import { EleuthiaEmail2faModel } from "./email-2fa.model"
 import { EleuthiaEmail2faServ } from "./email-2fa.serv"
-import { getDomainConfig } from "../../../core/utils/domain"
 
 export const eleuthiaEmail2fa = new Elysia({
   prefix: "/eleuthia/auth/twofactor/email",
@@ -76,19 +77,13 @@ export const eleuthiaEmail2fa = new Elysia({
         [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaEmail2faModel.validationError,
       },
     },
-    async ({ body, session: userSession, cookie: { session: sessionCookie } }) => {
+    async ({ body, request, session: userSession, cookie }) => {
       const user = userSession.getUser()
-      const res = await EleuthiaEmail2faServ.verifyEmail2fa(user?.id, body)
-      if ("token" in res && res.token && sessionCookie) {
-        const { isSecure, cookieDomain } = getDomainConfig()
-        sessionCookie.set({
-          value: res.token,
-          httpOnly: true,
-          sameSite: "lax",
-          path: "/",
-          secure: isSecure,
-          maxAge: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
-          ...(cookieDomain ? { domain: cookieDomain } : {}),
+      const res = await EleuthiaEmail2faServ.verifyEmail2fa(user?.id, body, request)
+      if ("token" in res && res.token && "refreshToken" in res && res.refreshToken) {
+        setSessionCookies(cookie as unknown as SessionCookieBag, {
+          accessToken: res.token,
+          refreshToken: res.refreshToken,
         })
       }
       return res

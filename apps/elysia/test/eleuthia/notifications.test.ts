@@ -4,7 +4,7 @@ import { Elysia, ValidationError } from "elysia"
 import { eleuthiaNotifications } from "../../src/apps/eleuthia/notifications/notifications.ctrl"
 import { EleuthiaNotificationsServ } from "../../src/apps/eleuthia/notifications/notifications.serv"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import { signUserJwt } from "../../src/core/utils/auth-crypto"
+import { createTestSessionToken as signUserJwt } from "../_helpers/mock-auth"
 import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------

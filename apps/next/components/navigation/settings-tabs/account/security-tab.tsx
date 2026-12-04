@@ -11,6 +11,8 @@ import { PasskeysCard } from "./security/passkeys-card"
 import { Email2faCard } from "./security/email-2fa-card"
 import { Totp2faCard } from "./security/totp-2fa-card"
 import { QuickConnectCard } from "./security/quick-connect-card"
+import { SessionsCard } from "./security/sessions-card"
+import { OAuthAccountsCard } from "./security/oauth-accounts-card"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
@@ -86,6 +88,8 @@ export function SecuritySettingsTab({ setFooterContent }: SettingsTabProps): Rea
       setPasswordSuccess(t("passwordUpdated"))
       toast.success(t("passwordUpdated"))
       handleClearPassword()
+      window.dispatchEvent(new Event("iris-session-expired"))
+      window.location.href = "/eleuthia/auth/login"
     } catch (err: any) {
       console.error("[Security] Password update error:", err)
       setPasswordError(err.message || t("passwordUpdateFailed"))
@@ -135,6 +139,9 @@ export function SecuritySettingsTab({ setFooterContent }: SettingsTabProps): Rea
 
         handleClearPassword()
         toast.success(t("passwordUpdated"))
+        window.dispatchEvent(new Event("iris-session-expired"))
+        window.location.href = "/eleuthia/auth/login"
+        return
       }
 
       // 2. Process Email 2FA toggle if modified
@@ -223,6 +230,12 @@ export function SecuritySettingsTab({ setFooterContent }: SettingsTabProps): Rea
 
       {/* 5. Quick Connect Device Pairing */}
       <QuickConnectCard />
+
+      {/* 6. Active Sessions */}
+      <SessionsCard />
+
+      {/* 7. External OAuth Login Accounts */}
+      <OAuthAccountsCard />
     </div>
   )
 }

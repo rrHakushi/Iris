@@ -123,7 +123,7 @@ export class IrisAdapter extends BaseConnectionAdapter {
       expires_in?: number
       refresh_token?: string
       scope?: string
-    }>(`${host}/oauth/token`, {
+    }>(`${host}/elysia/eleuthia/oauth/token`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -166,7 +166,7 @@ export class IrisAdapter extends BaseConnectionAdapter {
       expires_in?: number
       refresh_token?: string
       scope?: string
-    }>(`${host}/oauth/token`, {
+    }>(`${host}/elysia/eleuthia/oauth/token`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -204,7 +204,7 @@ export class IrisAdapter extends BaseConnectionAdapter {
       email?: string
       picture?: string
       avatarUrl?: string
-    }>(`${host}/oauth/userinfo`, {
+    }>(`${host}/elysia/eleuthia/oauth/userinfo`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },

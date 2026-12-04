@@ -82,10 +82,10 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
    * Verify and consume a single-use backup recovery code.
    * Supports both active login challenges (via mfaTicket) and authenticated verification.
    */
-  static async verifyCode(userId: string | null | undefined, body: EleuthiaBackupCodesModel["verifyBody"]) {
+  static async verifyCode(userId: string | null | undefined, body: EleuthiaBackupCodesModel["verifyBody"], request?: Request) {
     // 1. Unauthenticated Login Challenge Flow via mfaTicket
     if (body.mfaTicket) {
-      const ticketData = await cache.get<{ userId: string }>(`auth:mfa-ticket:${body.mfaTicket}`)
+      const ticketData = await cache.get<{ userId: string; authMethod?: string }>(`eleuthia:auth:mfa-ticket:${body.mfaTicket}`)
       if (!ticketData?.userId) {
         throw new BadRequest("Invalid or expired MFA session ticket.")
       }
@@ -105,10 +105,10 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
       const matchedIndex = await verifyBackupCode(body.code, user.backupCodes)
 
       if (matchedIndex === -1) {
-        const attemptKey = `auth:mfa-ticket:attempts:${body.mfaTicket}`
+        const attemptKey = `eleuthia:auth:mfa-ticket:attempts:${body.mfaTicket}`
         const attempts = (await cache.get<number>(attemptKey)) || 0
         if (attempts >= ELEUTHIA_MFA.MAX_CODE_ATTEMPTS) {
-          await cache.del(`auth:mfa-ticket:${body.mfaTicket}`)
+          await cache.del(`eleuthia:auth:mfa-ticket:${body.mfaTicket}`)
           await cache.del(attemptKey)
           throw new Unauthorized("Too many failed verification attempts. Please log in again.")
         }
@@ -127,18 +127,18 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
       await EleuthiaBackupCodesServ.instance.clearMfaTicket(body.mfaTicket)
       await EleuthiaBackupCodesServ.instance.invalidateUserMfaCache(user.id)
 
-      // Issue authenticated JWT session token
+      // Issue authenticated server-backed session + refresh token
       const pwdChangedAt = toDate(user.passwordChangedAt)
-      const token = await EleuthiaBackupCodesServ.instance.issueMfaSessionToken({
-        ...user,
-        passwordChangedAt: pwdChangedAt,
-      })
+      const issued = await EleuthiaBackupCodesServ.instance.issueMfaSession(user.id, request ?? new Request("http://localhost"), ticketData.authMethod)
 
       return {
         success: true,
         message: "Backup code verified successfully",
         remainingCount: updatedCodes.length,
-        token,
+        token: issued.accessToken,
+        refreshToken: issued.refreshToken,
+        accessExpiresAt: issued.accessExpiresAt,
+        sessionId: issued.sessionId,
         user: {
           id: user.id,
           username: user.username.trim(),

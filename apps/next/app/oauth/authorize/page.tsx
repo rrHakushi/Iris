@@ -6,16 +6,9 @@ import { useSession } from "@/context/session-context"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Badge } from "@workspace/ui/components/badge"
-import { IconShieldCheck, IconAlertCircle, IconExternalLink, IconCheck, IconX, IconUser, IconMail, IconList, IconEdit, IconFlame, IconRefresh, IconLock } from "@tabler/icons-react"
+import { IconShieldCheck, IconAlertCircle, IconExternalLink, IconCheck, IconX } from "@tabler/icons-react"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
-
-interface ScopeItem {
-  scope: string
-  name: string
-  description: string
-  isDangerous?: boolean
-}
 
 interface ClientData {
   clientId: string
@@ -26,27 +19,6 @@ interface ClientData {
   isTrusted?: boolean
 }
 
-function getScopeIcon(scope: string): React.JSX.Element {
-  switch (scope) {
-    case "identify":
-    case "profile":
-      return <IconUser className="size-4 text-rose-500" />
-    case "email":
-      return <IconMail className="size-4 text-rose-500" />
-    case "lists:read":
-      return <IconList className="size-4 text-rose-500" />
-    case "lists:write":
-      return <IconEdit className="size-4 text-amber-500" />
-    case "activity:read":
-    case "activity:write":
-      return <IconFlame className="size-4 text-amber-500" />
-    case "offline_access":
-      return <IconRefresh className="size-4 text-rose-500" />
-    default:
-      return <IconLock className="size-4 text-rose-500" />
-  }
-}
-
 function OAuthAuthorizeContent(): React.JSX.Element {
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -54,8 +26,9 @@ function OAuthAuthorizeContent(): React.JSX.Element {
 
   const clientId = searchParams.get("client_id") || ""
   const redirectUri = searchParams.get("redirect_uri") || ""
-  const scope = searchParams.get("scope") || "identify profile"
+  const scope = searchParams.get("scope") || "openid profile email"
   const state = searchParams.get("state") || ""
+  const nonce = searchParams.get("nonce") || ""
   const codeChallenge = searchParams.get("code_challenge") || ""
   const codeChallengeMethod = searchParams.get("code_challenge_method") || ""
 
@@ -63,7 +36,6 @@ function OAuthAuthorizeContent(): React.JSX.Element {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [clientData, setClientData] = useState<ClientData | null>(null)
-  const [scopeDetails, setScopeDetails] = useState<ScopeItem[]>([])
 
   // Redirect to login if user is unauthenticated
   useEffect(() => {
@@ -88,6 +60,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
           redirect_uri: redirectUri,
           scope,
           state: state || undefined,
+          nonce: nonce || undefined,
           code_challenge: codeChallenge || undefined,
           code_challenge_method: codeChallengeMethod || undefined,
         },
@@ -103,19 +76,13 @@ function OAuthAuthorizeContent(): React.JSX.Element {
       const data = res.data
       if (data?.success && data.client) {
         setClientData(data.client)
-        const mappedScopes: ScopeItem[] = (data.requestedScopes || []).map((s: string) => ({
-          scope: s,
-          name: s,
-          description: `Access to ${s}`,
-        }))
-        setScopeDetails(mappedScopes)
       }
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to validate authorization request.")
     } finally {
       setIsLoading(false)
     }
-  }, [clientId, redirectUri, scope, state, codeChallenge, codeChallengeMethod])
+  }, [clientId, redirectUri, scope, state, nonce, codeChallenge, codeChallengeMethod])
 
   useEffect(() => {
     if (authStatus === "authenticated") {
@@ -133,6 +100,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
           redirect_uri: redirectUri,
           scope,
           state: state || undefined,
+          nonce: nonce || undefined,
           code_challenge: codeChallenge || undefined,
           code_challenge_method: codeChallengeMethod || undefined,
         },
@@ -239,26 +207,18 @@ function OAuthAuthorizeContent(): React.JSX.Element {
           <span className="font-medium text-foreground">@{authSession?.user?.username || "user"}</span>
         </div>
 
-        {/* Scope Permissions List */}
+        {/* Full Account Access Notice */}
         <div className="px-6 py-5">
-          <p className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Requested Permissions</p>
-          <div className="space-y-3">
-            {scopeDetails.map((s) => (
-              <div key={s.scope} className="flex items-start gap-3 rounded-xl border border-border/60 bg-muted/10 p-3 transition-colors hover:bg-muted/20">
-                <div className="mt-0.5 shrink-0">{getScopeIcon(s.scope)}</div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-foreground">{s.name}</span>
-                    {s.isDangerous && <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">Write</span>}
-                  </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{s.description}</p>
-                </div>
-              </div>
-            ))}
+          <div className="flex items-start gap-3 rounded-xl border border-border/60 bg-muted/10 p-3.5">
+            <IconShieldCheck className="mt-0.5 size-4.5 shrink-0 text-primary" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-foreground">Full Account Access</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">This application will be able to verify your identity and access your IRIS account data without scope restrictions.</p>
+            </div>
           </div>
 
-          <div className="mt-5 rounded-xl border border-border/40 bg-muted/20 p-3 text-[11px] leading-relaxed text-muted-foreground">
-            By clicking <strong className="text-foreground">Authorize</strong>, you allow this application to access the resources listed above. You can revoke access at any time in your IRIS Account Settings.
+          <div className="mt-4 rounded-xl border border-border/40 bg-muted/20 p-3 text-[11px] leading-relaxed text-muted-foreground">
+            By clicking <strong className="text-foreground">Authorize</strong>, you allow this application to access your account. You can revoke access at any time in your IRIS Account Settings.
           </div>
         </div>
 

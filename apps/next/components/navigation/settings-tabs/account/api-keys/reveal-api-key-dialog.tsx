@@ -33,14 +33,6 @@ export function RevealApiKeyDialog({ isOpen, onOpenChange, rawKey, apiKey, isReg
     }
   }
 
-  const formattedExpiration = apiKey?.expiresAt
-    ? new Date(apiKey.expiresAt).toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      })
-    : t("never")
-
   return (
     <Dialog isOpen={isOpen} onOpenChange={onOpenChange} className="sm:max-w-lg">
       <DialogHeader>
@@ -67,7 +59,7 @@ export function RevealApiKeyDialog({ isOpen, onOpenChange, rawKey, apiKey, isReg
           <div className="flex items-center justify-between px-0.5 text-xs text-muted-foreground">
             <span className="font-medium">{t("keyLabel", { name: apiKey?.name ?? "" })}</span>
             <Badge variant="outline" className="h-5 px-2 text-[10px]">
-              {t("expiresLabel", { date: formattedExpiration })}
+              {t("neverExpires")}
             </Badge>
           </div>
           <div className="relative flex items-center">
