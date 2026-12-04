@@ -142,9 +142,7 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
           return {
             Body: new ReadableStream({
               start(controller) {
-                controller.enqueue(
-                  new TextEncoder().encode("Hello from RustFS storage!")
-                )
+                controller.enqueue(new TextEncoder().encode("Hello from RustFS storage!"))
                 controller.close()
               },
             }),
@@ -165,9 +163,7 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
       expect(text).toBe("Hello from RustFS storage!")
       expect(res.headers.get("content-type")).toContain("text/plain")
       expect(res.headers.get("content-length")).toBe("26")
-      expect(res.headers.get("cache-control")).toBe(
-        "public, max-age=31536000, immutable"
-      )
+      expect(res.headers.get("cache-control")).toBe("public, max-age=31536000, immutable")
     })
 
     it("serves image files from RustFS with correct MIME type detection", async () => {
@@ -199,9 +195,7 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
       expect(res.status).toBe(200)
       expect(res.headers.get("content-type")).toBe("image/png")
       expect(res.headers.get("content-length")).toBe("4")
-      expect(res.headers.get("cache-control")).toBe(
-        "public, max-age=31536000, immutable"
-      )
+      expect(res.headers.get("cache-control")).toBe("public, max-age=31536000, immutable")
     })
 
     it("serves S3 asset when present in S3 storage", async () => {
@@ -214,9 +208,7 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
           return {
             Body: new ReadableStream({
               start(controller) {
-                controller.enqueue(
-                  new TextEncoder().encode("mocked-s3-binary-stream")
-                )
+                controller.enqueue(new TextEncoder().encode("mocked-s3-binary-stream"))
                 controller.close()
               },
             }),
@@ -235,9 +227,7 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
       expect(res.status).toBe(200)
       expect(res.headers.get("content-type")).toBe("image/webp")
       expect(res.headers.get("content-length")).toBe("22")
-      expect(res.headers.get("cache-control")).toBe(
-        "public, max-age=31536000, immutable"
-      )
+      expect(res.headers.get("cache-control")).toBe("public, max-age=31536000, immutable")
       const text = await res.text()
       expect(text).toBe("mocked-s3-binary-stream")
     })
@@ -257,9 +247,7 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
           return {
             Body: new ReadableStream({
               start(controller) {
-                controller.enqueue(
-                  new TextEncoder().encode("Hello from RustFS storage!")
-                )
+                controller.enqueue(new TextEncoder().encode("Hello from RustFS storage!"))
                 controller.close()
               },
             }),
@@ -305,12 +293,9 @@ describe("Comprehensive Eleuthia Public Assets Test Suite (Strict RustFS)", () =
 
     it("fails (400) on directory traversal under /eleuthia/public/*", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/public/folder/%2E%2E%2Fsecret.env",
-          {
-            method: "GET",
-          }
-        )
+        new Request("http://localhost/eleuthia/public/folder/%2E%2E%2Fsecret.env", {
+          method: "GET",
+        })
       )
       expect(res.status).toBe(400)
     })

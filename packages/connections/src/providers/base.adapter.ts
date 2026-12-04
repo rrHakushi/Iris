@@ -1,16 +1,5 @@
 import { createHash, randomBytes } from "node:crypto"
-import type {
-  AuthUrlOptions,
-  AuthUrlResult,
-  ConnectionAuthType,
-  ConnectionCategory,
-  ConnectionCredentials,
-  ConnectionProvider,
-  ConnectionProviderAdapter,
-  ConnectionUserProfile,
-  OAuthTokens,
-  ProviderCapability,
-} from "../types/index.js"
+import type { AuthUrlOptions, AuthUrlResult, ConnectionAuthType, ConnectionCategory, ConnectionCredentials, ConnectionProvider, ConnectionProviderAdapter, ConnectionUserProfile, OAuthTokens, ProviderCapability } from "../types/index.js"
 
 export class ConnectionError extends Error {
   constructor(
@@ -25,12 +14,7 @@ export class ConnectionError extends Error {
 }
 
 export class ConnectionAuthError extends ConnectionError {
-  constructor(
-    message: string,
-    provider: ConnectionProvider,
-    statusCode = 401,
-    rawError?: unknown
-  ) {
+  constructor(message: string, provider: ConnectionProvider, statusCode = 401, rawError?: unknown) {
     super(message, provider, statusCode, rawError)
     this.name = "ConnectionAuthError"
   }
@@ -100,10 +84,7 @@ export abstract class BaseConnectionAdapter implements ConnectionProviderAdapter
   /**
    * Helper to perform typed HTTP requests with standard error handling.
    */
-  protected async fetchJson<T = unknown>(
-    url: string,
-    options: RequestInit = {}
-  ): Promise<T> {
+  protected async fetchJson<T = unknown>(url: string, options: RequestInit = {}): Promise<T> {
     const defaultHeaders: Record<string, string> = {
       Accept: "application/json",
       "User-Agent": "IRIS-Platform/1.0 (https://iris.app)",
@@ -123,11 +104,7 @@ export abstract class BaseConnectionAdapter implements ConnectionProviderAdapter
 
       if (response.status === 429) {
         const retryAfter = Number(response.headers.get("retry-after")) || 60
-        throw new ConnectionRateLimitError(
-          `Rate limit exceeded for provider ${this.provider}. Try again in ${retryAfter}s.`,
-          this.provider,
-          retryAfter
-        )
+        throw new ConnectionRateLimitError(`Rate limit exceeded for provider ${this.provider}. Try again in ${retryAfter}s.`, this.provider, retryAfter)
       }
 
       if (response.status === 401 || response.status === 403) {
@@ -135,12 +112,7 @@ export abstract class BaseConnectionAdapter implements ConnectionProviderAdapter
         try {
           errBody = await response.text()
         } catch {}
-        throw new ConnectionAuthError(
-          `Authentication failed (${response.status}): ${errBody || response.statusText}`,
-          this.provider,
-          response.status,
-          errBody
-        )
+        throw new ConnectionAuthError(`Authentication failed (${response.status}): ${errBody || response.statusText}`, this.provider, response.status, errBody)
       }
 
       if (!response.ok) {
@@ -148,12 +120,7 @@ export abstract class BaseConnectionAdapter implements ConnectionProviderAdapter
         try {
           errBody = await response.text()
         } catch {}
-        throw new ConnectionError(
-          `Request failed with status ${response.status}: ${errBody || response.statusText}`,
-          this.provider,
-          response.status,
-          errBody
-        )
+        throw new ConnectionError(`Request failed with status ${response.status}: ${errBody || response.statusText}`, this.provider, response.status, errBody)
       }
 
       const contentType = response.headers.get("content-type")
@@ -168,36 +135,18 @@ export abstract class BaseConnectionAdapter implements ConnectionProviderAdapter
         return text as unknown as T
       }
     } catch (err: unknown) {
-      if (
-        err instanceof ConnectionError ||
-        err instanceof ConnectionAuthError ||
-        err instanceof ConnectionRateLimitError
-      ) {
+      if (err instanceof ConnectionError || err instanceof ConnectionAuthError || err instanceof ConnectionRateLimitError) {
         throw err
       }
-      throw new ConnectionError(
-        (err as Error).message || "Network request failed",
-        this.provider,
-        undefined,
-        err
-      )
+      throw new ConnectionError((err as Error).message || "Network request failed", this.provider, undefined, err)
     }
   }
 
   abstract getAuthUrl(options: AuthUrlOptions): Promise<AuthUrlResult>
 
-  abstract exchangeAuthCode(
-    code: string,
-    redirectUri: string,
-    codeVerifier?: string,
-    options?: { hostUrl?: string; [key: string]: unknown }
-  ): Promise<OAuthTokens>
+  abstract exchangeAuthCode(code: string, redirectUri: string, codeVerifier?: string, options?: { hostUrl?: string; [key: string]: unknown }): Promise<OAuthTokens>
 
-  abstract getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile>
+  abstract getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile>
 
-  abstract testConnection(
-    credentials: ConnectionCredentials
-  ): Promise<{ ok: boolean; message?: string; profile?: ConnectionUserProfile }>
+  abstract testConnection(credentials: ConnectionCredentials): Promise<{ ok: boolean; message?: string; profile?: ConnectionUserProfile }>
 }

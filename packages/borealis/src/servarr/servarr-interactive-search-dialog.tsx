@@ -1,25 +1,12 @@
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconSearch,
-  IconDownload,
-  IconAlertTriangle,
-  IconArrowsSort,
-  IconRefresh,
-  IconFilter,
-  IconServer,
-} from "@tabler/icons-react"
+import { IconSearch, IconDownload, IconAlertTriangle, IconArrowsSort, IconRefresh, IconFilter, IconServer } from "@tabler/icons-react"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 import { cn } from "@workspace/ui/lib/utils"
@@ -58,30 +45,14 @@ function formatAge(ageHours?: number, publishDate?: string): string {
   return "—"
 }
 
-export function ServarrInteractiveSearchDialog({
-  isOpen,
-  onClose,
-  provider,
-  mediaId,
-  mediaTitle,
-  seasonNumber,
-  seasonTitle,
-  episodeId,
-  episodeTitle,
-}: ServarrInteractiveSearchDialogProps) {
+export function ServarrInteractiveSearchDialog({ isOpen, onClose, provider, mediaId, mediaTitle, seasonNumber, seasonTitle, episodeId, episodeTitle }: ServarrInteractiveSearchDialogProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [releases, setReleases] = useState<any[]>([])
   const [searchTerm, setSearchTerm] = useState("")
-  const [selectedIndexerId, setSelectedIndexerId] = useState<
-    number | undefined
-  >(undefined)
-  const [availableIndexers, setAvailableIndexers] = useState<
-    Array<{ id: number; name: string }>
-  >([])
+  const [selectedIndexerId, setSelectedIndexerId] = useState<number | undefined>(undefined)
+  const [availableIndexers, setAvailableIndexers] = useState<Array<{ id: number; name: string }>>([])
   const [searchFilter, setSearchFilter] = useState("")
-  const [sortKey, setSortKey] = useState<
-    "seeders" | "size" | "age" | "quality"
-  >("seeders")
+  const [sortKey, setSortKey] = useState<"seeders" | "size" | "age" | "quality">("seeders")
   const [sortAsc, setSortAsc] = useState(false)
   const [grabbingGuid, setGrabbingGuid] = useState<string | null>(null)
 
@@ -113,13 +84,7 @@ export function ServarrInteractiveSearchDialog({
       if (res?.data?.success && Array.isArray(res.data.indexers)) {
         setAvailableIndexers(
           res.data.indexers
-            .filter(
-              (idx: any) =>
-                idx.enableRss ||
-                idx.enableInteractiveSearch ||
-                idx.enableAutomaticSearch ||
-                idx.name
-            )
+            .filter((idx: any) => idx.enableRss || idx.enableInteractiveSearch || idx.enableAutomaticSearch || idx.name)
             .map((idx: any) => ({
               id: idx.id,
               name: idx.name || `Indexer #${idx.id}`,
@@ -138,8 +103,7 @@ export function ServarrInteractiveSearchDialog({
     try {
       let res: any
       const trimmedTerm = (overrideTerm ?? searchTerm).trim()
-      const isCustomTerm =
-        Boolean(trimmedTerm) && trimmedTerm !== defaultSearchTerm.trim()
+      const isCustomTerm = Boolean(trimmedTerm) && trimmedTerm !== defaultSearchTerm.trim()
 
       if (provider === "RADARR") {
         res = await elysia.servarr.radarr.release.get({
@@ -240,9 +204,7 @@ export function ServarrInteractiveSearchDialog({
       }
 
       if (res?.error) {
-        toast.error(
-          (res.error.value as any)?.message || "Failed to grab release"
-        )
+        toast.error((res.error.value as any)?.message || "Failed to grab release")
       } else {
         toast.success(`Release "${release.title}" sent to download client!`)
         onClose()
@@ -266,12 +228,7 @@ export function ServarrInteractiveSearchDialog({
     // Quick text filter
     if (searchFilter.trim()) {
       const q = searchFilter.toLowerCase().trim()
-      list = list.filter(
-        (rel) =>
-          (rel.title || "").toLowerCase().includes(q) ||
-          (rel.indexer || "").toLowerCase().includes(q) ||
-          (rel.quality?.quality?.name || "").toLowerCase().includes(q)
-      )
+      list = list.filter((rel) => (rel.title || "").toLowerCase().includes(q) || (rel.indexer || "").toLowerCase().includes(q) || (rel.quality?.quality?.name || "").toLowerCase().includes(q))
     }
 
     list.sort((a, b) => {
@@ -304,11 +261,7 @@ export function ServarrInteractiveSearchDialog({
           : "Movie Releases"
 
   return (
-    <Dialog
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose()}
-      className="sm:max-w-4xl"
-    >
+    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()} className="sm:max-w-4xl">
       <div className="flex w-full min-w-0 flex-col gap-4">
         <DialogHeader>
           <div className="flex items-center justify-between pe-8">
@@ -318,25 +271,13 @@ export function ServarrInteractiveSearchDialog({
                 <span>Interactive Release Search</span>
               </DialogTitle>
               <DialogDescription className="mt-0.5 text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground/80">
-                  {mediaTitle}
-                </span>
+                <span className="font-semibold text-foreground/80">{mediaTitle}</span>
                 {" • "}
                 <span>{targetDescription}</span>
               </DialogDescription>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => fetchReleases()}
-              disabled={isLoading}
-              className="h-8 gap-1.5 rounded-xl text-xs"
-            >
-              {isLoading ? (
-                <Spinner className="size-3.5" />
-              ) : (
-                <IconRefresh className="size-3.5" />
-              )}
+            <Button variant="outline" size="sm" onClick={() => fetchReleases()} disabled={isLoading} className="h-8 gap-1.5 rounded-xl text-xs">
+              {isLoading ? <Spinner className="size-3.5" /> : <IconRefresh className="size-3.5" />}
               <span>Refresh</span>
             </Button>
           </div>
@@ -369,18 +310,10 @@ export function ServarrInteractiveSearchDialog({
               className="h-8 max-w-[180px] truncate rounded-xl border border-border/60 bg-background px-2.5 text-xs font-medium text-foreground outline-hidden"
             >
               <option value="" className="bg-popover text-foreground">
-                All Indexers (
-                {availableIndexers.length > 0
-                  ? availableIndexers.length
-                  : "Auto"}
-                )
+                All Indexers ({availableIndexers.length > 0 ? availableIndexers.length : "Auto"})
               </option>
               {availableIndexers.map((idx) => (
-                <option
-                  key={idx.id}
-                  value={idx.id}
-                  className="bg-popover text-foreground"
-                >
+                <option key={idx.id} value={idx.id} className="bg-popover text-foreground">
                   {idx.name}
                 </option>
               ))}
@@ -388,17 +321,8 @@ export function ServarrInteractiveSearchDialog({
           </div>
 
           {/* Search Button */}
-          <Button
-            size="sm"
-            onClick={() => fetchReleases()}
-            disabled={isLoading}
-            className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold shadow-xs"
-          >
-            {isLoading ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <IconSearch className="size-3.5" />
-            )}
+          <Button size="sm" onClick={() => fetchReleases()} disabled={isLoading} className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
+            {isLoading ? <Spinner className="size-3.5" /> : <IconSearch className="size-3.5" />}
             <span>Search Indexers</span>
           </Button>
         </div>
@@ -408,23 +332,13 @@ export function ServarrInteractiveSearchDialog({
           {/* Quick client-side filter */}
           <div className="relative w-56">
             <IconFilter className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Filter loaded releases..."
-              value={searchFilter}
-              onChange={(e) => setSearchFilter(e.target.value)}
-              className="h-7 w-full rounded-xl ps-8 text-xs"
-            />
+            <Input type="text" placeholder="Filter loaded releases..." value={searchFilter} onChange={(e) => setSearchFilter(e.target.value)} className="h-7 w-full rounded-xl ps-8 text-xs" />
           </div>
 
           {/* Sort controls */}
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="text-[11px]">Sort:</span>
-            <select
-              value={sortKey}
-              onChange={(e) => setSortKey(e.target.value as any)}
-              className="h-7 rounded-lg border border-border/60 bg-muted/30 px-2 py-0.5 text-xs font-medium text-foreground outline-hidden"
-            >
+            <select value={sortKey} onChange={(e) => setSortKey(e.target.value as any)} className="h-7 rounded-lg border border-border/60 bg-muted/30 px-2 py-0.5 text-xs font-medium text-foreground outline-hidden">
               <option value="seeders" className="bg-popover text-foreground">
                 Seeders / Peers
               </option>
@@ -438,12 +352,7 @@ export function ServarrInteractiveSearchDialog({
                 Quality
               </option>
             </select>
-            <button
-              type="button"
-              onClick={() => setSortAsc(!sortAsc)}
-              className="cursor-pointer rounded p-1 text-muted-foreground hover:text-foreground"
-              title={sortAsc ? "Ascending" : "Descending"}
-            >
+            <button type="button" onClick={() => setSortAsc(!sortAsc)} className="cursor-pointer rounded p-1 text-muted-foreground hover:text-foreground" title={sortAsc ? "Ascending" : "Descending"}>
               <IconArrowsSort className="size-3.5" />
             </button>
             <span className="ms-1 font-mono text-[11px] text-muted-foreground/80">
@@ -458,112 +367,68 @@ export function ServarrInteractiveSearchDialog({
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20">
               <Spinner className="size-7 text-primary" />
-              <p className="mt-3 font-mono text-xs text-muted-foreground">
-                Querying indexers with "{searchTerm || mediaTitle}"...
-              </p>
+              <p className="mt-3 font-mono text-xs text-muted-foreground">Querying indexers with "{searchTerm || mediaTitle}"...</p>
             </div>
           ) : filteredReleases.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <IconSearch className="mb-2 size-8 text-muted-foreground/40" />
-              <p className="font-heading text-sm font-semibold text-foreground">
-                No releases found
-              </p>
-              <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-                No indexed releases matched your query. Try modifying the search
-                query string above and searching again.
-              </p>
+              <p className="font-heading text-sm font-semibold text-foreground">No releases found</p>
+              <p className="mt-1 max-w-sm text-xs text-muted-foreground">No indexed releases matched your query. Try modifying the search query string above and searching again.</p>
             </div>
           ) : (
             <div className="w-full divide-y divide-border/30">
               {filteredReleases.map((rel, idx) => {
-                const isRejected =
-                  Array.isArray(rel.rejections) && rel.rejections.length > 0
+                const isRejected = Array.isArray(rel.rejections) && rel.rejections.length > 0
                 const guid = rel.guid || rel.downloadUrl || String(idx)
                 const isGrabbing = grabbingGuid === guid
-                const qualityName =
-                  rel.quality?.quality?.name || rel.quality?.name || "Unknown"
+                const qualityName = rel.quality?.quality?.name || rel.quality?.name || "Unknown"
 
                 return (
                   <div
                     key={guid}
                     className={cn(
                       "my-1.5 flex w-full flex-col gap-1.5 rounded-2xl border border-border/40 bg-card p-3.5 text-card-foreground shadow-xs ring-1 ring-foreground/5 transition-colors dark:ring-foreground/10",
-                      isRejected
-                        ? "bg-muted/20 opacity-80 hover:opacity-100"
-                        : "hover:bg-muted/30"
+                      isRejected ? "bg-muted/20 opacity-80 hover:opacity-100" : "hover:bg-muted/30"
                     )}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-heading text-xs font-semibold break-all text-foreground">
-                            {rel.title}
-                          </span>
-                          <Badge
-                            variant="secondary"
-                            className="px-1.5 py-0 text-[10px] font-bold"
-                          >
+                          <span className="font-heading text-xs font-semibold break-all text-foreground">{rel.title}</span>
+                          <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-bold">
                             {qualityName}
                           </Badge>
-                          {rel.protocol && (
-                            <span className="rounded-md bg-muted/60 px-1 font-mono text-[10px] text-muted-foreground uppercase">
-                              {rel.protocol}
-                            </span>
-                          )}
+                          {rel.protocol && <span className="rounded-md bg-muted/60 px-1 font-mono text-[10px] text-muted-foreground uppercase">{rel.protocol}</span>}
                         </div>
 
                         {/* Metadata row */}
                         <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-                          <span className="rounded-md border border-border/40 bg-muted/60 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-foreground/90">
-                            {rel.indexer || "Indexer"}
-                          </span>
+                          <span className="rounded-md border border-border/40 bg-muted/60 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-foreground/90">{rel.indexer || "Indexer"}</span>
                           <span>•</span>
-                          <span className="font-mono">
-                            {formatBytes(rel.size)}
-                          </span>
+                          <span className="font-mono">{formatBytes(rel.size)}</span>
                           <span>•</span>
-                          <span>
-                            {formatAge(rel.ageHours, rel.publishDate)}
-                          </span>
+                          <span>{formatAge(rel.ageHours, rel.publishDate)}</span>
                           {rel.seeders !== undefined && (
                             <>
                               <span>•</span>
-                              <span className="font-mono font-semibold text-emerald-500">
-                                ↑ {rel.seeders} seeders
-                              </span>
+                              <span className="font-mono font-semibold text-emerald-500">↑ {rel.seeders} seeders</span>
                             </>
                           )}
-                          {rel.leechers !== undefined && (
-                            <span className="font-mono font-medium text-amber-500">
-                              ↓ {rel.leechers} peers
-                            </span>
-                          )}
+                          {rel.leechers !== undefined && <span className="font-mono font-medium text-amber-500">↓ {rel.leechers} peers</span>}
                         </div>
 
                         {/* Rejection Warnings */}
                         {isRejected && (
                           <div className="mt-1 flex items-center gap-1.5 text-[10.5px] font-medium text-destructive">
                             <IconAlertTriangle className="size-3.5 shrink-0" />
-                            <span className="line-clamp-1">
-                              {rel.rejections.join("; ")}
-                            </span>
+                            <span className="line-clamp-1">{rel.rejections.join("; ")}</span>
                           </div>
                         )}
                       </div>
 
                       {/* Download / Grab Action */}
-                      <Button
-                        variant={isRejected ? "outline" : "default"}
-                        size="sm"
-                        disabled={isGrabbing}
-                        onClick={() => handleGrabRelease(rel)}
-                        className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold shadow-xs"
-                      >
-                        {isGrabbing ? (
-                          <Spinner className="size-3.5" />
-                        ) : (
-                          <IconDownload className="size-3.5" />
-                        )}
+                      <Button variant={isRejected ? "outline" : "default"} size="sm" disabled={isGrabbing} onClick={() => handleGrabRelease(rel)} className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
+                        {isGrabbing ? <Spinner className="size-3.5" /> : <IconDownload className="size-3.5" />}
                         <span>Grab</span>
                       </Button>
                     </div>

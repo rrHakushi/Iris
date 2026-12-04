@@ -3,11 +3,7 @@ import { generateSecret, generateSync } from "otplib"
 import { Elysia } from "elysia"
 import { eleuthiaTotp } from "../../src/apps/eleuthia/totp/totp.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import {
-  signUserJwt,
-  hashPassword,
-  encryptSecret,
-} from "../../src/core/utils/auth-crypto"
+import { signUserJwt, hashPassword, encryptSecret } from "../../src/core/utils/auth-crypto"
 import { cache } from "../../src/core/utils/cache"
 import { prisma } from "@NamelessLiberty/db"
 
@@ -61,15 +57,7 @@ function setupPrismaMock() {
     },
   ]
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where, include }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where, include }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) return null
     if (include?.passkeys) {
@@ -78,15 +66,7 @@ function setupPrismaMock() {
     return { ...user }
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.update = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found")
     if (data.TOTPSecret !== undefined) user.TOTPSecret = data.TOTPSecret

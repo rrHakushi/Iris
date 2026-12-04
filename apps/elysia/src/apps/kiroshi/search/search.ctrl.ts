@@ -16,8 +16,7 @@ export const kiroshiSearch = new Elysia({ prefix: "/kiroshi" })
     {
       query: KiroshiSearchModel.searchQuery,
       detail: {
-        summary:
-          "Web search proxying upstream SearXNG with encrypted history and caching",
+        summary: "Web search proxying upstream SearXNG with encrypted history and caching",
         tags: ["Kiroshi Search"],
       },
       response: {
@@ -25,8 +24,7 @@ export const kiroshiSearch = new Elysia({ prefix: "/kiroshi" })
         [HTTP_STATUS.BAD_REQUEST]: KiroshiSearchModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: KiroshiSearchModel.unauthorizedError,
         [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiSearchModel.validationError,
-        [HTTP_STATUS.TOO_MANY_REQUESTS]:
-          KiroshiSearchModel.tooManyRequestsError,
+        [HTTP_STATUS.TOO_MANY_REQUESTS]: KiroshiSearchModel.tooManyRequestsError,
         [HTTP_STATUS.BAD_GATEWAY]: KiroshiSearchModel.badGatewayError,
       },
     },
@@ -38,33 +36,22 @@ export const kiroshiSearch = new Elysia({ prefix: "/kiroshi" })
         authenticatedUserId = userSession.user.id
       } else {
         const authHeader = request.headers.get("authorization") || ""
-        const xApiKey =
-          request.headers.get("x-api-key") || request.headers.get("api-key")
-        const apiKey =
-          xApiKey ||
-          (authHeader.startsWith("Bearer ")
-            ? authHeader.slice("Bearer ".length).trim()
-            : null)
+        const xApiKey = request.headers.get("x-api-key") || request.headers.get("api-key")
+        const apiKey = xApiKey || (authHeader.startsWith("Bearer ") ? authHeader.slice("Bearer ".length).trim() : null)
 
         if (apiKey) {
           const hash = createHash("sha256").update(apiKey).digest("hex")
           const keyRecord = await prisma.orm.public.ApiKey.where({
             hash,
           }).first()
-          if (
-            keyRecord &&
-            (!keyRecord.expiresAt ||
-              toDate(keyRecord.expiresAt).getTime() > Date.now())
-          ) {
+          if (keyRecord && (!keyRecord.expiresAt || toDate(keyRecord.expiresAt).getTime() > Date.now())) {
             authenticatedUserId = keyRecord.userId
           }
         }
       }
 
       if (!authenticatedUserId) {
-        throw new Unauthorized(
-          "Authentication required via IRIS session or header (x-api-key / Authorization)."
-        )
+        throw new Unauthorized("Authentication required via IRIS session or header (x-api-key / Authorization).")
       }
 
       return await KiroshiSearchServ.search(authenticatedUserId, query)

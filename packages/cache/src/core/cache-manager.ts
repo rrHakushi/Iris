@@ -1,13 +1,6 @@
 import type { RedisClient } from "bun"
 import { CacheError, RedisConnectionError } from "../errors.js"
-import type {
-  CacheEvents,
-  CacheOptions,
-  CacheStatus,
-  ICacheLogger,
-  ICacheStore,
-  SerializableValue,
-} from "../types.js"
+import type { CacheEvents, CacheOptions, CacheStatus, ICacheLogger, ICacheStore, SerializableValue } from "../types.js"
 import { resolveCacheOptions } from "../utils/env.js"
 import { MemoryStore } from "./memory-store.js"
 import { RedisStore } from "./redis-store.js"
@@ -17,15 +10,9 @@ import { defaultSerializer, type ISerializer } from "./serializer.js"
  * Interface merging for strictly typed EventEmitter on CacheManager.
  */
 export class CacheManager {
-  private readonly listeners = new Map<
-    keyof CacheEvents,
-    Set<(...args: any[]) => void>
-  >()
+  private readonly listeners = new Map<keyof CacheEvents, Set<(...args: any[]) => void>>()
 
-  public on<U extends keyof CacheEvents>(
-    event: U,
-    listener: CacheEvents[U]
-  ): this {
+  public on<U extends keyof CacheEvents>(event: U, listener: CacheEvents[U]): this {
     let set = this.listeners.get(event)
     if (!set) {
       set = new Set()
@@ -35,18 +22,12 @@ export class CacheManager {
     return this
   }
 
-  public off<U extends keyof CacheEvents>(
-    event: U,
-    listener: CacheEvents[U]
-  ): this {
+  public off<U extends keyof CacheEvents>(event: U, listener: CacheEvents[U]): this {
     this.listeners.get(event)?.delete(listener as (...args: any[]) => void)
     return this
   }
 
-  public emit<U extends keyof CacheEvents>(
-    event: U,
-    ...args: Parameters<CacheEvents[U]>
-  ): boolean {
+  public emit<U extends keyof CacheEvents>(event: U, ...args: Parameters<CacheEvents[U]>): boolean {
     const set = this.listeners.get(event)
     if (!set || set.size === 0) return false
     for (const listener of set) {
@@ -91,10 +72,7 @@ export class CacheManager {
   /**
    * Map of currently in-flight factory promises for getOrSet stampede coalescing.
    */
-  private readonly inFlightPromises = new Map<
-    string,
-    Promise<SerializableValue>
-  >()
+  private readonly inFlightPromises = new Map<string, Promise<SerializableValue>>()
 
   /**
    * Closed flag.
@@ -119,19 +97,12 @@ export class CacheManager {
     this.options = resolveCacheOptions(options)
     this.serializer = serializer
 
-    if (
-      this.options.logger === true ||
-      (this.options.logger === undefined && Bun.env["BUN_ENV"] !== "production")
-    ) {
+    if (this.options.logger === true || (this.options.logger === undefined && Bun.env["BUN_ENV"] !== "production")) {
       this.logger = {
-        debug: (msg, ...args) =>
-          console.log("\x1b[36m[IRIS:Cache]\x1b[0m", msg, ...args),
-        info: (msg, ...args) =>
-          console.log("\x1b[32m[IRIS:Cache]\x1b[0m", msg, ...args),
-        warn: (msg, ...args) =>
-          console.warn("\x1b[33m[IRIS:Cache]\x1b[0m", msg, ...args),
-        error: (msg, ...args) =>
-          console.error("\x1b[31m[IRIS:Cache]\x1b[0m", msg, ...args),
+        debug: (msg, ...args) => console.log("\x1b[36m[IRIS:Cache]\x1b[0m", msg, ...args),
+        info: (msg, ...args) => console.log("\x1b[32m[IRIS:Cache]\x1b[0m", msg, ...args),
+        warn: (msg, ...args) => console.warn("\x1b[33m[IRIS:Cache]\x1b[0m", msg, ...args),
+        error: (msg, ...args) => console.error("\x1b[31m[IRIS:Cache]\x1b[0m", msg, ...args),
       }
     } else if (this.options.logger) {
       this.logger = this.options.logger
@@ -165,9 +136,7 @@ export class CacheManager {
       })
     } else {
       this._status = "memory"
-      this.logger?.info?.(
-        "\x1b[32m[INIT]\x1b[0m Operating on in-memory LRU cache (Redis unconfigured)."
-      )
+      this.logger?.info?.("\x1b[32m[INIT]\x1b[0m Operating on in-memory LRU cache (Redis unconfigured).")
     }
   }
 
@@ -233,12 +202,8 @@ export class CacheManager {
     if (this.isClosed) return
     const previousStatus = this._status
     this._status = "redis"
-    const target =
-      this.options.redis.url ||
-      `${this.options.redis.host || "127.0.0.1"}:${this.options.redis.port || 6379}`
-    this.logger?.info?.(
-      `\x1b[32m[CONNECTED]\x1b[0m Redis cache connected and ready (${target})`
-    )
+    const target = this.options.redis.url || `${this.options.redis.host || "127.0.0.1"}:${this.options.redis.port || 6379}`
+    this.logger?.info?.(`\x1b[32m[CONNECTED]\x1b[0m Redis cache connected and ready (${target})`)
 
     if (previousStatus === "memory" || previousStatus === "error") {
       this.emit("reconnect")
@@ -268,17 +233,12 @@ export class CacheManager {
     if (this.options.fallbackToMemory) {
       if (this._status !== "memory") {
         this._status = "memory"
-        this.logger?.warn?.(
-          `\x1b[33m[FALLBACK]\x1b[0m Redis unavailable (${err.message}). Switched to local in-memory LRU cache.`
-        )
+        this.logger?.warn?.(`\x1b[33m[FALLBACK]\x1b[0m Redis unavailable (${err.message}). Switched to local in-memory LRU cache.`)
         this.emit("fallback", err)
       }
     } else {
       this._status = "error"
-      this.logger?.error?.(
-        `\x1b[31m[ERROR]\x1b[0m Redis connection error:`,
-        err
-      )
+      this.logger?.error?.(`\x1b[31m[ERROR]\x1b[0m Redis connection error:`, err)
     }
   }
 
@@ -289,9 +249,7 @@ export class CacheManager {
     if (this.isClosed) return
     if (this.options.fallbackToMemory && this._status !== "memory") {
       this._status = "memory"
-      this.logger?.warn?.(
-        "\x1b[33m[FALLBACK]\x1b[0m Redis closed. Switched to local in-memory LRU cache."
-      )
+      this.logger?.warn?.("\x1b[33m[FALLBACK]\x1b[0m Redis closed. Switched to local in-memory LRU cache.")
       this.emit("fallback", new CacheError("Redis connection closed"))
     }
   }
@@ -312,13 +270,9 @@ export class CacheManager {
    * @param operation - Store operation function
    * @returns Operation result
    */
-  private async executeWithFallback<T>(
-    operation: (store: ICacheStore) => Promise<T>
-  ): Promise<T> {
+  private async executeWithFallback<T>(operation: (store: ICacheStore) => Promise<T>): Promise<T> {
     if (this._status === "error") {
-      throw new RedisConnectionError(
-        "Redis is disconnected and in-memory fallback is disabled"
-      )
+      throw new RedisConnectionError("Redis is disconnected and in-memory fallback is disabled")
     }
 
     const store = this.activeStore
@@ -326,8 +280,7 @@ export class CacheManager {
       return await operation(store)
     } catch (err) {
       if (store.name === "redis" && this.options.fallbackToMemory) {
-        const handledError =
-          err instanceof Error ? err : new CacheError(String(err))
+        const handledError = err instanceof Error ? err : new CacheError(String(err))
         this.handleRedisError(handledError)
         return await operation(this.memoryStore)
       }
@@ -349,18 +302,12 @@ export class CacheManager {
    */
   public async get<T = SerializableValue>(key: string): Promise<T | null> {
     const fullKey = this.prefixKey(key)
-    const result = await this.executeWithFallback((store) =>
-      store.get<T>(fullKey)
-    )
+    const result = await this.executeWithFallback((store) => store.get<T>(fullKey))
     if (this.logger) {
       if (result !== null && result !== undefined) {
-        this.logger.debug?.(
-          `\x1b[32m[GET:HIT]\x1b[0m key="${fullKey}" (store=${this.activeStoreName})`
-        )
+        this.logger.debug?.(`\x1b[32m[GET:HIT]\x1b[0m key="${fullKey}" (store=${this.activeStoreName})`)
       } else {
-        this.logger.debug?.(
-          `\x1b[33m[GET:MISS]\x1b[0m key="${fullKey}" (store=${this.activeStoreName})`
-        )
+        this.logger.debug?.(`\x1b[33m[GET:MISS]\x1b[0m key="${fullKey}" (store=${this.activeStoreName})`)
       }
     }
     return result
@@ -379,19 +326,11 @@ export class CacheManager {
    * await cache.set('session:token', { userId: '123' }, 3600);
    * ```
    */
-  public async set<T = SerializableValue>(
-    key: string,
-    value: T,
-    ttlSeconds: number = this.options.defaultTtlSeconds
-  ): Promise<void> {
+  public async set<T = SerializableValue>(key: string, value: T, ttlSeconds: number = this.options.defaultTtlSeconds): Promise<void> {
     const fullKey = this.prefixKey(key)
-    await this.executeWithFallback((store) =>
-      store.set<T>(fullKey, value, ttlSeconds)
-    )
+    await this.executeWithFallback((store) => store.set<T>(fullKey, value, ttlSeconds))
     if (this.logger) {
-      this.logger.debug?.(
-        `\x1b[35m[SET]\x1b[0m key="${fullKey}" ttl=${ttlSeconds}s (store=${this.activeStoreName})`
-      )
+      this.logger.debug?.(`\x1b[35m[SET]\x1b[0m key="${fullKey}" ttl=${ttlSeconds}s (store=${this.activeStoreName})`)
     }
   }
 
@@ -408,15 +347,11 @@ export class CacheManager {
    * ```
    */
   public async del(key: string | string[]): Promise<number> {
-    const keys = Array.isArray(key)
-      ? key.map((k) => this.prefixKey(k))
-      : this.prefixKey(key)
+    const keys = Array.isArray(key) ? key.map((k) => this.prefixKey(k)) : this.prefixKey(key)
     const count = await this.executeWithFallback((store) => store.del(keys))
     if (this.logger) {
       const keysStr = Array.isArray(keys) ? keys.join(", ") : keys
-      this.logger.debug?.(
-        `\x1b[31m[DEL]\x1b[0m key="${keysStr}" deleted=${count} (store=${this.activeStoreName})`
-      )
+      this.logger.debug?.(`\x1b[31m[DEL]\x1b[0m key="${keysStr}" deleted=${count} (store=${this.activeStoreName})`)
     }
     return count
   }
@@ -455,11 +390,7 @@ export class CacheManager {
    * }, 600);
    * ```
    */
-  public async getOrSet<T = SerializableValue>(
-    key: string,
-    factory: () => Promise<T>,
-    ttlSeconds: number = this.options.defaultTtlSeconds
-  ): Promise<T> {
+  public async getOrSet<T = SerializableValue>(key: string, factory: () => Promise<T>, ttlSeconds: number = this.options.defaultTtlSeconds): Promise<T> {
     const cached = await this.get<T>(key)
     if (cached !== null && cached !== undefined) {
       return cached
@@ -467,9 +398,7 @@ export class CacheManager {
 
     const fullKey = this.prefixKey(key)
     if (this.logger) {
-      this.logger.debug?.(
-        `\x1b[34m[GET_OR_SET:FETCHING]\x1b[0m key="${fullKey}" executing factory query... (store=${this.activeStoreName})`
-      )
+      this.logger.debug?.(`\x1b[34m[GET_OR_SET:FETCHING]\x1b[0m key="${fullKey}" executing factory query... (store=${this.activeStoreName})`)
     }
 
     const existingInFlight = this.inFlightPromises.get(fullKey)
@@ -505,9 +434,7 @@ export class CacheManager {
    * const [user1, user2] = await cache.mget<UserDto>(['user:1', 'user:2']);
    * ```
    */
-  public async mget<T = SerializableValue>(
-    keys: string[]
-  ): Promise<(T | null)[]> {
+  public async mget<T = SerializableValue>(keys: string[]): Promise<(T | null)[]> {
     if (keys.length === 0) return []
     const fullKeys = keys.map((k) => this.prefixKey(k))
     return this.executeWithFallback((store) => store.mget<T>(fullKeys))
@@ -527,9 +454,7 @@ export class CacheManager {
    * ]);
    * ```
    */
-  public async mset<T = SerializableValue>(
-    entries: Array<{ key: string; value: T; ttlSeconds?: number }>
-  ): Promise<void> {
+  public async mset<T = SerializableValue>(entries: Array<{ key: string; value: T; ttlSeconds?: number }>): Promise<void> {
     if (entries.length === 0) return
     const fullEntries = entries.map((entry) => ({
       ...entry,
@@ -550,16 +475,10 @@ export class CacheManager {
    * ```
    */
   public async clear(pattern?: string): Promise<void> {
-    const fullPattern = pattern
-      ? this.prefixKey(pattern)
-      : this.options.keyPrefix
-        ? `${this.options.keyPrefix}*`
-        : "*"
+    const fullPattern = pattern ? this.prefixKey(pattern) : this.options.keyPrefix ? `${this.options.keyPrefix}*` : "*"
     await this.executeWithFallback((store) => store.clear(fullPattern))
     if (this.logger) {
-      this.logger.debug?.(
-        `\x1b[31m[CLEAR]\x1b[0m pattern="${fullPattern}" (store=${this.activeStoreName})`
-      )
+      this.logger.debug?.(`\x1b[31m[CLEAR]\x1b[0m pattern="${fullPattern}" (store=${this.activeStoreName})`)
     }
   }
 

@@ -43,16 +43,8 @@ function invertRelationType(type: string): string {
   }
 }
 
-export async function fetchMediaRelations(
-  sourceType: MediaType,
-  sourceId: number
-): Promise<HydratedMediaRelationItem[]> {
-  const rawRelations = await prisma.orm.public.MediaRelation.where((r) =>
-    or(
-      and(r.sourceType.eq(sourceType), r.sourceId.eq(sourceId)),
-      and(r.targetType.eq(sourceType), r.targetId.eq(sourceId))
-    )
-  ).all()
+export async function fetchMediaRelations(sourceType: MediaType, sourceId: number): Promise<HydratedMediaRelationItem[]> {
+  const rawRelations = await prisma.orm.public.MediaRelation.where((r) => or(and(r.sourceType.eq(sourceType), r.sourceId.eq(sourceId)), and(r.targetType.eq(sourceType), r.targetId.eq(sourceId)))).all()
 
   if (!rawRelations || rawRelations.length === 0) {
     return []
@@ -102,8 +94,7 @@ export async function fetchMediaRelations(
     return []
   }
 
-  const { animeIds, mangaIds, movieIds, tvIds, gameIds, bookIds, musicIds } =
-    groupRelationTargetIds(relations)
+  const { animeIds, mangaIds, movieIds, tvIds, gameIds, bookIds, musicIds } = groupRelationTargetIds(relations)
 
   const targetMap = new Map<string, HydratedMediaTarget>()
   const queries: PromiseLike<void>[] = []
@@ -120,34 +111,12 @@ export async function fetchMediaRelations(
   }))
 }
 
-function appendAnimeAndMangaQueries(
-  animeIds: number[],
-  mangaIds: number[],
-  targetMap: Map<string, HydratedMediaTarget>,
-  queries: PromiseLike<void>[]
-) {
+function appendAnimeAndMangaQueries(animeIds: number[], mangaIds: number[], targetMap: Map<string, HydratedMediaTarget>, queries: PromiseLike<void>[]) {
   if (animeIds.length > 0) {
     queries.push(
-      prisma.orm.public.Anime.where((a) =>
-        a.id.in(Array.from(new Set(animeIds)))
-      )
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "description",
-          "format",
-          "status",
-          "averageScore",
-          "seasonYear",
-          "startDateYear"
-        )
-        .include("genres", (g) =>
-          g.include("genre", (ge) => ge.select("id", "name"))
-        )
+      prisma.orm.public.Anime.where((a) => a.id.in(Array.from(new Set(animeIds))))
+        .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "format", "status", "averageScore", "seasonYear", "startDateYear")
+        .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
         .all()
         .then((items) => {
           for (const item of items) {
@@ -163,9 +132,7 @@ function appendAnimeAndMangaQueries(
               status: item.status ? String(item.status) : null,
               averageScore: item.averageScore,
               seasonYear: item.seasonYear ?? item.startDateYear ?? null,
-              genres: (item.genres || [])
-                .filter((g) => Boolean(g.genre))
-                .map((g) => g.genre!),
+              genres: (item.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!),
             })
           }
         })
@@ -174,25 +141,9 @@ function appendAnimeAndMangaQueries(
 
   if (mangaIds.length > 0) {
     queries.push(
-      prisma.orm.public.Manga.where((m) =>
-        m.id.in(Array.from(new Set(mangaIds)))
-      )
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "description",
-          "format",
-          "status",
-          "averageScore",
-          "startDateYear"
-        )
-        .include("genres", (g) =>
-          g.include("genre", (ge) => ge.select("id", "name"))
-        )
+      prisma.orm.public.Manga.where((m) => m.id.in(Array.from(new Set(mangaIds))))
+        .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "format", "status", "averageScore", "startDateYear")
+        .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
         .all()
         .then((items) => {
           for (const item of items) {
@@ -208,9 +159,7 @@ function appendAnimeAndMangaQueries(
               status: item.status ? String(item.status) : null,
               averageScore: item.averageScore,
               seasonYear: item.startDateYear ?? null,
-              genres: (item.genres || [])
-                .filter((g) => Boolean(g.genre))
-                .map((g) => g.genre!),
+              genres: (item.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!),
             })
           }
         })
@@ -218,32 +167,12 @@ function appendAnimeAndMangaQueries(
   }
 }
 
-function appendMovieAndTvQueries(
-  movieIds: number[],
-  tvIds: number[],
-  targetMap: Map<string, HydratedMediaTarget>,
-  queries: PromiseLike<void>[]
-) {
+function appendMovieAndTvQueries(movieIds: number[], tvIds: number[], targetMap: Map<string, HydratedMediaTarget>, queries: PromiseLike<void>[]) {
   if (movieIds.length > 0) {
     queries.push(
-      prisma.orm.public.Movie.where((m) =>
-        m.id.in(Array.from(new Set(movieIds)))
-      )
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "description",
-          "status",
-          "averageScore",
-          "releaseDateYear"
-        )
-        .include("genres", (g) =>
-          g.include("genre", (ge) => ge.select("id", "name"))
-        )
+      prisma.orm.public.Movie.where((m) => m.id.in(Array.from(new Set(movieIds))))
+        .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "status", "averageScore", "releaseDateYear")
+        .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
         .all()
         .then((items) => {
           for (const item of items) {
@@ -259,9 +188,7 @@ function appendMovieAndTvQueries(
               status: item.status ? String(item.status) : null,
               averageScore: item.averageScore,
               seasonYear: item.releaseDateYear ?? null,
-              genres: (item.genres || [])
-                .filter((g) => Boolean(g.genre))
-                .map((g) => g.genre!),
+              genres: (item.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!),
             })
           }
         })
@@ -271,22 +198,8 @@ function appendMovieAndTvQueries(
   if (tvIds.length > 0) {
     queries.push(
       prisma.orm.public.Tv.where((t) => t.id.in(Array.from(new Set(tvIds))))
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "description",
-          "showType",
-          "status",
-          "averageScore",
-          "firstAiredYear"
-        )
-        .include("genres", (g) =>
-          g.include("genre", (ge) => ge.select("id", "name"))
-        )
+        .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "showType", "status", "averageScore", "firstAiredYear")
+        .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
         .all()
         .then((items) => {
           for (const item of items) {
@@ -302,9 +215,7 @@ function appendMovieAndTvQueries(
               status: item.status ? String(item.status) : null,
               averageScore: item.averageScore,
               seasonYear: item.firstAiredYear ?? null,
-              genres: (item.genres || [])
-                .filter((g) => Boolean(g.genre))
-                .map((g) => g.genre!),
+              genres: (item.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!),
             })
           }
         })
@@ -312,32 +223,12 @@ function appendMovieAndTvQueries(
   }
 }
 
-function appendGameBookMusicQueries(
-  gameIds: number[],
-  bookIds: number[],
-  musicIds: number[],
-  targetMap: Map<string, HydratedMediaTarget>,
-  queries: PromiseLike<void>[]
-) {
+function appendGameBookMusicQueries(gameIds: number[], bookIds: number[], musicIds: number[], targetMap: Map<string, HydratedMediaTarget>, queries: PromiseLike<void>[]) {
   if (gameIds.length > 0) {
     queries.push(
       prisma.orm.public.Game.where((g) => g.id.in(Array.from(new Set(gameIds))))
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "backgroundImage",
-          "description",
-          "status",
-          "averageScore",
-          "releaseDateYear"
-        )
-        .include("genres", (ge) =>
-          ge.include("genre", (gen) => gen.select("id", "name"))
-        )
+        .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "backgroundImage", "description", "status", "averageScore", "releaseDateYear")
+        .include("genres", (ge) => ge.include("genre", (gen) => gen.select("id", "name")))
         .all()
         .then((items) => {
           for (const item of items) {
@@ -353,9 +244,7 @@ function appendGameBookMusicQueries(
               status: item.status ? String(item.status) : null,
               averageScore: item.averageScore,
               seasonYear: item.releaseDateYear ?? null,
-              genres: (item.genres || [])
-                .filter((g) => Boolean(g.genre))
-                .map((g) => g.genre!),
+              genres: (item.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!),
             })
           }
         })
@@ -365,21 +254,8 @@ function appendGameBookMusicQueries(
   if (bookIds.length > 0) {
     queries.push(
       prisma.orm.public.Book.where((b) => b.id.in(Array.from(new Set(bookIds))))
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "coverImage",
-          "bannerImage",
-          "description",
-          "format",
-          "status",
-          "averageScore",
-          "releaseDateYear"
-        )
-        .include("genres", (g) =>
-          g.include("genre", (ge) => ge.select("id", "name"))
-        )
+        .select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "description", "format", "status", "averageScore", "releaseDateYear")
+        .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
         .all()
         .then((items) => {
           for (const item of items) {
@@ -395,9 +271,7 @@ function appendGameBookMusicQueries(
               status: item.status ? String(item.status) : null,
               averageScore: item.averageScore,
               seasonYear: item.releaseDateYear ?? null,
-              genres: (item.genres || [])
-                .filter((g) => Boolean(g.genre))
-                .map((g) => g.genre!),
+              genres: (item.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!),
             })
           }
         })
@@ -407,9 +281,7 @@ function appendGameBookMusicQueries(
   appendMusicQuery(musicIds, targetMap, queries)
 }
 
-function groupRelationTargetIds(
-  relations: Array<{ targetType: string; targetId: number }>
-) {
+function groupRelationTargetIds(relations: Array<{ targetType: string; targetId: number }>) {
   const animeIds: number[] = []
   const mangaIds: number[] = []
   const movieIds: number[] = []
@@ -424,35 +296,18 @@ function groupRelationTargetIds(
     else if (r.targetType === "TV") tvIds.push(r.targetId)
     else if (r.targetType === "GAME") gameIds.push(r.targetId)
     else if (r.targetType === "BOOK") bookIds.push(r.targetId)
-    else if (["MUSIC", "MUSIC_TRACK", "MUSIC_ALBUM"].includes(r.targetType))
-      musicIds.push(r.targetId)
+    else if (["MUSIC", "MUSIC_TRACK", "MUSIC_ALBUM"].includes(r.targetType)) musicIds.push(r.targetId)
   }
   return { animeIds, mangaIds, movieIds, tvIds, gameIds, bookIds, musicIds }
 }
 
-function appendMusicQuery(
-  musicIds: number[],
-  targetMap: Map<string, HydratedMediaTarget>,
-  queries: PromiseLike<void>[]
-) {
+function appendMusicQuery(musicIds: number[], targetMap: Map<string, HydratedMediaTarget>, queries: PromiseLike<void>[]) {
   if (musicIds.length > 0) {
     const uniqueMusicIds = Array.from(new Set(musicIds))
     queries.push(
       prisma.orm.public.Music.where((m) => m.id.in(uniqueMusicIds))
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "description",
-          "status",
-          "type",
-          "releaseDateYear"
-        )
-        .include("genres", (g) =>
-          g.include("genre", (ge) => ge.select("id", "name"))
-        )
+        .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "description", "status", "type", "releaseDateYear")
+        .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
         .all()
         .then((items) => {
           for (const item of items) {
@@ -468,9 +323,7 @@ function appendMusicQuery(
               status: item.status ? String(item.status) : null,
               averageScore: null,
               seasonYear: item.releaseDateYear ?? null,
-              genres: (item.genres || [])
-                .filter((g) => Boolean(g.genre))
-                .map((g) => g.genre!),
+              genres: (item.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!),
             }
             targetMap.set(`MUSIC:${item.id}`, entry)
             targetMap.set(`MUSIC_TRACK:${item.id}`, entry)

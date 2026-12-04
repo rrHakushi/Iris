@@ -11,13 +11,7 @@ import { IRISFlags, IRISFlagKey } from "./flags.js"
  * - A `readonly number[]` of 32-bit integer words
  * - An array of nested `IRISBitFieldResolvable` items
  */
-export type IRISBitFieldResolvable =
-  | bigint
-  | IRISFlagKey
-  | IRISBitField
-  | { readonly raw: readonly number[] }
-  | readonly number[]
-  | readonly IRISBitFieldResolvable[]
+export type IRISBitFieldResolvable = bigint | IRISFlagKey | IRISBitField | { readonly raw: readonly number[] } | readonly number[] | readonly IRISBitFieldResolvable[]
 
 /**
  * Manages bitwise permission evaluation and integer-array storage for the IRIS ecosystem.
@@ -89,9 +83,7 @@ export class IRISBitField {
    */
   private static flagToBits(flag: bigint): number[] {
     if (typeof flag !== "bigint" || flag <= 0n) {
-      throw new Error(
-        `Invalid flag: must be a positive bigint, received ${String(flag)}`
-      )
+      throw new Error(`Invalid flag: must be a positive bigint, received ${String(flag)}`)
     }
 
     const result: number[] = []
@@ -407,16 +399,10 @@ export const DEFAULT_PERMISSIONS: readonly number[] = Object.freeze([])
  * const isAuthorized = hasPermission(user.permissions, IRISFlags.ADMINISTRATOR);
  * ```
  */
-export function hasPermission(
-  permissions: readonly number[] | number[] | null,
-  permission: IRISBitFieldResolvable,
-  checkType: "all" | "any" = "all"
-): boolean {
+export function hasPermission(permissions: readonly number[] | number[] | null, permission: IRISBitFieldResolvable, checkType: "all" | "any" = "all"): boolean {
   if (permissions === null || permissions.length === 0) {
     return false
   }
   const bitfield = new IRISBitField(permissions)
-  return checkType === "any"
-    ? bitfield.any(permission)
-    : bitfield.has(permission)
+  return checkType === "any" ? bitfield.any(permission) : bitfield.has(permission)
 }

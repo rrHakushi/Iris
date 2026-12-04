@@ -1,9 +1,4 @@
-import {
-  SERVARR_RECONNECT_BASE_DELAY_MS,
-  SERVARR_RECONNECT_MAX_DELAY_MS,
-  SIGNALR_PING_TYPE,
-  WS_CLOSE_CODE,
-} from "../constants"
+import { SERVARR_RECONNECT_BASE_DELAY_MS, SERVARR_RECONNECT_MAX_DELAY_MS, SIGNALR_PING_TYPE, WS_CLOSE_CODE } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { wsHub } from "../../../core/ws/ws.serv"
 
@@ -53,25 +48,13 @@ export class ServarrRealtimeServ extends BaseService {
     return entry?.status ?? "disconnected"
   }
 
-  public static async ensureConnected(
-    userId: string,
-    app: ServarrRealtimeApp,
-    credentials: { hostUrl: string; apiKey: string }
-  ): Promise<"connected" | "disconnected"> {
+  public static async ensureConnected(userId: string, app: ServarrRealtimeApp, credentials: { hostUrl: string; apiKey: string }): Promise<"connected" | "disconnected"> {
     this.ensureInitialized()
     const key = this.makeKey(userId, app)
     const normalizedHost = credentials.hostUrl.replace(/\/+$/, "")
     const existing = this.hubs.get(key)
 
-    if (
-      existing &&
-      !existing.stopped &&
-      existing.hostUrl === normalizedHost &&
-      existing.apiKey === credentials.apiKey &&
-      existing.ws &&
-      (existing.ws.readyState === WebSocket.OPEN ||
-        existing.ws.readyState === WebSocket.CONNECTING)
-    ) {
+    if (existing && !existing.stopped && existing.hostUrl === normalizedHost && existing.apiKey === credentials.apiKey && existing.ws && (existing.ws.readyState === WebSocket.OPEN || existing.ws.readyState === WebSocket.CONNECTING)) {
       return existing.status
     }
 
@@ -123,10 +106,7 @@ export class ServarrRealtimeServ extends BaseService {
     entry.status = "disconnected"
   }
 
-  private static emitStatus(
-    entry: ActiveHubEntry,
-    status: "connected" | "disconnected"
-  ) {
+  private static emitStatus(entry: ActiveHubEntry, status: "connected" | "disconnected") {
     if (entry.status === status) return
     entry.status = status
     wsHub.sendToUser(entry.userId, "servarr:status", {
@@ -136,11 +116,7 @@ export class ServarrRealtimeServ extends BaseService {
     })
   }
 
-  private static handleSignalRFrame(
-    entry: ActiveHubEntry,
-    ws: WebSocket,
-    frame: string
-  ): void {
+  private static handleSignalRFrame(entry: ActiveHubEntry, ws: WebSocket, frame: string): void {
     try {
       const msg = JSON.parse(frame) as {
         type?: number
@@ -151,12 +127,7 @@ export class ServarrRealtimeServ extends BaseService {
         ws.send(JSON.stringify({ type: SIGNALR_PING_TYPE }) + RECORD_SEPARATOR)
         return
       }
-      if (
-        msg.type === 1 &&
-        msg.target?.toLowerCase() === "receivemessage" &&
-        Array.isArray(msg.arguments) &&
-        msg.arguments[0]
-      ) {
+      if (msg.type === 1 && msg.target?.toLowerCase() === "receivemessage" && Array.isArray(msg.arguments) && msg.arguments[0]) {
         const payload = msg.arguments[0] as {
           name?: string
           body?: { action?: string; resource?: unknown }
@@ -220,16 +191,13 @@ export class ServarrRealtimeServ extends BaseService {
       ws.onopen = () => {
         if (entry.stopped || entry.ws !== ws) return
         entry.attempts = 0
-        ws.send(
-          JSON.stringify({ protocol: "json", version: 1 }) + RECORD_SEPARATOR
-        )
+        ws.send(JSON.stringify({ protocol: "json", version: 1 }) + RECORD_SEPARATOR)
         this.emitStatus(entry, "connected")
       }
 
       ws.onmessage = (event) => {
         if (entry.stopped || entry.ws !== ws) return
-        const raw =
-          typeof event.data === "string" ? event.data : String(event.data)
+        const raw = typeof event.data === "string" ? event.data : String(event.data)
         for (const frame of raw.split(RECORD_SEPARATOR).filter(Boolean)) {
           this.handleSignalRFrame(entry, ws, frame)
         }
@@ -248,9 +216,7 @@ export class ServarrRealtimeServ extends BaseService {
         // onclose handles reconnect
       }
     } catch (err) {
-      console.debug(
-        `SignalR connect failed for ${entry.provider} (${entry.userId}): ${err instanceof Error ? err.message : err}`
-      )
+      console.debug(`SignalR connect failed for ${entry.provider} (${entry.userId}): ${err instanceof Error ? err.message : err}`)
       this.emitStatus(entry, "disconnected")
       if (!entry.stopped && wsHub.hasUserConnections(entry.userId)) {
         this.scheduleReconnect(entry)
@@ -260,10 +226,7 @@ export class ServarrRealtimeServ extends BaseService {
 
   private static scheduleReconnect(entry: ActiveHubEntry) {
     if (entry.stopped || entry.reconnectTimer) return
-    const delay = Math.min(
-      SERVARR_RECONNECT_BASE_DELAY_MS * 2 ** entry.attempts,
-      SERVARR_RECONNECT_MAX_DELAY_MS
-    )
+    const delay = Math.min(SERVARR_RECONNECT_BASE_DELAY_MS * 2 ** entry.attempts, SERVARR_RECONNECT_MAX_DELAY_MS)
     entry.attempts += 1
     entry.reconnectTimer = setTimeout(() => {
       entry.reconnectTimer = null

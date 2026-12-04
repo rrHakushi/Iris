@@ -17,9 +17,7 @@ export const ServarrModel = {
       page: t.Optional(t.Numeric()),
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
-      sortDirection: t.Optional(
-        t.Union([t.Literal("ascending"), t.Literal("descending")])
-      ),
+      sortDirection: t.Optional(t.Union([t.Literal("ascending"), t.Literal("descending")])),
     })
   ),
 
@@ -57,14 +55,7 @@ export const ServarrModel = {
   // 2. Command
   // ===========================================================================
   commandBody: t.Object({
-    command: t.Optional(
-      t.Union([
-        t.Literal("refresh"),
-        t.Literal("rssSync"),
-        t.Literal("searchMissing"),
-        t.Literal("custom"),
-      ])
-    ),
+    command: t.Optional(t.Union([t.Literal("refresh"), t.Literal("rssSync"), t.Literal("searchMissing"), t.Literal("custom")])),
     name: t.Optional(t.String()),
     movieId: t.Optional(t.Number()),
     movieIds: t.Optional(t.Array(t.Number())),
@@ -128,9 +119,7 @@ export const ServarrModel = {
       page: t.Optional(t.Numeric()),
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
-      sortDirection: t.Optional(
-        t.Union([t.Literal("ascending"), t.Literal("descending")])
-      ),
+      sortDirection: t.Optional(t.Union([t.Literal("ascending"), t.Literal("descending")])),
       eventType: t.Optional(t.Numeric()),
       movieId: t.Optional(t.Numeric()),
       seriesId: t.Optional(t.Numeric()),
@@ -265,9 +254,7 @@ export const ServarrModel = {
     monitored: t.Optional(t.Boolean()),
     qualityProfileId: t.Optional(t.Number()),
     minimumAvailability: t.Optional(t.String()),
-    seriesType: t.Optional(
-      t.Union([t.Literal("standard"), t.Literal("daily"), t.Literal("anime")])
-    ),
+    seriesType: t.Optional(t.Union([t.Literal("standard"), t.Literal("daily"), t.Literal("anime")])),
     seasonFolder: t.Optional(t.Boolean()),
     rootFolderPath: t.Optional(t.String()),
   }),
@@ -329,9 +316,7 @@ export const ServarrModel = {
       page: t.Optional(t.Numeric()),
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
-      sortDirection: t.Optional(
-        t.Union([t.Literal("ascending"), t.Literal("descending")])
-      ),
+      sortDirection: t.Optional(t.Union([t.Literal("ascending"), t.Literal("descending")])),
     })
   ),
 
@@ -445,9 +430,7 @@ export const ServarrModel = {
       page: t.Optional(t.Numeric()),
       pageSize: t.Optional(t.Numeric()),
       sortKey: t.Optional(t.String()),
-      sortDirection: t.Optional(
-        t.Union([t.Literal("ascending"), t.Literal("descending")])
-      ),
+      sortDirection: t.Optional(t.Union([t.Literal("ascending"), t.Literal("descending")])),
       monitored: t.Optional(t.Union([t.Boolean(), t.String()])),
     })
   ),

@@ -1,19 +1,5 @@
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
-import type {
-  AuthUrlOptions,
-  AuthUrlResult,
-  ConnectionAuthType,
-  ConnectionCategory,
-  ConnectionCredentials,
-  ConnectionProvider,
-  ConnectionUserProfile,
-  OAuthTokens,
-  ProviderCapability,
-} from "../../types/index.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
+import type { AuthUrlOptions, AuthUrlResult, ConnectionAuthType, ConnectionCategory, ConnectionCredentials, ConnectionProvider, ConnectionUserProfile, OAuthTokens, ProviderCapability } from "../../types/index.js"
 
 interface DiscordTokenResponse {
   access_token: string
@@ -37,10 +23,7 @@ export class DiscordAdapter extends BaseConnectionAdapter {
   readonly authType: ConnectionAuthType = "OAUTH2"
   readonly iconUrl = "/icons/connections/discord.svg"
 
-  readonly requiredEnvVars = [
-    "DISCORD_CLIENT_ID",
-    "DISCORD_CLIENT_SECRET",
-  ] as const
+  readonly requiredEnvVars = ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"] as const
 
   readonly capabilities: ProviderCapability = {
     authType: "OAUTH2",
@@ -56,19 +39,13 @@ export class DiscordAdapter extends BaseConnectionAdapter {
 
   private getClientId(): string {
     const id = Bun.env.DISCORD_CLIENT_ID
-    if (!id)
-      throw new Error(
-        "Missing required environment variable: DISCORD_CLIENT_ID"
-      )
+    if (!id) throw new Error("Missing required environment variable: DISCORD_CLIENT_ID")
     return id
   }
 
   private getClientSecret(): string {
     const secret = Bun.env.DISCORD_CLIENT_SECRET
-    if (!secret)
-      throw new Error(
-        "Missing required environment variable: DISCORD_CLIENT_SECRET"
-      )
+    if (!secret) throw new Error("Missing required environment variable: DISCORD_CLIENT_SECRET")
     return secret
   }
 
@@ -90,10 +67,7 @@ export class DiscordAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    code: string,
-    redirectUri: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, redirectUri: string): Promise<OAuthTokens> {
     const clientId = this.getClientId()
     const clientSecret = this.getClientSecret()
 
@@ -105,22 +79,16 @@ export class DiscordAdapter extends BaseConnectionAdapter {
       client_secret: clientSecret,
     })
 
-    const res = await this.fetchJson<DiscordTokenResponse>(
-      "https://discord.com/api/oauth2/token",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: body.toString(),
-      }
-    )
+    const res = await this.fetchJson<DiscordTokenResponse>("https://discord.com/api/oauth2/token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: body.toString(),
+    })
 
     if (!res.access_token) {
-      throw new ConnectionAuthError(
-        "Discord failed to return access token",
-        "DISCORD"
-      )
+      throw new ConnectionAuthError("Discord failed to return access token", "DISCORD")
     }
 
     return {
@@ -128,9 +96,7 @@ export class DiscordAdapter extends BaseConnectionAdapter {
       refreshToken: res.refresh_token,
       tokenType: res.token_type,
       scope: res.scope,
-      expiresAt: res.expires_in
-        ? new Date(Date.now() + res.expires_in * 1000)
-        : null,
+      expiresAt: res.expires_in ? new Date(Date.now() + res.expires_in * 1000) : null,
     }
   }
 
@@ -145,22 +111,16 @@ export class DiscordAdapter extends BaseConnectionAdapter {
       client_secret: clientSecret,
     })
 
-    const res = await this.fetchJson<DiscordTokenResponse>(
-      "https://discord.com/api/oauth2/token",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: body.toString(),
-      }
-    )
+    const res = await this.fetchJson<DiscordTokenResponse>("https://discord.com/api/oauth2/token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: body.toString(),
+    })
 
     if (!res.access_token) {
-      throw new ConnectionAuthError(
-        "Discord failed to refresh access token",
-        "DISCORD"
-      )
+      throw new ConnectionAuthError("Discord failed to refresh access token", "DISCORD")
     }
 
     return {
@@ -168,39 +128,27 @@ export class DiscordAdapter extends BaseConnectionAdapter {
       refreshToken: res.refresh_token || refreshToken,
       tokenType: res.token_type,
       scope: res.scope,
-      expiresAt: res.expires_in
-        ? new Date(Date.now() + res.expires_in * 1000)
-        : null,
+      expiresAt: res.expires_in ? new Date(Date.now() + res.expires_in * 1000) : null,
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const token = credentials.accessToken
     if (!token) {
       throw new ConnectionAuthError("Missing Discord access token", "DISCORD")
     }
 
-    const user = await this.fetchJson<DiscordUserResponse>(
-      "https://discord.com/api/users/@me",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    )
+    const user = await this.fetchJson<DiscordUserResponse>("https://discord.com/api/users/@me", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
 
     if (!user?.id) {
-      throw new ConnectionError(
-        "Failed to fetch Discord user profile",
-        "DISCORD"
-      )
+      throw new ConnectionError("Failed to fetch Discord user profile", "DISCORD")
     }
 
-    const avatarUrl = user.avatar
-      ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith("a_") ? "gif" : "png"}?size=256`
-      : undefined
+    const avatarUrl = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith("a_") ? "gif" : "png"}?size=256` : undefined
 
     return {
       id: user.id,
@@ -222,10 +170,7 @@ export class DiscordAdapter extends BaseConnectionAdapter {
     } catch (error) {
       return {
         ok: false,
-        message:
-          error instanceof Error
-            ? error.message
-            : "Failed to verify Discord connection",
+        message: error instanceof Error ? error.message : "Failed to verify Discord connection",
       }
     }
   }

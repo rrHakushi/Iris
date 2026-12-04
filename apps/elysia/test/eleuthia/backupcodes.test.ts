@@ -2,10 +2,7 @@ import { describe, expect, it, beforeEach } from "bun:test"
 import { Elysia } from "elysia"
 import { eleuthiaBackupCodes } from "../../src/apps/eleuthia/backupcodes/backupcodes.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import {
-  signUserJwt,
-  generateBackupCodes,
-} from "../../src/core/utils/auth-crypto"
+import { signUserJwt, generateBackupCodes } from "../../src/core/utils/auth-crypto"
 import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
@@ -49,15 +46,7 @@ function setupPrismaMock() {
     },
   ]
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where, include }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where, include }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) return null
     if (include?.passkeys) {
@@ -66,15 +55,7 @@ function setupPrismaMock() {
     return { ...user }
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.update = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found")
     if (data.backupCodes !== undefined) user.backupCodes = data.backupCodes
@@ -119,12 +100,9 @@ describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
   describe("POST /eleuthia/auth/twofactor/backupcodes/generate", () => {
     it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/generate",
-          {
-            method: "POST",
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/generate", {
+          method: "POST",
+        })
       )
       expect(res.status).toBe(401)
       const data = await res.json()
@@ -133,39 +111,29 @@ describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
 
     it("fails (400) when user has NO multi-factor authentication active", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/generate",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${bobToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/generate", {
+          method: "POST",
+          headers: { authorization: `Bearer ${bobToken}` },
+        })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
       expect(data.code).toBe("bad-request")
-      expect(data.detail).toContain(
-        "Multi-factor authentication must be enabled"
-      )
+      expect(data.detail).toContain("Multi-factor authentication must be enabled")
     })
 
     it("successfully generates 10 initial recovery backup codes", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/generate",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/generate", {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
       expect(data.backupCodes.length).toBe(10)
-      expect(data.backupCodes[0]!).toMatch(
-        /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/
-      )
+      expect(data.backupCodes[0]!).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/)
 
       // Verify stored in DB
       const user = mockUsers.find((u) => u.id === "user-alice-123")!
@@ -175,24 +143,18 @@ describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
     it("fails (400) when backup codes have already been generated for this user", async () => {
       // First generation succeeds
       await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/generate",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/generate", {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
 
       // Second generation fails (must use regenerate)
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/generate",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/generate", {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
@@ -207,31 +169,23 @@ describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
   describe("POST /eleuthia/auth/twofactor/backupcodes/regenerate", () => {
     it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate",
-          {
-            method: "POST",
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate", {
+          method: "POST",
+        })
       )
       expect(res.status).toBe(401)
     })
 
     it("fails (400) when user has NO active MFA", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${bobToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate", {
+          method: "POST",
+          headers: { authorization: `Bearer ${bobToken}` },
+        })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
-      expect(data.detail).toContain(
-        "Multi-factor authentication must be enabled"
-      )
+      expect(data.detail).toContain("Multi-factor authentication must be enabled")
     })
 
     it("successfully regenerates 10 new codes, replacing all prior codes", async () => {
@@ -239,13 +193,10 @@ describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
       aliceUser.backupCodes = ["old-hash-1", "old-hash-2"]
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/regenerate", {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -262,48 +213,39 @@ describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
   describe("POST /eleuthia/auth/twofactor/backupcodes/verify", () => {
     it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/verify",
-          {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ code: "ABCD-EFGH-IJKL-MNOP" }),
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: "ABCD-EFGH-IJKL-MNOP" }),
+        })
       )
       expect(res.status).toBe(401)
     })
 
     it("fails (422) when code length is invalid", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
-            },
-            body: JSON.stringify({ code: "short" }),
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({ code: "short" }),
+        })
       )
       expect(res.status).toBe(422)
     })
 
     it("fails (400) when account has no backup codes generated", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
-            },
-            body: JSON.stringify({ code: "AAAA-BBBB-CCCC-DDDD" }),
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({ code: "AAAA-BBBB-CCCC-DDDD" }),
+        })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
@@ -317,17 +259,14 @@ describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
       aliceUser.backupCodes = hashed
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
-            },
-            body: JSON.stringify({ code: "XXXX-YYYY-ZZZZ-WWWW" }),
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({ code: "XXXX-YYYY-ZZZZ-WWWW" }),
+        })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
@@ -345,17 +284,14 @@ describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
 
       // First verification succeeds
       const res1 = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
-            },
-            body: JSON.stringify({ code: codeToUse }),
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({ code: codeToUse }),
+        })
       )
       expect(res1.status).toBe(200)
       const data1 = await res1.json()
@@ -365,17 +301,14 @@ describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
 
       // Second verification of the SAME code fails (single-use consumption)
       const res2 = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
-            },
-            body: JSON.stringify({ code: codeToUse }),
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({ code: codeToUse }),
+        })
       )
       expect(res2.status).toBe(400)
       const data2 = await res2.json()
@@ -390,17 +323,14 @@ describe("Comprehensive Eleuthia Backup Codes Test Suite", () => {
       const unformattedCode = plain[1]!.replaceAll("-", "")
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/backupcodes/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
-            },
-            body: JSON.stringify({ code: unformattedCode }),
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/backupcodes/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({ code: unformattedCode }),
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()

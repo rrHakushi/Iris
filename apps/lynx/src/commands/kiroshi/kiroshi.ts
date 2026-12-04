@@ -1,7 +1,4 @@
-import {
-  ApplicationCommandOptionType,
-  ChatInputCommandInteraction,
-} from "discord.js"
+import { ApplicationCommandOptionType, ChatInputCommandInteraction } from "discord.js"
 import { Command } from "../../structures/Command"
 import { client } from "../../index"
 
@@ -24,8 +21,7 @@ export default class KiroshiCommand extends Command {
       options: [
         {
           name: "search",
-          description:
-            "Search the web using Kiroshi (Eleuthia-connected users only).",
+          description: "Search the web using Kiroshi (Eleuthia-connected users only).",
           type: ApplicationCommandOptionType.Subcommand,
           options: [
             {
@@ -75,9 +71,7 @@ Kiroshi web search commands.
     })
   }
 
-  public async slashCommandExecute(
-    _interaction: ChatInputCommandInteraction
-  ): Promise<void> {
+  public async slashCommandExecute(_interaction: ChatInputCommandInteraction): Promise<void> {
     // Logic is handled by subcommands
   }
 }

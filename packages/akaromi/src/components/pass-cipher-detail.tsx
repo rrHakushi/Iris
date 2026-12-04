@@ -28,38 +28,15 @@ import {
   IconClock,
   IconSparkles,
 } from "@tabler/icons-react"
-import {
-  generateTotpCode,
-  getTotpRemainingSeconds,
-} from "@NamelessLiberty/akaromi/lib/pass-totp"
+import { generateTotpCode, getTotpRemainingSeconds } from "@NamelessLiberty/akaromi/lib/pass-totp"
 import { calculatePasswordEntropy } from "@NamelessLiberty/akaromi/lib/pass-generator"
 import { extractDomain } from "@NamelessLiberty/akaromi/lib/pass-matching"
 import { toast } from "sonner"
-import type {
-  DecryptedLoginData,
-  DecryptedNoteData,
-  DecryptedCardData,
-  DecryptedSshKeyData,
-  DecryptedIdentityData,
-  DecryptedOtherData,
-} from "@NamelessLiberty/akaromi/lib/pass-types"
+import type { DecryptedLoginData, DecryptedNoteData, DecryptedCardData, DecryptedSshKeyData, DecryptedIdentityData, DecryptedOtherData } from "@NamelessLiberty/akaromi/lib/pass-types"
 import { CipherIcon } from "./pass-cipher-icon"
 
-export function PassCipherDetail({
-  onEditCipher,
-  onBack,
-}: {
-  onEditCipher: (id: string) => void
-  onBack?: () => void
-}) {
-  const {
-    ciphers,
-    selectedCipherId,
-    deleteCipher,
-    restoreCipher,
-    toggleFavorite,
-    copySensitiveText,
-  } = usePass()
+export function PassCipherDetail({ onEditCipher, onBack }: { onEditCipher: (id: string) => void; onBack?: () => void }) {
+  const { ciphers, selectedCipherId, deleteCipher, restoreCipher, toggleFavorite, copySensitiveText } = usePass()
 
   const [revealPassword, setRevealPassword] = useState(false)
   const [revealNotes, setRevealNotes] = useState(false)
@@ -67,12 +44,8 @@ export function PassCipherDetail({
   const [revealCardNumber, setRevealCardNumber] = useState(false)
   const [revealCardCvv, setRevealCardCvv] = useState(false)
   const [revealCardPin, setRevealCardPin] = useState(false)
-  const [revealedAdditional, setRevealedAdditional] = useState<
-    Record<string, boolean>
-  >({})
-  const [revealedCustom, setRevealedCustom] = useState<Record<number, boolean>>(
-    {}
-  )
+  const [revealedAdditional, setRevealedAdditional] = useState<Record<string, boolean>>({})
+  const [revealedCustom, setRevealedCustom] = useState<Record<number, boolean>>({})
 
   const [totpSecondsRemaining, setTotpSecondsRemaining] = useState(30)
   const [totpCode, setTotpCode] = useState("")
@@ -95,8 +68,7 @@ export function PassCipherDetail({
   // Live TOTP countdown timer
   useEffect(() => {
     if (!item) return
-    const subtype =
-      item.data?.itemType || (item.type === "SSH_KEY" ? "ssh" : "login")
+    const subtype = item.data?.itemType || (item.type === "SSH_KEY" ? "ssh" : "login")
     if (subtype !== "login") return
 
     const d = item.data as DecryptedLoginData
@@ -120,23 +92,17 @@ export function PassCipherDetail({
   }
 
   const isTrash = item.deletedAt !== null
-  const subtype =
-    item.data?.itemType || (item.type === "SSH_KEY" ? "ssh" : "login")
+  const subtype = item.data?.itemType || (item.type === "SSH_KEY" ? "ssh" : "login")
 
-  const loginData =
-    subtype === "login" ? (item.data as DecryptedLoginData) : null
+  const loginData = subtype === "login" ? (item.data as DecryptedLoginData) : null
   const noteData = subtype === "note" ? (item.data as DecryptedNoteData) : null
   const cardData = subtype === "card" ? (item.data as DecryptedCardData) : null
   const sshData = subtype === "ssh" ? (item.data as DecryptedSshKeyData) : null
-  const identityData =
-    subtype === "identity" ? (item.data as DecryptedIdentityData) : null
-  const otherData =
-    subtype === "other" ? (item.data as DecryptedOtherData) : null
+  const identityData = subtype === "identity" ? (item.data as DecryptedIdentityData) : null
+  const otherData = subtype === "other" ? (item.data as DecryptedOtherData) : null
 
   // Password entropy score
-  const pwdEntropy = loginData?.password
-    ? calculatePasswordEntropy(loginData.password)
-    : null
+  const pwdEntropy = loginData?.password ? calculatePasswordEntropy(loginData.password) : null
 
   // Card brand
   const cardBrand = cardData?.cardNumber
@@ -164,21 +130,14 @@ export function PassCipherDetail({
   }
 
   // Primary URL or domain
-  const primaryDomain = loginData?.uris?.[0]?.uri
-    ? extractDomain(loginData.uris[0].uri)
-    : null
+  const primaryDomain = loginData?.uris?.[0]?.uri ? extractDomain(loginData.uris[0].uri) : null
 
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col overflow-y-auto bg-card/10">
       {/* Mobile Back Button (Screen < sm) */}
       {onBack && (
         <div className="flex items-center gap-2 border-b border-border/60 bg-card/60 px-4 py-2 sm:hidden">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onBack}
-            className="h-8 gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:text-foreground"
-          >
+          <Button variant="ghost" size="sm" onClick={onBack} className="h-8 gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:text-foreground">
             <IconArrowLeft className="size-4" />
             <span>Back to list</span>
           </Button>
@@ -193,31 +152,16 @@ export function PassCipherDetail({
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-lg font-bold text-foreground">
-                  {item.title}
-                </h2>
+                <h2 className="truncate text-lg font-bold text-foreground">{item.title}</h2>
                 {!isTrash && (
-                  <button
-                    onClick={() => toggleFavorite(item.id)}
-                    className="text-muted-foreground transition-colors hover:text-foreground"
-                    title={item.favorite ? "Unpin / Unfavorite" : "Favorite"}
-                  >
-                    {item.favorite ? (
-                      <IconStarFilled className="size-4 text-foreground" />
-                    ) : (
-                      <IconStar className="size-4" />
-                    )}
+                  <button onClick={() => toggleFavorite(item.id)} className="text-muted-foreground transition-colors hover:text-foreground" title={item.favorite ? "Unpin / Unfavorite" : "Favorite"}>
+                    {item.favorite ? <IconStarFilled className="size-4 text-foreground" /> : <IconStar className="size-4" />}
                   </button>
                 )}
               </div>
 
               {primaryDomain && (
-                <a
-                  href={loginData?.uris?.[0]?.uri}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                >
+                <a href={loginData?.uris?.[0]?.uri} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
                   <span className="truncate">{loginData?.uris?.[0]?.uri}</span>
                   <IconExternalLink className="size-3 shrink-0" />
                 </a>
@@ -229,33 +173,17 @@ export function PassCipherDetail({
           <div className="flex shrink-0 items-center gap-1.5">
             {!isTrash ? (
               <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onEditCipher(item.id)}
-                  className="h-8 gap-1.5 rounded-xl text-xs"
-                >
+                <Button variant="outline" size="sm" onClick={() => onEditCipher(item.id)} className="h-8 gap-1.5 rounded-xl text-xs">
                   <IconPencil className="size-3.5" />
                   <span>Edit</span>
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => deleteCipher(item.id, false)}
-                  className="size-8 rounded-xl text-muted-foreground hover:text-destructive"
-                  aria-label="Move to Trash"
-                >
+                <Button variant="ghost" size="icon" onClick={() => deleteCipher(item.id, false)} className="size-8 rounded-xl text-muted-foreground hover:text-destructive" aria-label="Move to Trash">
                   <IconTrash className="size-3.5" />
                 </Button>
               </>
             ) : (
               <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => restoreCipher(item.id)}
-                  className="h-8 gap-1.5 rounded-xl text-xs"
-                >
+                <Button variant="outline" size="sm" onClick={() => restoreCipher(item.id)} className="h-8 gap-1.5 rounded-xl text-xs">
                   <IconRestore className="size-3.5" />
                   <span>Restore</span>
                 </Button>
@@ -263,11 +191,7 @@ export function PassCipherDetail({
                   variant="destructive"
                   size="sm"
                   onClick={() => {
-                    if (
-                      confirm(
-                        "Are you sure you want to permanently delete this item?"
-                      )
-                    ) {
+                    if (confirm("Are you sure you want to permanently delete this item?")) {
                       deleteCipher(item.id, true)
                     }
                   }}
@@ -291,30 +215,16 @@ export function PassCipherDetail({
           <>
             {/* Credentials Card */}
             <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                Credentials
-              </span>
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Credentials</span>
 
               {/* Username */}
               {loginData.username && (
                 <div className="flex items-center justify-between border-b border-border/40 py-1 last:border-0">
                   <div>
-                    <span className="text-[11px] text-muted-foreground">
-                      Username
-                    </span>
-                    <p className="text-sm font-semibold text-foreground">
-                      {loginData.username}
-                    </p>
+                    <span className="text-[11px] text-muted-foreground">Username</span>
+                    <p className="text-sm font-semibold text-foreground">{loginData.username}</p>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() =>
-                      copySensitiveText(loginData.username, "Username")
-                    }
-                    className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                    aria-label="Copy Username"
-                  >
+                  <Button variant="ghost" size="icon" onClick={() => copySensitiveText(loginData.username, "Username")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground" aria-label="Copy Username">
                     <IconCopy className="size-4" />
                   </Button>
                 </div>
@@ -324,20 +234,10 @@ export function PassCipherDetail({
               {loginData.email && (
                 <div className="flex items-center justify-between border-b border-border/40 py-1 last:border-0">
                   <div>
-                    <span className="text-[11px] text-muted-foreground">
-                      Email
-                    </span>
-                    <p className="text-sm font-semibold text-foreground">
-                      {loginData.email}
-                    </p>
+                    <span className="text-[11px] text-muted-foreground">Email</span>
+                    <p className="text-sm font-semibold text-foreground">{loginData.email}</p>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => copySensitiveText(loginData.email!, "Email")}
-                    className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                    aria-label="Copy Email"
-                  >
+                  <Button variant="ghost" size="icon" onClick={() => copySensitiveText(loginData.email!, "Email")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground" aria-label="Copy Email">
                     <IconCopy className="size-4" />
                   </Button>
                 </div>
@@ -348,14 +248,8 @@ export function PassCipherDetail({
                 <div className="space-y-1.5 py-1">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-[11px] text-muted-foreground">
-                        Password
-                      </span>
-                      <p className="font-mono text-sm font-semibold text-foreground">
-                        {revealPassword
-                          ? loginData.password
-                          : "••••••••••••••••"}
-                      </p>
+                      <span className="text-[11px] text-muted-foreground">Password</span>
+                      <p className="font-mono text-sm font-semibold text-foreground">{revealPassword ? loginData.password : "••••••••••••••••"}</p>
                     </div>
                     <div className="flex items-center gap-1">
                       <Button
@@ -363,25 +257,11 @@ export function PassCipherDetail({
                         size="icon"
                         onClick={() => setRevealPassword(!revealPassword)}
                         className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                        aria-label={
-                          revealPassword ? "Hide password" : "Show password"
-                        }
+                        aria-label={revealPassword ? "Hide password" : "Show password"}
                       >
-                        {revealPassword ? (
-                          <IconEyeOff className="size-4" />
-                        ) : (
-                          <IconEye className="size-4" />
-                        )}
+                        {revealPassword ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() =>
-                          copySensitiveText(loginData.password, "Password")
-                        }
-                        className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                        aria-label="Copy Password"
-                      >
+                      <Button variant="ghost" size="icon" onClick={() => copySensitiveText(loginData.password, "Password")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground" aria-label="Copy Password">
                         <IconCopy className="size-4" />
                       </Button>
                     </div>
@@ -394,21 +274,11 @@ export function PassCipherDetail({
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                         <div
                           className={`h-full rounded-full transition-all ${
-                            pwdEntropy.score === 4
-                              ? "w-full bg-primary"
-                              : pwdEntropy.score === 3
-                                ? "w-3/4 bg-primary/80"
-                                : pwdEntropy.score === 2
-                                  ? "w-1/2 bg-primary/60"
-                                  : "w-1/4 bg-primary/40"
+                            pwdEntropy.score === 4 ? "w-full bg-primary" : pwdEntropy.score === 3 ? "w-3/4 bg-primary/80" : pwdEntropy.score === 2 ? "w-1/2 bg-primary/60" : "w-1/4 bg-primary/40"
                           }`}
                         />
                       </div>
-                      <span className="font-mono text-[11px] font-semibold text-foreground">
-                        {pwdEntropy.score === 4
-                          ? "100/100"
-                          : `${pwdEntropy.score * 25}/100`}
-                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-foreground">{pwdEntropy.score === 4 ? "100/100" : `${pwdEntropy.score * 25}/100`}</span>
                     </div>
                   )}
                 </div>
@@ -419,17 +289,10 @@ export function PassCipherDetail({
                 loginData.additionalPasswords.map((ap) => {
                   const isRevealed = Boolean(revealedAdditional[ap.id])
                   return (
-                    <div
-                      key={ap.id}
-                      className="flex items-center justify-between border-t border-border/40 py-1 pt-2"
-                    >
+                    <div key={ap.id} className="flex items-center justify-between border-t border-border/40 py-1 pt-2">
                       <div>
-                        <span className="text-[11px] text-muted-foreground">
-                          {ap.name || "Secondary Password"}
-                        </span>
-                        <p className="font-mono text-sm font-semibold text-foreground">
-                          {isRevealed ? ap.value : "••••••••••••"}
-                        </p>
+                        <span className="text-[11px] text-muted-foreground">{ap.name || "Secondary Password"}</span>
+                        <p className="font-mono text-sm font-semibold text-foreground">{isRevealed ? ap.value : "••••••••••••"}</p>
                       </div>
                       <div className="flex items-center gap-1">
                         <Button
@@ -443,20 +306,9 @@ export function PassCipherDetail({
                           }
                           className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
                         >
-                          {isRevealed ? (
-                            <IconEyeOff className="size-4" />
-                          ) : (
-                            <IconEye className="size-4" />
-                          )}
+                          {isRevealed ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() =>
-                            copySensitiveText(ap.value, ap.name || "Password")
-                          }
-                          className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                        >
+                        <Button variant="ghost" size="icon" onClick={() => copySensitiveText(ap.value, ap.name || "Password")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                           <IconCopy className="size-4" />
                         </Button>
                       </div>
@@ -469,15 +321,8 @@ export function PassCipherDetail({
             {loginData.totpSecret && (
               <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                    2FA Verification Code
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => copySensitiveText(totpCode, "2FA Code")}
-                    className="h-7 gap-1 rounded-lg text-xs text-primary hover:text-primary/80"
-                  >
+                  <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">2FA Verification Code</span>
+                  <Button variant="ghost" size="sm" onClick={() => copySensitiveText(totpCode, "2FA Code")} className="h-7 gap-1 rounded-lg text-xs text-primary hover:text-primary/80">
                     <IconCopy className="size-3" />
                     <span>Copy</span>
                   </Button>
@@ -501,14 +346,7 @@ export function PassCipherDetail({
                   {/* Circular SVG progress ring */}
                   <div className="relative flex size-12 items-center justify-center">
                     <svg className="size-12 -rotate-90">
-                      <circle
-                        cx="24"
-                        cy="24"
-                        r="20"
-                        className="stroke-muted"
-                        strokeWidth="3.5"
-                        fill="none"
-                      />
+                      <circle cx="24" cy="24" r="20" className="stroke-muted" strokeWidth="3.5" fill="none" />
                       <circle
                         cx="24"
                         cy="24"
@@ -516,16 +354,12 @@ export function PassCipherDetail({
                         className="stroke-primary transition-all duration-1000 ease-linear"
                         strokeWidth="3.5"
                         strokeDasharray={125.6}
-                        strokeDashoffset={
-                          125.6 - (totpSecondsRemaining / 30) * 125.6
-                        }
+                        strokeDashoffset={125.6 - (totpSecondsRemaining / 30) * 125.6}
                         strokeLinecap="round"
                         fill="none"
                       />
                     </svg>
-                    <span className="absolute font-mono text-xs font-bold text-foreground">
-                      {totpSecondsRemaining}s
-                    </span>
+                    <span className="absolute font-mono text-xs font-bold text-foreground">{totpSecondsRemaining}s</span>
                   </div>
                 </div>
               </div>
@@ -534,25 +368,14 @@ export function PassCipherDetail({
             {/* Passkey Card */}
             {loginData.passkey && (
               <div className="space-y-2 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                  Passkey
-                </span>
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Passkey</span>
                 <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/20 p-3">
                   <div className="flex size-9 items-center justify-center rounded-xl border border-border bg-muted/60 text-foreground">
                     <IconFingerprint className="size-5" />
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-foreground">
-                      {loginData.passkey.rpId}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      Created:{" "}
-                      {loginData.passkey.createdAt
-                        ? new Date(
-                            loginData.passkey.createdAt
-                          ).toLocaleDateString()
-                        : "Saved"}
-                    </div>
+                    <div className="text-sm font-semibold text-foreground">{loginData.passkey.rpId}</div>
+                    <div className="text-xs text-muted-foreground">Created: {loginData.passkey.createdAt ? new Date(loginData.passkey.createdAt).toLocaleDateString() : "Saved"}</div>
                   </div>
                 </div>
               </div>
@@ -561,21 +384,11 @@ export function PassCipherDetail({
             {/* Websites Card */}
             {loginData.uris && loginData.uris.length > 0 && (
               <div className="space-y-2 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                  Websites
-                </span>
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Websites</span>
                 <div className="space-y-1.5">
                   {loginData.uris.map((u, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between rounded-xl border border-border/40 bg-muted/20 px-3 py-2 text-xs"
-                    >
-                      <a
-                        href={u.uri}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="truncate text-foreground hover:underline"
-                      >
+                    <div key={i} className="flex items-center justify-between rounded-xl border border-border/40 bg-muted/20 px-3 py-2 text-xs">
+                      <a href={u.uri} target="_blank" rel="noopener noreferrer" className="truncate text-foreground hover:underline">
                         {u.uri}
                       </a>
                       <IconExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
@@ -588,26 +401,15 @@ export function PassCipherDetail({
             {/* Custom Fields Card */}
             {loginData.customFields && loginData.customFields.length > 0 && (
               <div className="space-y-2 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                  Custom Fields
-                </span>
+                <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Custom Fields</span>
                 <div className="space-y-2">
                   {loginData.customFields.map((cf, idx) => {
                     const isRevealed = Boolean(revealedCustom[idx])
                     return (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between border-b border-border/40 py-1 last:border-0"
-                      >
+                      <div key={idx} className="flex items-center justify-between border-b border-border/40 py-1 last:border-0">
                         <div>
-                          <span className="text-[11px] text-muted-foreground">
-                            {cf.name}
-                          </span>
-                          <p className="text-sm font-semibold text-foreground">
-                            {cf.isHidden && !isRevealed
-                              ? "••••••••••••"
-                              : cf.value}
-                          </p>
+                          <span className="text-[11px] text-muted-foreground">{cf.name}</span>
+                          <p className="text-sm font-semibold text-foreground">{cf.isHidden && !isRevealed ? "••••••••••••" : cf.value}</p>
                         </div>
                         <div className="flex items-center gap-1">
                           {cf.isHidden && (
@@ -622,19 +424,10 @@ export function PassCipherDetail({
                               }
                               className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
                             >
-                              {isRevealed ? (
-                                <IconEyeOff className="size-4" />
-                              ) : (
-                                <IconEye className="size-4" />
-                              )}
+                              {isRevealed ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
                             </Button>
                           )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => copySensitiveText(cf.value, cf.name)}
-                            className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                          >
+                          <Button variant="ghost" size="icon" onClick={() => copySensitiveText(cf.value, cf.name)} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                             <IconCopy className="size-4" />
                           </Button>
                         </div>
@@ -653,32 +446,19 @@ export function PassCipherDetail({
         {subtype === "note" && noteData && (
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                Secure Note
-              </span>
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Secure Note</span>
               <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setRevealNotes(!revealNotes)}
                   className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
-                  aria-label={
-                    revealNotes ? "Hide note content" : "Reveal note content"
-                  }
+                  aria-label={revealNotes ? "Hide note content" : "Reveal note content"}
                 >
-                  {revealNotes ? (
-                    <IconEyeOff className="size-3.5" />
-                  ) : (
-                    <IconEye className="size-3.5" />
-                  )}
+                  {revealNotes ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
                   <span>{revealNotes ? "Hide" : "Reveal"}</span>
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => copySensitiveText(noteData.notes, "Note")}
-                  className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
-                >
+                <Button variant="ghost" size="sm" onClick={() => copySensitiveText(noteData.notes, "Note")} className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground">
                   <IconCopy className="size-3" />
                   <span>Copy</span>
                 </Button>
@@ -689,9 +469,7 @@ export function PassCipherDetail({
               onClick={() => setRevealNotes(true)}
               className={cn(
                 "rounded-xl border border-border/50 bg-background/50 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground transition-all duration-200 outline-none",
-                revealNotes
-                  ? "blur-none select-text"
-                  : "cursor-pointer blur-sm select-none hover:blur-none focus:blur-none active:blur-none"
+                revealNotes ? "blur-none select-text" : "cursor-pointer blur-sm select-none hover:blur-none focus:blur-none active:blur-none"
               )}
             >
               {noteData.notes || "(Empty note)"}
@@ -705,14 +483,9 @@ export function PassCipherDetail({
         {subtype === "card" && cardData && (
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                Payment Card
-              </span>
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Payment Card</span>
               {cardBrand && (
-                <Badge
-                  variant="outline"
-                  className="text-xs font-bold text-primary"
-                >
+                <Badge variant="outline" className="text-xs font-bold text-primary">
                   {cardBrand}
                 </Badge>
               )}
@@ -722,21 +495,10 @@ export function PassCipherDetail({
             {cardData.cardHolder && (
               <div className="flex items-center justify-between border-b border-border/40 py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">
-                    Cardholder Name
-                  </span>
-                  <p className="text-sm font-semibold text-foreground uppercase">
-                    {cardData.cardHolder}
-                  </p>
+                  <span className="text-[11px] text-muted-foreground">Cardholder Name</span>
+                  <p className="text-sm font-semibold text-foreground uppercase">{cardData.cardHolder}</p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() =>
-                    copySensitiveText(cardData.cardHolder, "Cardholder")
-                  }
-                  className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                >
+                <Button variant="ghost" size="icon" onClick={() => copySensitiveText(cardData.cardHolder, "Cardholder")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                   <IconCopy className="size-4" />
                 </Button>
               </div>
@@ -746,36 +508,14 @@ export function PassCipherDetail({
             {cardData.cardNumber && (
               <div className="flex items-center justify-between border-b border-border/40 py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">
-                    Card Number
-                  </span>
-                  <p className="font-mono text-sm font-semibold text-foreground">
-                    {revealCardNumber
-                      ? cardData.cardNumber.replace(/(.{4})/g, "$1 ").trim()
-                      : `•••• •••• •••• ${cardData.cardNumber.slice(-4)}`}
-                  </p>
+                  <span className="text-[11px] text-muted-foreground">Card Number</span>
+                  <p className="font-mono text-sm font-semibold text-foreground">{revealCardNumber ? cardData.cardNumber.replace(/(.{4})/g, "$1 ").trim() : `•••• •••• •••• ${cardData.cardNumber.slice(-4)}`}</p>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setRevealCardNumber(!revealCardNumber)}
-                    className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                  >
-                    {revealCardNumber ? (
-                      <IconEyeOff className="size-4" />
-                    ) : (
-                      <IconEye className="size-4" />
-                    )}
+                  <Button variant="ghost" size="icon" onClick={() => setRevealCardNumber(!revealCardNumber)} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
+                    {revealCardNumber ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() =>
-                      copySensitiveText(cardData.cardNumber, "Card Number")
-                    }
-                    className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                  >
+                  <Button variant="ghost" size="icon" onClick={() => copySensitiveText(cardData.cardNumber, "Card Number")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                     <IconCopy className="size-4" />
                   </Button>
                 </div>
@@ -785,42 +525,20 @@ export function PassCipherDetail({
             {/* Expiration and CVV */}
             <div className="grid grid-cols-2 gap-3 py-1">
               <div>
-                <span className="text-[11px] text-muted-foreground">
-                  Expires
-                </span>
-                <p className="font-mono text-sm font-semibold text-foreground">
-                  {cardData.cardExp || "••/••"}
-                </p>
+                <span className="text-[11px] text-muted-foreground">Expires</span>
+                <p className="font-mono text-sm font-semibold text-foreground">{cardData.cardExp || "••/••"}</p>
               </div>
 
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">
-                    Security Code (CVV)
-                  </span>
-                  <p className="font-mono text-sm font-semibold text-foreground">
-                    {revealCardCvv ? cardData.cardCvv : "•••"}
-                  </p>
+                  <span className="text-[11px] text-muted-foreground">Security Code (CVV)</span>
+                  <p className="font-mono text-sm font-semibold text-foreground">{revealCardCvv ? cardData.cardCvv : "•••"}</p>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setRevealCardCvv(!revealCardCvv)}
-                    className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                  >
-                    {revealCardCvv ? (
-                      <IconEyeOff className="size-4" />
-                    ) : (
-                      <IconEye className="size-4" />
-                    )}
+                  <Button variant="ghost" size="icon" onClick={() => setRevealCardCvv(!revealCardCvv)} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
+                    {revealCardCvv ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => copySensitiveText(cardData.cardCvv, "CVV")}
-                    className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                  >
+                  <Button variant="ghost" size="icon" onClick={() => copySensitiveText(cardData.cardCvv, "CVV")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                     <IconCopy className="size-4" />
                   </Button>
                 </div>
@@ -831,32 +549,14 @@ export function PassCipherDetail({
             {cardData.cardPin && (
               <div className="flex items-center justify-between border-t border-border/40 pt-2">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">
-                    Card PIN
-                  </span>
-                  <p className="font-mono text-sm font-semibold text-foreground">
-                    {revealCardPin ? cardData.cardPin : "••••"}
-                  </p>
+                  <span className="text-[11px] text-muted-foreground">Card PIN</span>
+                  <p className="font-mono text-sm font-semibold text-foreground">{revealCardPin ? cardData.cardPin : "••••"}</p>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setRevealCardPin(!revealCardPin)}
-                    className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                  >
-                    {revealCardPin ? (
-                      <IconEyeOff className="size-4" />
-                    ) : (
-                      <IconEye className="size-4" />
-                    )}
+                  <Button variant="ghost" size="icon" onClick={() => setRevealCardPin(!revealCardPin)} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
+                    {revealCardPin ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => copySensitiveText(cardData.cardPin!, "PIN")}
-                    className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                  >
+                  <Button variant="ghost" size="icon" onClick={() => copySensitiveText(cardData.cardPin!, "PIN")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                     <IconCopy className="size-4" />
                   </Button>
                 </div>
@@ -871,9 +571,7 @@ export function PassCipherDetail({
         {subtype === "ssh" && sshData && (
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                SSH Keypair
-              </span>
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">SSH Keypair</span>
               <Badge variant="outline" className="text-xs">
                 {sshData.keyType}
               </Badge>
@@ -882,21 +580,10 @@ export function PassCipherDetail({
             {/* Fingerprint */}
             <div className="flex items-center justify-between border-b border-border/40 py-1">
               <div className="min-w-0 flex-1">
-                <span className="text-[11px] text-muted-foreground">
-                  Fingerprint
-                </span>
-                <p className="truncate font-mono text-xs font-semibold text-foreground">
-                  {sshData.fingerprint}
-                </p>
+                <span className="text-[11px] text-muted-foreground">Fingerprint</span>
+                <p className="truncate font-mono text-xs font-semibold text-foreground">{sshData.fingerprint}</p>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() =>
-                  copySensitiveText(sshData.fingerprint, "Fingerprint")
-                }
-                className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-              >
+              <Button variant="ghost" size="icon" onClick={() => copySensitiveText(sshData.fingerprint, "Fingerprint")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                 <IconCopy className="size-4" />
               </Button>
             </div>
@@ -904,40 +591,22 @@ export function PassCipherDetail({
             {/* Public Key */}
             <div className="space-y-1.5 py-1">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-muted-foreground">
-                  Public Key
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    copySensitiveText(sshData.publicKey, "Public Key")
-                  }
-                  className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
-                >
+                <span className="text-[11px] text-muted-foreground">Public Key</span>
+                <Button variant="ghost" size="sm" onClick={() => copySensitiveText(sshData.publicKey, "Public Key")} className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground">
                   <IconCopy className="size-3" />
                   <span>Copy</span>
                 </Button>
               </div>
-              <div className="max-h-24 overflow-y-auto rounded-xl border border-border/40 bg-background/50 p-3 font-mono text-[11px] text-foreground">
-                {sshData.publicKey}
-              </div>
+              <div className="max-h-24 overflow-y-auto rounded-xl border border-border/40 bg-background/50 p-3 font-mono text-[11px] text-foreground">{sshData.publicKey}</div>
             </div>
 
             {/* Private Key */}
             {sshData.privateKey && (
               <div className="space-y-1.5 py-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-muted-foreground">
-                    Private Key (PEM)
-                  </span>
+                  <span className="text-[11px] text-muted-foreground">Private Key (PEM)</span>
                   <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setRevealPrivateKey(!revealPrivateKey)}
-                      className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => setRevealPrivateKey(!revealPrivateKey)} className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground">
                       {revealPrivateKey ? (
                         <>
                           <IconEyeOff className="size-3" /> Hide
@@ -948,38 +617,20 @@ export function PassCipherDetail({
                         </>
                       )}
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() =>
-                        copySensitiveText(sshData.privateKey, "Private Key")
-                      }
-                      className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => copySensitiveText(sshData.privateKey, "Private Key")} className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground">
                       <IconCopy className="size-3" />
                       <span>Copy</span>
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() =>
-                        handleDownloadPrivateKey(sshData.privateKey, item.title)
-                      }
-                      className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => handleDownloadPrivateKey(sshData.privateKey, item.title)} className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground">
                       <IconDownload className="size-3" />
                       <span>Download</span>
                     </Button>
                   </div>
                 </div>
                 {revealPrivateKey ? (
-                  <div className="max-h-36 overflow-y-auto rounded-xl border border-border/40 bg-background/50 p-3 font-mono text-[10px] text-foreground">
-                    {sshData.privateKey}
-                  </div>
+                  <div className="max-h-36 overflow-y-auto rounded-xl border border-border/40 bg-background/50 p-3 font-mono text-[10px] text-foreground">{sshData.privateKey}</div>
                 ) : (
-                  <div className="rounded-xl border border-border/40 bg-muted/20 p-2.5 font-mono text-xs text-muted-foreground">
-                    ••••••••••••••••••••••••••••••••••••••••
-                  </div>
+                  <div className="rounded-xl border border-border/40 bg-muted/20 p-2.5 font-mono text-xs text-muted-foreground">••••••••••••••••••••••••••••••••••••••••</div>
                 )}
               </div>
             )}
@@ -991,28 +642,15 @@ export function PassCipherDetail({
         {/* ======================================================== */}
         {subtype === "identity" && identityData && (
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-            <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-              Personal Identity
-            </span>
+            <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Personal Identity</span>
 
             {identityData.fullName && (
               <div className="flex items-center justify-between border-b border-border/40 py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">
-                    Full Name
-                  </span>
-                  <p className="text-sm font-semibold text-foreground">
-                    {identityData.fullName}
-                  </p>
+                  <span className="text-[11px] text-muted-foreground">Full Name</span>
+                  <p className="text-sm font-semibold text-foreground">{identityData.fullName}</p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() =>
-                    copySensitiveText(identityData.fullName, "Name")
-                  }
-                  className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                >
+                <Button variant="ghost" size="icon" onClick={() => copySensitiveText(identityData.fullName, "Name")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                   <IconCopy className="size-4" />
                 </Button>
               </div>
@@ -1021,19 +659,10 @@ export function PassCipherDetail({
             {identityData.email && (
               <div className="flex items-center justify-between border-b border-border/40 py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">
-                    Email
-                  </span>
-                  <p className="text-sm font-semibold text-foreground">
-                    {identityData.email}
-                  </p>
+                  <span className="text-[11px] text-muted-foreground">Email</span>
+                  <p className="text-sm font-semibold text-foreground">{identityData.email}</p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => copySensitiveText(identityData.email, "Email")}
-                  className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                >
+                <Button variant="ghost" size="icon" onClick={() => copySensitiveText(identityData.email, "Email")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                   <IconCopy className="size-4" />
                 </Button>
               </div>
@@ -1042,19 +671,10 @@ export function PassCipherDetail({
             {identityData.phone && (
               <div className="flex items-center justify-between border-b border-border/40 py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">
-                    Phone
-                  </span>
-                  <p className="text-sm font-semibold text-foreground">
-                    {identityData.phone}
-                  </p>
+                  <span className="text-[11px] text-muted-foreground">Phone</span>
+                  <p className="text-sm font-semibold text-foreground">{identityData.phone}</p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => copySensitiveText(identityData.phone, "Phone")}
-                  className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                >
+                <Button variant="ghost" size="icon" onClick={() => copySensitiveText(identityData.phone, "Phone")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                   <IconCopy className="size-4" />
                 </Button>
               </div>
@@ -1063,21 +683,10 @@ export function PassCipherDetail({
             {identityData.address && (
               <div className="flex items-center justify-between py-1">
                 <div>
-                  <span className="text-[11px] text-muted-foreground">
-                    Address
-                  </span>
-                  <p className="text-sm font-semibold text-foreground">
-                    {identityData.address}
-                  </p>
+                  <span className="text-[11px] text-muted-foreground">Address</span>
+                  <p className="text-sm font-semibold text-foreground">{identityData.address}</p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() =>
-                    copySensitiveText(identityData.address, "Address")
-                  }
-                  className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                >
+                <Button variant="ghost" size="icon" onClick={() => copySensitiveText(identityData.address, "Address")} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                   <IconCopy className="size-4" />
                 </Button>
               </div>
@@ -1090,24 +699,15 @@ export function PassCipherDetail({
         {/* ======================================================== */}
         {subtype === "other" && otherData && otherData.customFields && (
           <div className="space-y-3 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-            <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-              Custom Fields
-            </span>
+            <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Custom Fields</span>
             <div className="space-y-2">
               {otherData.customFields.map((cf, idx) => {
                 const isRevealed = Boolean(revealedCustom[idx])
                 return (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between border-b border-border/40 py-1 last:border-0"
-                  >
+                  <div key={idx} className="flex items-center justify-between border-b border-border/40 py-1 last:border-0">
                     <div>
-                      <span className="text-[11px] text-muted-foreground">
-                        {cf.name}
-                      </span>
-                      <p className="text-sm font-semibold text-foreground">
-                        {cf.isHidden && !isRevealed ? "••••••••••••" : cf.value}
-                      </p>
+                      <span className="text-[11px] text-muted-foreground">{cf.name}</span>
+                      <p className="text-sm font-semibold text-foreground">{cf.isHidden && !isRevealed ? "••••••••••••" : cf.value}</p>
                     </div>
                     <div className="flex items-center gap-1">
                       {cf.isHidden && (
@@ -1122,19 +722,10 @@ export function PassCipherDetail({
                           }
                           className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
                         >
-                          {isRevealed ? (
-                            <IconEyeOff className="size-4" />
-                          ) : (
-                            <IconEye className="size-4" />
-                          )}
+                          {isRevealed ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
                         </Button>
                       )}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => copySensitiveText(cf.value, cf.name)}
-                        className="size-8 rounded-xl text-muted-foreground hover:text-foreground"
-                      >
+                      <Button variant="ghost" size="icon" onClick={() => copySensitiveText(cf.value, cf.name)} className="size-8 rounded-xl text-muted-foreground hover:text-foreground">
                         <IconCopy className="size-4" />
                       </Button>
                     </div>
@@ -1149,34 +740,19 @@ export function PassCipherDetail({
         {subtype !== "note" && (item.data as any)?.notes && (
           <div className="space-y-2 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                Notes
-              </span>
+              <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Notes</span>
               <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setRevealNotes(!revealNotes)}
                   className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
-                  aria-label={
-                    revealNotes ? "Hide note content" : "Reveal note content"
-                  }
+                  aria-label={revealNotes ? "Hide note content" : "Reveal note content"}
                 >
-                  {revealNotes ? (
-                    <IconEyeOff className="size-3.5" />
-                  ) : (
-                    <IconEye className="size-3.5" />
-                  )}
+                  {revealNotes ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
                   <span>{revealNotes ? "Hide" : "Reveal"}</span>
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    copySensitiveText((item.data as any).notes, "Note")
-                  }
-                  className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
-                >
+                <Button variant="ghost" size="sm" onClick={() => copySensitiveText((item.data as any).notes, "Note")} className="h-7 gap-1 rounded-lg text-xs text-muted-foreground hover:text-foreground">
                   <IconCopy className="size-3" />
                   <span>Copy</span>
                 </Button>
@@ -1187,9 +763,7 @@ export function PassCipherDetail({
               onClick={() => setRevealNotes(true)}
               className={cn(
                 "rounded-xl border border-border/40 bg-muted/20 p-3 text-xs leading-relaxed whitespace-pre-wrap text-foreground transition-all duration-200 outline-none",
-                revealNotes
-                  ? "blur-none select-text"
-                  : "cursor-pointer blur-sm select-none hover:blur-none focus:blur-none active:blur-none"
+                revealNotes ? "blur-none select-text" : "cursor-pointer blur-sm select-none hover:blur-none focus:blur-none active:blur-none"
               )}
             >
               {(item.data as any).notes}
@@ -1199,21 +773,15 @@ export function PassCipherDetail({
 
         {/* Metadata Card */}
         <div className="space-y-2 rounded-2xl border border-border/80 bg-card/60 p-4 shadow-xs">
-          <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-            Metadata
-          </span>
+          <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Metadata</span>
           <div className="space-y-1.5 text-xs">
             <div className="flex items-center justify-between text-muted-foreground">
               <span>Last Modified</span>
-              <span className="font-medium text-foreground">
-                {new Date(item.updatedAt).toLocaleString()}
-              </span>
+              <span className="font-medium text-foreground">{new Date(item.updatedAt).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between text-muted-foreground">
               <span>Created</span>
-              <span className="font-medium text-foreground">
-                {new Date(item.createdAt).toLocaleString()}
-              </span>
+              <span className="font-medium text-foreground">{new Date(item.createdAt).toLocaleString()}</span>
             </div>
           </div>
         </div>

@@ -36,30 +36,14 @@ const app = new Elysia()
 const ALICE_ID = "00000000-0000-0000-0000-000000000001"
 const BOB_ID = "00000000-0000-0000-0000-000000000002"
 
-let mockUsers: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
-let mockAnimeSchedules: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
-let mockManga: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
-let mockGames: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
-let mockBooks: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
-let mockMovies: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
-let mockTvEpisodes: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
-let mockMusic: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
+let mockUsers: Array<Record<string, string | number | boolean | Date | object | null>> = []
+let mockAnimeSchedules: Array<Record<string, string | number | boolean | Date | object | null>> = []
+let mockManga: Array<Record<string, string | number | boolean | Date | object | null>> = []
+let mockGames: Array<Record<string, string | number | boolean | Date | object | null>> = []
+let mockBooks: Array<Record<string, string | number | boolean | Date | object | null>> = []
+let mockMovies: Array<Record<string, string | number | boolean | Date | object | null>> = []
+let mockTvEpisodes: Array<Record<string, string | number | boolean | Date | object | null>> = []
+let mockMusic: Array<Record<string, string | number | boolean | Date | object | null>> = []
 
 function setupPrismaMock() {
   const now = new Date()
@@ -270,24 +254,11 @@ function setupPrismaMock() {
   ]
 
   // Mock User resolution
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  const getNestedUserLists = (
-    itemUserLists: Array<
-      Record<string, string | number | boolean | Date | object | null>
-    >,
-    selectOrInclude: object | boolean
-  ) => {
+  const getNestedUserLists = (itemUserLists: Array<Record<string, string | number | boolean | Date | object | null>>, selectOrInclude: object | boolean) => {
     if (!selectOrInclude?.userLists) return []
     const targetUserId = selectOrInclude.userLists.where?.userId
     if (!targetUserId) return []
@@ -295,25 +266,13 @@ function setupPrismaMock() {
   }
 
   // Mock AnimeAiringSchedule
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).animeAiringSchedule!.findMany = async ({ where, include }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).animeAiringSchedule!.findMany = async ({ where, include }) => {
     return mockAnimeSchedules
       .filter((sched) => {
-        if (where.airingAt?.gte && sched.airingAt < where.airingAt.gte)
-          return false
-        if (where.airingAt?.lte && sched.airingAt > where.airingAt.lte)
-          return false
+        if (where.airingAt?.gte && sched.airingAt < where.airingAt.gte) return false
+        if (where.airingAt?.lte && sched.airingAt > where.airingAt.lte) return false
         if (where.anime?.userLists?.some?.userId) {
-          const hasList = sched.anime.userLists.some(
-            (l) => l.userId === where.anime.userLists.some.userId
-          )
+          const hasList = sched.anime.userLists.some((l) => l.userId === where.anime.userLists.some.userId)
           if (!hasList) return false
         }
         return true
@@ -322,30 +281,17 @@ function setupPrismaMock() {
         ...sched,
         anime: {
           ...sched.anime,
-          userLists: getNestedUserLists(
-            sched.anime.userLists,
-            include?.anime?.select
-          ),
+          userLists: getNestedUserLists(sched.anime.userLists, include?.anime?.select),
         },
       }))
   }
 
   // Mock Manga
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).manga!.findMany = async ({ where, select }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).manga!.findMany = async ({ where, select }) => {
     return mockManga
       .filter((m) => {
         if (where.userLists?.some?.userId) {
-          const hasList = m.userLists.some(
-            (l) => l.userId === where.userLists.some.userId
-          )
+          const hasList = m.userLists.some((l) => l.userId === where.userLists.some.userId)
           if (!hasList) return false
         }
         return true
@@ -357,21 +303,11 @@ function setupPrismaMock() {
   }
 
   // Mock Game
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).game!.findMany = async ({ where, select }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).game!.findMany = async ({ where, select }) => {
     return mockGames
       .filter((g) => {
         if (where.userLists?.some?.userId) {
-          const hasList = g.userLists.some(
-            (l) => l.userId === where.userLists.some.userId
-          )
+          const hasList = g.userLists.some((l) => l.userId === where.userLists.some.userId)
           if (!hasList) return false
         }
         return true
@@ -383,21 +319,11 @@ function setupPrismaMock() {
   }
 
   // Mock Book
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).book!.findMany = async ({ where, select }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).book!.findMany = async ({ where, select }) => {
     return mockBooks
       .filter((b) => {
         if (where.userLists?.some?.userId) {
-          const hasList = b.userLists.some(
-            (l) => l.userId === where.userLists.some.userId
-          )
+          const hasList = b.userLists.some((l) => l.userId === where.userLists.some.userId)
           if (!hasList) return false
         }
         return true
@@ -409,21 +335,11 @@ function setupPrismaMock() {
   }
 
   // Mock Movie
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).movie!.findMany = async ({ where, select }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).movie!.findMany = async ({ where, select }) => {
     return mockMovies
       .filter((m) => {
         if (where.userLists?.some?.userId) {
-          const hasList = m.userLists.some(
-            (l) => l.userId === where.userLists.some.userId
-          )
+          const hasList = m.userLists.some((l) => l.userId === where.userLists.some.userId)
           if (!hasList) return false
         }
         return true
@@ -435,23 +351,13 @@ function setupPrismaMock() {
   }
 
   // Mock TvEpisode
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).tvEpisode!.findMany = async ({ where, include }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).tvEpisode!.findMany = async ({ where, include }) => {
     return mockTvEpisodes
       .filter((ep) => {
         if (where.airDate?.gte && ep.airDate < where.airDate.gte) return false
         if (where.airDate?.lte && ep.airDate > where.airDate.lte) return false
         if (where.tv?.userLists?.some?.userId) {
-          const hasList = ep.tv.userLists.some(
-            (l) => l.userId === where.tv.userLists.some.userId
-          )
+          const hasList = ep.tv.userLists.some((l) => l.userId === where.tv.userLists.some.userId)
           if (!hasList) return false
         }
         return true
@@ -466,21 +372,11 @@ function setupPrismaMock() {
   }
 
   // Mock Music
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).music!.findMany = async ({ where, select }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).music!.findMany = async ({ where, select }) => {
     return mockMusic
       .filter((m) => {
         if (where.userLists?.some?.userId) {
-          const hasList = m.userLists.some(
-            (l) => l.userId === where.userLists.some.userId
-          )
+          const hasList = m.userLists.some((l) => l.userId === where.userLists.some.userId)
           if (!hasList) return false
         }
         return true
@@ -523,9 +419,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
   // ===========================================================================
   describe("Default Calendar Query", () => {
     it("GET /borealis/calendar returns items across media categories for current month", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar"))
       expect(res.status).toBe(200)
 
       const body = await res.json()
@@ -554,16 +448,12 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
     })
 
     it("returns valid metadata with start and end timestamps", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar"))
       const body = await res.json()
 
       expect(new Date(body.meta.start).getTime()).not.toBeNaN()
       expect(new Date(body.meta.end).getTime()).not.toBeNaN()
-      expect(new Date(body.meta.start).getTime()).toBeLessThan(
-        new Date(body.meta.end).getTime()
-      )
+      expect(new Date(body.meta.start).getTime()).toBeLessThan(new Date(body.meta.end).getTime())
     })
   })
 
@@ -572,11 +462,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
   // ===========================================================================
   describe("Date Range Filtering", () => {
     it("filters releases within custom start and end dates", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/borealis/calendar?start=2024-01-01&end=2024-01-31"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?start=2024-01-01&end=2024-01-31"))
       expect(res.status).toBe(200)
       const body = await res.json()
 
@@ -589,11 +475,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
     })
 
     it("falls back gracefully to current month when invalid date strings are provided", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/borealis/calendar?start=invalid-date&end=not-a-date"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?start=invalid-date&end=not-a-date"))
       expect(res.status).toBe(200)
       const body = await res.json()
 
@@ -608,9 +490,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
   // ===========================================================================
   describe("Media Type Filtering", () => {
     it("returns only anime releases when types=anime", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=anime")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=anime"))
       expect(res.status).toBe(200)
       const body = await res.json()
 
@@ -621,9 +501,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
     })
 
     it('normalizes type alias "movies" to "movie"', async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=movies")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=movies"))
       expect(res.status).toBe(200)
       const body = await res.json()
 
@@ -633,32 +511,22 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
     })
 
     it('normalizes type aliases "games,books" to "game,book"', async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=games,books")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=games,books"))
       expect(res.status).toBe(200)
       const body = await res.json()
 
-      expect(
-        body.items.every(
-          (i) => i.mediaType === "game" || i.mediaType === "book"
-        )
-      ).toBe(true)
+      expect(body.items.every((i) => i.mediaType === "game" || i.mediaType === "book")).toBe(true)
       expect(body.meta.counts.game).toBeGreaterThanOrEqual(1)
       expect(body.meta.counts.book).toBeGreaterThanOrEqual(1)
       expect(body.meta.counts.anime).toBe(0)
     })
 
     it("supports multiple comma-separated media types e.g. tv,music", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=tv,music")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=tv,music"))
       expect(res.status).toBe(200)
       const body = await res.json()
 
-      expect(
-        body.items.every((i) => i.mediaType === "tv" || i.mediaType === "music")
-      ).toBe(true)
+      expect(body.items.every((i) => i.mediaType === "tv" || i.mediaType === "music")).toBe(true)
       expect(body.meta.counts.tv).toBeGreaterThanOrEqual(1)
       expect(body.meta.counts.music).toBeGreaterThanOrEqual(1)
       expect(body.meta.counts.manga).toBe(0)
@@ -670,9 +538,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
   // ===========================================================================
   describe("Item Detail Formatting", () => {
     it("verifies anime schedule contains episode details and numbers", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=anime")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=anime"))
       const body = await res.json()
       const frieren = body.items.find((i) => i.mediaId === 1)
 
@@ -684,9 +550,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
     })
 
     it("verifies manga publishing events emit START and END kinds", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=manga")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=manga"))
       const body = await res.json()
 
       const startEvent = body.items.find((i) => i.eventKind === "START")
@@ -699,9 +563,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
     })
 
     it("verifies TV episodes contain Season and Episode details", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=tv")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=tv"))
       const body = await res.json()
       const ep = body.items[0]
 
@@ -713,9 +575,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
     })
 
     it("verifies game releases format platforms correctly", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=game")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=game"))
       const body = await res.json()
       const game = body.items[0]
 
@@ -725,9 +585,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
     })
 
     it("verifies book releases format author details correctly", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=book")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=book"))
       const body = await res.json()
       const book = body.items[0]
 
@@ -737,9 +595,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
     })
 
     it("verifies music releases format artist and type correctly", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=music")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=music"))
       const body = await res.json()
       const album = body.items[0]
 
@@ -749,9 +605,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
     })
 
     it("verifies movie releases format runtime correctly", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?types=movie")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?types=movie"))
       const body = await res.json()
       const movie = body.items.find((i) => i.title === "Oppenheimer")
 
@@ -765,9 +619,7 @@ describe("Borealis Calendar Controller & Service Test Suite", () => {
   // ===========================================================================
   describe("User Lists & Personal Calendar", () => {
     it("returns empty results when onlyInLists=true and unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/calendar?onlyInLists=true")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/calendar?onlyInLists=true"))
       expect(res.status).toBe(200)
       const body = await res.json()
 

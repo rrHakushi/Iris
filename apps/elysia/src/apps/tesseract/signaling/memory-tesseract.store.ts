@@ -59,9 +59,7 @@ export class MemoryTesseractStore implements TesseractStore {
     })
   }
 
-  async listAlivePeers(
-    roomId: string
-  ): Promise<{ alive: TesseractPeer[]; prunedPeerIds: string[] }> {
+  async listAlivePeers(roomId: string): Promise<{ alive: TesseractPeer[]; prunedPeerIds: string[] }> {
     const map = this.roomPeers.get(roomId)
     if (!map || map.size === 0) return { alive: [], prunedPeerIds: [] }
 

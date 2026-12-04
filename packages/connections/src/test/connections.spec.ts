@@ -1,10 +1,5 @@
 import { describe, it, expect } from "bun:test"
-import {
-  deriveUserConnectionKey,
-  encryptConnectionData,
-  decryptConnectionData,
-  isEncryptedFormat,
-} from "../crypto/index.js"
+import { deriveUserConnectionKey, encryptConnectionData, decryptConnectionData, isEncryptedFormat } from "../crypto/index.js"
 import { getConnectionAdapter, getSupportedProviders } from "../registry.js"
 import { SearchProxyManager } from "../search/index.js"
 import type { ConnectionCredentials } from "../types/index.js"
@@ -43,10 +38,7 @@ describe("@NamelessLiberty/connections - Cryptographic Envelope", () => {
     expect(parts[0]!.length).toBe(24) // 12 bytes IV hex
     expect(parts[1]!.length).toBe(32) // 16 bytes AuthTag hex
 
-    const decrypted = decryptConnectionData<ConnectionCredentials>(
-      encrypted,
-      userId
-    )
+    const decrypted = decryptConnectionData<ConnectionCredentials>(encrypted, userId)
     expect(decrypted.accessToken).toBe(sampleTokens.accessToken)
     expect(decrypted.refreshToken).toBe(sampleTokens.refreshToken)
     expect(decrypted.apiKey).toBe(sampleTokens.apiKey)
@@ -56,18 +48,17 @@ describe("@NamelessLiberty/connections - Cryptographic Envelope", () => {
   it("should fail decryption when attempted with another user's key", () => {
     const encrypted = encryptConnectionData(sampleTokens, userId)
     expect(() => {
-        decryptConnectionData(encrypted, otherUserId)
-      }).toThrow((err: any) => {
-        return err !== undefined // GCM authentication tag verification failure
-      })
+      decryptConnectionData(encrypted, otherUserId)
+    }).toThrow((err: any) => {
+      return err !== undefined // GCM authentication tag verification failure
+    })
   })
 
   it("should detect tampered ciphertext and reject decryption", () => {
     const encrypted = encryptConnectionData(sampleTokens, userId)
     const [iv, tag, cipher] = encrypted.split(":")
     // Tamper with last character of ciphertext
-    const tamperedCipher =
-      cipher!.slice(0, -1) + (cipher!.slice(-1) === "0" ? "1" : "0")
+    const tamperedCipher = cipher!.slice(0, -1) + (cipher!.slice(-1) === "0" ? "1" : "0")
     const tamperedPayload = `${iv}:${tag}:${tamperedCipher}`
 
     expect(() => {
@@ -78,19 +69,7 @@ describe("@NamelessLiberty/connections - Cryptographic Envelope", () => {
 
 describe("@NamelessLiberty/connections - Provider Registry", () => {
   it("should register and retrieve all required providers", () => {
-    const providers = [
-      "ANILIST",
-      "MAL",
-      "SIMKL",
-      "BANGUMI",
-      "RIOT_GAMES",
-      "RADARR",
-      "SONARR",
-      "HIKKA",
-      "MANGAUPDATES",
-      "MANGABAKA",
-      "TRAKT",
-    ] as const
+    const providers = ["ANILIST", "MAL", "SIMKL", "BANGUMI", "RIOT_GAMES", "RADARR", "SONARR", "HIKKA", "MANGAUPDATES", "MANGABAKA", "TRAKT"] as const
 
     for (const provider of providers) {
       const adapter = getConnectionAdapter(provider)
@@ -114,16 +93,7 @@ describe("@NamelessLiberty/connections - Provider Registry", () => {
 
 describe("@NamelessLiberty/connections - Search Proxy", () => {
   it("should ensure tracking providers have search capability enabled", () => {
-    const searchProviders = [
-      "ANILIST",
-      "MAL",
-      "SIMKL",
-      "BANGUMI",
-      "HIKKA",
-      "MANGAUPDATES",
-      "MANGABAKA",
-      "TRAKT",
-    ] as const
+    const searchProviders = ["ANILIST", "MAL", "SIMKL", "BANGUMI", "HIKKA", "MANGAUPDATES", "MANGABAKA", "TRAKT"] as const
     for (const prov of searchProviders) {
       const adapter = getConnectionAdapter(prov)
       expect(adapter.capabilities.supportsSearch).toBeTruthy()
@@ -133,8 +103,8 @@ describe("@NamelessLiberty/connections - Search Proxy", () => {
 
   it("should throw error when searching on provider without search capability", async () => {
     await expect(async () => {
-        await SearchProxyManager.search("RIOT_GAMES" as any, "Elden Ring")
-      }).rejects.toThrow(/does not support media search/)
+      await SearchProxyManager.search("RIOT_GAMES" as any, "Elden Ring")
+    }).rejects.toThrow(/does not support media search/)
   })
 
   it("should support getMediaById on MAL adapter and parse ID patterns correctly", async () => {
@@ -172,9 +142,7 @@ describe("@NamelessLiberty/connections - Search Proxy", () => {
     expect(requestedUrl.includes("/anime/25623")).toBeTruthy()
 
     // 2. Full MAL URL format with manga type
-    const resUrl = await malAdapter.getMediaById(
-      "https://myanimelist.net/manga/99999/sample_manga"
-    )
+    const resUrl = await malAdapter.getMediaById("https://myanimelist.net/manga/99999/sample_manga")
     expect(resUrl).toBeTruthy()
     expect(resUrl.id).toBe("25623")
     expect(requestedUrl.includes("/manga/99999")).toBeTruthy()

@@ -14,21 +14,14 @@ export function LastAppRedirect(): null {
     let targetPath = "/borealis"
     try {
       const saved = window.localStorage.getItem("iris_last_app")
-      if (
-        saved &&
-        saved.startsWith("/") &&
-        !saved.startsWith("//") &&
-        !saved.includes("/auth/")
-      ) {
+      if (saved && saved.startsWith("/") && !saved.startsWith("//") && !saved.includes("/auth/")) {
         targetPath = saved
       }
     } catch {
       targetPath = "/borealis"
     }
     const search = window.location.search
-    const finalPath = search
-      ? `${targetPath}${targetPath.includes("?") ? "&" : "?"}${search.slice(1)}`
-      : targetPath
+    const finalPath = search ? `${targetPath}${targetPath.includes("?") ? "&" : "?"}${search.slice(1)}` : targetPath
     router.replace(finalPath)
   }, [router])
 

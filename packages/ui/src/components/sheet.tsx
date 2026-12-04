@@ -20,22 +20,8 @@ function SheetTrigger({ ...props }: SheetTriggerPrimitiveProps) {
   return <SheetTriggerPrimitive data-slot="sheet-trigger" {...props} />
 }
 
-function SheetClose({
-  className,
-  variant = "outline",
-  size = "default",
-  ...props
-}: React.ComponentProps<typeof Button>) {
-  return (
-    <Button
-      slot="close"
-      data-slot="sheet-close"
-      variant={variant}
-      size={size}
-      className={cn(className)}
-      {...props}
-    />
-  )
+function SheetClose({ className, variant = "outline", size = "default", ...props }: React.ComponentProps<typeof Button>) {
+  return <Button slot="close" data-slot="sheet-close" variant={variant} size={size} className={cn(className)} {...props} />
 }
 
 function SheetOverlay({
@@ -50,10 +36,7 @@ function SheetOverlay({
     <ModalOverlayPrimitive
       data-slot="sheet-overlay"
       isDismissable
-      className={cn(
-        "fixed inset-0 z-50 bg-black/30 transition-opacity duration-150 data-entering:opacity-0 data-exiting:opacity-0 supports-backdrop-filter:backdrop-blur-sm",
-        className
-      )}
+      className={cn("fixed inset-0 z-50 bg-black/30 transition-opacity duration-150 data-entering:opacity-0 data-exiting:opacity-0 supports-backdrop-filter:backdrop-blur-sm", className)}
       {...props}
     >
       {children}
@@ -84,17 +67,10 @@ function Sheet({
           className
         )}
       >
-        <SheetPrimitive
-          data-slot="sheet"
-          className="[display:inherit] h-full max-h-[inherit] [flex-direction:inherit] [gap:inherit] outline-none"
-        >
+        <SheetPrimitive data-slot="sheet" className="[display:inherit] h-full max-h-[inherit] [flex-direction:inherit] [gap:inherit] outline-none">
           {children}
           {showCloseButton && (
-            <SheetClose
-              variant="ghost"
-              className="absolute end-4 top-4 bg-secondary"
-              size="icon-sm"
-            >
+            <SheetClose variant="ghost" className="absolute end-4 top-4 bg-secondary" size="icon-sm">
               <IconX />
               <span className="sr-only">Close</span>
             </SheetClose>
@@ -116,76 +92,26 @@ function SheetContent({
   showCloseButton?: boolean
 }) {
   return (
-    <Sheet
-      className={className}
-      side={side}
-      showCloseButton={showCloseButton}
-      {...props}
-    >
+    <Sheet className={className} side={side} showCloseButton={showCloseButton} {...props}>
       {children}
     </Sheet>
   )
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-6", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="sheet-header" className={cn("flex flex-col gap-1.5 p-6", className)} {...props} />
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-6", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col gap-2 p-6", className)} {...props} />
 }
 
-function SheetTitle({
-  className,
-  ...props
-}: Omit<React.ComponentProps<typeof Heading>, "slot">) {
-  return (
-    <Heading
-      slot="title"
-      data-slot="sheet-title"
-      className={cn(
-        "font-heading text-base font-medium text-foreground",
-        className
-      )}
-      {...props}
-    />
-  )
+function SheetTitle({ className, ...props }: Omit<React.ComponentProps<typeof Heading>, "slot">) {
+  return <Heading slot="title" data-slot="sheet-title" className={cn("font-heading text-base font-medium text-foreground", className)} {...props} />
 }
 
-function SheetDescription({
-  className,
-  ...props
-}: Omit<React.ComponentProps<"div">, "slot">) {
-  return (
-    <div
-      data-slot="sheet-description"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  )
+function SheetDescription({ className, ...props }: Omit<React.ComponentProps<"div">, "slot">) {
+  return <div data-slot="sheet-description" className={cn("text-sm text-muted-foreground", className)} {...props} />
 }
 
-export {
-  type SheetPrimitiveProps,
-  type SheetTriggerPrimitiveProps,
-  Sheet,
-  SheetTrigger,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetFooter,
-  SheetTitle,
-  SheetDescription,
-}
+export { type SheetPrimitiveProps, type SheetTriggerPrimitiveProps, Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription }

@@ -4,14 +4,7 @@ import React, { useState, useEffect } from "react"
 import { elysia } from "@/lib/elysia"
 import { Button } from "@workspace/ui/components/button"
 import { Switch } from "@workspace/ui/components/switch"
-import {
-  IconHistory,
-  IconTrash,
-  IconBrowser,
-  IconCopy,
-  IconCheck,
-  IconInfoCircle,
-} from "@tabler/icons-react"
+import { IconHistory, IconTrash, IconBrowser, IconCopy, IconCheck, IconInfoCircle } from "@tabler/icons-react"
 import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
 
@@ -23,10 +16,7 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
   const [confirmClear, setConfirmClear] = useState(false)
   const [copiedUrl, setCopiedUrl] = useState(false)
 
-  const origin =
-    typeof window !== "undefined"
-      ? window.location.origin
-      : "https://your-iris-instance.com"
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://your-iris-instance.com"
   const searchEngineUrl = `${origin}/kiroshi?q=%s`
 
   useEffect(() => {
@@ -57,9 +47,7 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
         historyEnabled: checked,
       })
       if (res.data?.success) {
-        toast.success(
-          checked ? "Search history enabled" : "Search history paused"
-        )
+        toast.success(checked ? "Search history enabled" : "Search history paused")
       } else {
         setHistoryEnabled(!checked)
         toast.error("Failed to update history setting")
@@ -113,35 +101,18 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
         <div className="space-y-4 rounded-xl border border-border/50 bg-card p-4">
           <div className="flex items-center justify-between gap-4">
             <span className="text-sm font-medium">Record Search History</span>
-            <Switch
-              isSelected={historyEnabled}
-              isDisabled={isLoading || isUpdating}
-              onChange={handleToggleHistory}
-            />
+            <Switch isSelected={historyEnabled} isDisabled={isLoading || isUpdating} onChange={handleToggleHistory} />
           </div>
 
           <div className="flex items-center justify-between gap-4 border-t border-border/40 pt-2">
-            <span className="text-sm font-medium text-destructive">
-              Clear History
-            </span>
+            <span className="text-sm font-medium text-destructive">Clear History</span>
             <div className="flex items-center gap-2">
               {confirmClear && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => setConfirmClear(false)}
-                  isDisabled={isClearing}
-                >
+                <Button size="sm" variant="ghost" onPress={() => setConfirmClear(false)} isDisabled={isClearing}>
                   Cancel
                 </Button>
               )}
-              <Button
-                size="sm"
-                variant={confirmClear ? "destructive" : "outline"}
-                isDisabled={isClearing}
-                onPress={handleClearHistory}
-                className="gap-1.5"
-              >
+              <Button size="sm" variant={confirmClear ? "destructive" : "outline"} isDisabled={isClearing} onPress={handleClearHistory} className="gap-1.5">
                 <IconTrash className="size-4" />
                 {confirmClear ? "Confirm Clear" : "Clear All History"}
               </Button>
@@ -159,24 +130,11 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
 
         <div className="space-y-3 rounded-xl border border-border/50 bg-card p-4">
           <div className="space-y-1.5">
-            <span className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              Search URL Template
-            </span>
+            <span className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Search URL Template</span>
             <div className="flex items-center gap-2">
-              <div className="flex-1 truncate rounded-lg border border-border/30 bg-muted/60 p-2.5 font-mono text-xs select-all">
-                {searchEngineUrl}
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                onPress={() => copyToClipboard(searchEngineUrl)}
-                className="shrink-0 gap-1.5"
-              >
-                {copiedUrl ? (
-                  <IconCheck className="size-4 text-emerald-500" />
-                ) : (
-                  <IconCopy className="size-4" />
-                )}
+              <div className="flex-1 truncate rounded-lg border border-border/30 bg-muted/60 p-2.5 font-mono text-xs select-all">{searchEngineUrl}</div>
+              <Button size="sm" variant="outline" onPress={() => copyToClipboard(searchEngineUrl)} className="shrink-0 gap-1.5">
+                {copiedUrl ? <IconCheck className="size-4 text-emerald-500" /> : <IconCopy className="size-4" />}
                 {copiedUrl ? "Copied" : "Copy"}
               </Button>
             </div>
@@ -186,17 +144,8 @@ export function SearchSettingsTab({}: SettingsTabProps): React.JSX.Element {
             <IconInfoCircle className="mt-0.5 size-4 shrink-0 text-primary" />
             <div>
               <span>
-                <strong>Authentication:</strong> In your browser, search queries
-                use your existing IRIS login session automatically. For external
-                CLI scripts or extensions, pass the{" "}
-                <code className="rounded bg-muted px-1 py-0.5 text-foreground">
-                  x-api-key
-                </code>{" "}
-                or{" "}
-                <code className="rounded bg-muted px-1 py-0.5 text-foreground">
-                  Authorization: Bearer &lt;key&gt;
-                </code>{" "}
-                header.
+                <strong>Authentication:</strong> In your browser, search queries use your existing IRIS login session automatically. For external CLI scripts or extensions, pass the{" "}
+                <code className="rounded bg-muted px-1 py-0.5 text-foreground">x-api-key</code> or <code className="rounded bg-muted px-1 py-0.5 text-foreground">Authorization: Bearer &lt;key&gt;</code> header.
               </span>
             </div>
           </div>

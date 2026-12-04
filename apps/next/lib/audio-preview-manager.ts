@@ -26,10 +26,7 @@ function updateState(next: Partial<AudioPreviewState>): void {
   notifyListeners()
 }
 
-export function playAudioPreview(
-  trackId: number | string,
-  previewUrl: string
-): void {
+export function playAudioPreview(trackId: number | string, previewUrl: string): void {
   // If clicking the currently active track
   if (currentState.activeTrackId === trackId) {
     if (currentState.isPlaying && currentAudio) {
@@ -130,13 +127,10 @@ function getServerSnapshot(): AudioPreviewState {
 export function useAudioPreview() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
-  const togglePlay = useCallback(
-    (trackId: number | string, previewUrl?: string | null) => {
-      if (!previewUrl) return
-      playAudioPreview(trackId, previewUrl)
-    },
-    []
-  )
+  const togglePlay = useCallback((trackId: number | string, previewUrl?: string | null) => {
+    if (!previewUrl) return
+    playAudioPreview(trackId, previewUrl)
+  }, [])
 
   const pause = useCallback(() => {
     pauseAudioPreview()
@@ -149,8 +143,7 @@ export function useAudioPreview() {
   return {
     activeTrackId: state.activeTrackId,
     isPlaying: state.isPlaying,
-    isCurrentTrackPlaying: (trackId: number | string) =>
-      state.activeTrackId === trackId && state.isPlaying,
+    isCurrentTrackPlaying: (trackId: number | string) => state.activeTrackId === trackId && state.isPlaying,
     togglePlay,
     pause,
     stop,

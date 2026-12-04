@@ -1,17 +1,5 @@
 import { BaseConnectionAdapter, ConnectionAuthError } from "../base.adapter.js"
-import type {
-  AuthUrlOptions,
-  AuthUrlResult,
-  ConnectionAuthType,
-  ConnectionCategory,
-  ConnectionCredentials,
-  ConnectionProvider,
-  ConnectionUserProfile,
-  GameItem,
-  GamingProfile,
-  OAuthTokens,
-  ProviderCapability,
-} from "../../types/index.js"
+import type { AuthUrlOptions, AuthUrlResult, ConnectionAuthType, ConnectionCategory, ConnectionCredentials, ConnectionProvider, ConnectionUserProfile, GameItem, GamingProfile, OAuthTokens, ProviderCapability } from "../../types/index.js"
 
 export class SteamAdapter extends BaseConnectionAdapter {
   readonly provider: ConnectionProvider = "STEAM"
@@ -34,8 +22,7 @@ export class SteamAdapter extends BaseConnectionAdapter {
 
   private getSteamApiKey(): string {
     const key = Bun.env.STEAM_API_KEY
-    if (!key)
-      throw new Error("Missing required environment variable: STEAM_API_KEY")
+    if (!key) throw new Error("Missing required environment variable: STEAM_API_KEY")
     return key
   }
 
@@ -49,14 +36,8 @@ export class SteamAdapter extends BaseConnectionAdapter {
     openIdUrl.searchParams.set("openid.mode", "checkid_setup")
     openIdUrl.searchParams.set("openid.return_to", returnTo.toString())
     openIdUrl.searchParams.set("openid.realm", returnTo.origin)
-    openIdUrl.searchParams.set(
-      "openid.identity",
-      "http://specs.openid.net/auth/2.0/identifier_select"
-    )
-    openIdUrl.searchParams.set(
-      "openid.claimed_id",
-      "http://specs.openid.net/auth/2.0/identifier_select"
-    )
+    openIdUrl.searchParams.set("openid.identity", "http://specs.openid.net/auth/2.0/identifier_select")
+    openIdUrl.searchParams.set("openid.claimed_id", "http://specs.openid.net/auth/2.0/identifier_select")
 
     return {
       url: openIdUrl.toString(),
@@ -64,10 +45,7 @@ export class SteamAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    claimedIdOrCode: string,
-    _redirectUri: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(claimedIdOrCode: string, _redirectUri: string): Promise<OAuthTokens> {
     // Extract 64-bit Steam ID from OpenID claimed_id URL (e.g. https://steamcommunity.com/openid/id/76561198000000000)
     let steamId = claimedIdOrCode
     const match = claimedIdOrCode.match(/\/openid\/id\/(\d+)/)
@@ -82,20 +60,12 @@ export class SteamAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
-    const steamId =
-      credentials.accessToken ||
-      credentials.apiKey ||
-      (credentials as any).steamId
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
+    const steamId = credentials.accessToken || credentials.apiKey || (credentials as any).steamId
     const apiKey = credentials.apiKey || this.getSteamApiKey()
 
     if (!steamId) {
-      throw new ConnectionAuthError(
-        "Missing Steam ID in credentials",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing Steam ID in credentials", this.provider)
     }
 
     if (!apiKey) {
@@ -121,16 +91,11 @@ export class SteamAdapter extends BaseConnectionAdapter {
           realname?: string
         }>
       }
-    }>(
-      `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${apiKey}&steamids=${steamId}`
-    )
+    }>(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${apiKey}&steamids=${steamId}`)
 
     const player = res.response?.players?.[0]
     if (!player) {
-      throw new ConnectionAuthError(
-        `Steam user with ID ${steamId} not found`,
-        this.provider
-      )
+      throw new ConnectionAuthError(`Steam user with ID ${steamId} not found`, this.provider)
     }
 
     return {
@@ -146,14 +111,9 @@ export class SteamAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getGamingProfile(
-    credentials: ConnectionCredentials
-  ): Promise<GamingProfile> {
+  async getGamingProfile(credentials: ConnectionCredentials): Promise<GamingProfile> {
     const profile = await this.getProfile(credentials)
-    const steamId =
-      credentials.accessToken ||
-      credentials.apiKey ||
-      (credentials as any).steamId
+    const steamId = credentials.accessToken || credentials.apiKey || (credentials as any).steamId
     const apiKey = credentials.apiKey || this.getSteamApiKey()
 
     let gameCount = 0
@@ -161,9 +121,7 @@ export class SteamAdapter extends BaseConnectionAdapter {
       try {
         const gamesRes = await this.fetchJson<{
           response: { game_count: number }
-        }>(
-          `https://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?key=${apiKey}&steamid=${steamId}&include_appinfo=false`
-        )
+        }>(`https://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?key=${apiKey}&steamid=${steamId}&include_appinfo=false`)
         gameCount = gamesRes.response?.game_count || 0
       } catch {}
     }
@@ -180,10 +138,7 @@ export class SteamAdapter extends BaseConnectionAdapter {
   }
 
   async getGames(credentials: ConnectionCredentials): Promise<GameItem[]> {
-    const steamId =
-      credentials.accessToken ||
-      credentials.apiKey ||
-      (credentials as any).steamId
+    const steamId = credentials.accessToken || credentials.apiKey || (credentials as any).steamId
     const apiKey = credentials.apiKey || this.getSteamApiKey()
 
     if (!steamId || !apiKey) {
@@ -202,23 +157,17 @@ export class SteamAdapter extends BaseConnectionAdapter {
           rtime_last_played?: number
         }>
       }
-    }>(
-      `https://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?key=${apiKey}&steamid=${steamId}&include_appinfo=true&include_played_free_games=true`
-    )
+    }>(`https://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?key=${apiKey}&steamid=${steamId}&include_appinfo=true&include_played_free_games=true`)
 
     return (res.response?.games || []).map((game) => ({
       id: String(game.appid),
       externalId: String(game.appid),
       name: game.name,
-      iconUrl: game.img_icon_url
-        ? `https://media.steampowered.com/steamcommunity/public/images/apps/${game.appid}/${game.img_icon_url}.jpg`
-        : undefined,
+      iconUrl: game.img_icon_url ? `https://media.steampowered.com/steamcommunity/public/images/apps/${game.appid}/${game.img_icon_url}.jpg` : undefined,
       headerUrl: `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.appid}/header.jpg`,
       playtimeMinutes: game.playtime_forever,
       playtime2WeeksMinutes: game.playtime_2weeks,
-      lastPlayedAt: game.rtime_last_played
-        ? new Date(game.rtime_last_played * 1000)
-        : null,
+      lastPlayedAt: game.rtime_last_played ? new Date(game.rtime_last_played * 1000) : null,
     }))
   }
 

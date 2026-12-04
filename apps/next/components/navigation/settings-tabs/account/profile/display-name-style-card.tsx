@@ -2,56 +2,25 @@
 
 import React from "react"
 import { useTranslations } from "next-intl"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "@workspace/ui/components/card"
+import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import { Field, FieldLabel, FieldGroup } from "@workspace/ui/components/field"
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectPopover,
-  SelectList,
-  SelectItem,
-} from "@workspace/ui/components/select"
+import { Select, SelectTrigger, SelectValue, SelectPopover, SelectList, SelectItem } from "@workspace/ui/components/select"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  FONT_PRESETS,
-  TEXT_EFFECT_PRESETS,
-  COLOR_PRESETS,
-  GRADIENT_PRESETS,
-  PRISM_PRESETS,
-  type DisplayNameStyle,
-  type DisplayNameEffectType,
-  getDisplayNameStyleCss,
-} from "@NamelessLiberty/shared"
-import {
-  IconTypography,
-  IconSparkles,
-  IconColorSwatch,
-  IconCheck,
-} from "@tabler/icons-react"
+import { FONT_PRESETS, TEXT_EFFECT_PRESETS, COLOR_PRESETS, GRADIENT_PRESETS, PRISM_PRESETS, type DisplayNameStyle, type DisplayNameEffectType, getDisplayNameStyleCss } from "@NamelessLiberty/shared"
+import { IconTypography, IconSparkles, IconColorSwatch, IconCheck } from "@tabler/icons-react"
 import { GradientSpectrumEditor } from "./gradient-spectrum-editor"
 
 function renderEffectPreview(effectId: string, label: string) {
   switch (effectId) {
     case "solid":
-      return (
-        <span className="text-xs font-bold tracking-wide text-foreground">
-          {label}
-        </span>
-      )
+      return <span className="text-xs font-bold tracking-wide text-foreground">{label}</span>
     case "gradient":
       return (
         <span
           className="inline-block text-xs font-black tracking-wide"
           style={{
-            backgroundImage:
-              "linear-gradient(135deg, #2dd4bf 0%, #fde68a 50%, #fda4af 100%)",
+            backgroundImage: "linear-gradient(135deg, #2dd4bf 0%, #fde68a 50%, #fda4af 100%)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             WebkitTextFillColor: "transparent",
@@ -77,8 +46,7 @@ function renderEffectPreview(effectId: string, label: string) {
         <span
           className="text-xs font-black tracking-wider text-pink-400"
           style={{
-            textShadow:
-              "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 2px 2px 0px #000",
+            textShadow: "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 2px 2px 0px #000",
           }}
         >
           {label}
@@ -89,8 +57,7 @@ function renderEffectPreview(effectId: string, label: string) {
         <span
           className="text-xs font-black text-emerald-400"
           style={{
-            textShadow:
-              "1px 1px 0px #059669, 2px 2px 0px #059669, 3px 3px 0px rgba(0,0,0,0.5)",
+            textShadow: "1px 1px 0px #059669, 2px 2px 0px #059669, 3px 3px 0px rgba(0,0,0,0.5)",
           }}
         >
           {label}
@@ -101,8 +68,7 @@ function renderEffectPreview(effectId: string, label: string) {
         <span
           className="inline-block text-xs font-black"
           style={{
-            backgroundImage:
-              "linear-gradient(180deg, #ffffff 0%, #f472b6 45%, #ec4899 100%)",
+            backgroundImage: "linear-gradient(180deg, #ffffff 0%, #f472b6 45%, #ec4899 100%)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             WebkitTextFillColor: "transparent",
@@ -118,8 +84,7 @@ function renderEffectPreview(effectId: string, label: string) {
         <span
           className="inline-block text-xs font-black"
           style={{
-            backgroundImage:
-              "linear-gradient(90deg, #a855f7 0%, #3b82f6 25%, #10b981 50%, #f59e0b 75%, #ef4444 100%)",
+            backgroundImage: "linear-gradient(90deg, #a855f7 0%, #3b82f6 25%, #10b981 50%, #f59e0b 75%, #ef4444 100%)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             WebkitTextFillColor: "transparent",
@@ -135,8 +100,7 @@ function renderEffectPreview(effectId: string, label: string) {
         <span
           className="text-xs font-black tracking-wider text-white"
           style={{
-            textShadow:
-              "-1.5px 0 0 #06b6d4, 1.5px 0 0 #ef4444, 0 0 6px rgba(6,182,212,0.6)",
+            textShadow: "-1.5px 0 0 #06b6d4, 1.5px 0 0 #ef4444, 0 0 6px rgba(6,182,212,0.6)",
           }}
         >
           {label}
@@ -147,8 +111,7 @@ function renderEffectPreview(effectId: string, label: string) {
         <span
           className="inline-block text-xs font-black"
           style={{
-            backgroundImage:
-              "linear-gradient(180deg, #f8fafc 0%, #cbd5e1 35%, #475569 50%, #94a3b8 70%, #f1f5f9 100%)",
+            backgroundImage: "linear-gradient(180deg, #f8fafc 0%, #cbd5e1 35%, #475569 50%, #94a3b8 70%, #f1f5f9 100%)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             WebkitTextFillColor: "transparent",
@@ -164,8 +127,7 @@ function renderEffectPreview(effectId: string, label: string) {
         <span
           className="inline-block text-xs font-black"
           style={{
-            backgroundImage:
-              "linear-gradient(180deg, #fef08a 0%, #f97316 45%, #dc2626 100%)",
+            backgroundImage: "linear-gradient(180deg, #fef08a 0%, #f97316 45%, #dc2626 100%)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             WebkitTextFillColor: "transparent",
@@ -181,8 +143,7 @@ function renderEffectPreview(effectId: string, label: string) {
         <span
           className="inline-block text-xs font-black"
           style={{
-            backgroundImage:
-              "linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #ec4899 100%)",
+            backgroundImage: "linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #ec4899 100%)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             WebkitTextFillColor: "transparent",
@@ -195,10 +156,7 @@ function renderEffectPreview(effectId: string, label: string) {
       )
     default:
       return (
-        <span
-          className="text-xs font-bold"
-          style={getDisplayNameStyleCss({ effect: effectId as any })}
-        >
+        <span className="text-xs font-bold" style={getDisplayNameStyleCss({ effect: effectId as any })}>
           {label}
         </span>
       )
@@ -264,48 +222,29 @@ export function DisplayNameStyleCard({
   )
 
   const currentFont = style.font || "default"
-  const currentEffect: DisplayNameEffectType =
-    (style.effect as DisplayNameEffectType) || "solid"
+  const currentEffect: DisplayNameEffectType = (style.effect as DisplayNameEffectType) || "solid"
   const currentColor = style.color || "#ffffff"
   const currentColor2 = style.color2 || "#8b5cf6"
 
   // 2-8 color stops for gradient
-  const currentGradientColors: string[] =
-    Array.isArray(style.colors) && style.colors.length >= 2
-      ? style.colors.slice(0, 8)
-      : [currentColor || "#818cf8", currentColor2 || "#c084fc"]
+  const currentGradientColors: string[] = Array.isArray(style.colors) && style.colors.length >= 2 ? style.colors.slice(0, 8) : [currentColor || "#818cf8", currentColor2 || "#c084fc"]
 
   const computeDefaultPositions = (count: number): number[] => {
     if (count <= 1) return [0]
-    return Array.from({ length: count }, (_, i) =>
-      Math.round((i / (count - 1)) * 100)
-    )
+    return Array.from({ length: count }, (_, i) => Math.round((i / (count - 1)) * 100))
   }
 
   const currentGradientPositions: number[] =
-    Array.isArray(style.positions) &&
-    style.positions.length === currentGradientColors.length
-      ? style.positions.map((p, i) =>
-          typeof p === "number" && !isNaN(p)
-            ? Math.max(0, Math.min(100, Math.round(p)))
-            : Math.round((i / (currentGradientColors.length - 1)) * 100)
-        )
+    Array.isArray(style.positions) && style.positions.length === currentGradientColors.length
+      ? style.positions.map((p, i) => (typeof p === "number" && !isNaN(p) ? Math.max(0, Math.min(100, Math.round(p))) : Math.round((i / (currentGradientColors.length - 1)) * 100)))
       : computeDefaultPositions(currentGradientColors.length)
 
   // 2-8 color stops for prism
-  const currentPrismColors: string[] =
-    Array.isArray(style.colors) && style.colors.length >= 2
-      ? style.colors.slice(0, 8)
-      : ["#a855f7", "#3b82f6", "#10b981", "#f59e0b", "#ef4444"]
+  const currentPrismColors: string[] = Array.isArray(style.colors) && style.colors.length >= 2 ? style.colors.slice(0, 8) : ["#a855f7", "#3b82f6", "#10b981", "#f59e0b", "#ef4444"]
 
   const currentPrismPositions: number[] =
-    Array.isArray(style.positions) &&
-    style.positions.length === currentPrismColors.length
-      ? style.positions.map((p, i) =>
-          typeof p === "number" && !isNaN(p)
-            ? Math.max(0, Math.min(100, Math.round(p)))
-            : Math.round((i / (currentPrismColors.length - 1)) * 100)
-        )
+    Array.isArray(style.positions) && style.positions.length === currentPrismColors.length
+      ? style.positions.map((p, i) => (typeof p === "number" && !isNaN(p) ? Math.max(0, Math.min(100, Math.round(p))) : Math.round((i / (currentPrismColors.length - 1)) * 100)))
       : computeDefaultPositions(currentPrismColors.length)
 
   const handleGradientStopChange = (index: number, val: string) => {
@@ -327,9 +266,7 @@ export function DisplayNameStyleCard({
     onStyleChange({
       ...style,
       color: currentGradientColors[0] ?? currentColor,
-      color2:
-        currentGradientColors[currentGradientColors.length - 1] ??
-        currentColor2,
+      color2: currentGradientColors[currentGradientColors.length - 1] ?? currentColor2,
       colors: currentGradientColors,
       positions: updated,
     })
@@ -340,9 +277,7 @@ export function DisplayNameStyleCard({
     onStyleChange({
       ...style,
       color: currentGradientColors[0] ?? currentColor,
-      color2:
-        currentGradientColors[currentGradientColors.length - 1] ??
-        currentColor2,
+      color2: currentGradientColors[currentGradientColors.length - 1] ?? currentColor2,
       colors: currentGradientColors,
       positions: evenly,
     })
@@ -350,20 +285,8 @@ export function DisplayNameStyleCard({
 
   const handleAddGradientStop = () => {
     if (currentGradientColors.length >= 8) return
-    const palette = [
-      "#ec4899",
-      "#f59e0b",
-      "#10b981",
-      "#06b6d4",
-      "#3b82f6",
-      "#8b5cf6",
-      "#f43f5e",
-      "#fde047",
-    ]
-    const nextColor =
-      palette.find((c) => !currentGradientColors.includes(c)) ||
-      currentGradientColors[currentGradientColors.length - 1] ||
-      "#ec4899"
+    const palette = ["#ec4899", "#f59e0b", "#10b981", "#06b6d4", "#3b82f6", "#8b5cf6", "#f43f5e", "#fde047"]
+    const nextColor = palette.find((c) => !currentGradientColors.includes(c)) || currentGradientColors[currentGradientColors.length - 1] || "#ec4899"
     const updatedColors = [...currentGradientColors, nextColor]
     const updatedPositions = computeDefaultPositions(updatedColors.length)
     onStyleChange({
@@ -378,9 +301,7 @@ export function DisplayNameStyleCard({
   const handleRemoveGradientStop = (index: number) => {
     if (currentGradientColors.length <= 2) return
     const updatedColors = currentGradientColors.filter((_, i) => i !== index)
-    const updatedPositions = currentGradientPositions.filter(
-      (_, i) => i !== index
-    )
+    const updatedPositions = currentGradientPositions.filter((_, i) => i !== index)
     onStyleChange({
       ...style,
       color: updatedColors[0],
@@ -422,18 +343,8 @@ export function DisplayNameStyleCard({
 
   const handleAddPrismStop = () => {
     if (currentPrismColors.length >= 8) return
-    const palette = [
-      "#f43f5e",
-      "#fb923c",
-      "#facc15",
-      "#4ade80",
-      "#22d3ee",
-      "#818cf8",
-      "#c084fc",
-      "#e879f9",
-    ]
-    const nextColor =
-      palette.find((c) => !currentPrismColors.includes(c)) || "#f43f5e"
+    const palette = ["#f43f5e", "#fb923c", "#facc15", "#4ade80", "#22d3ee", "#818cf8", "#c084fc", "#e879f9"]
+    const nextColor = palette.find((c) => !currentPrismColors.includes(c)) || "#f43f5e"
     const updatedColors = [...currentPrismColors, nextColor]
     const updatedPositions = computeDefaultPositions(updatedColors.length)
     onStyleChange({
@@ -470,10 +381,7 @@ export function DisplayNameStyleCard({
           <div className="sm:col-span-8">
             <FieldGroup>
               <Field>
-                <FieldLabel
-                  htmlFor="display-name"
-                  className="text-xs font-semibold"
-                >
+                <FieldLabel htmlFor="display-name" className="text-xs font-semibold">
                   {t("displayName")}
                 </FieldLabel>
                 <Input
@@ -494,10 +402,7 @@ export function DisplayNameStyleCard({
           <div className="sm:col-span-4">
             <FieldGroup>
               <Field>
-                <FieldLabel
-                  htmlFor="pronouns"
-                  className="text-xs font-semibold"
-                >
+                <FieldLabel htmlFor="pronouns" className="text-xs font-semibold">
                   {t("pronouns")}
                 </FieldLabel>
                 <Input
@@ -518,10 +423,7 @@ export function DisplayNameStyleCard({
           <div className="sm:col-span-12">
             <FieldGroup>
               <Field>
-                <FieldLabel
-                  htmlFor="status-text"
-                  className="text-xs font-semibold"
-                >
+                <FieldLabel htmlFor="status-text" className="text-xs font-semibold">
                   {t("status")}
                 </FieldLabel>
                 <Input
@@ -547,29 +449,13 @@ export function DisplayNameStyleCard({
               <IconTypography className="size-3.5 text-primary" />
               <span>{t("font")}</span>
             </div>
-            <Select
-              selectedKey={currentFont}
-              onSelectionChange={(key) =>
-                key && onStyleChange({ ...style, font: key as string })
-              }
-              aria-label={t("font")}
-              isDisabled={disabled}
-              className="w-full"
-            >
-              <SelectTrigger
-                size="default"
-                className="h-10 w-full cursor-pointer rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-medium"
-              >
+            <Select selectedKey={currentFont} onSelectionChange={(key) => key && onStyleChange({ ...style, font: key as string })} aria-label={t("font")} isDisabled={disabled} className="w-full">
+              <SelectTrigger size="default" className="h-10 w-full cursor-pointer rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-medium">
                 <SelectValue>
                   {() => {
-                    const fontPreset =
-                      FONT_PRESETS.find((p) => p.id === currentFont) ||
-                      FONT_PRESETS[0]
+                    const fontPreset = FONT_PRESETS.find((p) => p.id === currentFont) || FONT_PRESETS[0]
                     return (
-                      <span
-                        className="truncate text-xs font-semibold"
-                        style={{ fontFamily: fontPreset?.family }}
-                      >
+                      <span className="truncate text-xs font-semibold" style={{ fontFamily: fontPreset?.family }}>
                         {fontPreset?.name}
                       </span>
                     )
@@ -579,16 +465,8 @@ export function DisplayNameStyleCard({
               <SelectPopover className="max-h-64 w-(--trigger-width) rounded-xl border border-border/80 bg-popover/95 p-1 text-popover-foreground shadow-lg backdrop-blur-xl">
                 <SelectList className="flex flex-col gap-0.5 p-0">
                   {FONT_PRESETS.map((preset) => (
-                    <SelectItem
-                      key={preset.id}
-                      id={preset.id}
-                      textValue={preset.name}
-                      className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium"
-                    >
-                      <span
-                        className="truncate"
-                        style={{ fontFamily: preset.family }}
-                      >
+                    <SelectItem key={preset.id} id={preset.id} textValue={preset.name} className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium">
+                      <span className="truncate" style={{ fontFamily: preset.family }}>
                         {preset.name}
                       </span>
                     </SelectItem>
@@ -617,10 +495,7 @@ export function DisplayNameStyleCard({
               isDisabled={disabled}
               className="w-full"
             >
-              <SelectTrigger
-                size="default"
-                className="h-10 w-full cursor-pointer rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-medium"
-              >
+              <SelectTrigger size="default" className="h-10 w-full cursor-pointer rounded-xl border border-border/60 bg-background/50 px-3 text-xs font-medium">
                 <SelectValue>
                   {() => {
                     const label = getEffectLabel(currentEffect)
@@ -633,12 +508,7 @@ export function DisplayNameStyleCard({
                   {TEXT_EFFECT_PRESETS.map((eff) => {
                     const label = getEffectLabel(eff.id)
                     return (
-                      <SelectItem
-                        key={eff.id}
-                        id={eff.id}
-                        textValue={label}
-                        className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium"
-                      >
+                      <SelectItem key={eff.id} id={eff.id} textValue={label} className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium">
                         {renderEffectPreview(eff.id, label)}
                       </SelectItem>
                     )
@@ -652,65 +522,44 @@ export function DisplayNameStyleCard({
         {/* Dynamic Color Controls based on Effect */}
         <div className="space-y-4 border-t border-border/40 pt-1">
           {/* 1. SINGLE COLOR PICKER (Solid, Neon, Toon, Gummy, Pop Color 1) */}
-          {(currentEffect === "solid" ||
-            currentEffect === "neon" ||
-            currentEffect === "toon" ||
-            currentEffect === "gummy" ||
-            currentEffect === "pop") && (
+          {(currentEffect === "solid" || currentEffect === "neon" || currentEffect === "toon" || currentEffect === "gummy" || currentEffect === "pop") && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <IconColorSwatch className="size-3.5 text-primary" />
-                  <span>
-                    {currentEffect === "pop"
-                      ? t("chooseColorFace")
-                      : t("chooseColor")}
-                  </span>
+                  <span>{currentEffect === "pop" ? t("chooseColorFace") : t("chooseColor")}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <input
                     type="color"
                     disabled={disabled}
-                    value={
-                      currentColor.startsWith("#") ? currentColor : "#ffffff"
-                    }
-                    onChange={(e) =>
-                      onStyleChange({ ...style, color: e.target.value })
-                    }
+                    value={currentColor.startsWith("#") ? currentColor : "#ffffff"}
+                    onChange={(e) => onStyleChange({ ...style, color: e.target.value })}
                     className="size-6 cursor-pointer rounded-md border border-border bg-transparent"
                     title={t("customColorTitle")}
                   />
-                  <span className="font-mono text-[10px] text-muted-foreground">
-                    {currentColor}
-                  </span>
+                  <span className="font-mono text-[10px] text-muted-foreground">{currentColor}</span>
                 </div>
               </div>
 
               {/* Color Preset Palette */}
               <div className="flex flex-wrap gap-2">
                 {COLOR_PRESETS.map((col) => {
-                  const isSelected =
-                    currentColor.toLowerCase() === col.value.toLowerCase()
+                  const isSelected = currentColor.toLowerCase() === col.value.toLowerCase()
                   return (
                     <button
                       key={col.id}
                       type="button"
                       disabled={disabled}
-                      onClick={() =>
-                        onStyleChange({ ...style, color: col.value })
-                      }
+                      onClick={() => onStyleChange({ ...style, color: col.value })}
                       title={col.name}
                       className={cn(
                         "flex size-7 cursor-pointer items-center justify-center rounded-full border shadow-2xs transition-all",
-                        isSelected
-                          ? "scale-110 border-white ring-2 ring-primary ring-offset-2 ring-offset-background"
-                          : "border-border/60 hover:scale-105"
+                        isSelected ? "scale-110 border-white ring-2 ring-primary ring-offset-2 ring-offset-background" : "border-border/60 hover:scale-105"
                       )}
                       style={{ backgroundColor: col.value }}
                     >
-                      {isSelected && (
-                        <IconCheck className="size-3.5 text-white drop-shadow-sm" />
-                      )}
+                      {isSelected && <IconCheck className="size-3.5 text-white drop-shadow-sm" />}
                     </button>
                   )
                 })}
@@ -720,27 +569,17 @@ export function DisplayNameStyleCard({
               {currentEffect === "pop" && (
                 <div className="space-y-2 border-t border-border/30 pt-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-foreground">
-                      {t("shadow3dColor")}
-                    </span>
+                    <span className="text-xs font-semibold text-foreground">{t("shadow3dColor")}</span>
                     <div className="flex items-center gap-1.5">
                       <input
                         type="color"
                         disabled={disabled}
-                        value={
-                          currentColor2.startsWith("#")
-                            ? currentColor2
-                            : "#8b5cf6"
-                        }
-                        onChange={(e) =>
-                          onStyleChange({ ...style, color2: e.target.value })
-                        }
+                        value={currentColor2.startsWith("#") ? currentColor2 : "#8b5cf6"}
+                        onChange={(e) => onStyleChange({ ...style, color2: e.target.value })}
                         className="size-6 cursor-pointer rounded-md border border-border bg-transparent"
                         title={t("customColorTitle")}
                       />
-                      <span className="font-mono text-[10px] text-muted-foreground">
-                        {currentColor2}
-                      </span>
+                      <span className="font-mono text-[10px] text-muted-foreground">{currentColor2}</span>
                     </div>
                   </div>
                 </div>
@@ -761,8 +600,7 @@ export function DisplayNameStyleCard({
                   onStyleChange({
                     ...style,
                     color: updatedColors[0] ?? currentColor,
-                    color2:
-                      updatedColors[updatedColors.length - 1] ?? currentColor2,
+                    color2: updatedColors[updatedColors.length - 1] ?? currentColor2,
                     colors: updatedColors,
                     positions: currentGradientPositions,
                   })
@@ -771,9 +609,7 @@ export function DisplayNameStyleCard({
                   onStyleChange({
                     ...style,
                     color: currentGradientColors[0] ?? currentColor,
-                    color2:
-                      currentGradientColors[currentGradientColors.length - 1] ??
-                      currentColor2,
+                    color2: currentGradientColors[currentGradientColors.length - 1] ?? currentColor2,
                     colors: currentGradientColors,
                     positions: updatedPositions,
                   })
@@ -788,26 +624,18 @@ export function DisplayNameStyleCard({
 
               {/* Gradient Presets Grid */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-muted-foreground">
-                  Presets ({GRADIENT_PRESETS.length})
-                </span>
+                <span className="text-[11px] font-semibold text-muted-foreground">Presets ({GRADIENT_PRESETS.length})</span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                   {GRADIENT_PRESETS.map((gp) => {
                     const gpColors = gp.colors || [gp.color1, gp.color2]
-                    const isSelected =
-                      currentGradientColors.length === gpColors.length &&
-                      currentGradientColors.every(
-                        (c, i) => c.toLowerCase() === gpColors[i]?.toLowerCase()
-                      )
+                    const isSelected = currentGradientColors.length === gpColors.length && currentGradientColors.every((c, i) => c.toLowerCase() === gpColors[i]?.toLowerCase())
                     return (
                       <button
                         key={gp.id}
                         type="button"
                         disabled={disabled}
                         onClick={() => {
-                          const presetPositions =
-                            gp.positions ||
-                            computeDefaultPositions(gpColors.length)
+                          const presetPositions = gp.positions || computeDefaultPositions(gpColors.length)
                           onStyleChange({
                             ...style,
                             color: gpColors[0],
@@ -818,9 +646,7 @@ export function DisplayNameStyleCard({
                         }}
                         className={cn(
                           "flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-start transition-all",
-                          isSelected
-                            ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40"
-                            : "border-border/60 bg-background/40 hover:border-border hover:bg-muted/30"
+                          isSelected ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-muted/30"
                         )}
                       >
                         <div
@@ -829,12 +655,8 @@ export function DisplayNameStyleCard({
                             background: `linear-gradient(135deg, ${gpColors.join(", ")})`,
                           }}
                         />
-                        <span className="flex-1 truncate text-xs font-medium">
-                          {gp.name}
-                        </span>
-                        {isSelected && (
-                          <IconCheck className="size-3 shrink-0 text-primary" />
-                        )}
+                        <span className="flex-1 truncate text-xs font-medium">{gp.name}</span>
+                        {isSelected && <IconCheck className="size-3 shrink-0 text-primary" />}
                       </button>
                     )
                   })}
@@ -876,26 +698,17 @@ export function DisplayNameStyleCard({
 
               {/* Prism Presets Grid */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-muted-foreground">
-                  Presets ({PRISM_PRESETS.length})
-                </span>
+                <span className="text-[11px] font-semibold text-muted-foreground">Presets ({PRISM_PRESETS.length})</span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                   {PRISM_PRESETS.map((pp) => {
-                    const isSelected =
-                      currentPrismColors.length === pp.colors.length &&
-                      currentPrismColors.every(
-                        (c, i) =>
-                          c.toLowerCase() === pp.colors[i]?.toLowerCase()
-                      )
+                    const isSelected = currentPrismColors.length === pp.colors.length && currentPrismColors.every((c, i) => c.toLowerCase() === pp.colors[i]?.toLowerCase())
                     return (
                       <button
                         key={pp.id}
                         type="button"
                         disabled={disabled}
                         onClick={() => {
-                          const presetPositions =
-                            pp.positions ||
-                            computeDefaultPositions(pp.colors.length)
+                          const presetPositions = pp.positions || computeDefaultPositions(pp.colors.length)
                           onStyleChange({
                             ...style,
                             colors: [...pp.colors],
@@ -904,9 +717,7 @@ export function DisplayNameStyleCard({
                         }}
                         className={cn(
                           "flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-start transition-all",
-                          isSelected
-                            ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40"
-                            : "border-border/60 bg-background/40 hover:border-border hover:bg-muted/30"
+                          isSelected ? "border-primary bg-primary/10 shadow-2xs ring-1 ring-primary/40" : "border-border/60 bg-background/40 hover:border-border hover:bg-muted/30"
                         )}
                       >
                         <div
@@ -915,12 +726,8 @@ export function DisplayNameStyleCard({
                             background: `linear-gradient(90deg, ${pp.colors.join(", ")})`,
                           }}
                         />
-                        <span className="flex-1 truncate text-xs font-medium">
-                          {pp.name}
-                        </span>
-                        {isSelected && (
-                          <IconCheck className="size-3 shrink-0 text-primary" />
-                        )}
+                        <span className="flex-1 truncate text-xs font-medium">{pp.name}</span>
+                        {isSelected && <IconCheck className="size-3 shrink-0 text-primary" />}
                       </button>
                     )
                   })}

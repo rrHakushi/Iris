@@ -2,30 +2,12 @@
 
 import React, { useRef, useEffect } from "react"
 import { useTranslations } from "next-intl"
-import {
-  IconTheater,
-  IconBook,
-  IconMovie,
-  IconDeviceTv,
-  IconDeviceGamepad,
-  IconBook2,
-  IconMusic,
-  IconUser,
-  IconUsers,
-  IconBuildingStore,
-  IconCategory,
-} from "@tabler/icons-react"
+import { IconTheater, IconBook, IconMovie, IconDeviceTv, IconDeviceGamepad, IconBook2, IconMusic, IconUser, IconUsers, IconBuildingStore, IconCategory } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { Button } from "@workspace/ui/components/button"
-import {
-  type BrowseCategory,
-  BROWSE_CATEGORIES,
-} from "@NamelessLiberty/borealis/lib/browse-history"
+import { type BrowseCategory, BROWSE_CATEGORIES } from "@NamelessLiberty/borealis/lib/browse-history"
 
-const CATEGORY_ICONS: Record<
-  BrowseCategory,
-  React.ComponentType<{ className?: string }>
-> = {
+const CATEGORY_ICONS: Record<BrowseCategory, React.ComponentType<{ className?: string }>> = {
   anime: IconTheater,
   manga: IconBook,
   movies: IconMovie,
@@ -45,10 +27,7 @@ interface BrowseCategoryNavProps {
   className?: string
 }
 
-export function getCategoryLabel(
-  cat: BrowseCategory,
-  t: (key: string) => string
-): string {
+export function getCategoryLabel(cat: BrowseCategory, t: (key: string) => string): string {
   switch (cat) {
     case "anime":
       return t("categories.anime")
@@ -75,11 +54,7 @@ export function getCategoryLabel(
   }
 }
 
-export function BrowseCategoryNav({
-  activeCategory,
-  onSelectCategory,
-  className,
-}: BrowseCategoryNavProps) {
+export function BrowseCategoryNav({ activeCategory, onSelectCategory, className }: BrowseCategoryNavProps) {
   const t = useTranslations("browse")
   const containerRef = useRef<HTMLDivElement>(null)
   const activeBtnRef = useRef<HTMLButtonElement>(null)
@@ -102,16 +77,8 @@ export function BrowseCategoryNav({
   }, [activeCategory])
 
   return (
-    <nav
-      aria-label={t("title")}
-      className={cn("relative flex items-center overflow-hidden", className)}
-    >
-      <div
-        ref={containerRef}
-        role="tablist"
-        aria-orientation="horizontal"
-        className="-mx-4 no-scrollbar flex max-w-[calc(100%+2rem)] items-center gap-1.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:max-w-full sm:px-0"
-      >
+    <nav aria-label={t("title")} className={cn("relative flex items-center overflow-hidden", className)}>
+      <div ref={containerRef} role="tablist" aria-orientation="horizontal" className="-mx-4 no-scrollbar flex max-w-[calc(100%+2rem)] items-center gap-1.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:max-w-full sm:px-0">
         {BROWSE_CATEGORIES.map((cat) => {
           const Icon = CATEGORY_ICONS[cat.key]
           const isActive = activeCategory === cat.key
@@ -134,25 +101,16 @@ export function BrowseCategoryNav({
                   onSelectCategory(tabs[nextIndex]!)
                 } else if (e.key === "ArrowLeft") {
                   e.preventDefault()
-                  const prevIndex =
-                    (currentIndex - 1 + tabs.length) % tabs.length
+                  const prevIndex = (currentIndex - 1 + tabs.length) % tabs.length
                   onSelectCategory(tabs[prevIndex]!)
                 }
               }}
               className={cn(
                 "group relative flex h-auto shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium tracking-wide transition-all select-none",
-                isActive
-                  ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20"
-                  : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.98]"
+                isActive ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.98]"
               )}
             >
-              <Icon
-                className={cn(
-                  "size-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110",
-                  isActive ? "text-primary-foreground" : "text-muted-foreground"
-                )}
-                aria-hidden="true"
-              />
+              <Icon className={cn("size-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110", isActive ? "text-primary-foreground" : "text-muted-foreground")} aria-hidden="true" />
               <span>{getCategoryLabel(cat.key, t)}</span>
             </Button>
           )

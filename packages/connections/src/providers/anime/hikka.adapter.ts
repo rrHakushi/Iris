@@ -1,8 +1,4 @@
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -27,8 +23,7 @@ export class HikkaAdapter extends BaseConnectionAdapter {
   readonly requiredEnvVars = ["HIKKA_CLIENT_ID", "HIKKA_CLIENT_SECRET"] as const
 
   private static readonly BASE_URL = "https://api.hikka.io"
-  private static readonly USER_AGENT =
-    "IRIS/1.0 (https://github.com/rrHakushi/IRIS)"
+  private static readonly USER_AGENT = "IRIS/1.0 (https://github.com/rrHakushi/IRIS)"
 
   readonly capabilities: ProviderCapability = {
     authType: "OAUTH2",
@@ -44,29 +39,21 @@ export class HikkaAdapter extends BaseConnectionAdapter {
 
   private getClientId(): string {
     const id = Bun.env.HIKKA_CLIENT_ID
-    if (!id)
-      throw new Error("Missing required environment variable: HIKKA_CLIENT_ID")
+    if (!id) throw new Error("Missing required environment variable: HIKKA_CLIENT_ID")
     return id
   }
 
   private getClientSecret(): string {
     const secret = Bun.env.HIKKA_CLIENT_SECRET
-    if (!secret)
-      throw new Error(
-        "Missing required environment variable: HIKKA_CLIENT_SECRET"
-      )
+    if (!secret) throw new Error("Missing required environment variable: HIKKA_CLIENT_SECRET")
     return secret
   }
 
-  private getAuthToken(
-    credentials?: ConnectionCredentials
-  ): string | undefined {
+  private getAuthToken(credentials?: ConnectionCredentials): string | undefined {
     return credentials?.apiKey || credentials?.accessToken
   }
 
-  private buildHeaders(
-    credentials?: ConnectionCredentials
-  ): Record<string, string> {
+  private buildHeaders(credentials?: ConnectionCredentials): Record<string, string> {
     const headers: Record<string, string> = {
       "User-Agent": HikkaAdapter.USER_AGENT,
       Accept: "application/json",
@@ -82,10 +69,7 @@ export class HikkaAdapter extends BaseConnectionAdapter {
   async getAuthUrl(options: AuthUrlOptions): Promise<AuthUrlResult> {
     const clientId = this.getClientId()
     if (!clientId) {
-      throw new ConnectionError(
-        "Missing HIKKA_CLIENT_ID environment variable",
-        this.provider
-      )
+      throw new ConnectionError("Missing HIKKA_CLIENT_ID environment variable", this.provider)
     }
     const state = options.state || Math.random().toString(36).substring(2)
 
@@ -100,16 +84,10 @@ export class HikkaAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    code: string,
-    _redirectUri: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, _redirectUri: string): Promise<OAuthTokens> {
     const clientSecret = this.getClientSecret()
     if (!clientSecret) {
-      throw new ConnectionError(
-        "Missing HIKKA_CLIENT_SECRET environment variable",
-        this.provider
-      )
+      throw new ConnectionError("Missing HIKKA_CLIENT_SECRET environment variable", this.provider)
     }
 
     const res = await this.fetchJson<{
@@ -135,15 +113,10 @@ export class HikkaAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const token = this.getAuthToken(credentials)
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing Hikka API or session token",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing Hikka API or session token", this.provider)
     }
 
     const data = await this.fetchJson<{
@@ -191,16 +164,12 @@ export class HikkaAdapter extends BaseConnectionAdapter {
             if (loginRes.status === 422 || loginRes.status === 400) {
               return {
                 ok: false,
-                message:
-                  errData?.detail?.[0]?.msg ||
-                  "Hikka requires captcha verification on password login. Please provide your personal session/auth token directly.",
+                message: errData?.detail?.[0]?.msg || "Hikka requires captcha verification on password login. Please provide your personal session/auth token directly.",
               }
             }
             return {
               ok: false,
-              message:
-                errData?.message ||
-                "Failed to log into Hikka with provided credentials",
+              message: errData?.message || "Failed to log into Hikka with provided credentials",
             }
           }
           const tokenData = (await loginRes.json()) as any
@@ -232,18 +201,12 @@ export class HikkaAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async searchMedia(
-    query: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
+  async searchMedia(query: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult[]> {
     const cleanQuery = query.trim()
     if (!cleanQuery) return []
 
     // 1. Check for explicit Hikka slug/ID prefixes or URLs (e.g., "id:some-slug", "hikka:some-slug", "#some-slug", or "https://hikka.io/anime/some-slug")
-    const explicitSlugMatch = cleanQuery.match(
-      /^(?:id:|hikka:|#|https?:\/\/(?:www\.)?hikka\.io\/(?:anime|manga)\/)([^/?#\s]+)/i
-    )
+    const explicitSlugMatch = cleanQuery.match(/^(?:id:|hikka:|#|https?:\/\/(?:www\.)?hikka\.io\/(?:anime|manga)\/)([^/?#\s]+)/i)
     if (explicitSlugMatch && explicitSlugMatch[1]) {
       const item = await this.getMediaById(cleanQuery, credentials, options)
       return item ? [item] : []
@@ -293,20 +256,13 @@ export class HikkaAdapter extends BaseConnectionAdapter {
         provider: "HIKKA",
         mediaType: isManga ? "MANGA" : "ANIME",
         title: {
-          userPreferred:
-            item.title_en ||
-            item.title_ua ||
-            item.title_ja ||
-            item.title_native ||
-            item.slug,
+          userPreferred: item.title_en || item.title_ua || item.title_ja || item.title_native || item.slug,
           english: item.title_en,
           romaji: item.title_ja,
           native: item.title_native,
         },
         description: item.synopsis_en || item.synopsis_ua,
-        coverImage: item.image
-          ? { large: item.image, medium: item.image }
-          : undefined,
+        coverImage: item.image ? { large: item.image, medium: item.image } : undefined,
         episodes: item.episodes_total,
         chapters: item.chapters_total,
         volumes: item.volumes_total,
@@ -318,15 +274,10 @@ export class HikkaAdapter extends BaseConnectionAdapter {
 
     const isSlugCandidate = /^[a-z0-9]+(?:-[a-z0-9]+)+$/i.test(cleanQuery)
     if (isSlugCandidate) {
-      const [idResult, textResults] = await Promise.all([
-        this.getMediaById(cleanQuery, credentials, options).catch(() => null),
-        fetchTextSearch().catch(() => [] as MediaSearchResult[]),
-      ])
+      const [idResult, textResults] = await Promise.all([this.getMediaById(cleanQuery, credentials, options).catch(() => null), fetchTextSearch().catch(() => [] as MediaSearchResult[])])
 
       if (idResult) {
-        const deduped = textResults.filter(
-          (r) => r.externalId !== idResult.externalId
-        )
+        const deduped = textResults.filter((r) => r.externalId !== idResult.externalId)
         return [idResult, ...deduped]
       }
       return textResults
@@ -335,26 +286,15 @@ export class HikkaAdapter extends BaseConnectionAdapter {
     return fetchTextSearch()
   }
 
-  async getMediaById(
-    externalId: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult | null> {
+  async getMediaById(externalId: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult | null> {
     const raw = externalId.trim()
-    const urlMatch = raw.match(
-      /^https?:\/\/(?:www\.)?hikka\.io\/(anime|manga)\/([^/?#\s]+)/i
-    )
-    const isManga =
-      urlMatch?.[1]?.toLowerCase() === "manga" ||
-      options?.type === "MANGA" ||
-      options?.type === "BOOK"
+    const urlMatch = raw.match(/^https?:\/\/(?:www\.)?hikka\.io\/(anime|manga)\/([^/?#\s]+)/i)
+    const isManga = urlMatch?.[1]?.toLowerCase() === "manga" || options?.type === "MANGA" || options?.type === "BOOK"
     const slug = (urlMatch?.[2] || raw.replace(/^(?:id:|hikka:|#)/i, "")).trim()
     if (!slug) return null
 
     try {
-      const endpoint = isManga
-        ? `/manga/${encodeURIComponent(slug)}`
-        : `/anime/${encodeURIComponent(slug)}`
+      const endpoint = isManga ? `/manga/${encodeURIComponent(slug)}` : `/anime/${encodeURIComponent(slug)}`
       const item = await this.fetchJson<{
         slug: string
         title_en?: string
@@ -381,20 +321,13 @@ export class HikkaAdapter extends BaseConnectionAdapter {
         provider: "HIKKA",
         mediaType: isManga ? "MANGA" : "ANIME",
         title: {
-          userPreferred:
-            item.title_en ||
-            item.title_ua ||
-            item.title_ja ||
-            item.title_native ||
-            item.slug,
+          userPreferred: item.title_en || item.title_ua || item.title_ja || item.title_native || item.slug,
           english: item.title_en,
           romaji: item.title_ja,
           native: item.title_native,
         },
         description: item.synopsis_en || item.synopsis_ua,
-        coverImage: item.image
-          ? { large: item.image, medium: item.image }
-          : undefined,
+        coverImage: item.image ? { large: item.image, medium: item.image } : undefined,
         episodes: item.episodes_total,
         chapters: item.chapters_total,
         volumes: item.volumes_total,
@@ -407,15 +340,10 @@ export class HikkaAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getLibrary(
-    credentials: ConnectionCredentials,
-    options?: { type?: string }
-  ): Promise<LibraryItem[]> {
+  async getLibrary(credentials: ConnectionCredentials, options?: { type?: string }): Promise<LibraryItem[]> {
     const profile = await this.getProfile(credentials)
     const isManga = options?.type === "MANGA" || options?.type === "BOOK"
-    const endpoint = isManga
-      ? `${HikkaAdapter.BASE_URL}/read/manga/${profile.username}/list?page=1&size=100`
-      : `${HikkaAdapter.BASE_URL}/watch/${profile.username}/list?page=1&size=100`
+    const endpoint = isManga ? `${HikkaAdapter.BASE_URL}/read/manga/${profile.username}/list?page=1&size=100` : `${HikkaAdapter.BASE_URL}/watch/${profile.username}/list?page=1&size=100`
 
     const data = await this.fetchJson<{
       list: Array<{
@@ -471,23 +399,16 @@ export class HikkaAdapter extends BaseConnectionAdapter {
         score: entry.score ? entry.score * 10 : null,
         progress: entry.episodes ?? entry.chapters ?? 0,
         progressVolumes: entry.volumes,
-        totalEpisodes:
-          entry.anime?.episodes_total ?? entry.manga?.chapters_total,
+        totalEpisodes: entry.anime?.episodes_total ?? entry.manga?.chapters_total,
         updatedAt: entry.updated ? new Date(entry.updated * 1000) : undefined,
       }
     })
   }
 
-  async updateMediaEntry(
-    credentials: ConnectionCredentials,
-    payload: UpdateMediaPayload
-  ): Promise<boolean> {
+  async updateMediaEntry(credentials: ConnectionCredentials, payload: UpdateMediaPayload): Promise<boolean> {
     const token = this.getAuthToken(credentials)
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing Hikka API or session token for entry update",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing Hikka API or session token for entry update", this.provider)
     }
 
     const slug = String(payload.mediaId).trim()
@@ -495,8 +416,7 @@ export class HikkaAdapter extends BaseConnectionAdapter {
       throw new ConnectionError("Invalid Hikka media slug/ID", this.provider)
     }
 
-    const isManga =
-      payload.mediaType === "MANGA" || payload.mediaType === "BOOK"
+    const isManga = payload.mediaType === "MANGA" || payload.mediaType === "BOOK"
 
     // Map status to Hikka WatchStatusEnum / ReadStatusEnum
     let mappedStatus = isManga ? "reading" : "watching"
@@ -528,20 +448,7 @@ export class HikkaAdapter extends BaseConnectionAdapter {
       }
     }
 
-    const scoreVal =
-      payload.score !== undefined && payload.score !== null && payload.score > 0
-        ? Math.min(
-            10,
-            Math.max(
-              1,
-              Math.round(
-                Number(payload.score) > 10
-                  ? Number(payload.score) / 10
-                  : Number(payload.score)
-              )
-            )
-          )
-        : 0
+    const scoreVal = payload.score !== undefined && payload.score !== null && payload.score > 0 ? Math.min(10, Math.max(1, Math.round(Number(payload.score) > 10 ? Number(payload.score) / 10 : Number(payload.score)))) : 0
 
     if (isManga) {
       const readBody: Record<string, unknown> = {
@@ -566,17 +473,14 @@ export class HikkaAdapter extends BaseConnectionAdapter {
         }
       }
 
-      await this.fetchJson(
-        `${HikkaAdapter.BASE_URL}/read/manga/${encodeURIComponent(slug)}`,
-        {
-          method: "PUT",
-          headers: {
-            ...this.buildHeaders(credentials),
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(readBody),
-        }
-      )
+      await this.fetchJson(`${HikkaAdapter.BASE_URL}/read/manga/${encodeURIComponent(slug)}`, {
+        method: "PUT",
+        headers: {
+          ...this.buildHeaders(credentials),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(readBody),
+      })
     } else {
       const watchBody: Record<string, unknown> = {
         status: mappedStatus,
@@ -600,17 +504,14 @@ export class HikkaAdapter extends BaseConnectionAdapter {
         }
       }
 
-      await this.fetchJson(
-        `${HikkaAdapter.BASE_URL}/watch/${encodeURIComponent(slug)}`,
-        {
-          method: "PUT",
-          headers: {
-            ...this.buildHeaders(credentials),
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(watchBody),
-        }
-      )
+      await this.fetchJson(`${HikkaAdapter.BASE_URL}/watch/${encodeURIComponent(slug)}`, {
+        method: "PUT",
+        headers: {
+          ...this.buildHeaders(credentials),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(watchBody),
+      })
     }
 
     return true

@@ -3,15 +3,11 @@ import { prisma } from "@NamelessLiberty/db"
 import { executeMediaUpdate } from "./media.queue"
 import type { MediaType } from "./media.queue"
 
+export type FullUpdateStageKey = "books" | "games" | "tv" | "movies" | "manga" | "anime"
 
-export type FullUpdateStageKey =
-  "books" | "games" | "tv" | "movies" | "manga" | "anime"
+export type FullUpdateRunStatus = "idle" | "running" | "stopping" | "completed" | "cancelled" | "failed"
 
-export type FullUpdateRunStatus =
-  "idle" | "running" | "stopping" | "completed" | "cancelled" | "failed"
-
-export type FullUpdateStageStatus =
-  "pending" | "running" | "completed" | "skipped" | "cancelled"
+export type FullUpdateStageStatus = "pending" | "running" | "completed" | "skipped" | "cancelled"
 
 export interface FullUpdateStageProgress {
   key: FullUpdateStageKey
@@ -67,12 +63,7 @@ interface MediaTargetConfig {
   key: FullUpdateStageKey
   mediaType: MediaType
   label: string
-  fetchBatch: (
-    cursorId: number,
-    batchSize: number
-  ) => Promise<
-    Array<{ id: number; externalId: number | string | null; title: string }>
-  >
+  fetchBatch: (cursorId: number, batchSize: number) => Promise<Array<{ id: number; externalId: number | string | null; title: string }>>
 }
 
 /**
@@ -261,16 +252,7 @@ class BorealisFullUpdateManager {
       failed += s.failed
     }
 
-    const percent =
-      total > 0
-        ? Math.min(
-            MATH.PERCENT,
-            Math.round((processed / total) * TIME.MS_PER_SECOND) /
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          )
-        : this.status === "completed"
-          ? MATH.PERCENT
-          : 0
+    const percent = total > 0 ? Math.min(MATH.PERCENT, Math.round((processed / total) * TIME.MS_PER_SECOND) / BOREALIS_MATH.ONE_DECIMAL_FACTOR) : this.status === "completed" ? MATH.PERCENT : 0
 
     return {
       runId: this.runId,
@@ -294,16 +276,12 @@ class BorealisFullUpdateManager {
     }
   }
 
-  public start(
-    triggeredBy: string,
-    options?: { only?: FullUpdateStageKey[] }
-  ): { started: boolean; status: FullUpdateProgressSnapshot } {
+  public start(triggeredBy: string, options?: { only?: FullUpdateStageKey[] }): { started: boolean; status: FullUpdateProgressSnapshot } {
     if (this.status === "running" || this.status === "stopping") {
       return { started: false, status: this.getStatus() }
     }
 
-    const allowedSet =
-      options?.only && options.only.length > 0 ? new Set(options.only) : null
+    const allowedSet = options?.only && options.only.length > 0 ? new Set(options.only) : null
 
     this.runId = `full-update-${Date.now()}`
     this.status = "running"
@@ -331,9 +309,7 @@ class BorealisFullUpdateManager {
 
     this.pushLog(
       "info",
-      `Full media update triggered by ${triggeredBy} (${MEDIA_TARGETS.filter(
-        (t) => !allowedSet || allowedSet.has(t.key)
-      )
+      `Full media update triggered by ${triggeredBy} (${MEDIA_TARGETS.filter((t) => !allowedSet || allowedSet.has(t.key))
         .map((t) => t.key)
         .join(" → ")})`
     )
@@ -349,13 +325,8 @@ class BorealisFullUpdateManager {
     }
     this.stopRequested = true
     this.status = "stopping"
-    this.pushLog(
-      "warn",
-      "Cancellation requested. Stopping after current item finishes..."
-    )
-    console.warn(
-      `${"🛑 [FullUpdate]"} Cancellation requested by admin`
-    )
+    this.pushLog("warn", "Cancellation requested. Stopping after current item finishes...")
+    console.warn(`${"🛑 [FullUpdate]"} Cancellation requested by admin`)
     return { cancelled: true, status: this.getStatus() }
   }
 
@@ -398,20 +369,11 @@ class BorealisFullUpdateManager {
       }
 
       try {
-        await executeMediaUpdate(
-          target.mediaType,
-          item.id,
-          item.externalId,
-          0,
-          0
-        )
+        await executeMediaUpdate(target.mediaType, item.id, item.externalId, 0, 0)
         stage.synced++
       } catch (err) {
         stage.failed++
-        this.pushLog(
-          "error",
-          `[${target.mediaType}] #${item.id} "${item.title}" failed: ${(err instanceof Error ? err.message : String(err)) || String(err)}`
-        )
+        this.pushLog("error", `[${target.mediaType}] #${item.id} "${item.title}" failed: ${(err instanceof Error ? err.message : String(err)) || String(err)}`)
       }
 
       stage.processed++
@@ -420,32 +382,19 @@ class BorealisFullUpdateManager {
     stage.finishedAt = new Date().toISOString()
     if (this.stopRequested) {
       stage.status = "cancelled"
-      this.pushLog(
-        "warn",
-        `${target.label} stopped early (${stage.processed}/${stage.total} processed)`
-      )
+      this.pushLog("warn", `${target.label} stopped early (${stage.processed}/${stage.total} processed)`)
     } else {
       stage.status = "completed"
-      this.pushLog(
-        "info",
-        `Completed ${target.label}: ${stage.synced} synced, ${stage.skipped} skipped, ${stage.failed} failed`
-      )
+      this.pushLog("info", `Completed ${target.label}: ${stage.synced} synced, ${stage.skipped} skipped, ${stage.failed} failed`)
     }
   }
 
-  private async executeRun(
-    allowedSet: Set<FullUpdateStageKey> | null
-  ): Promise<void> {
+  private async executeRun(allowedSet: Set<FullUpdateStageKey> | null): Promise<void> {
     try {
-      const selectedTargets = MEDIA_TARGETS.filter(
-        (t) => !allowedSet || allowedSet.has(t.key)
-      )
+      const selectedTargets = MEDIA_TARGETS.filter((t) => !allowedSet || allowedSet.has(t.key))
 
       // Pre-load items for all selected stages so overall total/progress is accurate immediately
-      const stageItems = new Map<
-        FullUpdateStageKey,
-        Array<{ id: number; externalId: number | string | null; title: string }>
-      >()
+      const stageItems = new Map<FullUpdateStageKey, Array<{ id: number; externalId: number | string | null; title: string }>>()
 
       for (const target of selectedTargets) {
         const items = await loadAllItems(target)
@@ -456,9 +405,7 @@ class BorealisFullUpdateManager {
         }
       }
 
-      console.info(
-        `${"🚀 [FullUpdate]"} Loaded counts across ${selectedTargets.length} media types; starting sequential execution...`
-      )
+      console.info(`${"🚀 [FullUpdate]"} Loaded counts across ${selectedTargets.length} media types; starting sequential execution...`)
 
       for (const target of selectedTargets) {
         await this.runTargetStage(target, stageItems.get(target.key) ?? [])
@@ -480,8 +427,7 @@ class BorealisFullUpdateManager {
       this.currentStageKey = null
       this.finishedAt = new Date().toISOString()
       this.status = "failed"
-      this.error =
-        (err instanceof Error ? err.message : String(err)) || String(err)
+      this.error = (err instanceof Error ? err.message : String(err)) || String(err)
       this.pushLog("error", `Fatal error: ${this.error}`)
       console.error(`${"❌ [FullUpdate Fatal]"}: ${this.error}`)
     }

@@ -104,16 +104,7 @@
     generateCredentials()
   })
 
-  ;[
-    chkUpper,
-    chkLower,
-    chkNums,
-    chkSyms,
-    chkAmbig,
-    chkCapitalize,
-    chkIncludeNum,
-    inputSeparator,
-  ].forEach((el) => {
+  ;[chkUpper, chkLower, chkNums, chkSyms, chkAmbig, chkCapitalize, chkIncludeNum, inputSeparator].forEach((el) => {
     el?.addEventListener("input", generateCredentials)
   })
 
@@ -136,12 +127,8 @@
 
     if (state.generatorTargetInput) {
       state.generatorTargetInput.value = password
-      state.generatorTargetInput.dispatchEvent(
-        new Event("input", { bubbles: true })
-      )
-      state.generatorTargetInput.dispatchEvent(
-        new Event("change", { bubbles: true })
-      )
+      state.generatorTargetInput.dispatchEvent(new Event("input", { bubbles: true }))
+      state.generatorTargetInput.dispatchEvent(new Event("change", { bubbles: true }))
       showToast("Password inserted into field")
     }
 
@@ -179,9 +166,7 @@
     if (!genOutputText) return
 
     if (state.generatorMode === "password") {
-      const length = sliderPassLength
-        ? parseInt(sliderPassLength.value, 10)
-        : 24
+      const length = sliderPassLength ? parseInt(sliderPassLength.value, 10) : 24
       const pass = IrisCrypto.generatePassword({
         length: Math.min(Math.max(length, 8), 256),
         uppercase: chkUpper ? chkUpper.checked : true,
@@ -192,9 +177,7 @@
       })
       genOutputText.textContent = pass
     } else {
-      const wordCount = sliderWordsCount
-        ? parseInt(sliderWordsCount.value, 10)
-        : 4
+      const wordCount = sliderWordsCount ? parseInt(sliderWordsCount.value, 10) : 4
       const phrase = IrisCrypto.generatePassphrase({
         wordCount: Math.min(Math.max(wordCount, 3), 32),
         separator: inputSeparator?.value || "-",
@@ -267,10 +250,8 @@
         if (chkNums && g.nums !== undefined) chkNums.checked = g.nums
         if (chkSyms && g.syms !== undefined) chkSyms.checked = g.syms
         if (chkAmbig && g.ambig !== undefined) chkAmbig.checked = g.ambig
-        if (chkCapitalize && g.capitalize !== undefined)
-          chkCapitalize.checked = g.capitalize
-        if (chkIncludeNum && g.includeNum !== undefined)
-          chkIncludeNum.checked = g.includeNum
+        if (chkCapitalize && g.capitalize !== undefined) chkCapitalize.checked = g.capitalize
+        if (chkIncludeNum && g.includeNum !== undefined) chkIncludeNum.checked = g.includeNum
         generateCredentials()
       }
     } catch (err) {

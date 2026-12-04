@@ -2,11 +2,7 @@ import { describe, expect, it, beforeEach, afterEach } from "bun:test"
 import { Elysia } from "elysia"
 import { eleuthiaApiKeys } from "../../src/apps/eleuthia/apikeys/apikeys.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
-import {
-  signUserJwt,
-  hashApiKey,
-  verifyJwtToken,
-} from "../../src/core/utils/auth-crypto"
+import { signUserJwt, hashApiKey, verifyJwtToken } from "../../src/core/utils/auth-crypto"
 import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
@@ -39,15 +35,7 @@ let originalOrm: typeof prisma.orm | null = null
 
 function setupPrismaMock() {
   if (!originalOrm) {
-    originalOrm = (
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).orm
+    originalOrm = (prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).orm
   }
   mockUsers = [
     {
@@ -69,15 +57,11 @@ function setupPrismaMock() {
   mockApiKeys = []
 
   const makeApiKeyQuery = (filters: Array<(k: MockApiKey) => boolean> = []) => {
-    const matchAll = () =>
-      mockApiKeys.filter((k) => filters.every((fn) => fn(k)))
+    const matchAll = () => mockApiKeys.filter((k) => filters.every((fn) => fn(k)))
     let skip = 0
     let take = 10
     let desc = false
-    const chain: Record<
-      string,
-      (...args: never[]) => object | Promise<object | null>
-    > = {
+    const chain: Record<string, (...args: never[]) => object | Promise<object | null>> = {
       where(where: Record<string, string | number | boolean | null>) {
         const pred = (k: MockApiKey) => {
           if (where.id && k.id !== where.id) return false
@@ -162,8 +146,7 @@ function setupPrismaMock() {
     public: {
       User: {
         select: () => ({
-          first: async (where) =>
-            mockUsers.find((u) => u.id === where?.id) ?? null,
+          first: async (where) => mockUsers.find((u) => u.id === where?.id) ?? null,
         }),
         where: (where) => ({
           first: async () => mockUsers.find((u) => u.id === where?.id) ?? null,
@@ -208,17 +191,7 @@ describe("Comprehensive Eleuthia API Keys Test Suite", () => {
 
   afterEach(() => {
     if (originalOrm) {
-      ;(
-        prisma as unknown as Record<
-          string,
-          Record<
-            string,
-            (
-              ...args: never[]
-            ) => Promise<object | null | number> | object | void
-          >
-        >
-      ).orm = originalOrm
+      ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).orm = originalOrm
     }
   })
 
@@ -402,9 +375,7 @@ describe("Comprehensive Eleuthia API Keys Test Suite", () => {
       expect(res.status).toBe(400)
       const data = await res.json()
       expect(data.code).toBe("bad-request")
-      expect(data.detail).toContain(
-        "cannot be empty or contain only whitespace"
-      )
+      expect(data.detail).toContain("cannot be empty or contain only whitespace")
     })
 
     it("fails (422) when name exceeds 64 characters", async () => {
@@ -647,13 +618,10 @@ describe("Comprehensive Eleuthia API Keys Test Suite", () => {
 
       // Alice tries to delete Bob's key
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/apikeys/key-bob-delete-me",
-          {
-            method: "DELETE",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/apikeys/key-bob-delete-me", {
+          method: "DELETE",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(404)
       expect(mockApiKeys.length).toBe(1) // Still present
@@ -673,13 +641,10 @@ describe("Comprehensive Eleuthia API Keys Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/apikeys/key-alice-to-delete",
-          {
-            method: "DELETE",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/apikeys/key-alice-to-delete", {
+          method: "DELETE",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -695,25 +660,19 @@ describe("Comprehensive Eleuthia API Keys Test Suite", () => {
   describe("POST /eleuthia/auth/apikeys/:keyId/regenerate", () => {
     it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/apikeys/key-123/regenerate",
-          {
-            method: "POST",
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/apikeys/key-123/regenerate", {
+          method: "POST",
+        })
       )
       expect(res.status).toBe(401)
     })
 
     it("fails (404) when keyId does not exist", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/apikeys/missing-key/regenerate",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/apikeys/missing-key/regenerate", {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(404)
       const data = await res.json()
@@ -735,13 +694,10 @@ describe("Comprehensive Eleuthia API Keys Test Suite", () => {
 
       // Alice tries to regenerate Bob's key
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/apikeys/key-bob-regen/regenerate",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/apikeys/key-bob-regen/regenerate", {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(404)
       expect(mockApiKeys[0]!.hash).toBe("old-hash-bob") // Unchanged
@@ -762,13 +718,10 @@ describe("Comprehensive Eleuthia API Keys Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/apikeys/key-alice-regen/regenerate",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/apikeys/key-alice-regen/regenerate", {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()

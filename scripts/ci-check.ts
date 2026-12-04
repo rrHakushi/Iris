@@ -59,10 +59,7 @@ export function compareVersions(a: string, b: string): number {
 /**
  * Find the highest non-draft GitHub release version matching `<prefix>-v<version>`.
  */
-export function extractLatestReleaseVersion(
-  releases: GitHubReleaseSummary[],
-  tagPrefix: string
-): string | null {
+export function extractLatestReleaseVersion(releases: GitHubReleaseSummary[], tagPrefix: string): string | null {
   const prefix = `${tagPrefix}-v`
   let latest: string | null = null
 
@@ -94,21 +91,11 @@ export function evaluateCiPlan(input: CiPlanInput): CiPlan {
   const forceAll = hasCommitFlag(input.commitMessage, "[rebuild all]")
   const forceDb = forceAll || hasCommitFlag(input.commitMessage, "[db-update]")
 
-  const updateDb =
-    forceDb ||
-    input.prevDbVersion === null ||
-    input.prevDbVersion.trim() !== input.dbVersion.trim()
+  const updateDb = forceDb || input.prevDbVersion === null || input.prevDbVersion.trim() !== input.dbVersion.trim()
 
-  const buildJellyBorealis =
-    input.latestJellyBorealisRelease === null ||
-    compareVersions(
-      input.jellyBorealisVersion,
-      input.latestJellyBorealisRelease
-    ) > 0
+  const buildJellyBorealis = input.latestJellyBorealisRelease === null || compareVersions(input.jellyBorealisVersion, input.latestJellyBorealisRelease) > 0
 
-  const buildTauri =
-    input.latestTauriRelease === null ||
-    compareVersions(input.tauriVersion, input.latestTauriRelease) > 0
+  const buildTauri = input.latestTauriRelease === null || compareVersions(input.tauriVersion, input.latestTauriRelease) > 0
 
   return {
     updateDb,
@@ -129,10 +116,7 @@ function readJsonVersion(filePath: string): string {
   return parsed.version.trim()
 }
 
-async function fetchGitHubReleases(
-  repoSlug: string,
-  token?: string
-): Promise<GitHubReleaseSummary[] | null> {
+async function fetchGitHubReleases(repoSlug: string, token?: string): Promise<GitHubReleaseSummary[] | null> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "User-Agent": "NamelessLiberty-CI",
@@ -142,14 +126,9 @@ async function fetchGitHubReleases(
   }
 
   try {
-    const res = await fetch(
-      `https://api.github.com/repos/${repoSlug}/releases?per_page=100`,
-      { headers }
-    )
+    const res = await fetch(`https://api.github.com/repos/${repoSlug}/releases?per_page=100`, { headers })
     if (!res.ok) {
-      console.warn(
-        `[ci-check] GitHub Releases API returned ${res.status}; skipping release builds unless local state is available.`
-      )
+      console.warn(`[ci-check] GitHub Releases API returned ${res.status}; skipping release builds unless local state is available.`)
       return null
     }
     return (await res.json()) as GitHubReleaseSummary[]
@@ -166,19 +145,11 @@ async function main() {
   const repoSlug = process.env.GITHUB_REPO || "rrHakushi/NamelessLiberty"
   const commitMessage = process.env.DRONE_COMMIT_MESSAGE || ""
 
-  const dbVersion = readJsonVersion(
-    resolve(repoRoot, "packages/database/package.json")
-  )
-  const jellyBorealisVersion = readJsonVersion(
-    resolve(repoRoot, "plugins/JellyBorealis/meta.json")
-  )
-  const tauriVersion = readJsonVersion(
-    resolve(repoRoot, "apps/tauri/package.json")
-  )
+  const dbVersion = readJsonVersion(resolve(repoRoot, "packages/database/package.json"))
+  const jellyBorealisVersion = readJsonVersion(resolve(repoRoot, "plugins/JellyBorealis/meta.json"))
+  const tauriVersion = readJsonVersion(resolve(repoRoot, "apps/tauri/package.json"))
 
-  const prevDbVersion = existsSync(stateFile)
-    ? readFileSync(stateFile, "utf-8").trim()
-    : null
+  const prevDbVersion = existsSync(stateFile) ? readFileSync(stateFile, "utf-8").trim() : null
 
   const releases = await fetchGitHubReleases(repoSlug, process.env.GITHUB_TOKEN)
 
@@ -191,8 +162,7 @@ async function main() {
     const forceAll = hasCommitFlag(commitMessage, "[rebuild all]")
     const forceDb = forceAll || hasCommitFlag(commitMessage, "[db-update]")
     plan = {
-      updateDb:
-        forceDb || prevDbVersion === null || prevDbVersion !== dbVersion,
+      updateDb: forceDb || prevDbVersion === null || prevDbVersion !== dbVersion,
       dbVersion,
       buildJellyBorealis: false,
       jellyBorealisVersion,
@@ -200,14 +170,8 @@ async function main() {
       tauriVersion,
     }
   } else {
-    latestJellyBorealisRelease = extractLatestReleaseVersion(
-      releases,
-      "jellyborealis"
-    )
-    latestTauriRelease = extractLatestReleaseVersion(
-      releases,
-      "nameless-liberty"
-    )
+    latestJellyBorealisRelease = extractLatestReleaseVersion(releases, "jellyborealis")
+    latestTauriRelease = extractLatestReleaseVersion(releases, "nameless-liberty")
     plan = evaluateCiPlan({
       dbVersion,
       prevDbVersion,
@@ -231,15 +195,9 @@ async function main() {
   appendFileSync(flagsFile, `${lines.join("\n")}\n`, "utf-8")
 
   console.info("[ci-check] Version-gated CI plan:")
-  console.info(
-    `  DB:            ${plan.dbVersion} (prev: ${prevDbVersion ?? "none"}) -> ${plan.updateDb ? "UPDATE" : "SKIP"}`
-  )
-  console.info(
-    `  JellyBorealis: ${plan.jellyBorealisVersion} (latest: ${latestJellyBorealisRelease ?? "none"}) -> ${plan.buildJellyBorealis ? "BUILD" : "SKIP"}`
-  )
-  console.info(
-    `  Tauri:         ${plan.tauriVersion} (latest: ${latestTauriRelease ?? "none"}) -> ${plan.buildTauri ? "BUILD" : "SKIP"}`
-  )
+  console.info(`  DB:            ${plan.dbVersion} (prev: ${prevDbVersion ?? "none"}) -> ${plan.updateDb ? "UPDATE" : "SKIP"}`)
+  console.info(`  JellyBorealis: ${plan.jellyBorealisVersion} (latest: ${latestJellyBorealisRelease ?? "none"}) -> ${plan.buildJellyBorealis ? "BUILD" : "SKIP"}`)
+  console.info(`  Tauri:         ${plan.tauriVersion} (latest: ${latestTauriRelease ?? "none"}) -> ${plan.buildTauri ? "BUILD" : "SKIP"}`)
 }
 
 if (import.meta.main) {

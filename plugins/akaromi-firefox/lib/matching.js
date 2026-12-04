@@ -30,14 +30,11 @@
     if (typeof strategy === "number") return strategy
     if (typeof strategy === "string") {
       const upper = strategy.toUpperCase()
-      if (upper === "BASE_DOMAIN" || upper === "0")
-        return BitwardenUriMatch.BASE_DOMAIN
+      if (upper === "BASE_DOMAIN" || upper === "0") return BitwardenUriMatch.BASE_DOMAIN
       if (upper === "HOST" || upper === "1") return BitwardenUriMatch.HOST
-      if (upper === "STARTS_WITH" || upper === "STARTSWITH" || upper === "2")
-        return BitwardenUriMatch.STARTS_WITH
+      if (upper === "STARTS_WITH" || upper === "STARTSWITH" || upper === "2") return BitwardenUriMatch.STARTS_WITH
       if (upper === "EXACT" || upper === "3") return BitwardenUriMatch.EXACT
-      if (upper === "REGULAR_EXPRESSION" || upper === "REGEX" || upper === "4")
-        return BitwardenUriMatch.REGULAR_EXPRESSION
+      if (upper === "REGULAR_EXPRESSION" || upper === "REGEX" || upper === "4") return BitwardenUriMatch.REGULAR_EXPRESSION
       if (upper === "NEVER" || upper === "5") return BitwardenUriMatch.NEVER
     }
     return BitwardenUriMatch.BASE_DOMAIN
@@ -52,9 +49,7 @@
   IrisMatching.extractHost = function (urlString) {
     if (!urlString) return ""
     try {
-      const url = new URL(
-        urlString.includes("://") ? urlString : `https://${urlString}`
-      )
+      const url = new URL(urlString.includes("://") ? urlString : `https://${urlString}`)
       return url.hostname.toLowerCase()
     } catch {
       const bare = urlString.toLowerCase().split("/")[0] || ""
@@ -150,10 +145,7 @@
     }
     if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.includes(":")) return false
     if (PUBLIC_SUFFIXES.includes(host)) return true
-    return (
-      IrisMatching.extractBaseDomain("sub." + host) !==
-      IrisMatching.extractBaseDomain(host)
-    )
+    return IrisMatching.extractBaseDomain("sub." + host) !== IrisMatching.extractBaseDomain(host)
   }
 
   /**
@@ -183,12 +175,7 @@
 
     // Common standard SLD checks (e.g. .co.xx, .com.xx, .gov.xx)
     const secondToLast = parts[parts.length - 2]
-    if (
-      ["co", "com", "org", "net", "edu", "gov", "ac", "ne", "or"].includes(
-        secondToLast
-      ) &&
-      parts.length >= 3
-    ) {
+    if (["co", "com", "org", "net", "edu", "gov", "ac", "ne", "or"].includes(secondToLast) && parts.length >= 3) {
       return parts.slice(-3).join(".")
     }
 
@@ -198,10 +185,7 @@
   function isInsecureHttpDowngrade(cleanTarget, cleanVault) {
     const lowerVault = cleanVault.toLowerCase()
     const lowerTarget = cleanTarget.toLowerCase()
-    if (
-      lowerTarget.startsWith("http://") &&
-      !lowerVault.startsWith("http://")
-    ) {
+    if (lowerTarget.startsWith("http://") && !lowerVault.startsWith("http://")) {
       const targetHost = IrisMatching.extractHost(cleanTarget)
       return !isLoopbackHost(targetHost)
     }
@@ -213,11 +197,7 @@
    */
   // Step 3: Match Evaluation Engine (Exact, Starts With, Host, Regex, Base Domain, Never)
   // Step 3.1: Multi-Strategy Match Evaluation
-  IrisMatching.isUriMatch = function (
-    targetUrl,
-    vaultUri,
-    matchStrategy = BitwardenUriMatch.BASE_DOMAIN
-  ) {
+  IrisMatching.isUriMatch = function (targetUrl, vaultUri, matchStrategy = BitwardenUriMatch.BASE_DOMAIN) {
     if (!targetUrl || !vaultUri) return false
     const strategy = normalizeMatchStrategy(matchStrategy)
     if (strategy === BitwardenUriMatch.NEVER) return false
@@ -241,12 +221,8 @@
         let tUrl = null
         let vUrl = null
         try {
-          tUrl = new URL(
-            cleanTarget.includes("://") ? cleanTarget : `https://${cleanTarget}`
-          )
-          vUrl = new URL(
-            cleanVault.includes("://") ? cleanVault : `https://${cleanVault}`
-          )
+          tUrl = new URL(cleanTarget.includes("://") ? cleanTarget : `https://${cleanTarget}`)
+          vUrl = new URL(cleanVault.includes("://") ? cleanVault : `https://${cleanVault}`)
         } catch {
           return false
         }
@@ -269,10 +245,7 @@
         // Boundary check: if match is exact or followed by boundary character (/ ? # :port or end)
         if (lowerTarget.length === lowerVault.length) return true
         const nextChar = lowerTarget[lowerVault.length]
-        if (
-          lowerVault.endsWith("/") ||
-          ["/", "?", "#", ":"].includes(nextChar)
-        ) {
+        if (lowerVault.endsWith("/") || ["/", "?", "#", ":"].includes(nextChar)) {
           return true
         }
         return false
@@ -305,26 +278,15 @@
               const top = groupStack.pop()
               depth = Math.max(0, depth - 1)
               const next = cleanVault[i + 1]
-              const isQuantified =
-                next === "+" || next === "*" || next === "?" || next === "{"
+              const isQuantified = next === "+" || next === "*" || next === "?" || next === "{"
               if (top && isQuantified && top.hasQuantifierOrAlt) {
                 hasQuantifiedGroup = true
                 break
               }
-              if (
-                groupStack.length > 0 &&
-                (isQuantified || top?.hasQuantifierOrAlt)
-              ) {
+              if (groupStack.length > 0 && (isQuantified || top?.hasQuantifierOrAlt)) {
                 groupStack[groupStack.length - 1].hasQuantifierOrAlt = true
               }
-            } else if (
-              groupStack.length > 0 &&
-              (ch === "+" ||
-                ch === "*" ||
-                ch === "?" ||
-                ch === "{" ||
-                ch === "|")
-            ) {
+            } else if (groupStack.length > 0 && (ch === "+" || ch === "*" || ch === "?" || ch === "{" || ch === "|")) {
               groupStack[groupStack.length - 1].hasQuantifierOrAlt = true
             }
           }

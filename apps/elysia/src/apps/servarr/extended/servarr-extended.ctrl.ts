@@ -8,13 +8,7 @@ const appParam = t.Object({
   app: t.Union([t.Literal("radarr"), t.Literal("sonarr")]),
 })
 
-const providerResourceUnion = t.Union([
-  t.Literal("indexer"),
-  t.Literal("downloadclient"),
-  t.Literal("importlist"),
-  t.Literal("metadata"),
-  t.Literal("autotagging"),
-])
+const providerResourceUnion = t.Union([t.Literal("indexer"), t.Literal("downloadclient"), t.Literal("importlist"), t.Literal("metadata"), t.Literal("autotagging")])
 
 const ruleResourceUnion = t.Union([
   t.Literal("qualityprofile"),
@@ -79,10 +73,7 @@ const servarrRealtimeAndProxyRouter = new Elysia({ prefix: "/:app" })
           success: t.Boolean(),
           connected: t.Boolean(),
           provider: t.String(),
-          realtimeStatus: t.Union([
-            t.Literal("connected"),
-            t.Literal("disconnected"),
-          ]),
+          realtimeStatus: t.Union([t.Literal("connected"), t.Literal("disconnected")]),
         }),
         ...standardErrors,
       },
@@ -133,12 +124,7 @@ const servarrRealtimeAndProxyRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, mediaId, filename }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.proxyMediaCover(
-        app,
-        user.id,
-        Number(mediaId),
-        filename
-      )
+      return await ServarrExtendedServ.proxyMediaCover(app, user.id, Number(mediaId), filename)
     }
   )
 
@@ -190,12 +176,7 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, section }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.updateConfigSection(
-        app,
-        user.id,
-        section,
-        body
-      )
+      return await ServarrExtendedServ.updateConfigSection(app, user.id, section, body)
     }
   )
   .get(
@@ -213,11 +194,7 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, resource }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.listProviderResources(
-        app,
-        user.id,
-        resource
-      )
+      return await ServarrExtendedServ.listProviderResources(app, user.id, resource)
     }
   )
   .get(
@@ -254,12 +231,7 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, resource }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.createProviderResource(
-        app,
-        user.id,
-        resource,
-        body
-      )
+      return await ServarrExtendedServ.createProviderResource(app, user.id, resource, body)
     }
   )
   .put(
@@ -279,13 +251,7 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, resource, id }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.updateProviderResource(
-        app,
-        user.id,
-        resource,
-        Number(id),
-        body
-      )
+      return await ServarrExtendedServ.updateProviderResource(app, user.id, resource, Number(id), body)
     }
   )
   .delete(
@@ -304,12 +270,7 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, resource, id }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.deleteProviderResource(
-        app,
-        user.id,
-        resource,
-        Number(id)
-      )
+      return await ServarrExtendedServ.deleteProviderResource(app, user.id, resource, Number(id))
     }
   )
   .post(
@@ -327,20 +288,9 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: "/:app" })
       },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
-    async ({
-      params: { app, resource },
-      query,
-      body,
-      session: userSession,
-    }) => {
+    async ({ params: { app, resource }, query, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.testProviderResource(
-        app,
-        user.id,
-        resource,
-        body,
-        Boolean(query?.forceTest)
-      )
+      return await ServarrExtendedServ.testProviderResource(app, user.id, resource, body, Boolean(query?.forceTest))
     }
   )
   .post(
@@ -358,11 +308,7 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, resource }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.testAllProviderResources(
-        app,
-        user.id,
-        resource
-      )
+      return await ServarrExtendedServ.testAllProviderResources(app, user.id, resource)
     }
   )
   .post(
@@ -382,13 +328,7 @@ const servarrConfigAndProvidersRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, resource, name }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.runProviderAction(
-        app,
-        user.id,
-        resource,
-        name,
-        body
-      )
+      return await ServarrExtendedServ.runProviderAction(app, user.id, resource, name, body)
     }
   )
 
@@ -438,18 +378,9 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: "/:app" })
       },
       response: { 200: extendedEnvelope, ...standardErrors },
     },
-    async ({
-      params: { app, id },
-      query: { moveTo },
-      session: userSession,
-    }) => {
+    async ({ params: { app, id }, query: { moveTo }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.reorderDelayProfile(
-        app,
-        user.id,
-        Number(id),
-        Number(moveTo)
-      )
+      return await ServarrExtendedServ.reorderDelayProfile(app, user.id, Number(id), Number(moveTo))
     }
   )
   .put(
@@ -465,11 +396,7 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.bulkUpdateQualityDefinitions(
-        app,
-        user.id,
-        body
-      )
+      return await ServarrExtendedServ.bulkUpdateQualityDefinitions(app, user.id, body)
     }
   )
   .get(
@@ -539,12 +466,7 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, resource }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.createGeneric(
-        app,
-        user.id,
-        resource,
-        body
-      )
+      return await ServarrExtendedServ.createGeneric(app, user.id, resource, body)
     }
   )
   .put(
@@ -564,13 +486,7 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, resource, id }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.updateGeneric(
-        app,
-        user.id,
-        resource,
-        Number(id),
-        body
-      )
+      return await ServarrExtendedServ.updateGeneric(app, user.id, resource, Number(id), body)
     }
   )
   .delete(
@@ -589,12 +505,7 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, resource, id }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.deleteGeneric(
-        app,
-        user.id,
-        resource,
-        Number(id)
-      )
+      return await ServarrExtendedServ.deleteGeneric(app, user.id, resource, Number(id))
     }
   )
   .get(
@@ -641,11 +552,7 @@ const servarrRulesAndExclusionsRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.bulkDeleteExclusions(
-        app,
-        user.id,
-        body.ids
-      )
+      return await ServarrExtendedServ.bulkDeleteExclusions(app, user.id, body.ids)
     }
   )
   .delete(
@@ -701,12 +608,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, id }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.updateMediaFile(
-        app,
-        user.id,
-        Number(id),
-        body
-      )
+      return await ServarrExtendedServ.updateMediaFile(app, user.id, Number(id), body)
     }
   )
   .delete(
@@ -722,11 +624,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.bulkDeleteMediaFiles(
-        app,
-        user.id,
-        body.ids
-      )
+      return await ServarrExtendedServ.bulkDeleteMediaFiles(app, user.id, body.ids)
     }
   )
   .get(
@@ -761,10 +659,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.getCredits(
-        user.id,
-        query?.movieId ? Number(query.movieId) : undefined
-      )
+      return await ServarrExtendedServ.getCredits(user.id, query?.movieId ? Number(query.movieId) : undefined)
     }
   )
   .get(
@@ -780,10 +675,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.getExtraFiles(
-        user.id,
-        Number(query.movieId)
-      )
+      return await ServarrExtendedServ.getExtraFiles(user.id, Number(query.movieId))
     }
   )
   .get(
@@ -799,10 +691,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.getAltTitles(
-        user.id,
-        query?.movieId ? Number(query.movieId) : undefined
-      )
+      return await ServarrExtendedServ.getAltTitles(user.id, query?.movieId ? Number(query.movieId) : undefined)
     }
   )
   .get(
@@ -818,10 +707,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.getCollections(
-        user.id,
-        query?.tmdbId ? Number(query.tmdbId) : undefined
-      )
+      return await ServarrExtendedServ.getCollections(user.id, query?.tmdbId ? Number(query.tmdbId) : undefined)
     }
   )
   .put(
@@ -840,11 +726,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { id }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.updateCollection(
-        user.id,
-        Number(id),
-        body
-      )
+      return await ServarrExtendedServ.updateCollection(user.id, Number(id), body)
     }
   )
   .get(
@@ -901,11 +783,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { id }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.updateSeriesSeason(
-        user.id,
-        Number(id),
-        body
-      )
+      return await ServarrExtendedServ.updateSeriesSeason(user.id, Number(id), body)
     }
   )
   .post(
@@ -939,11 +817,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app }, query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.getQueueDetails(
-        app,
-        user.id,
-        query ?? {}
-      )
+      return await ServarrExtendedServ.getQueueDetails(app, user.id, query ?? {})
     }
   )
   .post(
@@ -999,12 +873,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.deleteQueueBulk(
-        app,
-        user.id,
-        body.ids,
-        body
-      )
+      return await ServarrExtendedServ.deleteQueueBulk(app, user.id, body.ids, body)
     }
   )
   .get(
@@ -1029,10 +898,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
       return await ServarrExtendedServ.getScopedHistory(app, user.id, {
         movieId: query.movieId ? Number(query.movieId) : undefined,
         seriesId: query.seriesId ? Number(query.seriesId) : undefined,
-        seasonNumber:
-          query.seasonNumber !== undefined
-            ? Number(query.seasonNumber)
-            : undefined,
+        seasonNumber: query.seasonNumber !== undefined ? Number(query.seasonNumber) : undefined,
         episodeId: query.episodeId ? Number(query.episodeId) : undefined,
         eventType: query.eventType,
       })
@@ -1053,11 +919,7 @@ const servarrMediaAndActivityExtendedRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, id }, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.markHistoryFailed(
-        app,
-        user.id,
-        Number(id)
-      )
+      return await ServarrExtendedServ.markHistoryFailed(app, user.id, Number(id))
     }
   )
 
@@ -1133,11 +995,7 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app }, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.uploadBackupRestore(
-        app,
-        user.id,
-        body.file
-      )
+      return await ServarrExtendedServ.uploadBackupRestore(app, user.id, body.file)
     }
   )
   .post(
@@ -1248,11 +1106,7 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app }, query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.getLogFiles(
-        app,
-        user.id,
-        Boolean(query?.update)
-      )
+      return await ServarrExtendedServ.getLogFiles(app, user.id, Boolean(query?.update))
     }
   )
   .get(
@@ -1270,12 +1124,7 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app, filename }, query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.downloadLogFile(
-        app,
-        user.id,
-        filename,
-        Boolean(query?.update)
-      )
+      return await ServarrExtendedServ.downloadLogFile(app, user.id, filename, Boolean(query?.update))
     }
   )
   .get(
@@ -1297,11 +1146,7 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app }, query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.browseFilesystem(
-        app,
-        user.id,
-        query ?? {}
-      )
+      return await ServarrExtendedServ.browseFilesystem(app, user.id, query ?? {})
     }
   )
   .get(
@@ -1317,17 +1162,8 @@ const servarrSystemAndFilesystemRouter = new Elysia({ prefix: "/:app" })
     },
     async ({ params: { app }, query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrExtendedServ.getFilesystemMediaFiles(
-        app,
-        user.id,
-        query.path
-      )
+      return await ServarrExtendedServ.getFilesystemMediaFiles(app, user.id, query.path)
     }
   )
 
-export const servarrExtendedRouter = new Elysia()
-  .use(servarrRealtimeAndProxyRouter)
-  .use(servarrConfigAndProvidersRouter)
-  .use(servarrRulesAndExclusionsRouter)
-  .use(servarrMediaAndActivityExtendedRouter)
-  .use(servarrSystemAndFilesystemRouter)
+export const servarrExtendedRouter = new Elysia().use(servarrRealtimeAndProxyRouter).use(servarrConfigAndProvidersRouter).use(servarrRulesAndExclusionsRouter).use(servarrMediaAndActivityExtendedRouter).use(servarrSystemAndFilesystemRouter)

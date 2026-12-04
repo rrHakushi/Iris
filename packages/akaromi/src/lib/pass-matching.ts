@@ -48,11 +48,7 @@ function parseUrlSafe(urlString: string): URL | null {
  * - RegularExpression: Evaluates URI as a JS RegExp against target URL
  * - Never: Never matches
  */
-export function matchUri(
-  itemUri: string,
-  targetUrl: string,
-  matchType: BitwardenUriMatch = "BASE_DOMAIN"
-): boolean {
+export function matchUri(itemUri: string, targetUrl: string, matchType: BitwardenUriMatch = "BASE_DOMAIN"): boolean {
   if (!itemUri || !targetUrl) return false
   if (matchType === "NEVER") return false
 
@@ -70,20 +66,13 @@ export function matchUri(
     if (!lowerTarget.startsWith(lowerItem)) return false
     if (lowerTarget.length === lowerItem.length) return true
     const nextChar = lowerTarget[lowerItem.length]
-    if (
-      lowerItem.endsWith("/") ||
-      ["/", "?", "#", ":"].includes(nextChar || "")
-    ) {
+    if (lowerItem.endsWith("/") || ["/", "?", "#", ":"].includes(nextChar || "")) {
       return true
     }
     // Check hostname boundary
     try {
-      const itemHost = new URL(
-        lowerItem.includes("://") ? lowerItem : `https://${lowerItem}`
-      ).hostname
-      const targetHost = new URL(
-        lowerTarget.includes("://") ? lowerTarget : `https://${lowerTarget}`
-      ).hostname
+      const itemHost = new URL(lowerItem.includes("://") ? lowerItem : `https://${lowerItem}`).hostname
+      const targetHost = new URL(lowerTarget.includes("://") ? lowerTarget : `https://${lowerTarget}`).hostname
       return targetHost === itemHost || targetHost.endsWith("." + itemHost)
     } catch {
       return false

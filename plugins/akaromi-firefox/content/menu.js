@@ -6,12 +6,7 @@
 
   if (window !== window.top) return
 
-  const ext =
-    typeof browser !== "undefined"
-      ? browser
-      : typeof chrome !== "undefined"
-        ? chrome
-        : global.AkaromiExt || global.browser || global.chrome
+  const ext = typeof browser !== "undefined" ? browser : typeof chrome !== "undefined" ? chrome : global.AkaromiExt || global.browser || global.chrome
 
   const domParser = new DOMParser()
   function safeSetTemplate(element, htmlString) {
@@ -40,9 +35,7 @@
       currentTargetInput = null
       global.AkaromiBadge?.setActiveDropdownTarget(null)
       if (clearSearchAuth) {
-        ext.runtime
-          ?.sendMessage?.({ action: "CLEAR_INLINE_SEARCH_AUTH" })
-          .catch(() => {})
+        ext.runtime?.sendMessage?.({ action: "CLEAR_INLINE_SEARCH_AUTH" }).catch(() => {})
       }
     }
   }
@@ -65,20 +58,15 @@
 
   function filterCiphersByQuery(ciphers, rawQuery) {
     if (!rawQuery || !rawQuery.trim()) return ciphers
-    const tokens = (rawQuery.trim().match(/(?:[^\s"]+|"[^"]*")+/g) || [])
-      .map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase())
-      .filter(Boolean)
+    const tokens = (rawQuery.trim().match(/(?:[^\s"]+|"[^"]*")+/g) || []).map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase()).filter(Boolean)
     if (tokens.length === 0) return ciphers
 
     return ciphers.filter((c) => {
       const title = (c.title || "").toLowerCase()
       const username = (c.data?.username || "").toLowerCase()
       const email = (c.data?.email || "").toLowerCase()
-      const urisList = (c.data?.uris || [])
-        .map((u) => (typeof u === "string" ? u : u?.uri || "").toLowerCase())
-        .filter(Boolean)
-      if (c.data?.passkey?.rpId)
-        urisList.push(String(c.data.passkey.rpId).toLowerCase())
+      const urisList = (c.data?.uris || []).map((u) => (typeof u === "string" ? u : u?.uri || "").toLowerCase()).filter(Boolean)
+      if (c.data?.passkey?.rpId) urisList.push(String(c.data.passkey.rpId).toLowerCase())
       const notes = (c.data?.notes || c.data?.noteBody || "").toLowerCase()
 
       return tokens.every((tok) => {
@@ -88,16 +76,9 @@
         }
         if (tok.startsWith("email:")) {
           const val = tok.replace(/^email:/, "")
-          return (
-            matchesSearchPattern(email, val) ||
-            matchesSearchPattern(username, val)
-          )
+          return matchesSearchPattern(email, val) || matchesSearchPattern(username, val)
         }
-        if (
-          tok.startsWith("domain:") ||
-          tok.startsWith("url:") ||
-          tok.startsWith("host:")
-        ) {
+        if (tok.startsWith("domain:") || tok.startsWith("url:") || tok.startsWith("host:")) {
           const val = tok.replace(/^(domain|url|host):/, "")
           return !val || urisList.some((u) => matchesSearchPattern(u, val))
         }
@@ -109,13 +90,7 @@
           const val = tok.replace(/^notes?:/, "")
           return matchesSearchPattern(notes, val)
         }
-        return (
-          matchesSearchPattern(title, tok) ||
-          matchesSearchPattern(username, tok) ||
-          matchesSearchPattern(email, tok) ||
-          urisList.some((u) => matchesSearchPattern(u, tok)) ||
-          matchesSearchPattern(notes, tok)
-        )
+        return matchesSearchPattern(title, tok) || matchesSearchPattern(username, tok) || matchesSearchPattern(email, tok) || urisList.some((u) => matchesSearchPattern(u, tok)) || matchesSearchPattern(notes, tok)
       })
     })
   }
@@ -141,10 +116,7 @@
     let top = rect.bottom + 6
     let left = rect.left
 
-    if (
-      top + estimatedHeight > window.innerHeight &&
-      rect.top > estimatedHeight
-    ) {
+    if (top + estimatedHeight > window.innerHeight && rect.top > estimatedHeight) {
       top = Math.max(10, rect.top - estimatedHeight - 6)
     } else {
       top = Math.min(top, Math.max(10, window.innerHeight - 80))
@@ -195,25 +167,17 @@
             </button>
           </div>`
         )
-        dropdown
-          .querySelector("#btn-portal-unlock")
-          ?.addEventListener("click", (e) => {
-            if (!e.isTrusted) return
-            removeDropdown()
-            ext.runtime
-              .sendMessage({ action: "OPEN_UNLOCK_WINDOW" })
-              .catch(() => {})
-          })
+        dropdown.querySelector("#btn-portal-unlock")?.addEventListener("click", (e) => {
+          if (!e.isTrusted) return
+          removeDropdown()
+          ext.runtime.sendMessage({ action: "OPEN_UNLOCK_WINDOW" }).catch(() => {})
+        })
         return
       }
 
-      const isTotpTarget = Boolean(
-        global.AkaromiDetection?.isTotpInput?.(targetInput)
-      )
+      const isTotpTarget = Boolean(global.AkaromiDetection?.isTotpInput?.(targetInput))
       const siteMatches = response.matches || []
-      const siteMatchTierById = new Map(
-        siteMatches.map((m) => [m.id, m._matchTier || "exact"])
-      )
+      const siteMatchTierById = new Map(siteMatches.map((m) => [m.id, m._matchTier || "exact"]))
       let searchedVaultLogins = null
       let lastSearchedKey = null
       let searchSeq = 0
@@ -285,11 +249,7 @@
           })
         }
 
-        let filtered = showAllPool
-          ? lastSearchedKey === desiredKey && searchedVaultLogins
-            ? searchedVaultLogins
-            : filterCiphersByQuery(siteMatches, currentQuery)
-          : filterCiphersByQuery(siteMatches, currentQuery)
+        let filtered = showAllPool ? (lastSearchedKey === desiredKey && searchedVaultLogins ? searchedVaultLogins : filterCiphersByQuery(siteMatches, currentQuery)) : filterCiphersByQuery(siteMatches, currentQuery)
 
         if (isTotpTarget) {
           const totpOnly = filtered.filter((m) => m.hasTotp)
@@ -362,19 +322,11 @@
 
         const title = m.title || "Account"
         const username = m.data?.username || m.data?.email || "No username"
-        const domainHint =
-          m._matchTier === "all" && m.data?.domainHint ? m.data.domainHint : ""
+        const domainHint = m._matchTier === "all" && m.data?.domainHint ? m.data.domainHint : ""
         const subtitle = domainHint ? `${username} · ${domainHint}` : username
         const additional = m.data?.additionalPasswords || []
 
-        const iconHtml =
-          typeof IrisIcons !== "undefined"
-            ? IrisIcons.get(
-                "key",
-                "tabler-icon",
-                'style="width:16px;height:16px;"'
-              )
-            : ""
+        const iconHtml = typeof IrisIcons !== "undefined" ? IrisIcons.get("key", "tabler-icon", 'style="width:16px;height:16px;"') : ""
 
         const chevronHtml =
           additional.length > 0
@@ -450,8 +402,7 @@
           const toggleBtn = mainItem.querySelector(".akaromi-sub-toggle-btn")
           const subWrapper = document.createElement("div")
           subWrapper.className = "akaromi-sub-passwords-wrapper"
-          subWrapper.style.cssText =
-            "display: none !important; padding: 4px 10px 8px 36px !important; flex-direction: column !important; gap: 4px !important; box-sizing: border-box !important; width: 100% !important;"
+          subWrapper.style.cssText = "display: none !important; padding: 4px 10px 8px 36px !important; flex-direction: column !important; gap: 4px !important; box-sizing: border-box !important; width: 100% !important;"
 
           let isOpen = false
 
@@ -470,9 +421,7 @@
               subWrapper.style.display = isOpen ? "flex" : "none"
               const chevron = toggleBtn.querySelector(".akaromi-sub-chevron")
               if (chevron) {
-                chevron.style.transform = isOpen
-                  ? "rotate(180deg)"
-                  : "rotate(0deg)"
+                chevron.style.transform = isOpen ? "rotate(180deg)" : "rotate(0deg)"
                 chevron.style.color = isOpen ? "#fafafa" : "#71717a"
                 chevron.style.stroke = isOpen ? "#fafafa" : "#71717a"
               }
@@ -531,21 +480,14 @@
 
   function escapeHtml(str) {
     if (!str) return ""
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;")
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
   }
 
   // Dismiss dropdown when clicking outside
   document.addEventListener("mousedown", (e) => {
     if (activeDropdown && !activeDropdown.contains(e.target)) {
       const activeTarget = global.AkaromiBadge?.getActiveDropdownTarget()
-      const icon = activeTarget
-        ? global.AkaromiBadge?.getIconForInput(activeTarget)
-        : null
+      const icon = activeTarget ? global.AkaromiBadge?.getIconForInput(activeTarget) : null
       if (icon && icon.contains(e.target)) return
       removeDropdown()
     }
@@ -562,11 +504,7 @@
   function updateDropdownPosition() {
     if (!activeDropdown || !currentTargetInput) return
     const rect = currentTargetInput.getBoundingClientRect()
-    if (
-      rect.width === 0 ||
-      rect.height === 0 ||
-      !document.body.contains(currentTargetInput)
-    ) {
+    if (rect.width === 0 || rect.height === 0 || !document.body.contains(currentTargetInput)) {
       removeDropdown()
       return
     }
@@ -575,10 +513,7 @@
     let top = rect.bottom + 6
     let left = rect.left
 
-    if (
-      top + dropdownHeight > window.innerHeight &&
-      rect.top > dropdownHeight
-    ) {
+    if (top + dropdownHeight > window.innerHeight && rect.top > dropdownHeight) {
       top = Math.max(10, rect.top - dropdownHeight - 6)
     }
 

@@ -1,9 +1,4 @@
-import {
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-  User,
-} from "discord.js"
+import { ChatInputCommandInteraction, EmbedBuilder, MessageFlags, User } from "discord.js"
 import { and } from "@NamelessLiberty/db"
 import { client } from "../index"
 
@@ -24,36 +19,23 @@ export function getElysiaCandidateUrls(): string[] {
   return Array.from(new Set(candidates))
 }
 
-export async function resolveEleuthiaTarget(
-  interaction: ChatInputCommandInteraction
-): Promise<{
+export async function resolveEleuthiaTarget(interaction: ChatInputCommandInteraction): Promise<{
   discordUser: User
   eleuthiaUserId: string
   username: string
   customization: Record<string, unknown> | null
   createdAt: Date
 } | null> {
-  const targetDiscordUser =
-    interaction.options.getUser("user") || interaction.user
+  const targetDiscordUser = interaction.options.getUser("user") || interaction.user
 
-  const conn = await client.prisma.orm.public.Connection.where((c) =>
-    and(
-      c.provider.eq("DISCORD"),
-      c.externalId.eq(targetDiscordUser.id),
-      c.status.eq("CONNECTED")
-    )
-  ).first()
+  const conn = await client.prisma.orm.public.Connection.where((c) => and(c.provider.eq("DISCORD"), c.externalId.eq(targetDiscordUser.id), c.status.eq("CONNECTED"))).first()
 
   if (!conn) {
     const isSelf = targetDiscordUser.id === interaction.user.id
     const embed = new EmbedBuilder()
       .setColor("Red")
       .setTitle("Not Connected to Eleuthia")
-      .setDescription(
-        isSelf
-          ? "Your Discord account is not linked to an Eleuthia account yet.\nRun `/eleuthia connect` to link it."
-          : `**${targetDiscordUser.username}** has not linked their Discord account to Eleuthia yet.`
-      )
+      .setDescription(isSelf ? "Your Discord account is not linked to an Eleuthia account yet.\nRun `/eleuthia connect` to link it." : `**${targetDiscordUser.username}** has not linked their Discord account to Eleuthia yet.`)
       .setTimestamp()
       .setFooter({
         text: `Requested by ${interaction.user.username}`,
@@ -67,9 +49,7 @@ export async function resolveEleuthiaTarget(
     return null
   }
 
-  const user = await client.prisma.orm.public.User.where((u) =>
-    u.id.eq(conn.userId)
-  ).first()
+  const user = await client.prisma.orm.public.User.where((u) => u.id.eq(conn.userId)).first()
 
   if (!user) {
     const embed = new EmbedBuilder()
@@ -93,10 +73,7 @@ export async function resolveEleuthiaTarget(
     discordUser: targetDiscordUser,
     eleuthiaUserId: user.id,
     username: user.username,
-    customization:
-      user.customization && typeof user.customization === "object"
-        ? (user.customization as Record<string, unknown>)
-        : null,
+    customization: user.customization && typeof user.customization === "object" ? (user.customization as Record<string, unknown>) : null,
     createdAt: new Date(user.createdAt as unknown as string | number | Date),
   }
 }
@@ -130,10 +107,7 @@ export function isValidHttpUrl(url: unknown): url is string {
   }
 }
 
-export function truncateText(
-  text: string | undefined | null,
-  maxLength: number
-): string {
+export function truncateText(text: string | undefined | null, maxLength: number): string {
   if (!text) return ""
   const str = String(text).replace(/\s+/g, " ").trim()
   if (str.length <= maxLength) return str

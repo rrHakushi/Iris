@@ -42,9 +42,7 @@ function cleanImagesJson(images: unknown): {
     let changed = false
     const next: Record<string, unknown> = {}
 
-    for (const [key, val] of Object.entries(
-      images as Record<string, unknown>
-    )) {
+    for (const [key, val] of Object.entries(images as Record<string, unknown>)) {
       if (Array.isArray(val)) {
         const filtered = val.filter((item) => {
           if (typeof item === "string") return !isPlaceholderImageUrl(item)
@@ -87,23 +85,15 @@ interface CleanableOrmTable {
     select: (...fields: string[]) => {
       orderBy: (fn: (...a: never[]) => object) => {
         limit: (n: number) => {
-          all: () => Promise<
-            Array<Record<string, string | number | null | object>>
-          >
+          all: () => Promise<Array<Record<string, string | number | null | object>>>
         }
       }
     }
-    update: (
-      data: Record<string, string | number | null | object>
-    ) => Promise<object | null>
+    update: (data: Record<string, string | number | null | object>) => Promise<object | null>
   }
 }
 
-async function cleanSingleImageTable(
-  label: string,
-  table: CleanableOrmTable,
-  fields: string[]
-): Promise<number> {
+async function cleanSingleImageTable(label: string, table: CleanableOrmTable, fields: string[]): Promise<number> {
   let updated = 0
   let cursorId = 0
   const batchSize = 500
@@ -145,56 +135,22 @@ async function cleanSingleImageTable(
     }
   }
 
-  console.log(
-    `[${label}] ${isDryRun ? "Would clean" : "Cleaned"} ${updated} row(s)`
-  )
+  console.log(`[${label}] ${isDryRun ? "Would clean" : "Cleaned"} ${updated} row(s)`)
   return updated
 }
 
 async function main() {
-  console.log(
-    isDryRun
-      ? "Running placeholder image cleanup (DRY RUN)..."
-      : "Running placeholder image cleanup..."
-  )
+  console.log(isDryRun ? "Running placeholder image cleanup (DRY RUN)..." : "Running placeholder image cleanup...")
 
   let total = 0
-  total += await cleanSingleImageTable("Anime", prisma.orm.public.Anime, [
-    "coverImage",
-    "bannerImage",
-    "images",
-  ])
-  total += await cleanSingleImageTable("Manga", prisma.orm.public.Manga, [
-    "coverImage",
-    "bannerImage",
-    "images",
-  ])
-  total += await cleanSingleImageTable("Tv", prisma.orm.public.Tv, [
-    "coverImage",
-    "bannerImage",
-    "images",
-  ])
-  total += await cleanSingleImageTable("Movie", prisma.orm.public.Movie, [
-    "coverImage",
-    "bannerImage",
-    "images",
-  ])
-  total += await cleanSingleImageTable("TvSeason", prisma.orm.public.TvSeason, [
-    "posterImage",
-  ])
-  total += await cleanSingleImageTable(
-    "TvEpisode",
-    prisma.orm.public.TvEpisode,
-    ["thumbnail"]
-  )
-  total += await cleanSingleImageTable(
-    "Character",
-    prisma.orm.public.Character,
-    ["image"]
-  )
-  total += await cleanSingleImageTable("Person", prisma.orm.public.Person, [
-    "image",
-  ])
+  total += await cleanSingleImageTable("Anime", prisma.orm.public.Anime, ["coverImage", "bannerImage", "images"])
+  total += await cleanSingleImageTable("Manga", prisma.orm.public.Manga, ["coverImage", "bannerImage", "images"])
+  total += await cleanSingleImageTable("Tv", prisma.orm.public.Tv, ["coverImage", "bannerImage", "images"])
+  total += await cleanSingleImageTable("Movie", prisma.orm.public.Movie, ["coverImage", "bannerImage", "images"])
+  total += await cleanSingleImageTable("TvSeason", prisma.orm.public.TvSeason, ["posterImage"])
+  total += await cleanSingleImageTable("TvEpisode", prisma.orm.public.TvEpisode, ["thumbnail"])
+  total += await cleanSingleImageTable("Character", prisma.orm.public.Character, ["image"])
+  total += await cleanSingleImageTable("Person", prisma.orm.public.Person, ["image"])
 
   console.log(`Done. Total rows ${isDryRun ? "to clean" : "cleaned"}: ${total}`)
   process.exit(0)

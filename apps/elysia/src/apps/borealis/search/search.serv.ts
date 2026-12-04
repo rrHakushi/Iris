@@ -3,61 +3,22 @@ import { BaseService } from "../../../core/base/base.serv"
 import { BadRequest } from "../../../core/errors/http-errors"
 import { BorealisExternalSearchServ } from "./external-search.serv"
 import type { PreviewResult } from "../sync/media-preview.syncer"
-import {
-  searchAnimeRaw,
-  searchBookRaw,
-  searchCharacterRaw,
-  searchGameRaw,
-  searchMangaRaw,
-  searchMovieRaw,
-  searchMusicRaw,
-  searchOtherRaw,
-  searchPersonRaw,
-  searchStudioRaw,
-  searchTvRaw,
-} from "./search-query.helper"
+import { searchAnimeRaw, searchBookRaw, searchCharacterRaw, searchGameRaw, searchMangaRaw, searchMovieRaw, searchMusicRaw, searchOtherRaw, searchPersonRaw, searchStudioRaw, searchTvRaw } from "./search-query.helper"
 
 export interface SearchQuery {
   q: string
-  category?:
-    | "media"
-    | "anime"
-    | "manga"
-    | "movies"
-    | "movie"
-    | "tv"
-    | "games"
-    | "game"
-    | "music"
-    | "books"
-    | "book"
-    | "characters"
-    | "character"
-    | "people"
-    | "staff"
-    | "studios"
-    | "studio"
-    | "other"
+  category?: "media" | "anime" | "manga" | "movies" | "movie" | "tv" | "games" | "game" | "music" | "books" | "book" | "characters" | "character" | "people" | "staff" | "studios" | "studio" | "other"
   page?: number
   limit?: number
   external?: boolean | string
 }
 
-function mergeWithExternal<T extends { id: number }>(
-  items: T[],
-  externalStubs: PreviewResult[],
-  mediaType: string,
-  skip: number,
-  hasMore: boolean
-) {
+function mergeWithExternal<T extends { id: number }>(items: T[], externalStubs: PreviewResult[], mediaType: string, skip: number, hasMore: boolean) {
   const externalIds = new Set(externalStubs.map((s) => s.id))
   const results = items.map((x) => ({
     ...x,
     mediaType,
-    queuedForFetch:
-      externalIds.has(x.id) ||
-      (x as { alUpdatedAt?: unknown }).alUpdatedAt === null ||
-      (x as { tvdbUpdatedAt?: unknown }).tvdbUpdatedAt === null,
+    queuedForFetch: externalIds.has(x.id) || (x as { alUpdatedAt?: unknown }).alUpdatedAt === null || (x as { tvdbUpdatedAt?: unknown }).tvdbUpdatedAt === null,
   }))
 
   const existingIds = new Set(items.map((x) => x.id))
@@ -85,11 +46,7 @@ export class BorealisSearchServ extends BaseService {
   private static readonly CATEGORY_SEARCHERS: Record<
     string,
     {
-      fn: (
-        q: string,
-        limit: number,
-        skip: number
-      ) => Promise<{ items: object[]; hasMore: boolean }>
+      fn: (q: string, limit: number, skip: number) => Promise<{ items: object[]; hasMore: boolean }>
       mergeType?: string
     }
   > = {
@@ -112,22 +69,17 @@ export class BorealisSearchServ extends BaseService {
     other: { fn: searchOtherRaw },
   }
 
-  private static async searchCombinedMedia(
-    cleanQuery: string,
-    limit: number,
-    skip: number
-  ) {
-    const [anime, manga, tv, movie, game, book, music, other] =
-      await Promise.all([
-        searchAnimeRaw(cleanQuery, limit, 0),
-        searchMangaRaw(cleanQuery, limit, 0),
-        searchTvRaw(cleanQuery, limit, 0),
-        searchMovieRaw(cleanQuery, limit, 0),
-        searchGameRaw(cleanQuery, limit, 0),
-        searchBookRaw(cleanQuery, limit, 0),
-        searchMusicRaw(cleanQuery, limit, 0),
-        searchOtherRaw(cleanQuery, limit, 0),
-      ])
+  private static async searchCombinedMedia(cleanQuery: string, limit: number, skip: number) {
+    const [anime, manga, tv, movie, game, book, music, other] = await Promise.all([
+      searchAnimeRaw(cleanQuery, limit, 0),
+      searchMangaRaw(cleanQuery, limit, 0),
+      searchTvRaw(cleanQuery, limit, 0),
+      searchMovieRaw(cleanQuery, limit, 0),
+      searchGameRaw(cleanQuery, limit, 0),
+      searchBookRaw(cleanQuery, limit, 0),
+      searchMusicRaw(cleanQuery, limit, 0),
+      searchOtherRaw(cleanQuery, limit, 0),
+    ])
 
     const combined = [
       ...anime.items.map((x) => ({ ...x, mediaType: "anime" })),
@@ -158,45 +110,16 @@ export class BorealisSearchServ extends BaseService {
     const cleanQuery = rawQuery.trim()
     const category = query.category || "media"
     const page = Math.max(1, Number(query.page || 1))
-    const limit = Math.min(
-      BOREALIS_LIMITS.DEFAULT_LIST,
-      Math.max(1, Number(query.limit || PAGINATION.DEFAULT_LIMIT))
-    )
+    const limit = Math.min(BOREALIS_LIMITS.DEFAULT_LIST, Math.max(1, Number(query.limit || PAGINATION.DEFAULT_LIMIT)))
     const skip = (page - 1) * limit
-    const isExternal =
-      query.external === true ||
-      query.external === "true" ||
-      query.external === "1"
+    const isExternal = query.external === true || query.external === "true" || query.external === "1"
 
     let externalStubs: PreviewResult[] = []
-    if (
-      isExternal &&
-      [
-        "anime",
-        "manga",
-        "movies",
-        "tv",
-        "games",
-        "books",
-        "music",
-        "characters",
-        "people",
-        "staff",
-      ].includes(category)
-    ) {
-      externalStubs = await BorealisExternalSearchServ.enqueueSearchFetch(
-        category,
-        cleanQuery,
-        limit
-      )
+    if (isExternal && ["anime", "manga", "movies", "tv", "games", "books", "music", "characters", "people", "staff"].includes(category)) {
+      externalStubs = await BorealisExternalSearchServ.enqueueSearchFetch(category, cleanQuery, limit)
     }
 
-    const formatPaginated = (
-      results: object[],
-      total: number,
-      hasMore: boolean,
-      cat: string = category
-    ) => ({
+    const formatPaginated = (results: object[], total: number, hasMore: boolean, cat: string = category) => ({
       success: true,
       category: cat,
       query: cleanQuery,
@@ -213,13 +136,7 @@ export class BorealisSearchServ extends BaseService {
     if (searcher) {
       const { items, hasMore } = await searcher.fn(cleanQuery, limit, skip)
       if (searcher.mergeType) {
-        const merged = mergeWithExternal(
-          items as Array<Record<string, unknown> & { id: number }>,
-          externalStubs,
-          searcher.mergeType,
-          skip,
-          hasMore
-        )
+        const merged = mergeWithExternal(items as Array<Record<string, unknown> & { id: number }>, externalStubs, searcher.mergeType, skip, hasMore)
         return formatPaginated(merged.results, merged.total, merged.hasMore)
       }
       const total = skip + items.length + (hasMore ? 1 : 0)
@@ -227,11 +144,6 @@ export class BorealisSearchServ extends BaseService {
     }
 
     const combined = await this.searchCombinedMedia(cleanQuery, limit, skip)
-    return formatPaginated(
-      combined.results,
-      combined.total,
-      combined.hasMore,
-      "media"
-    )
+    return formatPaginated(combined.results, combined.total, combined.hasMore, "media")
   }
 }

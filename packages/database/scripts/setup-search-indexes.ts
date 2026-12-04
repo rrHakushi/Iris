@@ -12,9 +12,7 @@ async function main() {
   await client.connect()
 
   try {
-    console.info(
-      "[db:setup-search] Enabling pg_trgm and unaccent extensions..."
-    )
+    console.info("[db:setup-search] Enabling pg_trgm and unaccent extensions...")
     await client.query(`CREATE EXTENSION IF NOT EXISTS pg_trgm;`)
     await client.query(`CREATE EXTENSION IF NOT EXISTS unaccent;`)
     await client.query(`
@@ -29,9 +27,7 @@ async function main() {
       END $$;
     `)
 
-    console.info(
-      "[db:setup-search] Creating public.iris_normalize_search(text)..."
-    )
+    console.info("[db:setup-search] Creating public.iris_normalize_search(text)...")
     await client.query(`
       CREATE OR REPLACE FUNCTION public.iris_normalize_search(input text)
       RETURNS text
@@ -176,9 +172,7 @@ async function main() {
       },
     ]
 
-    console.info(
-      `[db:setup-search] Ensuring ${indexStatements.length} GIN trigram indexes...`
-    )
+    console.info(`[db:setup-search] Ensuring ${indexStatements.length} GIN trigram indexes...`)
     for (const stmt of indexStatements) {
       await client.query(stmt.sql)
     }

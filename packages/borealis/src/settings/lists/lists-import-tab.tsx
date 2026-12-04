@@ -2,24 +2,13 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
 import type { SettingsTabProps } from "@/components/navigation/settings-tabs/types"
-import type {
-  ProviderMetadata,
-  UserConnectionItem,
-} from "../account/connections/types"
-import {
-  ProviderImportCard,
-  type ProviderImportConfig,
-} from "./import/provider-import-card"
+import type { ProviderMetadata, UserConnectionItem } from "../account/connections/types"
+import { ProviderImportCard, type ProviderImportConfig } from "./import/provider-import-card"
 import { RemoteUrlImportCard } from "./import/remote-url-import-card"
 import { FileBackupImportCard } from "./import/file-backup-import-card"
 import { ConnectDialog } from "@/components/navigation/settings-tabs/account/connections/connect-dialog"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconDeviceTv,
-  IconBook,
-  IconMovie,
-  IconPlaylist,
-} from "@tabler/icons-react"
+import { IconDeviceTv, IconBook, IconMovie, IconPlaylist } from "@tabler/icons-react"
 import { elysia } from "@/lib/elysia"
 import { useTranslations } from "next-intl"
 
@@ -30,8 +19,7 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
   const [isLoading, setIsLoading] = useState(true)
 
   // Manual connect dialog for non-OAuth providers (like Bangumi PAT)
-  const [selectedManualProvider, setSelectedManualProvider] =
-    useState<ProviderMetadata | null>(null)
+  const [selectedManualProvider, setSelectedManualProvider] = useState<ProviderMetadata | null>(null)
   const [connectDialogOpen, setConnectDialogOpen] = useState(false)
 
   const inFlightRef = useRef(false)
@@ -43,19 +31,14 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
     if (!silent) setIsLoading(true)
 
     try {
-      const [provRes, connRes] = await Promise.all([
-        elysia.eleuthia.connections.providers.get(),
-        elysia.eleuthia.connections.get({ query: { limit: 50 } }),
-      ])
+      const [provRes, connRes] = await Promise.all([elysia.eleuthia.connections.providers.get(), elysia.eleuthia.connections.get({ query: { limit: 50 } })])
 
       if (!provRes.error && provRes.data?.success) {
         setProviders(provRes.data.providers as unknown as ProviderMetadata[])
       }
 
       if (!connRes.error && connRes.data?.success) {
-        setConnections(
-          connRes.data.connections as unknown as UserConnectionItem[]
-        )
+        setConnections(connRes.data.connections as unknown as UserConnectionItem[])
       }
     } catch (err) {
       console.error("Failed to load connections for import:", err)
@@ -83,9 +66,7 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
       id: "anilist",
       key: "ANILIST",
       name: "AniList",
-      iconUrl:
-        providers.find((p) => p.provider === "ANILIST")?.iconUrl ||
-        "/icons/connections/anilist.svg",
+      iconUrl: providers.find((p) => p.provider === "ANILIST")?.iconUrl || "/icons/connections/anilist.svg",
       websiteUrl: "https://anilist.co",
       supportsOAuth: true,
       availableMediaTypes: [
@@ -102,9 +83,7 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
       id: "mal",
       key: "MAL",
       name: "MyAnimeList",
-      iconUrl:
-        providers.find((p) => p.provider === "MAL")?.iconUrl ||
-        "/icons/connections/myanimelist.svg",
+      iconUrl: providers.find((p) => p.provider === "MAL")?.iconUrl || "/icons/connections/myanimelist.svg",
       websiteUrl: "https://myanimelist.net",
       supportsOAuth: true,
       availableMediaTypes: [
@@ -116,9 +95,7 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
       id: "simkl",
       key: "SIMKL",
       name: "Simkl",
-      iconUrl:
-        providers.find((p) => p.provider === "SIMKL")?.iconUrl ||
-        "/icons/connections/simkl.svg",
+      iconUrl: providers.find((p) => p.provider === "SIMKL")?.iconUrl || "/icons/connections/simkl.svg",
       websiteUrl: "https://simkl.com",
       supportsOAuth: true,
       availableMediaTypes: [
@@ -131,9 +108,7 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
       id: "bangumi",
       key: "BANGUMI",
       name: "Bangumi",
-      iconUrl:
-        providers.find((p) => p.provider === "BANGUMI")?.iconUrl ||
-        "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/svg/bangumi.svg",
+      iconUrl: providers.find((p) => p.provider === "BANGUMI")?.iconUrl || "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/svg/bangumi.svg",
       websiteUrl: "https://bgm.tv",
       supportsOAuth: false,
       availableMediaTypes: [
@@ -145,9 +120,7 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
       id: "deezer",
       key: "DEEZER",
       name: "Deezer",
-      iconUrl:
-        providers.find((p) => p.provider === "DEEZER")?.iconUrl ||
-        "https://e-cdns-files.dzcdn.net/img/common/favicon/favicon.ico",
+      iconUrl: providers.find((p) => p.provider === "DEEZER")?.iconUrl || "https://e-cdns-files.dzcdn.net/img/common/favicon/favicon.ico",
       websiteUrl: "https://deezer.com",
       supportsOAuth: true,
       availableMediaTypes: [
@@ -171,25 +144,13 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
           {/* Section 1: Connected Services Grid */}
           <div className="space-y-3">
             <div>
-              <h4 className="text-sm font-semibold text-foreground">
-                {t("connectedServices")}
-              </h4>
+              <h4 className="text-sm font-semibold text-foreground">{t("connectedServices")}</h4>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {importConfigs.map((cfg) => {
-                const conn = connections.find(
-                  (c) => c.provider.toUpperCase() === cfg.key.toUpperCase()
-                )
-                return (
-                  <ProviderImportCard
-                    key={cfg.id}
-                    config={cfg}
-                    connection={conn}
-                    onOpenManualConnect={handleOpenManualConnect}
-                    onRefreshConnections={() => fetchData(true)}
-                  />
-                )
+                const conn = connections.find((c) => c.provider.toUpperCase() === cfg.key.toUpperCase())
+                return <ProviderImportCard key={cfg.id} config={cfg} connection={conn} onOpenManualConnect={handleOpenManualConnect} onRefreshConnections={() => fetchData(true)} />
               })}
             </div>
           </div>
@@ -207,12 +168,7 @@ export function ListsImportSettingsTab({}: SettingsTabProps): React.JSX.Element 
       )}
 
       {/* Manual Connect Dialog (for Bangumi PAT) */}
-      <ConnectDialog
-        provider={selectedManualProvider}
-        open={connectDialogOpen}
-        onOpenChange={setConnectDialogOpen}
-        onConnected={() => fetchData(true)}
-      />
+      <ConnectDialog provider={selectedManualProvider} open={connectDialogOpen} onOpenChange={setConnectDialogOpen} onConnected={() => fetchData(true)} />
     </div>
   )
 }

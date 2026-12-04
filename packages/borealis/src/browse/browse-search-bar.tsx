@@ -2,23 +2,12 @@
 
 import React, { useRef, useEffect, useState, useMemo } from "react"
 import { useTranslations } from "next-intl"
-import {
-  IconSearch,
-  IconX,
-  IconLoader2,
-  IconTag,
-  IconWorldDownload,
-  IconCheck,
-} from "@tabler/icons-react"
+import { IconSearch, IconX, IconLoader2, IconTag, IconWorldDownload, IconCheck } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { Input } from "@workspace/ui/components/input"
 import { Button } from "@workspace/ui/components/button"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
-import {
-  type BrowseCategory,
-  BROWSE_CATEGORIES,
-  parseCategoryTag,
-} from "@NamelessLiberty/borealis/lib/browse-history"
+import { type BrowseCategory, BROWSE_CATEGORIES, parseCategoryTag } from "@NamelessLiberty/borealis/lib/browse-history"
 import { getCategoryLabel } from "./browse-category-nav"
 
 interface BrowseSearchBarProps {
@@ -66,9 +55,7 @@ export function BrowseSearchBar({
     if (category === "music") {
       return t("searchPlaceholderMusic")
     }
-    return mounted && isMobile
-      ? t("searchPlaceholderPhone")
-      : t("searchPlaceholderDesktop")
+    return mounted && isMobile ? t("searchPlaceholderPhone") : t("searchPlaceholderDesktop")
   }, [category, mounted, isMobile, t])
 
   // Detect if user is currently typing an @tag prefix e.g. "@", "@an", "@mov"
@@ -79,12 +66,7 @@ export function BrowseSearchBar({
 
   const suggestions = useMemo(() => {
     if (tagQuery === null) return []
-    return BROWSE_CATEGORIES.filter(
-      (c) =>
-        c.key.toLowerCase().startsWith(tagQuery) ||
-        c.singularLabel.toLowerCase().startsWith(tagQuery) ||
-        c.tag.toLowerCase().includes(tagQuery)
-    )
+    return BROWSE_CATEGORIES.filter((c) => c.key.toLowerCase().startsWith(tagQuery) || c.singularLabel.toLowerCase().startsWith(tagQuery) || c.tag.toLowerCase().includes(tagQuery))
   }, [tagQuery])
 
   useEffect(() => {
@@ -134,9 +116,7 @@ export function BrowseSearchBar({
       }
       if (e.key === "ArrowUp") {
         e.preventDefault()
-        setActiveSuggestionIndex(
-          (prev) => (prev - 1 + suggestions.length) % suggestions.length
-        )
+        setActiveSuggestionIndex((prev) => (prev - 1 + suggestions.length) % suggestions.length)
         return
       }
       if (e.key === "Enter" || e.key === "Tab") {
@@ -160,9 +140,7 @@ export function BrowseSearchBar({
       onSubmit={(e) => {
         e.preventDefault()
         if (showSuggestions && suggestions[activeSuggestionIndex]) {
-          handleSelectCategorySuggestion(
-            suggestions[activeSuggestionIndex]!.key
-          )
+          handleSelectCategorySuggestion(suggestions[activeSuggestionIndex]!.key)
           return
         }
         onSubmit?.(e)
@@ -177,14 +155,7 @@ export function BrowseSearchBar({
       <div className="relative flex w-full items-center">
         {/* Search Icon or Spinner */}
         <div className="pointer-events-none absolute inset-y-0 start-0 z-10 flex items-center ps-3.5 text-muted-foreground">
-          {isLoading ? (
-            <IconLoader2
-              className="size-4.5 animate-spin text-primary"
-              aria-hidden="true"
-            />
-          ) : (
-            <IconSearch className="size-4.5" aria-hidden="true" />
-          )}
+          {isLoading ? <IconLoader2 className="size-4.5 animate-spin text-primary" aria-hidden="true" /> : <IconSearch className="size-4.5" aria-hidden="true" />}
         </div>
 
         {/* Shadcn UI Input */}
@@ -210,11 +181,7 @@ export function BrowseSearchBar({
           spellCheck={false}
           className={cn(
             "h-11 w-full rounded-2xl border border-input/60 bg-muted/40 ps-10 text-sm text-foreground transition-all duration-200 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-primary/20",
-            showExternalButton && value
-              ? "pe-18"
-              : showExternalButton || value
-                ? "pe-10"
-                : "pe-4"
+            showExternalButton && value ? "pe-18" : showExternalButton || value ? "pe-10" : "pe-4"
           )}
         />
 
@@ -227,23 +194,11 @@ export function BrowseSearchBar({
               size="icon-xs"
               isDisabled={isSearchingExternal || isExternalDisabled}
               onPress={() => onSearchExternal?.()}
-              aria-label={
-                isExternalDisabled
-                  ? "External sources already fetched"
-                  : "Search external sources"
-              }
-              className={cn(
-                "size-7 rounded-lg transition-all",
-                isExternalDisabled
-                  ? "border-primary/40 text-primary opacity-80"
-                  : "text-muted-foreground hover:bg-primary/10 hover:text-primary"
-              )}
+              aria-label={isExternalDisabled ? "External sources already fetched" : "Search external sources"}
+              className={cn("size-7 rounded-lg transition-all", isExternalDisabled ? "border-primary/40 text-primary opacity-80" : "text-muted-foreground hover:bg-primary/10 hover:text-primary")}
             >
               {isSearchingExternal ? (
-                <IconLoader2
-                  className="size-4 animate-spin text-primary"
-                  aria-hidden="true"
-                />
+                <IconLoader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
               ) : isExternalDisabled ? (
                 <IconCheck className="size-4 text-primary" aria-hidden="true" />
               ) : (
@@ -288,22 +243,11 @@ export function BrowseSearchBar({
                 onPress={() => handleSelectCategorySuggestion(cat.key)}
                 className={cn(
                   "h-auto w-full justify-between rounded-xl px-2.5 py-1.5 text-start text-xs font-normal transition-colors",
-                  idx === activeSuggestionIndex
-                    ? "bg-primary font-medium text-primary-foreground"
-                    : "text-foreground hover:bg-muted"
+                  idx === activeSuggestionIndex ? "bg-primary font-medium text-primary-foreground" : "text-foreground hover:bg-muted"
                 )}
               >
                 <span className="font-mono">{cat.tag}</span>
-                <span
-                  className={cn(
-                    "text-[11px]",
-                    idx === activeSuggestionIndex
-                      ? "text-primary-foreground/90"
-                      : "text-muted-foreground"
-                  )}
-                >
-                  {getCategoryLabel(cat.key, t)}
-                </span>
+                <span className={cn("text-[11px]", idx === activeSuggestionIndex ? "text-primary-foreground/90" : "text-muted-foreground")}>{getCategoryLabel(cat.key, t)}</span>
               </Button>
             ))}
           </div>

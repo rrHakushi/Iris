@@ -3,8 +3,7 @@ import { ServarrMovieDetailView } from "@NamelessLiberty/borealis"
 
 export const metadata: Metadata = {
   title: "Borealis | Servarr > Radarr > Movie Details",
-  description:
-    "View movie media specifications, files, and perform interactive release searches.",
+  description: "View movie media specifications, files, and perform interactive release searches.",
 }
 
 interface PageProps {

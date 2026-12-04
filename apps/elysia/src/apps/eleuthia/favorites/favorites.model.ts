@@ -23,8 +23,7 @@ export const EleuthiaFavoritesModel = {
   favoriteParam: t.Object({
     category: t.String({
       minLength: 1,
-      description:
-        "Favorite category / domain (anime, manga, movie, tv, game, book, music_album, music_track, character, person, studio, user)",
+      description: "Favorite category / domain (anime, manga, movie, tv, game, book, music_album, music_track, character, person, studio, user)",
     }),
     targetId: t.Numeric({
       minimum: 1,
@@ -46,8 +45,7 @@ export const EleuthiaFavoritesModel = {
     category: t.Optional(
       t.String({
         minLength: 1,
-        description:
-          "Favorite category / type (anime, manga, movie, tv, game, book, music_album, music_track, character, person, studio, user)",
+        description: "Favorite category / type (anime, manga, movie, tv, game, book, music_album, music_track, character, person, studio, user)",
       })
     ),
     type: t.Optional(
@@ -183,8 +181,7 @@ export const EleuthiaFavoritesModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -194,7 +191,5 @@ export const EleuthiaFavoritesModel = {
 } as const
 
 export type EleuthiaFavoritesModel = {
-  [k in keyof typeof EleuthiaFavoritesModel]: UnwrapSchema<
-    (typeof EleuthiaFavoritesModel)[k]
-  >
+  [k in keyof typeof EleuthiaFavoritesModel]: UnwrapSchema<(typeof EleuthiaFavoritesModel)[k]>
 }

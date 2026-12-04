@@ -76,10 +76,7 @@ describe("WebSocket Server & WsServ Test Suite", () => {
     expect(typeof pong.data.timestamp).toBe("number")
 
     // Auth frame
-    wsServ.handleMessage(
-      mockWs,
-      JSON.stringify({ type: "auth", userId: "user-789" })
-    )
+    wsServ.handleMessage(mockWs, JSON.stringify({ type: "auth", userId: "user-789" }))
     expect(sentMessages.length).toBe(2)
     const authSuccess = JSON.parse(sentMessages[1]!)
     expect(authSuccess.event).toBe("auth:success")
@@ -87,19 +84,13 @@ describe("WebSocket Server & WsServ Test Suite", () => {
     expect(wsServ.getUserId(mockWs)).toBe("user-789")
 
     // Subscribe frame
-    wsServ.handleMessage(
-      mockWs,
-      JSON.stringify({ type: "subscribe", channel: "notifications" })
-    )
+    wsServ.handleMessage(mockWs, JSON.stringify({ type: "subscribe", channel: "notifications" }))
     expect(sentMessages.length).toBe(3)
     const subSuccess = JSON.parse(sentMessages[2]!)
     expect(subSuccess.event).toBe("subscribed")
 
     // Unsubscribe frame
-    wsServ.handleMessage(
-      mockWs,
-      JSON.stringify({ type: "unsubscribe", channel: "notifications" })
-    )
+    wsServ.handleMessage(mockWs, JSON.stringify({ type: "unsubscribe", channel: "notifications" }))
     expect(sentMessages.length).toBe(4)
     const unsubSuccess = JSON.parse(sentMessages[3]!)
     expect(unsubSuccess.event).toBe("unsubscribed")

@@ -302,8 +302,7 @@ const LIGHT_EXPONENT = 3.11
 const SWAY_STRENGTH = 0.42 * 0.42 * 0.005
 const DEFAULT_UV_RECT: readonly [number, number, number, number] = [0, 0, 1, 1]
 
-export type ReactiveSurfaceLayout =
-  "bottom-right" | "bottom-left" | "center" | "top-center" | "contain-center"
+export type ReactiveSurfaceLayout = "bottom-right" | "bottom-left" | "center" | "top-center" | "contain-center"
 
 export interface ColorOptions {
   /** Whether color adjustments are applied (defaults to `true`). */
@@ -339,11 +338,9 @@ export interface ViewOptions {
   flipX?: boolean
 }
 
-export type LightingMode =
-  "hover" | "spot" | "scan-vertical" | "scan-orbit" | "dual-bands"
+export type LightingMode = "hover" | "spot" | "scan-vertical" | "scan-orbit" | "dual-bands"
 
-export type LightTintPreset =
-  "white" | "coral" | "moonlight" | "gold" | "violet"
+export type LightTintPreset = "white" | "coral" | "moonlight" | "gold" | "violet"
 
 export interface LightingOptions {
   /** Whether custom part-lighting & ambient dimming overrides are applied (defaults to `true`). */
@@ -366,8 +363,7 @@ export interface LightingOptions {
   tint?: LightTintPreset
 }
 
-export type ImageFilterPreset =
-  "none" | "vibrant-darkness" | "moon-light" | "overcast"
+export type ImageFilterPreset = "none" | "vibrant-darkness" | "moon-light" | "overcast"
 
 export interface ReactiveBackgroundVariantProps {
   /** Optional container classes; defaults to filling its parent (`h-full w-full` or `size-full`). */
@@ -413,10 +409,7 @@ export interface ReactiveBackgroundProps extends ReactiveBackgroundVariantProps 
   worldSpan?: number
 }
 
-const LIGHT_TINT_RGB: Record<
-  LightTintPreset,
-  readonly [number, number, number]
-> = {
+const LIGHT_TINT_RGB: Record<LightTintPreset, readonly [number, number, number]> = {
   white: [1.0, 1.0, 1.0],
   coral: [1.22, 0.82, 0.76],
   moonlight: [0.76, 0.9, 1.26],
@@ -428,19 +421,11 @@ function clampChannel(value: number | undefined, fallback = 50) {
   return Math.min(100, Math.max(0, value ?? fallback))
 }
 
-function clampRange(
-  value: number | undefined,
-  min: number,
-  max: number,
-  fallback: number
-) {
+function clampRange(value: number | undefined, min: number, max: number, fallback: number) {
   return Math.min(max, Math.max(min, value ?? fallback))
 }
 
-function resolveFilterCode(
-  imageFilter: ImageFilterPreset,
-  enabled: boolean
-): number {
+function resolveFilterCode(imageFilter: ImageFilterPreset, enabled: boolean): number {
   if (!enabled) return 0
   switch (imageFilter) {
     case "vibrant-darkness":
@@ -531,43 +516,26 @@ export function ReactiveBackground({
   const contrastVal = clampChannel(colorOptions?.contrast)
   const saturationVal = clampChannel(colorOptions?.saturation)
   const hueShiftVal = clampChannel(colorOptions?.hueShift)
-  const colorActive =
-    (colorOptions?.enabled ?? true) &&
-    (brightnessVal !== 50 ||
-      contrastVal !== 50 ||
-      saturationVal !== 50 ||
-      hueShiftVal !== 50)
+  const colorActive = (colorOptions?.enabled ?? true) && (brightnessVal !== 50 || contrastVal !== 50 || saturationVal !== 50 || hueShiftVal !== 50)
 
   const viewActive = viewOptions?.enabled ?? true
-  const resolvedAnchor: ReactiveSurfaceLayout = viewActive
-    ? (viewOptions?.anchor ?? layout)
-    : layout
-  const zoomScale = viewActive
-    ? clampRange(viewOptions?.zoom, 40, 300, 100) / 100
-    : 1
+  const resolvedAnchor: ReactiveSurfaceLayout = viewActive ? (viewOptions?.anchor ?? layout) : layout
+  const zoomScale = viewActive ? clampRange(viewOptions?.zoom, 40, 300, 100) / 100 : 1
   const panX = viewActive ? clampRange(viewOptions?.panX, -100, 100, 0) : 0
   const panY = viewActive ? clampRange(viewOptions?.panY, -100, 100, 0) : 0
-  const rotDeg = viewActive
-    ? clampRange(viewOptions?.rotation, -180, 180, 0)
-    : 0
+  const rotDeg = viewActive ? clampRange(viewOptions?.rotation, -180, 180, 0) : 0
   const tiltXDeg = viewActive ? clampRange(viewOptions?.tiltX, -45, 45, 0) : 0
   const tiltYDeg = viewActive ? clampRange(viewOptions?.tiltY, -45, 45, 0) : 0
   const flipX = viewActive ? Boolean(viewOptions?.flipX) : false
 
   const lightingActive = lightingOptions?.enabled ?? true
-  const ambientLevel = lightingActive
-    ? clampRange(lightingOptions?.ambient, 0, 100, 100) / 100
-    : 1
-  const spotModeCode = lightingActive
-    ? resolveSpotModeCode(lightingOptions?.mode)
-    : 0
+  const ambientLevel = lightingActive ? clampRange(lightingOptions?.ambient, 0, 100, 100) / 100 : 1
+  const spotModeCode = lightingActive ? resolveSpotModeCode(lightingOptions?.mode) : 0
   const spotCenterX = clampRange(lightingOptions?.focusX, 0, 100, 54) / 100
   const spotCenterY = 1 - clampRange(lightingOptions?.focusY, 0, 100, 30) / 100
   const spotRadius = clampRange(lightingOptions?.radius, 10, 120, 42) / 100
   const spotSoftness = clampRange(lightingOptions?.softness, 10, 100, 65) / 100
-  const spotIntensity = lightingActive
-    ? clampRange(lightingOptions?.intensity, 0, 250, 125) / 100
-    : 0
+  const spotIntensity = lightingActive ? clampRange(lightingOptions?.intensity, 0, 250, 125) / 100 : 0
   const spotColorRgb = LIGHT_TINT_RGB[lightingOptions?.tint ?? "white"]
 
   const runtimeControls: RuntimeControls = {
@@ -644,15 +612,11 @@ export function ReactiveBackground({
     let animating = false
     let swayMaskReady = false
     let swayTime = 0
-    let isPageVisible =
-      typeof document === "undefined" ? true : !document.hidden
+    let isPageVisible = typeof document === "undefined" ? true : !document.hidden
     let isInViewport = true
 
     const textureAspect = textureWidth / textureHeight
-    const planeHeight =
-      layout === "contain-center"
-        ? (textureHeight / Math.max(textureWidth, textureHeight)) * worldSpan
-        : worldSpan
+    const planeHeight = layout === "contain-center" ? (textureHeight / Math.max(textureWidth, textureHeight)) * worldSpan : worldSpan
     const planeWidth = planeHeight * textureAspect
 
     const scene = new THREE.Scene()
@@ -714,20 +678,13 @@ export function ReactiveBackground({
       uAmbientLevel: { value: initialControls.ambientLevel },
       uSpotMode: { value: initialControls.spotModeCode },
       uSpotCenterUv: {
-        value: new THREE.Vector2(
-          initialControls.spotCenterX,
-          initialControls.spotCenterY
-        ),
+        value: new THREE.Vector2(initialControls.spotCenterX, initialControls.spotCenterY),
       },
       uSpotRadius: { value: initialControls.spotRadius },
       uSpotSoftness: { value: initialControls.spotSoftness },
       uSpotIntensity: { value: initialControls.spotIntensity },
       uSpotColor: {
-        value: new THREE.Vector3(
-          initialControls.spotColorRgb[0],
-          initialControls.spotColorRgb[1],
-          initialControls.spotColorRgb[2]
-        ),
+        value: new THREE.Vector3(initialControls.spotColorRgb[0], initialControls.spotColorRgb[1], initialControls.spotColorRgb[2]),
       },
       uImageFilter: { value: initialControls.filterCode },
       uColorEnabled: { value: initialControls.colorEnabled ? 1.0 : 0.0 },
@@ -778,11 +735,7 @@ export function ReactiveBackground({
       const offsetY = (controls.panY / 100) * worldH * 0.6
       mesh.position.set(baseX + offsetX, baseY + offsetY, 0)
       mesh.scale.set(controls.zoomScale, controls.zoomScale, 1)
-      mesh.rotation.set(
-        (controls.tiltXDeg * Math.PI) / 180,
-        (controls.tiltYDeg * Math.PI) / 180,
-        (-controls.rotDeg * Math.PI) / 180
-      )
+      mesh.rotation.set((controls.tiltXDeg * Math.PI) / 180, (controls.tiltYDeg * Math.PI) / 180, (-controls.rotDeg * Math.PI) / 180)
 
       const rightFlush =
         !controls.flipX &&
@@ -794,21 +747,12 @@ export function ReactiveBackground({
         Math.abs(controls.tiltYDeg) < 1 &&
         controls.zoomScale >= 0.99
 
-      const bottomMoved =
-        Math.abs(controls.rotDeg) > 1 ||
-        Math.abs(controls.tiltXDeg) > 1 ||
-        controls.anchor === "center" ||
-        controls.anchor === "top-center" ||
-        controls.panY > 1 ||
-        controls.zoomScale < 0.99
+      const bottomMoved = Math.abs(controls.rotDeg) > 1 || Math.abs(controls.tiltXDeg) > 1 || controls.anchor === "center" || controls.anchor === "top-center" || controls.panY > 1 || controls.zoomScale < 0.99
 
       if (transparent) {
         uniforms.uEdgeFade.value.set(0.0, 0.0)
       } else {
-        uniforms.uEdgeFade.value.set(
-          rightFlush ? 0.0 : 0.075,
-          bottomMoved ? 0.035 : 0.0
-        )
+        uniforms.uEdgeFade.value.set(rightFlush ? 0.0 : 0.075, bottomMoved ? 0.035 : 0.0)
       }
     }
 
@@ -863,18 +807,11 @@ export function ReactiveBackground({
       uniforms.uLightingEnabled.value = controls.lightingEnabled ? 1.0 : 0.0
       uniforms.uAmbientLevel.value = controls.ambientLevel
       uniforms.uSpotMode.value = controls.spotModeCode
-      uniforms.uSpotCenterUv.value.set(
-        controls.spotCenterX,
-        controls.spotCenterY
-      )
+      uniforms.uSpotCenterUv.value.set(controls.spotCenterX, controls.spotCenterY)
       uniforms.uSpotRadius.value = controls.spotRadius
       uniforms.uSpotSoftness.value = controls.spotSoftness
       uniforms.uSpotIntensity.value = controls.spotIntensity
-      uniforms.uSpotColor.value.set(
-        controls.spotColorRgb[0],
-        controls.spotColorRgb[1],
-        controls.spotColorRgb[2]
-      )
+      uniforms.uSpotColor.value.set(controls.spotColorRgb[0], controls.spotColorRgb[1], controls.spotColorRgb[2])
       uniforms.uImageFilter.value = controls.filterCode
       uniforms.uColorEnabled.value = controls.colorEnabled ? 1.0 : 0.0
       uniforms.uBrightness.value = controls.brightness
@@ -884,13 +821,9 @@ export function ReactiveBackground({
       applyMeshTransform()
     }
 
-    const isAnimatedLightRunning = () =>
-      runtimeRef.current.lightingEnabled && runtimeRef.current.spotModeCode >= 2
+    const isAnimatedLightRunning = () => runtimeRef.current.lightingEnabled && runtimeRef.current.spotModeCode >= 2
 
-    const isMotionRunning = () =>
-      (swayMaskReady || isAnimatedLightRunning()) &&
-      runtimeRef.current.animated &&
-      runtimeRef.current.playbackRate > 0
+    const isMotionRunning = () => (swayMaskReady || isAnimatedLightRunning()) && runtimeRef.current.animated && runtimeRef.current.playbackRate > 0
 
     const renderFrame = (now: number) => {
       rafId = 0
@@ -921,11 +854,7 @@ export function ReactiveBackground({
 
       renderer.render(scene, camera)
 
-      const hoverSettled =
-        Math.abs(targetX - currentX) < 0.25 &&
-        Math.abs(targetY - currentY) < 0.25 &&
-        Math.abs(targetZ - currentZ) < 0.25 &&
-        Math.abs(targetIntensity - currentIntensity) < 0.005
+      const hoverSettled = Math.abs(targetX - currentX) < 0.25 && Math.abs(targetY - currentY) < 0.25 && Math.abs(targetZ - currentZ) < 0.25 && Math.abs(targetIntensity - currentIntensity) < 0.005
 
       if (!hoverSettled || motionActive) {
         rafId = requestAnimationFrame(renderFrame)
@@ -942,14 +871,7 @@ export function ReactiveBackground({
     }
 
     const startAnimating = () => {
-      if (
-        disposed ||
-        !mesh.visible ||
-        animating ||
-        !isPageVisible ||
-        !isInViewport
-      )
-        return
+      if (disposed || !mesh.visible || animating || !isPageVisible || !isInViewport) return
       animating = true
       lastTime = performance.now()
       rafId = requestAnimationFrame(renderFrame)
@@ -1078,10 +1000,7 @@ export function ReactiveBackground({
     }
 
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost)
-    renderer.domElement.addEventListener(
-      "webglcontextrestored",
-      handleContextRestored
-    )
+    renderer.domElement.addEventListener("webglcontextrestored", handleContextRestored)
 
     const resizeObserver = new ResizeObserver(() => {
       updateViewport()
@@ -1153,14 +1072,8 @@ export function ReactiveBackground({
       container.removeEventListener("pointermove", handlePointerMove)
       container.removeEventListener("pointerenter", handlePointerEnter)
       container.removeEventListener("pointerleave", handlePointerLeave)
-      renderer.domElement.removeEventListener(
-        "webglcontextlost",
-        handleContextLost
-      )
-      renderer.domElement.removeEventListener(
-        "webglcontextrestored",
-        handleContextRestored
-      )
+      renderer.domElement.removeEventListener("webglcontextlost", handleContextLost)
+      renderer.domElement.removeEventListener("webglcontextrestored", handleContextRestored)
       scene.remove(mesh)
       geometry.dispose()
       material.dispose()
@@ -1171,32 +1084,7 @@ export function ReactiveBackground({
         container.removeChild(renderer.domElement)
       }
     }
-  }, [
-    textureUrl,
-    textureWidth,
-    textureHeight,
-    swayMaskUrl,
-    uvX,
-    uvY,
-    uvW,
-    uvH,
-    roughness,
-    metallic,
-    specularTint,
-    layout,
-    transparent,
-    worldSpan,
-  ])
+  }, [textureUrl, textureWidth, textureHeight, swayMaskUrl, uvX, uvY, uvW, uvH, roughness, metallic, specularTint, layout, transparent, worldSpan])
 
-  return (
-    <div
-      ref={containerRef}
-      className={cn(
-        "relative overflow-hidden transition-opacity duration-300 select-none",
-        transparent ? "size-full" : "h-full w-full bg-black",
-        className,
-        ready ? "opacity-100" : "opacity-0"
-      )}
-    />
-  )
+  return <div ref={containerRef} className={cn("relative overflow-hidden transition-opacity duration-300 select-none", transparent ? "size-full" : "h-full w-full bg-black", className, ready ? "opacity-100" : "opacity-0")} />
 }

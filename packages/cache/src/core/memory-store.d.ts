@@ -42,11 +42,7 @@ export declare class MemoryStore implements ICacheStore {
    * @param value - Value to cache
    * @param ttlSeconds - Optional custom TTL in seconds
    */
-  set<T = SerializableValue>(
-    key: string,
-    value: T,
-    ttlSeconds?: number
-  ): Promise<void>
+  set<T = SerializableValue>(key: string, value: T, ttlSeconds?: number): Promise<void>
   /**
    * Deletes one or more keys from the memory cache.
    * @param key - Key or array of keys to delete

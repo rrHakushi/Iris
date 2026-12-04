@@ -1,22 +1,11 @@
 import { describe, expect, it, beforeEach } from "bun:test"
 import { prisma } from "@NamelessLiberty/db"
 import type { ConnectionProvider } from "@NamelessLiberty/db"
-import {
-  ConnectionSyncQueueManager,
-  isProviderSupportedForMediaType,
-} from "../../src/apps/eleuthia/connections/connection-sync.queue"
+import { ConnectionSyncQueueManager, isProviderSupportedForMediaType } from "../../src/apps/eleuthia/connections/connection-sync.queue"
 import type { ConnectionSyncJobData } from "../../src/apps/eleuthia/connections/connection-sync.queue"
-import {
-  createConnectionProviderWorker,
-  processConnectionSyncJob,
-  handleJobFailure,
-  PROVIDER_WORKER_CONFIGS,
-} from "../../src/apps/eleuthia/connections/connection-sync.wrk"
+import { createConnectionProviderWorker, processConnectionSyncJob, handleJobFailure, PROVIDER_WORKER_CONFIGS } from "../../src/apps/eleuthia/connections/connection-sync.wrk"
 import { EleuthiaNotificationsServ } from "../../src/apps/eleuthia/notifications/notifications.serv"
-import {
-  ConnectionRateLimitError,
-  AniListAdapter,
-} from "@NamelessLiberty/connections"
+import { ConnectionRateLimitError, AniListAdapter } from "@NamelessLiberty/connections"
 import { BorealisListsServ } from "../../src/apps/borealis/lists/lists.serv"
 
 describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
@@ -32,11 +21,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
 
     // Mock BullMQ queues for each provider
     const createMockQueue = (provider: ConnectionProvider) => ({
-      add: async (
-        name: string,
-        data: ConnectionSyncJobData,
-        opts?: Record<string, string | number | boolean | object>
-      ) => {
+      add: async (name: string, data: ConnectionSyncJobData, opts?: Record<string, string | number | boolean | object>) => {
         enqueuedJobs.push({ queueProvider: provider, name, data, opts })
         return {
           id: `job-${enqueuedJobs.length}`,
@@ -53,9 +38,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
       close: async () => undefined,
     })
 
-    ;(
-      ConnectionSyncQueueManager as unknown as { getQueue: () => object }
-    ).getQueue = (provider: ConnectionProvider) => createMockQueue(provider)
+    ;(ConnectionSyncQueueManager as unknown as { getQueue: () => object }).getQueue = (provider: ConnectionProvider) => createMockQueue(provider)
   })
 
   describe("1. Provider & Media Type Compatibility", () => {
@@ -221,19 +204,14 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
 
   describe("4. Job Processor Execution & Retry Triggers", () => {
     it("notifies user and skips retrying if user connection does not exist", async () => {
-      let createdNotif: Record<
-        string,
-        string | number | boolean | object | null
-      > | null = null
+      let createdNotif: Record<string, string | number | boolean | object | null> | null = null
       prisma.orm.public.Connection.where = (() => ({
         first: async () => null,
       })) as never
 
       ;(
         EleuthiaNotificationsServ as unknown as {
-          createNotification: (
-            data: Record<string, string | number | boolean | object | null>
-          ) => Promise<object>
+          createNotification: (data: Record<string, string | number | boolean | object | null>) => Promise<object>
         }
       ).createNotification = async (data) => {
         createdNotif = data
@@ -291,10 +269,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
       const mockAdapter = {
         id: "ANILIST",
         displayName: "AniList",
-        updateMediaEntry: async (
-          _creds,
-          payload: Record<string, string | number | boolean | object | null>
-        ) => {
+        updateMediaEntry: async (_creds, payload: Record<string, string | number | boolean | object | null>) => {
           adapterUpdated = true
           expect(payload.mediaId).toBe(1234)
           expect(payload.progress).toBe(12)
@@ -339,15 +314,9 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
       const anilistAdapter = new AniListAdapter()
       ;(
         anilistAdapter as unknown as {
-          executeGraphQL: (
-            query: string,
-            vars: Record<string, string | number | boolean | object | null>
-          ) => Promise<object>
+          executeGraphQL: (query: string, vars: Record<string, string | number | boolean | object | null>) => Promise<object>
         }
-      ).executeGraphQL = async (
-        _query: string,
-        vars: Record<string, string | number | boolean | object | null>
-      ) => {
+      ).executeGraphQL = async (_query: string, vars: Record<string, string | number | boolean | object | null>) => {
         passedStatus = vars.status
         return {
           data: { SaveMediaListEntry: { id: 123, status: vars.status } },
@@ -382,19 +351,12 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
         id: "ANILIST",
         displayName: "AniList",
         updateMediaEntry: async () => {
-          throw new ConnectionRateLimitError(
-            "AniList rate limited",
-            "ANILIST",
-            15
-          )
+          throw new ConnectionRateLimitError("AniList rate limited", "ANILIST", 15)
         },
       }
 
       let rateLimitDuration = 0
-      const mockWorker: Record<
-        string,
-        object | ((...args: never[]) => Promise<object | null> | object | void)
-      > = {
+      const mockWorker: Record<string, object | ((...args: never[]) => Promise<object | null> | object | void)> = {
         rateLimit: (duration: number) => {
           rateLimitDuration = duration
         },
@@ -441,17 +403,12 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
 
   describe("5. Complete Failure Notification & 429 Retries", () => {
     it("dispatches HIGH priority notification to user immediately on non-429 terminal failure", async () => {
-      let notifiedPayload: Record<
-        string,
-        string | number | boolean | object | null
-      > | null = null
+      let notifiedPayload: Record<string, string | number | boolean | object | null> | null = null
       let updatedErrorMsg = ""
 
       ;(
         EleuthiaNotificationsServ as unknown as {
-          createNotification: (
-            data: Record<string, string | number | boolean | object | null>
-          ) => Promise<object>
+          createNotification: (data: Record<string, string | number | boolean | object | null>) => Promise<object>
         }
       ).createNotification = async (data) => {
         notifiedPayload = data
@@ -497,12 +454,8 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
       expect(notifiedPayload.priority).toBe("HIGH")
       expect(notifiedPayload.content.title).toBe("AniList Sync Failed")
       expect(notifiedPayload.content.body).toContain("Chainsaw Man")
-      expect(notifiedPayload.content.body).toContain(
-        "AniList GraphQL downstream 500 server error"
-      )
-      expect(updatedErrorMsg).toContain(
-        "AniList GraphQL downstream 500 server error"
-      )
+      expect(notifiedPayload.content.body).toContain("AniList GraphQL downstream 500 server error")
+      expect(updatedErrorMsg).toContain("AniList GraphQL downstream 500 server error")
     })
 
     it("does NOT retry on 404 errors and discards job immediately", async () => {
@@ -511,9 +464,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
 
       ;(
         EleuthiaNotificationsServ as unknown as {
-          createNotification: (
-            data: Record<string, string | number | boolean | object | null>
-          ) => Promise<object>
+          createNotification: (data: Record<string, string | number | boolean | object | null>) => Promise<object>
         }
       ).createNotification = async () => {
         notified = true
@@ -542,9 +493,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
         },
       }
 
-      const err = new Error(
-        "[BANGUMI] Request failed with status 404: Page Not Found"
-      )
+      const err = new Error("[BANGUMI] Request failed with status 404: Page Not Found")
 
       await handleJobFailure("BANGUMI", mockJob, err)
 
@@ -553,16 +502,11 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
     })
 
     it("does NOT dispatch notification on 429 rate limit attempts prior to exhaustion", async () => {
-      let notifiedPayload: Record<
-        string,
-        string | number | boolean | object | null
-      > | null = null
+      let notifiedPayload: Record<string, string | number | boolean | object | null> | null = null
 
       ;(
         EleuthiaNotificationsServ as unknown as {
-          createNotification: (
-            data: Record<string, string | number | boolean | object | null>
-          ) => Promise<object>
+          createNotification: (data: Record<string, string | number | boolean | object | null>) => Promise<object>
         }
       ).createNotification = async (data) => {
         notifiedPayload = data
@@ -588,11 +532,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
         attemptsMade: 1, // attempt 1/4
       }
 
-      const rateLimitErr = new ConnectionRateLimitError(
-        "Too Many Requests",
-        "ANILIST",
-        60
-      )
+      const rateLimitErr = new ConnectionRateLimitError("Too Many Requests", "ANILIST", 60)
 
       await handleJobFailure("ANILIST", mockJob, rateLimitErr)
       expect(notifiedPayload).toBeNull()
@@ -607,17 +547,12 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
     })
 
     it("dispatches HIGH priority notification on 429 rate limit once all 4 attempts (3 retries) are exhausted", async () => {
-      let notifiedPayload: Record<
-        string,
-        string | number | boolean | object | null
-      > | null = null
+      let notifiedPayload: Record<string, string | number | boolean | object | null> | null = null
       let updatedErrorMsg = ""
 
       ;(
         EleuthiaNotificationsServ as unknown as {
-          createNotification: (
-            data: Record<string, string | number | boolean | object | null>
-          ) => Promise<object>
+          createNotification: (data: Record<string, string | number | boolean | object | null>) => Promise<object>
         }
       ).createNotification = async (data) => {
         notifiedPayload = data
@@ -651,11 +586,7 @@ describe("Borealis Media Connection Sync Queue & Worker Test Suite", () => {
         attemptsMade: 4, // 4th attempt failed -> exhausted 3 retries!
       }
 
-      const rateLimitErr = new ConnectionRateLimitError(
-        "Rate limit exceeded after 3 retries",
-        "ANILIST",
-        60
-      )
+      const rateLimitErr = new ConnectionRateLimitError("Rate limit exceeded after 3 retries", "ANILIST", 60)
 
       await handleJobFailure("ANILIST", mockJob, rateLimitErr)
 

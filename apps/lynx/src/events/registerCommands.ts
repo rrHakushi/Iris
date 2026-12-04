@@ -36,23 +36,11 @@ Synchronizes local command definitions with Discord.
       return
     }
 
-    const globalCommandList = this.client.commands.filter(
-      (command) =>
-        command.dev != "development" &&
-        command.serverOnly.length == 0 &&
-        command.enabled
-    )
+    const globalCommandList = this.client.commands.filter((command) => command.dev != "development" && command.serverOnly.length == 0 && command.enabled)
 
-    const devCommandList = this.client.commands.filter(
-      (command) => command.dev == "development" && command.enabled
-    )
+    const devCommandList = this.client.commands.filter((command) => command.dev == "development" && command.enabled)
 
-    const serverCommandList = this.client.commands.filter(
-      (command) =>
-        command.enabled &&
-        command.dev != "development" &&
-        command.serverOnly.length > 0
-    )
+    const serverCommandList = this.client.commands.filter((command) => command.enabled && command.dev != "development" && command.serverOnly.length > 0)
 
     if (globalCommandList.size > 0) {
       await rest
@@ -60,9 +48,7 @@ Synchronizes local command definitions with Discord.
           body: this.GetJson(globalCommandList),
         })
         .then((c: unknown) => {
-          this.logger.log(
-            `Succesfully loaded ${(c as { length: number }).length} global (/) commands`
-          )
+          this.logger.log(`Succesfully loaded ${(c as { length: number }).length} global (/) commands`)
         })
     }
 
@@ -72,14 +58,10 @@ Synchronizes local command definitions with Discord.
           await rest.put(Routes.applicationGuildCommands(clientId, serverId), {
             body: this.GetJson(new Collection([[command.name, command]])),
           })
-          this.logger.log(
-            `Loaded command: ${command.name} in server: ${serverId}`
-          )
+          this.logger.log(`Loaded command: ${command.name} in server: ${serverId}`)
         }
       }
-      this.logger.log(
-        `Succesfully loaded ${serverCommandList.size} server (/) commands`
-      )
+      this.logger.log(`Succesfully loaded ${serverCommandList.size} server (/) commands`)
     }
 
     if (devCommandList.size > 0) {
@@ -90,22 +72,16 @@ Synchronizes local command definitions with Discord.
             body: this.GetJson(devCommandList),
           })
           .then((c: unknown) => {
-            this.logger.log(
-              `Succesfully loaded ${(c as { length: number }).length} dev (/) commands in dev server: ${devServerId}`
-            )
+            this.logger.log(`Succesfully loaded ${(c as { length: number }).length} dev (/) commands in dev server: ${devServerId}`)
           })
       } else {
-        this.logger.warn(
-          "DEV_SERVER environment variable is not defined; registering dev commands globally."
-        )
+        this.logger.warn("DEV_SERVER environment variable is not defined; registering dev commands globally.")
         await rest
           .put(Routes.applicationCommands(clientId), {
             body: this.GetJson(devCommandList),
           })
           .then((c: unknown) => {
-            this.logger.log(
-              `Succesfully loaded ${(c as { length: number }).length} dev (/) commands globally`
-            )
+            this.logger.log(`Succesfully loaded ${(c as { length: number }).length} dev (/) commands globally`)
           })
       }
     }

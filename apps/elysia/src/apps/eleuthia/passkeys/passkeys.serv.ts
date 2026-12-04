@@ -1,9 +1,4 @@
-import {
-  generateRegistrationOptions,
-  generateAuthenticationOptions,
-  verifyRegistrationResponse,
-  verifyAuthenticationResponse,
-} from "@simplewebauthn/server"
+import { generateRegistrationOptions, generateAuthenticationOptions, verifyRegistrationResponse, verifyAuthenticationResponse } from "@simplewebauthn/server"
 import { prisma, countOf, or, toDate } from "@NamelessLiberty/db"
 import { CACHE_TTL, TIME, ELEUTHIA_LIMITS, PAGINATION } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
@@ -15,19 +10,10 @@ import { getDomainConfig } from "../../../core/utils/domain"
 
 function getOriginAndRpId(request: Request) {
   const domainConfig = getDomainConfig()
-  const originHeader =
-    request.headers.get("origin") || request.headers.get("referer")
+  const originHeader = request.headers.get("origin") || request.headers.get("referer")
   const allowedOrigins = new Set<string>()
 
   allowedOrigins.add(domainConfig.origin)
-  if (
-    domainConfig.hostname === "localhost" ||
-    domainConfig.hostname === "127.0.0.1"
-  ) {
-    allowedOrigins.add("http://localhost:3000")
-    allowedOrigins.add("http://127.0.0.1:3000")
-    allowedOrigins.add("http://localhost:4000")
-  }
 
   if (originHeader) {
     try {
@@ -44,11 +30,7 @@ function getOriginAndRpId(request: Request) {
   }
 }
 
-type PasskeyTransports = NonNullable<
-  NonNullable<
-    Parameters<typeof generateRegistrationOptions>[0]["excludeCredentials"]
-  >[number]["transports"]
->
+type PasskeyTransports = NonNullable<NonNullable<Parameters<typeof generateRegistrationOptions>[0]["excludeCredentials"]>[number]["transports"]>
 
 export class EleuthiaPasskeysServ extends BaseMfaService {
   private static readonly instance = new EleuthiaPasskeysServ()
@@ -59,18 +41,9 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
   /**
    * List registered passkeys for the user with pagination (10 per page default).
    */
-  static async listPasskeys(
-    userId: string,
-    query: { page?: number; limit?: number } = {}
-  ) {
+  static async listPasskeys(userId: string, query: { page?: number; limit?: number } = {}) {
     const page = Math.max(1, Number(query.page) || 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        PAGINATION.MAX_LIMIT,
-        Number(query.limit) || ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query.limit) || ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     const [total, passkeys] = await Promise.all([
@@ -101,9 +74,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
    * Generate WebAuthn passkey registration options challenge.
    */
   static async createRegistrationChallenge(userId: string, request: Request) {
-    const user = await prisma.orm.public.User.where({ id: userId })
-      .include("passkeys")
-      .first()
+    const user = await prisma.orm.public.User.where({ id: userId }).include("passkeys").first()
 
     if (!user) {
       throw new NotFound(`User with ID '${userId}' was not found.`)
@@ -130,11 +101,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
     })
 
     // Cache challenge for 5 minutes (300 seconds)
-    await cache.set(
-      `auth:passkey-reg:${user.id}`,
-      options.challenge,
-      CACHE_TTL.FIVE_MINUTES_SECONDS
-    )
+    await cache.set(`auth:passkey-reg:${user.id}`, options.challenge, CACHE_TTL.FIVE_MINUTES_SECONDS)
 
     return options
   }
@@ -142,25 +109,16 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
   /**
    * Generate WebAuthn passkey authentication/login options challenge.
    */
-  static async createLoginChallenge(
-    body?: { identifier?: string },
-    request?: Request
-  ) {
-    const { rpID } = getOriginAndRpId(
-      request || new Request("http://localhost")
-    )
+  static async createLoginChallenge(body?: { identifier?: string }, _request?: Request) {
+    const { rpId: rpID } = getDomainConfig()
 
-    let allowCredentials:
-      | Parameters<typeof generateAuthenticationOptions>[0]["allowCredentials"]
-      | undefined = undefined
+    let allowCredentials: Parameters<typeof generateAuthenticationOptions>[0]["allowCredentials"] | undefined = undefined
 
     if (body?.identifier) {
       const rawIdentifier = body.identifier.trim()
       const lowerIdentifier = rawIdentifier.toLowerCase()
 
-      const user = await prisma.orm.public.User.where((u) =>
-        or(u.email.eq(lowerIdentifier), u.username.eq(rawIdentifier))
-      )
+      const user = await prisma.orm.public.User.where((u) => or(u.email.eq(lowerIdentifier), u.username.eq(rawIdentifier)))
         .include("passkeys")
         .first()
 
@@ -179,11 +137,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
       userVerification: "preferred",
     })
 
-    await cache.set(
-      `auth:passkey-auth:${options.challenge}`,
-      options.challenge,
-      CACHE_TTL.FIVE_MINUTES_SECONDS
-    )
+    await cache.set(`auth:passkey-auth:${options.challenge}`, options.challenge, CACHE_TTL.FIVE_MINUTES_SECONDS)
 
     return {
       challenge: options.challenge,
@@ -227,10 +181,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
         },
       })
     } catch (err: unknown) {
-      if (
-        err instanceof Error &&
-        err.message.includes("was lower than expected")
-      ) {
+      if (err instanceof Error && err.message.includes("was lower than expected")) {
         try {
           return await verifyAuthenticationResponse({
             response: params.response,
@@ -245,26 +196,16 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
             },
           })
         } catch (retryErr: unknown) {
-          throw new BadRequest(
-            retryErr instanceof Error
-              ? retryErr.message
-              : "Passkey assertion verification failed"
-          )
+          throw new BadRequest(retryErr instanceof Error ? retryErr.message : "Passkey assertion verification failed")
         }
       }
-      throw new BadRequest(
-        err instanceof Error
-          ? err.message
-          : "Passkey assertion verification failed"
-      )
+      throw new BadRequest(err instanceof Error ? err.message : "Passkey assertion verification failed")
     }
   }
 
   static async verifyLogin(
     body: {
-      passkeyResponse: Parameters<
-        typeof verifyAuthenticationResponse
-      >[0]["response"]
+      passkeyResponse: Parameters<typeof verifyAuthenticationResponse>[0]["response"]
     },
     request: Request
   ) {
@@ -278,9 +219,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
       throw new BadRequest("Missing passkey credential ID.")
     }
 
-    const passkey = await prisma.orm.public.Passkey.where({ id: credentialId })
-      .include("user")
-      .first()
+    const passkey = await prisma.orm.public.Passkey.where({ id: credentialId }).include("user").first()
 
     if (!passkey || !passkey.user) {
       throw new NotFound("Passkey credential not recognized on this server.")
@@ -293,14 +232,9 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
 
     let clientDataJSONString: string
     try {
-      clientDataJSONString = Buffer.from(
-        clientDataJSONB64,
-        "base64url"
-      ).toString("utf8")
+      clientDataJSONString = Buffer.from(clientDataJSONB64, "base64url").toString("utf8")
     } catch {
-      clientDataJSONString = Buffer.from(clientDataJSONB64, "base64").toString(
-        "utf8"
-      )
+      clientDataJSONString = Buffer.from(clientDataJSONB64, "base64").toString("utf8")
     }
 
     let clientDataObj: { challenge?: string }
@@ -315,13 +249,9 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
       throw new BadRequest("Missing challenge in clientDataJSON.")
     }
 
-    const expectedChallenge = await cache.get<string>(
-      `auth:passkey-auth:${challenge}`
-    )
+    const expectedChallenge = await cache.get<string>(`auth:passkey-auth:${challenge}`)
     if (!expectedChallenge) {
-      throw new BadRequest(
-        "Passkey authentication challenge expired or not found. Please try again."
-      )
+      throw new BadRequest("Passkey authentication challenge expired or not found. Please try again.")
     }
 
     const { expectedOrigin, rpID } = getOriginAndRpId(request)
@@ -338,8 +268,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
       throw new BadRequest("Passkey authentication verification failed.")
     }
 
-    const newCounter =
-      verification.authenticationInfo?.newCounter ?? passkey.counter
+    const newCounter = verification.authenticationInfo?.newCounter ?? passkey.counter
     await prisma.orm.public.Passkey.where({ id: passkey.id }).update({
       counter: Math.max(passkey.counter, newCounter),
     })
@@ -360,9 +289,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
         id: passkey.user.id,
         username: passkey.user.username,
         email: passkey.user.email,
-        passwordChangedAt: pwdChangedAt
-          ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND)
-          : null,
+        passwordChangedAt: pwdChangedAt ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND) : null,
       },
     }
   }
@@ -370,27 +297,17 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
   /**
    * Verify WebAuthn registration response and save new passkey.
    */
-  static async verifyRegistration(
-    userId: string,
-    body: EleuthiaPasskeysModel["verifyBody"],
-    request: Request
-  ) {
-    const user = await prisma.orm.public.User.where({ id: userId })
-      .include("passkeys")
-      .first()
+  static async verifyRegistration(userId: string, body: EleuthiaPasskeysModel["verifyBody"], request: Request) {
+    const user = await prisma.orm.public.User.where({ id: userId }).include("passkeys").first()
 
     if (!user) {
       throw new NotFound(`User with ID '${userId}' was not found.`)
     }
 
     // 1. Retrieve challenge from cache
-    const expectedChallenge = await cache.get<string>(
-      `auth:passkey-reg:${user.id}`
-    )
+    const expectedChallenge = await cache.get<string>(`auth:passkey-reg:${user.id}`)
     if (!expectedChallenge) {
-      throw new BadRequest(
-        "Passkey registration challenge expired or not initiated."
-      )
+      throw new BadRequest("Passkey registration challenge expired or not initiated.")
     }
 
     const { expectedOrigin, rpID } = getOriginAndRpId(request)
@@ -399,18 +316,13 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
     let verification
     try {
       verification = await verifyRegistrationResponse({
-        response: body.passkeyResponse as Parameters<
-          typeof verifyRegistrationResponse
-        >[0]["response"],
+        response: body.passkeyResponse as Parameters<typeof verifyRegistrationResponse>[0]["response"],
         expectedChallenge,
         expectedOrigin,
         expectedRPID: rpID,
       })
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Passkey registration verification error"
+      const msg = err instanceof Error ? err.message : "Passkey registration verification error"
       throw new BadRequest(msg)
     }
 
@@ -418,12 +330,7 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
       throw new BadRequest("Passkey registration verification failed.")
     }
 
-    const {
-      id: credentialID,
-      publicKey: credentialPublicKey,
-      counter,
-      transports,
-    } = verification.registrationInfo.credential
+    const { id: credentialID, publicKey: credentialPublicKey, counter, transports } = verification.registrationInfo.credential
 
     // 3. Generate initial backup codes if this is user's first 2FA setup
     let backupCodes: string[] | undefined = undefined
@@ -474,15 +381,10 @@ export class EleuthiaPasskeysServ extends BaseMfaService {
     await prisma.orm.public.Passkey.where({ id: passkey.id }).delete()
 
     // Check remaining MFA methods
-    const remainingUser = await prisma.orm.public.User.where({ id: userId })
-      .include("passkeys")
-      .first()
+    const remainingUser = await prisma.orm.public.User.where({ id: userId }).include("passkeys").first()
 
     if (remainingUser) {
-      const remainingMfa =
-        remainingUser.TOTPEnabled ||
-        remainingUser.emailMfaEnabled ||
-        remainingUser.passkeys.length > 0
+      const remainingMfa = remainingUser.TOTPEnabled || remainingUser.emailMfaEnabled || remainingUser.passkeys.length > 0
 
       if (!remainingMfa && remainingUser.backupCodes.length > 0) {
         await prisma.orm.public.User.where({ id: userId }).update({

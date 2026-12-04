@@ -15,13 +15,11 @@ export type JsonValue =
 /**
  * Serializable data type accepted by the cache engine.
  */
-export type SerializableValue =
-  JsonValue | Date | Record<string, JsonValue> | Array<JsonValue> | object
+export type SerializableValue = JsonValue | Date | Record<string, JsonValue> | Array<JsonValue> | object
 /**
  * Permissible data types passed to cache telemetry and logging methods.
  */
-export type LoggableValue =
-  string | number | boolean | Error | Record<string, string | number | boolean>
+export type LoggableValue = string | number | boolean | Error | Record<string, string | number | boolean>
 /**
  * Current operational status of the cache manager.
  * - `redis`: Connected to Redis and operating as primary store.
@@ -160,11 +158,7 @@ export interface ICacheStore {
    * @param value - Value to cache
    * @param ttlSeconds - Time-to-live in seconds
    */
-  set<T = SerializableValue>(
-    key: string,
-    value: T,
-    ttlSeconds?: number
-  ): Promise<void>
+  set<T = SerializableValue>(key: string, value: T, ttlSeconds?: number): Promise<void>
   /**
    * Delete one or more keys from the store.
    * @param key - Single key or array of keys to delete

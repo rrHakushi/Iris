@@ -33,9 +33,7 @@ export function CharactersTab({ characters }: CharactersTabProps) {
   }, [characters])
 
   const [selectedLanguage, setSelectedLanguage] = useState<string>(() => {
-    return availableLanguages.includes("Japanese")
-      ? "Japanese"
-      : availableLanguages[0] || "All"
+    return availableLanguages.includes("Japanese") ? "Japanese" : availableLanguages[0] || "All"
   })
 
   // Group characters by characterId so multiple VAs can be resolved
@@ -91,12 +89,8 @@ export function CharactersTab({ characters }: CharactersTabProps) {
   // Split characters by role: MAIN, SUPPORTING, BACKGROUND, and any other
   const groupedCharacters = useMemo(() => {
     const main = uniqueCharacters.filter((c) => c.role.toUpperCase() === "MAIN")
-    const supporting = uniqueCharacters.filter(
-      (c) => c.role.toUpperCase() === "SUPPORTING"
-    )
-    const background = uniqueCharacters.filter(
-      (c) => c.role.toUpperCase() === "BACKGROUND"
-    )
+    const supporting = uniqueCharacters.filter((c) => c.role.toUpperCase() === "SUPPORTING")
+    const background = uniqueCharacters.filter((c) => c.role.toUpperCase() === "BACKGROUND")
     const other = uniqueCharacters.filter((c) => {
       const r = c.role.toUpperCase()
       return r !== "MAIN" && r !== "SUPPORTING" && r !== "BACKGROUND"
@@ -152,11 +146,7 @@ export function CharactersTab({ characters }: CharactersTabProps) {
                 key={lang}
                 type="button"
                 onClick={() => setSelectedLanguage(lang)}
-                className={`rounded-xl px-2.5 py-1 text-xs font-medium outline-none select-none ${
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                }`}
+                className={`rounded-xl px-2.5 py-1 text-xs font-medium outline-none select-none ${isActive ? "bg-primary text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"}`}
               >
                 {lang}
               </button>
@@ -167,24 +157,13 @@ export function CharactersTab({ characters }: CharactersTabProps) {
 
       {/* Characters Sections split by Role */}
       {groupedCharacters.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
-          No characters available for this title.
-        </div>
+        <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No characters available for this title.</div>
       ) : (
         <div className="flex flex-col gap-8">
           {groupedCharacters.map((group) => (
-            <BorealisCardGroup
-              key={group.key}
-              title={group.title}
-              rowCount={1}
-              dragFree
-              expandable
-              variant="none"
-            >
+            <BorealisCardGroup key={group.key} title={group.title} rowCount={1} dragFree expandable variant="none">
               {group.items.map((char) => {
-                const currentActor =
-                  char.actorsByLang.get(selectedLanguage) ??
-                  (selectedLanguage === "All" ? char.defaultActor : null)
+                const currentActor = char.actorsByLang.get(selectedLanguage) ?? (selectedLanguage === "All" ? char.defaultActor : null)
 
                 return (
                   <BorealisCard

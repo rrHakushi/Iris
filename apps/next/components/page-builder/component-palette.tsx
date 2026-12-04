@@ -25,12 +25,7 @@ import {
 
 import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  DynamicIcon,
-  ALL_TABLER_ICON_NAMES,
-  useTablerIconCatalogLoaded,
-  type IrisNode,
-} from "@/components/iris-page"
+import { DynamicIcon, ALL_TABLER_ICON_NAMES, useTablerIconCatalogLoaded, type IrisNode } from "@/components/iris-page"
 import type { PaletteCategory, PaletteItem } from "./types"
 
 export const PALETTE_ITEMS: PaletteItem[] = [
@@ -331,8 +326,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "div",
       props: {
-        className:
-          "flex items-center justify-between p-3 rounded-2xl border bg-muted/20",
+        className: "flex items-center justify-between p-3 rounded-2xl border bg-muted/20",
       },
       children: [
         {
@@ -437,8 +431,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "ul",
       props: {
-        className:
-          "list-disc list-inside space-y-1 text-sm text-muted-foreground",
+        className: "list-disc list-inside space-y-1 text-sm text-muted-foreground",
       },
       children: [
         { type: "li", children: "First documentation point" },
@@ -506,8 +499,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "footer",
       props: {
-        className:
-          "border-t border-border/40 pt-4 mt-8 text-xs text-muted-foreground",
+        className: "border-t border-border/40 pt-4 mt-8 text-xs text-muted-foreground",
       },
       children: [],
     },
@@ -676,8 +668,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "ul",
       props: {
-        className:
-          "list-disc list-inside space-y-1 text-sm text-muted-foreground",
+        className: "list-disc list-inside space-y-1 text-sm text-muted-foreground",
       },
       children: [
         { type: "li", children: "First item in unordered list" },
@@ -702,8 +693,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
             {
               type: "tr",
               props: {
-                className:
-                  "border-b border-border text-muted-foreground font-semibold",
+                className: "border-b border-border text-muted-foreground font-semibold",
               },
               children: [
                 {
@@ -784,8 +774,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     defaultNode: {
       type: "blockquote",
       props: {
-        className:
-          "border-s-2 border-primary ps-4 italic text-sm text-muted-foreground",
+        className: "border-s-2 border-primary ps-4 italic text-sm text-muted-foreground",
       },
       children: "Creativity is intelligence having fun.",
     },
@@ -939,12 +928,8 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
 
   const filteredItems = React.useMemo(() => {
     return PALETTE_ITEMS.filter((item) => {
-      const matchesSearch =
-        search === "" ||
-        item.label.toLowerCase().includes(search.toLowerCase()) ||
-        item.description.toLowerCase().includes(search.toLowerCase())
-      const matchesCat =
-        activeCategory === "all" || item.category === activeCategory
+      const matchesSearch = search === "" || item.label.toLowerCase().includes(search.toLowerCase()) || item.description.toLowerCase().includes(search.toLowerCase())
+      const matchesCat = activeCategory === "all" || item.category === activeCategory
       return matchesSearch && matchesCat
     })
   }, [search, activeCategory])
@@ -955,9 +940,7 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
     if (activeCategory !== "icons") return []
     if (!search.trim()) return [...ALL_TABLER_ICON_NAMES]
     const q = search.toLowerCase().replace(/^icon/, "")
-    return ALL_TABLER_ICON_NAMES.filter((name) =>
-      name.toLowerCase().includes(q)
-    )
+    return ALL_TABLER_ICON_NAMES.filter((name) => name.toLowerCase().includes(q))
   }, [search, activeCategory, iconsLoaded])
 
   const categories: Array<{ id: string; label: string }> = [
@@ -977,26 +960,16 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
       {/* Header & Search */}
       <div className="space-y-2 border-b border-border/40 p-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-            {activeCategory === "icons" ? "Tabler Icons" : "Components"}
-          </span>
+          <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">{activeCategory === "icons" ? "Tabler Icons" : "Components"}</span>
           <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
-            {activeCategory === "icons"
-              ? `${matchingIcons.length} Icons`
-              : `${PALETTE_ITEMS.length} Primitives`}
+            {activeCategory === "icons" ? `${matchingIcons.length} Icons` : `${PALETTE_ITEMS.length} Primitives`}
           </Badge>
         </div>
         <div className="relative">
           <Input
             value={search}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setSearch(e.target.value)
-            }
-            placeholder={
-              activeCategory === "icons"
-                ? "Search 3,500+ icons..."
-                : "Search blocks..."
-            }
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+            placeholder={activeCategory === "icons" ? "Search 3,500+ icons..." : "Search blocks..."}
             className="h-8 rounded-xl ps-8 text-xs"
             aria-label="Search components"
           />
@@ -1011,11 +984,7 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
             key={cat.id}
             type="button"
             onClick={() => setActiveCategory(cat.id)}
-            className={`rounded-lg px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
-              activeCategory === cat.id
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted/50 text-muted-foreground hover:text-foreground"
-            }`}
+            className={`rounded-lg px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${activeCategory === cat.id ? "bg-primary text-primary-foreground" : "bg-muted/50 text-muted-foreground hover:text-foreground"}`}
           >
             {cat.label}
           </button>
@@ -1043,26 +1012,13 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
                 title={iconName}
                 className="group flex aspect-square flex-col items-center justify-center rounded-xl border border-border/40 bg-muted/20 p-2 text-center transition-all hover:border-primary/50 hover:bg-primary/10"
               >
-                <DynamicIcon
-                  name={iconName}
-                  className="size-5 text-foreground transition-colors group-hover:text-primary"
-                />
-                <span className="mt-1 w-full truncate text-[9px] text-muted-foreground group-hover:text-primary">
-                  {iconName.replace(/^Icon/, "")}
-                </span>
+                <DynamicIcon name={iconName} className="size-5 text-foreground transition-colors group-hover:text-primary" />
+                <span className="mt-1 w-full truncate text-[9px] text-muted-foreground group-hover:text-primary">{iconName.replace(/^Icon/, "")}</span>
               </button>
             ))}
           </div>
-          {matchingIcons.length > 120 && (
-            <p className="py-2 text-center text-[10px] text-muted-foreground">
-              Showing first 120 matches. Type in search to filter.
-            </p>
-          )}
-          {matchingIcons.length === 0 && (
-            <div className="p-6 text-center text-xs text-muted-foreground">
-              No Tabler icons match "{search}"
-            </div>
-          )}
+          {matchingIcons.length > 120 && <p className="py-2 text-center text-[10px] text-muted-foreground">Showing first 120 matches. Type in search to filter.</p>}
+          {matchingIcons.length === 0 && <div className="p-6 text-center text-xs text-muted-foreground">No Tabler icons match "{search}"</div>}
         </div>
       ) : (
         <div className="flex-1 space-y-1.5 overflow-y-auto p-2">
@@ -1070,9 +1026,7 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
             <button
               key={item.id}
               type="button"
-              onClick={() =>
-                onInsertNode(JSON.parse(JSON.stringify(item.defaultNode)))
-              }
+              onClick={() => onInsertNode(JSON.parse(JSON.stringify(item.defaultNode)))}
               className="group flex w-full items-start gap-2.5 rounded-xl border border-transparent p-2.5 text-start transition-all hover:border-border/80 hover:bg-muted/40 hover:shadow-xs focus-visible:ring-2 focus-visible:ring-primary"
             >
               <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
@@ -1080,25 +1034,15 @@ export function ComponentPalette({ onInsertNode }: ComponentPaletteProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between">
-                  <span className="truncate text-xs font-semibold text-foreground">
-                    {item.label}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
-                    + Add
-                  </span>
+                  <span className="truncate text-xs font-semibold text-foreground">{item.label}</span>
+                  <span className="text-[10px] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">+ Add</span>
                 </div>
-                <p className="line-clamp-1 text-[11px] text-muted-foreground">
-                  {item.description}
-                </p>
+                <p className="line-clamp-1 text-[11px] text-muted-foreground">{item.description}</p>
               </div>
             </button>
           ))}
 
-          {filteredItems.length === 0 && (
-            <div className="p-6 text-center text-xs text-muted-foreground">
-              No components match "{search}"
-            </div>
-          )}
+          {filteredItems.length === 0 && <div className="p-6 text-center text-xs text-muted-foreground">No components match "{search}"</div>}
         </div>
       )}
     </aside>

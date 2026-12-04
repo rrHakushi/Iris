@@ -1,19 +1,5 @@
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
-import type {
-  AuthUrlOptions,
-  AuthUrlResult,
-  ConnectionAuthType,
-  ConnectionCategory,
-  ConnectionCredentials,
-  ConnectionProvider,
-  ConnectionUserProfile,
-  OAuthTokens,
-  ProviderCapability,
-} from "../../types/index.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
+import type { AuthUrlOptions, AuthUrlResult, ConnectionAuthType, ConnectionCategory, ConnectionCredentials, ConnectionProvider, ConnectionUserProfile, OAuthTokens, ProviderCapability } from "../../types/index.js"
 
 export interface ServarrSystemStatus {
   version: string
@@ -34,12 +20,9 @@ export interface ServarrSystemStatus {
 
 export type ServarrApiVersion = "v3" | "v5"
 
-export type ServarrProviderResource =
-  "indexer" | "downloadclient" | "importlist" | "metadata" | "autotagging"
+export type ServarrProviderResource = "indexer" | "downloadclient" | "importlist" | "metadata" | "autotagging"
 
-export function buildServarrQuery(
-  params: Record<string, unknown> = {}
-): string {
+export function buildServarrQuery(params: Record<string, unknown> = {}): string {
   const query = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === null || value === "") continue
@@ -83,52 +66,29 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
   protected getApiKey(credentials: ConnectionCredentials): string {
     const key = credentials.apiKey || credentials.accessToken
     if (!key) {
-      throw new ConnectionAuthError(
-        `Missing API Key for ${this.provider}`,
-        this.provider
-      )
+      throw new ConnectionAuthError(`Missing API Key for ${this.provider}`, this.provider)
     }
     return key
   }
 
   async getAuthUrl(_options: AuthUrlOptions): Promise<AuthUrlResult> {
-    throw new ConnectionError(
-      `${this.provider} uses API Keys and does not support OAuth browser redirects.`,
-      this.provider
-    )
+    throw new ConnectionError(`${this.provider} uses API Keys and does not support OAuth browser redirects.`, this.provider)
   }
 
-  async exchangeAuthCode(
-    _code: string,
-    _redirectUri: string
-  ): Promise<OAuthTokens> {
-    throw new ConnectionError(
-      `${this.provider} uses API Keys and does not support OAuth exchange.`,
-      this.provider
-    )
+  async exchangeAuthCode(_code: string, _redirectUri: string): Promise<OAuthTokens> {
+    throw new ConnectionError(`${this.provider} uses API Keys and does not support OAuth exchange.`, this.provider)
   }
 
-  protected buildApiUrl(
-    endpoint: string,
-    credentials: ConnectionCredentials,
-    rootRelative = false
-  ): string {
+  protected buildApiUrl(endpoint: string, credentials: ConnectionCredentials, rootRelative = false): string {
     const host = this.getNormalizedHostUrl(credentials)
     const cleaned = endpoint.replace(/^\/+/, "")
-    return rootRelative
-      ? `${host}/${cleaned}`
-      : `${host}/api/${this.apiVersion}/${cleaned}`
+    return rootRelative ? `${host}/${cleaned}` : `${host}/api/${this.apiVersion}/${cleaned}`
   }
 
-  protected async servarrFetch<T = unknown>(
-    endpoint: string,
-    credentials: ConnectionCredentials,
-    options: RequestInit = {}
-  ): Promise<T> {
+  protected async servarrFetch<T = unknown>(endpoint: string, credentials: ConnectionCredentials, options: RequestInit = {}): Promise<T> {
     const apiKey = this.getApiKey(credentials)
     const url = this.buildApiUrl(endpoint, credentials)
-    const isFormData =
-      typeof FormData !== "undefined" && options.body instanceof FormData
+    const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData
 
     const headers: Record<string, string> = {
       "X-Api-Key": apiKey,
@@ -147,12 +107,7 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
    * Executes an authenticated raw HTTP request (used for MediaCover images,
    * backup zip downloads/uploads, and log file downloads).
    */
-  async servarrFetchRaw(
-    endpoint: string,
-    credentials: ConnectionCredentials,
-    options: RequestInit = {},
-    rootRelative = false
-  ): Promise<Response> {
+  async servarrFetchRaw(endpoint: string, credentials: ConnectionCredentials, options: RequestInit = {}, rootRelative = false): Promise<Response> {
     const apiKey = this.getApiKey(credentials)
     const url = this.buildApiUrl(endpoint, credentials, rootRelative)
     const headers: Record<string, string> = {
@@ -167,39 +122,22 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
 
     if (response.status === 401 || response.status === 403) {
       const errBody = await response.text().catch(() => "")
-      throw new ConnectionAuthError(
-        `Authentication failed (${response.status}): ${errBody || response.statusText}`,
-        this.provider,
-        response.status,
-        errBody
-      )
+      throw new ConnectionAuthError(`Authentication failed (${response.status}): ${errBody || response.statusText}`, this.provider, response.status, errBody)
     }
 
     if (!response.ok) {
       const errBody = await response.text().catch(() => "")
-      throw new ConnectionError(
-        `Request failed with status ${response.status}: ${errBody || response.statusText}`,
-        this.provider,
-        response.status,
-        errBody
-      )
+      throw new ConnectionError(`Request failed with status ${response.status}: ${errBody || response.statusText}`, this.provider, response.status, errBody)
     }
 
     return response
   }
 
-  async getSystemStatus(
-    credentials: ConnectionCredentials
-  ): Promise<ServarrSystemStatus> {
-    return await this.servarrFetch<ServarrSystemStatus>(
-      "system/status",
-      credentials
-    )
+  async getSystemStatus(credentials: ConnectionCredentials): Promise<ServarrSystemStatus> {
+    return await this.servarrFetch<ServarrSystemStatus>("system/status", credentials)
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const status = await this.getSystemStatus(credentials)
     const host = this.getNormalizedHostUrl(credentials)
 
@@ -223,28 +161,20 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     } catch (err: unknown) {
       return {
         ok: false,
-        message:
-          (err as Error).message || `${this.provider} connection test failed`,
+        message: (err as Error).message || `${this.provider} connection test failed`,
       }
     }
   }
 
-  async getRootFolders(
-    credentials: ConnectionCredentials
-  ): Promise<Array<{ id: number; path: string; freeSpace: number }>> {
+  async getRootFolders(credentials: ConnectionCredentials): Promise<Array<{ id: number; path: string; freeSpace: number }>> {
     return await this.servarrFetch("rootfolder", credentials)
   }
 
-  async getQualityProfiles(
-    credentials: ConnectionCredentials
-  ): Promise<Array<{ id: number; name: string }>> {
+  async getQualityProfiles(credentials: ConnectionCredentials): Promise<Array<{ id: number; name: string }>> {
     return await this.servarrFetch("qualityprofile", credentials)
   }
 
-  async executeCommand(
-    credentials: ConnectionCredentials,
-    command: { name: string; [key: string]: unknown }
-  ): Promise<unknown> {
+  async executeCommand(credentials: ConnectionCredentials, command: { name: string; [key: string]: unknown }): Promise<unknown> {
     return await this.servarrFetch("command", credentials, {
       method: "POST",
       body: JSON.stringify(command),
@@ -269,17 +199,10 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     if (params.pageSize) query.set("pageSize", String(params.pageSize))
     if (params.sortKey) query.set("sortKey", params.sortKey)
     if (params.sortDirection) query.set("sortDirection", params.sortDirection)
-    if (params.includeUnknownSeriesItems !== undefined)
-      query.set(
-        "includeUnknownSeriesItems",
-        String(params.includeUnknownSeriesItems)
-      )
-    if (params.includeSeries !== undefined)
-      query.set("includeSeries", String(params.includeSeries))
-    if (params.includeEpisode !== undefined)
-      query.set("includeEpisode", String(params.includeEpisode))
-    if (params.includeMovie !== undefined)
-      query.set("includeMovie", String(params.includeMovie))
+    if (params.includeUnknownSeriesItems !== undefined) query.set("includeUnknownSeriesItems", String(params.includeUnknownSeriesItems))
+    if (params.includeSeries !== undefined) query.set("includeSeries", String(params.includeSeries))
+    if (params.includeEpisode !== undefined) query.set("includeEpisode", String(params.includeEpisode))
+    if (params.includeMovie !== undefined) query.set("includeMovie", String(params.includeMovie))
 
     const qs = query.toString()
     return await this.servarrFetch(`queue${qs ? `?${qs}` : ""}`, credentials)
@@ -295,21 +218,14 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     } = {}
   ): Promise<unknown> {
     const query = new URLSearchParams()
-    if (options.removeFromClient !== undefined)
-      query.set("removeFromClient", String(options.removeFromClient))
-    if (options.blocklist !== undefined)
-      query.set("blocklist", String(options.blocklist))
-    if (options.skipRedownload !== undefined)
-      query.set("skipRedownload", String(options.skipRedownload))
+    if (options.removeFromClient !== undefined) query.set("removeFromClient", String(options.removeFromClient))
+    if (options.blocklist !== undefined) query.set("blocklist", String(options.blocklist))
+    if (options.skipRedownload !== undefined) query.set("skipRedownload", String(options.skipRedownload))
 
     const qs = query.toString()
-    return await this.servarrFetch(
-      `queue/${id}${qs ? `?${qs}` : ""}`,
-      credentials,
-      {
-        method: "DELETE",
-      }
-    )
+    return await this.servarrFetch(`queue/${id}${qs ? `?${qs}` : ""}`, credentials, {
+      method: "DELETE",
+    })
   }
 
   async getManualImport(
@@ -327,20 +243,13 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     if (params.downloadId) query.set("downloadId", params.downloadId)
     if (params.seriesId) query.set("seriesId", String(params.seriesId))
     if (params.movieId) query.set("movieId", String(params.movieId))
-    if (params.filterExistingFiles !== undefined)
-      query.set("filterExistingFiles", String(params.filterExistingFiles))
+    if (params.filterExistingFiles !== undefined) query.set("filterExistingFiles", String(params.filterExistingFiles))
 
     const qs = query.toString()
-    return await this.servarrFetch(
-      `manualimport${qs ? `?${qs}` : ""}`,
-      credentials
-    )
+    return await this.servarrFetch(`manualimport${qs ? `?${qs}` : ""}`, credentials)
   }
 
-  async executeManualImport(
-    credentials: ConnectionCredentials,
-    files: Array<Record<string, unknown>>
-  ): Promise<unknown> {
+  async executeManualImport(credentials: ConnectionCredentials, files: Array<Record<string, unknown>>): Promise<unknown> {
     return await this.servarrFetch("manualimport", credentials, {
       method: "POST",
       body: JSON.stringify(files),
@@ -360,8 +269,7 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
   ): Promise<any> {
     const query = new URLSearchParams()
     if (params.seriesId) query.set("seriesId", String(params.seriesId))
-    if (params.seasonNumber !== undefined)
-      query.set("seasonNumber", String(params.seasonNumber))
+    if (params.seasonNumber !== undefined) query.set("seasonNumber", String(params.seasonNumber))
     if (params.episodeId) query.set("episodeId", String(params.episodeId))
     if (params.movieId) query.set("movieId", String(params.movieId))
     if (params.term) query.set("term", params.term)
@@ -434,25 +342,16 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     if (params.sortDirection) query.set("sortDirection", params.sortDirection)
 
     const qs = query.toString()
-    return await this.servarrFetch(
-      `blocklist${qs ? `?${qs}` : ""}`,
-      credentials
-    )
+    return await this.servarrFetch(`blocklist${qs ? `?${qs}` : ""}`, credentials)
   }
 
-  async deleteBlocklist(
-    credentials: ConnectionCredentials,
-    id: number | string
-  ): Promise<unknown> {
+  async deleteBlocklist(credentials: ConnectionCredentials, id: number | string): Promise<unknown> {
     return await this.servarrFetch(`blocklist/${id}`, credentials, {
       method: "DELETE",
     })
   }
 
-  async deleteBlocklistBulk(
-    credentials: ConnectionCredentials,
-    ids: number[]
-  ): Promise<unknown> {
+  async deleteBlocklistBulk(credentials: ConnectionCredentials, ids: number[]): Promise<unknown> {
     return await this.servarrFetch("blocklist/bulk", credentials, {
       method: "DELETE",
       body: JSON.stringify({ ids }),
@@ -475,114 +374,67 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     return await this.servarrFetch<any[]>("downloadclient", credentials)
   }
 
-  async getRenamePreview(
-    credentials: ConnectionCredentials,
-    params: { seriesId?: number; movieId?: number; seasonNumber?: number } = {}
-  ): Promise<any[]> {
+  async getRenamePreview(credentials: ConnectionCredentials, params: { seriesId?: number; movieId?: number; seasonNumber?: number } = {}): Promise<any[]> {
     const query = new URLSearchParams()
     if (params.seriesId) query.set("seriesId", String(params.seriesId))
     if (params.movieId) query.set("movieId", String(params.movieId))
-    if (params.seasonNumber !== undefined)
-      query.set("seasonNumber", String(params.seasonNumber))
+    if (params.seasonNumber !== undefined) query.set("seasonNumber", String(params.seasonNumber))
 
     const qs = query.toString()
-    return await this.servarrFetch<any[]>(
-      `rename${qs ? `?${qs}` : ""}`,
-      credentials
-    )
+    return await this.servarrFetch<any[]>(`rename${qs ? `?${qs}` : ""}`, credentials)
   }
 
   // ===========================================================================
   // Generic Resource & Schema Provider Helpers
   // ===========================================================================
 
-  async listResource<T = any>(
-    resource: string,
-    credentials: ConnectionCredentials,
-    query: Record<string, unknown> = {}
-  ): Promise<T[]> {
-    return await this.servarrFetch<T[]>(
-      `${resource}${buildServarrQuery(query)}`,
-      credentials
-    )
+  async listResource<T = any>(resource: string, credentials: ConnectionCredentials, query: Record<string, unknown> = {}): Promise<T[]> {
+    return await this.servarrFetch<T[]>(`${resource}${buildServarrQuery(query)}`, credentials)
   }
 
-  async getResource<T = any>(
-    resource: string,
-    id: number | string,
-    credentials: ConnectionCredentials
-  ): Promise<T> {
+  async getResource<T = any>(resource: string, id: number | string, credentials: ConnectionCredentials): Promise<T> {
     return await this.servarrFetch<T>(`${resource}/${id}`, credentials)
   }
 
-  async createResource<T = any>(
-    resource: string,
-    body: Record<string, unknown>,
-    credentials: ConnectionCredentials
-  ): Promise<T> {
+  async createResource<T = any>(resource: string, body: Record<string, unknown>, credentials: ConnectionCredentials): Promise<T> {
     return await this.servarrFetch<T>(resource, credentials, {
       method: "POST",
       body: JSON.stringify(body),
     })
   }
 
-  async updateResource<T = any>(
-    resource: string,
-    id: number | string,
-    body: Record<string, unknown>,
-    credentials: ConnectionCredentials
-  ): Promise<T> {
+  async updateResource<T = any>(resource: string, id: number | string, body: Record<string, unknown>, credentials: ConnectionCredentials): Promise<T> {
     return await this.servarrFetch<T>(`${resource}/${id}`, credentials, {
       method: "PUT",
       body: JSON.stringify(body),
     })
   }
 
-  async deleteResource(
-    resource: string,
-    id: number | string,
-    credentials: ConnectionCredentials
-  ): Promise<void> {
+  async deleteResource(resource: string, id: number | string, credentials: ConnectionCredentials): Promise<void> {
     await this.servarrFetch(`${resource}/${id}`, credentials, {
       method: "DELETE",
     })
   }
 
-  async bulkUpdateResource<T = any>(
-    resource: string,
-    body: Record<string, unknown>,
-    credentials: ConnectionCredentials
-  ): Promise<T> {
+  async bulkUpdateResource<T = any>(resource: string, body: Record<string, unknown>, credentials: ConnectionCredentials): Promise<T> {
     return await this.servarrFetch<T>(`${resource}/bulk`, credentials, {
       method: "PUT",
       body: JSON.stringify(body),
     })
   }
 
-  async bulkDeleteResource(
-    resource: string,
-    ids: number[],
-    credentials: ConnectionCredentials
-  ): Promise<void> {
+  async bulkDeleteResource(resource: string, ids: number[], credentials: ConnectionCredentials): Promise<void> {
     await this.servarrFetch(`${resource}/bulk`, credentials, {
       method: "DELETE",
       body: JSON.stringify({ ids }),
     })
   }
 
-  async getResourceSchema<T = any>(
-    resource: string,
-    credentials: ConnectionCredentials
-  ): Promise<T> {
+  async getResourceSchema<T = any>(resource: string, credentials: ConnectionCredentials): Promise<T> {
     return await this.servarrFetch<T>(`${resource}/schema`, credentials)
   }
 
-  async testResource<T = any>(
-    resource: string,
-    body: Record<string, unknown>,
-    credentials: ConnectionCredentials,
-    forceTest = false
-  ): Promise<T> {
+  async testResource<T = any>(resource: string, body: Record<string, unknown>, credentials: ConnectionCredentials, forceTest = false): Promise<T> {
     const qs = forceTest ? "?forceTest=true" : ""
     return await this.servarrFetch<T>(`${resource}/test${qs}`, credentials, {
       method: "POST",
@@ -590,62 +442,38 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     })
   }
 
-  async testAllResources<T = any>(
-    resource: string,
-    credentials: ConnectionCredentials
-  ): Promise<T[]> {
+  async testAllResources<T = any>(resource: string, credentials: ConnectionCredentials): Promise<T[]> {
     return await this.servarrFetch<T[]>(`${resource}/testall`, credentials, {
       method: "POST",
     })
   }
 
-  async runResourceAction<T = any>(
-    resource: string,
-    actionName: string,
-    body: Record<string, unknown>,
-    credentials: ConnectionCredentials
-  ): Promise<T> {
-    return await this.servarrFetch<T>(
-      `${resource}/action/${encodeURIComponent(actionName)}`,
-      credentials,
-      {
-        method: "POST",
-        body: JSON.stringify(body),
-      }
-    )
+  async runResourceAction<T = any>(resource: string, actionName: string, body: Record<string, unknown>, credentials: ConnectionCredentials): Promise<T> {
+    return await this.servarrFetch<T>(`${resource}/action/${encodeURIComponent(actionName)}`, credentials, {
+      method: "POST",
+      body: JSON.stringify(body),
+    })
   }
 
   // ===========================================================================
   // Extended Queue, History, Wanted & Commands
   // ===========================================================================
 
-  async getQueueDetails(
-    credentials: ConnectionCredentials,
-    params: Record<string, unknown> = {}
-  ): Promise<any[]> {
-    return await this.servarrFetch<any[]>(
-      `queue/details${buildServarrQuery(params)}`,
-      credentials
-    )
+  async getQueueDetails(credentials: ConnectionCredentials, params: Record<string, unknown> = {}): Promise<any[]> {
+    return await this.servarrFetch<any[]>(`queue/details${buildServarrQuery(params)}`, credentials)
   }
 
   async getQueueStatus(credentials: ConnectionCredentials): Promise<any> {
     return await this.servarrFetch<any>("queue/status", credentials)
   }
 
-  async grabQueueItem(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<any> {
+  async grabQueueItem(credentials: ConnectionCredentials, id: number): Promise<any> {
     return await this.servarrFetch<any>(`queue/grab/${id}`, credentials, {
       method: "POST",
     })
   }
 
-  async grabQueueBulk(
-    credentials: ConnectionCredentials,
-    ids: number[]
-  ): Promise<any> {
+  async grabQueueBulk(credentials: ConnectionCredentials, ids: number[]): Promise<any> {
     return await this.servarrFetch<any>("queue/grab/bulk", credentials, {
       method: "POST",
       body: JSON.stringify({ ids }),
@@ -674,30 +502,17 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     })
   }
 
-  async markHistoryFailed(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<void> {
+  async markHistoryFailed(credentials: ConnectionCredentials, id: number): Promise<void> {
     await this.servarrFetch(`history/failed/${id}`, credentials, {
       method: "POST",
     })
   }
 
-  async getHistorySince(
-    credentials: ConnectionCredentials,
-    date: string,
-    eventType?: number | string
-  ): Promise<any[]> {
-    return await this.servarrFetch<any[]>(
-      `history/since${buildServarrQuery({ date, eventType })}`,
-      credentials
-    )
+  async getHistorySince(credentials: ConnectionCredentials, date: string, eventType?: number | string): Promise<any[]> {
+    return await this.servarrFetch<any[]>(`history/since${buildServarrQuery({ date, eventType })}`, credentials)
   }
 
-  async pushRelease(
-    credentials: ConnectionCredentials,
-    release: Record<string, unknown>
-  ): Promise<any> {
+  async pushRelease(credentials: ConnectionCredentials, release: Record<string, unknown>): Promise<any> {
     return await this.servarrFetch<any>("release/push", credentials, {
       method: "POST",
       body: JSON.stringify(release),
@@ -708,17 +523,11 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     return await this.servarrFetch<any[]>("command", credentials)
   }
 
-  async getCommandById(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<any> {
+  async getCommandById(credentials: ConnectionCredentials, id: number): Promise<any> {
     return await this.servarrFetch<any>(`command/${id}`, credentials)
   }
 
-  async cancelCommand(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<void> {
+  async cancelCommand(credentials: ConnectionCredentials, id: number): Promise<void> {
     await this.servarrFetch(`command/${id}`, credentials, {
       method: "DELETE",
     })
@@ -732,10 +541,7 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     return await this.servarrFetch<any[]>("system/task", credentials)
   }
 
-  async getTaskById(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<any> {
+  async getTaskById(credentials: ConnectionCredentials, id: number): Promise<any> {
     return await this.servarrFetch<any>(`system/task/${id}`, credentials)
   }
 
@@ -747,38 +553,21 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     return await this.servarrFetch<any[]>("system/backup", credentials)
   }
 
-  async deleteBackup(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<void> {
+  async deleteBackup(credentials: ConnectionCredentials, id: number): Promise<void> {
     await this.servarrFetch(`system/backup/${id}`, credentials, {
       method: "DELETE",
     })
   }
 
-  async restoreBackup(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<any> {
-    return await this.servarrFetch<any>(
-      `system/backup/restore/${id}`,
-      credentials,
-      { method: "POST" }
-    )
+  async restoreBackup(credentials: ConnectionCredentials, id: number): Promise<any> {
+    return await this.servarrFetch<any>(`system/backup/restore/${id}`, credentials, { method: "POST" })
   }
 
-  async uploadBackupRestore(
-    credentials: ConnectionCredentials,
-    formData: FormData
-  ): Promise<any> {
-    return await this.servarrFetch<any>(
-      "system/backup/restore/upload",
-      credentials,
-      {
-        method: "POST",
-        body: formData,
-      }
-    )
+  async uploadBackupRestore(credentials: ConnectionCredentials, formData: FormData): Promise<any> {
+    return await this.servarrFetch<any>("system/backup/restore/upload", credentials, {
+      method: "POST",
+      body: formData,
+    })
   }
 
   async restartSystem(credentials: ConnectionCredentials): Promise<void> {
@@ -789,36 +578,17 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     await this.servarrFetch("system/shutdown", credentials, { method: "POST" })
   }
 
-  async getLogs(
-    credentials: ConnectionCredentials,
-    params: Record<string, unknown> = {}
-  ): Promise<any> {
-    return await this.servarrFetch<any>(
-      `log${buildServarrQuery(params)}`,
-      credentials
-    )
+  async getLogs(credentials: ConnectionCredentials, params: Record<string, unknown> = {}): Promise<any> {
+    return await this.servarrFetch<any>(`log${buildServarrQuery(params)}`, credentials)
   }
 
-  async getLogFiles(
-    credentials: ConnectionCredentials,
-    update = false
-  ): Promise<any[]> {
-    return await this.servarrFetch<any[]>(
-      update ? "log/file/update" : "log/file",
-      credentials
-    )
+  async getLogFiles(credentials: ConnectionCredentials, update = false): Promise<any[]> {
+    return await this.servarrFetch<any[]>(update ? "log/file/update" : "log/file", credentials)
   }
 
-  async downloadLogFile(
-    credentials: ConnectionCredentials,
-    filename: string,
-    update = false
-  ): Promise<Response> {
+  async downloadLogFile(credentials: ConnectionCredentials, filename: string, update = false): Promise<Response> {
     const prefix = update ? "log/file/update" : "log/file"
-    return await this.servarrFetchRaw(
-      `${prefix}/${encodeURIComponent(filename)}`,
-      credentials
-    )
+    return await this.servarrFetchRaw(`${prefix}/${encodeURIComponent(filename)}`, credentials)
   }
 
   async browseFilesystem(
@@ -829,40 +599,19 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
       allowFoldersWithoutTrailingSlashes?: boolean
     } = {}
   ): Promise<any> {
-    return await this.servarrFetch<any>(
-      `filesystem${buildServarrQuery(params)}`,
-      credentials
-    )
+    return await this.servarrFetch<any>(`filesystem${buildServarrQuery(params)}`, credentials)
   }
 
-  async getFilesystemMediaFiles(
-    credentials: ConnectionCredentials,
-    path: string
-  ): Promise<any[]> {
-    return await this.servarrFetch<any[]>(
-      `filesystem/mediafiles${buildServarrQuery({ path })}`,
-      credentials
-    )
+  async getFilesystemMediaFiles(credentials: ConnectionCredentials, path: string): Promise<any[]> {
+    return await this.servarrFetch<any[]>(`filesystem/mediafiles${buildServarrQuery({ path })}`, credentials)
   }
 
-  async getFilesystemType(
-    credentials: ConnectionCredentials,
-    path: string
-  ): Promise<any> {
-    return await this.servarrFetch<any>(
-      `filesystem/type${buildServarrQuery({ path })}`,
-      credentials
-    )
+  async getFilesystemType(credentials: ConnectionCredentials, path: string): Promise<any> {
+    return await this.servarrFetch<any>(`filesystem/type${buildServarrQuery({ path })}`, credentials)
   }
 
-  async parseRelease(
-    credentials: ConnectionCredentials,
-    params: { title?: string; path?: string }
-  ): Promise<any> {
-    return await this.servarrFetch<any>(
-      `parse${buildServarrQuery(params)}`,
-      credentials
-    )
+  async parseRelease(credentials: ConnectionCredentials, params: { title?: string; path?: string }): Promise<any> {
+    return await this.servarrFetch<any>(`parse${buildServarrQuery(params)}`, credentials)
   }
 
   async getLanguages(credentials: ConnectionCredentials): Promise<any[]> {
@@ -881,32 +630,18 @@ export abstract class ServarrBaseAdapter extends BaseConnectionAdapter {
     return await this.servarrFetch<any[]>("tag/detail", credentials)
   }
 
-  async reorderDelayProfile(
-    credentials: ConnectionCredentials,
-    id: number,
-    moveTo: number
-  ): Promise<any[]> {
-    return await this.servarrFetch<any[]>(
-      `delayprofile/reorder/${id}?moveTo=${moveTo}`,
-      credentials,
-      { method: "PUT" }
-    )
+  async reorderDelayProfile(credentials: ConnectionCredentials, id: number, moveTo: number): Promise<any[]> {
+    return await this.servarrFetch<any[]>(`delayprofile/reorder/${id}?moveTo=${moveTo}`, credentials, { method: "PUT" })
   }
 
-  async createRootFolder(
-    credentials: ConnectionCredentials,
-    path: string
-  ): Promise<any> {
+  async createRootFolder(credentials: ConnectionCredentials, path: string): Promise<any> {
     return await this.servarrFetch<any>("rootfolder", credentials, {
       method: "POST",
       body: JSON.stringify({ path }),
     })
   }
 
-  async deleteRootFolder(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<void> {
+  async deleteRootFolder(credentials: ConnectionCredentials, id: number): Promise<void> {
     await this.servarrFetch(`rootfolder/${id}`, credentials, {
       method: "DELETE",
     })

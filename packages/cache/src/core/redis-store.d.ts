@@ -57,11 +57,7 @@ export declare class RedisStore implements ICacheStore {
    * @param callbacks - Lifecycle event handlers
    * @param serializer - Value serializer
    */
-  constructor(
-    config?: RedisConfig,
-    callbacks?: RedisStoreCallbacks,
-    serializer?: ISerializer
-  )
+  constructor(config?: RedisConfig, callbacks?: RedisStoreCallbacks, serializer?: ISerializer)
   /**
    * Sets up internal event listeners on the ioredis client.
    * @param callbacks - Lifecycle callbacks
@@ -93,11 +89,7 @@ export declare class RedisStore implements ICacheStore {
    * @param value - Value to store
    * @param ttlSeconds - Time-to-live in seconds
    */
-  set<T = SerializableValue>(
-    key: string,
-    value: T,
-    ttlSeconds?: number
-  ): Promise<void>
+  set<T = SerializableValue>(key: string, value: T, ttlSeconds?: number): Promise<void>
   /**
    * Deletes one or more keys from Redis.
    * @param key - Key or array of keys

@@ -20,8 +20,7 @@ export const akaromiEncryption = new Elysia({ prefix: "/akaromi/encryption" })
         [HTTP_STATUS.BAD_REQUEST]: AkaromiEncryptionModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: AkaromiEncryptionModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: AkaromiEncryptionModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          AkaromiEncryptionModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: AkaromiEncryptionModel.validationError,
       },
     },
     async ({ session: userSession }) => {

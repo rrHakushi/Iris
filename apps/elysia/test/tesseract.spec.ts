@@ -1,18 +1,10 @@
 import { describe, it, expect, beforeEach, spyOn } from "bun:test"
-import {
-  TesseractServ,
-  isPrivateLanOrigin,
-  isPrivateOrLoopbackIp,
-  normalizeIpAddress,
-  resolveLanLobbyId,
-} from "../src/apps/tesseract/signaling/tesseract.serv"
+import { TesseractServ, isPrivateLanOrigin, isPrivateOrLoopbackIp, normalizeIpAddress, resolveLanLobbyId } from "../src/apps/tesseract/signaling/tesseract.serv"
 import type { TesseractPeerTransport } from "../src/apps/tesseract/signaling/tesseract.serv"
 import { app } from "../src/server"
 
 function createMockTransport() {
-  const messages: Array<
-    Record<string, object | string | number | boolean | null>
-  > = []
+  const messages: Array<Record<string, object | string | number | boolean | null>> = []
   let closed: { code?: number; reason?: string } | null = null
   const transport: TesseractPeerTransport = {
     send(serialized: string) {
@@ -186,9 +178,7 @@ describe("Tesseract LAN Grouping, Ghost Prevention & Signaling", () => {
   it("stamps server-verified userId on Direct Send for authenticated users", async () => {
     const authSpy = spyOn(
       serv as unknown as {
-        resolveAuthenticatedPeerUser: (
-          req: Request
-        ) => Promise<{ id: string } | null>
+        resolveAuthenticatedPeerUser: (req: Request) => Promise<{ id: string } | null>
       },
       "resolveAuthenticatedPeerUser"
     ).mockImplementation(async (req: Request) => {
@@ -233,16 +223,12 @@ describe("Tesseract LAN Grouping, Ghost Prevention & Signaling", () => {
         totalBytes: 1024,
       })
 
-      const directOffer = receiver.messages.find(
-        (m) => m.event === "direct:offer"
-      )
+      const directOffer = receiver.messages.find((m) => m.event === "direct:offer")
       expect(directOffer).toBeTruthy()
       expect(directOffer.data.fromUserId).toBe("user-1")
       expect(directOffer.data.fromPeerId).toBe(connSender!.peerId)
 
-      const identityRes = await app.handle(
-        new Request("http://localhost:4000/tesseract/identity")
-      )
+      const identityRes = await app.handle(new Request("http://localhost:4000/tesseract/identity"))
       expect(identityRes.status).toBe(200)
     } finally {
       authSpy.mockRestore()

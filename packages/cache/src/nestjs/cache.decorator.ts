@@ -14,5 +14,4 @@ import { CACHE_MANAGER } from "./cache.constants.js"
  * }
  * ```
  */
-export const InjectCache = (): ReturnType<typeof Inject> =>
-  Inject(CACHE_MANAGER)
+export const InjectCache = (): ReturnType<typeof Inject> => Inject(CACHE_MANAGER)

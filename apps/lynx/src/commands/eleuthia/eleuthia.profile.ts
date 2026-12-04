@@ -1,19 +1,7 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-} from "discord.js"
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChatInputCommandInteraction, EmbedBuilder } from "discord.js"
 import { SubCommand } from "../../structures/SubCommand"
 import { client } from "../../index"
-import {
-  fetchElysiaJson,
-  getWebBaseUrl,
-  isValidHttpUrl,
-  resolveEleuthiaTarget,
-  truncateText,
-} from "../../utils/eleuthia"
+import { fetchElysiaJson, getWebBaseUrl, isValidHttpUrl, resolveEleuthiaTarget, truncateText } from "../../utils/eleuthia"
 
 interface UserProfileFields {
   displayName?: string
@@ -64,10 +52,7 @@ function parseHexColor(hex: unknown): number {
   return parseInt(cleaned, 16)
 }
 
-function formatBirthday(
-  birthday: string,
-  showYear: boolean | undefined
-): string {
+function formatBirthday(birthday: string, showYear: boolean | undefined): string {
   const parsed = new Date(birthday)
   if (Number.isNaN(parsed.getTime())) return birthday
   return parsed.toLocaleDateString("en-US", {
@@ -90,48 +75,26 @@ View a user's Eleuthia profile (avatar, banner, bio, status, pronouns, spotlight
     })
   }
 
-  public async slashCommandExecute(
-    interaction: ChatInputCommandInteraction
-  ): Promise<void> {
+  public async slashCommandExecute(interaction: ChatInputCommandInteraction): Promise<void> {
     const target = await resolveEleuthiaTarget(interaction)
     if (!target) return
 
     await interaction.deferReply()
 
-    const apiData = await fetchElysiaJson<ElysiaUserProfileResponse>(
-      `/eleuthia/users/${encodeURIComponent(target.eleuthiaUserId)}`
-    )
+    const apiData = await fetchElysiaJson<ElysiaUserProfileResponse>(`/eleuthia/users/${encodeURIComponent(target.eleuthiaUserId)}`)
 
-    const rawCustom =
-      apiData?.user?.customization ??
-      (target.customization as
-        ({ profile?: UserProfileFields } & UserProfileFields) | null)
+    const rawCustom = apiData?.user?.customization ?? (target.customization as ({ profile?: UserProfileFields } & UserProfileFields) | null)
 
-    const profile: UserProfileFields =
-      rawCustom?.profile && typeof rawCustom.profile === "object"
-        ? rawCustom.profile
-        : (rawCustom ?? {})
+    const profile: UserProfileFields = rawCustom?.profile && typeof rawCustom.profile === "object" ? rawCustom.profile : (rawCustom ?? {})
 
-    const displayName =
-      typeof profile.displayName === "string" && profile.displayName.trim()
-        ? profile.displayName.trim()
-        : target.username
+    const displayName = typeof profile.displayName === "string" && profile.displayName.trim() ? profile.displayName.trim() : target.username
 
     const webBase = getWebBaseUrl()
-    const profileUrl = webBase
-      ? `${webBase}/eleuthia/users/${target.eleuthiaUserId}`
-      : null
+    const profileUrl = webBase ? `${webBase}/eleuthia/users/${target.eleuthiaUserId}` : null
 
     const embed = new EmbedBuilder()
       .setColor(parseHexColor(profile.accentColor))
-      .setTitle(
-        truncateText(
-          displayName !== target.username
-            ? `${displayName} (@${target.username})`
-            : target.username,
-          256
-        )
-      )
+      .setTitle(truncateText(displayName !== target.username ? `${displayName} (@${target.username})` : target.username, 256))
       .setTimestamp()
       .setFooter({
         text: `Eleuthia Profile • Requested by ${interaction.user.username}`,
@@ -191,17 +154,10 @@ View a user's Eleuthia profile (avatar, banner, bio, status, pronouns, spotlight
       })
     }
 
-    if (
-      profile.privacy?.showBirthday !== "private" &&
-      typeof profile.birthday === "string" &&
-      profile.birthday.trim()
-    ) {
+    if (profile.privacy?.showBirthday !== "private" && typeof profile.birthday === "string" && profile.birthday.trim()) {
       embed.addFields({
         name: "Birthday",
-        value: truncateText(
-          formatBirthday(profile.birthday, profile.showBirthdayYear),
-          100
-        ),
+        value: truncateText(formatBirthday(profile.birthday, profile.showBirthdayYear), 100),
         inline: true,
       })
     }
@@ -221,12 +177,7 @@ View a user's Eleuthia profile (avatar, banner, bio, status, pronouns, spotlight
           inline: true,
         })
       }
-      if (
-        !profile.country &&
-        !profile.region &&
-        typeof profile.location === "string" &&
-        profile.location.trim()
-      ) {
+      if (!profile.country && !profile.region && typeof profile.location === "string" && profile.location.trim()) {
         embed.addFields({
           name: "Location",
           value: truncateText(profile.location, 100),
@@ -254,9 +205,7 @@ View a user's Eleuthia profile (avatar, banner, bio, status, pronouns, spotlight
     const spotlight = profile.pinnedSpotlight
     if (spotlight?.title) {
       const spotlightUrl = resolveMediaUrl(spotlight.link)
-      const spotTitle = spotlightUrl
-        ? `**[${truncateText(spotlight.title, 120)}](${spotlightUrl})**`
-        : `**${truncateText(spotlight.title, 120)}**`
+      const spotTitle = spotlightUrl ? `**[${truncateText(spotlight.title, 120)}](${spotlightUrl})**` : `**${truncateText(spotlight.title, 120)}**`
       embed.addFields({
         name: "Profile Spotlight",
         value: spotTitle,
@@ -264,9 +213,7 @@ View a user's Eleuthia profile (avatar, banner, bio, status, pronouns, spotlight
       })
     }
 
-    const socialLinks = Array.isArray(profile.socialLinks)
-      ? profile.socialLinks.filter((s) => isValidHttpUrl(s?.url))
-      : []
+    const socialLinks = Array.isArray(profile.socialLinks) ? profile.socialLinks.filter((s) => isValidHttpUrl(s?.url)) : []
     if (socialLinks.length > 0) {
       const linksStr = socialLinks
         .slice(0, 8)
@@ -282,17 +229,7 @@ View a user's Eleuthia profile (avatar, banner, bio, status, pronouns, spotlight
       })
     }
 
-    const components =
-      profileUrl && isValidHttpUrl(profileUrl)
-        ? [
-            new ActionRowBuilder<ButtonBuilder>().addComponents(
-              new ButtonBuilder()
-                .setLabel("Open Profile")
-                .setStyle(ButtonStyle.Link)
-                .setURL(profileUrl)
-            ),
-          ]
-        : []
+    const components = profileUrl && isValidHttpUrl(profileUrl) ? [new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setLabel("Open Profile").setStyle(ButtonStyle.Link).setURL(profileUrl))] : []
 
     await interaction.editReply({
       embeds: [embed],

@@ -32,12 +32,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
     let target = "/borealis"
     try {
       const saved = window.localStorage.getItem("iris_last_app")
-      if (
-        saved &&
-        saved.startsWith("/") &&
-        !saved.startsWith("//") &&
-        !saved.includes("/auth/")
-      ) {
+      if (saved && saved.startsWith("/") && !saved.startsWith("//") && !saved.includes("/auth/")) {
         target = saved
       }
     } catch {
@@ -58,9 +53,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
   const [loading, setLoading] = useState(false)
   const [credentialsError, setCredentialsError] = useState<string | null>(null)
   const [mfaError, setMfaError] = useState<string | null>(null)
-  const [quickConnectError, setQuickConnectError] = useState<string | null>(
-    null
-  )
+  const [quickConnectError, setQuickConnectError] = useState<string | null>(null)
 
   // MFA Challenge State
   const [mfaTicket, setMfaTicket] = useState<string | null>(null)
@@ -71,9 +64,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
   // Quick-Connect State
   const [quickConnectCode, setQuickConnectCode] = useState<string | null>(null)
-  const [quickConnectSessionToken, setQuickConnectSessionToken] = useState<
-    string | null
-  >(null)
+  const [quickConnectSessionToken, setQuickConnectSessionToken] = useState<string | null>(null)
   const quickConnectPollingRef = useRef<NodeJS.Timeout | null>(null)
 
   // Email resend cooldown timer
@@ -122,10 +113,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
           if (signRes?.ok) {
             handleSafeRedirect()
           }
-        } else if (
-          statusRes.data &&
-          (statusRes.data as any).status === "expired"
-        ) {
+        } else if (statusRes.data && (statusRes.data as any).status === "expired") {
           if (quickConnectPollingRef.current) {
             clearInterval(quickConnectPollingRef.current)
             quickConnectPollingRef.current = null
@@ -208,10 +196,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
       if (res?.error) {
         try {
           const parsed = JSON.parse(res.error)
-          if (
-            (parsed.error === "MFA_REQUIRED" || parsed.mfaRequired) &&
-            parsed.mfaTicket
-          ) {
+          if ((parsed.error === "MFA_REQUIRED" || parsed.mfaRequired) && parsed.mfaTicket) {
             setMfaTicket(parsed.mfaTicket)
             const types = (parsed.allowedMfaTypes || ["totp"]) as MfaType[]
             setAllowedMfaTypes(types)
@@ -250,10 +235,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
   /**
    * Submit MFA Challenge through NextAuth Credentials Provider
    */
-  const handleMfaSubmit = async (
-    e?: React.FormEvent,
-    codeOverride?: string
-  ) => {
+  const handleMfaSubmit = async (e?: React.FormEvent, codeOverride?: string) => {
     e?.preventDefault()
     const codeToSubmit = (codeOverride ?? mfaCode).trim()
     if (!mfaTicket || !codeToSubmit) return
@@ -299,10 +281,9 @@ export function LoginForm({ header, footer }: LoginFormProps) {
     setMfaError(null)
 
     try {
-      const { data, error } =
-        await elysia.eleuthia.auth.twofactor.email.send.post({
-          mfaTicket,
-        })
+      const { data, error } = await elysia.eleuthia.auth.twofactor.email.send.post({
+        mfaTicket,
+      })
 
       if (error || !data) {
         setMfaError(t("failedSendEmailOtp"))
@@ -325,10 +306,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
     try {
       const cleanId = identifier.trim().toLowerCase()
-      const { data, error } =
-        await elysia.eleuthia.auth.twofactor.passkeys.login.post(
-          cleanId ? { identifier: cleanId } : {}
-        )
+      const { data, error } = await elysia.eleuthia.auth.twofactor.passkeys.login.post(cleanId ? { identifier: cleanId } : {})
 
       if (error || !data) {
         throw new Error("FAILED_LOAD_PASSKEY_OPTIONS")
@@ -352,10 +330,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
         handleSafeRedirect()
       }
     } catch (err: any) {
-      if (
-        err.name === "NotAllowedError" ||
-        err.message?.includes("NotAllowedError")
-      ) {
+      if (err.name === "NotAllowedError" || err.message?.includes("NotAllowedError")) {
         setCredentialsError(t("passkeyCancelled"))
       } else if (err.message === "FAILED_LOAD_PASSKEY_OPTIONS") {
         setCredentialsError(t("failedLoadPasskeyOptions"))
@@ -396,34 +371,20 @@ export function LoginForm({ header, footer }: LoginFormProps) {
 
   return (
     <>
-      {view === "credentials" &&
-        sessionStatus === "authenticated" &&
-        session?.user && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/10 p-3">
-            <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-foreground">
-                Already signed in as{" "}
-                <span className="font-semibold text-primary">
-                  {session.user.username ||
-                    session.user.name ||
-                    session.user.email}
-                </span>
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                Continue to your last visited app
-              </p>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleContinueToLastApp}
-              className="shrink-0 cursor-pointer gap-1.5"
-            >
-              <span>Continue</span>
-              <IconArrowRight className="size-3.5" />
-            </Button>
+      {view === "credentials" && sessionStatus === "authenticated" && session?.user && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/10 p-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-foreground">
+              Already signed in as <span className="font-semibold text-primary">{session.user.username || session.user.name || session.user.email}</span>
+            </p>
+            <p className="text-[11px] text-muted-foreground">Continue to your last visited app</p>
           </div>
-        )}
+          <Button type="button" size="sm" onClick={handleContinueToLastApp} className="shrink-0 cursor-pointer gap-1.5">
+            <span>Continue</span>
+            <IconArrowRight className="size-3.5" />
+          </Button>
+        </div>
+      )}
 
       {view === "credentials" && (
         <LoginCredentials
@@ -480,10 +441,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
             setMfaError(null)
             try {
               const cleanId = identifier.trim().toLowerCase()
-              const { data, error } =
-                await elysia.eleuthia.auth.twofactor.passkeys.login.post(
-                  cleanId ? { identifier: cleanId } : {}
-                )
+              const { data, error } = await elysia.eleuthia.auth.twofactor.passkeys.login.post(cleanId ? { identifier: cleanId } : {})
               if (error || !data) {
                 throw new Error("FAILED_LOAD_PASSKEY_OPTIONS")
               }
@@ -503,10 +461,7 @@ export function LoginForm({ header, footer }: LoginFormProps) {
                 handleSafeRedirect()
               }
             } catch (err: any) {
-              if (
-                err.name === "NotAllowedError" ||
-                err.message?.includes("NotAllowedError")
-              ) {
+              if (err.name === "NotAllowedError" || err.message?.includes("NotAllowedError")) {
                 setMfaError(t("passkeyVerificationCancelled"))
               } else if (err.message === "FAILED_LOAD_PASSKEY_OPTIONS") {
                 setMfaError(t("failedLoadPasskeyOptions"))

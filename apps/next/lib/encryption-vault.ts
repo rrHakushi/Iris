@@ -69,9 +69,7 @@ export async function saveVaultRecord(record: VaultRecord): Promise<void> {
 /**
  * Retrieves a vault record from IndexedDB by userId.
  */
-export async function getVaultRecord(
-  userId: string
-): Promise<VaultRecord | null> {
+export async function getVaultRecord(userId: string): Promise<VaultRecord | null> {
   const db = await openVaultDB()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readonly")
@@ -102,10 +100,7 @@ export async function deleteVaultRecord(userId: string): Promise<void> {
  * Decrypts a post-quantum private key using a password and AES-256-GCM.
  * Compatible with server-side Node / Elysia format: saltHex:ivHex:authTagHex:cipherHex.
  */
-export async function decryptPrivateKeyClient(
-  encryptedPayload: string,
-  password: string
-): Promise<Uint8Array> {
+export async function decryptPrivateKeyClient(encryptedPayload: string, password: string): Promise<Uint8Array> {
   const parts = encryptedPayload.split(":")
   if (parts.length !== 4) {
     throw new Error("Invalid encrypted private key format")
@@ -141,10 +136,7 @@ export async function decryptPrivateKeyClient(
 /**
  * Encrypts a post-quantum private key using a password and AES-256-GCM.
  */
-export async function encryptPrivateKeyClient(
-  secretKey: Uint8Array,
-  password: string
-): Promise<string> {
+export async function encryptPrivateKeyClient(secretKey: Uint8Array, password: string): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const iv = crypto.getRandomValues(new Uint8Array(12))
 
@@ -193,16 +185,8 @@ const SESSION_STORAGE_PREFIX = "iris_vault_session_"
  * cannot be exported via JavaScript (non-extractable CryptoKey), and persists across browser restarts
  * (Proton / Bitwarden style persistent unlock) until explicit logout.
  */
-export async function saveSessionSecretKey(
-  userId: string,
-  secretKey: Uint8Array
-): Promise<void> {
-  if (
-    typeof window === "undefined" ||
-    !window.indexedDB ||
-    !window.crypto?.subtle
-  )
-    return
+export async function saveSessionSecretKey(userId: string, secretKey: Uint8Array): Promise<void> {
+  if (typeof window === "undefined" || !window.indexedDB || !window.crypto?.subtle) return
   try {
     const db = await openVaultDB()
     const wrapKey = await window.crypto.subtle.generateKey(
@@ -212,11 +196,7 @@ export async function saveSessionSecretKey(
     )
 
     const iv = window.crypto.getRandomValues(new Uint8Array(12))
-    const encryptedBuffer = await window.crypto.subtle.encrypt(
-      { name: "AES-GCM", iv },
-      wrapKey,
-      secretKey as any
-    )
+    const encryptedBuffer = await window.crypto.subtle.encrypt({ name: "AES-GCM", iv }, wrapKey, secretKey as any)
 
     const cipherBytes = new Uint8Array(encryptedBuffer)
     const payload = `${bytesToHex(iv)}:${bytesToHex(cipherBytes)}`
@@ -253,10 +233,7 @@ export async function saveSessionSecretKey(
       })
     }
   } catch (err) {
-    console.warn(
-      "[saveSessionSecretKey] Failed to wrap and save persistent session key:",
-      err
-    )
+    console.warn("[saveSessionSecretKey] Failed to wrap and save persistent session key:", err)
   }
 }
 
@@ -264,15 +241,8 @@ export async function saveSessionSecretKey(
  * Loads and decrypts the secret key using the non-extractable WebCrypto persistent wrapping key from IndexedDB.
  * Seamlessly unlocks across browser restarts when the user session is authenticated.
  */
-export async function loadSessionSecretKey(
-  userId?: string
-): Promise<Uint8Array | null> {
-  if (
-    typeof window === "undefined" ||
-    !window.indexedDB ||
-    !window.crypto?.subtle
-  )
-    return null
+export async function loadSessionSecretKey(userId?: string): Promise<Uint8Array | null> {
+  if (typeof window === "undefined" || !window.indexedDB || !window.crypto?.subtle) return null
   try {
     const db = await openVaultDB()
     const keyId = userId || "active"
@@ -313,18 +283,11 @@ export async function loadSessionSecretKey(
     const iv = hexToBytes(ivHex)
     const cipherBytes = hexToBytes(cipherHex)
 
-    const decryptedBuffer = await window.crypto.subtle.decrypt(
-      { name: "AES-GCM", iv },
-      record.key,
-      cipherBytes
-    )
+    const decryptedBuffer = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv }, record.key, cipherBytes)
 
     return new Uint8Array(decryptedBuffer)
   } catch (err) {
-    console.warn(
-      "[loadSessionSecretKey] Failed to unwrap persistent session key:",
-      err
-    )
+    console.warn("[loadSessionSecretKey] Failed to unwrap persistent session key:", err)
     return null
   }
 }
@@ -369,10 +332,7 @@ export async function clearSessionSecretKey(userId?: string): Promise<void> {
 /**
  * Persists encrypted PIN unlock data for fast client-side unlocking.
  */
-export async function savePinUnlockRecord(
-  userId: string,
-  pinData: PinUnlockData
-): Promise<void> {
+export async function savePinUnlockRecord(userId: string, pinData: PinUnlockData): Promise<void> {
   const db = await openVaultDB()
   return new Promise((resolve, reject) => {
     const tx = db.transaction(PIN_STORE_NAME, "readwrite")
@@ -386,9 +346,7 @@ export async function savePinUnlockRecord(
 /**
  * Retrieves encrypted PIN unlock data for a user.
  */
-export async function getPinUnlockRecord(
-  userId: string
-): Promise<PinUnlockData | null> {
+export async function getPinUnlockRecord(userId: string): Promise<PinUnlockData | null> {
   const db = await openVaultDB()
   return new Promise((resolve, reject) => {
     if (!db.objectStoreNames.contains(PIN_STORE_NAME)) {

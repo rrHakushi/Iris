@@ -1,22 +1,10 @@
 "use client"
 
 import { cn } from "cn"
-import {
-  composeRenderProps,
-  RadioGroup as RadioGroupPrimitive,
-  Radio as RadioPrimitive,
-  type RadioGroupProps,
-  type RadioProps,
-} from "react-aria-components"
+import { composeRenderProps, RadioGroup as RadioGroupPrimitive, Radio as RadioPrimitive, type RadioGroupProps, type RadioProps } from "react-aria-components"
 
 function RadioGroup({ className, ...props }: RadioGroupProps) {
-  return (
-    <RadioGroupPrimitive
-      data-slot="radio-group"
-      className={cn("grid w-full gap-3", className)}
-      {...props}
-    />
-  )
+  return <RadioGroupPrimitive data-slot="radio-group" className={cn("grid w-full gap-3", className)} {...props} />
 }
 
 function RadioGroupItem({ className, children, ...props }: RadioProps) {
@@ -31,13 +19,8 @@ function RadioGroupItem({ className, children, ...props }: RadioProps) {
     >
       {composeRenderProps(children, (children, { isSelected }) => (
         <>
-          <span
-            data-slot="radio-group-indicator"
-            className="flex size-4 items-center justify-center"
-          >
-            {isSelected && (
-              <span className="absolute start-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground rtl:translate-x-1/2 dark:size-2.5" />
-            )}
+          <span data-slot="radio-group-indicator" className="flex size-4 items-center justify-center">
+            {isSelected && <span className="absolute start-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground rtl:translate-x-1/2 dark:size-2.5" />}
           </span>
           {children}
         </>

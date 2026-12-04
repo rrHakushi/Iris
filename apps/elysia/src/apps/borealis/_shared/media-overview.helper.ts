@@ -3,11 +3,7 @@ import { prisma, and } from "@NamelessLiberty/db"
 import type { MediaType } from "@NamelessLiberty/db"
 
 /** Top 16 characters for a media overview (MAIN first). */
-export async function fetchTopCharacters(
-  mediaType: string,
-  id: number,
-  limit: number = BOREALIS_LIMITS.CHARACTER_PREVIEW
-) {
+export async function fetchTopCharacters(mediaType: string, id: number, limit: number = BOREALIS_LIMITS.CHARACTER_PREVIEW) {
   // media_character has one row per (character, voice actor), so rows != characters.
   // Collect DISTINCT characters: MAIN first, then fill remaining slots with the rest.
   const BATCH = 100
@@ -44,13 +40,7 @@ export async function fetchTopCharacters(
   const collect = async (main: boolean) => {
     for (let offset = 0; result.length < limit; offset += BATCH) {
       const rows = await prisma.orm.public.MediaCharacter.where((mc) =>
-        and(
-          mc.mediaType.eq(mediaType as MediaType),
-          mc.mediaId.eq(id),
-          main
-            ? mc.role.eq("MAIN" as Parameters<typeof mc.role.eq>[0])
-            : mc.role.neq("MAIN" as Parameters<typeof mc.role.neq>[0])
-        )
+        and(mc.mediaType.eq(mediaType as MediaType), mc.mediaId.eq(id), main ? mc.role.eq("MAIN" as Parameters<typeof mc.role.eq>[0]) : mc.role.neq("MAIN" as Parameters<typeof mc.role.neq>[0]))
       )
         .orderBy((mc) => mc.id.asc())
         .include("character")
@@ -118,31 +108,21 @@ function unwrap<T>(v: T | T[] | null | undefined): T[] {
 export function flattenGenres(
   rows:
     | Array<{
-        genre?:
-          | { id: number; name: string }
-          | Array<{ id: number; name: string }>
-          | null
+        genre?: { id: number; name: string } | Array<{ id: number; name: string }> | null
       }>
     | undefined
 ) {
-  return (rows || [])
-    .flatMap((g) => unwrap(g.genre))
-    .map((ge) => ({ id: ge.id, name: ge.name }))
+  return (rows || []).flatMap((g) => unwrap(g.genre)).map((ge) => ({ id: ge.id, name: ge.name }))
 }
 
 export function flattenTags(
   rows:
     | Array<{
-        tag?:
-          | { id: number; name: string }
-          | Array<{ id: number; name: string }>
-          | null
+        tag?: { id: number; name: string } | Array<{ id: number; name: string }> | null
       }>
     | undefined
 ) {
-  return (rows || [])
-    .flatMap((t) => unwrap(t.tag))
-    .map((te) => ({ id: te.id, name: te.name }))
+  return (rows || []).flatMap((t) => unwrap(t.tag)).map((te) => ({ id: te.id, name: te.name }))
 }
 
 /** Normalised similar/catalog item (spec fields only). */

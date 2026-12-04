@@ -11,10 +11,7 @@ describe("Docs Auto-Generator", () => {
     expect(first.brokenLinks).toBe(0)
 
     const repoRoot = path.resolve(import.meta.dir, "../../../..")
-    const sampleDoc = path.join(
-      repoRoot,
-      "Docs/apps/elysia/src/apps/eleuthia/auth/auth.ctrl.md"
-    )
+    const sampleDoc = path.join(repoRoot, "Docs/apps/elysia/src/apps/eleuthia/auth/auth.ctrl.md")
     expect(fs.existsSync(sampleDoc)).toBe(true)
 
     const content = fs.readFileSync(sampleDoc, "utf8")
@@ -23,18 +20,12 @@ describe("Docs Auto-Generator", () => {
 
     expect(first.irisPages).toBe(first.modules)
 
-    const manifestPath = path.join(
-      repoRoot,
-      "Docs/apps/elysia/iris-page/manifest.json"
-    )
+    const manifestPath = path.join(repoRoot, "Docs/apps/elysia/iris-page/manifest.json")
     expect(fs.existsSync(manifestPath)).toBe(true)
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"))
     expect(manifest.length).toBe(first.modules)
 
-    const irisSamplePath = path.join(
-      repoRoot,
-      "Docs/apps/elysia/iris-page/apps/eleuthia/auth/auth.ctrl.json"
-    )
+    const irisSamplePath = path.join(repoRoot, "Docs/apps/elysia/iris-page/apps/eleuthia/auth/auth.ctrl.json")
     expect(fs.existsSync(irisSamplePath)).toBe(true)
     const irisRaw = fs.readFileSync(irisSamplePath, "utf8")
     const irisDoc = JSON.parse(irisRaw)

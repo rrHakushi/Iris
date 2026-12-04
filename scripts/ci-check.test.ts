@@ -1,11 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import {
-  compareVersions,
-  evaluateCiPlan,
-  extractLatestReleaseVersion,
-  hasCommitFlag,
-  parseVersion,
-} from "./ci-check"
+import { compareVersions, evaluateCiPlan, extractLatestReleaseVersion, hasCommitFlag, parseVersion } from "./ci-check"
 
 describe("parseVersion & compareVersions", () => {
   test("parses 3-part and 4-part versions", () => {
@@ -30,21 +24,15 @@ describe("extractLatestReleaseVersion", () => {
       { tag_name: "nameless-liberty-v0.0.5", draft: false },
     ]
 
-    expect(extractLatestReleaseVersion(releases, "jellyborealis")).toBe(
-      "2.0.3.2"
-    )
-    expect(extractLatestReleaseVersion(releases, "nameless-liberty")).toBe(
-      "0.0.5"
-    )
+    expect(extractLatestReleaseVersion(releases, "jellyborealis")).toBe("2.0.3.2")
+    expect(extractLatestReleaseVersion(releases, "nameless-liberty")).toBe("0.0.5")
     expect(extractLatestReleaseVersion(releases, "other")).toBeNull()
   })
 })
 
 describe("hasCommitFlag", () => {
   test("matches commit flags case-insensitively", () => {
-    expect(hasCommitFlag("chore: sync schema [DB-UPDATE]", "[db-update]")).toBe(
-      true
-    )
+    expect(hasCommitFlag("chore: sync schema [DB-UPDATE]", "[db-update]")).toBe(true)
     expect(hasCommitFlag("fix: small tweak", "[rebuild all]")).toBe(false)
   })
 })

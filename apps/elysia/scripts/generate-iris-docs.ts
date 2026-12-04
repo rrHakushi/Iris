@@ -1,11 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
-import type {
-  AlgorithmStep,
-  FileAnalysis,
-  MethodDoc,
-  ModelSchemaField,
-} from "./generate-docs"
+import type { AlgorithmStep, FileAnalysis, MethodDoc, ModelSchemaField } from "./generate-docs"
 
 export interface IrisNode {
   type: string
@@ -58,10 +53,7 @@ interface IrisDocsContext {
   classByName: Map<string, FileAnalysis>
 }
 
-const _STEP_BADGE_STYLES: Record<
-  AlgorithmStep["kind"],
-  { variant: string; className: string }
-> = {
+const _STEP_BADGE_STYLES: Record<AlgorithmStep["kind"], { variant: string; className: string }> = {
   Sequence: {
     variant: "secondary",
     className: "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300",
@@ -76,33 +68,27 @@ const _STEP_BADGE_STYLES: Record<
   },
   Loop: {
     variant: "outline",
-    className:
-      "border-violet-500/40 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+    className: "border-violet-500/40 bg-violet-500/10 text-violet-700 dark:text-violet-300",
   },
   Switch: {
     variant: "outline",
-    className:
-      "border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
+    className: "border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
   },
   Case: {
     variant: "outline",
-    className:
-      "border-indigo-500/30 bg-indigo-500/5 text-indigo-700 dark:text-indigo-300",
+    className: "border-indigo-500/30 bg-indigo-500/5 text-indigo-700 dark:text-indigo-300",
   },
   Try: {
     variant: "outline",
-    className:
-      "border-teal-500/40 bg-teal-500/10 text-teal-700 dark:text-teal-300",
+    className: "border-teal-500/40 bg-teal-500/10 text-teal-700 dark:text-teal-300",
   },
   Catch: {
     variant: "outline",
-    className:
-      "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    className: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   },
   Warning: {
     variant: "outline",
-    className:
-      "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300",
+    className: "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300",
   },
   Error: {
     variant: "destructive",
@@ -110,13 +96,11 @@ const _STEP_BADGE_STYLES: Record<
   },
   VarDef: {
     variant: "outline",
-    className:
-      "border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
+    className: "border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
   },
   Return: {
     variant: "outline",
-    className:
-      "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    className: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   },
 }
 
@@ -124,8 +108,7 @@ const METHOD_BADGE_CLASS: Record<string, string> = {
   GET: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
   POST: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",
   PUT: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-  PATCH:
-    "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30",
+  PATCH: "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30",
   DELETE: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
 }
 
@@ -149,11 +132,7 @@ function buildContext(analyses: FileAnalysis[]): IrisDocsContext {
   return { byRel, schemaByName, classByName }
 }
 
-function resolveSchemaFields(
-  schemaRef: string | undefined,
-  file: FileAnalysis,
-  ctx: IrisDocsContext
-): ModelSchemaField | undefined {
+function resolveSchemaFields(schemaRef: string | undefined, file: FileAnalysis, ctx: IrisDocsContext): ModelSchemaField | undefined {
   if (!schemaRef) return undefined
   const local = file.modelSchemas.find((s) => s.schemaName === schemaRef)
   if (local) return local
@@ -169,11 +148,7 @@ function resolveSchemaFields(
   return ctx.schemaByName.get(schemaRef)
 }
 
-function findCalledMethodAlgorithm(
-  callName: string,
-  file: FileAnalysis,
-  ctx: IrisDocsContext
-): { owner: string; method: MethodDoc } | undefined {
+function findCalledMethodAlgorithm(callName: string, file: FileAnalysis, ctx: IrisDocsContext): { owner: string; method: MethodDoc } | undefined {
   const parts = callName.split(".")
   const methodName = parts.length > 1 ? parts[parts.length - 1] : callName
   const ownerHint = parts.length > 1 ? parts[0] : undefined
@@ -184,11 +159,7 @@ function findCalledMethodAlgorithm(
     if (!target) continue
 
     for (const exp of target.exports) {
-      if (
-        ownerHint &&
-        exp.name.toLowerCase() !== ownerHint.toLowerCase() &&
-        !imp.symbols.includes(exp.name)
-      ) {
+      if (ownerHint && exp.name.toLowerCase() !== ownerHint.toLowerCase() && !imp.symbols.includes(exp.name)) {
         continue
       }
       const method = exp.methods?.find((m) => m.name === methodName)
@@ -213,11 +184,7 @@ function findCalledMethodAlgorithm(
   return undefined
 }
 
-function parseErrorStep(
-  step: AlgorithmStep,
-  source: string,
-  parentCondition?: string
-): ErrorEntry {
+function parseErrorStep(step: AlgorithmStep, source: string, parentCondition?: string): ErrorEntry {
   // Expected title formats from generate-docs.ts extractThrowStep:
   // "Throws `BadRequest` (HTTP 400)" with step.detail = "\"Message\""
   // or "Throws `Error`" or Warning "Logs warning"
@@ -225,17 +192,13 @@ function parseErrorStep(
   let errorName = step.kind === "Warning" ? "Warning" : "Error"
   let message = step.detail || step.title
 
-  const throwsMatch = step.title.match(
-    /^Throws\s+`([^`]+)`(?:\s+\(HTTP\s+(\d{3})\))?/
-  )
+  const throwsMatch = step.title.match(/^Throws\s+`([^`]+)`(?:\s+\(HTTP\s+(\d{3})\))?/)
   if (throwsMatch) {
     errorName = throwsMatch[1] ?? errorName
     if (throwsMatch[2]) status = throwsMatch[2]
     message = step.detail || errorName
   } else {
-    const httpMatch = step.title.match(
-      /^HTTP\s+(\d{3})\s+([A-Za-z0-9_]+):\s*(.*)$/
-    )
+    const httpMatch = step.title.match(/^HTTP\s+(\d{3})\s+([A-Za-z0-9_]+):\s*(.*)$/)
     if (httpMatch) {
       status = httpMatch[1] ?? status
       errorName = httpMatch[2] ?? errorName
@@ -244,9 +207,7 @@ function parseErrorStep(
   }
 
   const trimmedMessage = message.replace(/^["'`]|["'`]$/g, "").trim()
-  const condition = parentCondition
-    ? `${parentCondition} (step ${step.number})`
-    : `Step ${step.number}`
+  const condition = parentCondition ? `${parentCondition} (step ${step.number})` : `Step ${step.number}`
 
   return {
     status,
@@ -258,17 +219,9 @@ function parseErrorStep(
   }
 }
 
-function collectErrorsFromSteps(
-  steps: AlgorithmStep[],
-  source: string,
-  out: ErrorEntry[],
-  parentCondition?: string
-) {
+function collectErrorsFromSteps(steps: AlgorithmStep[], source: string, out: ErrorEntry[], parentCondition?: string) {
   for (const step of steps) {
-    const nextCondition =
-      step.kind === "If" || step.kind === "Else" || step.kind === "Catch"
-        ? step.title
-        : parentCondition
+    const nextCondition = step.kind === "If" || step.kind === "Else" || step.kind === "Catch" ? step.title : parentCondition
 
     if (step.kind === "Error" || step.kind === "Warning") {
       out.push(parseErrorStep(step, source, parentCondition))
@@ -280,10 +233,7 @@ function collectErrorsFromSteps(
   }
 }
 
-function collectAllFileErrors(
-  file: FileAnalysis,
-  ctx: IrisDocsContext
-): ErrorEntry[] {
+function collectAllFileErrors(file: FileAnalysis, ctx: IrisDocsContext): ErrorEntry[] {
   const collected: ErrorEntry[] = []
 
   for (const route of file.routes) {
@@ -302,11 +252,7 @@ function collectAllFileErrors(
       collectErrorsFromSteps(exp.algorithm, exp.name, collected)
     }
     for (const method of exp.methods ?? []) {
-      collectErrorsFromSteps(
-        method.algorithm,
-        `${exp.name}.${method.name}`,
-        collected
-      )
+      collectErrorsFromSteps(method.algorithm, `${exp.name}.${method.name}`, collected)
     }
   }
 
@@ -321,17 +267,7 @@ function collectAllFileErrors(
 
 interface AlgoNodeJson {
   id: string
-  kind:
-    | "step"
-    | "sequence"
-    | "selection"
-    | "iteration"
-    | "warning"
-    | "error"
-    | "try_catch_finally"
-    | "var_def"
-    | "alg_call"
-    | "return"
+  kind: "step" | "sequence" | "selection" | "iteration" | "warning" | "error" | "try_catch_finally" | "var_def" | "alg_call" | "return"
   title?: string
   description?: string
   condition?: string
@@ -361,10 +297,7 @@ interface AlgoNodeJson {
   children?: AlgoNodeJson[]
 }
 
-function convertStepsToAlgoNodes(
-  steps: AlgorithmStep[],
-  idPrefix = "n"
-): AlgoNodeJson[] {
+function convertStepsToAlgoNodes(steps: AlgorithmStep[], idPrefix = "n"): AlgoNodeJson[] {
   const result: AlgoNodeJson[] = []
 
   for (let i = 0; i < steps.length; i++) {
@@ -385,9 +318,7 @@ function convertStepsToAlgoNodes(
         condition: step.title,
         ...(desc ? { description: desc } : {}),
         thenBranch: convertStepsToAlgoNodes(step.children, `${id}_then`),
-        elseBranch: hasElseSibling
-          ? convertStepsToAlgoNodes(next.children, `${id}_else`)
-          : [],
+        elseBranch: hasElseSibling ? convertStepsToAlgoNodes(next.children, `${id}_else`) : [],
         ...(payload ? { payload, payloadLanguage } : {}),
       })
       if (hasElseSibling) i++
@@ -424,9 +355,7 @@ function convertStepsToAlgoNodes(
         ...(desc ? { description: desc } : {}),
         catchVar: catchMatch?.[1] || "err",
         tryBlock: convertStepsToAlgoNodes(step.children, `${id}_try`),
-        catchBlock: hasCatchSibling
-          ? convertStepsToAlgoNodes(next.children, `${id}_catch`)
-          : [],
+        catchBlock: hasCatchSibling ? convertStepsToAlgoNodes(next.children, `${id}_catch`) : [],
         finallyBlock: [],
       } as AlgoNodeJson)
       if (hasCatchSibling) i++
@@ -455,14 +384,10 @@ function convertStepsToAlgoNodes(
         id,
         kind: step.kind === "Warning" ? "warning" : "error",
         code: parsed.errorName,
-        ...(step.kind === "Error" && !Number.isNaN(numericStatus)
-          ? { httpStatus: numericStatus }
-          : {}),
+        ...(step.kind === "Error" && !Number.isNaN(numericStatus) ? { httpStatus: numericStatus } : {}),
         message: parsed.message,
         ...(step.description ? { description: step.description } : {}),
-        ...(step.kind === "Warning" && payload
-          ? { payload, payloadLanguage }
-          : {}),
+        ...(step.kind === "Warning" && payload ? { payload, payloadLanguage } : {}),
       })
       continue
     }
@@ -499,20 +424,14 @@ function convertStepsToAlgoNodes(
       title: step.title,
       ...(desc ? { description: desc } : {}),
       ...(payload ? { payload, payloadLanguage } : {}),
-      ...(hasChildren
-        ? { children: convertStepsToAlgoNodes(step.children, `${id}_sub`) }
-        : {}),
+      ...(hasChildren ? { children: convertStepsToAlgoNodes(step.children, `${id}_sub`) } : {}),
     })
   }
 
   return result
 }
 
-function buildSectionHeader(
-  iconName: string,
-  title: string,
-  subtitle?: string
-): IrisNode {
+function buildSectionHeader(iconName: string, title: string, subtitle?: string): IrisNode {
   return {
     type: "div",
     props: {
@@ -547,11 +466,7 @@ function buildSectionHeader(
   }
 }
 
-function buildInputsOutputsSection(
-  file: FileAnalysis,
-  ctx: IrisDocsContext,
-  omitIfEmpty = false
-): IrisNode | null {
+function buildInputsOutputsSection(file: FileAnalysis, ctx: IrisDocsContext, omitIfEmpty = false): IrisNode | null {
   const rows: Array<{
     location: string
     field: string
@@ -560,8 +475,7 @@ function buildInputsOutputsSection(
   }> = []
 
   for (const route of file.routes) {
-    const routePrefix =
-      file.routes.length > 1 ? `${route.method} ${route.path} · ` : ""
+    const routePrefix = file.routes.length > 1 ? `${route.method} ${route.path} · ` : ""
     const specs: Array<{ label: string; ref?: string }> = [
       { label: `${routePrefix}Params`, ref: route.paramsRef },
       { label: `${routePrefix}Query`, ref: route.queryRef },
@@ -651,11 +565,7 @@ function buildInputsOutputsSection(
         type: "CardContent",
         props: { className: "pt-6" },
         children: [
-          buildSectionHeader(
-            "IconArrowsLeftRight",
-            "Inputs & Outputs",
-            `${rows.length} entries`
-          ),
+          buildSectionHeader("IconArrowsLeftRight", "Inputs & Outputs", `${rows.length} entries`),
           {
             type: "Table",
             children: [
@@ -709,16 +619,14 @@ function buildInputsOutputsSection(
                     {
                       type: "TableCell",
                       props: {
-                        className:
-                          "font-mono text-xs text-foreground text-start",
+                        className: "font-mono text-xs text-foreground text-start",
                       },
                       text: r.field,
                     },
                     {
                       type: "TableCell",
                       props: {
-                        className:
-                          "font-mono text-xs text-muted-foreground text-start break-all",
+                        className: "font-mono text-xs text-muted-foreground text-start break-all",
                       },
                       text: r.type,
                     },
@@ -733,18 +641,11 @@ function buildInputsOutputsSection(
   }
 }
 
-function buildSequenceSection(
-  file: FileAnalysis,
-  ctx: IrisDocsContext,
-  omitIfEmpty = false
-): IrisNode | null {
+function buildSequenceSection(file: FileAnalysis, ctx: IrisDocsContext, omitIfEmpty = false): IrisNode | null {
   const blocks: IrisNode[] = []
 
   for (const [rIdx, route] of file.routes.entries()) {
-    const routeAlgoSteps = convertStepsToAlgoNodes(
-      route.algorithm,
-      `route_${rIdx}`
-    )
+    const routeAlgoSteps = convertStepsToAlgoNodes(route.algorithm, `route_${rIdx}`)
     for (const call of route.calls) {
       const resolved = findCalledMethodAlgorithm(call, file, ctx)
       if (resolved) {
@@ -759,10 +660,7 @@ function buildSequenceSection(
           id: `svc_${rIdx}_${call.replace(/[^a-zA-Z0-9_]/g, "_")}`,
           kind: "sequence",
           title: `${resolved.owner} Flow`,
-          children: convertStepsToAlgoNodes(
-            resolved.method.algorithm,
-            `svc_${rIdx}_${call.replace(/[^a-zA-Z0-9_]/g, "_")}`
-          ),
+          children: convertStepsToAlgoNodes(resolved.method.algorithm, `svc_${rIdx}_${call.replace(/[^a-zA-Z0-9_]/g, "_")}`),
         })
       }
     }
@@ -812,10 +710,7 @@ function buildSequenceSection(
             id: `${file.relPath}-${exp.name}-${m.name}`,
             title: `${exp.name}.${m.name}(${m.params})`,
             description: m.doc || "Method execution sequence",
-            steps: convertStepsToAlgoNodes(
-              m.algorithm,
-              `m_${exp.name}_${m.name}`
-            ),
+            steps: convertStepsToAlgoNodes(m.algorithm, `m_${exp.name}_${m.name}`),
           },
         },
       })
@@ -851,10 +746,7 @@ function buildSequenceSection(
   }
 }
 
-function buildErrorListSection(
-  errors: ErrorEntry[],
-  omitIfEmpty = false
-): IrisNode | null {
+function buildErrorListSection(errors: ErrorEntry[], omitIfEmpty = false): IrisNode | null {
   if (errors.length === 0) {
     if (omitIfEmpty) return null
     return {
@@ -865,19 +757,14 @@ function buildErrorListSection(
           type: "CardContent",
           props: { className: "pt-6" },
           children: [
-            buildSectionHeader(
-              "IconAlertCircle",
-              "Error List & Messages",
-              "0 errors"
-            ),
+            buildSectionHeader("IconAlertCircle", "Error List & Messages", "0 errors"),
             {
               type: "Callout",
               props: {
                 variant: "info",
                 title: "No explicit error throws detected",
               },
-              children:
-                "This module does not throw explicit HTTP or domain errors in its analyzed AST paths.",
+              children: "This module does not throw explicit HTTP or domain errors in its analyzed AST paths.",
             },
           ],
         },
@@ -893,11 +780,7 @@ function buildErrorListSection(
         type: "CardContent",
         props: { className: "pt-6 space-y-3" },
         children: [
-          buildSectionHeader(
-            "IconAlertTriangle",
-            "Error List & Messages",
-            `${errors.length} documented`
-          ),
+          buildSectionHeader("IconAlertTriangle", "Error List & Messages", `${errors.length} documented`),
           {
             type: "Table",
             children: [
@@ -939,10 +822,7 @@ function buildErrorListSection(
                         {
                           type: "Badge",
                           props: {
-                            variant:
-                              err.kind === "Warning"
-                                ? "outline"
-                                : "destructive",
+                            variant: err.kind === "Warning" ? "outline" : "destructive",
                             className: "font-mono text-xs",
                           },
                           text: err.status,
@@ -959,8 +839,7 @@ function buildErrorListSection(
                     {
                       type: "TableCell",
                       props: {
-                        className:
-                          "font-mono text-xs text-foreground text-start",
+                        className: "font-mono text-xs text-foreground text-start",
                       },
                       text: err.message,
                     },
@@ -975,55 +854,32 @@ function buildErrorListSection(
   }
 }
 
-export type DocPageType =
-  | "controller"
-  | "service"
-  | "worker"
-  | "queue"
-  | "utils"
-  | "types"
-  | "classes"
-  | "functions"
-  | "module"
+export type DocPageType = "controller" | "service" | "worker" | "queue" | "utils" | "types" | "classes" | "functions" | "module"
 
-const DOC_PAGE_TYPE_META: Record<DocPageType, { label: string; icon: string }> =
-  {
-    controller: { label: "Controller", icon: "IconRoute" },
-    service: { label: "Service", icon: "IconCpu" },
-    worker: { label: "Worker", icon: "IconSettingsAutomation" },
-    queue: { label: "Queue", icon: "IconStack2" },
-    utils: { label: "Utils", icon: "IconTools" },
-    types: { label: "Types", icon: "IconBraces" },
-    classes: { label: "Class", icon: "IconBox" },
-    functions: { label: "Functions", icon: "IconFunction" },
-    module: { label: "Module", icon: "IconFileCode" },
-  }
+const DOC_PAGE_TYPE_META: Record<DocPageType, { label: string; icon: string }> = {
+  controller: { label: "Controller", icon: "IconRoute" },
+  service: { label: "Service", icon: "IconCpu" },
+  worker: { label: "Worker", icon: "IconSettingsAutomation" },
+  queue: { label: "Queue", icon: "IconStack2" },
+  utils: { label: "Utils", icon: "IconTools" },
+  types: { label: "Types", icon: "IconBraces" },
+  classes: { label: "Class", icon: "IconBox" },
+  functions: { label: "Functions", icon: "IconFunction" },
+  module: { label: "Module", icon: "IconFileCode" },
+}
 
 function detectDocPageType(file: FileAnalysis): DocPageType {
-  if (
-    file.routes.length > 0 ||
-    file.relPath.endsWith(".ctrl.ts") ||
-    file.relPath.endsWith(".controller.ts")
-  ) {
+  if (file.routes.length > 0 || file.relPath.endsWith(".ctrl.ts") || file.relPath.endsWith(".controller.ts")) {
     return "controller"
   }
   if (file.relPath.endsWith(".serv.ts")) return "service"
   if (file.relPath.endsWith(".wrk.ts")) return "worker"
   if (file.relPath.endsWith(".queue.ts")) return "queue"
-  if (
-    file.relPath.includes("/utils/") ||
-    file.relPath.endsWith(".util.ts") ||
-    file.relPath.endsWith(".utils.ts")
-  ) {
+  if (file.relPath.includes("/utils/") || file.relPath.endsWith(".util.ts") || file.relPath.endsWith(".utils.ts")) {
     return "utils"
   }
   const hasExports = file.exports.length > 0
-  if (
-    hasExports &&
-    file.exports.every(
-      (e) => e.kind === "type" || e.kind === "interface" || e.kind === "enum"
-    )
-  ) {
+  if (hasExports && file.exports.every((e) => e.kind === "type" || e.kind === "interface" || e.kind === "enum")) {
     return "types"
   }
   if (file.exports.some((e) => e.kind === "class")) return "classes"
@@ -1032,9 +888,7 @@ function detectDocPageType(file: FileAnalysis): DocPageType {
 }
 
 function buildTypesExportsSection(file: FileAnalysis): IrisNode | null {
-  const typeExports = file.exports.filter(
-    (e) => e.kind === "type" || e.kind === "interface" || e.kind === "enum"
-  )
+  const typeExports = file.exports.filter((e) => e.kind === "type" || e.kind === "interface" || e.kind === "enum")
   if (typeExports.length === 0) return null
 
   return {
@@ -1045,11 +899,7 @@ function buildTypesExportsSection(file: FileAnalysis): IrisNode | null {
         type: "CardContent",
         props: { className: "pt-6" },
         children: [
-          buildSectionHeader(
-            "IconBraces",
-            "Exported Types & Interfaces",
-            `${typeExports.length} exported`
-          ),
+          buildSectionHeader("IconBraces", "Exported Types & Interfaces", `${typeExports.length} exported`),
           {
             type: "Table",
             children: [
@@ -1101,8 +951,7 @@ function buildTypesExportsSection(file: FileAnalysis): IrisNode | null {
                     {
                       type: "TableCell",
                       props: {
-                        className:
-                          "font-mono text-xs font-medium text-foreground text-start",
+                        className: "font-mono text-xs font-medium text-foreground text-start",
                       },
                       text: e.name,
                     },
@@ -1124,30 +973,17 @@ function buildTypesExportsSection(file: FileAnalysis): IrisNode | null {
   }
 }
 
-function renderFileIrisPage(
-  file: FileAnalysis,
-  ctx: IrisDocsContext
-): IrisPageSchema {
+function renderFileIrisPage(file: FileAnalysis, ctx: IrisDocsContext): IrisPageSchema {
   const pageType = detectDocPageType(file)
   const pageMeta = DOC_PAGE_TYPE_META[pageType]
   const primaryRoute = file.routes[0]
   const routePaths = file.routes.map((r) => r.path)
   const methods = Array.from(new Set(file.routes.map((r) => r.method)))
-  const pathname = primaryRoute
-    ? primaryRoute.path
-    : `apps/elysia/src/${file.relPath}`
+  const pathname = primaryRoute ? primaryRoute.path : `apps/elysia/src/${file.relPath}`
 
-  const summaries = file.routes
-    .map((r) => r.summary)
-    .filter(Boolean) as string[]
-  const descriptions = file.routes
-    .map((r) => r.description)
-    .filter(Boolean) as string[]
-  const title =
-    summaries[0] ||
-    (primaryRoute
-      ? `${primaryRoute.method} ${primaryRoute.path}`
-      : path.posix.basename(file.relPath, ".ts"))
+  const summaries = file.routes.map((r) => r.summary).filter(Boolean) as string[]
+  const descriptions = file.routes.map((r) => r.description).filter(Boolean) as string[]
+  const title = summaries[0] || (primaryRoute ? `${primaryRoute.method} ${primaryRoute.path}` : path.posix.basename(file.relPath, ".ts"))
   const description = descriptions[0] || ""
 
   const errors = collectAllFileErrors(file, ctx)
@@ -1170,8 +1006,7 @@ function renderFileIrisPage(
             {
               type: "code",
               props: {
-                className:
-                  "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground",
+                className: "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground",
               },
               text: r.path,
             },
@@ -1181,8 +1016,7 @@ function renderFileIrisPage(
           {
             type: "code",
             props: {
-              className:
-                "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground",
+              className: "rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground",
             },
             text: `apps/elysia/src/${file.relPath}`,
           },
@@ -1243,8 +1077,7 @@ function renderFileIrisPage(
               {
                 type: "div",
                 props: {
-                  className:
-                    "text-xs font-semibold uppercase tracking-wider text-muted-foreground",
+                  className: "text-xs font-semibold uppercase tracking-wider text-muted-foreground",
                 },
                 text: "Pathname",
               },
@@ -1259,8 +1092,7 @@ function renderFileIrisPage(
           {
             type: "div",
             props: {
-              className:
-                "rounded-xl border border-border/60 bg-muted/20 p-3 text-start space-y-2",
+              className: "rounded-xl border border-border/60 bg-muted/20 p-3 text-start space-y-2",
             },
             children: [
               {
@@ -1294,13 +1126,9 @@ function renderFileIrisPage(
                             key: `caller-${idx}`,
                             props: {
                               href: `/docs/${c.fromRelPath.replace(/\.tsx?$/, "")}`,
-                              className:
-                                "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary",
+                              className: "inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-foreground transition-colors hover:border-primary/50 hover:text-primary",
                             },
-                            text:
-                              c.symbols.length > 0
-                                ? `${c.fromRelPath} (${c.symbols.join(", ")})`
-                                : c.fromRelPath,
+                            text: c.symbols.length > 0 ? `${c.fromRelPath} (${c.symbols.join(", ")})` : c.fromRelPath,
                           })),
                         ...file.extendedBy
                           .filter((s) => !s.relPath.includes(".model."))
@@ -1309,8 +1137,7 @@ function renderFileIrisPage(
                             key: `sub-${idx}`,
                             props: {
                               href: `/docs/${s.relPath.replace(/\.tsx?$/, "")}`,
-                              className:
-                                "inline-flex items-center gap-1 rounded-md border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] text-sky-700 dark:text-sky-300 transition-colors hover:opacity-80",
+                              className: "inline-flex items-center gap-1 rounded-md border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] text-sky-700 dark:text-sky-300 transition-colors hover:opacity-80",
                             },
                             text: `${s.name} (${s.relPath})`,
                           })),
@@ -1371,10 +1198,7 @@ function renderFileIrisPage(
   }
 }
 
-function pruneStaleJsonDocs(
-  outDir: string,
-  expectedRelPaths: Set<string>
-): number {
+function pruneStaleJsonDocs(outDir: string, expectedRelPaths: Set<string>): number {
   let pruned = 0
   if (!fs.existsSync(outDir)) return pruned
 
@@ -1397,10 +1221,7 @@ function pruneStaleJsonDocs(
   return pruned
 }
 
-export function writeIrisDocs(
-  analyses: FileAnalysis[],
-  outDir: string
-): { count: number; pruned: number } {
+export function writeIrisDocs(analyses: FileAnalysis[], outDir: string): { count: number; pruned: number } {
   const ctx = buildContext(analyses)
   const expectedRelPaths = new Set<string>(["manifest.json"])
   const manifest: IrisManifestEntry[] = []
@@ -1430,11 +1251,7 @@ export function writeIrisDocs(
   }
 
   manifest.sort((a, b) => a.slug.localeCompare(b.slug))
-  fs.writeFileSync(
-    path.join(outDir, "manifest.json"),
-    JSON.stringify(manifest, null, 2) + "\n",
-    "utf8"
-  )
+  fs.writeFileSync(path.join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8")
 
   const pruned = pruneStaleJsonDocs(outDir, expectedRelPaths)
   return { count: manifest.length, pruned }

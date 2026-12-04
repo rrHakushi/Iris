@@ -47,11 +47,7 @@ const METRIC_UNITS = [
  * formatNumber(1200, 3)             // "999+"
  * ```
  */
-export function formatNumber(
-  value: number,
-  lengthOrOptions: number | FormatNumberOptions = 2,
-  mode: NumberFormatMode = "cap"
-): string {
+export function formatNumber(value: number, lengthOrOptions: number | FormatNumberOptions = 2, mode: NumberFormatMode = "cap"): string {
   if (value === null || value === undefined || isNaN(value)) {
     return "0"
   }
@@ -85,9 +81,7 @@ export function formatNumber(
     }
 
     // Number is less than 1,000
-    return value % 1 === 0
-      ? value.toString()
-      : value.toFixed(decimals).replace(/\.0+$/, "")
+    return value % 1 === 0 ? value.toString() : value.toFixed(decimals).replace(/\.0+$/, "")
   }
 
   // 2. Cap / Badge Mode (e.g. length 2: max 99 -> "99+", length 3: max 999 -> "999+")
@@ -105,9 +99,7 @@ export function formatNumber(
     }
 
     // Handle integers vs floating point within range
-    return value % 1 === 0
-      ? value.toString()
-      : Number(value.toFixed(decimals)).toString()
+    return value % 1 === 0 ? value.toString() : Number(value.toFixed(decimals)).toString()
   }
 
   // 3. Raw mode
@@ -124,9 +116,6 @@ export function formatBadgeNumber(value: number, length: number = 2): string {
 /**
  * Shorthand helper for compact metric formatting: returns "1.5K", "2.5M", etc.
  */
-export function formatCompactNumber(
-  value: number,
-  decimals: number = 1
-): string {
+export function formatCompactNumber(value: number, decimals: number = 1): string {
   return formatNumber(value, { mode: "compact", decimals })
 }

@@ -9,21 +9,16 @@ export const KiroshiSearchModel = {
     category: t.Optional(
       t.String({
         default: "general",
-        description:
-          "Search category (general, images, videos, news, map, music, it, science, files, social_media)",
+        description: "Search category (general, images, videos, news, map, music, it, science, files, social_media)",
       })
     ),
-    pageno: t.Optional(
-      t.String({ default: "1", description: "Page number for pagination" })
-    ),
+    pageno: t.Optional(t.String({ default: "1", description: "Page number for pagination" })),
     time_range: t.Optional(
       t.String({
         description: "Time range filter (e.g. day, week, month, year)",
       })
     ),
-    language: t.Optional(
-      t.String({ default: "auto", description: "Language code" })
-    ),
+    language: t.Optional(t.String({ default: "auto", description: "Language code" })),
     safesearch: t.Optional(
       t.String({
         description: "SafeSearch level: 0 (off), 1 (moderate), 2 (strict)",
@@ -31,8 +26,7 @@ export const KiroshiSearchModel = {
     ),
     isPrivate: t.Optional(
       t.String({
-        description:
-          'Set to "true" to omit saving this query to search history',
+        description: 'Set to "true" to omit saving this query to search history',
       })
     ),
   }),
@@ -41,9 +35,7 @@ export const KiroshiSearchModel = {
     title: t.String({ description: "Result title" }),
     url: t.String({ description: "Destination web URL" }),
     content: t.String({ description: "Snippet summary or address text" }),
-    engine: t.Optional(
-      t.String({ description: "Primary backend search engine source" })
-    ),
+    engine: t.Optional(t.String({ description: "Primary backend search engine source" })),
     engines: t.Optional(
       t.Array(t.String(), {
         description: "Aggregated search engines contributing this result",
@@ -179,8 +171,7 @@ export const KiroshiSearchModel = {
   tooManyRequestsError: t.Object(
     {
       type: t.String({
-        description:
-          'Slug identifying rate limit exceeded ("too-many-requests")',
+        description: 'Slug identifying rate limit exceeded ("too-many-requests")',
       }),
       title: t.String({ description: 'Short summary ("Too Many Requests")' }),
       status: t.Literal(HTTP_STATUS.TOO_MANY_REQUESTS, {
@@ -205,8 +196,7 @@ export const KiroshiSearchModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "SearXNG upstream connection or response failure explanation",
+        description: "SearXNG upstream connection or response failure explanation",
       }),
       code: t.String({ description: 'Machine-readable token ("bad-gateway")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -226,8 +216,7 @@ export const KiroshiSearchModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -237,7 +226,5 @@ export const KiroshiSearchModel = {
 } as const
 
 export type KiroshiSearchModel = {
-  [k in keyof typeof KiroshiSearchModel]: UnwrapSchema<
-    (typeof KiroshiSearchModel)[k]
-  >
+  [k in keyof typeof KiroshiSearchModel]: UnwrapSchema<(typeof KiroshiSearchModel)[k]>
 }

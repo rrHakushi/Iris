@@ -66,19 +66,11 @@ export const eleuthiaBackupCodes = new Elysia({
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaBackupCodesModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaBackupCodesModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaBackupCodesModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaBackupCodesModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaBackupCodesModel.validationError,
       },
     },
-    async ({
-      body,
-      session: userSession,
-      cookie: { session: sessionCookie },
-    }) => {
-      const res = await EleuthiaBackupCodesServ.verifyCode(
-        userSession.user?.id,
-        body
-      )
+    async ({ body, session: userSession, cookie: { session: sessionCookie } }) => {
+      const res = await EleuthiaBackupCodesServ.verifyCode(userSession.user?.id, body)
       if (res.token && sessionCookie) {
         const { isSecure, cookieDomain } = getDomainConfig()
         sessionCookie.set({

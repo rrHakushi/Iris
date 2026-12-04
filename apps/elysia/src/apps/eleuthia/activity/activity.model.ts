@@ -186,7 +186,5 @@ export const EleuthiaActivityModel = {
 } as const
 
 export type EleuthiaActivityModel = {
-  [k in keyof typeof EleuthiaActivityModel]: UnwrapSchema<
-    (typeof EleuthiaActivityModel)[k]
-  >
+  [k in keyof typeof EleuthiaActivityModel]: UnwrapSchema<(typeof EleuthiaActivityModel)[k]>
 }

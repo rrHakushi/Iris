@@ -1,13 +1,6 @@
 import { prisma } from "@NamelessLiberty/db"
 import { BaseMediaStatsService } from "./_base/base-stats.serv"
-import {
-  BOREALIS_LIMITS,
-  BOREALIS_LIST_STATS,
-  BOREALIS_MATH,
-  BOREALIS_TIME,
-  BOREALIS_USER_STATS,
-  DAYS_OF_WEEK_ORDER,
-} from "../constants"
+import { BOREALIS_LIMITS, BOREALIS_LIST_STATS, BOREALIS_MATH, BOREALIS_TIME, BOREALIS_USER_STATS, DAYS_OF_WEEK_ORDER } from "../constants"
 import { CACHE_TTL, MATH, TIME } from "../../../constants"
 import { cache } from "../../../core/utils/cache"
 
@@ -175,15 +168,10 @@ function resolveDateRange(period?: PeriodFilter): {
   }
 
   if (period.quarter) {
-    const q = Math.max(
-      1,
-      Math.min(BOREALIS_TIME.QUARTERS_PER_YEAR, period.quarter)
-    )
+    const q = Math.max(1, Math.min(BOREALIS_TIME.QUARTERS_PER_YEAR, period.quarter))
     const startMonth = (q - 1) * BOREALIS_TIME.MONTHS_PER_QUARTER
     const start = new Date(Date.UTC(year, startMonth, 1, 0, 0, 0))
-    const end = new Date(
-      Date.UTC(year, startMonth + BOREALIS_TIME.MONTHS_PER_QUARTER, 1, 0, 0, 0)
-    )
+    const end = new Date(Date.UTC(year, startMonth + BOREALIS_TIME.MONTHS_PER_QUARTER, 1, 0, 0, 0))
     return { start, end }
   }
 
@@ -192,19 +180,11 @@ function resolveDateRange(period?: PeriodFilter): {
   return { start, end }
 }
 
-function resolveEntryDate(
-  completedAt: Date | null,
-  startedAt: Date | null,
-  createdAt: Date
-): Date {
+function resolveEntryDate(completedAt: Date | null, startedAt: Date | null, createdAt: Date): Date {
   return completedAt ?? startedAt ?? createdAt
 }
 
-function isDateInRange(
-  date: Date,
-  start: Date | null,
-  end: Date | null
-): boolean {
+function isDateInRange(date: Date, start: Date | null, end: Date | null): boolean {
   if (!start && !end) return true
   const time = date.getTime()
   if (start && time < start.getTime()) return false
@@ -212,34 +192,21 @@ function isDateInRange(
   return true
 }
 
-export function normalizeScoreTo10(
-  s: number | null | undefined
-): number | null {
+export function normalizeScoreTo10(s: number | null | undefined): number | null {
   if (s === null || s === undefined || s <= 0) return null
   const normalized = s > MATH.SCORE_SCALE_MAX ? s / MATH.SCORE_SCALE_MAX : s
-  return Math.min(
-    MATH.SCORE_SCALE_MAX,
-    Math.max(
-      BOREALIS_USER_STATS.MIN_NORMALIZED_SCORE,
-      Math.round(normalized * MATH.PERCENT) / MATH.PERCENT
-    )
-  )
+  return Math.min(MATH.SCORE_SCALE_MAX, Math.max(BOREALIS_USER_STATS.MIN_NORMALIZED_SCORE, Math.round(normalized * MATH.PERCENT) / MATH.PERCENT))
 }
 
 function calculateMeanAndStdDev(scores: number[]): {
   mean: number
   stdDev: number
 } {
-  const normalizedScores = scores
-    .map(normalizeScoreTo10)
-    .filter((s): s is number => s !== null && s > 0)
+  const normalizedScores = scores.map(normalizeScoreTo10).filter((s): s is number => s !== null && s > 0)
   if (normalizedScores.length === 0) return { mean: 0, stdDev: 0 }
   const sum = normalizedScores.reduce((a, b) => a + b, 0)
-  const mean =
-    Math.round((sum / normalizedScores.length) * MATH.PERCENT) / MATH.PERCENT
-  const variance =
-    normalizedScores.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) /
-    normalizedScores.length
+  const mean = Math.round((sum / normalizedScores.length) * MATH.PERCENT) / MATH.PERCENT
+  const variance = normalizedScores.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / normalizedScores.length
   const stdDev = Math.round(Math.sqrt(variance) * MATH.PERCENT) / MATH.PERCENT
   return { mean, stdDev }
 }
@@ -280,44 +247,28 @@ function buildScoreDistribution(rawScores: (number | null)[]): {
   return { scores, unratedCount }
 }
 
-function buildDistribution(
-  counts: Record<string, number>,
-  total: number
-): DistributionItem[] {
+function buildDistribution(counts: Record<string, number>, total: number): DistributionItem[] {
   return Object.entries(counts)
     .filter(([_, count]) => count > 0)
     .map(([name, count]) => ({
       name,
       count,
-      percentage:
-        total > 0
-          ? Math.round(
-              (count / total) * BOREALIS_LIST_STATS.PERCENT_SCALE_FACTOR
-            ) / BOREALIS_LIST_STATS.PERCENT_ROUND_DIVISOR
-          : 0,
+      percentage: total > 0 ? Math.round((count / total) * BOREALIS_LIST_STATS.PERCENT_SCALE_FACTOR) / BOREALIS_LIST_STATS.PERCENT_ROUND_DIVISOR : 0,
     }))
     .sort((a, b) => b.count - a.count)
 }
 
 function getISOWeekNumber(d: Date): number {
-  const date = new Date(
-    Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
-  )
+  const date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
   const dayNum = date.getUTCDay() || TIME.DAYS_PER_WEEK
   date.setUTCDate(date.getUTCDate() + BOREALIS_LIMITS.ISO_WEEK_OFFSET - dayNum)
   const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1))
-  return Math.ceil(
-    ((date.getTime() - yearStart.getTime()) / TIME.MS_PER_DAY + 1) /
-      TIME.DAYS_PER_WEEK
-  )
+  return Math.ceil(((date.getTime() - yearStart.getTime()) / TIME.MS_PER_DAY + 1) / TIME.DAYS_PER_WEEK)
 }
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
-function buildWeeklyAndDailyActivity(
-  weeklyActivityMap: Record<string, number>,
-  dayOfWeekMap: Record<number, number>
-) {
+function buildWeeklyAndDailyActivity(weeklyActivityMap: Record<string, number>, dayOfWeekMap: Record<number, number>) {
   const weeklyActivity: WeeklyActivityItem[] = Object.entries(weeklyActivityMap)
     .map(([k, count]) => {
       const [y, w] = k.split("-").map(Number)
@@ -339,14 +290,8 @@ function recordActivityBuckets(
   score: number | null | undefined,
   minutes: number,
   releaseYear: number | null | undefined,
-  releaseYearMap: Record<
-    number,
-    { titles: number; scores: number[]; minutes: number }
-  >,
-  activityYearMap: Record<
-    number,
-    { titles: number; scores: number[]; minutes: number }
-  >,
+  releaseYearMap: Record<number, { titles: number; scores: number[]; minutes: number }>,
+  activityYearMap: Record<number, { titles: number; scores: number[]; minutes: number }>,
   monthlyActivityMap: Record<string, number>,
   weeklyActivityMap: Record<string, number>,
   dayOfWeekMap: Record<number, number>
@@ -375,22 +320,15 @@ function recordActivityBuckets(
   monthlyActivityMap[monthKey] = (monthlyActivityMap[monthKey] ?? 0) + 1
   const weekKey = `${actYear}-${getISOWeekNumber(entryDate)}`
   weeklyActivityMap[weekKey] = (weeklyActivityMap[weekKey] ?? 0) + 1
-  dayOfWeekMap[entryDate.getUTCDay()] =
-    (dayOfWeekMap[entryDate.getUTCDay()] ?? 0) + 1
+  dayOfWeekMap[entryDate.getUTCDay()] = (dayOfWeekMap[entryDate.getUTCDay()] ?? 0) + 1
 }
 
 function recordGenreAndCreatorMaps(
-  genres:
-    | Array<{ name?: string | null; genre?: { name?: string | null } | null }>
-    | null
-    | undefined,
+  genres: Array<{ name?: string | null; genre?: { name?: string | null } | null }> | null | undefined,
   creators: string[],
   score: number | null | undefined,
   minutes: number,
-  genreMap: Record<
-    string,
-    { count: number; scores: number[]; minutes: number }
-  >,
+  genreMap: Record<string, { count: number; scores: number[]; minutes: number }>,
   creatorMap: Record<string, { count: number; scores: number[] }>
 ) {
   for (const g of genres ?? []) {
@@ -417,84 +355,45 @@ function recordGenreAndCreatorMaps(
   }
 }
 
-function formatYearGraph(
-  yearMap: Record<number, { titles: number; scores: number[]; minutes: number }>
-): YearGraphItem[] {
+function formatYearGraph(yearMap: Record<number, { titles: number; scores: number[]; minutes: number }>): YearGraphItem[] {
   return Object.entries(yearMap)
     .map(([yStr, node]) => {
       const year = Number(yStr)
-      const mScore =
-        node.scores.length > 0
-          ? Math.round(
-              (node.scores.reduce((a, b) => a + b, 0) / node.scores.length) *
-                BOREALIS_MATH.ONE_DECIMAL_FACTOR
-            ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          : 0
+      const mScore = node.scores.length > 0 ? Math.round((node.scores.reduce((a, b) => a + b, 0) / node.scores.length) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : 0
       return {
         year,
         titles: node.titles,
         meanScore: mScore,
-        hours:
-          Math.round(
-            (node.minutes / TIME.MINUTES_PER_HOUR) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        hours: Math.round((node.minutes / TIME.MINUTES_PER_HOUR) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
       }
     })
     .sort((a, b) => a.year - b.year)
 }
 
-function formatTopGenres(
-  genreMap: Record<
-    string,
-    { count: number; scores: number[]; minutes: number }
-  >,
-  limit: number
-): TopGenreItem[] {
+function formatTopGenres(genreMap: Record<string, { count: number; scores: number[]; minutes: number }>, limit: number): TopGenreItem[] {
   return Object.entries(genreMap)
     .map(([genre, data]) => ({
       genre,
       count: data.count,
-      meanScore:
-        data.scores.length > 0
-          ? Math.round(
-              (data.scores.reduce((a, b) => a + b, 0) / data.scores.length) *
-                BOREALIS_MATH.ONE_DECIMAL_FACTOR
-            ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          : 0,
-      hours:
-        Math.round(
-          (data.minutes / TIME.MINUTES_PER_HOUR) *
-            BOREALIS_MATH.ONE_DECIMAL_FACTOR
-        ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+      meanScore: data.scores.length > 0 ? Math.round((data.scores.reduce((a, b) => a + b, 0) / data.scores.length) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : 0,
+      hours: Math.round((data.minutes / TIME.MINUTES_PER_HOUR) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
     }))
     .sort((a, b) => b.count - a.count)
     .slice(0, limit)
 }
 
-function formatTopCreators(
-  creatorMap: Record<string, { count: number; scores: number[] }>,
-  limit: number
-): TopCreatorItem[] {
+function formatTopCreators(creatorMap: Record<string, { count: number; scores: number[] }>, limit: number): TopCreatorItem[] {
   return Object.entries(creatorMap)
     .map(([name, data]) => ({
       name,
       count: data.count,
-      meanScore:
-        data.scores.length > 0
-          ? Math.round(
-              (data.scores.reduce((a, b) => a + b, 0) / data.scores.length) *
-                BOREALIS_MATH.ONE_DECIMAL_FACTOR
-            ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          : 0,
+      meanScore: data.scores.length > 0 ? Math.round((data.scores.reduce((a, b) => a + b, 0) / data.scores.length) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : 0,
     }))
     .sort((a, b) => b.count - a.count)
     .slice(0, limit)
 }
 
-function formatMonthlyActivity(
-  monthlyActivityMap: Record<string, number>
-): MonthlyActivityItem[] {
+function formatMonthlyActivity(monthlyActivityMap: Record<string, number>): MonthlyActivityItem[] {
   return Object.entries(monthlyActivityMap)
     .map(([key, count]) => {
       const [y, m] = key.split("-").map(Number)
@@ -533,13 +432,7 @@ function buildPeriodRewind<
       }
     })
 
-  const completedWithDates = filteredEntries
-    .filter((e) => e.status === "COMPLETED")
-    .sort(
-      (a, b) =>
-        (a.completedAt ?? a.createdAt).getTime() -
-        (b.completedAt ?? b.createdAt).getTime()
-    )
+  const completedWithDates = filteredEntries.filter((e) => e.status === "COMPLETED").sort((a, b) => (a.completedAt ?? a.createdAt).getTime() - (b.completedAt ?? b.createdAt).getTime())
   const first = completedWithDates[0]
   const last = completedWithDates[completedWithDates.length - 1]
   let busiestMonth: string | null = null
@@ -583,12 +476,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     return MediaStatsService.instance
   }
 
-  private async buildStatsCacheKey(
-    userId: string,
-    domain: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<string> {
+  private async buildStatsCacheKey(userId: string, domain: string, isOwner: boolean, period?: PeriodFilter): Promise<string> {
     const ver = await cache.get<number>(`iris:stats:ver:${userId}`)
     return `iris:stats:v${typeof ver === "number" ? ver : 0}:${userId}:${domain}:${period?.year ?? "all"}:${period?.quarter ?? "all"}:${period?.month ?? "all"}:${isOwner ? "1" : "0"}`
   }
@@ -596,11 +484,7 @@ export class MediaStatsService extends BaseMediaStatsService {
   /**
    * Calculates comprehensive stats for user's anime list.
    */
-  private async fetchAnimeStatsEntries(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ) {
+  private async fetchAnimeStatsEntries(userId: string, isOwner: boolean, period?: PeriodFilter) {
     const { start, end } = resolveDateRange(period)
     const isPeriodFiltered = Boolean(start || end)
 
@@ -612,22 +496,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const entries = await q
       .include("anime", (a) =>
         a
-          .select(
-            "id",
-            "titlePrimary",
-            "coverImage",
-            "episodeCount",
-            "episodeDuration",
-            "format",
-            "countryOfOrigin",
-            "startDateYear"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-          .include("studios", (s) =>
-            s.include("studio", (st) => st.select("name"))
-          )
+          .select("id", "titlePrimary", "coverImage", "episodeCount", "episodeDuration", "format", "countryOfOrigin", "startDateYear")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("name")))
+          .include("studios", (s) => s.include("studio", (st) => st.select("name")))
       )
       .all()
 
@@ -655,18 +526,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const formatCounts: Record<string, number> = {}
     const statusCounts: Record<string, number> = {}
     const countryCounts: Record<string, number> = {}
-    const releaseYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const activityYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const genreMap: Record<
-      string,
-      { count: number; scores: number[]; minutes: number }
-    > = {}
+    const releaseYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const activityYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const genreMap: Record<string, { count: number; scores: number[]; minutes: number }> = {}
     const studioMap: Record<string, { count: number; scores: number[] }> = {}
     const monthlyActivityMap: Record<string, number> = {}
     const weeklyActivityMap: Record<string, number> = {}
@@ -705,12 +567,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private stepAnimeAcc(
-    e: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchAnimeStatsEntries>
-    >["filteredEntries"][number],
-    acc: ReturnType<typeof MediaStatsService.prototype.initAnimeAcc>
-  ) {
+  private stepAnimeAcc(e: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchAnimeStatsEntries>>["filteredEntries"][number], acc: ReturnType<typeof MediaStatsService.prototype.initAnimeAcc>) {
     const status = e.status
     acc.statusCounts[status] = (acc.statusCounts[status] ?? 0) + 1
 
@@ -725,12 +582,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     acc.totalEpisodesWatched += progress * (rewatched + 1)
 
     const anime = e.anime
-    const duration =
-      anime?.episodeDuration && anime.episodeDuration > 0
-        ? anime.episodeDuration
-        : anime?.format === "MOVIE"
-          ? BOREALIS_TIME.DEFAULT_MOVIE_MINUTES
-          : BOREALIS_TIME.DEFAULT_ANIME_EPISODE_MINUTES
+    const duration = anime?.episodeDuration && anime.episodeDuration > 0 ? anime.episodeDuration : anime?.format === "MOVIE" ? BOREALIS_TIME.DEFAULT_MOVIE_MINUTES : BOREALIS_TIME.DEFAULT_ANIME_EPISODE_MINUTES
 
     const entryWatchedMinutes = progress * duration * (rewatched + 1)
     acc.totalTimeMinutes += entryWatchedMinutes
@@ -754,34 +606,19 @@ export class MediaStatsService extends BaseMediaStatsService {
 
     const totalEps = anime?.episodeCount || progress || 1
     if (totalEps <= 1) {
-      acc.lengthBuckets["Movie / Special (1 ep)"] =
-        (acc.lengthBuckets["Movie / Special (1 ep)"] ?? 0) + 1
+      acc.lengthBuckets["Movie / Special (1 ep)"] = (acc.lengthBuckets["Movie / Special (1 ep)"] ?? 0) + 1
     } else if (totalEps <= BOREALIS_LIST_STATS.ANIME_SHORT_EPISODES) {
-      acc.lengthBuckets["Short (2–13 eps)"] =
-        (acc.lengthBuckets["Short (2–13 eps)"] ?? 0) + 1
+      acc.lengthBuckets["Short (2–13 eps)"] = (acc.lengthBuckets["Short (2–13 eps)"] ?? 0) + 1
     } else if (totalEps <= BOREALIS_LIST_STATS.ANIME_MEDIUM_EPISODES) {
-      acc.lengthBuckets["Standard (14–26 eps)"] =
-        (acc.lengthBuckets["Standard (14–26 eps)"] ?? 0) + 1
+      acc.lengthBuckets["Standard (14–26 eps)"] = (acc.lengthBuckets["Standard (14–26 eps)"] ?? 0) + 1
     } else if (totalEps <= BOREALIS_TIME.WEEKS_PER_YEAR) {
-      acc.lengthBuckets["Long (27–52 eps)"] =
-        (acc.lengthBuckets["Long (27–52 eps)"] ?? 0) + 1
+      acc.lengthBuckets["Long (27–52 eps)"] = (acc.lengthBuckets["Long (27–52 eps)"] ?? 0) + 1
     } else {
-      acc.lengthBuckets["Massive (53+ eps)"] =
-        (acc.lengthBuckets["Massive (53+ eps)"] ?? 0) + 1
+      acc.lengthBuckets["Massive (53+ eps)"] = (acc.lengthBuckets["Massive (53+ eps)"] ?? 0) + 1
     }
 
     const entryDate = resolveEntryDate(e.completedAt, e.startedAt, e.createdAt)
-    recordActivityBuckets(
-      entryDate,
-      e.score,
-      entryWatchedMinutes,
-      anime?.startDateYear,
-      acc.releaseYearMap,
-      acc.activityYearMap,
-      acc.monthlyActivityMap,
-      acc.weeklyActivityMap,
-      acc.dayOfWeekMap
-    )
+    recordActivityBuckets(entryDate, e.score, entryWatchedMinutes, anime?.startDateYear, acc.releaseYearMap, acc.activityYearMap, acc.monthlyActivityMap, acc.weeklyActivityMap, acc.dayOfWeekMap)
     const studioNames = Array.from(
       new Set(
         (
@@ -806,11 +643,7 @@ export class MediaStatsService extends BaseMediaStatsService {
       acc.studioMap
     )
   }
-  private accumulateAnimeStats(
-    filteredEntries: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchAnimeStatsEntries>
-    >["filteredEntries"]
-  ) {
+  private accumulateAnimeStats(filteredEntries: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchAnimeStatsEntries>>["filteredEntries"]) {
     const acc = this.initAnimeAcc()
     for (const e of filteredEntries) {
       this.stepAnimeAcc(e, acc)
@@ -818,13 +651,8 @@ export class MediaStatsService extends BaseMediaStatsService {
     return acc
   }
 
-  private async computeAnimeStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const { isPeriodFiltered, filteredEntries } =
-      await this.fetchAnimeStatsEntries(userId, isOwner, period)
+  private async computeAnimeStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const { isPeriodFiltered, filteredEntries } = await this.fetchAnimeStatsEntries(userId, isOwner, period)
     const {
       completedCount,
       watchingCount,
@@ -855,16 +683,10 @@ export class MediaStatsService extends BaseMediaStatsService {
     const releaseYearGraph = formatYearGraph(releaseYearMap)
     const activityYearGraph = formatYearGraph(activityYearMap)
     const topGenres = formatTopGenres(genreMap, BOREALIS_MATH.TOP_GENRES_LIMIT)
-    const topCreators = formatTopCreators(
-      studioMap,
-      BOREALIS_LIST_STATS.TOP_GENRES
-    )
+    const topCreators = formatTopCreators(studioMap, BOREALIS_LIST_STATS.TOP_GENRES)
     const monthlyActivity = formatMonthlyActivity(monthlyActivityMap)
 
-    const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(
-      weeklyActivityMap,
-      dayOfWeekMap
-    )
+    const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap)
 
     const rewindHighlights = isPeriodFiltered
       ? buildPeriodRewind(filteredEntries, monthlyActivityMap, (e) => ({
@@ -887,24 +709,14 @@ export class MediaStatsService extends BaseMediaStatsService {
         droppedCount,
         totalUnits: totalEpisodesWatched,
         totalTimeMinutes,
-        daysConsumed:
-          Math.round(
-            (totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
-        daysPlanned:
-          Math.round(
-            (plannedMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysConsumed: Math.round((totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysPlanned: Math.round((plannedMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
         meanScore: mean,
         standardDeviation: stdDev,
         scoredCount: scores.length,
       },
       scoreDistribution: scoreDist,
-      lengthDistribution: Object.entries(lengthBuckets).map(
-        ([label, count]) => ({ label, count, description: label })
-      ),
+      lengthDistribution: Object.entries(lengthBuckets).map(([label, count]) => ({ label, count, description: label })),
       formatDistribution: buildDistribution(formatCounts, totalCount),
       statusDistribution: buildDistribution(statusCounts, totalCount),
       countryDistribution: buildDistribution(countryCounts, totalCount),
@@ -919,34 +731,17 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  public async getAnimeStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(
-      userId,
-      "anime",
-      isOwner,
-      period
-    )
+  public async getAnimeStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const cacheKey = await this.buildStatsCacheKey(userId, "anime", isOwner, period)
 
-    return cache.getOrSet(
-      cacheKey,
-      () => this.computeAnimeStats(userId, isOwner, period),
-      CACHE_TTL.ONE_DAY_SECONDS
-    )
+    return cache.getOrSet(cacheKey, () => this.computeAnimeStats(userId, isOwner, period), CACHE_TTL.ONE_DAY_SECONDS)
   }
 
   /**
    * Calculates comprehensive stats for user's manga list.
    * Rates: 7m Manga, 4m Manhwa, 20m Light Novel / ch; 1.5h Manga, 1h Manhwa, 3h Light Novel / vol.
    */
-  private async fetchMangaStatsEntries(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ) {
+  private async fetchMangaStatsEntries(userId: string, isOwner: boolean, period?: PeriodFilter) {
     const { start, end } = resolveDateRange(period)
     const isPeriodFiltered = Boolean(start || end)
 
@@ -958,22 +753,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const entries = await q
       .include("manga", (m) =>
         m
-          .select(
-            "id",
-            "titlePrimary",
-            "coverImage",
-            "volumeCount",
-            "chapterCount",
-            "format",
-            "countryOfOrigin",
-            "startDateYear"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-          .include("staff", (st) =>
-            st.include("person", (p) => p.select("namePrimary"))
-          )
+          .select("id", "titlePrimary", "coverImage", "volumeCount", "chapterCount", "format", "countryOfOrigin", "startDateYear")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("name")))
+          .include("staff", (st) => st.include("person", (p) => p.select("namePrimary")))
       )
       .all()
 
@@ -1002,18 +784,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const formatCounts: Record<string, number> = {}
     const statusCounts: Record<string, number> = {}
     const countryCounts: Record<string, number> = {}
-    const releaseYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const activityYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const genreMap: Record<
-      string,
-      { count: number; scores: number[]; minutes: number }
-    > = {}
+    const releaseYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const activityYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const genreMap: Record<string, { count: number; scores: number[]; minutes: number }> = {}
     const creatorMap: Record<string, { count: number; scores: number[] }> = {}
     const monthlyActivityMap: Record<string, number> = {}
     const weeklyActivityMap: Record<string, number> = {}
@@ -1052,12 +825,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private recordMangaProgressAndTime(
-    e: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchMangaStatsEntries>
-    >["filteredEntries"][number],
-    acc: ReturnType<typeof MediaStatsService.prototype.initMangaAcc>
-  ) {
+  private recordMangaProgressAndTime(e: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchMangaStatsEntries>>["filteredEntries"][number], acc: ReturnType<typeof MediaStatsService.prototype.initMangaAcc>) {
     const status = e.status
     const chProg = e.chaptersProgress || 0
     const volProg = e.volumesProgress || 0
@@ -1070,16 +838,8 @@ export class MediaStatsService extends BaseMediaStatsService {
     const isManhwa = fmt === "MANHWA" || fmt === "MANHUA"
     const isNovel = fmt === "NOVEL" || fmt === "LIGHT_NOVEL"
 
-    const chRate = isNovel
-      ? BOREALIS_USER_STATS.NOVEL_CHAPTER_MINUTES
-      : isManhwa
-        ? BOREALIS_USER_STATS.MANHWA_CHAPTER_MINUTES
-        : BOREALIS_USER_STATS.MANGA_CHAPTER_MINUTES
-    const volRate = isNovel
-      ? BOREALIS_LIST_STATS.NOVEL_VOLUME_MINUTES
-      : isManhwa
-        ? BOREALIS_LIST_STATS.MANHWA_VOLUME_MINUTES
-        : BOREALIS_LIST_STATS.MANGA_VOLUME_MINUTES
+    const chRate = isNovel ? BOREALIS_USER_STATS.NOVEL_CHAPTER_MINUTES : isManhwa ? BOREALIS_USER_STATS.MANHWA_CHAPTER_MINUTES : BOREALIS_USER_STATS.MANGA_CHAPTER_MINUTES
+    const volRate = isNovel ? BOREALIS_LIST_STATS.NOVEL_VOLUME_MINUTES : isManhwa ? BOREALIS_LIST_STATS.MANHWA_VOLUME_MINUTES : BOREALIS_LIST_STATS.MANGA_VOLUME_MINUTES
 
     let entryMinutes = 0
     if (chProg > 0) {
@@ -1101,12 +861,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     return { fmt, isManhwa, chProg, entryMinutes }
   }
 
-  private stepMangaAcc(
-    e: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchMangaStatsEntries>
-    >["filteredEntries"][number],
-    acc: ReturnType<typeof MediaStatsService.prototype.initMangaAcc>
-  ) {
+  private stepMangaAcc(e: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchMangaStatsEntries>>["filteredEntries"][number], acc: ReturnType<typeof MediaStatsService.prototype.initMangaAcc>) {
     const status = e.status
     acc.statusCounts[status] = (acc.statusCounts[status] ?? 0) + 1
 
@@ -1116,8 +871,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     else if (status === "ON_HOLD") acc.onHoldCount++
     else if (status === "DROPPED") acc.droppedCount++
 
-    const { fmt, isManhwa, chProg, entryMinutes } =
-      this.recordMangaProgressAndTime(e, acc)
+    const { fmt, isManhwa, chProg, entryMinutes } = this.recordMangaProgressAndTime(e, acc)
     const manga = e.manga
 
     acc.allScores.push(e.score)
@@ -1131,31 +885,17 @@ export class MediaStatsService extends BaseMediaStatsService {
 
     const totalChapters = manga?.chapterCount || chProg || 1
     if (totalChapters < BOREALIS_LIST_STATS.GAME_SHORT_HOURS) {
-      acc.lengthBuckets["One-Shot / Short (<10 ch)"] =
-        (acc.lengthBuckets["One-Shot / Short (<10 ch)"] ?? 0) + 1
+      acc.lengthBuckets["One-Shot / Short (<10 ch)"] = (acc.lengthBuckets["One-Shot / Short (<10 ch)"] ?? 0) + 1
     } else if (totalChapters <= BOREALIS_LIST_STATS.ANIME_LONG_EPISODES) {
-      acc.lengthBuckets["Medium (10–50 ch)"] =
-        (acc.lengthBuckets["Medium (10–50 ch)"] ?? 0) + 1
+      acc.lengthBuckets["Medium (10–50 ch)"] = (acc.lengthBuckets["Medium (10–50 ch)"] ?? 0) + 1
     } else if (totalChapters <= BOREALIS_LIST_STATS.ANIME_VERY_LONG_EPISODES) {
-      acc.lengthBuckets["Long (51–100 ch)"] =
-        (acc.lengthBuckets["Long (51–100 ch)"] ?? 0) + 1
+      acc.lengthBuckets["Long (51–100 ch)"] = (acc.lengthBuckets["Long (51–100 ch)"] ?? 0) + 1
     } else {
-      acc.lengthBuckets["Epic (100+ ch)"] =
-        (acc.lengthBuckets["Epic (100+ ch)"] ?? 0) + 1
+      acc.lengthBuckets["Epic (100+ ch)"] = (acc.lengthBuckets["Epic (100+ ch)"] ?? 0) + 1
     }
 
     const entryDate = resolveEntryDate(e.completedAt, e.startedAt, e.createdAt)
-    recordActivityBuckets(
-      entryDate,
-      e.score,
-      entryMinutes,
-      manga?.startDateYear,
-      acc.releaseYearMap,
-      acc.activityYearMap,
-      acc.monthlyActivityMap,
-      acc.weeklyActivityMap,
-      acc.dayOfWeekMap
-    )
+    recordActivityBuckets(entryDate, e.score, entryMinutes, manga?.startDateYear, acc.releaseYearMap, acc.activityYearMap, acc.monthlyActivityMap, acc.weeklyActivityMap, acc.dayOfWeekMap)
     const creatorNames = Array.from(
       new Set(
         (
@@ -1180,11 +920,7 @@ export class MediaStatsService extends BaseMediaStatsService {
       acc.creatorMap
     )
   }
-  private accumulateMangaStats(
-    filteredEntries: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchMangaStatsEntries>
-    >["filteredEntries"]
-  ) {
+  private accumulateMangaStats(filteredEntries: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchMangaStatsEntries>>["filteredEntries"]) {
     const acc = this.initMangaAcc()
     for (const e of filteredEntries) {
       this.stepMangaAcc(e, acc)
@@ -1207,21 +943,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     stdDev: number
     scoredCount: number
   }) {
-    const {
-      totalCount,
-      completedCount,
-      readingCount,
-      planningCount,
-      onHoldCount,
-      droppedCount,
-      totalChaptersRead,
-      totalVolumesRead,
-      totalTimeMinutes,
-      plannedMinutes,
-      mean,
-      stdDev,
-      scoredCount,
-    } = p
+    const { totalCount, completedCount, readingCount, planningCount, onHoldCount, droppedCount, totalChaptersRead, totalVolumesRead, totalTimeMinutes, plannedMinutes, mean, stdDev, scoredCount } = p
     return {
       totalCount,
       completedCount,
@@ -1231,29 +953,16 @@ export class MediaStatsService extends BaseMediaStatsService {
       droppedCount,
       totalUnits: totalChaptersRead || totalVolumesRead,
       totalTimeMinutes,
-      daysConsumed:
-        Math.round(
-          (totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-            BOREALIS_MATH.ONE_DECIMAL_FACTOR
-        ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
-      daysPlanned:
-        Math.round(
-          (plannedMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-            BOREALIS_MATH.ONE_DECIMAL_FACTOR
-        ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+      daysConsumed: Math.round((totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+      daysPlanned: Math.round((plannedMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
       meanScore: mean,
       standardDeviation: stdDev,
       scoredCount,
     }
   }
 
-  private async computeMangaStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const { isPeriodFiltered, filteredEntries } =
-      await this.fetchMangaStatsEntries(userId, isOwner, period)
+  private async computeMangaStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const { isPeriodFiltered, filteredEntries } = await this.fetchMangaStatsEntries(userId, isOwner, period)
     const {
       completedCount,
       readingCount,
@@ -1285,16 +994,10 @@ export class MediaStatsService extends BaseMediaStatsService {
     const releaseYearGraph = formatYearGraph(releaseYearMap)
     const activityYearGraph = formatYearGraph(activityYearMap)
     const topGenres = formatTopGenres(genreMap, BOREALIS_MATH.TOP_GENRES_LIMIT)
-    const topCreators = formatTopCreators(
-      creatorMap,
-      BOREALIS_LIST_STATS.TOP_GENRES
-    )
+    const topCreators = formatTopCreators(creatorMap, BOREALIS_LIST_STATS.TOP_GENRES)
     const monthlyActivity = formatMonthlyActivity(monthlyActivityMap)
 
-    const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(
-      weeklyActivityMap,
-      dayOfWeekMap
-    )
+    const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap)
 
     const rewindHighlights = isPeriodFiltered
       ? buildPeriodRewind(filteredEntries, monthlyActivityMap, (e) => ({
@@ -1324,13 +1027,11 @@ export class MediaStatsService extends BaseMediaStatsService {
         scoredCount: scores.length,
       }),
       scoreDistribution: scoreDist,
-      lengthDistribution: Object.entries(lengthBuckets).map(
-        ([label, count]) => ({
-          label,
-          count,
-          description: label,
-        })
-      ),
+      lengthDistribution: Object.entries(lengthBuckets).map(([label, count]) => ({
+        label,
+        count,
+        description: label,
+      })),
       formatDistribution: buildDistribution(formatCounts, totalCount),
       statusDistribution: buildDistribution(statusCounts, totalCount),
       countryDistribution: buildDistribution(countryCounts, totalCount),
@@ -1345,33 +1046,16 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  public async getMangaStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(
-      userId,
-      "manga",
-      isOwner,
-      period
-    )
+  public async getMangaStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const cacheKey = await this.buildStatsCacheKey(userId, "manga", isOwner, period)
 
-    return cache.getOrSet(
-      cacheKey,
-      () => this.computeMangaStats(userId, isOwner, period),
-      CACHE_TTL.ONE_DAY_SECONDS
-    )
+    return cache.getOrSet(cacheKey, () => this.computeMangaStats(userId, isOwner, period), CACHE_TTL.ONE_DAY_SECONDS)
   }
 
   /**
    * Calculates comprehensive stats for user's movie list.
    */
-  private async fetchMovieStatsEntries(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ) {
+  private async fetchMovieStatsEntries(userId: string, isOwner: boolean, period?: PeriodFilter) {
     const { start, end } = resolveDateRange(period)
     const isPeriodFiltered = Boolean(start || end)
 
@@ -1383,20 +1067,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const entries = await q
       .include("movie", (m) =>
         m
-          .select(
-            "id",
-            "titlePrimary",
-            "coverImage",
-            "runtime",
-            "countryOfOrigin",
-            "releaseDateYear"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-          .include("studios", (s) =>
-            s.include("studio", (st) => st.select("name"))
-          )
+          .select("id", "titlePrimary", "coverImage", "runtime", "countryOfOrigin", "releaseDateYear")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("name")))
+          .include("studios", (s) => s.include("studio", (st) => st.select("name")))
       )
       .all()
 
@@ -1419,18 +1092,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const allScores: (number | null)[] = []
     const statusCounts: Record<string, number> = {}
     const countryCounts: Record<string, number> = {}
-    const releaseYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const activityYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const genreMap: Record<
-      string,
-      { count: number; scores: number[]; minutes: number }
-    > = {}
+    const releaseYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const activityYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const genreMap: Record<string, { count: number; scores: number[]; minutes: number }> = {}
     const studioMap: Record<string, { count: number; scores: number[] }> = {}
     const monthlyActivityMap: Record<string, number> = {}
     const weeklyActivityMap: Record<string, number> = {}
@@ -1464,12 +1128,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private stepMovieAcc(
-    e: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchMovieStatsEntries>
-    >["filtered"][number],
-    acc: ReturnType<typeof MediaStatsService.prototype.initMovieAcc>
-  ) {
+  private stepMovieAcc(e: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchMovieStatsEntries>>["filtered"][number], acc: ReturnType<typeof MediaStatsService.prototype.initMovieAcc>) {
     acc.statusCounts[e.status] = (acc.statusCounts[e.status] ?? 0) + 1
     if (e.status === "COMPLETED") acc.completedCount++
     else if (e.status === "IN_PROGRESS") acc.watchingCount++
@@ -1477,12 +1136,8 @@ export class MediaStatsService extends BaseMediaStatsService {
     else if (e.status === "DROPPED") acc.droppedCount++
 
     const movie = e.movie
-    const runtime =
-      movie?.runtime && movie.runtime > 0
-        ? movie.runtime
-        : BOREALIS_LIST_STATS.MOVIE_STATS_RUNTIME_MINUTES
-    const entryMinutes =
-      (e.status === "COMPLETED" ? 1 : 0) * runtime * (e.rewatched + 1)
+    const runtime = movie?.runtime && movie.runtime > 0 ? movie.runtime : BOREALIS_LIST_STATS.MOVIE_STATS_RUNTIME_MINUTES
+    const entryMinutes = (e.status === "COMPLETED" ? 1 : 0) * runtime * (e.rewatched + 1)
     acc.totalMinutes += entryMinutes
 
     acc.allScores.push(e.score)
@@ -1491,30 +1146,13 @@ export class MediaStatsService extends BaseMediaStatsService {
     const country = movie?.countryOfOrigin || "US"
     acc.countryCounts[country] = (acc.countryCounts[country] ?? 0) + 1
 
-    if (runtime < BOREALIS_LIST_STATS.MOVIE_SHORT_MINUTES)
-      acc.lengthBuckets["Under 90m"] = (acc.lengthBuckets["Under 90m"] ?? 0) + 1
-    else if (runtime <= BOREALIS_LIST_STATS.MOVIE_MEDIUM_MINUTES)
-      acc.lengthBuckets["Standard (90–120m)"] =
-        (acc.lengthBuckets["Standard (90–120m)"] ?? 0) + 1
-    else if (runtime <= BOREALIS_LIST_STATS.MOVIE_LONG_MINUTES)
-      acc.lengthBuckets["Long (120–150m)"] =
-        (acc.lengthBuckets["Long (120–150m)"] ?? 0) + 1
-    else
-      acc.lengthBuckets["Epic (150m+)"] =
-        (acc.lengthBuckets["Epic (150m+)"] ?? 0) + 1
+    if (runtime < BOREALIS_LIST_STATS.MOVIE_SHORT_MINUTES) acc.lengthBuckets["Under 90m"] = (acc.lengthBuckets["Under 90m"] ?? 0) + 1
+    else if (runtime <= BOREALIS_LIST_STATS.MOVIE_MEDIUM_MINUTES) acc.lengthBuckets["Standard (90–120m)"] = (acc.lengthBuckets["Standard (90–120m)"] ?? 0) + 1
+    else if (runtime <= BOREALIS_LIST_STATS.MOVIE_LONG_MINUTES) acc.lengthBuckets["Long (120–150m)"] = (acc.lengthBuckets["Long (120–150m)"] ?? 0) + 1
+    else acc.lengthBuckets["Epic (150m+)"] = (acc.lengthBuckets["Epic (150m+)"] ?? 0) + 1
 
     const entryDate = resolveEntryDate(e.completedAt, e.startedAt, e.createdAt)
-    recordActivityBuckets(
-      entryDate,
-      e.score,
-      entryMinutes,
-      movie?.releaseDateYear,
-      acc.releaseYearMap,
-      acc.activityYearMap,
-      acc.monthlyActivityMap,
-      acc.weeklyActivityMap,
-      acc.dayOfWeekMap
-    )
+    recordActivityBuckets(entryDate, e.score, entryMinutes, movie?.releaseDateYear, acc.releaseYearMap, acc.activityYearMap, acc.monthlyActivityMap, acc.weeklyActivityMap, acc.dayOfWeekMap)
     const studioNames = Array.from(
       new Set(
         (
@@ -1539,11 +1177,7 @@ export class MediaStatsService extends BaseMediaStatsService {
       acc.studioMap
     )
   }
-  private accumulateMovieStats(
-    filtered: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchMovieStatsEntries>
-    >["filtered"]
-  ) {
+  private accumulateMovieStats(filtered: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchMovieStatsEntries>>["filtered"]) {
     const acc = this.initMovieAcc()
     for (const e of filtered) {
       this.stepMovieAcc(e, acc)
@@ -1551,16 +1185,8 @@ export class MediaStatsService extends BaseMediaStatsService {
     return acc
   }
 
-  private async computeMovieStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const { isPeriodFiltered, filtered } = await this.fetchMovieStatsEntries(
-      userId,
-      isOwner,
-      period
-    )
+  private async computeMovieStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const { isPeriodFiltered, filtered } = await this.fetchMovieStatsEntries(userId, isOwner, period)
     const {
       completedCount,
       watchingCount,
@@ -1583,10 +1209,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     const { mean, stdDev } = calculateMeanAndStdDev(scores)
     const scoreDist = buildScoreDistribution(allScores)
     const totalCount = filtered.length
-    const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(
-      weeklyActivityMap,
-      dayOfWeekMap
-    )
+    const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap)
 
     return {
       mediaType: "movie",
@@ -1601,77 +1224,41 @@ export class MediaStatsService extends BaseMediaStatsService {
         droppedCount,
         totalUnits: completedCount,
         totalTimeMinutes: totalMinutes,
-        daysConsumed:
-          Math.round(
-            (totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
-        daysPlanned:
-          Math.round(
-            ((planningCount * BOREALIS_LIST_STATS.MOVIE_STATS_RUNTIME_MINUTES) /
-              BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysConsumed: Math.round((totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysPlanned: Math.round(((planningCount * BOREALIS_LIST_STATS.MOVIE_STATS_RUNTIME_MINUTES) / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
         meanScore: mean,
         standardDeviation: stdDev,
         scoredCount: scores.length,
       },
       scoreDistribution: scoreDist,
-      lengthDistribution: Object.entries(lengthBuckets).map(
-        ([label, count]) => ({
-          label,
-          count,
-          description: label,
-        })
-      ),
-      formatDistribution: [
-        { name: "MOVIE", count: totalCount, percentage: 100 },
-      ],
+      lengthDistribution: Object.entries(lengthBuckets).map(([label, count]) => ({
+        label,
+        count,
+        description: label,
+      })),
+      formatDistribution: [{ name: "MOVIE", count: totalCount, percentage: 100 }],
       statusDistribution: buildDistribution(statusCounts, totalCount),
       countryDistribution: buildDistribution(countryCounts, totalCount),
       releaseYearGraph: formatYearGraph(releaseYearMap),
       activityYearGraph: formatYearGraph(activityYearMap),
-      topGenres: formatTopGenres(
-        genreMap,
-        BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_25
-      ),
-      topCreators: formatTopCreators(
-        studioMap,
-        BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_30
-      ),
+      topGenres: formatTopGenres(genreMap, BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_25),
+      topCreators: formatTopCreators(studioMap, BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_30),
       monthlyActivity: formatMonthlyActivity(monthlyActivityMap),
       weeklyActivity,
       dayOfWeekActivity,
     }
   }
 
-  public async getMovieStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(
-      userId,
-      "movie",
-      isOwner,
-      period
-    )
+  public async getMovieStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const cacheKey = await this.buildStatsCacheKey(userId, "movie", isOwner, period)
 
-    return cache.getOrSet(
-      cacheKey,
-      () => this.computeMovieStats(userId, isOwner, period),
-      CACHE_TTL.ONE_DAY_SECONDS
-    )
+    return cache.getOrSet(cacheKey, () => this.computeMovieStats(userId, isOwner, period), CACHE_TTL.ONE_DAY_SECONDS)
   }
 
   /**
    * Calculates comprehensive stats for user's tv list.
    */
-  private async fetchTvStatsEntries(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ) {
+  private async fetchTvStatsEntries(userId: string, isOwner: boolean, period?: PeriodFilter) {
     const { start, end } = resolveDateRange(period)
     const isPeriodFiltered = Boolean(start || end)
 
@@ -1681,22 +1268,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
 
     const entries = await q
-      .include("tv", (t) =>
-        t
-          .select(
-            "id",
-            "titlePrimary",
-            "coverImage",
-            "episodeCount",
-            "averageRuntime",
-            "countryOfOrigin",
-            "firstAiredYear",
-            "networks"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-      )
+      .include("tv", (t) => t.select("id", "titlePrimary", "coverImage", "episodeCount", "averageRuntime", "countryOfOrigin", "firstAiredYear", "networks").include("genres", (g) => g.include("genre", (ge) => ge.select("name"))))
       .all()
 
     const filtered = isPeriodFiltered
@@ -1720,18 +1292,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const allScores: (number | null)[] = []
     const statusCounts: Record<string, number> = {}
     const countryCounts: Record<string, number> = {}
-    const releaseYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const activityYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const genreMap: Record<
-      string,
-      { count: number; scores: number[]; minutes: number }
-    > = {}
+    const releaseYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const activityYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const genreMap: Record<string, { count: number; scores: number[]; minutes: number }> = {}
     const networkMap: Record<string, { count: number; scores: number[] }> = {}
     const monthlyActivityMap: Record<string, number> = {}
     const weeklyActivityMap: Record<string, number> = {}
@@ -1759,12 +1322,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private stepTvAcc(
-    e: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchTvStatsEntries>
-    >["filtered"][number],
-    acc: ReturnType<typeof MediaStatsService.prototype.initTvAcc>
-  ) {
+  private stepTvAcc(e: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchTvStatsEntries>>["filtered"][number], acc: ReturnType<typeof MediaStatsService.prototype.initTvAcc>) {
     acc.statusCounts[e.status] = (acc.statusCounts[e.status] ?? 0) + 1
     if (e.status === "COMPLETED") acc.completedCount++
     else if (e.status === "IN_PROGRESS") acc.watchingCount++
@@ -1775,8 +1333,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     const progress = e.progress || 0
     acc.totalEpisodes += progress * (e.rewatched + 1)
     const tv = e.tv
-    const runtime =
-      tv?.averageRuntime || BOREALIS_TIME.DEFAULT_TV_EPISODE_MINUTES
+    const runtime = tv?.averageRuntime || BOREALIS_TIME.DEFAULT_TV_EPISODE_MINUTES
     const entryMinutes = progress * runtime * (e.rewatched + 1)
     acc.totalMinutes += entryMinutes
 
@@ -1810,14 +1367,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     if (typeof e.score === "number" && e.score > 0) actNode.scores.push(e.score)
 
     const monthKey = `${entryDate.getUTCFullYear()}-${entryDate.getUTCMonth() + 1}`
-    acc.monthlyActivityMap[monthKey] =
-      (acc.monthlyActivityMap[monthKey] ?? 0) + 1
+    acc.monthlyActivityMap[monthKey] = (acc.monthlyActivityMap[monthKey] ?? 0) + 1
 
     const weekNum = getISOWeekNumber(entryDate)
     const weekKey = `${entryDate.getUTCFullYear()}-${weekNum}`
     acc.weeklyActivityMap[weekKey] = (acc.weeklyActivityMap[weekKey] ?? 0) + 1
-    acc.dayOfWeekMap[entryDate.getUTCDay()] =
-      (acc.dayOfWeekMap[entryDate.getUTCDay()] ?? 0) + 1
+    acc.dayOfWeekMap[entryDate.getUTCDay()] = (acc.dayOfWeekMap[entryDate.getUTCDay()] ?? 0) + 1
 
     for (const g of (tv?.genres || []) as Array<{
       genre?: { id?: number; name?: string } | null
@@ -1851,11 +1406,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private accumulateTvStats(
-    filtered: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchTvStatsEntries>
-    >["filtered"]
-  ) {
+  private accumulateTvStats(filtered: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchTvStatsEntries>>["filtered"]) {
     const acc = this.initTvAcc()
     for (const e of filtered) {
       this.stepTvAcc(e, acc)
@@ -1863,65 +1414,33 @@ export class MediaStatsService extends BaseMediaStatsService {
     return acc
   }
 
-  private buildTvLengthDistribution(
-    filtered: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchTvStatsEntries>
-    >["filtered"]
-  ): LengthBucketItem[] {
+  private buildTvLengthDistribution(filtered: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchTvStatsEntries>>["filtered"]): LengthBucketItem[] {
     return [
       {
         label: "Mini-Series (1–6 eps)",
-        count: filtered.filter(
-          (i) =>
-            ((i.tv?.episodeCount ?? 0) || i.progress) <=
-            BOREALIS_USER_STATS.TV_SHORT_SEASONS_EPISODES
-        ).length,
+        count: filtered.filter((i) => ((i.tv?.episodeCount ?? 0) || i.progress) <= BOREALIS_USER_STATS.TV_SHORT_SEASONS_EPISODES).length,
         description: "1-6 episodes",
       },
       {
         label: "Standard Season (7–13 eps)",
-        count: filtered.filter(
-          (i) =>
-            ((i.tv?.episodeCount ?? 0) || i.progress) >
-              BOREALIS_USER_STATS.TV_SHORT_SEASONS_EPISODES &&
-            ((i.tv?.episodeCount ?? 0) || i.progress) <=
-              BOREALIS_LIST_STATS.ANIME_SHORT_EPISODES
-        ).length,
+        count: filtered.filter((i) => ((i.tv?.episodeCount ?? 0) || i.progress) > BOREALIS_USER_STATS.TV_SHORT_SEASONS_EPISODES && ((i.tv?.episodeCount ?? 0) || i.progress) <= BOREALIS_LIST_STATS.ANIME_SHORT_EPISODES).length,
         description: "7-13 episodes",
       },
       {
         label: "Full Season (14–24 eps)",
-        count: filtered.filter(
-          (i) =>
-            ((i.tv?.episodeCount ?? 0) || i.progress) >
-              BOREALIS_LIST_STATS.ANIME_SHORT_EPISODES &&
-            ((i.tv?.episodeCount ?? 0) || i.progress) <=
-              BOREALIS_USER_STATS.TV_MEDIUM_SEASONS_EPISODES
-        ).length,
+        count: filtered.filter((i) => ((i.tv?.episodeCount ?? 0) || i.progress) > BOREALIS_LIST_STATS.ANIME_SHORT_EPISODES && ((i.tv?.episodeCount ?? 0) || i.progress) <= BOREALIS_USER_STATS.TV_MEDIUM_SEASONS_EPISODES).length,
         description: "14-24 episodes",
       },
       {
         label: "Multi-Season (25+ eps)",
-        count: filtered.filter(
-          (i) =>
-            ((i.tv?.episodeCount ?? 0) || i.progress) >
-            BOREALIS_USER_STATS.TV_MEDIUM_SEASONS_EPISODES
-        ).length,
+        count: filtered.filter((i) => ((i.tv?.episodeCount ?? 0) || i.progress) > BOREALIS_USER_STATS.TV_MEDIUM_SEASONS_EPISODES).length,
         description: "25+ episodes",
       },
     ]
   }
 
-  private async computeTvStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const { isPeriodFiltered, filtered } = await this.fetchTvStatsEntries(
-      userId,
-      isOwner,
-      period
-    )
+  private async computeTvStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const { isPeriodFiltered, filtered } = await this.fetchTvStatsEntries(userId, isOwner, period)
     const {
       completedCount,
       watchingCount,
@@ -1959,76 +1478,38 @@ export class MediaStatsService extends BaseMediaStatsService {
         droppedCount,
         totalUnits: totalEpisodes,
         totalTimeMinutes: totalMinutes,
-        daysConsumed:
-          Math.round(
-            (totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysConsumed: Math.round((totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
         daysPlanned:
-          Math.round(
-            ((planningCount *
-              BOREALIS_TIME.DEFAULT_TV_EPISODE_MINUTES *
-              BOREALIS_USER_STATS.TV_PLANNED_EPISODES_ESTIMATE) /
-              BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+          Math.round(((planningCount * BOREALIS_TIME.DEFAULT_TV_EPISODE_MINUTES * BOREALIS_USER_STATS.TV_PLANNED_EPISODES_ESTIMATE) / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
         meanScore: mean,
         standardDeviation: stdDev,
         scoredCount: scores.length,
       },
       scoreDistribution: scoreDist,
       lengthDistribution: this.buildTvLengthDistribution(filtered),
-      formatDistribution: [
-        { name: "SERIES", count: totalCount, percentage: 100 },
-      ],
+      formatDistribution: [{ name: "SERIES", count: totalCount, percentage: 100 }],
       statusDistribution: buildDistribution(statusCounts, totalCount),
       countryDistribution: buildDistribution(countryCounts, totalCount),
       releaseYearGraph: formatYearGraph(releaseYearMap),
       activityYearGraph: formatYearGraph(activityYearMap),
       topGenres: formatTopGenres(genreMap, BOREALIS_MATH.TOP_GENRES_LIMIT),
-      topCreators: formatTopCreators(
-        networkMap,
-        BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_30
-      ),
+      topCreators: formatTopCreators(networkMap, BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_30),
       monthlyActivity: formatMonthlyActivity(monthlyActivityMap),
-      weeklyActivity: buildWeeklyAndDailyActivity(
-        weeklyActivityMap,
-        dayOfWeekMap
-      ).weeklyActivity,
-      dayOfWeekActivity: buildWeeklyAndDailyActivity(
-        weeklyActivityMap,
-        dayOfWeekMap
-      ).dayOfWeekActivity,
+      weeklyActivity: buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap).weeklyActivity,
+      dayOfWeekActivity: buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap).dayOfWeekActivity,
     }
   }
 
-  public async getTvStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(
-      userId,
-      "tv",
-      isOwner,
-      period
-    )
+  public async getTvStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const cacheKey = await this.buildStatsCacheKey(userId, "tv", isOwner, period)
 
-    return cache.getOrSet(
-      cacheKey,
-      () => this.computeTvStats(userId, isOwner, period),
-      CACHE_TTL.ONE_DAY_SECONDS
-    )
+    return cache.getOrSet(cacheKey, () => this.computeTvStats(userId, isOwner, period), CACHE_TTL.ONE_DAY_SECONDS)
   }
 
   /**
    * Calculates comprehensive stats for user's game list.
    */
-  private async fetchGameStatsEntries(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ) {
+  private async fetchGameStatsEntries(userId: string, isOwner: boolean, period?: PeriodFilter) {
     const { start, end } = resolveDateRange(period)
     const isPeriodFiltered = Boolean(start || end)
 
@@ -2037,23 +1518,7 @@ export class MediaStatsService extends BaseMediaStatsService {
       q = q.where({ private: false })
     }
 
-    const entries = await q
-      .include("game", (g) =>
-        g
-          .select(
-            "id",
-            "titlePrimary",
-            "coverImage",
-            "platforms",
-            "developers",
-            "publishers",
-            "releaseDateYear"
-          )
-          .include("genres", (ge) =>
-            ge.include("genre", (g) => g.select("name"))
-          )
-      )
-      .all()
+    const entries = await q.include("game", (g) => g.select("id", "titlePrimary", "coverImage", "platforms", "developers", "publishers", "releaseDateYear").include("genres", (ge) => ge.include("genre", (g) => g.select("name")))).all()
 
     const filtered = isPeriodFiltered
       ? entries.filter((e) => {
@@ -2075,18 +1540,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const allScores: (number | null)[] = []
     const statusCounts: Record<string, number> = {}
     const platformCounts: Record<string, number> = {}
-    const releaseYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const activityYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const genreMap: Record<
-      string,
-      { count: number; scores: number[]; minutes: number }
-    > = {}
+    const releaseYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const activityYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const genreMap: Record<string, { count: number; scores: number[]; minutes: number }> = {}
     const devMap: Record<string, { count: number; scores: number[] }> = {}
     const monthlyActivityMap: Record<string, number> = {}
     const weeklyActivityMap: Record<string, number> = {}
@@ -2113,12 +1569,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private stepGameAcc(
-    e: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchGameStatsEntries>
-    >["filtered"][number],
-    acc: ReturnType<typeof MediaStatsService.prototype.initGameAcc>
-  ) {
+  private stepGameAcc(e: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchGameStatsEntries>>["filtered"][number], acc: ReturnType<typeof MediaStatsService.prototype.initGameAcc>) {
     acc.statusCounts[e.status] = (acc.statusCounts[e.status] ?? 0) + 1
     if (e.status === "COMPLETED") acc.completedCount++
     else if (e.status === "IN_PROGRESS") acc.playingCount++
@@ -2162,14 +1613,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     if (typeof e.score === "number" && e.score > 0) actNode.scores.push(e.score)
 
     const monthKey = `${entryDate.getUTCFullYear()}-${entryDate.getUTCMonth() + 1}`
-    acc.monthlyActivityMap[monthKey] =
-      (acc.monthlyActivityMap[monthKey] ?? 0) + 1
+    acc.monthlyActivityMap[monthKey] = (acc.monthlyActivityMap[monthKey] ?? 0) + 1
 
     const weekNum = getISOWeekNumber(entryDate)
     const weekKey = `${entryDate.getUTCFullYear()}-${weekNum}`
     acc.weeklyActivityMap[weekKey] = (acc.weeklyActivityMap[weekKey] ?? 0) + 1
-    acc.dayOfWeekMap[entryDate.getUTCDay()] =
-      (acc.dayOfWeekMap[entryDate.getUTCDay()] ?? 0) + 1
+    acc.dayOfWeekMap[entryDate.getUTCDay()] = (acc.dayOfWeekMap[entryDate.getUTCDay()] ?? 0) + 1
 
     for (const g of (game?.genres || []) as Array<{
       genre?: { id?: number; name?: string } | null
@@ -2203,11 +1652,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private accumulateGameStats(
-    filtered: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchGameStatsEntries>
-    >["filtered"]
-  ) {
+  private accumulateGameStats(filtered: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchGameStatsEntries>>["filtered"]) {
     const acc = this.initGameAcc()
     for (const e of filtered) {
       this.stepGameAcc(e, acc)
@@ -2215,57 +1660,33 @@ export class MediaStatsService extends BaseMediaStatsService {
     return acc
   }
 
-  private buildGameLengthDistribution(
-    filtered: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchGameStatsEntries>
-    >["filtered"]
-  ): LengthBucketItem[] {
+  private buildGameLengthDistribution(filtered: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchGameStatsEntries>>["filtered"]): LengthBucketItem[] {
     return [
       {
         label: "Quick (<10 hrs)",
-        count: filtered.filter(
-          (i) => (i.progress || 0) < BOREALIS_LIST_STATS.GAME_SHORT_HOURS
-        ).length,
+        count: filtered.filter((i) => (i.progress || 0) < BOREALIS_LIST_STATS.GAME_SHORT_HOURS).length,
         description: "<10 hours",
       },
       {
         label: "Regular (10–30 hrs)",
-        count: filtered.filter(
-          (i) =>
-            (i.progress || 0) >= BOREALIS_LIST_STATS.GAME_SHORT_HOURS &&
-            (i.progress || 0) <= BOREALIS_USER_STATS.GAME_STANDARD_MAX_HOURS
-        ).length,
+        count: filtered.filter((i) => (i.progress || 0) >= BOREALIS_LIST_STATS.GAME_SHORT_HOURS && (i.progress || 0) <= BOREALIS_USER_STATS.GAME_STANDARD_MAX_HOURS).length,
         description: "10-30 hours",
       },
       {
         label: "Deep (30–80 hrs)",
-        count: filtered.filter(
-          (i) =>
-            (i.progress || 0) > BOREALIS_USER_STATS.GAME_STANDARD_MAX_HOURS &&
-            (i.progress || 0) <= BOREALIS_LIST_STATS.MANGA_MEDIUM_CHAPTERS
-        ).length,
+        count: filtered.filter((i) => (i.progress || 0) > BOREALIS_USER_STATS.GAME_STANDARD_MAX_HOURS && (i.progress || 0) <= BOREALIS_LIST_STATS.MANGA_MEDIUM_CHAPTERS).length,
         description: "30-80 hours",
       },
       {
         label: "Massive (80+ hrs)",
-        count: filtered.filter(
-          (i) => (i.progress || 0) > BOREALIS_LIST_STATS.MANGA_MEDIUM_CHAPTERS
-        ).length,
+        count: filtered.filter((i) => (i.progress || 0) > BOREALIS_LIST_STATS.MANGA_MEDIUM_CHAPTERS).length,
         description: "80+ hours",
       },
     ]
   }
 
-  private async computeGameStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const { isPeriodFiltered, filtered } = await this.fetchGameStatsEntries(
-      userId,
-      isOwner,
-      period
-    )
+  private async computeGameStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const { isPeriodFiltered, filtered } = await this.fetchGameStatsEntries(userId, isOwner, period)
     const {
       completedCount,
       playingCount,
@@ -2302,20 +1723,8 @@ export class MediaStatsService extends BaseMediaStatsService {
         droppedCount,
         totalUnits: totalPlaytimeHours,
         totalTimeMinutes: totalPlaytimeHours * TIME.MINUTES_PER_HOUR,
-        daysConsumed:
-          Math.round(
-            ((totalPlaytimeHours * TIME.MINUTES_PER_HOUR) /
-              BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
-        daysPlanned:
-          Math.round(
-            ((planningCount *
-              BOREALIS_LIST_STATS.GAME_COMPLETION_HOURS *
-              TIME.MINUTES_PER_HOUR) /
-              BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysConsumed: Math.round(((totalPlaytimeHours * TIME.MINUTES_PER_HOUR) / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysPlanned: Math.round(((planningCount * BOREALIS_LIST_STATS.GAME_COMPLETION_HOURS * TIME.MINUTES_PER_HOUR) / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
         meanScore: mean,
         standardDeviation: stdDev,
         scoredCount: scores.length,
@@ -2332,56 +1741,26 @@ export class MediaStatsService extends BaseMediaStatsService {
         .map(([name, data]) => ({
           name,
           count: data.count,
-          meanScore:
-            data.scores.length > 0
-              ? Math.round(
-                  (data.scores.reduce((a, b) => a + b, 0) /
-                    data.scores.length) *
-                    BOREALIS_MATH.ONE_DECIMAL_FACTOR
-                ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
-              : 0,
+          meanScore: data.scores.length > 0 ? Math.round((data.scores.reduce((a, b) => a + b, 0) / data.scores.length) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : 0,
         }))
         .sort((a, b) => b.count - a.count)
         .slice(0, BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_30),
       monthlyActivity: formatMonthlyActivity(monthlyActivityMap),
-      weeklyActivity: buildWeeklyAndDailyActivity(
-        weeklyActivityMap,
-        dayOfWeekMap
-      ).weeklyActivity,
-      dayOfWeekActivity: buildWeeklyAndDailyActivity(
-        weeklyActivityMap,
-        dayOfWeekMap
-      ).dayOfWeekActivity,
+      weeklyActivity: buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap).weeklyActivity,
+      dayOfWeekActivity: buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap).dayOfWeekActivity,
     }
   }
 
-  public async getGameStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(
-      userId,
-      "game",
-      isOwner,
-      period
-    )
+  public async getGameStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const cacheKey = await this.buildStatsCacheKey(userId, "game", isOwner, period)
 
-    return cache.getOrSet(
-      cacheKey,
-      () => this.computeGameStats(userId, isOwner, period),
-      CACHE_TTL.ONE_DAY_SECONDS
-    )
+    return cache.getOrSet(cacheKey, () => this.computeGameStats(userId, isOwner, period), CACHE_TTL.ONE_DAY_SECONDS)
   }
 
   /**
    * Calculates comprehensive stats for user's book list.
    */
-  private async fetchBookStatsEntries(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ) {
+  private async fetchBookStatsEntries(userId: string, isOwner: boolean, period?: PeriodFilter) {
     const { start, end } = resolveDateRange(period)
     const isPeriodFiltered = Boolean(start || end)
 
@@ -2390,23 +1769,7 @@ export class MediaStatsService extends BaseMediaStatsService {
       q = q.where({ private: false })
     }
 
-    const entries = await q
-      .include("book", (b) =>
-        b
-          .select(
-            "id",
-            "titlePrimary",
-            "coverImage",
-            "pageCount",
-            "authors",
-            "publishers",
-            "releaseDateYear"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-      )
-      .all()
+    const entries = await q.include("book", (b) => b.select("id", "titlePrimary", "coverImage", "pageCount", "authors", "publishers", "releaseDateYear").include("genres", (g) => g.include("genre", (ge) => ge.select("name")))).all()
 
     const filtered = isPeriodFiltered
       ? entries.filter((e) => {
@@ -2428,18 +1791,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const scores: number[] = []
     const allScores: (number | null)[] = []
     const statusCounts: Record<string, number> = {}
-    const releaseYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const activityYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const genreMap: Record<
-      string,
-      { count: number; scores: number[]; minutes: number }
-    > = {}
+    const releaseYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const activityYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const genreMap: Record<string, { count: number; scores: number[]; minutes: number }> = {}
     const authorMap: Record<string, { count: number; scores: number[] }> = {}
     const monthlyActivityMap: Record<string, number> = {}
     const weeklyActivityMap: Record<string, number> = {}
@@ -2466,12 +1820,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private stepBookAcc(
-    e: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchBookStatsEntries>
-    >["filtered"][number],
-    acc: ReturnType<typeof MediaStatsService.prototype.initBookAcc>
-  ) {
+  private stepBookAcc(e: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchBookStatsEntries>>["filtered"][number], acc: ReturnType<typeof MediaStatsService.prototype.initBookAcc>) {
     acc.statusCounts[e.status] = (acc.statusCounts[e.status] ?? 0) + 1
     if (e.status === "COMPLETED") acc.completedCount++
     else if (e.status === "IN_PROGRESS") acc.readingCount++
@@ -2480,15 +1829,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     else if (e.status === "DROPPED") acc.droppedCount++
 
     const book = e.book
-    const pages =
-      e.progressPages ||
-      (e.status === "COMPLETED"
-        ? book?.pageCount || BOREALIS_USER_STATS.BOOK_STATS_DEFAULT_PAGES
-        : 0)
+    const pages = e.progressPages || (e.status === "COMPLETED" ? book?.pageCount || BOREALIS_USER_STATS.BOOK_STATS_DEFAULT_PAGES : 0)
     acc.totalPages += pages * (e.reread + 1)
-    const entryMinutes = Math.round(
-      pages * BOREALIS_USER_STATS.BOOK_STATS_PAGE_MINUTES * (e.reread + 1)
-    )
+    const entryMinutes = Math.round(pages * BOREALIS_USER_STATS.BOOK_STATS_PAGE_MINUTES * (e.reread + 1))
     acc.totalMinutes += entryMinutes
 
     acc.allScores.push(e.score)
@@ -2518,14 +1861,12 @@ export class MediaStatsService extends BaseMediaStatsService {
     if (typeof e.score === "number" && e.score > 0) actNode.scores.push(e.score)
 
     const monthKey = `${entryDate.getUTCFullYear()}-${entryDate.getUTCMonth() + 1}`
-    acc.monthlyActivityMap[monthKey] =
-      (acc.monthlyActivityMap[monthKey] ?? 0) + 1
+    acc.monthlyActivityMap[monthKey] = (acc.monthlyActivityMap[monthKey] ?? 0) + 1
 
     const weekNum = getISOWeekNumber(entryDate)
     const weekKey = `${entryDate.getUTCFullYear()}-${weekNum}`
     acc.weeklyActivityMap[weekKey] = (acc.weeklyActivityMap[weekKey] ?? 0) + 1
-    acc.dayOfWeekMap[entryDate.getUTCDay()] =
-      (acc.dayOfWeekMap[entryDate.getUTCDay()] ?? 0) + 1
+    acc.dayOfWeekMap[entryDate.getUTCDay()] = (acc.dayOfWeekMap[entryDate.getUTCDay()] ?? 0) + 1
 
     for (const g of (book?.genres || []) as Array<{
       genre?: { id?: number; name?: string } | null
@@ -2559,11 +1900,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private accumulateBookStats(
-    filtered: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchBookStatsEntries>
-    >["filtered"]
-  ) {
+  private accumulateBookStats(filtered: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchBookStatsEntries>>["filtered"]) {
     const acc = this.initBookAcc()
     for (const e of filtered) {
       this.stepBookAcc(e, acc)
@@ -2571,65 +1908,37 @@ export class MediaStatsService extends BaseMediaStatsService {
     return acc
   }
 
-  private buildBookLengthDistribution(
-    filtered: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchBookStatsEntries>
-    >["filtered"]
-  ): LengthBucketItem[] {
+  private buildBookLengthDistribution(filtered: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchBookStatsEntries>>["filtered"]): LengthBucketItem[] {
     return [
       {
         label: "Novella (<200 pages)",
-        count: filtered.filter(
-          (i) =>
-            (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) <
-            BOREALIS_LIST_STATS.BOOK_SHORT_MAX_PAGES
-        ).length,
+        count: filtered.filter((i) => (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) < BOREALIS_LIST_STATS.BOOK_SHORT_MAX_PAGES).length,
         description: "<200 pages",
       },
       {
         label: "Regular (200–400 pages)",
         count: filtered.filter(
-          (i) =>
-            (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) >=
-              BOREALIS_LIST_STATS.BOOK_SHORT_MAX_PAGES &&
-            (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) <=
-              BOREALIS_LIST_STATS.BOOK_REGULAR_MAX_PAGES
+          (i) => (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) >= BOREALIS_LIST_STATS.BOOK_SHORT_MAX_PAGES && (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) <= BOREALIS_LIST_STATS.BOOK_REGULAR_MAX_PAGES
         ).length,
         description: "200-400 pages",
       },
       {
         label: "Thick (400–700 pages)",
         count: filtered.filter(
-          (i) =>
-            (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) >
-              BOREALIS_LIST_STATS.BOOK_REGULAR_MAX_PAGES &&
-            (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) <=
-              BOREALIS_LIST_STATS.BOOK_THICK_MAX_PAGES
+          (i) => (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) > BOREALIS_LIST_STATS.BOOK_REGULAR_MAX_PAGES && (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) <= BOREALIS_LIST_STATS.BOOK_THICK_MAX_PAGES
         ).length,
         description: "400-700 pages",
       },
       {
         label: "Epic (700+ pages)",
-        count: filtered.filter(
-          (i) =>
-            (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) >
-            BOREALIS_LIST_STATS.BOOK_THICK_MAX_PAGES
-        ).length,
+        count: filtered.filter((i) => (i.book?.pageCount || BOREALIS_LIST_STATS.BOOK_DEFAULT_PAGES) > BOREALIS_LIST_STATS.BOOK_THICK_MAX_PAGES).length,
         description: "700+ pages",
       },
     ]
   }
 
-  private async computeBookStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const { isPeriodFiltered, filtered } = await this.fetchBookStatsEntries(
-      userId,
-      isOwner,
-      period
-    )
+  private async computeBookStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const { isPeriodFiltered, filtered } = await this.fetchBookStatsEntries(userId, isOwner, period)
     const {
       completedCount,
       readingCount,
@@ -2666,76 +1975,38 @@ export class MediaStatsService extends BaseMediaStatsService {
         droppedCount,
         totalUnits: totalPages,
         totalTimeMinutes: totalMinutes,
-        daysConsumed:
-          Math.round(
-            (totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysConsumed: Math.round((totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
         daysPlanned:
-          Math.round(
-            ((planningCount *
-              BOREALIS_USER_STATS.BOOK_STATS_DEFAULT_PAGES *
-              BOREALIS_USER_STATS.BOOK_STATS_PAGE_MINUTES) /
-              BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+          Math.round(((planningCount * BOREALIS_USER_STATS.BOOK_STATS_DEFAULT_PAGES * BOREALIS_USER_STATS.BOOK_STATS_PAGE_MINUTES) / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
         meanScore: mean,
         standardDeviation: stdDev,
         scoredCount: scores.length,
       },
       scoreDistribution: scoreDist,
       lengthDistribution: this.buildBookLengthDistribution(filtered),
-      formatDistribution: [
-        { name: "BOOK", count: totalCount, percentage: 100 },
-      ],
+      formatDistribution: [{ name: "BOOK", count: totalCount, percentage: 100 }],
       statusDistribution: buildDistribution(statusCounts, totalCount),
       countryDistribution: [],
       releaseYearGraph: formatYearGraph(releaseYearMap),
       activityYearGraph: formatYearGraph(activityYearMap),
       topGenres: formatTopGenres(genreMap, BOREALIS_MATH.TOP_GENRES_LIMIT),
-      topCreators: formatTopCreators(
-        authorMap,
-        BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_30
-      ),
+      topCreators: formatTopCreators(authorMap, BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_30),
       monthlyActivity: formatMonthlyActivity(monthlyActivityMap),
-      weeklyActivity: buildWeeklyAndDailyActivity(
-        weeklyActivityMap,
-        dayOfWeekMap
-      ).weeklyActivity,
-      dayOfWeekActivity: buildWeeklyAndDailyActivity(
-        weeklyActivityMap,
-        dayOfWeekMap
-      ).dayOfWeekActivity,
+      weeklyActivity: buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap).weeklyActivity,
+      dayOfWeekActivity: buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap).dayOfWeekActivity,
     }
   }
 
-  public async getBookStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(
-      userId,
-      "book",
-      isOwner,
-      period
-    )
+  public async getBookStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const cacheKey = await this.buildStatsCacheKey(userId, "book", isOwner, period)
 
-    return cache.getOrSet(
-      cacheKey,
-      () => this.computeBookStats(userId, isOwner, period),
-      CACHE_TTL.ONE_DAY_SECONDS
-    )
+    return cache.getOrSet(cacheKey, () => this.computeBookStats(userId, isOwner, period), CACHE_TTL.ONE_DAY_SECONDS)
   }
 
   /**
    * Calculates comprehensive stats for user's music list.
    */
-  private async fetchMusicStatsEntries(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ) {
+  private async fetchMusicStatsEntries(userId: string, isOwner: boolean, period?: PeriodFilter) {
     const { start, end } = resolveDateRange(period)
     const isPeriodFiltered = Boolean(start || end)
 
@@ -2744,22 +2015,7 @@ export class MediaStatsService extends BaseMediaStatsService {
       q = q.where({ private: false })
     }
 
-    const entries = await q
-      .include("music", (m) =>
-        m
-          .select(
-            "id",
-            "titlePrimary",
-            "coverImage",
-            "duration",
-            "type",
-            "releaseDateYear"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-      )
-      .all()
+    const entries = await q.include("music", (m) => m.select("id", "titlePrimary", "coverImage", "duration", "type", "releaseDateYear").include("genres", (g) => g.include("genre", (ge) => ge.select("name")))).all()
 
     const filtered = isPeriodFiltered
       ? entries.filter((e) => {
@@ -2770,11 +2026,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     return { isPeriodFiltered, filtered }
   }
 
-  private accumulateMusicStats(
-    filtered: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchMusicStatsEntries>
-    >["filtered"]
-  ) {
+  private accumulateMusicStats(filtered: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchMusicStatsEntries>>["filtered"]) {
     let totalPlays = 0
     let totalMinutes = 0
     const scores: number[] = []
@@ -2791,8 +2043,7 @@ export class MediaStatsService extends BaseMediaStatsService {
       const plays = e.playCount || 1
       totalPlays += plays
       const music = e.music
-      const durSec =
-        music?.duration || BOREALIS_LIST_STATS.MUSIC_DEFAULT_SECONDS
+      const durSec = music?.duration || BOREALIS_LIST_STATS.MUSIC_DEFAULT_SECONDS
       totalMinutes += Math.round((plays * durSec) / TIME.MINUTES_PER_HOUR)
 
       allScores.push(e.score)
@@ -2801,19 +2052,14 @@ export class MediaStatsService extends BaseMediaStatsService {
       const fmt = music?.type || "TRACK"
       formatCounts[fmt] = (formatCounts[fmt] ?? 0) + 1
 
-      const entryDate = resolveEntryDate(
-        e.completedAt,
-        e.startedAt,
-        e.createdAt
-      )
+      const entryDate = resolveEntryDate(e.completedAt, e.startedAt, e.createdAt)
       const monthKey = `${entryDate.getUTCFullYear()}-${entryDate.getUTCMonth() + 1}`
       monthlyActivityMap[monthKey] = (monthlyActivityMap[monthKey] ?? 0) + 1
 
       const weekNum = getISOWeekNumber(entryDate)
       const weekKey = `${entryDate.getUTCFullYear()}-${weekNum}`
       weeklyActivityMap[weekKey] = (weeklyActivityMap[weekKey] ?? 0) + 1
-      dayOfWeekMap[entryDate.getUTCDay()] =
-        (dayOfWeekMap[entryDate.getUTCDay()] ?? 0) + 1
+      dayOfWeekMap[entryDate.getUTCDay()] = (dayOfWeekMap[entryDate.getUTCDay()] ?? 0) + 1
     }
 
     return {
@@ -2829,27 +2075,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private async computeMusicStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const { isPeriodFiltered, filtered } = await this.fetchMusicStatsEntries(
-      userId,
-      isOwner,
-      period
-    )
-    const {
-      totalPlays,
-      totalMinutes,
-      scores,
-      allScores,
-      statusCounts,
-      formatCounts,
-      monthlyActivityMap,
-      weeklyActivityMap,
-      dayOfWeekMap,
-    } = this.accumulateMusicStats(filtered)
+  private async computeMusicStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const { isPeriodFiltered, filtered } = await this.fetchMusicStatsEntries(userId, isOwner, period)
+    const { totalPlays, totalMinutes, scores, allScores, statusCounts, formatCounts, monthlyActivityMap, weeklyActivityMap, dayOfWeekMap } = this.accumulateMusicStats(filtered)
     const { mean, stdDev } = calculateMeanAndStdDev(scores)
     const scoreDist = buildScoreDistribution(allScores)
     const totalCount = filtered.length
@@ -2867,11 +2095,7 @@ export class MediaStatsService extends BaseMediaStatsService {
         droppedCount: filtered.filter((i) => i.status === "DROPPED").length,
         totalUnits: totalPlays,
         totalTimeMinutes: totalMinutes,
-        daysConsumed:
-          Math.round(
-            (totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysConsumed: Math.round((totalMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
         daysPlanned: 0,
         meanScore: mean,
         standardDeviation: stdDev,
@@ -2887,44 +2111,21 @@ export class MediaStatsService extends BaseMediaStatsService {
       topGenres: [],
       topCreators: [],
       monthlyActivity: formatMonthlyActivity(monthlyActivityMap),
-      weeklyActivity: buildWeeklyAndDailyActivity(
-        weeklyActivityMap,
-        dayOfWeekMap
-      ).weeklyActivity,
-      dayOfWeekActivity: buildWeeklyAndDailyActivity(
-        weeklyActivityMap,
-        dayOfWeekMap
-      ).dayOfWeekActivity,
+      weeklyActivity: buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap).weeklyActivity,
+      dayOfWeekActivity: buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap).dayOfWeekActivity,
     }
   }
 
-  public async getMusicStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(
-      userId,
-      "music",
-      isOwner,
-      period
-    )
+  public async getMusicStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const cacheKey = await this.buildStatsCacheKey(userId, "music", isOwner, period)
 
-    return cache.getOrSet(
-      cacheKey,
-      () => this.computeMusicStats(userId, isOwner, period),
-      CACHE_TTL.ONE_DAY_SECONDS
-    )
+    return cache.getOrSet(cacheKey, () => this.computeMusicStats(userId, isOwner, period), CACHE_TTL.ONE_DAY_SECONDS)
   }
 
   /**
    * Calculates comprehensive stats for user's Other list.
    */
-  private async fetchOtherStatsEntries(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ) {
+  private async fetchOtherStatsEntries(userId: string, isOwner: boolean, period?: PeriodFilter) {
     const { start, end } = resolveDateRange(period)
     const isPeriodFiltered = Boolean(start || end)
     let q = prisma.orm.public.OtherList.where({ userId })
@@ -2934,25 +2135,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const entries = await q
       .include("other", (o) =>
         o
-          .select(
-            "id",
-            "titlePrimary",
-            "format",
-            "status",
-            "startDateYear",
-            "countryOfOrigin",
-            "episodeDuration",
-            "runtime",
-            "duration",
-            "progressFields",
-            "incrementFieldKey"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
-          .include("studios", (s) =>
-            s.include("studio", (st) => st.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "format", "status", "startDateYear", "countryOfOrigin", "episodeDuration", "runtime", "duration", "progressFields", "incrementFieldKey")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
+          .include("studios", (s) => s.include("studio", (st) => st.select("id", "name")))
       )
       .all()
 
@@ -2979,18 +2164,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     const formatCounts: Record<string, number> = {}
     const statusCounts: Record<string, number> = {}
     const countryCounts: Record<string, number> = {}
-    const releaseYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const activityYearMap: Record<
-      number,
-      { titles: number; scores: number[]; minutes: number }
-    > = {}
-    const genreMap: Record<
-      string,
-      { count: number; scores: number[]; minutes: number }
-    > = {}
+    const releaseYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const activityYearMap: Record<number, { titles: number; scores: number[]; minutes: number }> = {}
+    const genreMap: Record<string, { count: number; scores: number[]; minutes: number }> = {}
     const studioMap: Record<string, { count: number; scores: number[] }> = {}
     const monthlyActivityMap: Record<string, number> = {}
     const weeklyActivityMap: Record<string, number> = {}
@@ -3036,44 +2212,26 @@ export class MediaStatsService extends BaseMediaStatsService {
   ) {
     const unit = activeField?.unit || ""
     let entryMinutes = 0
-    if (/hour|hr/i.test(unit))
-      entryMinutes = Math.round(effectiveUnits * TIME.MINUTES_PER_HOUR)
+    if (/hour|hr/i.test(unit)) entryMinutes = Math.round(effectiveUnits * TIME.MINUTES_PER_HOUR)
     else if (/min/i.test(unit)) entryMinutes = Math.round(effectiveUnits)
-    else if (/sec/i.test(unit))
-      entryMinutes = Math.round(effectiveUnits / TIME.MINUTES_PER_HOUR)
-    else if (item?.episodeDuration && effectiveUnits > 0)
-      entryMinutes = Math.round(effectiveUnits * item.episodeDuration)
+    else if (/sec/i.test(unit)) entryMinutes = Math.round(effectiveUnits / TIME.MINUTES_PER_HOUR)
+    else if (item?.episodeDuration && effectiveUnits > 0) entryMinutes = Math.round(effectiveUnits * item.episodeDuration)
     else if (item?.runtime && (status === "COMPLETED" || effectiveUnits > 0)) {
-      entryMinutes = Math.round(
-        item.runtime * Math.max(1, rewatched + (status === "COMPLETED" ? 1 : 0))
-      )
-    } else if (
-      item?.duration &&
-      (status === "COMPLETED" || effectiveUnits > 0)
-    ) {
-      entryMinutes = Math.round(
-        (item.duration / TIME.MINUTES_PER_HOUR) *
-          Math.max(1, rewatched + (status === "COMPLETED" ? 1 : 0))
-      )
+      entryMinutes = Math.round(item.runtime * Math.max(1, rewatched + (status === "COMPLETED" ? 1 : 0)))
+    } else if (item?.duration && (status === "COMPLETED" || effectiveUnits > 0)) {
+      entryMinutes = Math.round((item.duration / TIME.MINUTES_PER_HOUR) * Math.max(1, rewatched + (status === "COMPLETED" ? 1 : 0)))
     }
     let plannedDelta = 0
     if ((status === "PLANNED" || status === "MAYBE") && activeField?.max) {
-      if (/hour|hr/i.test(unit))
-        plannedDelta = Math.round(activeField.max * TIME.MINUTES_PER_HOUR)
+      if (/hour|hr/i.test(unit)) plannedDelta = Math.round(activeField.max * TIME.MINUTES_PER_HOUR)
       else if (/min/i.test(unit)) plannedDelta = Math.round(activeField.max)
-      else if (item?.episodeDuration)
-        plannedDelta = Math.round(activeField.max * item.episodeDuration)
+      else if (item?.episodeDuration) plannedDelta = Math.round(activeField.max * item.episodeDuration)
       else if (item?.runtime) plannedDelta = Math.round(item.runtime)
     }
     return { entryMinutes, plannedDelta }
   }
 
-  private stepOtherAcc(
-    e: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchOtherStatsEntries>
-    >["filteredEntries"][number],
-    acc: ReturnType<typeof MediaStatsService.prototype.initOtherAcc>
-  ) {
+  private stepOtherAcc(e: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchOtherStatsEntries>>["filteredEntries"][number], acc: ReturnType<typeof MediaStatsService.prototype.initOtherAcc>) {
     const item = e.other
     if (e.status === "COMPLETED") acc.completedCount++
     else if (e.status === "IN_PROGRESS") acc.currentCount++
@@ -3083,31 +2241,17 @@ export class MediaStatsService extends BaseMediaStatsService {
 
     acc.statusCounts[e.status] = (acc.statusCounts[e.status] ?? 0) + 1
 
-    const fields: Array<{ key: string; unit?: string; max?: number }> =
-      Array.isArray(item?.progressFields) ? item.progressFields : []
-    const activeField =
-      fields.find((f) => f.key === item?.incrementFieldKey) || fields[0]
-    const pv = (
-      e.progressValues && typeof e.progressValues === "object"
-        ? e.progressValues
-        : {}
-    ) as Record<string, number>
-    const rawProgress = activeField
-      ? Number(pv[activeField.key] ?? 0) || 0
-      : Number(Object.values(pv)[0] ?? 0) || 0
+    const fields: Array<{ key: string; unit?: string; max?: number }> = Array.isArray(item?.progressFields) ? item.progressFields : []
+    const activeField = fields.find((f) => f.key === item?.incrementFieldKey) || fields[0]
+    const pv = (e.progressValues && typeof e.progressValues === "object" ? e.progressValues : {}) as Record<string, number>
+    const rawProgress = activeField ? Number(pv[activeField.key] ?? 0) || 0 : Number(Object.values(pv)[0] ?? 0) || 0
 
     const rewatched = Number(e.rewatched ?? 0) || 0
     const maxUnits = activeField?.max ?? rawProgress
     const effectiveUnits = rawProgress + rewatched * maxUnits
     acc.totalUnits += effectiveUnits
 
-    const { entryMinutes, plannedDelta } = this.computeOtherEntryMinutes(
-      item,
-      e.status,
-      activeField,
-      effectiveUnits,
-      rewatched
-    )
+    const { entryMinutes, plannedDelta } = this.computeOtherEntryMinutes(item, e.status, activeField, effectiveUnits, rewatched)
     acc.totalTimeMinutes += entryMinutes
     acc.plannedMinutes += plannedDelta
 
@@ -3120,22 +2264,11 @@ export class MediaStatsService extends BaseMediaStatsService {
     acc.formatCounts[fmt] = (acc.formatCounts[fmt] ?? 0) + 1
 
     if (item?.countryOfOrigin) {
-      acc.countryCounts[item.countryOfOrigin] =
-        (acc.countryCounts[item.countryOfOrigin] ?? 0) + 1
+      acc.countryCounts[item.countryOfOrigin] = (acc.countryCounts[item.countryOfOrigin] ?? 0) + 1
     }
 
     const entryDate = resolveEntryDate(e.completedAt, e.startedAt, e.createdAt)
-    recordActivityBuckets(
-      entryDate,
-      e.score,
-      entryMinutes,
-      item?.startDateYear,
-      acc.releaseYearMap,
-      acc.activityYearMap,
-      acc.monthlyActivityMap,
-      acc.weeklyActivityMap,
-      acc.dayOfWeekMap
-    )
+    recordActivityBuckets(entryDate, e.score, entryMinutes, item?.startDateYear, acc.releaseYearMap, acc.activityYearMap, acc.monthlyActivityMap, acc.weeklyActivityMap, acc.dayOfWeekMap)
     const studioNames = Array.from(
       new Set(
         (
@@ -3160,11 +2293,7 @@ export class MediaStatsService extends BaseMediaStatsService {
       acc.studioMap
     )
   }
-  private accumulateOtherStats(
-    filteredEntries: Awaited<
-      ReturnType<typeof MediaStatsService.prototype.fetchOtherStatsEntries>
-    >["filteredEntries"]
-  ) {
+  private accumulateOtherStats(filteredEntries: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchOtherStatsEntries>>["filteredEntries"]) {
     const acc = this.initOtherAcc()
     for (const e of filteredEntries) {
       this.stepOtherAcc(e, acc)
@@ -3172,13 +2301,8 @@ export class MediaStatsService extends BaseMediaStatsService {
     return acc
   }
 
-  private async computeOtherStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const { isPeriodFiltered, filteredEntries } =
-      await this.fetchOtherStatsEntries(userId, isOwner, period)
+  private async computeOtherStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const { isPeriodFiltered, filteredEntries } = await this.fetchOtherStatsEntries(userId, isOwner, period)
     const {
       completedCount,
       currentCount,
@@ -3208,16 +2332,10 @@ export class MediaStatsService extends BaseMediaStatsService {
     const releaseYearGraph = formatYearGraph(releaseYearMap)
     const activityYearGraph = formatYearGraph(activityYearMap)
     const topGenres = formatTopGenres(genreMap, BOREALIS_MATH.TOP_GENRES_LIMIT)
-    const topCreators = formatTopCreators(
-      studioMap,
-      BOREALIS_LIST_STATS.TOP_GENRES
-    )
+    const topCreators = formatTopCreators(studioMap, BOREALIS_LIST_STATS.TOP_GENRES)
     const monthlyActivity = formatMonthlyActivity(monthlyActivityMap)
 
-    const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(
-      weeklyActivityMap,
-      dayOfWeekMap
-    )
+    const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(weeklyActivityMap, dayOfWeekMap)
 
     return {
       mediaType: "other",
@@ -3232,16 +2350,8 @@ export class MediaStatsService extends BaseMediaStatsService {
         droppedCount,
         totalUnits,
         totalTimeMinutes,
-        daysConsumed:
-          Math.round(
-            (totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
-        daysPlanned:
-          Math.round(
-            (plannedMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysConsumed: Math.round((totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysPlanned: Math.round((plannedMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
         meanScore: mean,
         standardDeviation: stdDev,
         scoredCount: scores.length,
@@ -3261,44 +2371,26 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  public async getOtherStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<MediaStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(
-      userId,
-      "other",
-      isOwner,
-      period
-    )
+  public async getOtherStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<MediaStatsResponse> {
+    const cacheKey = await this.buildStatsCacheKey(userId, "other", isOwner, period)
 
-    return cache.getOrSet(
-      cacheKey,
-      () => this.computeOtherStats(userId, isOwner, period),
-      CACHE_TTL.ONE_DAY_SECONDS
-    )
+    return cache.getOrSet(cacheKey, () => this.computeOtherStats(userId, isOwner, period), CACHE_TTL.ONE_DAY_SECONDS)
   }
 
   /**
    * Calculates overarching combined stats across all 8 media types.
    */
-  private async fetchAllDomainStatsForCombined(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ) {
-    const [anime, manga, movie, tv, game, book, music, other] =
-      await Promise.all([
-        this.getAnimeStats(userId, isOwner, period),
-        this.getMangaStats(userId, isOwner, period),
-        this.getMovieStats(userId, isOwner, period),
-        this.getTvStats(userId, isOwner, period),
-        this.getGameStats(userId, isOwner, period),
-        this.getBookStats(userId, isOwner, period),
-        this.getMusicStats(userId, isOwner, period),
-        this.getOtherStats(userId, isOwner, period),
-      ])
+  private async fetchAllDomainStatsForCombined(userId: string, isOwner: boolean, period?: PeriodFilter) {
+    const [anime, manga, movie, tv, game, book, music, other] = await Promise.all([
+      this.getAnimeStats(userId, isOwner, period),
+      this.getMangaStats(userId, isOwner, period),
+      this.getMovieStats(userId, isOwner, period),
+      this.getTvStats(userId, isOwner, period),
+      this.getGameStats(userId, isOwner, period),
+      this.getBookStats(userId, isOwner, period),
+      this.getMusicStats(userId, isOwner, period),
+      this.getOtherStats(userId, isOwner, period),
+    ])
 
     const allStats = [
       { type: "anime", stats: anime },
@@ -3314,25 +2406,15 @@ export class MediaStatsService extends BaseMediaStatsService {
     return allStats
   }
 
-  private aggregateCombinedGenresAndBuckets(
-    allStats: Awaited<
-      ReturnType<
-        typeof MediaStatsService.prototype.fetchAllDomainStatsForCombined
-      >
-    >
-  ) {
+  private aggregateCombinedGenresAndBuckets(allStats: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchAllDomainStatsForCombined>>) {
     const combinedStatusCounts: Record<string, number> = {}
     for (const { stats } of allStats) {
       for (const st of stats.statusDistribution) {
-        combinedStatusCounts[st.name] =
-          (combinedStatusCounts[st.name] ?? 0) + st.count
+        combinedStatusCounts[st.name] = (combinedStatusCounts[st.name] ?? 0) + st.count
       }
     }
 
-    const combinedGenreMap: Record<
-      string,
-      { count: number; scores: number[]; hours: number }
-    > = {}
+    const combinedGenreMap: Record<string, { count: number; scores: number[]; hours: number }> = {}
     for (const { stats } of allStats) {
       for (const g of stats.topGenres) {
         let gNode = combinedGenreMap[g.genre]
@@ -3350,29 +2432,15 @@ export class MediaStatsService extends BaseMediaStatsService {
       .map(([genre, data]) => ({
         genre,
         count: data.count,
-        meanScore:
-          data.scores.length > 0
-            ? Math.round(
-                (data.scores.reduce((a, b) => a + b, 0) / data.scores.length) *
-                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
-              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
-            : 0,
-        hours:
-          Math.round(data.hours * BOREALIS_MATH.ONE_DECIMAL_FACTOR) /
-          BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        meanScore: data.scores.length > 0 ? Math.round((data.scores.reduce((a, b) => a + b, 0) / data.scores.length) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : 0,
+        hours: Math.round(data.hours * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
       }))
       .sort((a, b) => b.count - a.count)
       .slice(0, BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_20)
     return { combinedStatusCounts, topGenres }
   }
 
-  private aggregateCombinedOverview(
-    allStats: Awaited<
-      ReturnType<
-        typeof MediaStatsService.prototype.fetchAllDomainStatsForCombined
-      >
-    >
-  ) {
+  private aggregateCombinedOverview(allStats: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchAllDomainStatsForCombined>>) {
     let totalTitles = 0
     let completedTitles = 0
     let planningCount = 0
@@ -3391,27 +2459,13 @@ export class MediaStatsService extends BaseMediaStatsService {
       scoreWeightedSum += stats.overview.meanScore * stats.overview.scoredCount
     }
 
-    const overallMean =
-      totalScoredCount > 0
-        ? Math.round((scoreWeightedSum / totalScoredCount) * MATH.PERCENT) /
-          MATH.PERCENT
-        : 0
+    const overallMean = totalScoredCount > 0 ? Math.round((scoreWeightedSum / totalScoredCount) * MATH.PERCENT) / MATH.PERCENT : 0
 
     const mediaBreakdown = allStats.map(({ type, stats }) => ({
       mediaType: type,
       count: stats.overview.totalCount,
-      hours:
-        Math.round(
-          (stats.overview.totalTimeMinutes / TIME.MINUTES_PER_HOUR) *
-            BOREALIS_MATH.ONE_DECIMAL_FACTOR
-        ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
-      percentage:
-        totalTimeMinutes > 0
-          ? Math.round(
-              (stats.overview.totalTimeMinutes / totalTimeMinutes) *
-                TIME.MS_PER_SECOND
-            ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          : 0,
+      hours: Math.round((stats.overview.totalTimeMinutes / TIME.MINUTES_PER_HOUR) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+      percentage: totalTimeMinutes > 0 ? Math.round((stats.overview.totalTimeMinutes / totalTimeMinutes) * TIME.MS_PER_SECOND) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : 0,
     }))
 
     const combinedScoreBuckets: Record<number, number> = {
@@ -3431,8 +2485,7 @@ export class MediaStatsService extends BaseMediaStatsService {
     for (const { stats } of allStats) {
       combinedUnrated += stats.scoreDistribution.unratedCount
       for (const item of stats.scoreDistribution.scores) {
-        combinedScoreBuckets[item.score] =
-          (combinedScoreBuckets[item.score] ?? 0) + item.count
+        combinedScoreBuckets[item.score] = (combinedScoreBuckets[item.score] ?? 0) + item.count
       }
     }
 
@@ -3448,14 +2501,9 @@ export class MediaStatsService extends BaseMediaStatsService {
     for (const s of scoreDist.scores) {
       varianceSum += Math.pow(s.score - overallMean, 2) * s.count
     }
-    const stdDev =
-      totalScoredCount > 0
-        ? Math.round(Math.sqrt(varianceSum / totalScoredCount) * MATH.PERCENT) /
-          MATH.PERCENT
-        : 0
+    const stdDev = totalScoredCount > 0 ? Math.round(Math.sqrt(varianceSum / totalScoredCount) * MATH.PERCENT) / MATH.PERCENT : 0
 
-    const { combinedStatusCounts, topGenres } =
-      this.aggregateCombinedGenresAndBuckets(allStats)
+    const { combinedStatusCounts, topGenres } = this.aggregateCombinedGenresAndBuckets(allStats)
     return {
       totalTitles,
       completedTitles,
@@ -3472,20 +2520,11 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  private aggregateCombinedActivity(
-    allStats: Awaited<
-      ReturnType<
-        typeof MediaStatsService.prototype.fetchAllDomainStatsForCombined
-      >
-    >
-  ) {
+  private aggregateCombinedActivity(allStats: Awaited<ReturnType<typeof MediaStatsService.prototype.fetchAllDomainStatsForCombined>>) {
     const combinedMonthlyMap: Record<string, number> = {}
     const combinedWeeklyMap: Record<string, number> = {}
     const combinedDayOfWeekMap: Record<number, number> = {}
-    const combinedCreatorMap: Record<
-      string,
-      { count: number; scores: number[] }
-    > = {}
+    const combinedCreatorMap: Record<string, { count: number; scores: number[] }> = {}
 
     for (const { stats } of allStats) {
       for (const m of stats.monthlyActivity) {
@@ -3500,8 +2539,7 @@ export class MediaStatsService extends BaseMediaStatsService {
       }
       if (stats.dayOfWeekActivity) {
         for (const d of stats.dayOfWeekActivity) {
-          combinedDayOfWeekMap[d.day] =
-            (combinedDayOfWeekMap[d.day] ?? 0) + d.count
+          combinedDayOfWeekMap[d.day] = (combinedDayOfWeekMap[d.day] ?? 0) + d.count
         }
       }
       if (stats.topCreators) {
@@ -3519,63 +2557,27 @@ export class MediaStatsService extends BaseMediaStatsService {
 
     const monthlyActivity = formatMonthlyActivity(combinedMonthlyMap)
 
-    const topCreators = formatTopCreators(
-      combinedCreatorMap,
-      BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_30
-    )
+    const topCreators = formatTopCreators(combinedCreatorMap, BOREALIS_USER_STATS.TOP_ITEMS_LIMIT_30)
 
-    const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(
-      combinedWeeklyMap,
-      combinedDayOfWeekMap
-    )
+    const { weeklyActivity, dayOfWeekActivity } = buildWeeklyAndDailyActivity(combinedWeeklyMap, combinedDayOfWeekMap)
 
     return { monthlyActivity, topCreators, weeklyActivity, dayOfWeekActivity }
   }
 
-  private async computeCombinedStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<CombinedStatsResponse> {
-    const allStats = await this.fetchAllDomainStatsForCombined(
-      userId,
-      isOwner,
-      period
-    )
-    const {
-      totalTitles,
-      completedTitles,
-      planningCount,
-      daysPlanned,
-      totalTimeMinutes,
-      totalScoredCount,
-      overallMean,
-      stdDev,
-      mediaBreakdown,
-      combinedStatusCounts,
-      scoreDist,
-      topGenres,
-    } = this.aggregateCombinedOverview(allStats)
-    const { monthlyActivity, topCreators, weeklyActivity, dayOfWeekActivity } =
-      this.aggregateCombinedActivity(allStats)
+  private async computeCombinedStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<CombinedStatsResponse> {
+    const allStats = await this.fetchAllDomainStatsForCombined(userId, isOwner, period)
+    const { totalTitles, completedTitles, planningCount, daysPlanned, totalTimeMinutes, totalScoredCount, overallMean, stdDev, mediaBreakdown, combinedStatusCounts, scoreDist, topGenres } = this.aggregateCombinedOverview(allStats)
+    const { monthlyActivity, topCreators, weeklyActivity, dayOfWeekActivity } = this.aggregateCombinedActivity(allStats)
     return {
-      isPeriodFiltered: Boolean(
-        period?.year || period?.quarter || period?.month
-      ),
+      isPeriodFiltered: Boolean(period?.year || period?.quarter || period?.month),
       period,
       overview: {
         totalTitles,
         completedTitles,
         planningCount,
         totalTimeMinutes,
-        daysConsumed:
-          Math.round(
-            (totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
-        daysPlanned:
-          Math.round(daysPlanned * BOREALIS_MATH.ONE_DECIMAL_FACTOR) /
-          BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysConsumed: Math.round((totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+        daysPlanned: Math.round(daysPlanned * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
         meanScore: overallMean,
         standardDeviation: stdDev,
         scoredCount: totalScoredCount,
@@ -3592,23 +2594,10 @@ export class MediaStatsService extends BaseMediaStatsService {
     }
   }
 
-  public async getCombinedStats(
-    userId: string,
-    isOwner: boolean,
-    period?: PeriodFilter
-  ): Promise<CombinedStatsResponse> {
-    const cacheKey = await this.buildStatsCacheKey(
-      userId,
-      "combined",
-      isOwner,
-      period
-    )
+  public async getCombinedStats(userId: string, isOwner: boolean, period?: PeriodFilter): Promise<CombinedStatsResponse> {
+    const cacheKey = await this.buildStatsCacheKey(userId, "combined", isOwner, period)
 
-    return cache.getOrSet(
-      cacheKey,
-      () => this.computeCombinedStats(userId, isOwner, period),
-      CACHE_TTL.ONE_DAY_SECONDS
-    )
+    return cache.getOrSet(cacheKey, () => this.computeCombinedStats(userId, isOwner, period), CACHE_TTL.ONE_DAY_SECONDS)
   }
 
   /**
@@ -3617,11 +2606,7 @@ export class MediaStatsService extends BaseMediaStatsService {
   public async invalidateUserStats(userId: string): Promise<void> {
     const verKey = `iris:stats:ver:${userId}`
     const current = await cache.get<number>(verKey)
-    await cache.set(
-      verKey,
-      (typeof current === "number" ? current : 0) + 1,
-      CACHE_TTL.ONE_DAY_SECONDS * 2
-    )
+    await cache.set(verKey, (typeof current === "number" ? current : 0) + 1, CACHE_TTL.ONE_DAY_SECONDS * 2)
   }
 }
 

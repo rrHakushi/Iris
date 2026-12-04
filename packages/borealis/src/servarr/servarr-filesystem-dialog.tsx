@@ -1,23 +1,12 @@
 "use client"
 
 import React, { useEffect, useState, useCallback } from "react"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconArrowUp,
-  IconCheck,
-  IconFile,
-  IconFolder,
-  IconRefresh,
-} from "@tabler/icons-react"
+import { IconArrowUp, IconCheck, IconFile, IconFolder, IconRefresh } from "@tabler/icons-react"
 import { servarrRequest, type ServarrApp } from "./servarr-client"
 
 interface FilesystemEntry {
@@ -37,15 +26,7 @@ export interface ServarrFilesystemDialogProps {
   onSelect: (path: string) => void
 }
 
-export function ServarrFilesystemDialog({
-  isOpen,
-  onClose,
-  app,
-  initialPath = "",
-  includeFiles = false,
-  title = "Browse Server Filesystem",
-  onSelect,
-}: ServarrFilesystemDialogProps) {
+export function ServarrFilesystemDialog({ isOpen, onClose, app, initialPath = "", includeFiles = false, title = "Browse Server Filesystem", onSelect }: ServarrFilesystemDialogProps) {
   const [currentPath, setCurrentPath] = useState(initialPath)
   const [parentPath, setParentPath] = useState<string | null>(null)
   const [directories, setDirectories] = useState<FilesystemEntry[]>([])
@@ -92,11 +73,7 @@ export function ServarrFilesystemDialog({
   }, [isOpen, initialPath, loadPath])
 
   return (
-    <Dialog
-      isOpen={isOpen}
-      onOpenChange={(open) => !open && onClose()}
-      className="max-w-xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100"
-    >
+    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()} className="max-w-xl border-zinc-800 bg-zinc-950 p-6 text-zinc-100">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2 text-start">
           <IconFolder className="size-5 text-zinc-400" />
@@ -128,22 +105,12 @@ export function ServarrFilesystemDialog({
             placeholder="/path/to/folder"
             className="flex-1 border-zinc-800 bg-zinc-900"
           />
-          <Button
-            variant="outline"
-            size="icon"
-            disabled={loading}
-            onPress={() => void loadPath(currentPath)}
-            aria-label="Refresh path"
-          >
+          <Button variant="outline" size="icon" disabled={loading} onPress={() => void loadPath(currentPath)} aria-label="Refresh path">
             <IconRefresh className="size-4" />
           </Button>
         </div>
 
-        {error && (
-          <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-            {error}
-          </div>
-        )}
+        {error && <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</div>}
 
         <ScrollArea className="h-72 rounded-xl border border-zinc-800 bg-zinc-900/60 p-2">
           {loading ? (
@@ -184,12 +151,7 @@ export function ServarrFilesystemDialog({
                   </button>
                 ))}
 
-              {directories.length === 0 &&
-                (!includeFiles || files.length === 0) && (
-                  <p className="py-10 text-center text-xs text-zinc-500">
-                    Empty directory
-                  </p>
-                )}
+              {directories.length === 0 && (!includeFiles || files.length === 0) && <p className="py-10 text-center text-xs text-zinc-500">Empty directory</p>}
             </div>
           )}
         </ScrollArea>

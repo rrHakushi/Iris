@@ -1,27 +1,10 @@
 import { and, or, prisma, toDate } from "@NamelessLiberty/db"
-import type {
-  CollaboratorRole,
-  ReliquaryCategory,
-  ReliquaryVisibility,
-} from "@NamelessLiberty/db"
+import type { CollaboratorRole, ReliquaryCategory, ReliquaryVisibility } from "@NamelessLiberty/db"
 import { PAGINATION, RELIQUARY_LIMITS } from "./constants"
-import {
-  appendPageToSidebarTree,
-  extractPageIdsFromSidebarTree,
-  getProfileCustomization,
-  RELIQUARY_LOCK_TTL_MS,
-  removePageFromSidebarTree,
-  updateNodeInSidebarTree,
-  validateSidebarTreeDepth,
-} from "@NamelessLiberty/shared"
+import { appendPageToSidebarTree, extractPageIdsFromSidebarTree, getProfileCustomization, RELIQUARY_LOCK_TTL_MS, removePageFromSidebarTree, updateNodeInSidebarTree, validateSidebarTreeDepth } from "@NamelessLiberty/shared"
 import type { ReliquarySidebarNode } from "@NamelessLiberty/shared"
 import { BaseService } from "../../core/base/base.serv"
-import {
-  BadRequest,
-  Conflict,
-  Forbidden,
-  NotFound,
-} from "../../core/errors/http-errors"
+import { BadRequest, Conflict, Forbidden, NotFound } from "../../core/errors/http-errors"
 import { wsHub } from "../../core/ws/ws.serv"
 import type { ReliquaryModel } from "./reliquary.model"
 
@@ -81,10 +64,7 @@ function parseSidebarConfig(raw: unknown): ReliquarySidebarNode[] {
   return Array.isArray(raw) ? (raw as ReliquarySidebarNode[]) : []
 }
 
-function buildStarterDocSchema(
-  title: string,
-  description?: string | null
-): Record<string, unknown> {
+function buildStarterDocSchema(title: string, description?: string | null): Record<string, unknown> {
   const headerChildren: Record<string, unknown>[] = [
     {
       type: "h1",
@@ -136,8 +116,7 @@ function buildStarterPageSchema(title: string): Record<string, unknown> {
         {
           type: "h1",
           props: {
-            className:
-              "text-3xl font-bold tracking-tight border-b border-border/60 pb-4",
+            className: "text-3xl font-bold tracking-tight border-b border-border/60 pb-4",
           },
           text: title,
         },
@@ -180,29 +159,16 @@ function buildLockStatus(record: LockableRecord, currentUserId?: string) {
     locked: true,
     lockedBy: record.lockedBy ? formatUserPreview(record.lockedBy) : null,
     lockedAt: record.lockedAt ? toDate(record.lockedAt).toISOString() : null,
-    lockExpiresAt: record.lockExpiresAt
-      ? toDate(record.lockExpiresAt).toISOString()
-      : null,
-    isOwnedByCurrentUser: Boolean(
-      currentUserId && record.lockedById === currentUserId
-    ),
+    lockExpiresAt: record.lockExpiresAt ? toDate(record.lockExpiresAt).toISOString() : null,
+    isOwnedByCurrentUser: Boolean(currentUserId && record.lockedById === currentUserId),
   }
 }
 
-function assertNotLockedByOther(
-  record: LockableRecord,
-  callerId: string
-): void {
+function assertNotLockedByOther(record: LockableRecord, callerId: string): void {
   if (!isLockActive(record) || record.lockedById === callerId) return
-  const holder = record.lockedBy?.username
-    ? `@${record.lockedBy.username}`
-    : "another editor"
-  const until = record.lockExpiresAt
-    ? toDate(record.lockExpiresAt).toISOString()
-    : "soon"
-  throw new Conflict(
-    `Currently locked for editing by ${holder} (expires ${until}).`
-  )
+  const holder = record.lockedBy?.username ? `@${record.lockedBy.username}` : "another editor"
+  const until = record.lockExpiresAt ? toDate(record.lockExpiresAt).toISOString() : "soon"
+  throw new Conflict(`Currently locked for editing by ${holder} (expires ${until}).`)
 }
 
 export class ReliquaryServ extends BaseService {
@@ -216,14 +182,8 @@ export class ReliquaryServ extends BaseService {
     return `reliquary-doc-${docId}`
   }
 
-  private static async loadDocWithAccess(
-    docId: string,
-    user: ReliquarySessionUser | null
-  ) {
-    const doc = await prisma.orm.public.ReliquaryDoc.where({ id: docId })
-      .include("creator")
-      .include("lockedBy")
-      .first()
+  private static async loadDocWithAccess(docId: string, user: ReliquarySessionUser | null) {
+    const doc = await prisma.orm.public.ReliquaryDoc.where({ id: docId }).include("creator").include("lockedBy").first()
 
     if (!doc) {
       throw new NotFound("Reliquary document not found")
@@ -237,20 +197,14 @@ export class ReliquaryServ extends BaseService {
         }).first()
       : null
 
-    const canView =
-      doc.visibility === "PUBLIC" ||
-      doc.visibility === "UNLISTED" ||
-      (Boolean(user) &&
-        (doc.creatorId === user!.id || admin || Boolean(collab)))
+    const canView = doc.visibility === "PUBLIC" || doc.visibility === "UNLISTED" || (Boolean(user) && (doc.creatorId === user!.id || admin || Boolean(collab)))
 
     if (!canView) {
       throw new Forbidden("You do not have permission to view this document")
     }
 
     const canManage = Boolean(user && (doc.creatorId === user.id || admin))
-    const canEdit = Boolean(
-      user && (doc.creatorId === user.id || admin || collab?.role === "EDITOR")
-    )
+    const canEdit = Boolean(user && (doc.creatorId === user.id || admin || collab?.role === "EDITOR"))
 
     return { doc, collab, admin, canManage, canEdit }
   }
@@ -277,10 +231,7 @@ export class ReliquaryServ extends BaseService {
       matchedPages?: Array<{ id: string; title: string; icon: string | null }>
     }
   ) {
-    const userRole =
-      opts.currentUserId && doc.creatorId === opts.currentUserId
-        ? "CREATOR"
-        : (opts.collabRoles.get(doc.id) ?? null)
+    const userRole = opts.currentUserId && doc.creatorId === opts.currentUserId ? "CREATOR" : (opts.collabRoles.get(doc.id) ?? null)
 
     return {
       id: doc.id,
@@ -309,10 +260,7 @@ export class ReliquaryServ extends BaseService {
       }
     }
 
-    const [bookmarks, collabs] = await Promise.all([
-      prisma.orm.public.ReliquaryBookmark.where({ userId }).all(),
-      prisma.orm.public.ReliquaryCollaborator.where({ userId }).all(),
-    ])
+    const [bookmarks, collabs] = await Promise.all([prisma.orm.public.ReliquaryBookmark.where({ userId }).all(), prisma.orm.public.ReliquaryCollaborator.where({ userId }).all()])
 
     return {
       bookmarkedIds: new Set(bookmarks.map((b) => b.docId)),
@@ -320,11 +268,7 @@ export class ReliquaryServ extends BaseService {
     }
   }
 
-  private static async recordRecentVisit(
-    userId: string,
-    docId: string,
-    pageId?: string | null
-  ): Promise<void> {
+  private static async recordRecentVisit(userId: string, docId: string, pageId?: string | null): Promise<void> {
     const existing = await prisma.orm.public.ReliquaryRecentVisit.where({
       userId,
       docId,
@@ -383,9 +327,7 @@ export class ReliquaryServ extends BaseService {
       icon: page.icon ?? null,
       schema: page.schema,
       creatorId: page.creatorId,
-      lastEditedBy: page.lastEditedBy
-        ? formatUserPreview(page.lastEditedBy)
-        : null,
+      lastEditedBy: page.lastEditedBy ? formatUserPreview(page.lastEditedBy) : null,
       lock: buildLockStatus(page, currentUserId),
       canEdit: access.canEdit,
       canManage: access.canManage,
@@ -414,26 +356,14 @@ export class ReliquaryServ extends BaseService {
         .orderBy((b) => b.createdAt.desc())
         .limit(RELIQUARY_LIMITS.DEFAULT_GRID_LIMIT)
         .all(),
-      prisma.orm.public.ReliquaryDoc.where((d) =>
-        collabDocIds.length > 0
-          ? or(d.creatorId.eq(user.id), d.id.in(collabDocIds))
-          : d.creatorId.eq(user.id)
-      )
+      prisma.orm.public.ReliquaryDoc.where((d) => (collabDocIds.length > 0 ? or(d.creatorId.eq(user.id), d.id.in(collabDocIds)) : d.creatorId.eq(user.id)))
         .include("creator")
         .orderBy((d) => d.updatedAt.desc())
         .limit(RELIQUARY_LIMITS.MY_DOCS_QUERY_LIMIT)
         .all(),
     ])
 
-    const canStillView = (doc: {
-      visibility: ReliquaryVisibility
-      creatorId: string
-      id: string
-    }) =>
-      doc.visibility !== "PRIVATE" ||
-      admin ||
-      doc.creatorId === user.id ||
-      collabRoles.has(doc.id)
+    const canStillView = (doc: { visibility: ReliquaryVisibility; creatorId: string; id: string }) => doc.visibility !== "PRIVATE" || admin || doc.creatorId === user.id || collabRoles.has(doc.id)
 
     const summaryOpts = { bookmarkedIds, collabRoles, currentUserId: user.id }
 
@@ -449,9 +379,7 @@ export class ReliquaryServ extends BaseService {
         doc: this.formatDocSummary(v.doc!, summaryOpts),
       }))
 
-    const bookmarks = bookmarkRaw
-      .filter((b) => b.doc !== null && canStillView(b.doc))
-      .map((b) => this.formatDocSummary(b.doc!, summaryOpts))
+    const bookmarks = bookmarkRaw.filter((b) => b.doc !== null && canStillView(b.doc)).map((b) => this.formatDocSummary(b.doc!, summaryOpts))
 
     const myDocs = myDocsRaw.map((d) => this.formatDocSummary(d, summaryOpts))
 
@@ -461,20 +389,10 @@ export class ReliquaryServ extends BaseService {
   /**
    * Browse PUBLIC + authorized PRIVATE docs (UNLISTED excluded), with title-only search.
    */
-  private static async findMatchingPagesByDoc(
-    search: string,
-    accessibleDocIds: string[]
-  ): Promise<
-    Map<string, Array<{ id: string; title: string; icon: string | null }>>
-  > {
-    const matchedPagesByDoc = new Map<
-      string,
-      Array<{ id: string; title: string; icon: string | null }>
-    >()
+  private static async findMatchingPagesByDoc(search: string, accessibleDocIds: string[]): Promise<Map<string, Array<{ id: string; title: string; icon: string | null }>>> {
+    const matchedPagesByDoc = new Map<string, Array<{ id: string; title: string; icon: string | null }>>()
     const escaped = escapeLikePattern(search)
-    const matchingPages = await prisma.orm.public.ReliquaryPage.where((p) =>
-      and(p.docId.in(accessibleDocIds), p.title.ilike(`%${escaped}%`))
-    )
+    const matchingPages = await prisma.orm.public.ReliquaryPage.where((p) => and(p.docId.in(accessibleDocIds), p.title.ilike(`%${escaped}%`)))
       .select("id", "docId", "title", "icon")
       .orderBy((p) => p.updatedAt.desc())
       .all()
@@ -489,16 +407,8 @@ export class ReliquaryServ extends BaseService {
     return matchedPagesByDoc
   }
 
-  public static async browseDocs(
-    user: ReliquarySessionUser | null,
-    query: ReliquaryModel["browseDocsQuery"]
-  ) {
-    const { page, limit, skip } = this._instance.clampPagination(
-      query.page,
-      query.limit,
-      RELIQUARY_LIMITS.DEFAULT_GRID_LIMIT,
-      PAGINATION.MAX_LIMIT
-    )
+  public static async browseDocs(user: ReliquarySessionUser | null, query: ReliquaryModel["browseDocsQuery"]) {
+    const { page, limit, skip } = this._instance.clampPagination(query.page, query.limit, RELIQUARY_LIMITS.DEFAULT_GRID_LIMIT, PAGINATION.MAX_LIMIT)
     const search = query.q?.trim() ?? ""
     const tagFilter = query.tag?.trim().toLowerCase() ?? ""
 
@@ -512,21 +422,10 @@ export class ReliquaryServ extends BaseService {
         : admin
           ? or(d.visibility.eq("PUBLIC"), d.visibility.eq("PRIVATE"))
           : collabDocIds.length > 0
-            ? or(
-                d.visibility.eq("PUBLIC"),
-                and(
-                  d.visibility.eq("PRIVATE"),
-                  or(d.creatorId.eq(user.id), d.id.in(collabDocIds))
-                )
-              )
-            : or(
-                d.visibility.eq("PUBLIC"),
-                and(d.visibility.eq("PRIVATE"), d.creatorId.eq(user.id))
-              )
+            ? or(d.visibility.eq("PUBLIC"), and(d.visibility.eq("PRIVATE"), or(d.creatorId.eq(user.id), d.id.in(collabDocIds))))
+            : or(d.visibility.eq("PUBLIC"), and(d.visibility.eq("PRIVATE"), d.creatorId.eq(user.id)))
 
-      return query.category
-        ? and(visibilityFilter, d.category.eq(query.category))
-        : visibilityFilter
+      return query.category ? and(visibilityFilter, d.category.eq(query.category)) : visibilityFilter
     })
 
     const allAccessibleDocs = await accessibleQuery
@@ -547,10 +446,7 @@ export class ReliquaryServ extends BaseService {
             search,
             allAccessibleDocs.map((d) => d.id)
           )
-        : new Map<
-            string,
-            Array<{ id: string; title: string; icon: string | null }>
-          >()
+        : new Map<string, Array<{ id: string; title: string; icon: string | null }>>()
     const searchLower = search.toLowerCase()
 
     const filteredDocs = allAccessibleDocs.filter((doc) => {
@@ -573,9 +469,7 @@ export class ReliquaryServ extends BaseService {
           bookmarkedIds,
           collabRoles,
           currentUserId: user?.id,
-          matchedPages: search
-            ? (matchedPagesByDoc.get(d.id) ?? [])
-            : undefined,
+          matchedPages: search ? (matchedPagesByDoc.get(d.id) ?? []) : undefined,
         })
       ),
       availableTags: Array.from(tagSet).sort((a, b) => a.localeCompare(b)),
@@ -592,10 +486,7 @@ export class ReliquaryServ extends BaseService {
   /**
    * Create a new Main Doc (UUID v7).
    */
-  public static async createDoc(
-    user: ReliquarySessionUser,
-    body: ReliquaryModel["createDocBody"]
-  ) {
+  public static async createDoc(user: ReliquarySessionUser, body: ReliquaryModel["createDocBody"]) {
     const title = body.title.trim()
     if (!title) throw new BadRequest("Document title is required")
 
@@ -617,12 +508,7 @@ export class ReliquaryServ extends BaseService {
       creatorId: user.id,
       sidebarConfig: [],
       pageIds: [],
-      schema: buildStarterDocSchema(
-        title,
-        description
-      ) as unknown as Parameters<
-        typeof prisma.orm.public.ReliquaryDoc.create
-      >[0]["schema"],
+      schema: buildStarterDocSchema(title, description) as unknown as Parameters<typeof prisma.orm.public.ReliquaryDoc.create>[0]["schema"],
     })
 
     return await this.getDoc(user, id, { skipVisitTracking: true })
@@ -631,21 +517,12 @@ export class ReliquaryServ extends BaseService {
   /**
    * Get Main Doc details, sidebarConfig, permissions, and lock status.
    */
-  public static async getDoc(
-    user: ReliquarySessionUser | null,
-    docId: string,
-    opts?: { skipVisitTracking?: boolean }
-  ) {
-    const { doc, canEdit, canManage } = await this.loadDocWithAccess(
-      docId,
-      user
-    )
+  public static async getDoc(user: ReliquarySessionUser | null, docId: string, opts?: { skipVisitTracking?: boolean }) {
+    const { doc, canEdit, canManage } = await this.loadDocWithAccess(docId, user)
 
     if (user && !opts?.skipVisitTracking) {
       this.recordRecentVisit(user.id, doc.id, null).catch((err) => {
-        console.warn(
-          `Failed to record visit for doc ${doc.id}: ${err}`
-        )
+        console.warn(`Failed to record visit for doc ${doc.id}: ${err}`)
       })
     }
 
@@ -702,16 +579,10 @@ export class ReliquaryServ extends BaseService {
   /**
    * Update Main Doc metadata/visibility (Creator or ADMINISTRATOR only).
    */
-  public static async updateDocMeta(
-    user: ReliquarySessionUser,
-    docId: string,
-    body: ReliquaryModel["updateDocMetaBody"]
-  ) {
+  public static async updateDocMeta(user: ReliquarySessionUser, docId: string, body: ReliquaryModel["updateDocMetaBody"]) {
     const { doc, canManage } = await this.loadDocWithAccess(docId, user)
     if (!canManage) {
-      throw new Forbidden(
-        "Only the document creator or an administrator can update document settings"
-      )
+      throw new Forbidden("Only the document creator or an administrator can update document settings")
     }
 
     const nextTitle = body.title !== undefined ? body.title.trim() : doc.title
@@ -719,10 +590,7 @@ export class ReliquaryServ extends BaseService {
 
     await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
       title: nextTitle,
-      description:
-        body.description !== undefined
-          ? body.description?.trim() || null
-          : doc.description,
+      description: body.description !== undefined ? body.description?.trim() || null : doc.description,
       icon: body.icon !== undefined ? body.icon?.trim() || null : doc.icon,
       category: body.category ?? doc.category,
       tags: body.tags !== undefined ? normalizeTags(body.tags) : [...doc.tags],
@@ -735,11 +603,7 @@ export class ReliquaryServ extends BaseService {
   /**
    * Update Main Doc landing IrisPage schema (enforces lock and optionally releases lock).
    */
-  public static async updateDocSchema(
-    user: ReliquarySessionUser,
-    docId: string,
-    body: ReliquaryModel["updateDocSchemaBody"]
-  ) {
+  public static async updateDocSchema(user: ReliquarySessionUser, docId: string, body: ReliquaryModel["updateDocSchemaBody"]) {
     const { doc, canEdit } = await this.loadDocWithAccess(docId, user)
     if (!canEdit) {
       throw new Forbidden("You do not have permission to edit this document")
@@ -749,12 +613,8 @@ export class ReliquaryServ extends BaseService {
 
     const shouldRelease = body.releaseLock !== false
     await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
-      schema: body.schema as unknown as Parameters<
-        typeof prisma.orm.public.ReliquaryDoc.create
-      >[0]["schema"],
-      ...(shouldRelease && doc.lockedById === user.id
-        ? { lockedById: null, lockedAt: null, lockExpiresAt: null }
-        : {}),
+      schema: body.schema as unknown as Parameters<typeof prisma.orm.public.ReliquaryDoc.create>[0]["schema"],
+      ...(shouldRelease && doc.lockedById === user.id ? { lockedById: null, lockedAt: null, lockExpiresAt: null } : {}),
     })
 
     if (shouldRelease && doc.lockedById === user.id) {
@@ -773,16 +633,10 @@ export class ReliquaryServ extends BaseService {
   /**
    * Update 5-level sidebarConfig tree and synchronize ordered pageIds.
    */
-  public static async updateSidebar(
-    user: ReliquarySessionUser,
-    docId: string,
-    body: ReliquaryModel["updateSidebarBody"]
-  ) {
+  public static async updateSidebar(user: ReliquarySessionUser, docId: string, body: ReliquaryModel["updateSidebarBody"]) {
     const { doc, canEdit } = await this.loadDocWithAccess(docId, user)
     if (!canEdit) {
-      throw new Forbidden(
-        "You do not have permission to edit document structure"
-      )
+      throw new Forbidden("You do not have permission to edit document structure")
     }
 
     assertNotLockedByOther(doc, user.id)
@@ -806,9 +660,7 @@ export class ReliquaryServ extends BaseService {
     }
 
     await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
-      sidebarConfig: body.sidebarConfig as unknown as Parameters<
-        typeof prisma.orm.public.ReliquaryDoc.create
-      >[0]["sidebarConfig"],
+      sidebarConfig: body.sidebarConfig as unknown as Parameters<typeof prisma.orm.public.ReliquaryDoc.create>[0]["sidebarConfig"],
       pageIds: nextPageIds,
     })
 
@@ -821,9 +673,7 @@ export class ReliquaryServ extends BaseService {
   public static async deleteDoc(user: ReliquarySessionUser, docId: string) {
     const { doc, canManage } = await this.loadDocWithAccess(docId, user)
     if (!canManage) {
-      throw new Forbidden(
-        "Only the document creator or an administrator can delete this document"
-      )
+      throw new Forbidden("Only the document creator or an administrator can delete this document")
     }
 
     await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).delete()
@@ -833,19 +683,10 @@ export class ReliquaryServ extends BaseService {
   /**
    * Create a sub-doc page (UUID v7) and insert it into sidebarConfig and pageIds.
    */
-  public static async createPage(
-    user: ReliquarySessionUser,
-    docId: string,
-    body: ReliquaryModel["createPageBody"]
-  ) {
-    const { doc, canEdit, canManage } = await this.loadDocWithAccess(
-      docId,
-      user
-    )
+  public static async createPage(user: ReliquarySessionUser, docId: string, body: ReliquaryModel["createPageBody"]) {
+    const { doc, canEdit, canManage } = await this.loadDocWithAccess(docId, user)
     if (!canEdit) {
-      throw new Forbidden(
-        "You do not have permission to create pages in this document"
-      )
+      throw new Forbidden("You do not have permission to create pages in this document")
     }
 
     assertNotLockedByOther(doc, user.id)
@@ -858,16 +699,10 @@ export class ReliquaryServ extends BaseService {
     const icon = body.icon?.trim() || null
 
     const currentSidebar = parseSidebarConfig(doc.sidebarConfig)
-    const insertResult = appendPageToSidebarTree(
-      currentSidebar,
-      { id: nodeId, label: title, icon, pageId },
-      body.parentNodeId ?? null
-    )
+    const insertResult = appendPageToSidebarTree(currentSidebar, { id: nodeId, label: title, icon, pageId }, body.parentNodeId ?? null)
 
     if (!insertResult.added) {
-      throw new BadRequest(
-        insertResult.reason ?? "Could not insert page into sidebar"
-      )
+      throw new BadRequest(insertResult.reason ?? "Could not insert page into sidebar")
     }
 
     const nextPageIds = extractPageIdsFromSidebarTree(insertResult.nodes)
@@ -877,17 +712,13 @@ export class ReliquaryServ extends BaseService {
         docId: doc.id,
         title,
         icon,
-        schema: buildStarterPageSchema(title) as unknown as Parameters<
-          typeof prisma.orm.public.ReliquaryPage.create
-        >[0]["schema"],
+        schema: buildStarterPageSchema(title) as unknown as Parameters<typeof prisma.orm.public.ReliquaryPage.create>[0]["schema"],
         creatorId: user.id,
         lastEditedById: user.id,
       })
 
       await tx.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
-        sidebarConfig: insertResult.nodes as unknown as Parameters<
-          typeof prisma.orm.public.ReliquaryDoc.create
-        >[0]["sidebarConfig"],
+        sidebarConfig: insertResult.nodes as unknown as Parameters<typeof prisma.orm.public.ReliquaryDoc.create>[0]["sidebarConfig"],
         pageIds: nextPageIds,
       })
 
@@ -904,15 +735,8 @@ export class ReliquaryServ extends BaseService {
   /**
    * Get sub-doc page content + parent doc navigation tree.
    */
-  public static async getPage(
-    user: ReliquarySessionUser | null,
-    docId: string,
-    pageId: string
-  ) {
-    const { doc, canEdit, canManage } = await this.loadDocWithAccess(
-      docId,
-      user
-    )
+  public static async getPage(user: ReliquarySessionUser | null, docId: string, pageId: string) {
+    const { doc, canEdit, canManage } = await this.loadDocWithAccess(docId, user)
 
     const page = await prisma.orm.public.ReliquaryPage.where({
       id: pageId,
@@ -928,9 +752,7 @@ export class ReliquaryServ extends BaseService {
 
     if (user) {
       this.recordRecentVisit(user.id, doc.id, page.id).catch((err) => {
-        console.warn(
-          `Failed to record visit for page ${page.id}: ${err}`
-        )
+        console.warn(`Failed to record visit for page ${page.id}: ${err}`)
       })
     }
 
@@ -947,17 +769,10 @@ export class ReliquaryServ extends BaseService {
   /**
    * Update sub-doc page title, icon, and/or IrisPage schema (syncs sidebar node title/icon too).
    */
-  public static async updatePage(
-    user: ReliquarySessionUser,
-    docId: string,
-    pageId: string,
-    body: ReliquaryModel["updatePageBody"]
-  ) {
+  public static async updatePage(user: ReliquarySessionUser, docId: string, pageId: string, body: ReliquaryModel["updatePageBody"]) {
     const { doc, canEdit } = await this.loadDocWithAccess(docId, user)
     if (!canEdit) {
-      throw new Forbidden(
-        "You do not have permission to edit pages in this document"
-      )
+      throw new Forbidden("You do not have permission to edit pages in this document")
     }
 
     const page = await prisma.orm.public.ReliquaryPage.where({
@@ -974,8 +789,7 @@ export class ReliquaryServ extends BaseService {
 
     const nextTitle = body.title !== undefined ? body.title.trim() : page.title
     if (!nextTitle) throw new BadRequest("Page title cannot be empty")
-    const nextIcon =
-      body.icon !== undefined ? body.icon?.trim() || null : page.icon
+    const nextIcon = body.icon !== undefined ? body.icon?.trim() || null : page.icon
     const shouldRelease = body.releaseLock !== false
     const releasingOwnLock = shouldRelease && page.lockedById === user.id
 
@@ -984,15 +798,11 @@ export class ReliquaryServ extends BaseService {
       icon: nextIcon,
       ...(body.schema !== undefined
         ? {
-            schema: body.schema as unknown as Parameters<
-              typeof prisma.orm.public.ReliquaryPage.create
-            >[0]["schema"],
+            schema: body.schema as unknown as Parameters<typeof prisma.orm.public.ReliquaryPage.create>[0]["schema"],
           }
         : {}),
       lastEditedById: user.id,
-      ...(releasingOwnLock
-        ? { lockedById: null, lockedAt: null, lockExpiresAt: null }
-        : {}),
+      ...(releasingOwnLock ? { lockedById: null, lockedAt: null, lockExpiresAt: null } : {}),
     })
 
     // Sync matching node label/icon in doc sidebarConfig when title/icon changed
@@ -1004,9 +814,7 @@ export class ReliquaryServ extends BaseService {
       )
       if (updatedTree.updated) {
         await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
-          sidebarConfig: updatedTree.nodes as unknown as Parameters<
-            typeof prisma.orm.public.ReliquaryDoc.create
-          >[0]["sidebarConfig"],
+          sidebarConfig: updatedTree.nodes as unknown as Parameters<typeof prisma.orm.public.ReliquaryDoc.create>[0]["sidebarConfig"],
         })
       }
     }
@@ -1027,16 +835,10 @@ export class ReliquaryServ extends BaseService {
   /**
    * Delete a sub-doc page and promote its child nodes in sidebarConfig up one level.
    */
-  public static async deletePage(
-    user: ReliquarySessionUser,
-    docId: string,
-    pageId: string
-  ) {
+  public static async deletePage(user: ReliquarySessionUser, docId: string, pageId: string) {
     const { doc, canEdit } = await this.loadDocWithAccess(docId, user)
     if (!canEdit) {
-      throw new Forbidden(
-        "You do not have permission to delete pages in this document"
-      )
+      throw new Forbidden("You do not have permission to delete pages in this document")
     }
 
     assertNotLockedByOther(doc, user.id)
@@ -1060,9 +862,7 @@ export class ReliquaryServ extends BaseService {
     await prisma.transaction(async (tx) => {
       await tx.orm.public.ReliquaryPage.where({ id: page.id }).delete()
       await tx.orm.public.ReliquaryDoc.where({ id: doc.id }).update({
-        sidebarConfig: promoted.nodes as unknown as Parameters<
-          typeof prisma.orm.public.ReliquaryDoc.create
-        >[0]["sidebarConfig"],
+        sidebarConfig: promoted.nodes as unknown as Parameters<typeof prisma.orm.public.ReliquaryDoc.create>[0]["sidebarConfig"],
         pageIds: nextPageIds,
       })
     })
@@ -1078,11 +878,7 @@ export class ReliquaryServ extends BaseService {
   /**
    * Toggle bookmark state on a Main Doc.
    */
-  public static async setBookmark(
-    user: ReliquarySessionUser,
-    docId: string,
-    bookmarked: boolean
-  ) {
+  public static async setBookmark(user: ReliquarySessionUser, docId: string, bookmarked: boolean) {
     await this.loadDocWithAccess(docId, user)
 
     const existing = await prisma.orm.public.ReliquaryBookmark.where({
@@ -1108,15 +904,10 @@ export class ReliquaryServ extends BaseService {
   /**
    * List collaborators (Creator or ADMINISTRATOR only).
    */
-  public static async listCollaborators(
-    user: ReliquarySessionUser,
-    docId: string
-  ) {
+  public static async listCollaborators(user: ReliquarySessionUser, docId: string) {
     const { canManage } = await this.loadDocWithAccess(docId, user)
     if (!canManage) {
-      throw new Forbidden(
-        "Only the document creator or an administrator can view collaborators"
-      )
+      throw new Forbidden("Only the document creator or an administrator can view collaborators")
     }
 
     const rows = await prisma.orm.public.ReliquaryCollaborator.where({ docId })
@@ -1138,16 +929,10 @@ export class ReliquaryServ extends BaseService {
   /**
    * Add or update a collaborator role on a Main Doc (Creator or ADMINISTRATOR only).
    */
-  public static async upsertCollaborator(
-    user: ReliquarySessionUser,
-    docId: string,
-    body: ReliquaryModel["collaboratorBody"]
-  ) {
+  public static async upsertCollaborator(user: ReliquarySessionUser, docId: string, body: ReliquaryModel["collaboratorBody"]) {
     const { doc, canManage } = await this.loadDocWithAccess(docId, user)
     if (!canManage) {
-      throw new Forbidden(
-        "Only the document creator or an administrator can manage collaborators"
-      )
+      throw new Forbidden("Only the document creator or an administrator can manage collaborators")
     }
 
     if (body.userId === doc.creatorId) {
@@ -1197,16 +982,10 @@ export class ReliquaryServ extends BaseService {
   /**
    * Remove a collaborator from a Main Doc (Creator or ADMINISTRATOR only).
    */
-  public static async removeCollaborator(
-    user: ReliquarySessionUser,
-    docId: string,
-    targetUserId: string
-  ) {
+  public static async removeCollaborator(user: ReliquarySessionUser, docId: string, targetUserId: string) {
     const { canManage } = await this.loadDocWithAccess(docId, user)
     if (!canManage) {
-      throw new Forbidden(
-        "Only the document creator or an administrator can remove collaborators"
-      )
+      throw new Forbidden("Only the document creator or an administrator can remove collaborators")
     }
 
     const existing = await prisma.orm.public.ReliquaryCollaborator.where({
@@ -1231,9 +1010,7 @@ export class ReliquaryServ extends BaseService {
     const trimmed = q.trim()
     if (!trimmed) return { users: [] }
     const escaped = escapeLikePattern(trimmed)
-    const users = await prisma.orm.public.User.where((u) =>
-      u.username.ilike(`%${escaped}%`)
-    )
+    const users = await prisma.orm.public.User.where((u) => u.username.ilike(`%${escaped}%`))
       .orderBy((u) => u.username.asc())
       .limit(RELIQUARY_LIMITS.USER_SEARCH_LIMIT)
       .all()
@@ -1245,11 +1022,7 @@ export class ReliquaryServ extends BaseService {
 
   // --- Shared Edit Lock Management ---
 
-  private static broadcastLockChange(
-    docId: string,
-    pageId: string | null,
-    lock: ReturnType<typeof buildLockStatus>
-  ) {
+  private static broadcastLockChange(docId: string, pageId: string | null, lock: ReturnType<typeof buildLockStatus>) {
     wsHub.broadcastChannel(this.docChannel(docId), "reliquary:lock-changed", {
       docId,
       pageId,
@@ -1265,16 +1038,9 @@ export class ReliquaryServ extends BaseService {
     target: LockableRecord
     canEdit: boolean
     canManage: boolean
-    writeLock: (fields: {
-      lockedById: string | null
-      lockedAt: Date | null
-      lockExpiresAt: Date | null
-    }) => Promise<void>
+    writeLock: (fields: { lockedById: string | null; lockedAt: Date | null; lockExpiresAt: Date | null }) => Promise<void>
   }> {
-    const { doc, canEdit, canManage } = await this.loadDocWithAccess(
-      docId,
-      user
-    )
+    const { doc, canEdit, canManage } = await this.loadDocWithAccess(docId, user)
 
     if (!pageId) {
       return {
@@ -1282,9 +1048,7 @@ export class ReliquaryServ extends BaseService {
         canEdit,
         canManage,
         writeLock: async (fields) => {
-          await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).update(
-            fields
-          )
+          await prisma.orm.public.ReliquaryDoc.where({ id: doc.id }).update(fields)
         },
       }
     }
@@ -1304,9 +1068,7 @@ export class ReliquaryServ extends BaseService {
       canEdit,
       canManage,
       writeLock: async (fields) => {
-        await prisma.orm.public.ReliquaryPage.where({ id: page.id }).update(
-          fields
-        )
+        await prisma.orm.public.ReliquaryPage.where({ id: page.id }).update(fields)
       },
     }
   }
@@ -1314,16 +1076,8 @@ export class ReliquaryServ extends BaseService {
   /**
    * Acquires or extends the 2-minute edit lease on a Main Doc or Sub-Page.
    */
-  public static async acquireLock(
-    user: ReliquarySessionUser,
-    docId: string,
-    pageId?: string | null
-  ) {
-    const { target, canEdit, writeLock } = await this.resolveLockTarget(
-      user,
-      docId,
-      pageId
-    )
+  public static async acquireLock(user: ReliquarySessionUser, docId: string, pageId?: string | null) {
+    const { target, canEdit, writeLock } = await this.resolveLockTarget(user, docId, pageId)
     if (!canEdit) {
       throw new Forbidden("You do not have permission to edit this document")
     }
@@ -1332,12 +1086,7 @@ export class ReliquaryServ extends BaseService {
 
     const now = new Date()
     const expires = new Date(now.getTime() + RELIQUARY_LOCK_TTL_MS)
-    const lockedAt =
-      isLockActive(target, now.getTime()) &&
-      target.lockedById === user.id &&
-      target.lockedAt
-        ? toDate(target.lockedAt)
-        : now
+    const lockedAt = isLockActive(target, now.getTime()) && target.lockedById === user.id && target.lockedAt ? toDate(target.lockedAt) : now
 
     await writeLock({
       lockedById: user.id,
@@ -1376,27 +1125,15 @@ export class ReliquaryServ extends BaseService {
   /**
    * Refreshes an active edit lease while the user keeps PageBuilder open.
    */
-  public static async heartbeatLock(
-    user: ReliquarySessionUser,
-    docId: string,
-    pageId?: string | null
-  ) {
+  public static async heartbeatLock(user: ReliquarySessionUser, docId: string, pageId?: string | null) {
     return await this.acquireLock(user, docId, pageId)
   }
 
   /**
    * Releases an edit lock held by the current user (idempotent if already expired/unlocked).
    */
-  public static async releaseLock(
-    user: ReliquarySessionUser,
-    docId: string,
-    pageId?: string | null
-  ) {
-    const { target, writeLock } = await this.resolveLockTarget(
-      user,
-      docId,
-      pageId
-    )
+  public static async releaseLock(user: ReliquarySessionUser, docId: string, pageId?: string | null) {
+    const { target, writeLock } = await this.resolveLockTarget(user, docId, pageId)
 
     if (target.lockedById === user.id) {
       await writeLock({ lockedById: null, lockedAt: null, lockExpiresAt: null })
@@ -1421,20 +1158,10 @@ export class ReliquaryServ extends BaseService {
   /**
    * Forces an edit lock release (Main Doc creator or ADMINISTRATOR only).
    */
-  public static async forceUnlockLock(
-    user: ReliquarySessionUser,
-    docId: string,
-    pageId?: string | null
-  ) {
-    const { canManage, writeLock } = await this.resolveLockTarget(
-      user,
-      docId,
-      pageId
-    )
+  public static async forceUnlockLock(user: ReliquarySessionUser, docId: string, pageId?: string | null) {
+    const { canManage, writeLock } = await this.resolveLockTarget(user, docId, pageId)
     if (!canManage) {
-      throw new Forbidden(
-        "Only the document creator or an administrator can force unlock"
-      )
+      throw new Forbidden("Only the document creator or an administrator can force unlock")
     }
 
     await writeLock({ lockedById: null, lockedAt: null, lockExpiresAt: null })

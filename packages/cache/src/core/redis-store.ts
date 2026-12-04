@@ -47,24 +47,10 @@ export class RedisStore implements ICacheStore {
   private readonly serializer: ISerializer
   private isConnected = false
 
-  constructor(
-    config: RedisConfig = {},
-    callbacks: RedisStoreCallbacks = {},
-    serializer: ISerializer = defaultSerializer
-  ) {
+  constructor(config: RedisConfig = {}, callbacks: RedisStoreCallbacks = {}, serializer: ISerializer = defaultSerializer) {
     this.serializer = serializer
 
-    const {
-      url: _url,
-      host: _host,
-      port: _port,
-      username: _username,
-      password: _password,
-      db: _db,
-      connectTimeout = 5000,
-      maxRetries = 10,
-      ...restConfig
-    } = config
+    const { url: _url, host: _host, port: _port, username: _username, password: _password, db: _db, connectTimeout = 5000, maxRetries = 10, ...restConfig } = config
 
     this.client = new RedisClient(resolveRedisUrl(config), {
       connectionTimeout: connectTimeout,
@@ -120,11 +106,7 @@ export class RedisStore implements ICacheStore {
     return this.serializer.deserialize<T>(raw)
   }
 
-  public async set<T = SerializableValue>(
-    key: string,
-    value: T,
-    ttlSeconds?: number
-  ): Promise<void> {
+  public async set<T = SerializableValue>(key: string, value: T, ttlSeconds?: number): Promise<void> {
     const serialized = this.serializer.serialize<T>(value)
     if (ttlSeconds && ttlSeconds > 0) {
       await this.client.set(key, serialized, "EX", ttlSeconds)
@@ -143,21 +125,13 @@ export class RedisStore implements ICacheStore {
     return await this.client.exists(key)
   }
 
-  public async mget<T = SerializableValue>(
-    keys: string[]
-  ): Promise<(T | null)[]> {
+  public async mget<T = SerializableValue>(keys: string[]): Promise<(T | null)[]> {
     if (keys.length === 0) return []
     const results = await this.client.mget(...keys)
-    return results.map((val: string | null) =>
-      val !== null && val !== undefined
-        ? this.serializer.deserialize<T>(val)
-        : null
-    )
+    return results.map((val: string | null) => (val !== null && val !== undefined ? this.serializer.deserialize<T>(val) : null))
   }
 
-  public async mset<T = SerializableValue>(
-    entries: Array<{ key: string; value: T; ttlSeconds?: number }>
-  ): Promise<void> {
+  public async mset<T = SerializableValue>(entries: Array<{ key: string; value: T; ttlSeconds?: number }>): Promise<void> {
     if (entries.length === 0) return
 
     await Promise.all(
@@ -174,13 +148,7 @@ export class RedisStore implements ICacheStore {
   public async clear(pattern = "*"): Promise<void> {
     let cursor = "0"
     do {
-      const [nextCursor, keys] = await this.client.scan(
-        cursor,
-        "MATCH",
-        pattern,
-        "COUNT",
-        100
-      )
+      const [nextCursor, keys] = await this.client.scan(cursor, "MATCH", pattern, "COUNT", 100)
       cursor = nextCursor
       if (keys.length > 0) {
         await this.client.del(...keys)

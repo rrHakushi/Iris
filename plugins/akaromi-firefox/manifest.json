@@ -15,15 +15,7 @@
       "strict_min_version": "142.0"
     }
   },
-  "permissions": [
-    "activeTab",
-    "tabs",
-    "storage",
-    "privacy",
-    "scripting",
-    "clipboardWrite",
-    "alarms"
-  ],
+  "permissions": ["activeTab", "tabs", "storage", "privacy", "scripting", "clipboardWrite", "alarms"],
   "incognito": "spanning",
   "host_permissions": ["<all_urls>"],
   "background": {
@@ -74,35 +66,15 @@
     },
     {
       "matches": ["<all_urls>"],
-      "js": [
-        "lib/icons.js",
-        "lib/totp.js",
-        "content/detection.js",
-        "content/badge.js",
-        "content/fill.js",
-        "content/menu.js",
-        "content/content.js"
-      ],
-      "css": [
-        "content/badge.css",
-        "content/menu.css",
-        "content/passkey.css",
-        "content/content.css"
-      ],
+      "js": ["lib/icons.js", "lib/totp.js", "content/detection.js", "content/badge.js", "content/fill.js", "content/menu.js", "content/content.js"],
+      "css": ["content/badge.css", "content/menu.css", "content/passkey.css", "content/content.css"],
       "run_at": "document_idle",
       "all_frames": false
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": [
-        "icons/icon-16.png",
-        "icons/icon-48.png",
-        "icons/icons.svg",
-        "content/badge.css",
-        "content/menu.css",
-        "content/passkey.css"
-      ],
+      "resources": ["icons/icon-16.png", "icons/icon-48.png", "icons/icons.svg", "content/badge.css", "content/menu.css", "content/passkey.css"],
       "matches": ["<all_urls>"]
     }
   ],

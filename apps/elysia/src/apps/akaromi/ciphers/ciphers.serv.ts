@@ -52,9 +52,7 @@ export class AkaromiCiphersServ extends BaseService {
       reprompt: cipher.reprompt as "NONE" | "REQUIRE_MASTER_PASSWORD",
       encryptedTitle: cipher.encryptedTitle,
       encryptedData: cipher.encryptedData,
-      deletedAt: cipher.deletedAt
-        ? toDate(cipher.deletedAt).toISOString()
-        : null,
+      deletedAt: cipher.deletedAt ? toDate(cipher.deletedAt).toISOString() : null,
       createdAt: toDate(cipher.createdAt).toISOString(),
       updatedAt: toDate(cipher.updatedAt).toISOString(),
     }
@@ -84,9 +82,7 @@ export class AkaromiCiphersServ extends BaseService {
 
     const ciphers = await query.orderBy((c) => c.updatedAt.desc()).all()
 
-    const sortedCiphers = ciphers
-      .slice()
-      .sort((a, b) => Number(b.favorite) - Number(a.favorite))
+    const sortedCiphers = ciphers.slice().sort((a, b) => Number(b.favorite) - Number(a.favorite))
 
     return {
       success: true,
@@ -102,9 +98,7 @@ export class AkaromiCiphersServ extends BaseService {
       throw new BadRequest("Encrypted title is required and cannot be empty.")
     }
     if (!data.encryptedData || !data.encryptedData.trim()) {
-      throw new BadRequest(
-        "Encrypted data payload is required and cannot be empty."
-      )
+      throw new BadRequest("Encrypted data payload is required and cannot be empty.")
     }
 
     const cipher = await prisma.orm.public.PassCipher.create({
@@ -146,11 +140,7 @@ export class AkaromiCiphersServ extends BaseService {
    * Update an existing cipher entry.
    * Strictly overwrites ciphertext - NEVER retains password history.
    */
-  public static async updateCipher(
-    userId: string,
-    cipherId: string,
-    data: UpdateCipherDto
-  ) {
+  public static async updateCipher(userId: string, cipherId: string, data: UpdateCipherDto) {
     const existing = await prisma.orm.public.PassCipher.where({
       id: cipherId,
       userId,
@@ -191,11 +181,7 @@ export class AkaromiCiphersServ extends BaseService {
   /**
    * Delete a cipher by ID (moves to trash by default, or hard deletes when permanent=true).
    */
-  public static async deleteCipher(
-    userId: string,
-    cipherId: string,
-    permanent: boolean = false
-  ) {
+  public static async deleteCipher(userId: string, cipherId: string, permanent: boolean = false) {
     const existing = await prisma.orm.public.PassCipher.where({
       id: cipherId,
       userId,

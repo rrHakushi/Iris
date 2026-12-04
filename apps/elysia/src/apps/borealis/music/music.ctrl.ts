@@ -18,8 +18,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get music catalog",
-        description:
-          "Retrieves paginated music tracks and albums with cursor or page, supporting comprehensive multi-field filtering.",
+        description: "Retrieves paginated music tracks and albums with cursor or page, supporting comprehensive multi-field filtering.",
         tags: ["Borealis - Music"],
       },
     },
@@ -36,8 +35,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get music catalog filters",
-        description:
-          "Returns available filter facets and value counts for music catalog.",
+        description: "Returns available filter facets and value counts for music catalog.",
         tags: ["Borealis - Music"],
       },
     },
@@ -57,8 +55,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get music overview",
-        description:
-          "Retrieves complete metadata overview for a track or album by ID.",
+        description: "Retrieves complete metadata overview for a track or album by ID.",
         tags: ["Borealis - Music"],
       },
     },
@@ -79,8 +76,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Refresh music metadata",
-        description:
-          "Enqueues background metadata refresh from external sources.",
+        description: "Enqueues background metadata refresh from external sources.",
         tags: ["Borealis - Music"],
       },
     },
@@ -105,8 +101,7 @@ const routes2 = new Elysia()
       },
       detail: {
         summary: "Get similar music",
-        description:
-          "Retrieves algorithmic similarity recommendations (default 24 items).",
+        description: "Retrieves algorithmic similarity recommendations (default 24 items).",
         tags: ["Borealis - Music"],
       },
     },
@@ -209,8 +204,7 @@ const routes3 = new Elysia()
       },
       detail: {
         summary: "Get music statistics",
-        description:
-          "Retrieves listeners, play counts, and popularity metrics.",
+        description: "Retrieves listeners, play counts, and popularity metrics.",
         tags: ["Borealis - Music"],
       },
     },
@@ -230,8 +224,7 @@ const routes3 = new Elysia()
       },
       detail: {
         summary: "Get friends tracking music",
-        description:
-          "Retrieves friends tracking status and standardized primary progress (playCount).",
+        description: "Retrieves friends tracking status and standardized primary progress (playCount).",
         tags: ["Borealis - Music"],
       },
     },
@@ -256,8 +249,7 @@ const routes4 = new Elysia()
       },
       detail: {
         summary: "Get public people tracking music",
-        description:
-          "Retrieves paginated public user list entries for this music item.",
+        description: "Retrieves paginated public user list entries for this music item.",
         tags: ["Borealis - Music"],
       },
     },
@@ -286,10 +278,6 @@ const routes4 = new Elysia()
     }
   )
 
-export const borealisMusic = new Elysia({ prefix: "/borealis/music" })
-  .use(routes1)
-  .use(routes2)
-  .use(routes3)
-  .use(routes4)
+export const borealisMusic = new Elysia({ prefix: "/borealis/music" }).use(routes1).use(routes2).use(routes3).use(routes4)
 
 export default borealisMusic

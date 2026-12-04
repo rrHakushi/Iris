@@ -18,8 +18,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get movie catalog",
-        description:
-          "Retrieves paginated movie catalog with cursor or page, supporting comprehensive multi-field filtering.",
+        description: "Retrieves paginated movie catalog with cursor or page, supporting comprehensive multi-field filtering.",
         tags: ["Borealis - Movies"],
       },
     },
@@ -36,8 +35,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get movie catalog filters",
-        description:
-          "Returns available filter facets and value counts for movie catalog.",
+        description: "Returns available filter facets and value counts for movie catalog.",
         tags: ["Borealis - Movies"],
       },
     },
@@ -78,8 +76,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Refresh movie metadata",
-        description:
-          "Enqueues background metadata refresh from external sources.",
+        description: "Enqueues background metadata refresh from external sources.",
         tags: ["Borealis - Movies"],
       },
     },
@@ -104,8 +101,7 @@ const routes2 = new Elysia()
       },
       detail: {
         summary: "Get similar movies",
-        description:
-          "Retrieves algorithmic similarity recommendations (default 24 items).",
+        description: "Retrieves algorithmic similarity recommendations (default 24 items).",
         tags: ["Borealis - Movies"],
       },
     },
@@ -188,8 +184,7 @@ const routes3 = new Elysia()
       },
       detail: {
         summary: "Get movie statistics",
-        description:
-          "Retrieves score distribution, status counts, and aggregate metrics.",
+        description: "Retrieves score distribution, status counts, and aggregate metrics.",
         tags: ["Borealis - Movies"],
       },
     },
@@ -209,8 +204,7 @@ const routes3 = new Elysia()
       },
       detail: {
         summary: "Get friends tracking movie",
-        description:
-          "Retrieves friends tracking status (primary/secondary progress are null for movies).",
+        description: "Retrieves friends tracking status (primary/secondary progress are null for movies).",
         tags: ["Borealis - Movies"],
       },
     },
@@ -232,8 +226,7 @@ const routes3 = new Elysia()
       },
       detail: {
         summary: "Get public people tracking movie",
-        description:
-          "Retrieves paginated public user list entries for this movie.",
+        description: "Retrieves paginated public user list entries for this movie.",
         tags: ["Borealis - Movies"],
       },
     },
@@ -265,10 +258,6 @@ const routes4 = new Elysia()
     }
   )
 
-export const borealisMovies = new Elysia({ prefix: "/borealis/movies" })
-  .use(routes1)
-  .use(routes2)
-  .use(routes3)
-  .use(routes4)
+export const borealisMovies = new Elysia({ prefix: "/borealis/movies" }).use(routes1).use(routes2).use(routes3).use(routes4)
 
 export default borealisMovies

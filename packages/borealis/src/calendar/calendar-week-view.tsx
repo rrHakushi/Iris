@@ -13,11 +13,7 @@ interface CalendarWeekViewProps {
   titlePreference?: "primary" | "secondary" | "native"
 }
 
-export function CalendarWeekView({
-  currentDate,
-  items,
-  titlePreference,
-}: CalendarWeekViewProps) {
+export function CalendarWeekView({ currentDate, items, titlePreference }: CalendarWeekViewProps) {
   const days = useMemo(() => getWeekDays(currentDate), [currentDate])
 
   const itemsByDate = useMemo(() => {
@@ -41,36 +37,16 @@ export function CalendarWeekView({
         })
 
         return (
-          <div
-            key={day.dateKey}
-            className={cn(
-              "flex flex-col gap-2.5 rounded-3xl border border-border/40 bg-card p-3 shadow-2xs transition-colors",
-              day.isToday && "border-primary/40 bg-primary/2"
-            )}
-          >
+          <div key={day.dateKey} className={cn("flex flex-col gap-2.5 rounded-3xl border border-border/40 bg-card p-3 shadow-2xs transition-colors", day.isToday && "border-primary/40 bg-primary/2")}>
             {/* Column Header */}
             <div className="flex items-center justify-between border-b border-border/30 pb-2">
               <div className="flex items-center gap-2">
-                <span
-                  className={cn(
-                    "flex size-7 items-center justify-center rounded-full text-xs font-bold",
-                    day.isToday
-                      ? "bg-primary text-primary-foreground shadow-2xs"
-                      : "bg-muted text-foreground"
-                  )}
-                >
-                  {day.date.getDate()}
-                </span>
-                <span className="text-xs font-semibold text-muted-foreground">
-                  {weekdayName}
-                </span>
+                <span className={cn("flex size-7 items-center justify-center rounded-full text-xs font-bold", day.isToday ? "bg-primary text-primary-foreground shadow-2xs" : "bg-muted text-foreground")}>{day.date.getDate()}</span>
+                <span className="text-xs font-semibold text-muted-foreground">{weekdayName}</span>
               </div>
 
               {dayItems.length > 0 && (
-                <Badge
-                  variant="secondary"
-                  className="h-5 px-1.5 text-[10px] font-semibold"
-                >
+                <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-semibold">
                   {dayItems.length}
                 </Badge>
               )}
@@ -79,18 +55,9 @@ export function CalendarWeekView({
             {/* Column Items */}
             <div className="flex flex-1 flex-col gap-2">
               {dayItems.length > 0 ? (
-                dayItems.map((item) => (
-                  <CalendarItemCard
-                    key={item.id}
-                    item={item}
-                    variant="detailed"
-                    titlePreference={titlePreference}
-                  />
-                ))
+                dayItems.map((item) => <CalendarItemCard key={item.id} item={item} variant="detailed" titlePreference={titlePreference} />)
               ) : (
-                <div className="flex flex-1 items-center justify-center py-8 text-center text-xs text-muted-foreground/60 select-none">
-                  No releases
-                </div>
+                <div className="flex flex-1 items-center justify-center py-8 text-center text-xs text-muted-foreground/60 select-none">No releases</div>
               )}
             </div>
           </div>

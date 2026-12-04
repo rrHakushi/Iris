@@ -1,32 +1,19 @@
 "use client"
 
-import React, {
-  useState,
-  useEffect,
-  useRef,
-  useTransition,
-  useCallback,
-} from "react"
+import React, { useState, useEffect, useRef, useTransition, useCallback } from "react"
 import { useTranslations } from "next-intl"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 import { IconMusic, IconDisc } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  type BrowseCategory,
-  type VisitedMediaItem,
-  BROWSE_CATEGORIES,
-} from "@NamelessLiberty/borealis/lib/browse-history"
+import { type BrowseCategory, type VisitedMediaItem, BROWSE_CATEGORIES } from "@NamelessLiberty/borealis/lib/browse-history"
 import { useBrowseHistory } from "@NamelessLiberty/borealis/hooks/use-browse-history"
 import { searchCategoryMedia } from "@NamelessLiberty/borealis/lib/browse-search"
 import { BrowseCategoryNav, getCategoryLabel } from "./browse-category-nav"
 import { BrowseSearchBar } from "./browse-search-bar"
 import { BrowseRecentQueries } from "./browse-recent-queries"
 import { BrowseVisitedGrid } from "./browse-visited-grid"
-import {
-  BrowseSearchResults,
-  type SearchResultItem,
-} from "./browse-search-results"
+import { BrowseSearchResults, type SearchResultItem } from "./browse-search-results"
 import { useUser } from "@/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 
@@ -39,23 +26,18 @@ export function BrowsePageClient() {
 
   // Category state (synced with URL ?category=...)
   const rawUrlCategory = (searchParams.get("category") || "").toLowerCase()
-  const matchedCategory = BROWSE_CATEGORIES.find(
-    (c) => c.key.toLowerCase() === rawUrlCategory
-  )?.key
+  const matchedCategory = BROWSE_CATEGORIES.find((c) => c.key.toLowerCase() === rawUrlCategory)?.key
   const initialCategory: BrowseCategory = matchedCategory ?? "anime"
   const initialQuery = searchParams.get("q") || ""
 
   const urlType = searchParams.get("type") as MusicBrowseType | null
-  const initialMusicType: MusicBrowseType =
-    urlType === "tracks" || urlType === "albums" ? urlType : "all"
+  const initialMusicType: MusicBrowseType = urlType === "tracks" || urlType === "albums" ? urlType : "all"
 
-  const [activeCategory, setActiveCategory] =
-    useState<BrowseCategory>(initialCategory)
+  const [activeCategory, setActiveCategory] = useState<BrowseCategory>(initialCategory)
   const [musicType, setMusicType] = useState<MusicBrowseType>(initialMusicType)
 
   const { user } = useUser()
-  const mediaTitlePreference =
-    getMediaPreferences(user?.customization).title || "primary"
+  const mediaTitlePreference = getMediaPreferences(user?.customization).title || "primary"
 
   // Search state initialized from URL query parameter
   const [searchQuery, setSearchQuery] = useState(initialQuery)
@@ -67,17 +49,7 @@ export function BrowsePageClient() {
   const [, startTransition] = useTransition()
 
   // Browse history hook
-  const {
-    history,
-    isLoaded,
-    getCategoryHistory,
-    addQuery,
-    addVisit,
-    removeQuery,
-    removeVisit,
-    clearCategory,
-    clearAll,
-  } = useBrowseHistory()
+  const { history, isLoaded, getCategoryHistory, addQuery, addVisit, removeQuery, removeVisit, clearCategory, clearAll } = useBrowseHistory()
 
   const currentCategoryHistory = getCategoryHistory(activeCategory)
   const t = useTranslations("browse")
@@ -148,9 +120,7 @@ export function BrowsePageClient() {
   // Restore state when user navigates with browser Back / Forward buttons
   useEffect(() => {
     const rawCatParam = (searchParams.get("category") || "").toLowerCase()
-    const matchedCat = BROWSE_CATEGORIES.find(
-      (c) => c.key.toLowerCase() === rawCatParam
-    )?.key
+    const matchedCat = BROWSE_CATEGORIES.find((c) => c.key.toLowerCase() === rawCatParam)?.key
     const qParam = searchParams.get("q") || ""
     const typeParam = searchParams.get("type") as MusicBrowseType | null
 
@@ -172,9 +142,7 @@ export function BrowsePageClient() {
 
   // Execute search when debounced query or active category changes
   const abortControllerRef = useRef<AbortController | null>(null)
-  const lastSavedQueryRef = useRef<{ category: string; query: string } | null>(
-    null
-  )
+  const lastSavedQueryRef = useRef<{ category: string; query: string } | null>(null)
 
   useEffect(() => {
     if (!debouncedQuery || debouncedQuery.length < 2) {
@@ -190,10 +158,7 @@ export function BrowsePageClient() {
     setIsSearching(true)
 
     // Save query to history once per unique category + query combo
-    if (
-      lastSavedQueryRef.current?.category !== activeCategory ||
-      lastSavedQueryRef.current?.query !== debouncedQuery
-    ) {
+    if (lastSavedQueryRef.current?.category !== activeCategory || lastSavedQueryRef.current?.query !== debouncedQuery) {
       lastSavedQueryRef.current = {
         category: activeCategory,
         query: debouncedQuery,
@@ -201,13 +166,7 @@ export function BrowsePageClient() {
       addQuery(activeCategory, debouncedQuery)
     }
 
-    searchCategoryMedia(
-      activeCategory,
-      debouncedQuery,
-      controller.signal,
-      mediaTitlePreference,
-      activeCategory === "music" ? musicType : undefined
-    )
+    searchCategoryMedia(activeCategory, debouncedQuery, controller.signal, mediaTitlePreference, activeCategory === "music" ? musicType : undefined)
       .then((items) => {
         startTransition(() => {
           setSearchResults(items)
@@ -223,34 +182,16 @@ export function BrowsePageClient() {
     return () => {
       controller.abort()
     }
-  }, [
-    debouncedQuery,
-    activeCategory,
-    addQuery,
-    mediaTitlePreference,
-    musicType,
-  ])
+  }, [debouncedQuery, activeCategory, addQuery, mediaTitlePreference, musicType])
 
   const handleSearchExternal = useCallback(async () => {
-    if (
-      !debouncedQuery ||
-      debouncedQuery.length < 2 ||
-      isSearchingExternal ||
-      hasSearchedExternal
-    ) {
+    if (!debouncedQuery || debouncedQuery.length < 2 || isSearchingExternal || hasSearchedExternal) {
       return
     }
 
     setIsSearchingExternal(true)
     try {
-      const items = await searchCategoryMedia(
-        activeCategory,
-        debouncedQuery,
-        undefined,
-        mediaTitlePreference,
-        activeCategory === "music" ? musicType : undefined,
-        true
-      )
+      const items = await searchCategoryMedia(activeCategory, debouncedQuery, undefined, mediaTitlePreference, activeCategory === "music" ? musicType : undefined, true)
 
       startTransition(() => {
         setSearchResults((prev) => {
@@ -264,14 +205,7 @@ export function BrowsePageClient() {
     } catch {
       setIsSearchingExternal(false)
     }
-  }, [
-    activeCategory,
-    debouncedQuery,
-    isSearchingExternal,
-    hasSearchedExternal,
-    mediaTitlePreference,
-    musicType,
-  ])
+  }, [activeCategory, debouncedQuery, isSearchingExternal, hasSearchedExternal, mediaTitlePreference, musicType])
 
   const handleQuerySelect = (query: string) => {
     setSearchQuery(query)
@@ -303,11 +237,7 @@ export function BrowsePageClient() {
           </h1>
 
           {/* Category pill navigation above search input */}
-          <BrowseCategoryNav
-            activeCategory={activeCategory}
-            onSelectCategory={handleSelectCategory}
-            className="w-full"
-          />
+          <BrowseCategoryNav activeCategory={activeCategory} onSelectCategory={handleSelectCategory} className="w-full" />
 
           <BrowseSearchBar
             category={activeCategory}
@@ -316,19 +246,7 @@ export function BrowsePageClient() {
             onClear={handleClear}
             onSwitchCategory={handleSelectCategory}
             isLoading={isSearching}
-            showExternalButton={
-              !isSearching &&
-              debouncedQuery.length >= 2 &&
-              [
-                "anime",
-                "manga",
-                "movies",
-                "tv",
-                "games",
-                "books",
-                "music",
-              ].includes(activeCategory)
-            }
+            showExternalButton={!isSearching && debouncedQuery.length >= 2 && ["anime", "manga", "movies", "tv", "games", "books", "music"].includes(activeCategory)}
             isSearchingExternal={isSearchingExternal}
             isExternalDisabled={hasSearchedExternal}
             onSearchExternal={handleSearchExternal}
@@ -337,20 +255,14 @@ export function BrowsePageClient() {
           {/* Music-specific sub-type selector: All, Tracks, Albums */}
           {activeCategory === "music" && (
             <div className="flex items-center gap-1.5 pt-0.5">
-              <div
-                role="radiogroup"
-                aria-label={t("filterByType")}
-                className="inline-flex items-center gap-1 rounded-2xl bg-muted/60 p-1 text-xs font-medium text-muted-foreground backdrop-blur-xs"
-              >
+              <div role="radiogroup" aria-label={t("filterByType")} className="inline-flex items-center gap-1 rounded-2xl bg-muted/60 p-1 text-xs font-medium text-muted-foreground backdrop-blur-xs">
                 <Button
                   variant={musicType === "all" ? "default" : "ghost"}
                   size="xs"
                   onPress={() => handleSelectMusicType("all")}
                   className={cn(
                     "rounded-xl px-3 py-1 text-xs font-medium transition-all select-none",
-                    musicType === "all"
-                      ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    musicType === "all" ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                 >
                   <span>{t("all")}</span>
@@ -361,9 +273,7 @@ export function BrowsePageClient() {
                   onPress={() => handleSelectMusicType("tracks")}
                   className={cn(
                     "flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-medium transition-all select-none",
-                    musicType === "tracks"
-                      ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    musicType === "tracks" ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                 >
                   <IconMusic className="size-3.5" aria-hidden="true" />
@@ -375,9 +285,7 @@ export function BrowsePageClient() {
                   onPress={() => handleSelectMusicType("albums")}
                   className={cn(
                     "flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-medium transition-all select-none",
-                    musicType === "albums"
-                      ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    musicType === "albums" ? "bg-primary text-primary-foreground shadow-xs shadow-primary/20" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                 >
                   <IconDisc className="size-3.5" aria-hidden="true" />
@@ -395,23 +303,13 @@ export function BrowsePageClient() {
             onRemoveQuery={(q) => removeQuery(activeCategory, q)}
             onClearCategory={() => clearCategory(activeCategory)}
             onClearAll={clearAll}
-            hasVisitedItems={
-              isLoaded && currentCategoryHistory.recentBrowseVisits.length > 0
-            }
+            hasVisitedItems={isLoaded && currentCategoryHistory.recentBrowseVisits.length > 0}
           />
         </div>
 
         {/* Content Area: Active Search Results OR 18 Last Visited Grid */}
         {debouncedQuery.length >= 2 ? (
-          <BrowseSearchResults
-            results={searchResults}
-            query={debouncedQuery}
-            category={activeCategory}
-            categoryLabel={categoryLabel}
-            isLoading={isSearching}
-            onVisit={handleVisit}
-            musicType={musicType}
-          />
+          <BrowseSearchResults results={searchResults} query={debouncedQuery} category={activeCategory} categoryLabel={categoryLabel} isLoading={isSearching} onVisit={handleVisit} musicType={musicType} />
         ) : (
           <BrowseVisitedGrid
             items={isLoaded ? currentCategoryHistory.recentBrowseVisits : []}

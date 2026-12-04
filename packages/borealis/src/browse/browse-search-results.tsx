@@ -6,15 +6,8 @@ import { IconSearchOff, IconMusic, IconDisc } from "@tabler/icons-react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  BorealisCard,
-  BorealisCardGroup,
-  type BorealisEntityType,
-} from "@NamelessLiberty/borealis"
-import type {
-  BrowseCategory,
-  VisitedMediaItem,
-} from "@NamelessLiberty/borealis/lib/browse-history"
+import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
+import type { BrowseCategory, VisitedMediaItem } from "@NamelessLiberty/borealis/lib/browse-history"
 
 export interface SearchResultItem {
   id: number | string
@@ -58,16 +51,7 @@ interface BrowseSearchResultsProps {
   className?: string
 }
 
-export function BrowseSearchResults({
-  results,
-  query,
-  category,
-  categoryLabel,
-  isLoading,
-  onVisit,
-  musicType = "all",
-  className,
-}: BrowseSearchResultsProps) {
+export function BrowseSearchResults({ results, query, category, categoryLabel, isLoading, onVisit, musicType = "all", className }: BrowseSearchResultsProps) {
   const t = useTranslations("browse")
   const isMusic = category === "music"
 
@@ -76,16 +60,8 @@ export function BrowseSearchResults({
       <section aria-label="Search Results Loading" className={className}>
         <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
           {Array.from({ length: 14 }).map((_, i) => (
-            <div
-              key={i}
-              className="border-frost bg-frost flex flex-col gap-2 rounded-2xl border p-2 shadow-xs backdrop-blur-md"
-            >
-              <Skeleton
-                className={cn(
-                  "w-full rounded-xl",
-                  isMusic ? "aspect-square" : "aspect-[2/3]"
-                )}
-              />
+            <div key={i} className="border-frost bg-frost flex flex-col gap-2 rounded-2xl border p-2 shadow-xs backdrop-blur-md">
+              <Skeleton className={cn("w-full rounded-xl", isMusic ? "aspect-square" : "aspect-[2/3]")} />
               <Skeleton className="h-4 w-3/4 rounded-md" />
               <Skeleton className="h-3 w-full rounded-md" />
             </div>
@@ -97,10 +73,7 @@ export function BrowseSearchResults({
 
   if (results.length === 0) {
     return (
-      <section
-        aria-label="No Results Found"
-        className="my-4 flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/70 p-12 text-center text-muted-foreground"
-      >
+      <section aria-label="No Results Found" className="my-4 flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/70 p-12 text-center text-muted-foreground">
         <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
           <IconSearchOff className="size-7 stroke-[1.5]" aria-hidden="true" />
         </div>
@@ -110,9 +83,7 @@ export function BrowseSearchResults({
             query,
           })}
         </h3>
-        <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-          {t("noResultsDesc")}
-        </p>
+        <p className="mt-1 max-w-sm text-xs text-muted-foreground">{t("noResultsDesc")}</p>
       </section>
     )
   }
@@ -121,12 +92,7 @@ export function BrowseSearchResults({
     const isAlbum = item.type?.toUpperCase() === "ALBUM"
     const musicSubpath = isAlbum ? "albums" : "tracks"
     const queuedParam = item.queuedForFetch ? "?queuedFetch=true" : ""
-    const href =
-      category === "music"
-        ? `/borealis/music/${musicSubpath}/${item.id}${queuedParam}`
-        : item.queuedForFetch
-          ? `/borealis/${category}/${item.id}?queuedFetch=true`
-          : `/borealis/${category}/${item.id}`
+    const href = category === "music" ? `/borealis/music/${musicSubpath}/${item.id}${queuedParam}` : item.queuedForFetch ? `/borealis/${category}/${item.id}?queuedFetch=true` : `/borealis/${category}/${item.id}`
 
     const handleVisitClick = () => {
       onVisit({
@@ -141,8 +107,7 @@ export function BrowseSearchResults({
         format: item.format ?? null,
         status: item.status ?? null,
         year: item.year ?? null,
-        seasonYear:
-          item.seasonYear ?? (typeof item.year === "number" ? item.year : null),
+        seasonYear: item.seasonYear ?? (typeof item.year === "number" ? item.year : null),
         averageScore: item.averageScore ?? null,
         chapterCount: item.chapterCount ?? null,
         episodeCount: item.episodeCount ?? null,
@@ -176,11 +141,7 @@ export function BrowseSearchResults({
       gender: item.gender ?? rawData.gender,
       age: item.age ?? rawData.age,
       format: item.format ?? rawData.format,
-      seasonYear:
-        item.seasonYear ??
-        item.year ??
-        rawData.seasonYear ??
-        rawData.startDateYear,
+      seasonYear: item.seasonYear ?? item.year ?? rawData.seasonYear ?? rawData.startDateYear,
       averageScore: item.averageScore ?? rawData.averageScore,
       chapterCount: item.chapterCount ?? rawData.chapterCount,
       episodeCount: item.episodeCount ?? rawData.episodeCount,
@@ -189,23 +150,12 @@ export function BrowseSearchResults({
       genres: item.genres ?? rawData.genres ?? [],
       studios: item.studios ?? rawData.studios ?? [],
       queuedForFetch: item.queuedForFetch ?? rawData.queuedForFetch,
-      subtext: item.artist
-        ? !isAlbum && item.album
-          ? `${item.artist} • ${item.album}`
-          : item.artist
-        : rawData.subtext,
+      subtext: item.artist ? (!isAlbum && item.album ? `${item.artist} • ${item.album}` : item.artist) : rawData.subtext,
     }
 
     return (
       <div key={item.id} onClick={handleVisitClick} className="w-full">
-        <BorealisCard
-          type={category as BorealisEntityType}
-          href={href}
-          data={cardData}
-          showSubtitle={false}
-          showExtras={false}
-          className="w-full"
-        />
+        <BorealisCard type={category as BorealisEntityType} href={href} data={cardData} showSubtitle={false} showExtras={false} className="w-full" />
       </div>
     )
   }
@@ -218,22 +168,12 @@ export function BrowseSearchResults({
     if (musicType === "tracks") {
       if (trackResults.length === 0) {
         return (
-          <section
-            aria-label="No Tracks Found"
-            className="my-4 flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/70 p-12 text-center text-muted-foreground"
-          >
+          <section aria-label="No Tracks Found" className="my-4 flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/70 p-12 text-center text-muted-foreground">
             <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
-              <IconSearchOff
-                className="size-7 stroke-[1.5]"
-                aria-hidden="true"
-              />
+              <IconSearchOff className="size-7 stroke-[1.5]" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-semibold text-foreground">
-              {t("noTracksFound", { query })}
-            </h3>
-            <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-              {t("noResultsDesc")}
-            </p>
+            <h3 className="text-sm font-semibold text-foreground">{t("noTracksFound", { query })}</h3>
+            <p className="mt-1 max-w-sm text-xs text-muted-foreground">{t("noResultsDesc")}</p>
           </section>
         )
       }
@@ -250,22 +190,12 @@ export function BrowseSearchResults({
     if (musicType === "albums") {
       if (albumResults.length === 0) {
         return (
-          <section
-            aria-label="No Albums Found"
-            className="my-4 flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/70 p-12 text-center text-muted-foreground"
-          >
+          <section aria-label="No Albums Found" className="my-4 flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/70 p-12 text-center text-muted-foreground">
             <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
-              <IconSearchOff
-                className="size-7 stroke-[1.5]"
-                aria-hidden="true"
-              />
+              <IconSearchOff className="size-7 stroke-[1.5]" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-semibold text-foreground">
-              {t("noAlbumsFound", { query })}
-            </h3>
-            <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-              {t("noResultsDesc")}
-            </p>
+            <h3 className="text-sm font-semibold text-foreground">{t("noAlbumsFound", { query })}</h3>
+            <p className="mt-1 max-w-sm text-xs text-muted-foreground">{t("noResultsDesc")}</p>
           </section>
         )
       }
@@ -281,22 +211,14 @@ export function BrowseSearchResults({
 
     // Default "all": Separate into Tracks and Albums sections
     return (
-      <section
-        aria-label="Music Search Results"
-        className={cn("flex flex-col gap-6", className)}
-      >
+      <section aria-label="Music Search Results" className={cn("flex flex-col gap-6", className)}>
         {/* Tracks Section */}
         {trackResults.length > 0 && (
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <IconMusic className="size-4 text-primary" aria-hidden="true" />
-              <h2 className="text-sm font-semibold tracking-tight text-foreground">
-                {t("tracks")}
-              </h2>
-              <Badge
-                variant="secondary"
-                className="px-1.5 py-0 text-[10px] font-semibold"
-              >
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">{t("tracks")}</h2>
+              <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-semibold">
                 {trackResults.length}
               </Badge>
             </div>
@@ -311,13 +233,8 @@ export function BrowseSearchResults({
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <IconDisc className="size-4 text-primary" aria-hidden="true" />
-              <h2 className="text-sm font-semibold tracking-tight text-foreground">
-                {t("albums")}
-              </h2>
-              <Badge
-                variant="secondary"
-                className="px-1.5 py-0 text-[10px] font-semibold"
-              >
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">{t("albums")}</h2>
+              <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-semibold">
                 {albumResults.length}
               </Badge>
             </div>

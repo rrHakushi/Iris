@@ -3,19 +3,12 @@ import { EMAIL_EXPIRY_MINUTES } from "../../constants"
 import { BaseBullMQWorker } from "../bullmq/base.wrk"
 import { EMAIL_QUEUE_NAME } from "./email.queue"
 import type { EmailJobData } from "./email.queue"
-import {
-  sendDirectMail as sendEmail,
-  sendMfaVerificationEmailDirect as sendMfaVerificationEmail,
-  sendPasswordResetEmailDirect as sendPasswordResetEmail,
-} from "./mailer"
+import { sendDirectMail as sendEmail, sendMfaVerificationEmailDirect as sendMfaVerificationEmail, sendPasswordResetEmailDirect as sendPasswordResetEmail } from "./mailer"
 
 /**
  * BullMQ worker processing outbound transactional email jobs on cluster primary.
  */
-export class EmailWorker extends BaseBullMQWorker<
-  EmailJobData,
-  { delivered: boolean; to: string }
-> {
+export class EmailWorker extends BaseBullMQWorker<EmailJobData, { delivered: boolean; to: string }> {
   constructor() {
     super({
       queueName: EMAIL_QUEUE_NAME,
@@ -26,9 +19,7 @@ export class EmailWorker extends BaseBullMQWorker<
   /**
    * Dispatches each email job by template type via Nodemailer.
    */
-  protected async processJob(
-    job: Job<EmailJobData>
-  ): Promise<{ delivered: boolean; to: string }> {
+  protected async processJob(job: Job<EmailJobData>): Promise<{ delivered: boolean; to: string }> {
     const data = job.data
 
     // Step 1: Route job payload to the corresponding React Email / raw mailer helper
@@ -42,8 +33,7 @@ export class EmailWorker extends BaseBullMQWorker<
       await sendPasswordResetEmail({
         to: data.to,
         resetUrl: data.resetUrl,
-        validityMinutes:
-          data.expiryMinutes ?? EMAIL_EXPIRY_MINUTES.PASSWORD_RESET,
+        validityMinutes: data.expiryMinutes ?? EMAIL_EXPIRY_MINUTES.PASSWORD_RESET,
       })
     } else if (data.type === "raw") {
       await sendEmail({
@@ -53,9 +43,7 @@ export class EmailWorker extends BaseBullMQWorker<
         text: data.text,
       })
     } else {
-      throw new Error(
-        `Unknown email job type: ${(data as { type?: string })?.type}`
-      )
+      throw new Error(`Unknown email job type: ${(data as { type?: string })?.type}`)
     }
 
     // Step 2: Return structured delivery confirmation

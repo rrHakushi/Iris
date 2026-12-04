@@ -11,9 +11,7 @@ export class CronHandler extends Handler {
 
   public async runCrons() {
     const glob = new Bun.Glob("src/crons/**/*.{js,ts}")
-    const files = Array.from(glob.scanSync({ cwd: process.cwd() })).map(
-      (filepath) => path.resolve(filepath)
-    )
+    const files = Array.from(glob.scanSync({ cwd: process.cwd() })).map((filepath) => path.resolve(filepath))
 
     await Promise.all(
       files.map(async (file: string) => {
@@ -27,9 +25,7 @@ export class CronHandler extends Handler {
         }
 
         if (!cron.repeatTime) {
-          this.logger.error(
-            `Cron: ${path.basename(file)} does not have a repeat time`
-          )
+          this.logger.error(`Cron: ${path.basename(file)} does not have a repeat time`)
           return
         }
 

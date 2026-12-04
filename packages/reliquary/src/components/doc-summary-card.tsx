@@ -20,13 +20,7 @@ export interface DocSummaryCardProps {
  * Shared summary card for Reliquary Home and Browse grids.
  * Keeps card link separate from matched sub-page links to avoid nested anchors.
  */
-export function DocSummaryCard({
-  doc,
-  href,
-  subtitleBadge,
-  showCategoryBadge = true,
-  showVisibilityBadge = false,
-}: DocSummaryCardProps) {
+export function DocSummaryCard({ doc, href, subtitleBadge, showCategoryBadge = true, showVisibilityBadge = false }: DocSummaryCardProps) {
   const t = useTranslations("reliquary")
   const tBrowse = useTranslations("reliquary.browsePage")
   const tCat = useTranslations("reliquary.categories")
@@ -43,21 +37,12 @@ export function DocSummaryCard({
               <DynamicIcon name={doc.icon || "IconBook"} size={18} />
             </div>
             <div className="min-w-0">
-              <h3 className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
-                {doc.title}
-              </h3>
-              <p className="truncate text-xs text-muted-foreground">
-                {creatorLabel}
-              </p>
+              <h3 className="truncate text-sm font-semibold text-foreground group-hover:text-primary">{doc.title}</h3>
+              <p className="truncate text-xs text-muted-foreground">{creatorLabel}</p>
             </div>
           </div>
 
-          {doc.isBookmarked && (
-            <IconBookmarkFilled
-              className="size-4 shrink-0 text-primary"
-              aria-label={t("bookmarkedLabel")}
-            />
-          )}
+          {doc.isBookmarked && <IconBookmarkFilled className="size-4 shrink-0 text-primary" aria-label={t("bookmarkedLabel")} />}
         </div>
 
         {subtitleBadge && (
@@ -67,11 +52,7 @@ export function DocSummaryCard({
           </div>
         )}
 
-        {doc.description && (
-          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-            {doc.description}
-          </p>
-        )}
+        {doc.description && <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{doc.description}</p>}
 
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           {showCategoryBadge && (
@@ -85,18 +66,13 @@ export function DocSummaryCard({
               <span>{tVis(doc.visibility)}</span>
             </Badge>
           )}
-          <span className="ms-auto text-[11px] text-muted-foreground">
-            {tBrowse("pagesCount", { count: doc.pageCount })}
-          </span>
+          <span className="ms-auto text-[11px] text-muted-foreground">{tBrowse("pagesCount", { count: doc.pageCount })}</span>
         </div>
 
         {doc.tags.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {doc.tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="rounded-md bg-muted/60 px-1.5 py-0.5 text-[10px] text-muted-foreground"
-              >
+              <span key={tag} className="rounded-md bg-muted/60 px-1.5 py-0.5 text-[10px] text-muted-foreground">
                 #{tag}
               </span>
             ))}
@@ -106,21 +82,11 @@ export function DocSummaryCard({
 
       {doc.matchedPages && doc.matchedPages.length > 0 && (
         <div className="mt-3 border-t border-border/60 pt-2.5">
-          <p className="mb-1.5 text-[11px] font-medium text-muted-foreground">
-            {tBrowse("matchingPages")}
-          </p>
+          <p className="mb-1.5 text-[11px] font-medium text-muted-foreground">{tBrowse("matchingPages")}</p>
           <div className="flex flex-col gap-1">
             {doc.matchedPages.slice(0, 3).map((matchedPage) => (
-              <Link
-                key={matchedPage.id}
-                href={`/reliquary/${doc.id}/${matchedPage.id}`}
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-foreground/90 transition-colors hover:bg-muted"
-              >
-                <DynamicIcon
-                  name={matchedPage.icon || "IconFileText"}
-                  size={13}
-                  className="shrink-0 text-muted-foreground"
-                />
+              <Link key={matchedPage.id} href={`/reliquary/${doc.id}/${matchedPage.id}`} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-foreground/90 transition-colors hover:bg-muted">
+                <DynamicIcon name={matchedPage.icon || "IconFileText"} size={13} className="shrink-0 text-muted-foreground" />
                 <span className="truncate">{matchedPage.title}</span>
               </Link>
             ))}

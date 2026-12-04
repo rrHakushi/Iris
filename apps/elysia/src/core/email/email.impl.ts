@@ -14,11 +14,7 @@ export class EmailServiceImpl extends BaseService {
   /**
    * Enqueues an MFA verification email job.
    */
-  public async sendMfaCodeEmail(
-    email: string,
-    code: string,
-    expiryMinutes: number = EMAIL_EXPIRY_MINUTES.MFA
-  ): Promise<void> {
+  public async sendMfaCodeEmail(email: string, code: string, expiryMinutes: number = EMAIL_EXPIRY_MINUTES.MFA): Promise<void> {
     // Step 1: Push MFA verification template job onto email-queue
     await addEmailJob({
       type: "mfa-verification",
@@ -31,11 +27,7 @@ export class EmailServiceImpl extends BaseService {
   /**
    * Enqueues a password reset link email job.
    */
-  public async sendPasswordResetEmail(
-    email: string,
-    resetUrl: string,
-    expiryMinutes: number = EMAIL_EXPIRY_MINUTES.PASSWORD_RESET
-  ): Promise<void> {
+  public async sendPasswordResetEmail(email: string, resetUrl: string, expiryMinutes: number = EMAIL_EXPIRY_MINUTES.PASSWORD_RESET): Promise<void> {
     // Step 1: Push password reset template job onto email-queue
     await addEmailJob({
       type: "password-reset",
@@ -48,12 +40,7 @@ export class EmailServiceImpl extends BaseService {
   /**
    * Enqueues a custom HTML/text email job.
    */
-  public async sendRawEmail(params: {
-    to: string
-    subject: string
-    html: string
-    text: string
-  }): Promise<void> {
+  public async sendRawEmail(params: { to: string; subject: string; html: string; text: string }): Promise<void> {
     // Step 1: Push raw email job onto email-queue
     await addEmailJob({
       type: "raw",

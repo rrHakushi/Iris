@@ -3,22 +3,9 @@ import { prisma, and, or, countOf, toDate } from "@NamelessLiberty/db"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
 import { BaseService } from "../../../core/base/base.serv"
-import {
-  NotFound,
-  BadRequest,
-  Forbidden,
-} from "../../../core/errors/http-errors"
+import { NotFound, BadRequest, Forbidden } from "../../../core/errors/http-errors"
 
-export const VALID_MEDIA_TYPES = [
-  "anime",
-  "manga",
-  "movie",
-  "tv",
-  "game",
-  "book",
-  "music",
-  "other",
-] as const
+export const VALID_MEDIA_TYPES = ["anime", "manga", "movie", "tv", "game", "book", "music", "other"] as const
 
 export type ValidMediaType = (typeof VALID_MEDIA_TYPES)[number]
 
@@ -26,14 +13,9 @@ export class EleuthiaCommentsServ extends BaseService {
   /**
    * Helper to format an author profile summary.
    */
-  public static formatAuthor(user: {
-    id: string
-    username: string
-    customization?: Parameters<typeof getProfileCustomization>[0]
-  }) {
+  public static formatAuthor(user: { id: string; username: string; customization?: Parameters<typeof getProfileCustomization>[0] }) {
     const profile = getProfileCustomization(user.customization)
-    const trimmedDisplayName =
-      typeof profile.displayName === "string" ? profile.displayName.trim() : ""
+    const trimmedDisplayName = typeof profile.displayName === "string" ? profile.displayName.trim() : ""
 
     return {
       id: user.id,
@@ -130,18 +112,9 @@ export class EleuthiaCommentsServ extends BaseService {
   /**
    * Get comments on a user's profile (10 per page default).
    */
-  public static async getProfileComments(
-    targetUserId: string,
-    query?: { page?: number; limit?: number }
-  ) {
+  public static async getProfileComments(targetUserId: string, query?: { page?: number; limit?: number }) {
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     const profileOwner = await prisma.orm.public.User.where({
@@ -191,11 +164,7 @@ export class EleuthiaCommentsServ extends BaseService {
   /**
    * Post a comment on a user's profile.
    */
-  public static async createProfileComment(
-    authorId: string,
-    targetUserId: string,
-    body: { content: string; isSpoiler?: boolean }
-  ) {
+  public static async createProfileComment(authorId: string, targetUserId: string, body: { content: string; isSpoiler?: boolean }) {
     const trimmed = body.content.trim()
     if (!trimmed) {
       throw new BadRequest("Comment content cannot be empty.")
@@ -210,12 +179,7 @@ export class EleuthiaCommentsServ extends BaseService {
     }
 
     // Check block relationship
-    const isBlocked = await prisma.orm.public.UserBlock.where((b) =>
-      or(
-        and(b.blockerId.eq(authorId), b.blockedId.eq(profileOwner.id)),
-        and(b.blockerId.eq(profileOwner.id), b.blockedId.eq(authorId))
-      )
-    ).first()
+    const isBlocked = await prisma.orm.public.UserBlock.where((b) => or(and(b.blockerId.eq(authorId), b.blockedId.eq(profileOwner.id)), and(b.blockerId.eq(profileOwner.id), b.blockedId.eq(authorId)))).first()
 
     if (isBlocked) {
       throw new BadRequest("Cannot comment on profile due to user block.")
@@ -237,12 +201,7 @@ export class EleuthiaCommentsServ extends BaseService {
     }
 
     if (allowComments === "friends" && authorId !== profileOwner.id) {
-      const areFriends = await prisma.orm.public.Friend.where((f) =>
-        or(
-          and(f.userId.eq(profileOwner.id), f.friendId.eq(authorId)),
-          and(f.userId.eq(authorId), f.friendId.eq(profileOwner.id))
-        )
-      ).first()
+      const areFriends = await prisma.orm.public.Friend.where((f) => or(and(f.userId.eq(profileOwner.id), f.friendId.eq(authorId)), and(f.userId.eq(authorId), f.friendId.eq(profileOwner.id)))).first()
       if (!areFriends) {
         throw new BadRequest("Only friends can comment on this user profile.")
       }
@@ -276,26 +235,14 @@ export class EleuthiaCommentsServ extends BaseService {
   /**
    * Get comments on a user's media list (10 per page default).
    */
-  public static async getListComments(
-    targetUserId: string,
-    mediaType: string,
-    query?: { page?: number; limit?: number }
-  ) {
+  public static async getListComments(targetUserId: string, mediaType: string, query?: { page?: number; limit?: number }) {
     const normMediaType = mediaType.trim().toLowerCase()
     if (!VALID_MEDIA_TYPES.includes(normMediaType as ValidMediaType)) {
-      throw new BadRequest(
-        `Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(", ")}`
-      )
+      throw new BadRequest(`Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(", ")}`)
     }
 
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     const listOwner = await prisma.orm.public.User.where({
@@ -345,17 +292,10 @@ export class EleuthiaCommentsServ extends BaseService {
   /**
    * Post a comment on a user's media list.
    */
-  public static async createListComment(
-    authorId: string,
-    targetUserId: string,
-    mediaType: string,
-    body: { content: string; isSpoiler?: boolean }
-  ) {
+  public static async createListComment(authorId: string, targetUserId: string, mediaType: string, body: { content: string; isSpoiler?: boolean }) {
     const normMediaType = mediaType.trim().toLowerCase()
     if (!VALID_MEDIA_TYPES.includes(normMediaType as ValidMediaType)) {
-      throw new BadRequest(
-        `Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(", ")}`
-      )
+      throw new BadRequest(`Invalid mediaType. Must be one of: ${VALID_MEDIA_TYPES.join(", ")}`)
     }
 
     const trimmed = body.content.trim()
@@ -374,12 +314,7 @@ export class EleuthiaCommentsServ extends BaseService {
     }
 
     // Check block relationship
-    const isBlocked = await prisma.orm.public.UserBlock.where((b) =>
-      or(
-        and(b.blockerId.eq(authorId), b.blockedId.eq(listOwner.id)),
-        and(b.blockerId.eq(listOwner.id), b.blockedId.eq(authorId))
-      )
-    ).first()
+    const isBlocked = await prisma.orm.public.UserBlock.where((b) => or(and(b.blockerId.eq(authorId), b.blockedId.eq(listOwner.id)), and(b.blockerId.eq(listOwner.id), b.blockedId.eq(authorId)))).first()
 
     if (isBlocked) {
       throw new BadRequest("Cannot comment on list due to user block.")
@@ -414,10 +349,7 @@ export class EleuthiaCommentsServ extends BaseService {
    * Delete a comment strictly by comment ID.
    * Allowed for comment author, list/profile owner, or administrator.
    */
-  public static async deleteComment(
-    user: { id: string; permissions: number[] },
-    commentId: string
-  ) {
+  public static async deleteComment(user: { id: string; permissions: number[] }, commentId: string) {
     const comment = await prisma.orm.public.ListComment.where({
       id: commentId.trim(),
     }).first()
@@ -428,9 +360,7 @@ export class EleuthiaCommentsServ extends BaseService {
 
     const isAuthor = comment.authorId === user.id
     const isOwner = comment.listOwnerId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(
-      IRISFlags.ADMINISTRATOR
-    )
+    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
 
     if (!isAuthor && !isOwner && !isAdmin) {
       throw new Forbidden("You do not have permission to delete this comment")
@@ -448,11 +378,7 @@ export class EleuthiaCommentsServ extends BaseService {
   /**
    * Post a reply to a comment (only owner can reply, max 1 reply per comment).
    */
-  public static async createReply(
-    authorId: string,
-    commentId: string,
-    body: { content: string }
-  ) {
+  public static async createReply(authorId: string, commentId: string, body: { content: string }) {
     const trimmed = body.content.trim()
     if (!trimmed) {
       throw new BadRequest("Reply content cannot be empty.")
@@ -470,9 +396,7 @@ export class EleuthiaCommentsServ extends BaseService {
 
     // Only list or profile owner can post a direct reply
     if (comment.listOwnerId !== authorId) {
-      throw new Forbidden(
-        "Only the list or profile owner can reply to comments on their profile or list."
-      )
+      throw new Forbidden("Only the list or profile owner can reply to comments on their profile or list.")
     }
 
     if (comment.reply) {
@@ -505,11 +429,7 @@ export class EleuthiaCommentsServ extends BaseService {
    * Delete a reply to a comment strictly by reply ID.
    * Allowed for reply author, list/profile owner, or administrator.
    */
-  public static async deleteReply(
-    user: { id: string; permissions: number[] },
-    commentId: string,
-    replyId: string
-  ) {
+  public static async deleteReply(user: { id: string; permissions: number[] }, commentId: string, replyId: string) {
     const reply = await prisma.orm.public.ListCommentReply.where({
       id: replyId.trim(),
     })
@@ -522,9 +442,7 @@ export class EleuthiaCommentsServ extends BaseService {
 
     const isAuthor = reply.authorId === user.id
     const isOwner = reply.comment.listOwnerId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(
-      IRISFlags.ADMINISTRATOR
-    )
+    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
 
     if (!isAuthor && !isOwner && !isAdmin) {
       throw new Forbidden("You do not have permission to delete this reply")
@@ -543,12 +461,7 @@ export class EleuthiaCommentsServ extends BaseService {
    * Update a reply to a comment strictly by reply ID.
    * Allowed for reply author or administrator.
    */
-  public static async updateReply(
-    user: { id: string; permissions: number[] },
-    commentId: string,
-    replyId: string,
-    body: { content: string }
-  ) {
+  public static async updateReply(user: { id: string; permissions: number[] }, commentId: string, replyId: string, body: { content: string }) {
     const trimmed = body.content.trim()
     if (!trimmed) {
       throw new BadRequest("Reply content cannot be empty.")
@@ -563,9 +476,7 @@ export class EleuthiaCommentsServ extends BaseService {
     }
 
     const isAuthor = reply.authorId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(
-      IRISFlags.ADMINISTRATOR
-    )
+    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
 
     if (!isAuthor && !isAdmin) {
       throw new Forbidden("You do not have permission to update this reply")

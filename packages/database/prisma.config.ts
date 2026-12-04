@@ -5,9 +5,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const schemaPattern = path
-  .resolve(__dirname, "schema/*.prisma")
-  .replaceAll("\\", "/")
+const schemaPattern = path.resolve(__dirname, "schema/*.prisma").replaceAll("\\", "/")
 
 function getDbConnection(): string {
   const env = typeof Bun !== "undefined" ? Bun.env : process.env
@@ -18,16 +16,8 @@ function getDbConnection(): string {
   const db = env.POSTGRE_DB
 
   if (!user || !pass || !host || !port || !db) {
-    const missing = [
-      !user && "POSTGRE_USER",
-      !pass && "POSTGRE_PASS",
-      !host && "POSTGRE_HOST",
-      !port && "POSTGRE_PORT",
-      !db && "POSTGRE_DB",
-    ].filter(Boolean)
-    throw new Error(
-      `Prisma config database connection failed: missing required environment variable(s): ${missing.join(", ")}`
-    )
+    const missing = [!user && "POSTGRE_USER", !pass && "POSTGRE_PASS", !host && "POSTGRE_HOST", !port && "POSTGRE_PORT", !db && "POSTGRE_DB"].filter(Boolean)
+    throw new Error(`Prisma config database connection failed: missing required environment variable(s): ${missing.join(", ")}`)
   }
 
   return `postgresql://${user}:${pass}@${host}:${port}/${db}`

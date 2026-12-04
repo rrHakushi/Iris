@@ -6,12 +6,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { IconCopy, IconPlus, IconTrash } from "@tabler/icons-react"
 import { servarrRequest, type ServarrApp } from "../servarr-client"
@@ -57,12 +52,7 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex gap-2">
-          <Input
-            value={newTag}
-            onChange={(e) => setNewTag(e.target.value)}
-            placeholder="New tag label"
-            className="max-w-xs border-zinc-800 bg-zinc-950"
-          />
+          <Input value={newTag} onChange={(e) => setNewTag(e.target.value)} placeholder="New tag label" className="max-w-xs border-zinc-800 bg-zinc-950" />
           <Button onPress={handleAdd} className="gap-1.5">
             <IconPlus className="size-4" />
             Add Tag
@@ -73,10 +63,7 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
           {tags.map((t) => {
             const mediaCount = t.movieIds?.length ?? t.seriesIds?.length ?? 0
             return (
-              <div
-                key={t.id}
-                className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs"
-              >
+              <div key={t.id} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-xs">
                 <div>
                   <div className="font-semibold text-zinc-100">{t.label}</div>
                   <div className="text-zinc-400">
@@ -103,15 +90,7 @@ export function ServarrSettingsTags({ app }: { app: ServarrApp }) {
   )
 }
 
-export function ServarrSettingsConfigForm({
-  app,
-  section,
-  title,
-}: {
-  app: ServarrApp
-  section: "general" | "ui"
-  title: string
-}) {
+export function ServarrSettingsConfigForm({ app, section, title }: { app: ServarrApp; section: "general" | "ui"; title: string }) {
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -162,17 +141,9 @@ export function ServarrSettingsConfigForm({
           const val = data[key]
           if (typeof val === "boolean") {
             return (
-              <div
-                key={key}
-                className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5"
-              >
-                <Label className="text-xs capitalize">
-                  {key.replace(/([A-Z])/g, " $1")}
-                </Label>
-                <Switch
-                  isSelected={val}
-                  onChange={(v) => setData((p: any) => ({ ...p, [key]: v }))}
-                />
+              <div key={key} className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5">
+                <Label className="text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}</Label>
+                <Switch isSelected={val} onChange={(v) => setData((p: any) => ({ ...p, [key]: v }))} />
               </div>
             )
           }
@@ -180,39 +151,23 @@ export function ServarrSettingsConfigForm({
           return (
             <div key={key} className="space-y-1">
               <div className="flex items-center justify-between">
-                <Label className="text-xs capitalize">
-                  {key.replace(/([A-Z])/g, " $1")}
-                </Label>
+                <Label className="text-xs capitalize">{key.replace(/([A-Z])/g, " $1")}</Label>
                 {isApiKey && <Badge variant="outline">Secret</Badge>}
               </div>
               <div className="flex gap-1.5">
                 <Input
-                  type={
-                    typeof val === "number"
-                      ? "number"
-                      : key.toLowerCase().includes("password") ||
-                          key.toLowerCase().includes("secret")
-                        ? "password"
-                        : "text"
-                  }
+                  type={typeof val === "number" ? "number" : key.toLowerCase().includes("password") || key.toLowerCase().includes("secret") ? "password" : "text"}
                   value={val === null || val === undefined ? "" : String(val)}
                   onChange={(e) =>
                     setData((p: any) => ({
                       ...p,
-                      [key]:
-                        typeof val === "number"
-                          ? Number(e.target.value)
-                          : e.target.value,
+                      [key]: typeof val === "number" ? Number(e.target.value) : e.target.value,
                     }))
                   }
                   className="flex-1 border-zinc-800 bg-zinc-950 text-xs"
                 />
                 {isApiKey && (
-                  <Button
-                    size="icon"
-                    variant="outline"
-                    onPress={() => navigator.clipboard?.writeText(String(val))}
-                  >
+                  <Button size="icon" variant="outline" onPress={() => navigator.clipboard?.writeText(String(val))}>
                     <IconCopy className="size-4" />
                   </Button>
                 )}

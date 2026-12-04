@@ -15,16 +15,13 @@ export const eleuthiaNotifications = new Elysia({
     {
       query: EleuthiaNotificationsModel.listNotificationsQuery,
       detail: {
-        summary:
-          "Get paginated encrypted notifications for authenticated user (10 per page default)",
+        summary: "Get paginated encrypted notifications for authenticated user (10 per page default)",
         tags: ["Eleuthia Notifications"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaNotificationsModel.listNotificationsResponse,
-        [HTTP_STATUS.UNAUTHORIZED]:
-          EleuthiaNotificationsModel.unauthorizedError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -39,25 +36,18 @@ export const eleuthiaNotifications = new Elysia({
     {
       query: EleuthiaNotificationsModel.deleteNotificationsQuery,
       detail: {
-        summary:
-          "Delete all (or only read) notifications for authenticated user",
+        summary: "Delete all (or only read) notifications for authenticated user",
         tags: ["Eleuthia Notifications"],
       },
       response: {
-        [HTTP_STATUS.OK]:
-          EleuthiaNotificationsModel.deleteNotificationsResponse,
-        [HTTP_STATUS.UNAUTHORIZED]:
-          EleuthiaNotificationsModel.unauthorizedError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.OK]: EleuthiaNotificationsModel.deleteNotificationsResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaNotificationsServ.deleteAllNotifications(
-        user.id,
-        query
-      )
+      return await EleuthiaNotificationsServ.deleteAllNotifications(user.id, query)
     }
   )
 
@@ -71,8 +61,7 @@ export const eleuthiaNotifications = new Elysia({
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaNotificationsModel.readAllResponse,
-        [HTTP_STATUS.UNAUTHORIZED]:
-          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaNotificationsModel.unauthorizedError,
       },
     },
     async ({ session: userSession }) => {
@@ -87,25 +76,19 @@ export const eleuthiaNotifications = new Elysia({
     {
       params: EleuthiaNotificationsModel.notificationParam,
       detail: {
-        summary:
-          "Mark a single notification as read strictly by notification ID (UUID)",
+        summary: "Mark a single notification as read strictly by notification ID (UUID)",
         tags: ["Eleuthia Notifications"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaNotificationsModel.readSingleResponse,
-        [HTTP_STATUS.UNAUTHORIZED]:
-          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaNotificationsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaNotificationsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaNotificationsServ.markNotificationRead(
-        user.id,
-        params.notificationId
-      )
+      return await EleuthiaNotificationsServ.markNotificationRead(user.id, params.notificationId)
     }
   )
 
@@ -116,27 +99,20 @@ export const eleuthiaNotifications = new Elysia({
       params: EleuthiaNotificationsModel.notificationParam,
       body: EleuthiaNotificationsModel.actionBody,
       detail: {
-        summary:
-          "Execute an interactive action on a notification strictly by notification ID (UUID)",
+        summary: "Execute an interactive action on a notification strictly by notification ID (UUID)",
         tags: ["Eleuthia Notifications"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaNotificationsModel.actionResponse,
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaNotificationsModel.badRequestError,
-        [HTTP_STATUS.UNAUTHORIZED]:
-          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaNotificationsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaNotificationsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaNotificationsServ.executeNotificationAction(
-        user.id,
-        params.notificationId,
-        body
-      )
+      return await EleuthiaNotificationsServ.executeNotificationAction(user.id, params.notificationId, body)
     }
   )
 
@@ -146,25 +122,19 @@ export const eleuthiaNotifications = new Elysia({
     {
       params: EleuthiaNotificationsModel.notificationParam,
       detail: {
-        summary:
-          "Get single encrypted notification details strictly by notification ID (UUID)",
+        summary: "Get single encrypted notification details strictly by notification ID (UUID)",
         tags: ["Eleuthia Notifications"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaNotificationsModel.singleNotificationResponse,
-        [HTTP_STATUS.UNAUTHORIZED]:
-          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaNotificationsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaNotificationsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaNotificationsServ.getNotification(
-        user.id,
-        params.notificationId
-      )
+      return await EleuthiaNotificationsServ.getNotification(user.id, params.notificationId)
     }
   )
 
@@ -174,26 +144,19 @@ export const eleuthiaNotifications = new Elysia({
     {
       params: EleuthiaNotificationsModel.notificationParam,
       detail: {
-        summary:
-          "Delete single notification strictly by notification ID (UUID)",
+        summary: "Delete single notification strictly by notification ID (UUID)",
         tags: ["Eleuthia Notifications"],
       },
       response: {
-        [HTTP_STATUS.OK]:
-          EleuthiaNotificationsModel.deleteSingleNotificationResponse,
-        [HTTP_STATUS.UNAUTHORIZED]:
-          EleuthiaNotificationsModel.unauthorizedError,
+        [HTTP_STATUS.OK]: EleuthiaNotificationsModel.deleteSingleNotificationResponse,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaNotificationsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaNotificationsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaNotificationsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaNotificationsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaNotificationsServ.deleteNotification(
-        user.id,
-        params.notificationId
-      )
+      return await EleuthiaNotificationsServ.deleteNotification(user.id, params.notificationId)
     }
   )
 

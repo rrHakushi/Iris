@@ -1,33 +1,11 @@
 export type ConnectionProvider =
-  | "ANILIST"
-  | "MAL"
-  | "SIMKL"
-  | "BANGUMI"
-  | "STEAM"
-  | "RIOT_GAMES"
-  | "RADARR"
-  | "SONARR"
-  | "READARR"
-  | "LIDARR"
-  | "JELLYFIN"
-  | "PLEX"
-  | "DEEZER"
-  | "LASTFM"
-  | "CUSTOM"
-  | "IRIS"
-  | "HIKKA"
-  | "MANGAUPDATES"
-  | "MANGABAKA"
-  | "TRAKT"
-  | "DISCORD"
+  "ANILIST" | "MAL" | "SIMKL" | "BANGUMI" | "STEAM" | "RIOT_GAMES" | "RADARR" | "SONARR" | "READARR" | "LIDARR" | "JELLYFIN" | "PLEX" | "DEEZER" | "LASTFM" | "CUSTOM" | "IRIS" | "HIKKA" | "MANGAUPDATES" | "MANGABAKA" | "TRAKT" | "DISCORD"
 
 export type ConnectionAuthType = "OAUTH2" | "API_KEY" | "CREDENTIALS" | "OPENID"
 
-export type ConnectionStatus =
-  "CONNECTED" | "EXPIRED" | "REVOKED" | "ERROR" | "DISCONNECTED"
+export type ConnectionStatus = "CONNECTED" | "EXPIRED" | "REVOKED" | "ERROR" | "DISCONNECTED"
 
-export type ConnectionCategory =
-  "TRACKING" | "GAMING" | "MEDIA" | "SERVARR" | "MUSIC" | "SOCIAL"
+export type ConnectionCategory = "TRACKING" | "GAMING" | "MEDIA" | "SERVARR" | "MUSIC" | "SOCIAL"
 
 export interface OAuthTokens {
   accessToken: string

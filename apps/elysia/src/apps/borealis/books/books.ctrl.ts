@@ -14,8 +14,7 @@ const routes1 = new Elysia()
       query: BorealisBooksModel.catalogQuery,
       detail: {
         summary: "Get books catalog",
-        description:
-          "Returns 50 books per page with cursor or page pagination and filtering.",
+        description: "Returns 50 books per page with cursor or page pagination and filtering.",
         tags: ["Borealis - Books"],
       },
       response: {
@@ -187,8 +186,7 @@ const routes3 = new Elysia()
       params: BorealisBooksModel.param,
       detail: {
         summary: "Get book statistics",
-        description:
-          "Returns score and status distributions, favorites, and popularity.",
+        description: "Returns score and status distributions, favorites, and popularity.",
         tags: ["Borealis - Books"],
       },
       response: {
@@ -209,8 +207,7 @@ const routes3 = new Elysia()
       params: BorealisBooksModel.param,
       detail: {
         summary: "Get friends tracking this book",
-        description:
-          "Returns public list entries for accepted friends tracking this book.",
+        description: "Returns public list entries for accepted friends tracking this book.",
         tags: ["Borealis - Books"],
       },
       response: {
@@ -233,8 +230,7 @@ const routes3 = new Elysia()
       query: BorealisBooksModel.peopleQuery,
       detail: {
         summary: "Get all public users tracking this book",
-        description:
-          "Paginated list of users tracking this book with primary and secondary progress.",
+        description: "Paginated list of users tracking this book with primary and secondary progress.",
         tags: ["Borealis - Books"],
       },
       response: {
@@ -273,10 +269,6 @@ const routes4 = new Elysia()
     }
   )
 
-export const borealisBooks = new Elysia({ prefix: "/borealis/books" })
-  .use(routes1)
-  .use(routes2)
-  .use(routes3)
-  .use(routes4)
+export const borealisBooks = new Elysia({ prefix: "/borealis/books" }).use(routes1).use(routes2).use(routes3).use(routes4)
 
 export default borealisBooks

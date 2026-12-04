@@ -32,20 +32,12 @@ export function invalidateClientStats(username?: string, mediaType?: string) {
   }
 }
 
-export function MediaStatsTab({
-  username,
-  userId,
-  mediaType,
-}: MediaStatsTabProps): React.JSX.Element {
+export function MediaStatsTab({ username, userId, mediaType }: MediaStatsTabProps): React.JSX.Element {
   const cacheKey = `${username}:${mediaType}`
   const cached = statsClientCache.get(cacheKey)
-  const isFresh = Boolean(
-    cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS
-  )
+  const isFresh = Boolean(cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS)
 
-  const [stats, setStats] = useState<any | null>(() =>
-    isFresh && cached ? cached.data : null
-  )
+  const [stats, setStats] = useState<any | null>(() => (isFresh && cached ? cached.data : null))
   const [isLoading, setIsLoading] = useState(!isFresh)
   const [hasError, setHasError] = useState(false)
 
@@ -172,13 +164,9 @@ export function MediaStatsTab({
         <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground">
           <IconChartBarOff className="size-7" />
         </div>
-        <h3 className="font-heading text-base font-semibold text-foreground">
-          No Statistics Yet
-        </h3>
+        <h3 className="font-heading text-base font-semibold text-foreground">No Statistics Yet</h3>
         <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-          {stats?.overview?.totalCount === 0
-            ? `There are no ${mediaType} entries in this list yet. Once titles are added, detailed statistics and graphs will appear here.`
-            : "Could not load statistics at this time."}
+          {stats?.overview?.totalCount === 0 ? `There are no ${mediaType} entries in this list yet. Once titles are added, detailed statistics and graphs will appear here.` : "Could not load statistics at this time."}
         </p>
       </div>
     )
@@ -191,44 +179,21 @@ export function MediaStatsTab({
 
       {/* 2. Charts Row: Score Distribution & Year Timeline */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ScoreDistributionChart
-          scores={stats.scoreDistribution?.scores ?? []}
-          unratedCount={stats.scoreDistribution?.unratedCount ?? 0}
-          meanScore={stats.overview?.meanScore ?? 0}
-        />
-        <YearTimelineChart
-          releaseYears={stats.releaseYearGraph ?? []}
-          activityYears={stats.activityYearGraph ?? []}
-          mediaType={mediaType}
-        />
+        <ScoreDistributionChart scores={stats.scoreDistribution?.scores ?? []} unratedCount={stats.scoreDistribution?.unratedCount ?? 0} meanScore={stats.overview?.meanScore ?? 0} />
+        <YearTimelineChart releaseYears={stats.releaseYearGraph ?? []} activityYears={stats.activityYearGraph ?? []} mediaType={mediaType} />
       </div>
 
       {/* 3. Length & Episode Distribution */}
-      <LengthDistributionChart
-        buckets={stats.lengthDistribution ?? []}
-        mediaType={mediaType}
-      />
+      <LengthDistributionChart buckets={stats.lengthDistribution ?? []} mediaType={mediaType} />
 
       {/* 4. Format, Country & Status Distribution */}
-      <FormatCountryDistribution
-        formats={stats.formatDistribution ?? []}
-        countries={stats.countryDistribution ?? []}
-        statuses={stats.statusDistribution ?? []}
-      />
+      <FormatCountryDistribution formats={stats.formatDistribution ?? []} countries={stats.countryDistribution ?? []} statuses={stats.statusDistribution ?? []} />
 
       {/* 5. Top Genres & Top Studios/Creators */}
-      <GenreStudioBreakdown
-        genres={stats.topGenres ?? []}
-        creators={stats.topCreators ?? []}
-        mediaType={mediaType}
-      />
+      <GenreStudioBreakdown genres={stats.topGenres ?? []} creators={stats.topCreators ?? []} mediaType={mediaType} />
 
       {/* 6. Activity Breakdown Heatmap (Monthly, Weekly, Days of Week) */}
-      <ActivityHeatmap
-        monthlyData={stats.monthlyActivity ?? []}
-        weeklyData={stats.weeklyActivity ?? []}
-        dayOfWeekData={stats.dayOfWeekActivity ?? []}
-      />
+      <ActivityHeatmap monthlyData={stats.monthlyActivity ?? []} weeklyData={stats.weeklyActivity ?? []} dayOfWeekData={stats.dayOfWeekActivity ?? []} />
     </div>
   )
 }

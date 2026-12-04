@@ -4,18 +4,8 @@ import { prisma, toDate } from "@NamelessLiberty/db"
 import { CACHE_TTL, ELEUTHIA_MFA, TIME } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
 import { cache } from "../../../core/utils/cache"
-import {
-  verifyPassword,
-  generateBackupCodes,
-  decryptSecret,
-  verifyBackupCode,
-} from "../../../core/utils/auth-crypto"
-import {
-  BadRequest,
-  NotFound,
-  Unauthorized,
-  TooManyRequests,
-} from "../../../core/errors/http-errors"
+import { verifyPassword, generateBackupCodes, decryptSecret, verifyBackupCode } from "../../../core/utils/auth-crypto"
+import { BadRequest, NotFound, Unauthorized, TooManyRequests } from "../../../core/errors/http-errors"
 import { EmailService } from "../../../core/email/email.serv"
 import type { EleuthiaEmail2faModel } from "./email-2fa.model"
 
@@ -53,53 +43,30 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
     }
 
     if (!user.email) {
-      throw new BadRequest(
-        "An email address must be associated with your account before enabling Email 2FA."
-      )
+      throw new BadRequest("An email address must be associated with your account before enabling Email 2FA.")
     }
 
     if (user.emailMfaEnabled) {
-      throw new BadRequest(
-        "Email two-factor authentication is already enabled on this account."
-      )
+      throw new BadRequest("Email two-factor authentication is already enabled on this account.")
     }
 
     // Cooldown check (60 seconds)
-    const cooldownActive = await cache.get<string>(
-      `auth:email-2fa:cooldown:${user.id}`
-    )
+    const cooldownActive = await cache.get<string>(`auth:email-2fa:cooldown:${user.id}`)
     if (cooldownActive) {
-      throw new TooManyRequests(
-        "Please wait a moment before requesting another verification code."
-      )
+      throw new TooManyRequests("Please wait a moment before requesting another verification code.")
     }
 
     // Generate cryptographically secure 6-digit numeric code
-    const code = randomInt(
-      ELEUTHIA_MFA.EMAIL_CODE_MIN,
-      ELEUTHIA_MFA.EMAIL_CODE_MAX
-    ).toString()
+    const code = randomInt(ELEUTHIA_MFA.EMAIL_CODE_MIN, ELEUTHIA_MFA.EMAIL_CODE_MAX).toString()
 
     // Cache pending setup for 10 minutes (600 seconds)
-    await cache.set(
-      `auth:email-2fa:setup:${user.id}`,
-      { code, email: user.email },
-      CACHE_TTL.TEN_MINUTES_SECONDS
-    )
+    await cache.set(`auth:email-2fa:setup:${user.id}`, { code, email: user.email }, CACHE_TTL.TEN_MINUTES_SECONDS)
 
     // Set 60-second cooldown
-    await cache.set(
-      `auth:email-2fa:cooldown:${user.id}`,
-      "1",
-      CACHE_TTL.ONE_MINUTE_SECONDS
-    )
+    await cache.set(`auth:email-2fa:cooldown:${user.id}`, "1", CACHE_TTL.ONE_MINUTE_SECONDS)
 
     // Dispatch verification email via BullMQ / EmailService
-    await EmailService.sendMfaVerificationEmail(
-      user.email,
-      code,
-      ELEUTHIA_MFA.EMAIL_SETUP_EXPIRY_MINUTES
-    )
+    await EmailService.sendMfaVerificationEmail(user.email, code, ELEUTHIA_MFA.EMAIL_SETUP_EXPIRY_MINUTES)
 
     return {
       success: true,
@@ -115,17 +82,13 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
    * 2. Logged-in setup resend: authenticated session.
    */
   private static async sendChallengeEmail2fa(mfaTicket: string) {
-    const ticketData = await cache.get<{ userId: string }>(
-      `auth:mfa-ticket:${mfaTicket}`
-    )
+    const ticketData = await cache.get<{ userId: string }>(`auth:mfa-ticket:${mfaTicket}`)
 
     if (!ticketData || !ticketData.userId) {
       throw new BadRequest("Invalid or expired MFA session ticket.")
     }
 
-    const user = await prisma.orm.public.User.where({ id: ticketData.userId })
-      .select("id", "email", "emailMfaEnabled")
-      .first()
+    const user = await prisma.orm.public.User.where({ id: ticketData.userId }).select("id", "email", "emailMfaEnabled").first()
 
     if (!user || !user.email) {
       throw new NotFound("User account or email address not found.")
@@ -135,37 +98,18 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       throw new BadRequest("Email MFA is not enabled on this account.")
     }
 
-    const cooldown = await cache.get<string>(
-      `auth:email-2fa:cooldown:${user.id}`
-    )
+    const cooldown = await cache.get<string>(`auth:email-2fa:cooldown:${user.id}`)
     if (cooldown) {
-      throw new TooManyRequests(
-        "Please wait a moment before requesting another verification code."
-      )
+      throw new TooManyRequests("Please wait a moment before requesting another verification code.")
     }
 
-    const code = randomInt(
-      ELEUTHIA_MFA.EMAIL_CODE_MIN,
-      ELEUTHIA_MFA.EMAIL_CODE_MAX
-    ).toString()
+    const code = randomInt(ELEUTHIA_MFA.EMAIL_CODE_MIN, ELEUTHIA_MFA.EMAIL_CODE_MAX).toString()
 
     // Cache login code for 5 minutes (300 seconds)
-    await cache.set(
-      `auth:mfa-email-code:${user.id}`,
-      code,
-      CACHE_TTL.FIVE_MINUTES_SECONDS
-    )
-    await cache.set(
-      `auth:email-2fa:cooldown:${user.id}`,
-      "1",
-      CACHE_TTL.ONE_MINUTE_SECONDS
-    )
+    await cache.set(`auth:mfa-email-code:${user.id}`, code, CACHE_TTL.FIVE_MINUTES_SECONDS)
+    await cache.set(`auth:email-2fa:cooldown:${user.id}`, "1", CACHE_TTL.ONE_MINUTE_SECONDS)
 
-    await EmailService.sendMfaVerificationEmail(
-      user.email,
-      code,
-      ELEUTHIA_MFA.EMAIL_LOGIN_EXPIRY_MINUTES
-    )
+    await EmailService.sendMfaVerificationEmail(user.email, code, ELEUTHIA_MFA.EMAIL_LOGIN_EXPIRY_MINUTES)
 
     return {
       success: true,
@@ -174,10 +118,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
     }
   }
 
-  static async sendEmail2fa(
-    userId?: string | null,
-    body?: EleuthiaEmail2faModel["sendBody"] | null
-  ) {
+  static async sendEmail2fa(userId?: string | null, body?: EleuthiaEmail2faModel["sendBody"] | null) {
     // 1. Unauthenticated Login Challenge Flow via mfaTicket
     if (body?.mfaTicket) {
       return this.sendChallengeEmail2fa(body.mfaTicket)
@@ -196,41 +137,20 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       }
 
       if (user.emailMfaEnabled) {
-        throw new BadRequest(
-          "Email two-factor authentication is already enabled on this account."
-        )
+        throw new BadRequest("Email two-factor authentication is already enabled on this account.")
       }
 
-      const cooldown = await cache.get<string>(
-        `auth:email-2fa:cooldown:${user.id}`
-      )
+      const cooldown = await cache.get<string>(`auth:email-2fa:cooldown:${user.id}`)
       if (cooldown) {
-        throw new TooManyRequests(
-          "Please wait a moment before requesting another verification code."
-        )
+        throw new TooManyRequests("Please wait a moment before requesting another verification code.")
       }
 
-      const code = randomInt(
-        ELEUTHIA_MFA.EMAIL_CODE_MIN,
-        ELEUTHIA_MFA.EMAIL_CODE_MAX
-      ).toString()
+      const code = randomInt(ELEUTHIA_MFA.EMAIL_CODE_MIN, ELEUTHIA_MFA.EMAIL_CODE_MAX).toString()
 
-      await cache.set(
-        `auth:email-2fa:setup:${user.id}`,
-        { code, email: user.email },
-        CACHE_TTL.TEN_MINUTES_SECONDS
-      )
-      await cache.set(
-        `auth:email-2fa:cooldown:${user.id}`,
-        "1",
-        CACHE_TTL.ONE_MINUTE_SECONDS
-      )
+      await cache.set(`auth:email-2fa:setup:${user.id}`, { code, email: user.email }, CACHE_TTL.TEN_MINUTES_SECONDS)
+      await cache.set(`auth:email-2fa:cooldown:${user.id}`, "1", CACHE_TTL.ONE_MINUTE_SECONDS)
 
-      await EmailService.sendMfaVerificationEmail(
-        user.email,
-        code,
-        ELEUTHIA_MFA.EMAIL_SETUP_EXPIRY_MINUTES
-      )
+      await EmailService.sendMfaVerificationEmail(user.email, code, ELEUTHIA_MFA.EMAIL_SETUP_EXPIRY_MINUTES)
 
       return {
         success: true,
@@ -239,9 +159,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       }
     }
 
-    throw new Unauthorized(
-      "Authentication required or valid mfaTicket required."
-    )
+    throw new Unauthorized("Authentication required or valid mfaTicket required.")
   }
 
   /**
@@ -250,13 +168,8 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
    * 1. Login challenge: unauthenticated, provides `mfaTicket` and `code`.
    * 2. Setup verification: authenticated session, provides `code`.
    */
-  private static async verifyMfaTicketLogin(
-    mfaTicket: string,
-    cleanCode: string
-  ) {
-    const ticketData = await cache.get<{ userId: string }>(
-      `auth:mfa-ticket:${mfaTicket}`
-    )
+  private static async verifyMfaTicketLogin(mfaTicket: string, cleanCode: string) {
+    const ticketData = await cache.get<{ userId: string }>(`auth:mfa-ticket:${mfaTicket}`)
 
     if (!ticketData || !ticketData.userId) {
       throw new BadRequest("Invalid or expired MFA session ticket.")
@@ -270,12 +183,9 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       throw new NotFound("User account not found.")
     }
 
-    const hasMfaActive =
-      user.emailMfaEnabled || user.TOTPEnabled || user.backupCodes.length > 0
+    const hasMfaActive = user.emailMfaEnabled || user.TOTPEnabled || user.backupCodes.length > 0
     if (!hasMfaActive) {
-      throw new BadRequest(
-        "Multi-factor authentication is not active on this account."
-      )
+      throw new BadRequest("Multi-factor authentication is not active on this account.")
     }
 
     let isVerified = false
@@ -294,9 +204,7 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
     }
 
     if (!isVerified && user.emailMfaEnabled) {
-      const cachedCode = await cache.get<string>(
-        `auth:mfa-email-code:${user.id}`
-      )
+      const cachedCode = await cache.get<string>(`auth:mfa-email-code:${user.id}`)
       if (cachedCode && cachedCode === cleanCode) {
         isVerified = true
         await cache.del(`auth:mfa-email-code:${user.id}`)
@@ -321,14 +229,10 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       if (attempts >= ELEUTHIA_MFA.MAX_CODE_ATTEMPTS) {
         await cache.del(`auth:mfa-ticket:${mfaTicket}`)
         await cache.del(attemptKey)
-        throw new Unauthorized(
-          "Too many failed verification attempts. Please log in again."
-        )
+        throw new Unauthorized("Too many failed verification attempts. Please log in again.")
       }
       await cache.set(attemptKey, attempts + 1, CACHE_TTL.FIVE_MINUTES_SECONDS)
-      throw new Unauthorized(
-        `Invalid verification code. ${ELEUTHIA_MFA.MAX_CODE_ATTEMPTS - attempts} attempt(s) remaining.`
-      )
+      throw new Unauthorized(`Invalid verification code. ${ELEUTHIA_MFA.MAX_CODE_ATTEMPTS - attempts} attempt(s) remaining.`)
     }
 
     await EleuthiaEmail2faServ.instance.clearMfaTicket(mfaTicket)
@@ -346,17 +250,12 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
         id: user.id,
         username: user.username.trim(),
         email: user.email,
-        passwordChangedAt: pwdChangedAt
-          ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND)
-          : null,
+        passwordChangedAt: pwdChangedAt ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND) : null,
       },
     }
   }
 
-  static async verifyEmail2fa(
-    userId?: string | null,
-    body?: EleuthiaEmail2faModel["verifyBody"]
-  ) {
+  static async verifyEmail2fa(userId?: string | null, body?: EleuthiaEmail2faModel["verifyBody"]) {
     if (!body || !body.code) {
       throw new BadRequest("Verification code is required.")
     }
@@ -370,22 +269,16 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
 
     // 2. Authenticated 2FA Setup Verification
     if (userId) {
-      const user = await prisma.orm.public.User.where({ id: userId })
-        .include("passkeys")
-        .first()
+      const user = await prisma.orm.public.User.where({ id: userId }).include("passkeys").first()
 
       if (!user) {
         throw new NotFound(`User with ID '${userId}' was not found.`)
       }
 
-      const cachedSetup = await cache.get<{ code: string; email: string }>(
-        `auth:email-2fa:setup:${user.id}`
-      )
+      const cachedSetup = await cache.get<{ code: string; email: string }>(`auth:email-2fa:setup:${user.id}`)
 
       if (!cachedSetup) {
-        throw new BadRequest(
-          "Email 2FA setup session expired or was not initiated. Please request a new verification code."
-        )
+        throw new BadRequest("Email 2FA setup session expired or was not initiated. Please request a new verification code.")
       }
 
       if (cachedSetup.code !== cleanCode) {
@@ -420,44 +313,30 @@ export class EleuthiaEmail2faServ extends BaseMfaService {
       }
     }
 
-    throw new Unauthorized(
-      "Authentication required or valid mfaTicket required."
-    )
+    throw new Unauthorized("Authentication required or valid mfaTicket required.")
   }
 
   /**
    * Remove Email 2FA from account.
    * Requires an authenticated session. Optionally accepts a confirmation password or verification code.
    */
-  static async deleteEmail2fa(
-    userId: string,
-    body?: EleuthiaEmail2faModel["deleteBody"] | null
-  ) {
-    const user = await prisma.orm.public.User.where({ id: userId })
-      .include("passkeys")
-      .first()
+  static async deleteEmail2fa(userId: string, body?: EleuthiaEmail2faModel["deleteBody"] | null) {
+    const user = await prisma.orm.public.User.where({ id: userId }).include("passkeys").first()
 
     if (!user) {
       throw new NotFound(`User with ID '${userId}' was not found.`)
     }
 
     if (!user.emailMfaEnabled) {
-      throw new BadRequest(
-        "Email two-factor authentication is not currently enabled on this account."
-      )
+      throw new BadRequest("Email two-factor authentication is not currently enabled on this account.")
     }
 
     // Enforce password confirmation to prevent unauthorized 2FA disablement
     if (user.passwordHash) {
       if (!body?.password) {
-        throw new BadRequest(
-          "Account password confirmation is required to disable Email 2FA."
-        )
+        throw new BadRequest("Account password confirmation is required to disable Email 2FA.")
       }
-      const isPasswordValid = await verifyPassword(
-        body.password,
-        user.passwordHash
-      )
+      const isPasswordValid = await verifyPassword(body.password, user.passwordHash)
       if (!isPasswordValid) {
         throw new Unauthorized("Incorrect password confirmation.")
       }

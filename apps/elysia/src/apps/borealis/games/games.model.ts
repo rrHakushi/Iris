@@ -5,12 +5,8 @@ import type { UnwrapSchema } from "elysia"
 export const BorealisGamesModel = {
   catalogQuery: t.Optional(
     t.Object({
-      cursor: t.Optional(
-        t.Numeric({ description: "Cursor ID for pagination" })
-      ),
-      page: t.Optional(
-        t.Numeric({ default: 1, minimum: 1, description: "Page number" })
-      ),
+      cursor: t.Optional(t.Numeric({ description: "Cursor ID for pagination" })),
+      page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
       limit: t.Optional(
         t.Numeric({
           default: 50,
@@ -19,44 +15,17 @@ export const BorealisGamesModel = {
           description: "Items per page (default 50)",
         })
       ),
-      search: t.Optional(
-        t.String({ description: "Filter by search keyword in titles" })
-      ),
-      genres: t.Optional(
-        t.String({ description: "Comma-separated genre names" })
-      ),
+      search: t.Optional(t.String({ description: "Filter by search keyword in titles" })),
+      genres: t.Optional(t.String({ description: "Comma-separated genre names" })),
       tags: t.Optional(t.String({ description: "Comma-separated tag names" })),
       formats: t.Optional(t.String({ description: "Comma-separated formats" })),
-      statuses: t.Optional(
-        t.String({ description: "Comma-separated statuses" })
-      ),
+      statuses: t.Optional(t.String({ description: "Comma-separated statuses" })),
       years: t.Optional(t.String({ description: "Comma-separated years" })),
-      platforms: t.Optional(
-        t.String({ description: "Comma-separated platforms" })
-      ),
-      developers: t.Optional(
-        t.String({ description: "Comma-separated developers" })
-      ),
-      publishers: t.Optional(
-        t.String({ description: "Comma-separated publishers" })
-      ),
-      sortBy: t.Optional(
-        t.Union(
-          [
-            t.Literal("popularity"),
-            t.Literal("score"),
-            t.Literal("title"),
-            t.Literal("releaseDate"),
-            t.Literal("trending"),
-            t.Literal("favorites"),
-            t.Literal("updatedAt"),
-          ],
-          { default: "popularity" }
-        )
-      ),
-      sortOrder: t.Optional(
-        t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })
-      ),
+      platforms: t.Optional(t.String({ description: "Comma-separated platforms" })),
+      developers: t.Optional(t.String({ description: "Comma-separated developers" })),
+      publishers: t.Optional(t.String({ description: "Comma-separated publishers" })),
+      sortBy: t.Optional(t.Union([t.Literal("popularity"), t.Literal("score"), t.Literal("title"), t.Literal("releaseDate"), t.Literal("trending"), t.Literal("favorites"), t.Literal("updatedAt")], { default: "popularity" })),
+      sortOrder: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })),
     })
   ),
 
@@ -100,15 +69,9 @@ export const BorealisGamesModel = {
     genres: t.Array(t.Object({ value: t.String(), count: t.Number() })),
     tags: t.Array(t.Object({ value: t.String(), count: t.Number() })),
     years: t.Array(t.Object({ value: t.Number(), count: t.Number() })),
-    platforms: t.Optional(
-      t.Array(t.Object({ value: t.String(), count: t.Number() }))
-    ),
-    developers: t.Optional(
-      t.Array(t.Object({ value: t.String(), count: t.Number() }))
-    ),
-    publishers: t.Optional(
-      t.Array(t.Object({ value: t.String(), count: t.Number() }))
-    ),
+    platforms: t.Optional(t.Array(t.Object({ value: t.String(), count: t.Number() }))),
+    developers: t.Optional(t.Array(t.Object({ value: t.String(), count: t.Number() }))),
+    publishers: t.Optional(t.Array(t.Object({ value: t.String(), count: t.Number() }))),
   }),
 
   param: t.Object({
@@ -251,9 +214,7 @@ export const BorealisGamesModel = {
 
   peopleQuery: t.Optional(
     t.Object({
-      page: t.Optional(
-        t.Numeric({ default: 1, minimum: 1, description: "Page number" })
-      ),
+      page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
       limit: t.Optional(
         t.Numeric({
           default: 40,
@@ -368,7 +329,5 @@ export const BorealisGamesModel = {
 } as const
 
 export type BorealisGamesModel = {
-  [k in keyof typeof BorealisGamesModel]: UnwrapSchema<
-    (typeof BorealisGamesModel)[k]
-  >
+  [k in keyof typeof BorealisGamesModel]: UnwrapSchema<(typeof BorealisGamesModel)[k]>
 }

@@ -18,9 +18,7 @@ import {
 } from "react-aria-components"
 import { IconCheck, IconChevronRight } from "@tabler/icons-react"
 
-function DropdownMenuTrigger({
-  ...props
-}: React.ComponentProps<typeof MenuTriggerPrimitive>) {
+function DropdownMenuTrigger({ ...props }: React.ComponentProps<typeof MenuTriggerPrimitive>) {
   return <MenuTriggerPrimitive data-slot="dropdown-menu-trigger" {...props} />
 }
 
@@ -32,14 +30,8 @@ function DropdownMenu({
   className,
   children,
   ...props
-}: Omit<
-  React.ComponentProps<typeof MenuPrimitive<object>>,
-  "children" | "className"
-> &
-  Pick<
-    React.ComponentProps<typeof PopoverPrimitive>,
-    "placement" | "offset" | "crossOffset"
-  > & {
+}: Omit<React.ComponentProps<typeof MenuPrimitive<object>>, "children" | "className"> &
+  Pick<React.ComponentProps<typeof PopoverPrimitive>, "placement" | "offset" | "crossOffset"> & {
     "data-slot"?: string
     className?: string
     children?: React.ReactNode
@@ -55,10 +47,7 @@ function DropdownMenu({
         className
       )}
     >
-      <MenuPrimitive
-        className="max-h-[inherit] overflow-x-hidden overflow-y-auto outline-hidden"
-        {...props}
-      >
+      <MenuPrimitive className="max-h-[inherit] overflow-x-hidden overflow-y-auto outline-hidden" {...props}>
         {children}
       </MenuPrimitive>
     </PopoverPrimitive>
@@ -80,33 +69,18 @@ function DropdownMenuLabel({
 }: React.ComponentProps<typeof HeaderPrimitive> & {
   inset?: boolean
 }) {
-  return (
-    <HeaderPrimitive
-      data-slot="dropdown-menu-label"
-      data-inset={inset}
-      className={cn(
-        "px-2 py-1 text-xs text-muted-foreground data-inset:ps-7",
-        className
-      )}
-      {...props}
-    />
-  )
+  return <HeaderPrimitive data-slot="dropdown-menu-label" data-inset={inset} className={cn("px-2 py-1 text-xs text-muted-foreground data-inset:ps-7", className)} {...props} />
 }
 
-const dropdownMenuItemVariants = cva(
-  "group/dropdown-menu-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  {
-    variants: {
-      selectionMode: {
-        none: "min-h-7 gap-2 rounded-xl px-2 py-1.5 text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
-        single:
-          "min-h-7 gap-2 rounded-xl py-1.5 ps-2 pe-8 text-sm focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:ps-7 [&_svg:not([class*='size-'])]:size-4",
-        multiple:
-          "min-h-7 gap-2 rounded-xl py-1.5 ps-2 pe-8 text-sm focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:ps-7 [&_svg:not([class*='size-'])]:size-4",
-      },
+const dropdownMenuItemVariants = cva("group/dropdown-menu-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0", {
+  variants: {
+    selectionMode: {
+      none: "min-h-7 gap-2 rounded-xl px-2 py-1.5 text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
+      single: "min-h-7 gap-2 rounded-xl py-1.5 ps-2 pe-8 text-sm focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:ps-7 [&_svg:not([class*='size-'])]:size-4",
+      multiple: "min-h-7 gap-2 rounded-xl py-1.5 ps-2 pe-8 text-sm focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:ps-7 [&_svg:not([class*='size-'])]:size-4",
     },
-  }
-)
+  },
+})
 
 function DropdownMenuItem({
   className,
@@ -124,38 +98,24 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       textValue={typeof children === "string" ? children : props.textValue}
-      className={composeRenderProps(className, (className, { selectionMode }) =>
-        cn(dropdownMenuItemVariants({ selectionMode }), className)
-      )}
+      className={composeRenderProps(className, (className, { selectionMode }) => cn(dropdownMenuItemVariants({ selectionMode }), className))}
       {...props}
     >
-      {composeRenderProps(
-        children,
-        (children, { isSelected, selectionMode }) => (
-          <>
-            {selectionMode !== "none" ? (
-              <span
-                className="pointer-events-none absolute end-2 flex items-center justify-center"
-                data-slot={
-                  selectionMode === "single"
-                    ? "dropdown-menu-radio-item-indicator"
-                    : "dropdown-menu-checkbox-item-indicator"
-                }
-              >
-                {isSelected ? <IconCheck /> : null}
-              </span>
-            ) : null}
-            {children}
-          </>
-        )
-      )}
+      {composeRenderProps(children, (children, { isSelected, selectionMode }) => (
+        <>
+          {selectionMode !== "none" ? (
+            <span className="pointer-events-none absolute end-2 flex items-center justify-center" data-slot={selectionMode === "single" ? "dropdown-menu-radio-item-indicator" : "dropdown-menu-checkbox-item-indicator"}>
+              {isSelected ? <IconCheck /> : null}
+            </span>
+          ) : null}
+          {children}
+        </>
+      ))}
     </MenuItemPrimitive>
   )
 }
 
-function DropdownMenuSub({
-  ...props
-}: React.ComponentProps<typeof SubmenuTriggerPrimitive>) {
+function DropdownMenuSub({ ...props }: React.ComponentProps<typeof SubmenuTriggerPrimitive>) {
   return <SubmenuTriggerPrimitive data-slot="dropdown-menu-sub" {...props} />
 }
 
@@ -188,13 +148,7 @@ function DropdownMenuSubTrigger({
   )
 }
 
-function DropdownMenuSubContent({
-  placement = "end top",
-  crossOffset = -3,
-  offset = 0,
-  className,
-  ...props
-}: React.ComponentProps<typeof DropdownMenu>) {
+function DropdownMenuSubContent({ placement = "end top", crossOffset = -3, offset = 0, className, ...props }: React.ComponentProps<typeof DropdownMenu>) {
   return (
     <DropdownMenu
       data-slot="dropdown-menu-sub-content"
@@ -210,44 +164,12 @@ function DropdownMenuSubContent({
   )
 }
 
-function DropdownMenuSeparator({
-  className,
-  ...props
-}: React.ComponentProps<typeof SeparatorPrimitive>) {
-  return (
-    <SeparatorPrimitive
-      data-slot="dropdown-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-border/50", className)}
-      {...props}
-    />
-  )
+function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typeof SeparatorPrimitive>) {
+  return <SeparatorPrimitive data-slot="dropdown-menu-separator" className={cn("-mx-1 my-1 h-px bg-border/50", className)} {...props} />
 }
 
-function DropdownMenuShortcut({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="dropdown-menu-shortcut"
-      className={cn(
-        "ms-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
-        className
-      )}
-      {...props}
-    />
-  )
+function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
+  return <span data-slot="dropdown-menu-shortcut" className={cn("ms-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground", className)} {...props} />
 }
 
-export {
-  DropdownMenuTrigger,
-  DropdownMenu,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-}
+export { DropdownMenuTrigger, DropdownMenu, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent }

@@ -8,10 +8,7 @@ import type { Session } from "@/context/session-context"
 /**
  * Tesseract uses a single shared local-network page with a Home link back to /.
  */
-export function getTesseractSidebarConfig(
-  _session?: Session | null,
-  _t?: (key: string) => string
-): SidebarConfig {
+export function getTesseractSidebarConfig(_session?: Session | null, _t?: (key: string) => string): SidebarConfig {
   return [
     {
       section: "#$Phone",
@@ -41,9 +38,7 @@ export function getTesseractSidebarConfig(
   ]
 }
 
-export function useTesseractSidebarConfig(
-  session?: Session | null
-): SidebarConfig {
+export function useTesseractSidebarConfig(session?: Session | null): SidebarConfig {
   return useMemo(() => getTesseractSidebarConfig(session), [session])
 }
 

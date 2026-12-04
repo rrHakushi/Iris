@@ -5,21 +5,7 @@ import { NotFound, BadRequest } from "../../../core/errors/http-errors"
 import { MediaStatsServ } from "../../borealis/_shared/media-stats.serv"
 import { ActivityServ } from "../activity/activity.serv"
 
-export const VALID_FAVORITE_TYPES = [
-  "ANIME",
-  "MANGA",
-  "MOVIE",
-  "TV",
-  "GAME",
-  "BOOK",
-  "MUSIC_ALBUM",
-  "MUSIC_TRACK",
-  "OTHER",
-  "CHARACTER",
-  "PERSON",
-  "STUDIO",
-  "USER",
-] as const
+export const VALID_FAVORITE_TYPES = ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "MUSIC_ALBUM", "MUSIC_TRACK", "OTHER", "CHARACTER", "PERSON", "STUDIO", "USER"] as const
 
 export type ValidFavoriteType = (typeof VALID_FAVORITE_TYPES)[number]
 
@@ -30,9 +16,7 @@ export class EleuthiaFavoritesServ extends BaseService {
   public static parseFavoriteType(raw: string): FavoriteType {
     const normalized = raw.trim().replace(/-/g, "_").toUpperCase()
     if (!VALID_FAVORITE_TYPES.includes(normalized as ValidFavoriteType)) {
-      throw new BadRequest(
-        `Invalid favorite category: '${raw}'. Must be one of: ${VALID_FAVORITE_TYPES.map((t) => t.toLowerCase()).join(", ")}`
-      )
+      throw new BadRequest(`Invalid favorite category: '${raw}'. Must be one of: ${VALID_FAVORITE_TYPES.map((t) => t.toLowerCase()).join(", ")}`)
     }
     return normalized as FavoriteType
   }
@@ -40,16 +24,9 @@ export class EleuthiaFavoritesServ extends BaseService {
   /**
    * Add media or entity to user favorites (strictly by IDs).
    */
-  public static async addFavorite(
-    userId: string,
-    body: { category?: string; type?: string; targetId: number }
-  ) {
+  public static async addFavorite(userId: string, body: { category?: string; type?: string; targetId: number }) {
     const rawCategory = body.category || body.type
-    if (
-      !rawCategory ||
-      typeof rawCategory !== "string" ||
-      !rawCategory.trim()
-    ) {
+    if (!rawCategory || typeof rawCategory !== "string" || !rawCategory.trim()) {
       throw new BadRequest("Category or type is required.")
     }
 
@@ -94,11 +71,7 @@ export class EleuthiaFavoritesServ extends BaseService {
   /**
    * Check if target entity is in user favorites strictly by category and target ID.
    */
-  public static async checkFavorite(
-    userId: string,
-    category: string,
-    targetId: number
-  ) {
+  public static async checkFavorite(userId: string, category: string, targetId: number) {
     const normType = this.parseFavoriteType(category)
 
     const favorite = await prisma.orm.public.Favorite.where({
@@ -125,11 +98,7 @@ export class EleuthiaFavoritesServ extends BaseService {
   /**
    * Remove target from favorites strictly by category and target ID.
    */
-  public static async removeFavorite(
-    userId: string,
-    category: string,
-    targetId: number
-  ) {
+  public static async removeFavorite(userId: string, category: string, targetId: number) {
     const normType = this.parseFavoriteType(category)
 
     const favorite = await prisma.orm.public.Favorite.where({

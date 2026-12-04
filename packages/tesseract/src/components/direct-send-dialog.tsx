@@ -2,47 +2,20 @@
 
 import React, { useRef, useState } from "react"
 import { useTranslations } from "next-intl"
-import {
-  IconClipboardText,
-  IconFile,
-  IconFolderPlus,
-  IconPlus,
-  IconSend,
-  IconSparkles,
-  IconTrash,
-  IconUpload,
-} from "@tabler/icons-react"
+import { IconClipboardText, IconFile, IconFolderPlus, IconPlus, IconSend, IconSparkles, IconTrash, IconUpload } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { cn } from "@workspace/ui/lib/utils"
 import { useTesseract } from "@NamelessLiberty/tesseract/context/tesseract-context"
-import {
-  extractDroppedDataTransfer,
-  formatBytes,
-  groupDirectoryInputFiles,
-  type DroppedFolderSpec,
-} from "@NamelessLiberty/tesseract/lib/device-info"
+import { extractDroppedDataTransfer, formatBytes, groupDirectoryInputFiles, type DroppedFolderSpec } from "@NamelessLiberty/tesseract/lib/device-info"
 import type { TesseractPeer } from "@NamelessLiberty/tesseract/lib/types"
 import { DeviceTypeIcon } from "./device-icon"
 
-export function DirectSendDialog({
-  targetPeer,
-  onClose,
-}: {
-  targetPeer: TesseractPeer | null
-  onClose: () => void
-}) {
+export function DirectSendDialog({ targetPeer, onClose }: { targetPeer: TesseractPeer | null; onClose: () => void }) {
   const t = useTranslations("tesseract")
-  const { currentUserId, autoAcceptOwnDevices, sendDirectToPeer } =
-    useTesseract()
+  const { currentUserId, autoAcceptOwnDevices, sendDirectToPeer } = useTesseract()
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const folderInputRef = useRef<HTMLInputElement | null>(null)
@@ -75,9 +48,7 @@ export function DirectSendDialog({
       setFolders((prev) => [...prev, ...extracted.folders])
     }
     if (extracted.text) {
-      setTextSnippet((prev) =>
-        prev ? `${prev}\n${extracted.text}` : extracted.text!
-      )
+      setTextSnippet((prev) => (prev ? `${prev}\n${extracted.text}` : extracted.text!))
     }
   }
 
@@ -97,22 +68,11 @@ export function DirectSendDialog({
     }
   }
 
-  const totalBytes =
-    files.reduce((acc, f) => acc + f.size, 0) +
-    folders.reduce(
-      (acc, fld) => acc + fld.files.reduce((s, f) => s + f.file.size, 0),
-      0
-    )
+  const totalBytes = files.reduce((acc, f) => acc + f.size, 0) + folders.reduce((acc, fld) => acc + fld.files.reduce((s, f) => s + f.file.size, 0), 0)
 
-  const hasContent =
-    files.length > 0 || folders.length > 0 || textSnippet.trim().length > 0
+  const hasContent = files.length > 0 || folders.length > 0 || textSnippet.trim().length > 0
 
-  const isOwnAutoAcceptPeer = Boolean(
-    targetPeer &&
-    currentUserId &&
-    targetPeer.user?.id === currentUserId &&
-    autoAcceptOwnDevices
-  )
+  const isOwnAutoAcceptPeer = Boolean(targetPeer && currentUserId && targetPeer.user?.id === currentUserId && autoAcceptOwnDevices)
 
   const folderInputAttrs = {
     webkitdirectory: "",
@@ -131,10 +91,7 @@ export function DirectSendDialog({
         <>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <DeviceTypeIcon
-                deviceType={targetPeer.deviceType}
-                className="size-4 text-lime-500"
-              />
+              <DeviceTypeIcon deviceType={targetPeer.deviceType} className="size-4 text-lime-500" />
               <span>{t("directSend.title", { peer: targetPeer.alias })}</span>
             </DialogTitle>
             <DialogDescription>
@@ -161,33 +118,16 @@ export function DirectSendDialog({
               }
             }}
             onDrop={handleDrop}
-            className={cn(
-              "flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 text-center transition-all",
-              isDragging
-                ? "border-lime-500 bg-lime-500/10"
-                : "border-border/80 bg-muted/25"
-            )}
+            className={cn("flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 text-center transition-all", isDragging ? "border-lime-500 bg-lime-500/10" : "border-border/80 bg-muted/25")}
           >
             <IconUpload className="mb-2 size-6 text-lime-500" />
-            <p className="text-xs font-medium text-foreground">
-              {t("directSend.dropHint")}
-            </p>
+            <p className="text-xs font-medium text-foreground">{t("directSend.dropHint")}</p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-              >
+              <Button type="button" size="xs" variant="outline" onClick={() => fileInputRef.current?.click()}>
                 <IconPlus data-icon="inline-start" className="size-3.5" />
                 <span>{t("sharedByYou.addFiles")}</span>
               </Button>
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                onClick={() => folderInputRef.current?.click()}
-              >
+              <Button type="button" size="xs" variant="outline" onClick={() => folderInputRef.current?.click()}>
                 <IconFolderPlus data-icon="inline-start" className="size-3.5" />
                 <span>{t("sharedByYou.addFolder")}</span>
               </Button>
@@ -212,10 +152,7 @@ export function DirectSendDialog({
               className="hidden"
               onChange={(e) => {
                 if (e.target.files && e.target.files.length > 0) {
-                  setFolders((prev) => [
-                    ...prev,
-                    ...groupDirectoryInputFiles(e.target.files!),
-                  ])
+                  setFolders((prev) => [...prev, ...groupDirectoryInputFiles(e.target.files!)])
                 }
                 e.target.value = ""
               }}
@@ -225,10 +162,7 @@ export function DirectSendDialog({
           {(files.length > 0 || folders.length > 0) && (
             <div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-xl border border-border/60 bg-background/60 p-2">
               {folders.map((folder, idx) => (
-                <div
-                  key={`${folder.name}-${idx}`}
-                  className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5 text-xs"
-                >
+                <div key={`${folder.name}-${idx}`} className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5 text-xs">
                   <div className="flex min-w-0 items-center gap-2">
                     <IconFolderPlus className="size-4 shrink-0 text-lime-500" />
                     <span className="truncate font-medium">{folder.name}</span>
@@ -236,41 +170,20 @@ export function DirectSendDialog({
                       {folder.files.length}
                     </Badge>
                   </div>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
-                    onClick={() =>
-                      setFolders((prev) => prev.filter((_, i) => i !== idx))
-                    }
-                    aria-label={t("sharedByYou.removeItem")}
-                  >
+                  <Button type="button" size="icon-xs" variant="ghost" onClick={() => setFolders((prev) => prev.filter((_, i) => i !== idx))} aria-label={t("sharedByYou.removeItem")}>
                     <IconTrash className="size-3.5" />
                   </Button>
                 </div>
               ))}
 
               {files.map((file, idx) => (
-                <div
-                  key={`${file.name}-${idx}`}
-                  className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5 text-xs"
-                >
+                <div key={`${file.name}-${idx}`} className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-2.5 py-1.5 text-xs">
                   <div className="flex min-w-0 items-center gap-2">
                     <IconFile className="size-4 shrink-0 text-muted-foreground" />
                     <span className="truncate">{file.name}</span>
-                    <span className="shrink-0 text-[11px] text-muted-foreground">
-                      {formatBytes(file.size)}
-                    </span>
+                    <span className="shrink-0 text-[11px] text-muted-foreground">{formatBytes(file.size)}</span>
                   </div>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost"
-                    onClick={() =>
-                      setFiles((prev) => prev.filter((_, i) => i !== idx))
-                    }
-                    aria-label={t("sharedByYou.removeItem")}
-                  >
+                  <Button type="button" size="icon-xs" variant="ghost" onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))} aria-label={t("sharedByYou.removeItem")}>
                     <IconTrash className="size-3.5" />
                   </Button>
                 </div>
@@ -283,31 +196,16 @@ export function DirectSendDialog({
               <IconClipboardText className="size-3.5" />
               <span>{t("directSend.optionalTextLabel")}</span>
             </label>
-            <Textarea
-              value={textSnippet}
-              onChange={(e) => setTextSnippet(e.target.value)}
-              placeholder={t("sharedByYou.textBodyPlaceholder")}
-              rows={2}
-              className="resize-none text-xs"
-            />
+            <Textarea value={textSnippet} onChange={(e) => setTextSnippet(e.target.value)} placeholder={t("sharedByYou.textBodyPlaceholder")} rows={2} className="resize-none text-xs" />
           </div>
 
           <DialogFooter className="items-center sm:justify-between">
-            <span className="text-xs text-muted-foreground">
-              {totalBytes > 0
-                ? t("directSend.totalSize", { size: formatBytes(totalBytes) })
-                : null}
-            </span>
+            <span className="text-xs text-muted-foreground">{totalBytes > 0 ? t("directSend.totalSize", { size: formatBytes(totalBytes) }) : null}</span>
             <div className="flex items-center gap-2">
               <Button type="button" variant="outline" onClick={resetAndClose}>
                 {t("common.cancel")}
               </Button>
-              <Button
-                type="button"
-                disabled={!hasContent || submitting}
-                onClick={() => void handleSend()}
-                className="bg-lime-500 text-zinc-950 hover:bg-lime-400"
-              >
+              <Button type="button" disabled={!hasContent || submitting} onClick={() => void handleSend()} className="bg-lime-500 text-zinc-950 hover:bg-lime-400">
                 <IconSend data-icon="inline-start" className="size-4" />
                 <span>{t("directSend.sendButton")}</span>
               </Button>

@@ -9,14 +9,7 @@ export type MusicFilterType = "all" | "tracks" | "albums"
  * Searches the Elysia backend for media matching the query in the given category.
  * Maps varying backend schemas into a normalized SearchResultItem list.
  */
-export async function searchCategoryMedia(
-  category: BrowseCategory,
-  query: string,
-  signal?: AbortSignal,
-  titlePreference: MediaTitleLanguage = "primary",
-  musicType?: MusicFilterType,
-  external?: boolean
-): Promise<SearchResultItem[]> {
+export async function searchCategoryMedia(category: BrowseCategory, query: string, signal?: AbortSignal, titlePreference: MediaTitleLanguage = "primary", musicType?: MusicFilterType, external?: boolean): Promise<SearchResultItem[]> {
   const cleanQuery = query.trim()
   if (!cleanQuery || cleanQuery.length < 2) {
     return []
@@ -93,43 +86,17 @@ export interface RawSearchResult extends FormattableMediaTitle {
   authors?: string[] | null
 }
 
-export function formatMediaTitle(
-  item: FormattableMediaTitle,
-  preference: MediaTitleLanguage = "primary"
-): string {
+export function formatMediaTitle(item: FormattableMediaTitle, preference: MediaTitleLanguage = "primary"): string {
   if (preference === "secondary") {
-    return (
-      item.titleSecondary ||
-      item.titlePrimary ||
-      item.namePrimary ||
-      item.name ||
-      "Untitled"
-    )
+    return item.titleSecondary || item.titlePrimary || item.namePrimary || item.name || "Untitled"
   }
   if (preference === "native") {
-    return (
-      item.titleNative ||
-      item.nameNative ||
-      item.titlePrimary ||
-      item.namePrimary ||
-      item.name ||
-      "Untitled"
-    )
+    return item.titleNative || item.nameNative || item.titlePrimary || item.namePrimary || item.name || "Untitled"
   }
-  return (
-    item.titlePrimary ||
-    item.namePrimary ||
-    item.name ||
-    item.titleSecondary ||
-    "Untitled"
-  )
+  return item.titlePrimary || item.namePrimary || item.name || item.titleSecondary || "Untitled"
 }
 
-function normalizeSearchResults(
-  items: RawSearchResult[],
-  category: BrowseCategory,
-  titlePreference: MediaTitleLanguage = "primary"
-): SearchResultItem[] {
+function normalizeSearchResults(items: RawSearchResult[], category: BrowseCategory, titlePreference: MediaTitleLanguage = "primary"): SearchResultItem[] {
   return items.map((item) => {
     const title = formatMediaTitle(item, titlePreference)
 
@@ -158,13 +125,7 @@ function normalizeSearchResults(
       }
     }
 
-    const year =
-      item.seasonYear ??
-      item.startDateYear ??
-      item.releaseDateYear ??
-      item.firstAiredYear ??
-      (item.startDate ? new Date(item.startDate).getFullYear() : null) ??
-      null
+    const year = item.seasonYear ?? item.startDateYear ?? item.releaseDateYear ?? item.firstAiredYear ?? (item.startDate ? new Date(item.startDate).getFullYear() : null) ?? null
 
     return {
       ...item,
@@ -193,12 +154,7 @@ function normalizeSearchResults(
       explicitLyrics: Boolean(item.explicitLyrics || item.explicit_lyrics),
       description: item.description ?? null,
       gender: item.gender ?? (item as any).gender ?? null,
-      age:
-        item.age != null
-          ? String(item.age)
-          : (item as any).age != null
-            ? String((item as any).age)
-            : null,
+      age: item.age != null ? String(item.age) : (item as any).age != null ? String((item as any).age) : null,
       raw: item,
     }
   })

@@ -1,44 +1,24 @@
 import { elysia } from "@/lib/elysia"
-import type {
-  ListStatus,
-  BorealisCardSavePayload,
-} from "@NamelessLiberty/borealis"
+import type { ListStatus, BorealisCardSavePayload } from "@NamelessLiberty/borealis"
 
-export async function saveListEntry(
-  mediaType: string,
-  mediaId: number | string,
-  payload: BorealisCardSavePayload
-) {
+export async function saveListEntry(mediaType: string, mediaId: number | string, payload: BorealisCardSavePayload) {
   const numericId = Number(mediaId)
   if (!numericId || isNaN(numericId)) {
     throw new Error("Invalid media id")
   }
 
   const category = (mediaType || "").toLowerCase()
-  const finalStartedAt =
-    category === "movie" || category === "movies"
-      ? payload.completedAt || payload.startedAt
-      : payload.startedAt
-  const finalCompletedAt =
-    category === "movie" || category === "movies"
-      ? finalStartedAt
-      : payload.completedAt
+  const finalStartedAt = category === "movie" || category === "movies" ? payload.completedAt || payload.startedAt : payload.startedAt
+  const finalCompletedAt = category === "movie" || category === "movies" ? finalStartedAt : payload.completedAt
 
   const commonPayload = {
     status: payload.status,
-    priority: payload.priority
-      ? (String(payload.priority).toUpperCase() as any)
-      : undefined,
-    score:
-      payload.score !== null && payload.score !== undefined && payload.score > 0
-        ? Math.round(Number(payload.score) * 10) / 10
-        : null,
+    priority: payload.priority ? (String(payload.priority).toUpperCase() as any) : undefined,
+    score: payload.score !== null && payload.score !== undefined && payload.score > 0 ? Math.round(Number(payload.score) * 10) / 10 : null,
     notes: payload.notes || null,
     private: payload.isPrivate ?? false,
     startedAt: finalStartedAt ? new Date(finalStartedAt).toISOString() : null,
-    completedAt: finalCompletedAt
-      ? new Date(finalCompletedAt).toISOString()
-      : null,
+    completedAt: finalCompletedAt ? new Date(finalCompletedAt).toISOString() : null,
     connections: payload.connections,
   }
 

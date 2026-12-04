@@ -11,11 +11,7 @@ export interface KiroshiWebResultsProps {
   className?: string
 }
 
-export const KiroshiWebResults = memo(function KiroshiWebResults({
-  results,
-  query,
-  className,
-}: KiroshiWebResultsProps): React.JSX.Element {
+export const KiroshiWebResults = memo(function KiroshiWebResults({ results, query, className }: KiroshiWebResultsProps): React.JSX.Element {
   const highlightSnippet = (snippet: string, searchQuery: string) => {
     if (!snippet || !searchQuery) return snippet
     const words = searchQuery
@@ -40,10 +36,7 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({
   const formatBreadcrumb = (urlStr: string) => {
     try {
       const parsed = new URL(urlStr)
-      const pathname = parsed.pathname
-        .replace(/^\/+/, "")
-        .split("/")
-        .filter(Boolean)
+      const pathname = parsed.pathname.replace(/^\/+/, "").split("/").filter(Boolean)
       const pathParts = pathname.slice(0, 3).map((p) => decodeURIComponent(p))
       return [parsed.hostname.replace(/^www\./, ""), ...pathParts].join(" â€º ")
     } catch {
@@ -94,33 +87,21 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({
               ) : (
                 <IconWorld className="size-3.5 shrink-0 opacity-60" />
               )}
-              <span className="truncate font-mono">
-                {formatBreadcrumb(res.url)}
-              </span>
+              <span className="truncate font-mono">{formatBreadcrumb(res.url)}</span>
             </div>
 
             <div className="flex w-full min-w-0 items-start justify-between gap-3 sm:gap-4">
               <div className="min-w-0 flex-1 space-y-1">
                 {/* Title */}
                 <h2 className="text-base leading-snug font-medium break-words sm:text-lg">
-                  <a
-                    href={res.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => handleTrackClick(res, thumbUrl)}
-                    className="inline-flex items-center gap-1.5 text-primary/90 transition-colors hover:text-primary hover:underline"
-                  >
+                  <a href={res.url} target="_blank" rel="noopener noreferrer" onClick={() => handleTrackClick(res, thumbUrl)} className="inline-flex items-center gap-1.5 text-primary/90 transition-colors hover:text-primary hover:underline">
                     <span>{res.title}</span>
                     <IconExternalLink className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-70" />
                   </a>
                 </h2>
 
                 {/* Content Snippet */}
-                {res.content && (
-                  <p className="line-clamp-4 text-xs leading-relaxed break-words text-muted-foreground sm:text-sm">
-                    {highlightSnippet(res.content, query)}
-                  </p>
-                )}
+                {res.content && <p className="line-clamp-4 text-xs leading-relaxed break-words text-muted-foreground sm:text-sm">{highlightSnippet(res.content, query)}</p>}
               </div>
 
               {/* Optional Thumbnail */}
@@ -150,27 +131,17 @@ export const KiroshiWebResults = memo(function KiroshiWebResults({
             <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5 text-[10px] text-muted-foreground/70 sm:text-[11px]">
               {res.engines && res.engines.length > 0 ? (
                 res.engines.map((eng) => (
-                  <span
-                    key={eng}
-                    className="rounded-md bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] transition-colors hover:text-foreground"
-                  >
+                  <span key={eng} className="rounded-md bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] transition-colors hover:text-foreground">
                     {eng}
                   </span>
                 ))
               ) : res.engine ? (
-                <span className="rounded-md bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] transition-colors hover:text-foreground">
-                  {res.engine}
-                </span>
+                <span className="rounded-md bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] transition-colors hover:text-foreground">{res.engine}</span>
               ) : null}
 
               <span className="opacity-40">â€¢</span>
 
-              <a
-                href={`https://web.archive.org/web/${res.url}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-foreground hover:underline"
-              >
+              <a href={`https://web.archive.org/web/${res.url}`} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground hover:underline">
                 cached
               </a>
             </div>

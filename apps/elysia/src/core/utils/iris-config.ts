@@ -16,17 +16,11 @@ let cachedIrisAppConfig: IrisAppConfig | null = null
 
 function loadIrisAppConfig(forceReload = false): IrisAppConfig {
   if (!forceReload && cachedIrisAppConfig) return cachedIrisAppConfig
-  const candidates = [
-    path.resolve(process.cwd(), "iris.json"),
-    path.resolve(process.cwd(), "../../iris.json"),
-    path.resolve(import.meta.dirname, "../../../../../iris.json"),
-  ]
+  const candidates = [path.resolve(process.cwd(), "iris.json"), path.resolve(process.cwd(), "../../iris.json"), path.resolve(import.meta.dirname, "../../../../../iris.json")]
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
       try {
-        cachedIrisAppConfig = JSON.parse(
-          fs.readFileSync(candidate, "utf-8")
-        ) as IrisAppConfig
+        cachedIrisAppConfig = JSON.parse(fs.readFileSync(candidate, "utf-8")) as IrisAppConfig
         return cachedIrisAppConfig
       } catch {
         cachedIrisAppConfig = {}

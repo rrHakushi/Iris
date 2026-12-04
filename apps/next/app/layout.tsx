@@ -35,16 +35,13 @@ export const metadata: Metadata = {
     (() => {
       const url = process.env.NEXT_PUBLIC_URL
       if (!url) {
-        throw new Error(
-          "Missing required environment variable: NEXT_PUBLIC_URL"
-        )
+        throw new Error("Missing required environment variable: NEXT_PUBLIC_URL")
       }
       return url
     })()
   ),
   title: "IRIS",
-  description:
-    "Collection of self hosted apps https://github.com/rrHakushi/IRIS",
+  description: "Collection of self hosted apps https://github.com/rrHakushi/IRIS",
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -52,9 +49,7 @@ export const metadata: Metadata = {
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
     ],
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   other: {
     "darkreader-lock": "meta",
@@ -69,21 +64,8 @@ export default async function RootLayout({
   const [locale, messages] = await Promise.all([getLocale(), getMessages()])
 
   return (
-    <html
-      lang={locale}
-      suppressHydrationWarning
-      className={cn(
-        "dark antialiased",
-        instrumentSans.variable,
-        oxaniumHeading.variable,
-        "font-mono",
-        jetbrainsMono.variable
-      )}
-    >
-      <body
-        suppressHydrationWarning
-        className="min-h-svh bg-background text-foreground selection:bg-primary/20 selection:text-primary"
-      >
+    <html lang={locale} suppressHydrationWarning className={cn("dark antialiased", instrumentSans.variable, oxaniumHeading.variable, "font-mono", jetbrainsMono.variable)}>
+      <body suppressHydrationWarning className="min-h-svh bg-background text-foreground selection:bg-primary/20 selection:text-primary">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <TauriTitlebar />
           <Providers>{children}</Providers>

@@ -1,10 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common"
 import { Reflector } from "@nestjs/core"
 import { IRISBitField, IRISBitFieldResolvable } from "../bitfield.js"
-import {
-  PERMISSIONS_KEY,
-  PermissionsMetadata,
-} from "./permissions.decorator.js"
+import { PERMISSIONS_KEY, PermissionsMetadata } from "./permissions.decorator.js"
 
 /**
  * Interface representing a user payload containing raw 32-bit permission integers.
@@ -55,11 +52,7 @@ export class PermissionsGuard implements CanActivate {
    * @returns `true` if authorized or if no permission metadata is set, `false` otherwise.
    */
   public canActivate(context: ExecutionContext): boolean {
-    const metadata =
-      this.reflector.getAllAndOverride<PermissionsMetadata | null>(
-        PERMISSIONS_KEY,
-        [context.getHandler(), context.getClass()]
-      )
+    const metadata = this.reflector.getAllAndOverride<PermissionsMetadata | null>(PERMISSIONS_KEY, [context.getHandler(), context.getClass()])
 
     if (metadata === null || metadata === undefined) {
       return true
@@ -76,13 +69,9 @@ export class PermissionsGuard implements CanActivate {
     const bitfield = new IRISBitField(userPermissions)
 
     if (metadata.operator === "any") {
-      return metadata.flags.some((flag: IRISBitFieldResolvable) =>
-        bitfield.any(flag)
-      )
+      return metadata.flags.some((flag: IRISBitFieldResolvable) => bitfield.any(flag))
     }
 
-    return metadata.flags.every((flag: IRISBitFieldResolvable) =>
-      bitfield.has(flag)
-    )
+    return metadata.flags.every((flag: IRISBitFieldResolvable) => bitfield.has(flag))
   }
 }

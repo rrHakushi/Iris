@@ -1,21 +1,9 @@
 "use client"
 
 import React from "react"
-import {
-  IconBan,
-  IconBroadcast,
-  IconCalendarTime,
-  IconCircleCheck,
-  IconCircleDot,
-  IconPlayerPause,
-  type TablerIcon,
-} from "@tabler/icons-react"
+import { IconBan, IconBroadcast, IconCalendarTime, IconCircleCheck, IconCircleDot, IconPlayerPause, type TablerIcon } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  getMediaStatusText,
-  normalizeMediaStatus,
-  type MediaStatus,
-} from "./media-status-text"
+import { getMediaStatusText, normalizeMediaStatus, type MediaStatus } from "./media-status-text"
 import { getMediaStatusColor, getMediaStatusDotBg } from "./status"
 
 export interface MediaStatusBadgeProps {
@@ -55,14 +43,7 @@ function getMediaStatusIcon(canonical: MediaStatus): TablerIcon {
  * - Releasing color is white (`text-white`)
  * - i18n support via optional `t` prop (`borealis.components.media.status`)
  */
-export function MediaStatusBadge({
-  status,
-  showDot = false,
-  showIcon = true,
-  size = "sm",
-  className,
-  t,
-}: MediaStatusBadgeProps) {
+export function MediaStatusBadge({ status, showDot = false, showIcon = true, size = "sm", className, t }: MediaStatusBadgeProps) {
   if (!status) return null
 
   const canonical = normalizeMediaStatus(status)
@@ -81,16 +62,7 @@ export function MediaStatusBadge({
         className
       )}
     >
-      {showDot && (
-        <span
-          className={cn(
-            "size-1.5 rounded-full",
-            dotBg,
-            canonical === "RELEASING" && "animate-pulse"
-          )}
-          aria-hidden="true"
-        />
-      )}
+      {showDot && <span className={cn("size-1.5 rounded-full", dotBg, canonical === "RELEASING" && "animate-pulse")} aria-hidden="true" />}
 
       {showIcon && <Icon className="size-3 shrink-0" aria-hidden="true" />}
 

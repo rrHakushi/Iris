@@ -57,54 +57,23 @@ function setupPrismaMock() {
   ]
 
   // Mock User findUnique
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock PassCipher findFirst
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passCipher!.findFirst = async ({ where }) => {
-    return (
-      mockCiphers.find(
-        (c) =>
-          c.id === where.id && (where.userId ? c.userId === where.userId : true)
-      ) ?? null
-    )
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passCipher!.findFirst = async ({ where }) => {
+    return mockCiphers.find((c) => c.id === where.id && (where.userId ? c.userId === where.userId : true)) ?? null
   }
 
   // Mock PassCipher findMany
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passCipher!.findMany = async ({ where, orderBy }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passCipher!.findMany = async ({ where, orderBy }) => {
     const result = mockCiphers.filter((c) => {
       if (where.userId && c.userId !== where.userId) return false
       if (where.type && c.type !== where.type) return false
-      if (typeof where.favorite === "boolean" && c.favorite !== where.favorite)
-        return false
+      if (typeof where.favorite === "boolean" && c.favorite !== where.favorite) return false
       if (where.deletedAt) {
-        if (where.deletedAt.not !== undefined && c.deletedAt === null)
-          return false
+        if (where.deletedAt.not !== undefined && c.deletedAt === null) return false
       } else if (where.deletedAt === null && c.deletedAt !== null) {
         return false
       }
@@ -124,15 +93,7 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher create
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passCipher!.create = async ({ data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passCipher!.create = async ({ data }) => {
     const created: MockCipher = {
       id: `cipher-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       userId: data.userId,
@@ -150,23 +111,13 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher update
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passCipher!.update = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passCipher!.update = async ({ where, data }) => {
     const cipher = mockCiphers.find((c) => c.id === where.id)
     if (!cipher) throw new Error("Cipher not found")
 
     if (data.type !== undefined) cipher.type = data.type
-    if (data.encryptedTitle !== undefined)
-      cipher.encryptedTitle = data.encryptedTitle
-    if (data.encryptedData !== undefined)
-      cipher.encryptedData = data.encryptedData
+    if (data.encryptedTitle !== undefined) cipher.encryptedTitle = data.encryptedTitle
+    if (data.encryptedData !== undefined) cipher.encryptedData = data.encryptedData
     if (data.favorite !== undefined) cipher.favorite = data.favorite
     if (data.reprompt !== undefined) cipher.reprompt = data.reprompt
     if (data.deletedAt !== undefined) cipher.deletedAt = data.deletedAt
@@ -176,15 +127,7 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher delete
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passCipher!.delete = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passCipher!.delete = async ({ where }) => {
     const index = mockCiphers.findIndex((c) => c.id === where.id)
     if (index === -1) throw new Error("Cipher not found")
     const deleted = mockCiphers.splice(index, 1)[0]
@@ -192,23 +135,11 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher deleteMany
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passCipher!.deleteMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passCipher!.deleteMany = async ({ where }) => {
     const initialCount = mockCiphers.length
     mockCiphers = mockCiphers.filter((c) => {
       if (where.userId && c.userId !== where.userId) return true
-      if (
-        where.deletedAt &&
-        where.deletedAt.not !== undefined &&
-        c.deletedAt === null
-      ) {
+      if (where.deletedAt && where.deletedAt.not !== undefined && c.deletedAt === null) {
         return true
       }
       return false
@@ -274,9 +205,7 @@ describe("Comprehensive Akaromi Ciphers Test Suite", () => {
 
   describe("GET /akaromi/ciphers", () => {
     it("fails (401) when Authorization header is missing", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/akaromi/ciphers", { method: "GET" })
-      )
+      const res = await app.handle(new Request("http://localhost/akaromi/ciphers", { method: "GET" }))
       expect(res.status).toBe(401)
     })
 
@@ -702,13 +631,10 @@ describe("Comprehensive Akaromi Ciphers Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/akaromi/ciphers/c_perm_delete?permanent=true",
-          {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/akaromi/ciphers/c_perm_delete?permanent=true", {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()

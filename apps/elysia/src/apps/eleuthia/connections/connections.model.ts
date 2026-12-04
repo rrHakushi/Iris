@@ -23,8 +23,7 @@ export const EleuthiaConnectionsModel = {
   connectionParam: t.Object({
     connectionId: t.String({
       minLength: 1,
-      description:
-        "Connection unique ID (UUID) or provider identifier (e.g. MAL, ANILIST)",
+      description: "Connection unique ID (UUID) or provider identifier (e.g. MAL, ANILIST)",
     }),
   }),
 
@@ -38,34 +37,17 @@ export const EleuthiaConnectionsModel = {
     authType: t.String({
       description: "Authentication type (OAUTH2, API_KEY, CREDENTIALS, OPENID)",
     }),
-    externalId: t.Nullable(
-      t.String({ description: "External third-party user ID or username" })
-    ),
-    displayName: t.Nullable(
-      t.String({ description: "External profile display name" })
-    ),
-    avatarUrl: t.Nullable(
-      t.String({ description: "External profile avatar URL" })
-    ),
-    profileUrl: t.Nullable(
-      t.String({ description: "External profile page URL" })
-    ),
+    externalId: t.Nullable(t.String({ description: "External third-party user ID or username" })),
+    displayName: t.Nullable(t.String({ description: "External profile display name" })),
+    avatarUrl: t.Nullable(t.String({ description: "External profile avatar URL" })),
+    profileUrl: t.Nullable(t.String({ description: "External profile page URL" })),
     status: t.String({
-      description:
-        "Connection status (CONNECTED, EXPIRED, REVOKED, ERROR, DISCONNECTED)",
+      description: "Connection status (CONNECTED, EXPIRED, REVOKED, ERROR, DISCONNECTED)",
     }),
-    errorMessage: t.Nullable(
-      t.String({ description: "Last connection error message if any" })
-    ),
-    settings: t.Nullable(
-      t.Any({ description: "User-configured integration settings" })
-    ),
-    lastSyncedAt: t.Nullable(
-      t.String({ description: "Last sync ISO timestamp, or null" })
-    ),
-    expiresAt: t.Nullable(
-      t.String({ description: "OAuth token expiration ISO timestamp, or null" })
-    ),
+    errorMessage: t.Nullable(t.String({ description: "Last connection error message if any" })),
+    settings: t.Nullable(t.Any({ description: "User-configured integration settings" })),
+    lastSyncedAt: t.Nullable(t.String({ description: "Last sync ISO timestamp, or null" })),
+    expiresAt: t.Nullable(t.String({ description: "OAuth token expiration ISO timestamp, or null" })),
     createdAt: t.String({ description: "Creation ISO timestamp" }),
     updatedAt: t.String({ description: "Last update ISO timestamp" }),
   }),
@@ -95,11 +77,7 @@ export const EleuthiaConnectionsModel = {
     iconName: t.Optional(t.String({ description: "Tabler icon name" })),
     accentColor: t.Optional(t.String({ description: "Hex branding color" })),
     websiteUrl: t.String({ description: "Provider official website URL" }),
-    defaultHostUrl: t.Optional(
-      t.Nullable(
-        t.String({ description: "Default host URL for self-hosted services" })
-      )
-    ),
+    defaultHostUrl: t.Optional(t.Nullable(t.String({ description: "Default host URL for self-hosted services" }))),
     capabilities: t.Object({
       authType: t.String(),
       category: t.String(),
@@ -112,16 +90,13 @@ export const EleuthiaConnectionsModel = {
       supportsGamingLibrary: t.Boolean(),
     }),
     isConfigured: t.Boolean({
-      description:
-        "Whether required server environment variables are configured",
+      description: "Whether required server environment variables are configured",
     }),
   }),
 
   // --- GET /eleuthia/connections (Get connected accounts - 10 per page default) ---
   listConnectionsQuery: t.Object({
-    page: t.Optional(
-      t.Number({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Number({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Number({
         default: 10,
@@ -130,12 +105,8 @@ export const EleuthiaConnectionsModel = {
         description: "Items per page",
       })
     ),
-    provider: t.Optional(
-      t.String({ description: "Filter by provider identifier" })
-    ),
-    status: t.Optional(
-      t.String({ description: "Filter by connection status" })
-    ),
+    provider: t.Optional(t.String({ description: "Filter by provider identifier" })),
+    status: t.Optional(t.String({ description: "Filter by connection status" })),
   }),
 
   listConnectionsResponse: t.Object({
@@ -239,18 +210,10 @@ export const EleuthiaConnectionsModel = {
 
   // --- PATCH /eleuthia/connections/:connectionId (Update connection settings) ---
   updateConnectionBody: t.Object({
-    settings: t.Optional(
-      t.Any({ description: "Updated integration preferences" })
-    ),
-    displayName: t.Optional(
-      t.String({ description: "Updated custom display name" })
-    ),
-    avatarUrl: t.Optional(
-      t.String({ description: "Updated custom avatar URL" })
-    ),
-    profileUrl: t.Optional(
-      t.String({ description: "Updated custom profile URL" })
-    ),
+    settings: t.Optional(t.Any({ description: "Updated integration preferences" })),
+    displayName: t.Optional(t.String({ description: "Updated custom display name" })),
+    avatarUrl: t.Optional(t.String({ description: "Updated custom avatar URL" })),
+    profileUrl: t.Optional(t.String({ description: "Updated custom profile URL" })),
   }),
 
   updateConnectionResponse: t.Object({
@@ -284,12 +247,8 @@ export const EleuthiaConnectionsModel = {
 
   // --- GET /eleuthia/connections/:connectionId/auth (Get OAuth initiation URL) ---
   getAuthUrlQuery: t.Object({
-    redirectUri: t.Optional(
-      t.String({ description: "Custom OAuth redirect URI" })
-    ),
-    hostUrl: t.Optional(
-      t.String({ description: "Host URL for self-hosted instances" })
-    ),
+    redirectUri: t.Optional(t.String({ description: "Custom OAuth redirect URI" })),
+    hostUrl: t.Optional(t.String({ description: "Host URL for self-hosted instances" })),
     returnTo: t.Optional(
       t.String({
         description: "Optional frontend return path after auth completion",
@@ -313,15 +272,9 @@ export const EleuthiaConnectionsModel = {
         description: "OAuth provider error code if authorization was denied",
       })
     ),
-    error_description: t.Optional(
-      t.String({ description: "OAuth provider error details" })
-    ),
-    request_reference: t.Optional(
-      t.String({ description: "Hikka request reference parameter" })
-    ),
-    reference: t.Optional(
-      t.String({ description: "Alternative OAuth reference parameter" })
-    ),
+    error_description: t.Optional(t.String({ description: "OAuth provider error details" })),
+    request_reference: t.Optional(t.String({ description: "Hikka request reference parameter" })),
+    reference: t.Optional(t.String({ description: "Alternative OAuth reference parameter" })),
   }),
 
   callbackResponse: t.Object({
@@ -363,11 +316,7 @@ export const EleuthiaConnectionsModel = {
     ok: t.Boolean({ description: "Whether connection test was successful" }),
     status: t.String({ description: "Resulting connection status" }),
     message: t.String({ description: "Test result description" }),
-    profile: t.Optional(
-      t.Nullable(
-        t.Any({ description: "Provider profile summary if authenticated" })
-      )
-    ),
+    profile: t.Optional(t.Nullable(t.Any({ description: "Provider profile summary if authenticated" }))),
   }),
 
   // --- GET /eleuthia/connections/search (Search media via provider) ---
@@ -376,12 +325,8 @@ export const EleuthiaConnectionsModel = {
       description: "Provider identifier (e.g. SIMKL, MAL, STEAM)",
     }),
     q: t.Optional(t.String({ description: "Search keywords" })),
-    id: t.Optional(
-      t.String({ description: "Specific media or external item ID" })
-    ),
-    type: t.Optional(
-      t.String({ description: "Media category / domain filter" })
-    ),
+    id: t.Optional(t.String({ description: "Specific media or external item ID" })),
+    type: t.Optional(t.String({ description: "Media category / domain filter" })),
     page: t.Optional(t.Numeric({ default: 1 })),
     perPage: t.Optional(t.Numeric({ default: 20 })),
   }),
@@ -459,8 +404,7 @@ export const EleuthiaConnectionsModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -470,7 +414,5 @@ export const EleuthiaConnectionsModel = {
 } as const
 
 export type EleuthiaConnectionsModel = {
-  [k in keyof typeof EleuthiaConnectionsModel]: UnwrapSchema<
-    (typeof EleuthiaConnectionsModel)[k]
-  >
+  [k in keyof typeof EleuthiaConnectionsModel]: UnwrapSchema<(typeof EleuthiaConnectionsModel)[k]>
 }

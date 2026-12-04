@@ -4,10 +4,7 @@
   const PLUGIN_ID = "f9a4c810-7213-4d43-9821-2e65d8a9b12d"
   let pluginConfig = null
 
-  console.log(
-    "%c[Borealis Plugin] CLIENT SCRIPT LOADED - MONOCHROME ZINC THEME ACTIVE",
-    "background: #18181b; color: #fafafa; border: 1px solid #27272a; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 6px;"
-  )
+  console.log("%c[Borealis Plugin] CLIENT SCRIPT LOADED - MONOCHROME ZINC THEME ACTIVE", "background: #18181b; color: #fafafa; border: 1px solid #27272a; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 6px;")
 
   // Inject self-contained CSS once
   function injectStyles() {
@@ -19,10 +16,7 @@
         ;(document.head || document.documentElement).appendChild(style)
         return
       }
-      const cssUrl =
-        typeof ApiClient !== "undefined" && ApiClient.getUrl
-          ? ApiClient.getUrl("Borealis/Modal.css")
-          : "/Borealis/Modal.css"
+      const cssUrl = typeof ApiClient !== "undefined" && ApiClient.getUrl ? ApiClient.getUrl("Borealis/Modal.css") : "/Borealis/Modal.css"
       const link = document.createElement("link")
       link.id = "borealis-modal-css"
       link.rel = "stylesheet"
@@ -32,15 +26,12 @@
   }
 
   function getIconUrl() {
-    return typeof ApiClient !== "undefined" && ApiClient.getUrl
-      ? ApiClient.getUrl("Borealis/Icon.png")
-      : "/Borealis/Icon.png"
+    return typeof ApiClient !== "undefined" && ApiClient.getUrl ? ApiClient.getUrl("Borealis/Icon.png") : "/Borealis/Icon.png"
   }
 
   // Authentic Tabler Icons (Tabler stroke & structure, RTL & logical CSS compatible)
   const ICONS = {
-    borealis: (size = 20) =>
-      `<img src="${getIconUrl()}" class="borealis-btn-icon" style="width:${size}px; height:${size}px;" alt="Borealis" />`,
+    borealis: (size = 20) => `<img src="${getIconUrl()}" class="borealis-btn-icon" style="width:${size}px; height:${size}px;" alt="Borealis" />`,
     sparkles: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-sparkles"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6"></path></svg>`,
     heart: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-heart"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"></path></svg>`,
     heartFilled: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" class="tabler-icon tabler-icon-heart-filled"><path d="M6.979 3.074a6 6 0 0 1 4.988 1.425l.037 .033l.034 -.03a6 6 0 0 1 4.733 -1.44l.246 .036a6 6 0 0 1 3.364 10.008l-.18 .185l-.048 .041l-7.45 7.379a1 1 0 0 1 -1.313 .082l-.094 -.082l-7.493 -7.422a6 6 0 0 1 3.176 -10.215z"></path></svg>`,
@@ -65,10 +56,7 @@
     try {
       const config = await ApiClient.getPluginConfiguration(PLUGIN_ID)
       const currentUserId = ApiClient.getCurrentUserId()
-      const userConfig =
-        (config.UserConfigs || []).find(
-          (u) => u.JellyfinUserId === currentUserId
-        ) || {}
+      const userConfig = (config.UserConfigs || []).find((u) => u.JellyfinUserId === currentUserId) || {}
       pluginConfig = {
         baseUrl: userConfig.BorealisServerUrl || "http://localhost:4000",
         apiKey: userConfig.ApiKey || "",
@@ -88,31 +76,13 @@
       targetId = item.SeriesId || item.Id
     }
 
-    const candidateIds = [
-      item.SeriesId,
-      item.SeasonId,
-      item.Id,
-      item.ParentId,
-      ...(item.AncestorIds || []),
-    ].filter(Boolean)
+    const candidateIds = [item.SeriesId, item.SeasonId, item.Id, item.ParentId, ...(item.AncestorIds || [])].filter(Boolean)
 
     let mediaType = "tv"
-    if (
-      pluginConfig &&
-      Array.isArray(pluginConfig.mappings) &&
-      pluginConfig.mappings.length > 0
-    ) {
-      const ancestorIds = [
-        item.LibraryId,
-        item.ParentId,
-        item.SeriesId,
-        item.SeasonId,
-        ...(item.AncestorIds || []),
-      ].filter(Boolean)
+    if (pluginConfig && Array.isArray(pluginConfig.mappings) && pluginConfig.mappings.length > 0) {
+      const ancestorIds = [item.LibraryId, item.ParentId, item.SeriesId, item.SeasonId, ...(item.AncestorIds || [])].filter(Boolean)
 
-      const matchedMapping = pluginConfig.mappings.find((m) =>
-        ancestorIds.includes(m.LibraryId)
-      )
+      const matchedMapping = pluginConfig.mappings.find((m) => ancestorIds.includes(m.LibraryId))
       if (matchedMapping && matchedMapping.MediaType) {
         mediaType = matchedMapping.MediaType
       }
@@ -123,10 +93,7 @@
         mediaType = "movie"
       } else if (item.Path && /anime/i.test(item.Path)) {
         mediaType = "anime"
-      } else if (
-        Array.isArray(item.Genres) &&
-        item.Genres.some((g) => /anime/i.test(g))
-      ) {
+      } else if (Array.isArray(item.Genres) && item.Genres.some((g) => /anime/i.test(g))) {
         mediaType = "anime"
       }
     }
@@ -182,11 +149,7 @@
 
   function isModalOpen() {
     const backdrop = document.getElementById("borealis-modal-backdrop")
-    return Boolean(
-      backdrop &&
-      backdrop.style.display !== "none" &&
-      !backdrop.classList.contains("borealis-closing")
-    )
+    return Boolean(backdrop && backdrop.style.display !== "none" && !backdrop.classList.contains("borealis-closing"))
   }
 
   let previousActiveElement = null
@@ -210,36 +173,24 @@
         return
       }
 
-      const isInside =
-        backdrop.contains(e.target) ||
-        (e.composedPath && e.composedPath().includes(backdrop))
+      const isInside = backdrop.contains(e.target) || (e.composedPath && e.composedPath().includes(backdrop))
 
       // Tab navigation: focus trap within modal card
       if (e.key === "Tab") {
         const card = document.getElementById("borealis-modal-card")
         if (card) {
-          const focusables = Array.from(
-            card.querySelectorAll(
-              'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-            )
-          ).filter((el) => el.offsetParent !== null)
+          const focusables = Array.from(card.querySelectorAll('button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(
+            (el) => el.offsetParent !== null
+          )
           if (focusables.length > 0) {
             const first = focusables[0]
             const last = focusables[focusables.length - 1]
-            if (
-              e.shiftKey &&
-              (document.activeElement === first ||
-                !card.contains(document.activeElement))
-            ) {
+            if (e.shiftKey && (document.activeElement === first || !card.contains(document.activeElement))) {
               e.preventDefault()
               e.stopPropagation()
               last.focus()
               return
-            } else if (
-              !e.shiftKey &&
-              (document.activeElement === last ||
-                !card.contains(document.activeElement))
-            ) {
+            } else if (!e.shiftKey && (document.activeElement === last || !card.contains(document.activeElement))) {
               e.preventDefault()
               e.stopPropagation()
               first.focus()
@@ -261,13 +212,7 @@
           searchInput.focus()
 
           // If user pressed a printable key (space, letter, number, etc.), insert into search input
-          if (
-            e.type === "keydown" &&
-            e.key.length === 1 &&
-            !e.ctrlKey &&
-            !e.altKey &&
-            !e.metaKey
-          ) {
+          if (e.type === "keydown" && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
             const start = searchInput.selectionStart ?? searchInput.value.length
             const end = searchInput.selectionEnd ?? searchInput.value.length
             const val = searchInput.value
@@ -276,9 +221,7 @@
             searchInput.dispatchEvent(new Event("input", { bubbles: true }))
           }
         } else {
-          const anyInput = backdrop.querySelector(
-            'input:not([type="hidden"]), textarea, select'
-          )
+          const anyInput = backdrop.querySelector('input:not([type="hidden"]), textarea, select')
           if (anyInput) anyInput.focus()
         }
       }
@@ -310,10 +253,7 @@
         (e) => {
           if (!isModalOpen()) return
           const backdrop = document.getElementById("borealis-modal-backdrop")
-          const isInside =
-            backdrop &&
-            (backdrop.contains(e.target) ||
-              (e.composedPath && e.composedPath().includes(backdrop)))
+          const isInside = backdrop && (backdrop.contains(e.target) || (e.composedPath && e.composedPath().includes(backdrop)))
           if (backdrop && !isInside) {
             e.preventDefault()
             e.stopPropagation()
@@ -345,10 +285,7 @@
             </div>
         `
 
-    const targetParent =
-      document.fullscreenElement ||
-      document.querySelector(".videoPlayerContainer") ||
-      document.body
+    const targetParent = document.fullscreenElement || document.querySelector(".videoPlayerContainer") || document.body
     targetParent.appendChild(backdrop)
 
     // Stop all bubbling keyboard and wheel events inside modal from leaking to Jellyfin document listeners
@@ -399,10 +336,7 @@
     setupGlobalInputIsolation()
     previousActiveElement = document.activeElement
     const backdrop = createModalContainer()
-    const targetParent =
-      document.fullscreenElement ||
-      document.querySelector(".videoPlayerContainer") ||
-      document.body
+    const targetParent = document.fullscreenElement || document.querySelector(".videoPlayerContainer") || document.body
     if (backdrop.parentNode !== targetParent) {
       targetParent.appendChild(backdrop)
     }
@@ -421,10 +355,7 @@
       setTimeout(() => {
         backdrop.style.display = "none"
         backdrop.classList.remove("borealis-closing")
-        if (
-          previousActiveElement &&
-          typeof previousActiveElement.focus === "function"
-        ) {
+        if (previousActiveElement && typeof previousActiveElement.focus === "function") {
           try {
             previousActiveElement.focus()
           } catch (_) {}
@@ -437,10 +368,7 @@
   function getCurrentlyPlayingItemId() {
     try {
       if (typeof PlaybackManager !== "undefined") {
-        const player =
-          typeof PlaybackManager.getPlayer === "function"
-            ? PlaybackManager.getPlayer()
-            : null
+        const player = typeof PlaybackManager.getPlayer === "function" ? PlaybackManager.getPlayer() : null
         if (player && typeof PlaybackManager.currentItem === "function") {
           const item = PlaybackManager.currentItem(player)
           if (item && item.Id) return item.Id
@@ -452,9 +380,7 @@
       }
     } catch (e) {}
 
-    const osdEl = document.querySelector(
-      ".videoOsd [data-id], .osdRightControls [data-id], .osdBottomControls [data-id], .osd-buttons [data-id], .videoOsd-buttons [data-id]"
-    )
+    const osdEl = document.querySelector(".videoOsd [data-id], .osdRightControls [data-id], .osdBottomControls [data-id], .osd-buttons [data-id], .videoOsd-buttons [data-id]")
     if (osdEl && osdEl.getAttribute("data-id")) {
       return osdEl.getAttribute("data-id")
     }
@@ -463,9 +389,7 @@
   }
 
   function getCurrentItemId() {
-    const isVideoActive = Boolean(
-      document.querySelector(".videoOsd, .videoPlayerContainer, video")
-    )
+    const isVideoActive = Boolean(document.querySelector(".videoOsd, .videoPlayerContainer, video"))
     if (isVideoActive) {
       const playingId = getCurrentlyPlayingItemId()
       if (playingId) return playingId
@@ -473,10 +397,7 @@
 
     if (typeof PlaybackManager !== "undefined") {
       try {
-        const player =
-          typeof PlaybackManager.getPlayer === "function"
-            ? PlaybackManager.getPlayer()
-            : null
+        const player = typeof PlaybackManager.getPlayer === "function" ? PlaybackManager.getPlayer() : null
         if (player && typeof PlaybackManager.currentItem === "function") {
           const current = PlaybackManager.currentItem(player)
           if (current && current.Id) return current.Id
@@ -488,13 +409,9 @@
       } catch (e) {}
     }
 
-    const detailPage = document.querySelector(
-      ".itemDetailPage, .mainDetailButtons, .detailButtons"
-    )
+    const detailPage = document.querySelector(".itemDetailPage, .mainDetailButtons, .detailButtons")
     if (detailPage) {
-      const detailBtn = detailPage.querySelector(
-        "[data-id], .btnUserRating, .btnFavorite"
-      )
+      const detailBtn = detailPage.querySelector("[data-id], .btnUserRating, .btnFavorite")
       if (detailBtn && detailBtn.getAttribute("data-id")) {
         return detailBtn.getAttribute("data-id")
       }
@@ -506,25 +423,17 @@
       if (id) return id
     }
 
-    const ratingBtn = document.querySelector(
-      '.btnUserRating, [is="emby-ratingbutton"], .btnPlaystate, [data-action="favorite"], [data-action="like"]'
-    )
-    if (ratingBtn && ratingBtn.getAttribute("data-id"))
-      return ratingBtn.getAttribute("data-id")
+    const ratingBtn = document.querySelector('.btnUserRating, [is="emby-ratingbutton"], .btnPlaystate, [data-action="favorite"], [data-action="like"]')
+    if (ratingBtn && ratingBtn.getAttribute("data-id")) return ratingBtn.getAttribute("data-id")
     const itemEl = document.querySelector("[data-id]")
-    if (itemEl && itemEl.getAttribute("data-id"))
-      return itemEl.getAttribute("data-id")
+    if (itemEl && itemEl.getAttribute("data-id")) return itemEl.getAttribute("data-id")
     return null
   }
 
   async function saveServerMapping(userId, targetId, borealisId, mediaType) {
     try {
-      console.log(
-        `[Borealis Plugin] Persisting mapping to server: targetId=${targetId} -> borealisId=${borealisId} (${mediaType})`
-      )
-      const proxyUrl = getProxyUrl(
-        `Borealis/Api/Mapping?userId=${encodeURIComponent(userId || "")}&itemId=${encodeURIComponent(targetId)}&borealisMediaId=${borealisId}&mediaType=${encodeURIComponent(mediaType)}`
-      )
+      console.log(`[Borealis Plugin] Persisting mapping to server: targetId=${targetId} -> borealisId=${borealisId} (${mediaType})`)
+      const proxyUrl = getProxyUrl(`Borealis/Api/Mapping?userId=${encodeURIComponent(userId || "")}&itemId=${encodeURIComponent(targetId)}&borealisMediaId=${borealisId}&mediaType=${encodeURIComponent(mediaType)}`)
       await fetch(proxyUrl, { method: "POST" })
     } catch (e) {
       console.error("[Borealis Plugin] Failed to persist mapping to server:", e)
@@ -534,35 +443,21 @@
   async function handleBorealisButtonClick(itemId) {
     openModal()
     const content = document.getElementById("borealis-modal-content")
-    content.innerHTML =
-      '<div class="text-center p-12 text-muted-foreground font-semibold">Loading Borealis Media Data...</div>'
+    content.innerHTML = '<div class="text-center p-12 text-muted-foreground font-semibold">Loading Borealis Media Data...</div>'
 
     if (!pluginConfig) await loadConfig()
 
     try {
       const currentUserId = ApiClient.getCurrentUserId()
       const item = await ApiClient.getItem(currentUserId, itemId)
-      const {
-        mediaType: defaultMediaType,
-        title,
-        targetId,
-        candidateIds,
-        isMovie,
-      } = getItemDetails(item)
+      const { mediaType: defaultMediaType, title, targetId, candidateIds, isMovie } = getItemDetails(item)
 
       let savedBorealisId = null
       let activeMediaType = defaultMediaType
 
       try {
-        const candParam =
-          candidateIds && candidateIds.length > 0
-            ? `&candidateIds=${encodeURIComponent(candidateIds.join(","))}`
-            : ""
-        const mapRes = await fetch(
-          getProxyUrl(
-            `Borealis/Api/Mapping?userId=${encodeURIComponent(currentUserId || "")}&itemId=${encodeURIComponent(targetId)}${candParam}`
-          )
-        )
+        const candParam = candidateIds && candidateIds.length > 0 ? `&candidateIds=${encodeURIComponent(candidateIds.join(","))}` : ""
+        const mapRes = await fetch(getProxyUrl(`Borealis/Api/Mapping?userId=${encodeURIComponent(currentUserId || "")}&itemId=${encodeURIComponent(targetId)}${candParam}`))
         if (mapRes.ok) {
           const mapData = await mapRes.json()
           if (mapData && mapData.borealisMediaId) {
@@ -577,26 +472,9 @@
       }
 
       if (savedBorealisId) {
-        renderFullEditDialog(
-          currentUserId,
-          targetId,
-          activeMediaType,
-          parseInt(savedBorealisId, 10),
-          title,
-          candidateIds,
-          isMovie,
-          item
-        )
+        renderFullEditDialog(currentUserId, targetId, activeMediaType, parseInt(savedBorealisId, 10), title, candidateIds, isMovie, item)
       } else {
-        renderSearchView(
-          currentUserId,
-          targetId,
-          activeMediaType,
-          title,
-          candidateIds,
-          isMovie,
-          item
-        )
+        renderSearchView(currentUserId, targetId, activeMediaType, title, candidateIds, isMovie, item)
       }
     } catch (err) {
       console.error("[Borealis Plugin] Item fetch error:", err)
@@ -605,22 +483,8 @@
   }
 
   // Search View to Link Borealis Title (Monochrome Design)
-  async function renderSearchView(
-    userId,
-    targetId,
-    initialMediaType,
-    defaultTitle,
-    candidateIds = [],
-    isMovie = false,
-    jellyfinItem = null,
-    returnToParent = null
-  ) {
-    let currentSearchType =
-      initialMediaType && initialMediaType !== "manga"
-        ? initialMediaType
-        : isMovie
-          ? "movie"
-          : "tv"
+  async function renderSearchView(userId, targetId, initialMediaType, defaultTitle, candidateIds = [], isMovie = false, jellyfinItem = null, returnToParent = null) {
+    let currentSearchType = initialMediaType && initialMediaType !== "manga" ? initialMediaType : isMovie ? "movie" : "tv"
     const content = document.getElementById("borealis-modal-content")
 
     content.innerHTML = `
@@ -654,55 +518,43 @@
             </div>
         `
 
-    document
-      .getElementById("borealis-modal-close-btn")
-      .addEventListener("click", () => {
-        if (returnToParent) {
-          returnToParent()
-        } else {
-          closeModal()
-        }
-      })
+    document.getElementById("borealis-modal-close-btn").addEventListener("click", () => {
+      if (returnToParent) {
+        returnToParent()
+      } else {
+        closeModal()
+      }
+    })
     const searchInput = document.getElementById("borealis-search-input")
     const searchBtn = document.getElementById("borealis-search-btn")
 
     // Type pills listener
-    document
-      .querySelectorAll("#borealis-search-type-pills button")
-      .forEach((pill) => {
-        pill.addEventListener("click", () => {
-          currentSearchType = pill.getAttribute("data-type")
-          document
-            .querySelectorAll("#borealis-search-type-pills button")
-            .forEach((p) => {
-              if (p.getAttribute("data-type") === currentSearchType) {
-                p.classList.add("active")
-              } else {
-                p.classList.remove("active")
-              }
-            })
-          doSearch()
+    document.querySelectorAll("#borealis-search-type-pills button").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        currentSearchType = pill.getAttribute("data-type")
+        document.querySelectorAll("#borealis-search-type-pills button").forEach((p) => {
+          if (p.getAttribute("data-type") === currentSearchType) {
+            p.classList.add("active")
+          } else {
+            p.classList.remove("active")
+          }
         })
+        doSearch()
       })
+    })
 
     const doSearch = async () => {
       const rawQuery = searchInput.value.trim()
       if (!rawQuery || rawQuery.length < 3) {
-        const resultsContainer = document.getElementById(
-          "borealis-search-results"
-        )
+        const resultsContainer = document.getElementById("borealis-search-results")
         if (resultsContainer) {
-          resultsContainer.innerHTML =
-            '<div class="col-span-full text-center p-8 text-muted-foreground text-xs">Please enter at least 3 characters to search.</div>'
+          resultsContainer.innerHTML = '<div class="col-span-full text-center p-8 text-muted-foreground text-xs">Please enter at least 3 characters to search.</div>'
         }
         return
       }
 
-      const resultsContainer = document.getElementById(
-        "borealis-search-results"
-      )
-      resultsContainer.innerHTML =
-        '<div class="col-span-full text-center p-8 text-muted-foreground text-xs">Searching Borealis API...</div>'
+      const resultsContainer = document.getElementById("borealis-search-results")
+      resultsContainer.innerHTML = '<div class="col-span-full text-center p-8 text-muted-foreground text-xs">Searching Borealis API...</div>'
 
       const cleanQuery = rawQuery
         .replace(/\s*\([^)]*\)/g, "")
@@ -711,21 +563,16 @@
         .trim()
 
       try {
-        const proxyUrl = getProxyUrl(
-          `Borealis/Api/Search?mediaType=${encodeURIComponent(currentSearchType)}&query=${encodeURIComponent(cleanQuery || rawQuery)}&userId=${encodeURIComponent(userId || "")}`
-        )
+        const proxyUrl = getProxyUrl(`Borealis/Api/Search?mediaType=${encodeURIComponent(currentSearchType)}&query=${encodeURIComponent(cleanQuery || rawQuery)}&userId=${encodeURIComponent(userId || "")}`)
         const res = await fetchWithTimeout(proxyUrl, {}, 8000)
         if (!res.ok) {
-          const errText = await res
-            .json()
-            .catch(() => ({ message: `HTTP ${res.status}` }))
+          const errText = await res.json().catch(() => ({ message: `HTTP ${res.status}` }))
           throw new Error(errText.message || `HTTP ${res.status}`)
         }
         const items = await res.json()
 
         if (!Array.isArray(items) || items.length === 0) {
-          resultsContainer.innerHTML =
-            '<div class="col-span-full text-center p-8 text-muted-foreground text-xs">No matching titles found in Borealis.</div>'
+          resultsContainer.innerHTML = '<div class="col-span-full text-center p-8 text-muted-foreground text-xs">No matching titles found in Borealis.</div>'
           return
         }
 
@@ -733,14 +580,8 @@
           .map((item) => {
             const titleText = item.titlePrimary || item.title || "Untitled"
             const subText = item.titleSecondary || item.titleNative || ""
-            const yearText =
-              item.releaseDateYear ||
-              item.seasonYear ||
-              item.firstAiredYear ||
-              ""
-            const cover =
-              item.coverImage ||
-              "https://via.placeholder.com/150x220?text=No+Cover"
+            const yearText = item.releaseDateYear || item.seasonYear || item.firstAiredYear || ""
+            const cover = item.coverImage || "https://via.placeholder.com/150x220?text=No+Cover"
 
             return `
                         <div class="bg-card border border-border rounded-xl overflow-hidden cursor-pointer transition-all p-2 flex flex-col gap-2 borealis-search-card" data-id="${item.id}" data-type="${currentSearchType}">
@@ -757,30 +598,18 @@
           })
           .join("")
 
-        resultsContainer
-          .querySelectorAll(".borealis-search-card")
-          .forEach((card) => {
-            card.addEventListener("click", async () => {
-              const borealisId = parseInt(card.getAttribute("data-id"), 10)
-              const itemType =
-                card.getAttribute("data-type") || currentSearchType
-              await saveServerMapping(userId, targetId, borealisId, itemType)
-              if (returnToParent) {
-                returnToParent()
-              } else {
-                renderFullEditDialog(
-                  userId,
-                  targetId,
-                  itemType,
-                  borealisId,
-                  defaultTitle,
-                  candidateIds,
-                  isMovie,
-                  jellyfinItem
-                )
-              }
-            })
+        resultsContainer.querySelectorAll(".borealis-search-card").forEach((card) => {
+          card.addEventListener("click", async () => {
+            const borealisId = parseInt(card.getAttribute("data-id"), 10)
+            const itemType = card.getAttribute("data-type") || currentSearchType
+            await saveServerMapping(userId, targetId, borealisId, itemType)
+            if (returnToParent) {
+              returnToParent()
+            } else {
+              renderFullEditDialog(userId, targetId, itemType, borealisId, defaultTitle, candidateIds, isMovie, jellyfinItem)
+            }
           })
+        })
       } catch (e) {
         resultsContainer.innerHTML = `<div class="col-span-full text-center p-8 text-destructive text-xs">Search error: ${e.message}</div>`
       }
@@ -830,19 +659,9 @@
   }
 
   // Modern Monochrome Zinc 1:1 Modal Dialog Implementation (General, Episodes, Jellyfin)
-  async function renderFullEditDialog(
-    userId,
-    targetId,
-    mediaType,
-    borealisId,
-    fallbackTitle,
-    candidateIds = [],
-    isMovie = false,
-    jellyfinItem = null
-  ) {
+  async function renderFullEditDialog(userId, targetId, mediaType, borealisId, fallbackTitle, candidateIds = [], isMovie = false, jellyfinItem = null) {
     const content = document.getElementById("borealis-modal-content")
-    content.innerHTML =
-      '<div class="text-center p-16 text-muted-foreground font-semibold">Loading Borealis media details...</div>'
+    content.innerHTML = '<div class="text-center p-16 text-muted-foreground font-semibold">Loading Borealis media details...</div>'
 
     let mediaDetails = null
     let isFavorited = false
@@ -853,33 +672,15 @@
 
     try {
       const [detRes, favRes, entryRes] = await Promise.all([
-        fetchWithTimeout(
-          getProxyUrl(
-            `Borealis/Api/Details?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`
-          ),
-          {},
-          8000
-        ).catch((e) => {
+        fetchWithTimeout(getProxyUrl(`Borealis/Api/Details?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`), {}, 8000).catch((e) => {
           console.error("[Borealis Plugin] Details error:", e)
           return null
         }),
-        fetchWithTimeout(
-          getProxyUrl(
-            `Borealis/Api/FavoriteStatus?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`
-          ),
-          {},
-          8000
-        ).catch((e) => {
+        fetchWithTimeout(getProxyUrl(`Borealis/Api/FavoriteStatus?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`), {}, 8000).catch((e) => {
           console.error("[Borealis Plugin] FavoriteStatus error:", e)
           return null
         }),
-        fetchWithTimeout(
-          getProxyUrl(
-            `Borealis/Api/Entry?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`
-          ),
-          {},
-          8000
-        ).catch((e) => {
+        fetchWithTimeout(getProxyUrl(`Borealis/Api/Entry?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`), {}, 8000).catch((e) => {
           console.error("[Borealis Plugin] Entry error:", e)
           return null
         }),
@@ -888,9 +689,7 @@
       if (detRes && detRes.ok) mediaDetails = await detRes.json()
       if (favRes && favRes.ok) {
         const favData = await favRes.json()
-        isFavorited = Boolean(
-          favData.isFavorited || favData.favorited || favData.isFavorite
-        )
+        isFavorited = Boolean(favData.isFavorited || favData.favorited || favData.isFavorite)
       }
       if (entryRes && entryRes.ok) listEntry = await entryRes.json()
     } catch (e) {
@@ -900,11 +699,7 @@
     // Fetch Jellyfin seasons ONLY if not a movie
     let jellyfinSeasons = []
     let seasonMappings = {}
-    if (
-      !effectiveIsMovie &&
-      typeof ApiClient !== "undefined" &&
-      ApiClient.getItems
-    ) {
+    if (!effectiveIsMovie && typeof ApiClient !== "undefined" && ApiClient.getItems) {
       try {
         const sRes = await ApiClient.getItems(userId, {
           parentId: targetId,
@@ -916,17 +711,12 @@
           await Promise.all(
             jellyfinSeasons.map(async (s) => {
               try {
-                const mRes = await fetch(
-                  getProxyUrl(
-                    `Borealis/Api/Mapping?userId=${encodeURIComponent(userId || "")}&itemId=${encodeURIComponent(s.Id)}`
-                  )
-                )
+                const mRes = await fetch(getProxyUrl(`Borealis/Api/Mapping?userId=${encodeURIComponent(userId || "")}&itemId=${encodeURIComponent(s.Id)}`))
                 if (mRes.ok) {
                   const mData = await mRes.json()
                   const sBorealisId = mData?.borealisMediaId
                   if (sBorealisId) {
-                    mData.resolvedTitle =
-                      mData.displayTitle || `Borealis #${sBorealisId}`
+                    mData.resolvedTitle = mData.displayTitle || `Borealis #${sBorealisId}`
                     seasonMappings[s.Id] = mData
                   }
                 }
@@ -939,106 +729,50 @@
       }
     }
 
-    const actualMedia =
-      (mediaDetails &&
-        (mediaDetails.media || mediaDetails.data || mediaDetails.item)) ||
-      mediaDetails ||
-      (listEntry && (listEntry.media || listEntry.data)) ||
-      null
+    const actualMedia = (mediaDetails && (mediaDetails.media || mediaDetails.data || mediaDetails.item)) || mediaDetails || (listEntry && (listEntry.media || listEntry.data)) || null
     const rawMedia = actualMedia || {
       id: borealisId,
       type: mediaType,
       titlePrimary: fallbackTitle,
     }
-    const titleText =
-      rawMedia.titlePrimary ||
-      rawMedia.title ||
-      rawMedia.name ||
-      rawMedia.titleEnglish ||
-      rawMedia.titleRomaji ||
-      rawMedia.titleNative ||
-      fallbackTitle
-    const coverImageLarge =
-      rawMedia.coverImage ||
-      rawMedia.posterImage ||
-      rawMedia.image ||
-      rawMedia.cover ||
-      ""
-    const bannerImage =
-      rawMedia.bannerImage ||
-      rawMedia.backdropImage ||
-      rawMedia.coverImage ||
-      ""
+    const titleText = rawMedia.titlePrimary || rawMedia.title || rawMedia.name || rawMedia.titleEnglish || rawMedia.titleRomaji || rawMedia.titleNative || fallbackTitle
+    const coverImageLarge = rawMedia.coverImage || rawMedia.posterImage || rawMedia.image || rawMedia.cover || ""
+    const bannerImage = rawMedia.bannerImage || rawMedia.backdropImage || rawMedia.coverImage || ""
 
-    const actualEntry =
-      (listEntry && (listEntry.entry || listEntry.data)) || listEntry
+    const actualEntry = (listEntry && (listEntry.entry || listEntry.data)) || listEntry
     const hasListEntry = Boolean(actualEntry)
     let rawStatus = (actualEntry?.status || "PLANNED").toUpperCase()
-    let listStatus =
-      rawStatus === "WATCHING"
-        ? "IN_PROGRESS"
-        : rawStatus === "PLANNING"
-          ? "PLANNED"
-          : rawStatus
-    let score =
-      actualEntry?.score !== undefined && actualEntry?.score !== null
-        ? actualEntry.score.toString()
-        : ""
-    let progress =
-      actualEntry?.progress !== undefined ? actualEntry.progress : 0
-    let rewatches =
-      actualEntry?.rewatched !== undefined
-        ? actualEntry.rewatched.toString()
-        : "0"
+    let listStatus = rawStatus === "WATCHING" ? "IN_PROGRESS" : rawStatus === "PLANNING" ? "PLANNED" : rawStatus
+    let score = actualEntry?.score !== undefined && actualEntry?.score !== null ? actualEntry.score.toString() : ""
+    let progress = actualEntry?.progress !== undefined ? actualEntry.progress : 0
+    let rewatches = actualEntry?.rewatched !== undefined ? actualEntry.rewatched.toString() : "0"
     let notes = actualEntry?.notes || ""
     let isPrivate = Boolean(actualEntry?.private)
-    let startDateStr = formatDateInput(
-      actualEntry?.startedAt || actualEntry?.startDate
-    )
-    let finishDateStr = formatDateInput(
-      actualEntry?.completedAt || actualEntry?.endDate
-    )
+    let startDateStr = formatDateInput(actualEntry?.startedAt || actualEntry?.startDate)
+    let finishDateStr = formatDateInput(actualEntry?.completedAt || actualEntry?.endDate)
     let watchedEpisodes = actualEntry?.watchedEpisodes || []
 
-    const totalEpisodes =
-      rawMedia.episodeCount ||
-      (Array.isArray(rawMedia.episodes) ? rawMedia.episodes.length : null)
-    const hasEpisodesTab =
-      (mediaType === "tv" || mediaType === "anime") && !effectiveIsMovie
+    const totalEpisodes = rawMedia.episodeCount || (Array.isArray(rawMedia.episodes) ? rawMedia.episodes.length : null)
+    const hasEpisodesTab = (mediaType === "tv" || mediaType === "anime") && !effectiveIsMovie
 
     // Effective TV seasons & episodes from Borealis
     let borealisTvSeasons = rawMedia.seasons || []
-    if (
-      mediaType === "tv" &&
-      Array.isArray(rawMedia.episodes) &&
-      rawMedia.episodes.length > 0
-    ) {
+    if (mediaType === "tv" && Array.isArray(rawMedia.episodes) && rawMedia.episodes.length > 0) {
       const seasonsMap = {}
       rawMedia.episodes.forEach((ep) => {
         const sNum = ep.seasonNumber ?? 1
         if (!seasonsMap[sNum]) {
-          const matchSeason = (rawMedia.seasons || []).find(
-            (s) => s.seasonNumber === sNum
-          )
+          const matchSeason = (rawMedia.seasons || []).find((s) => s.seasonNumber === sNum)
           seasonsMap[sNum] = {
             seasonNumber: sNum,
-            title:
-              matchSeason?.titlePrimary ||
-              matchSeason?.title ||
-              `Season ${sNum}`,
+            title: matchSeason?.titlePrimary || matchSeason?.title || `Season ${sNum}`,
             episodes: [],
           }
         }
         seasonsMap[sNum].episodes.push(ep)
       })
-      borealisTvSeasons = Object.values(seasonsMap).sort(
-        (a, b) => a.seasonNumber - b.seasonNumber
-      )
-    } else if (
-      mediaType === "tv" &&
-      borealisTvSeasons.length === 0 &&
-      totalEpisodes
-    ) {
+      borealisTvSeasons = Object.values(seasonsMap).sort((a, b) => a.seasonNumber - b.seasonNumber)
+    } else if (mediaType === "tv" && borealisTvSeasons.length === 0 && totalEpisodes) {
       borealisTvSeasons = [
         {
           seasonNumber: 1,
@@ -1053,11 +787,7 @@
     }
 
     // For TV shows: if watchedEpisodes array is not populated, but progress count is > 0, populate watchedEpisodes
-    if (
-      mediaType === "tv" &&
-      (!watchedEpisodes || watchedEpisodes.length === 0) &&
-      progress > 0
-    ) {
+    if (mediaType === "tv" && (!watchedEpisodes || watchedEpisodes.length === 0) && progress > 0) {
       let remaining = progress
       watchedEpisodes = []
       for (const s of borealisTvSeasons) {
@@ -1083,11 +813,7 @@
       try {
         const parts = dStr.split("-")
         if (parts.length === 3) {
-          const d = new Date(
-            parseInt(parts[0], 10),
-            parseInt(parts[1], 10) - 1,
-            parseInt(parts[2], 10)
-          )
+          const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10))
           return d.toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
@@ -1182,10 +908,7 @@
                                 </label>
                                 <select id="borealis-status-select" class="borealis-input-control cursor-pointer">
                                     ${getStatusOptions(mediaType)
-                                      .map(
-                                        (opt) =>
-                                          `<option value="${opt.value}" ${listStatus === opt.value ? "selected" : ""}>${opt.label}</option>`
-                                      )
+                                      .map((opt) => `<option value="${opt.value}" ${listStatus === opt.value ? "selected" : ""}>${opt.label}</option>`)
                                       .join("")}
                                 </select>
                             </div>
@@ -1305,24 +1028,10 @@
                                     const eps = s.episodes || []
                                     const epCount = s.episodeCount || eps.length
                                     const watchedInSeason = eps.filter((ep) =>
-                                      watchedEpisodes.some(
-                                        (w) =>
-                                          (w.seasonNumber === sNum ||
-                                            w.seasonNum === sNum) &&
-                                          (w.episodeNumber ===
-                                            (ep.episodeNumber || ep.number) ||
-                                            w.episodeNum ===
-                                              (ep.episodeNumber || ep.number))
-                                      )
+                                      watchedEpisodes.some((w) => (w.seasonNumber === sNum || w.seasonNum === sNum) && (w.episodeNumber === (ep.episodeNumber || ep.number) || w.episodeNum === (ep.episodeNumber || ep.number)))
                                     ).length
-                                    const isComplete =
-                                      epCount > 0 && watchedInSeason >= epCount
-                                    const percent =
-                                      epCount > 0
-                                        ? Math.round(
-                                            (watchedInSeason / epCount) * 100
-                                          )
-                                        : 0
+                                    const isComplete = epCount > 0 && watchedInSeason >= epCount
+                                    const percent = epCount > 0 ? Math.round((watchedInSeason / epCount) * 100) : 0
 
                                     return `
                                         <div class="borealis-season-card" id="season-card-${sNum}">
@@ -1341,26 +1050,9 @@
                                             <div class="borealis-season-body hidden borealis-custom-scrollbar" id="season-eps-${sNum}">
                                                 ${eps
                                                   .map((ep) => {
-                                                    const epNum =
-                                                      ep.episodeNumber ||
-                                                      ep.number
-                                                    const epTitle =
-                                                      ep.titlePrimary ||
-                                                      ep.title ||
-                                                      ep.name ||
-                                                      `Episode ${epNum}`
-                                                    const isWatched =
-                                                      watchedEpisodes.some(
-                                                        (w) =>
-                                                          (w.seasonNumber ===
-                                                            sNum ||
-                                                            w.seasonNum ===
-                                                              sNum) &&
-                                                          (w.episodeNumber ===
-                                                            epNum ||
-                                                            w.episodeNum ===
-                                                              epNum)
-                                                      )
+                                                    const epNum = ep.episodeNumber || ep.number
+                                                    const epTitle = ep.titlePrimary || ep.title || ep.name || `Episode ${epNum}`
+                                                    const isWatched = watchedEpisodes.some((w) => (w.seasonNumber === sNum || w.seasonNum === sNum) && (w.episodeNumber === epNum || w.episodeNum === epNum))
 
                                                     return `
                                                         <button type="button" id="tv-ep-btn-${sNum}-${epNum}" class="borealis-ep-btn ${isWatched ? "watched" : ""}" onclick="window.borealisToggleTvEpisode(${sNum}, ${epNum})">
@@ -1456,20 +1148,10 @@
                                 ${jellyfinSeasons
                                   .map((s) => {
                                     const sMap = seasonMappings[s.Id]
-                                    const isMapped = Boolean(
-                                      sMap &&
-                                      (sMap.borealisMediaId ||
-                                        sMap.aquilaMediaId)
-                                    )
+                                    const isMapped = Boolean(sMap && (sMap.borealisMediaId || sMap.aquilaMediaId))
                                     const sBorealisId = sMap?.borealisMediaId
-                                    const sTitle =
-                                      sMap?.resolvedTitle ||
-                                      (isMapped
-                                        ? `Borealis #${sBorealisId}`
-                                        : "Unlinked (not mapped)")
-                                    const safeName = (
-                                      s.Name || "Season"
-                                    ).replace(/'/g, "\\'")
+                                    const sTitle = sMap?.resolvedTitle || (isMapped ? `Borealis #${sBorealisId}` : "Unlinked (not mapped)")
+                                    const safeName = (s.Name || "Season").replace(/'/g, "\\'")
 
                                     return `
                                         <div class="flex items-center justify-between bg-[#141418] border border-[#26262c] rounded-lg p-2.5 px-3 text-xs shrink-0">
@@ -1511,9 +1193,7 @@
             </div>
         `
 
-    document
-      .getElementById("borealis-modal-close")
-      .addEventListener("click", closeModal)
+    document.getElementById("borealis-modal-close").addEventListener("click", closeModal)
 
     // Tab Switching Logic
     const tabGenBtn = document.getElementById("tab-btn-general")
@@ -1542,11 +1222,7 @@
         tabEpsBtn.classList.add("active")
         paneEps.classList.remove("hidden")
         paneEps.classList.add("flex")
-      } else if (
-        (tab === "jellyfin" || tab === "connections") &&
-        tabJellyfinBtn &&
-        paneJellyfin
-      ) {
+      } else if ((tab === "jellyfin" || tab === "connections") && tabJellyfinBtn && paneJellyfin) {
         tabJellyfinBtn.classList.add("active")
         paneJellyfin.classList.remove("hidden")
         paneJellyfin.classList.add("flex")
@@ -1596,32 +1272,24 @@
       }
     }
     startDateInput?.addEventListener("change", (e) => {
-      if (startDisplay)
-        startDisplay.innerHTML = `${ICONS.calendar} <span>${formatDisplayDate(e.target.value)}</span>`
+      if (startDisplay) startDisplay.innerHTML = `${ICONS.calendar} <span>${formatDisplayDate(e.target.value)}</span>`
     })
-    document
-      .getElementById("borealis-start-date-container")
-      ?.addEventListener("click", (e) => {
-        if (e.target.closest("#borealis-start-date-clear")) return
-        openStartDatePicker()
-      })
+    document.getElementById("borealis-start-date-container")?.addEventListener("click", (e) => {
+      if (e.target.closest("#borealis-start-date-clear")) return
+      openStartDatePicker()
+    })
     startDateInput?.addEventListener("click", (e) => {
       e.stopPropagation()
       openStartDatePicker()
     })
-    document
-      .getElementById("borealis-start-date-clear")
-      ?.addEventListener("click", (e) => {
-        e.stopPropagation()
-        if (startDateInput) startDateInput.value = ""
-        if (startDisplay)
-          startDisplay.innerHTML = `${ICONS.calendar} <span>${formatDisplayDate("")}</span>`
-      })
+    document.getElementById("borealis-start-date-clear")?.addEventListener("click", (e) => {
+      e.stopPropagation()
+      if (startDateInput) startDateInput.value = ""
+      if (startDisplay) startDisplay.innerHTML = `${ICONS.calendar} <span>${formatDisplayDate("")}</span>`
+    })
 
     const finishDateInput = document.getElementById("borealis-finish-date")
-    const finishDisplay = document.getElementById(
-      "borealis-finish-date-display"
-    )
+    const finishDisplay = document.getElementById("borealis-finish-date-display")
     const openFinishDatePicker = () => {
       if (finishDateInput) {
         if (typeof finishDateInput.showPicker === "function") {
@@ -1636,31 +1304,23 @@
       }
     }
     finishDateInput?.addEventListener("change", (e) => {
-      if (finishDisplay)
-        finishDisplay.innerHTML = `${ICONS.calendar} <span>${formatDisplayDate(e.target.value)}</span>`
+      if (finishDisplay) finishDisplay.innerHTML = `${ICONS.calendar} <span>${formatDisplayDate(e.target.value)}</span>`
     })
-    document
-      .getElementById("borealis-finish-date-container")
-      ?.addEventListener("click", (e) => {
-        if (e.target.closest("#borealis-finish-date-clear")) return
-        openFinishDatePicker()
-      })
+    document.getElementById("borealis-finish-date-container")?.addEventListener("click", (e) => {
+      if (e.target.closest("#borealis-finish-date-clear")) return
+      openFinishDatePicker()
+    })
     finishDateInput?.addEventListener("click", (e) => {
       e.stopPropagation()
       openFinishDatePicker()
     })
-    document
-      .getElementById("borealis-finish-date-clear")
-      ?.addEventListener("click", (e) => {
-        e.stopPropagation()
-        if (finishDateInput) finishDateInput.value = ""
-        if (finishDisplay)
-          finishDisplay.innerHTML = `${ICONS.calendar} <span>${formatDisplayDate("")}</span>`
-      })
+    document.getElementById("borealis-finish-date-clear")?.addEventListener("click", (e) => {
+      e.stopPropagation()
+      if (finishDateInput) finishDateInput.value = ""
+      if (finishDisplay) finishDisplay.innerHTML = `${ICONS.calendar} <span>${formatDisplayDate("")}</span>`
+    })
 
-    const epProgInput = document.getElementById(
-      "borealis-episode-progress-input"
-    )
+    const epProgInput = document.getElementById("borealis-episode-progress-input")
     epProgInput?.addEventListener("input", (e) => {
       const val = parseInt(e.target.value, 10) || 0
       const badgeCount = document.getElementById("episodes-badge-count")
@@ -1688,16 +1348,10 @@
       const eps = season?.episodes || []
       const epCount = season?.episodeCount || eps.length
       const watchedInSeason = eps.filter((ep) =>
-        watchedEpisodes.some(
-          (w) =>
-            (w.seasonNumber === sNum || w.seasonNum === sNum) &&
-            (w.episodeNumber === (ep.episodeNumber || ep.number) ||
-              w.episodeNum === (ep.episodeNumber || ep.number))
-        )
+        watchedEpisodes.some((w) => (w.seasonNumber === sNum || w.seasonNum === sNum) && (w.episodeNumber === (ep.episodeNumber || ep.number) || w.episodeNum === (ep.episodeNumber || ep.number)))
       ).length
       const isComplete = epCount > 0 && watchedInSeason >= epCount
-      const percent =
-        epCount > 0 ? Math.round((watchedInSeason / epCount) * 100) : 0
+      const percent = epCount > 0 ? Math.round((watchedInSeason / epCount) * 100) : 0
 
       const chk = document.getElementById(`season-chk-${sNum}`)
       if (chk) chk.checked = isComplete
@@ -1710,11 +1364,7 @@
     }
 
     window.borealisToggleTvEpisode = (sNum, epNum) => {
-      const existingIdx = watchedEpisodes.findIndex(
-        (w) =>
-          (w.seasonNumber === sNum || w.seasonNum === sNum) &&
-          (w.episodeNumber === epNum || w.episodeNum === epNum)
-      )
+      const existingIdx = watchedEpisodes.findIndex((w) => (w.seasonNumber === sNum || w.seasonNum === sNum) && (w.episodeNumber === epNum || w.episodeNum === epNum))
       let isNowWatched = false
       if (existingIdx !== -1) {
         watchedEpisodes.splice(existingIdx, 1)
@@ -1752,13 +1402,7 @@
       if (isChecked) {
         eps.forEach((ep) => {
           const epNum = ep.episodeNumber || ep.number
-          if (
-            !watchedEpisodes.some(
-              (w) =>
-                (w.seasonNumber === sNum || w.seasonNum === sNum) &&
-                (w.episodeNumber === epNum || w.episodeNum === epNum)
-            )
-          ) {
+          if (!watchedEpisodes.some((w) => (w.seasonNumber === sNum || w.seasonNum === sNum) && (w.episodeNumber === epNum || w.episodeNum === epNum))) {
             watchedEpisodes.push({
               seasonNumber: sNum,
               episodeNumber: epNum,
@@ -1767,9 +1411,7 @@
           }
         })
       } else {
-        watchedEpisodes = watchedEpisodes.filter(
-          (w) => w.seasonNumber !== sNum && w.seasonNum !== sNum
-        )
+        watchedEpisodes = watchedEpisodes.filter((w) => w.seasonNumber !== sNum && w.seasonNum !== sNum)
       }
 
       eps.forEach((ep) => {
@@ -1801,88 +1443,36 @@
       if (badge) badge.innerText = progress
 
       const headerEl = document.getElementById("borealis-anime-episodes-header")
-      if (headerEl)
-        headerEl.innerText = `Episodes (${progress} / ${totalEpisodes || "?"})`
+      if (headerEl) headerEl.innerText = `Episodes (${progress} / ${totalEpisodes || "?"})`
 
       const grid = document.getElementById("borealis-anime-grid-container")
       if (grid) {
         grid.querySelectorAll("button[data-ep-num]").forEach((btn) => {
           const num = parseInt(btn.getAttribute("data-ep-num"), 10)
           const isWatched = num <= progress
-          btn.className = isWatched
-            ? "borealis-anime-grid-btn watched"
-            : "borealis-anime-grid-btn"
-          btn.setAttribute(
-            "onclick",
-            `window.borealisSetAnimeProgress(${isWatched && num === progress ? num - 1 : num})`
-          )
+          btn.className = isWatched ? "borealis-anime-grid-btn watched" : "borealis-anime-grid-btn"
+          btn.setAttribute("onclick", `window.borealisSetAnimeProgress(${isWatched && num === progress ? num - 1 : num})`)
         })
       }
     }
 
     // Jellyfin season mapping actions
     window.borealisLinkSeasonMedia = (seasonId, seasonName) => {
-      renderSearchView(
-        userId,
-        seasonId,
-        mediaType,
-        `${titleText} ${seasonName}`,
-        candidateIds,
-        false,
-        jellyfinItem,
-        () => {
-          renderFullEditDialog(
-            userId,
-            targetId,
-            mediaType,
-            borealisId,
-            fallbackTitle,
-            candidateIds,
-            isMovie,
-            jellyfinItem
-          ).then(() => {
-            setActiveTab("jellyfin")
-          })
-        }
-      )
+      renderSearchView(userId, seasonId, mediaType, `${titleText} ${seasonName}`, candidateIds, false, jellyfinItem, () => {
+        renderFullEditDialog(userId, targetId, mediaType, borealisId, fallbackTitle, candidateIds, isMovie, jellyfinItem).then(() => {
+          setActiveTab("jellyfin")
+        })
+      })
     }
 
-    window.borealisEditSeasonMedia = (
-      seasonId,
-      sType,
-      sBorealisId,
-      seasonName
-    ) => {
-      renderFullEditDialog(
-        userId,
-        seasonId,
-        sType,
-        sBorealisId,
-        `${titleText} ${seasonName}`,
-        candidateIds,
-        false,
-        jellyfinItem
-      )
+    window.borealisEditSeasonMedia = (seasonId, sType, sBorealisId, seasonName) => {
+      renderFullEditDialog(userId, seasonId, sType, sBorealisId, `${titleText} ${seasonName}`, candidateIds, false, jellyfinItem)
     }
 
     window.borealisUnlinkSeasonMedia = async (seasonId) => {
       try {
-        await fetch(
-          getProxyUrl(
-            `Borealis/Api/Mapping?userId=${encodeURIComponent(userId || "")}&itemId=${encodeURIComponent(seasonId)}`
-          ),
-          { method: "DELETE" }
-        )
-        renderFullEditDialog(
-          userId,
-          targetId,
-          mediaType,
-          borealisId,
-          fallbackTitle,
-          candidateIds,
-          isMovie,
-          jellyfinItem
-        ).then(() => {
+        await fetch(getProxyUrl(`Borealis/Api/Mapping?userId=${encodeURIComponent(userId || "")}&itemId=${encodeURIComponent(seasonId)}`), { method: "DELETE" })
+        renderFullEditDialog(userId, targetId, mediaType, borealisId, fallbackTitle, candidateIds, isMovie, jellyfinItem).then(() => {
           setActiveTab("jellyfin")
         })
       } catch (e) {
@@ -1899,19 +1489,9 @@
 
       try {
         if (nextState) {
-          await fetch(
-            getProxyUrl(
-              `Borealis/Api/Favorite?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}&title=${encodeURIComponent(titleText)}${uParam}`
-            ),
-            { method: "POST" }
-          )
+          await fetch(getProxyUrl(`Borealis/Api/Favorite?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}&title=${encodeURIComponent(titleText)}${uParam}`), { method: "POST" })
         } else {
-          await fetch(
-            getProxyUrl(
-              `Borealis/Api/Favorite?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`
-            ),
-            { method: "DELETE" }
-          )
+          await fetch(getProxyUrl(`Borealis/Api/Favorite?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`), { method: "DELETE" })
         }
       } catch (e) {
         console.error("[Borealis Plugin] Failed to toggle favorite:", e)
@@ -1919,196 +1499,130 @@
     })
 
     // Change Link button (on Connections tab)
-    document
-      .getElementById("borealis-change-link-btn")
-      ?.addEventListener("click", () => {
-        renderSearchView(
-          userId,
-          targetId,
-          mediaType,
-          titleText,
-          candidateIds,
-          isMovie,
-          jellyfinItem
-        )
-      })
+    document.getElementById("borealis-change-link-btn")?.addEventListener("click", () => {
+      renderSearchView(userId, targetId, mediaType, titleText, candidateIds, isMovie, jellyfinItem)
+    })
 
     // Unlink button (on Connections tab)
-    document
-      .getElementById("borealis-unlink-mapping-btn")
-      ?.addEventListener("click", async () => {
-        try {
-          const candParam =
-            candidateIds && candidateIds.length > 0
-              ? `&candidateIds=${encodeURIComponent(candidateIds.join(","))}`
-              : ""
-          await fetch(
-            getProxyUrl(
-              `Borealis/Api/Mapping?userId=${encodeURIComponent(userId || "")}&itemId=${encodeURIComponent(targetId)}${candParam}`
-            ),
-            { method: "DELETE" }
-          )
-          renderSearchView(
-            userId,
-            targetId,
-            mediaType,
-            titleText,
-            candidateIds,
-            isMovie,
-            jellyfinItem
-          )
-        } catch (e) {
-          console.error("[Borealis Plugin] Error unlinking mapping:", e)
-        }
-      })
+    document.getElementById("borealis-unlink-mapping-btn")?.addEventListener("click", async () => {
+      try {
+        const candParam = candidateIds && candidateIds.length > 0 ? `&candidateIds=${encodeURIComponent(candidateIds.join(","))}` : ""
+        await fetch(getProxyUrl(`Borealis/Api/Mapping?userId=${encodeURIComponent(userId || "")}&itemId=${encodeURIComponent(targetId)}${candParam}`), { method: "DELETE" })
+        renderSearchView(userId, targetId, mediaType, titleText, candidateIds, isMovie, jellyfinItem)
+      } catch (e) {
+        console.error("[Borealis Plugin] Error unlinking mapping:", e)
+      }
+    })
 
     // Delete entry button (on General tab)
-    document
-      .getElementById("borealis-delete-entry-btn")
-      ?.addEventListener("click", async () => {
-        if (
-          !confirm(
-            `Are you sure you want to remove this ${mediaType} from your Borealis list?`
-          )
-        )
-          return
-        try {
-          const res = await fetch(
-            getProxyUrl(
-              `Borealis/Api/Entry?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`
-            ),
-            { method: "DELETE" }
-          )
-          if (res.ok) closeModal()
-          else alert("Failed to delete entry from Borealis.")
-        } catch (e) {
-          alert("Error deleting entry from Borealis.")
-        }
-      })
+    document.getElementById("borealis-delete-entry-btn")?.addEventListener("click", async () => {
+      if (!confirm(`Are you sure you want to remove this ${mediaType} from your Borealis list?`)) return
+      try {
+        const res = await fetch(getProxyUrl(`Borealis/Api/Entry?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`), { method: "DELETE" })
+        if (res.ok) closeModal()
+        else alert("Failed to delete entry from Borealis.")
+      } catch (e) {
+        alert("Error deleting entry from Borealis.")
+      }
+    })
 
     // Save Entry Button
-    document
-      .getElementById("borealis-save-btn")
-      .addEventListener("click", async () => {
-        const saveBtn = document.getElementById("borealis-save-btn")
-        saveBtn.disabled = true
-        saveBtn.innerText = "Saving..."
+    document.getElementById("borealis-save-btn").addEventListener("click", async () => {
+      const saveBtn = document.getElementById("borealis-save-btn")
+      saveBtn.disabled = true
+      saveBtn.innerText = "Saving..."
 
-        const statusSelect = document.getElementById("borealis-status-select")
-        const currentStatus = statusSelect ? statusSelect.value : listStatus
-        const scoreVal = document.getElementById("borealis-score-input")?.value
-        const rewatchesVal = document.getElementById(
-          "borealis-rewatches-input"
-        )?.value
-        const progInput =
-          document.getElementById("borealis-episode-progress-input") ||
-          document.getElementById("borealis-anime-progress-input")
-        const notesVal = document.getElementById("borealis-notes-input")?.value
-        const startVal = document.getElementById("borealis-start-date")?.value
-        const finishVal = document.getElementById("borealis-finish-date")?.value
-        const privChecked = document.getElementById(
-          "borealis-private-checkbox"
-        )?.checked
+      const statusSelect = document.getElementById("borealis-status-select")
+      const currentStatus = statusSelect ? statusSelect.value : listStatus
+      const scoreVal = document.getElementById("borealis-score-input")?.value
+      const rewatchesVal = document.getElementById("borealis-rewatches-input")?.value
+      const progInput = document.getElementById("borealis-episode-progress-input") || document.getElementById("borealis-anime-progress-input")
+      const notesVal = document.getElementById("borealis-notes-input")?.value
+      const startVal = document.getElementById("borealis-start-date")?.value
+      const finishVal = document.getElementById("borealis-finish-date")?.value
+      const privChecked = document.getElementById("borealis-private-checkbox")?.checked
 
-        let finalProg = progInput
-          ? parseInt(progInput.value, 10)
-          : mediaType === "tv"
-            ? watchedEpisodes.length
-            : 0
-        if (isNaN(finalProg)) finalProg = 0
+      let finalProg = progInput ? parseInt(progInput.value, 10) : mediaType === "tv" ? watchedEpisodes.length : 0
+      if (isNaN(finalProg)) finalProg = 0
 
-        if (mediaType === "tv" && progInput) {
-          const desiredCount = finalProg
-          if (desiredCount !== watchedEpisodes.length) {
-            let remaining = desiredCount
-            watchedEpisodes = []
-            for (const s of borealisTvSeasons) {
-              const eps = s.episodes || []
-              for (const ep of eps) {
-                if (remaining > 0) {
-                  watchedEpisodes.push({
-                    seasonNumber: s.seasonNumber,
-                    episodeNumber: ep.episodeNumber || ep.number,
-                    watchedAt: new Date().toISOString(),
-                  })
-                  remaining--
-                }
+      if (mediaType === "tv" && progInput) {
+        const desiredCount = finalProg
+        if (desiredCount !== watchedEpisodes.length) {
+          let remaining = desiredCount
+          watchedEpisodes = []
+          for (const s of borealisTvSeasons) {
+            const eps = s.episodes || []
+            for (const ep of eps) {
+              if (remaining > 0) {
+                watchedEpisodes.push({
+                  seasonNumber: s.seasonNumber,
+                  episodeNumber: ep.episodeNumber || ep.number,
+                  watchedAt: new Date().toISOString(),
+                })
+                remaining--
               }
             }
           }
         }
+      }
 
-        let parsedScore = null
-        if (scoreVal !== undefined && scoreVal !== null && scoreVal !== "") {
-          const s = parseFloat(scoreVal)
-          if (!isNaN(s)) {
-            parsedScore = Math.min(10, Math.max(0, s))
+      let parsedScore = null
+      if (scoreVal !== undefined && scoreVal !== null && scoreVal !== "") {
+        const s = parseFloat(scoreVal)
+        if (!isNaN(s)) {
+          parsedScore = Math.min(10, Math.max(0, s))
+        }
+      }
+
+      const dto = {
+        status: currentStatus,
+        score: parsedScore,
+        notes: actualEntry?.notes ?? null,
+        rewatched: rewatchesVal ? parseInt(rewatchesVal, 10) : 0,
+        private: privChecked ?? false,
+        startedAt: startVal ? new Date(startVal).toISOString() : null,
+        completedAt: finishVal ? new Date(finishVal).toISOString() : null,
+        progress: finalProg,
+      }
+
+      if (mediaType === "tv") {
+        dto.watchedEpisodes = watchedEpisodes
+        dto.seasons = borealisTvSeasons.map((s) => {
+          const sNum = s.seasonNumber
+          const eps = s.episodes || []
+          const watchedCount = eps.filter((ep) =>
+            watchedEpisodes.some((w) => (w.seasonNumber === sNum || w.seasonNum === sNum) && (w.episodeNumber === (ep.episodeNumber || ep.number) || w.episodeNum === (ep.episodeNumber || ep.number)))
+          ).length
+          const isComplete = eps.length > 0 && watchedCount >= eps.length
+          return {
+            seasonNumber: sNum,
+            status: isComplete ? "COMPLETED" : watchedCount > 0 ? "IN_PROGRESS" : "PLANNED",
+            progress: watchedCount,
           }
-        }
+        })
+      }
 
-        const dto = {
-          status: currentStatus,
-          score: parsedScore,
-          notes: actualEntry?.notes ?? null,
-          rewatched: rewatchesVal ? parseInt(rewatchesVal, 10) : 0,
-          private: privChecked ?? false,
-          startedAt: startVal ? new Date(startVal).toISOString() : null,
-          completedAt: finishVal ? new Date(finishVal).toISOString() : null,
-          progress: finalProg,
-        }
+      try {
+        const res = await fetch(getProxyUrl(`Borealis/Api/Save?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dto),
+        })
 
-        if (mediaType === "tv") {
-          dto.watchedEpisodes = watchedEpisodes
-          dto.seasons = borealisTvSeasons.map((s) => {
-            const sNum = s.seasonNumber
-            const eps = s.episodes || []
-            const watchedCount = eps.filter((ep) =>
-              watchedEpisodes.some(
-                (w) =>
-                  (w.seasonNumber === sNum || w.seasonNum === sNum) &&
-                  (w.episodeNumber === (ep.episodeNumber || ep.number) ||
-                    w.episodeNum === (ep.episodeNumber || ep.number))
-              )
-            ).length
-            const isComplete = eps.length > 0 && watchedCount >= eps.length
-            return {
-              seasonNumber: sNum,
-              status: isComplete
-                ? "COMPLETED"
-                : watchedCount > 0
-                  ? "IN_PROGRESS"
-                  : "PLANNED",
-              progress: watchedCount,
-            }
-          })
-        }
-
-        try {
-          const res = await fetch(
-            getProxyUrl(
-              `Borealis/Api/Save?mediaType=${encodeURIComponent(mediaType)}&id=${borealisId}${uParam}`
-            ),
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(dto),
-            }
-          )
-
-          if (res.ok) {
-            closeModal()
-          } else {
-            alert("Failed to save list entry to Borealis.")
-            saveBtn.disabled = false
-            saveBtn.innerText = "Save"
-          }
-        } catch (err) {
-          console.error("[Borealis Plugin] Save exception:", err)
-          alert("Error saving entry to Borealis server.")
+        if (res.ok) {
+          closeModal()
+        } else {
+          alert("Failed to save list entry to Borealis.")
           saveBtn.disabled = false
           saveBtn.innerText = "Save"
         }
-      })
+      } catch (err) {
+        console.error("[Borealis Plugin] Save exception:", err)
+        alert("Error saving entry to Borealis server.")
+        saveBtn.disabled = false
+        saveBtn.innerText = "Save"
+      }
+    })
 
     const notesInput = document.getElementById("borealis-notes-input")
     if (notesInput) {
@@ -2157,11 +1671,7 @@
       e.preventDefault()
 
       let itemId = null
-      const isVideoOSD = Boolean(
-        btn.closest(
-          ".videoOsd, .osdRightControls, .osdBottomControls, .videoPlayerContainer"
-        ) || document.querySelector(".videoOsd, video")
-      )
+      const isVideoOSD = Boolean(btn.closest(".videoOsd, .osdRightControls, .osdBottomControls, .videoPlayerContainer") || document.querySelector(".videoOsd, video"))
 
       if (isVideoOSD) {
         itemId = getCurrentlyPlayingItemId()
@@ -2173,11 +1683,7 @@
       }
 
       if (!itemId) {
-        const siblingFav = btn.parentNode
-          ? btn.parentNode.querySelector(
-              '.btnUserRating, [is="emby-ratingbutton"], .btnOsdUserData, [data-id]'
-            )
-          : null
+        const siblingFav = btn.parentNode ? btn.parentNode.querySelector('.btnUserRating, [is="emby-ratingbutton"], .btnOsdUserData, [data-id]') : null
         if (siblingFav && siblingFav.getAttribute("data-id")) {
           itemId = siblingFav.getAttribute("data-id")
         }
@@ -2187,9 +1693,7 @@
         itemId = getCurrentItemId()
       }
 
-      console.log(
-        `[Borealis WebClient] Borealis button clicked: Resolved itemId=${itemId} (isVideoOSD=${isVideoOSD})`
-      )
+      console.log(`[Borealis WebClient] Borealis button clicked: Resolved itemId=${itemId} (isVideoOSD=${isVideoOSD})`)
       if (itemId) handleBorealisButtonClick(itemId)
     })
 
@@ -2199,16 +1703,10 @@
   // High performance inline buttons injection
   function injectInlineButtons() {
     // 1. Detail page rating / favorite buttons (inject immediately next to favorite)
-    const favButtons = document.querySelectorAll(
-      '.btnUserRating, button[is="emby-ratingbutton"], .btnFavorite, .btnDetailFavorite, button[data-action="favorite"], button[data-action="like"], .btnOsdUserData'
-    )
+    const favButtons = document.querySelectorAll('.btnUserRating, button[is="emby-ratingbutton"], .btnFavorite, .btnDetailFavorite, button[data-action="favorite"], button[data-action="like"], .btnOsdUserData')
     favButtons.forEach((favBtn) => {
       // Never inject into library item cards
-      if (
-        favBtn.closest(
-          ".card, .cardOverlay, .cardOverlayButton, .cardFooter, .cardOverlayContainer, .innerCardFooter, .itemCard"
-        )
-      ) {
+      if (favBtn.closest(".card, .cardOverlay, .cardOverlayButton, .cardFooter, .cardOverlayContainer, .innerCardFooter, .itemCard")) {
         return
       }
 
@@ -2220,15 +1718,9 @@
     })
 
     // 2. Action button containers
-    const containers = document.querySelectorAll(
-      ".mainDetailButtons, .detailButtons, .osdRightControls, .osdControls-right, .osdBottomControls, .videoOsd, .osd-buttons, .videoOsdBottom"
-    )
+    const containers = document.querySelectorAll(".mainDetailButtons, .detailButtons, .osdRightControls, .osdControls-right, .osdBottomControls, .videoOsd, .osd-buttons, .videoOsdBottom")
     containers.forEach((container) => {
-      if (
-        container.closest(
-          ".card, .cardOverlay, .cardOverlayButton, .cardFooter, .cardOverlayContainer, .innerCardFooter, .itemCard"
-        )
-      ) {
+      if (container.closest(".card, .cardOverlay, .cardOverlayButton, .cardFooter, .cardOverlayContainer, .innerCardFooter, .itemCard")) {
         return
       }
 
@@ -2272,22 +1764,13 @@
           if (node.nodeType === 1) {
             // Element node
             // Ignore subtitles or video time slider ticks
-            if (
-              node.classList &&
-              (node.classList.contains("osdTimeText") ||
-                node.classList.contains("track-text") ||
-                node.classList.contains("sliderBubbleText"))
-            ) {
+            if (node.classList && (node.classList.contains("osdTimeText") || node.classList.contains("track-text") || node.classList.contains("sliderBubbleText"))) {
               continue
             }
             if (
               node.matches &&
-              (node.matches(
-                '.mainDetailButtons, .detailButtons, .btnUserRating, [is="emby-ratingbutton"], .videoOsd, .osdRightControls, .itemDetailPage'
-              ) ||
-                node.querySelector?.(
-                  '.mainDetailButtons, .detailButtons, .btnUserRating, [is="emby-ratingbutton"]'
-                ))
+              (node.matches('.mainDetailButtons, .detailButtons, .btnUserRating, [is="emby-ratingbutton"], .videoOsd, .osdRightControls, .itemDetailPage') ||
+                node.querySelector?.('.mainDetailButtons, .detailButtons, .btnUserRating, [is="emby-ratingbutton"]'))
             ) {
               shouldSchedule = true
               break

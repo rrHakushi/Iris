@@ -13,8 +13,7 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
     {
       query: AkaromiCiphersModel.listCiphersQuery,
       detail: {
-        summary:
-          "Get vault ciphers with optional filters (folder, type, favorite, trash)",
+        summary: "Get vault ciphers with optional filters (folder, type, favorite, trash)",
         tags: ["Akaromi Ciphers"],
       },
       response: {
@@ -103,8 +102,7 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
       params: AkaromiCiphersModel.cipherParam,
       body: AkaromiCiphersModel.updateCipherBody,
       detail: {
-        summary:
-          "Update cipher entry (strictly overwrites ciphertext, zero password history)",
+        summary: "Update cipher entry (strictly overwrites ciphertext, zero password history)",
         tags: ["Akaromi Ciphers"],
       },
       response: {
@@ -117,11 +115,7 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await AkaromiCiphersServ.updateCipher(
-        user.id,
-        params.cipherId,
-        body
-      )
+      return await AkaromiCiphersServ.updateCipher(user.id, params.cipherId, body)
     }
   )
 
@@ -145,11 +139,7 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await AkaromiCiphersServ.updateCipher(
-        user.id,
-        params.cipherId,
-        body
-      )
+      return await AkaromiCiphersServ.updateCipher(user.id, params.cipherId, body)
     }
   )
 
@@ -160,8 +150,7 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
       params: AkaromiCiphersModel.cipherParam,
       query: AkaromiCiphersModel.deleteCipherQuery,
       detail: {
-        summary:
-          "Move cipher to trash (or permanently delete if permanent=true)",
+        summary: "Move cipher to trash (or permanently delete if permanent=true)",
         tags: ["Akaromi Ciphers"],
       },
       response: {
@@ -174,11 +163,7 @@ export const akaromiCiphers = new Elysia({ prefix: "/akaromi/ciphers" })
     },
     async ({ params, query, session: userSession }) => {
       const user = userSession.requireUser()
-      return await AkaromiCiphersServ.deleteCipher(
-        user.id,
-        params.cipherId,
-        query?.permanent ?? false
-      )
+      return await AkaromiCiphersServ.deleteCipher(user.id, params.cipherId, query?.permanent ?? false)
     }
   )
 

@@ -1,8 +1,4 @@
-import type {
-  CollaboratorRole,
-  ReliquaryCategory,
-  ReliquaryVisibility,
-} from "@NamelessLiberty/db"
+import type { CollaboratorRole, ReliquaryCategory, ReliquaryVisibility } from "@NamelessLiberty/db"
 import type { ReliquarySidebarNode } from "@NamelessLiberty/shared"
 import type { IrisPageSchema } from "@/components/iris-page/types"
 
@@ -99,20 +95,7 @@ export interface ReliquaryRecentVisitItem {
   doc: ReliquaryDocSummary
 }
 
-export const RELIQUARY_ICON_OPTIONS = [
-  "IconBook",
-  "IconFileText",
-  "IconCode",
-  "IconTerminal2",
-  "IconCompass",
-  "IconRocket",
-  "IconShieldLock",
-  "IconDatabase",
-  "IconFolder",
-  "IconPuzzle",
-  "IconSparkles",
-  "IconSettings",
-] as const
+export const RELIQUARY_ICON_OPTIONS = ["IconBook", "IconFileText", "IconCode", "IconTerminal2", "IconCompass", "IconRocket", "IconShieldLock", "IconDatabase", "IconFolder", "IconPuzzle", "IconSparkles", "IconSettings"] as const
 
 export function extractApiErrorMessage(err: unknown, fallback: string): string {
   if (!err || typeof err !== "object") return fallback
@@ -124,30 +107,14 @@ export function extractApiErrorMessage(err: unknown, fallback: string): string {
   return fallback
 }
 
-export function flattenSidebarNodeOptions(
-  nodes: ReliquarySidebarNode[],
-  maxSelectableDepth = 4,
-  depth = 1,
-  prefix = ""
-): Array<{ id: string; label: string; depth: number }> {
+export function flattenSidebarNodeOptions(nodes: ReliquarySidebarNode[], maxSelectableDepth = 4, depth = 1, prefix = ""): Array<{ id: string; label: string; depth: number }> {
   const result: Array<{ id: string; label: string; depth: number }> = []
   for (const node of nodes) {
     if (depth <= maxSelectableDepth) {
       const displayLabel = prefix ? `${prefix} / ${node.label}` : node.label
       result.push({ id: node.id, label: displayLabel, depth })
-      if (
-        node.children &&
-        node.children.length > 0 &&
-        depth < maxSelectableDepth
-      ) {
-        result.push(
-          ...flattenSidebarNodeOptions(
-            node.children,
-            maxSelectableDepth,
-            depth + 1,
-            displayLabel
-          )
-        )
+      if (node.children && node.children.length > 0 && depth < maxSelectableDepth) {
+        result.push(...flattenSidebarNodeOptions(node.children, maxSelectableDepth, depth + 1, displayLabel))
       }
     }
   }

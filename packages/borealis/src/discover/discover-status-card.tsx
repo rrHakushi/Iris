@@ -26,13 +26,7 @@ import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Separator } from "@workspace/ui/components/separator"
 import { MultiSelectFilterPopover } from "@NamelessLiberty/borealis"
-import {
-  type DiscoverCategory,
-  type DiscoverSortByOption,
-  type DiscoverSortOrderOption,
-  type DiscoverFilterFacets,
-  DISCOVER_MEDIA_METAS,
-} from "./discover-types"
+import { type DiscoverCategory, type DiscoverSortByOption, type DiscoverSortOrderOption, type DiscoverFilterFacets, DISCOVER_MEDIA_METAS } from "./discover-types"
 
 export interface DiscoverStatusCardProps {
   category: DiscoverCategory
@@ -106,12 +100,7 @@ export function DiscoverStatusCard({
   onSortOrderChange,
   className,
 }: DiscoverStatusCardProps): React.JSX.Element {
-  const isStatusSupported =
-    category !== "music" &&
-    category !== "books" &&
-    category !== "characters" &&
-    category !== "staff" &&
-    category !== "studios"
+  const isStatusSupported = category !== "music" && category !== "books" && category !== "characters" && category !== "staff" && category !== "studios"
 
   const statusOptions = React.useMemo(() => {
     if (!isStatusSupported) return []
@@ -219,9 +208,7 @@ export function DiscoverStatusCard({
     ]
     if (facets.seasons && facets.seasons.length > 0) {
       return seasonsList.map((s) => {
-        const found = facets.seasons?.find(
-          (f) => f.value.toUpperCase() === s.value
-        )
+        const found = facets.seasons?.find((f) => f.value.toUpperCase() === s.value)
         return {
           ...s,
           count: found?.count,
@@ -242,33 +229,16 @@ export function DiscoverStatusCard({
     return []
   }, [facets.artists])
 
-  const currentSortLabel =
-    SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Popularity"
+  const currentSortLabel = SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Popularity"
 
-  const formatsLabel =
-    category === "characters" || category === "staff"
-      ? "Gender"
-      : category === "studios"
-        ? "Type"
-        : "Formats"
+  const formatsLabel = category === "characters" || category === "staff" ? "Gender" : category === "studios" ? "Type" : "Formats"
 
-  const genresLabel =
-    category === "characters"
-      ? "Media"
-      : category === "staff"
-        ? "Occupations"
-        : "Genres"
+  const genresLabel = category === "characters" ? "Media" : category === "staff" ? "Occupations" : "Genres"
 
-  const yearsLabel =
-    category === "characters" || category === "staff" ? "Birth Year" : "Years"
+  const yearsLabel = category === "characters" || category === "staff" ? "Birth Year" : "Years"
 
   return (
-    <div
-      className={cn(
-        "flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-sm backdrop-blur-xl transition-all",
-        className
-      )}
-    >
+    <div className={cn("flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-sm backdrop-blur-xl transition-all", className)}>
       {/* 1. TOP ROW: Media & Entity Type Selection Pills */}
       <div className="no-scrollbar flex w-full items-center overflow-x-auto p-2 sm:p-2.5">
         <div className="mx-auto flex shrink-0 items-center justify-center gap-1 sm:gap-1.5">
@@ -285,9 +255,7 @@ export function DiscoverStatusCard({
                     size: "sm",
                   }),
                   "h-7 shrink-0 gap-2 rounded-full px-3.5 text-xs font-semibold tracking-wider uppercase transition-all duration-200 select-none",
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-sm shadow-primary/30 hover:bg-primary/90"
-                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  isActive ? "bg-primary text-primary-foreground shadow-sm shadow-primary/30 hover:bg-primary/90" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 )}
               >
                 {CATEGORY_ICON_MAP[item.key]}
@@ -317,13 +285,7 @@ export function DiscoverStatusCard({
             className="h-9 w-full rounded-2xl border border-border/50 bg-background/50 ps-9 pe-8 text-xs text-foreground transition-all placeholder:text-muted-foreground focus-visible:border-ring focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/20"
           />
           {searchQuery && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onPress={() => onSearchChange("")}
-              aria-label="Clear search"
-              className="absolute end-2 top-1/2 z-10 size-6 -translate-y-1/2 rounded-full text-muted-foreground hover:text-foreground"
-            >
+            <Button variant="ghost" size="icon-xs" onPress={() => onSearchChange("")} aria-label="Clear search" className="absolute end-2 top-1/2 z-10 size-6 -translate-y-1/2 rounded-full text-muted-foreground hover:text-foreground">
               <IconX className="size-3.5" />
             </Button>
           )}
@@ -332,86 +294,31 @@ export function DiscoverStatusCard({
         {/* Right: Multi-select dropdowns & Sort controls */}
         <div className="no-scrollbar flex flex-wrap items-center gap-2 overflow-x-auto pt-1 lg:pt-0">
           {/* Statuses Dropdown */}
-          {statusOptions.length > 0 && (
-            <MultiSelectFilterPopover
-              label="Statuses"
-              allLabel="All Statuses"
-              options={statusOptions}
-              selected={selectedStatuses}
-              onChange={onStatusesChange}
-            />
-          )}
+          {statusOptions.length > 0 && <MultiSelectFilterPopover label="Statuses" allLabel="All Statuses" options={statusOptions} selected={selectedStatuses} onChange={onStatusesChange} />}
 
           {/* Formats Dropdown */}
-          {formatOptions.length > 0 && (
-            <MultiSelectFilterPopover
-              label={formatsLabel}
-              allLabel={`All ${formatsLabel}`}
-              options={formatOptions}
-              selected={selectedFormats}
-              onChange={onFormatsChange}
-            />
-          )}
+          {formatOptions.length > 0 && <MultiSelectFilterPopover label={formatsLabel} allLabel={`All ${formatsLabel}`} options={formatOptions} selected={selectedFormats} onChange={onFormatsChange} />}
 
           {/* Genres Dropdown */}
-          {genreOptions.length > 0 && (
-            <MultiSelectFilterPopover
-              label={genresLabel}
-              allLabel={`All ${genresLabel}`}
-              options={genreOptions}
-              selected={selectedGenres}
-              onChange={onGenresChange}
-            />
-          )}
+          {genreOptions.length > 0 && <MultiSelectFilterPopover label={genresLabel} allLabel={`All ${genresLabel}`} options={genreOptions} selected={selectedGenres} onChange={onGenresChange} />}
 
           {/* Seasons Dropdown (for anime) */}
-          {category === "anime" && onSeasonsChange && (
-            <MultiSelectFilterPopover
-              label="Seasons"
-              allLabel="All Seasons"
-              options={seasonOptions}
-              selected={selectedSeasons || []}
-              onChange={onSeasonsChange}
-            />
-          )}
+          {category === "anime" && onSeasonsChange && <MultiSelectFilterPopover label="Seasons" allLabel="All Seasons" options={seasonOptions} selected={selectedSeasons || []} onChange={onSeasonsChange} />}
 
           {/* Years Dropdown */}
-          {yearOptions.length > 0 && (
-            <MultiSelectFilterPopover
-              label={yearsLabel}
-              allLabel={`All ${yearsLabel}`}
-              options={yearOptions}
-              selected={selectedYears}
-              onChange={onYearsChange}
-            />
-          )}
+          {yearOptions.length > 0 && <MultiSelectFilterPopover label={yearsLabel} allLabel={`All ${yearsLabel}`} options={yearOptions} selected={selectedYears} onChange={onYearsChange} />}
 
           {/* Artists Dropdown (for music or whenever artists exist) */}
-          {(category === "music" || artistOptions.length > 0) &&
-            onArtistsChange && (
-              <MultiSelectFilterPopover
-                label="Artists"
-                allLabel="All Artists"
-                options={artistOptions}
-                selected={selectedArtists || []}
-                onChange={onArtistsChange}
-              />
-            )}
+          {(category === "music" || artistOptions.length > 0) && onArtistsChange && <MultiSelectFilterPopover label="Artists" allLabel="All Artists" options={artistOptions} selected={selectedArtists || []} onChange={onArtistsChange} />}
 
           {/* SORT Divider & Label */}
           <div className="hidden items-center gap-1.5 ps-1 sm:flex">
-            <span className="text-[11px] font-bold tracking-wider text-muted-foreground/80 uppercase">
-              SORT
-            </span>
+            <span className="text-[11px] font-bold tracking-wider text-muted-foreground/80 uppercase">SORT</span>
           </div>
 
           {/* Sort Dropdown Trigger */}
           <DialogTrigger>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 gap-1.5 rounded-2xl border border-border/60 bg-card/60 px-3 text-xs font-medium text-foreground select-none hover:bg-muted hover:text-foreground"
-            >
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-2xl border border-border/60 bg-card/60 px-3 text-xs font-medium text-foreground select-none hover:bg-muted hover:text-foreground">
               <span>{currentSortLabel}</span>
               <IconChevronDown className="size-3.5 shrink-0 opacity-60" />
             </Button>
@@ -432,15 +339,11 @@ export function DiscoverStatusCard({
                       onPress={() => onSortByChange(opt.value)}
                       className={cn(
                         "flex h-auto w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-start text-xs select-none",
-                        isSelected
-                          ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15"
-                          : "text-foreground hover:bg-muted/60"
+                        isSelected ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15" : "text-foreground hover:bg-muted/60"
                       )}
                     >
                       <span>{opt.label}</span>
-                      {isSelected && (
-                        <span className="size-1.5 rounded-full bg-primary" />
-                      )}
+                      {isSelected && <span className="size-1.5 rounded-full bg-primary" />}
                     </Button>
                   )
                 })}
@@ -452,19 +355,11 @@ export function DiscoverStatusCard({
           <Button
             variant="outline"
             size="icon-sm"
-            onPress={() =>
-              onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")
-            }
-            aria-label={
-              sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"
-            }
+            onPress={() => onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")}
+            aria-label={sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"}
             className="size-8 rounded-2xl border border-border/60 bg-card/60 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            {sortOrder === "asc" ? (
-              <IconSortAscending className="size-4" />
-            ) : (
-              <IconSortDescending className="size-4" />
-            )}
+            {sortOrder === "asc" ? <IconSortAscending className="size-4" /> : <IconSortDescending className="size-4" />}
           </Button>
         </div>
       </div>

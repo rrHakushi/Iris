@@ -18,9 +18,7 @@ export const AkaromiCiphersModel = {
         description: "Filter by cipher type",
       })
     ),
-    favorite: t.Optional(
-      t.Boolean({ description: "Filter by favorite status" })
-    ),
+    favorite: t.Optional(t.Boolean({ description: "Filter by favorite status" })),
     trash: t.Optional(t.Boolean({ description: "Filter by trash status" })),
   }),
 
@@ -37,10 +35,7 @@ export const AkaromiCiphersModel = {
     id: t.String({ description: "Cipher unique identifier (UUID)" }),
     type: t.Union([t.Literal("LOGIN"), t.Literal("SSH_KEY")]),
     favorite: t.Boolean({ description: "Whether item is marked as favorite" }),
-    reprompt: t.Union([
-      t.Literal("NONE"),
-      t.Literal("REQUIRE_MASTER_PASSWORD"),
-    ]),
+    reprompt: t.Union([t.Literal("NONE"), t.Literal("REQUIRE_MASTER_PASSWORD")]),
     encryptedTitle: t.String({ description: "Client-encrypted item title" }),
     encryptedData: t.String({ description: "Client-encrypted item payload" }),
     deletedAt: t.Nullable(t.String({ description: "Trash timestamp or null" })),
@@ -56,10 +51,7 @@ export const AkaromiCiphersModel = {
         id: t.String(),
         type: t.Union([t.Literal("LOGIN"), t.Literal("SSH_KEY")]),
         favorite: t.Boolean(),
-        reprompt: t.Union([
-          t.Literal("NONE"),
-          t.Literal("REQUIRE_MASTER_PASSWORD"),
-        ]),
+        reprompt: t.Union([t.Literal("NONE"), t.Literal("REQUIRE_MASTER_PASSWORD")]),
         encryptedTitle: t.String(),
         encryptedData: t.String(),
         deletedAt: t.Nullable(t.String()),
@@ -96,10 +88,7 @@ export const AkaromiCiphersModel = {
       id: t.String(),
       type: t.Union([t.Literal("LOGIN"), t.Literal("SSH_KEY")]),
       favorite: t.Boolean(),
-      reprompt: t.Union([
-        t.Literal("NONE"),
-        t.Literal("REQUIRE_MASTER_PASSWORD"),
-      ]),
+      reprompt: t.Union([t.Literal("NONE"), t.Literal("REQUIRE_MASTER_PASSWORD")]),
       encryptedTitle: t.String(),
       encryptedData: t.String(),
       deletedAt: t.Nullable(t.String()),
@@ -115,10 +104,7 @@ export const AkaromiCiphersModel = {
       id: t.String(),
       type: t.Union([t.Literal("LOGIN"), t.Literal("SSH_KEY")]),
       favorite: t.Boolean(),
-      reprompt: t.Union([
-        t.Literal("NONE"),
-        t.Literal("REQUIRE_MASTER_PASSWORD"),
-      ]),
+      reprompt: t.Union([t.Literal("NONE"), t.Literal("REQUIRE_MASTER_PASSWORD")]),
       encryptedTitle: t.String(),
       encryptedData: t.String(),
       deletedAt: t.Nullable(t.String()),
@@ -132,9 +118,7 @@ export const AkaromiCiphersModel = {
     encryptedTitle: t.Optional(t.String({ minLength: 1 })),
     encryptedData: t.Optional(t.String({ minLength: 1 })),
     favorite: t.Optional(t.Boolean()),
-    reprompt: t.Optional(
-      t.Union([t.Literal("NONE"), t.Literal("REQUIRE_MASTER_PASSWORD")])
-    ),
+    reprompt: t.Optional(t.Union([t.Literal("NONE"), t.Literal("REQUIRE_MASTER_PASSWORD")])),
   }),
 
   updateCipherResponse: t.Object({
@@ -143,10 +127,7 @@ export const AkaromiCiphersModel = {
       id: t.String(),
       type: t.Union([t.Literal("LOGIN"), t.Literal("SSH_KEY")]),
       favorite: t.Boolean(),
-      reprompt: t.Union([
-        t.Literal("NONE"),
-        t.Literal("REQUIRE_MASTER_PASSWORD"),
-      ]),
+      reprompt: t.Union([t.Literal("NONE"), t.Literal("REQUIRE_MASTER_PASSWORD")]),
       encryptedTitle: t.String(),
       encryptedData: t.String(),
       deletedAt: t.Nullable(t.String()),
@@ -258,8 +239,7 @@ export const AkaromiCiphersModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -269,7 +249,5 @@ export const AkaromiCiphersModel = {
 } as const
 
 export type AkaromiCiphersModel = {
-  [k in keyof typeof AkaromiCiphersModel]: UnwrapSchema<
-    (typeof AkaromiCiphersModel)[k]
-  >
+  [k in keyof typeof AkaromiCiphersModel]: UnwrapSchema<(typeof AkaromiCiphersModel)[k]>
 }

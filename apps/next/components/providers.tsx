@@ -15,20 +15,11 @@ import { LastAppTracker } from "@/components/navigation/last-app-tracker"
 
 import dynamic from "next/dynamic"
 
-const IrisDevTools =
-  process.env.NODE_ENV === "development"
-    ? dynamic(
-        () =>
-          import("@/components/dev/iris-dev-tools").then((m) => m.IrisDevTools),
-        { ssr: false }
-      )
-    : () => null
+const IrisDevTools = process.env.NODE_ENV === "development" ? dynamic(() => import("@/components/dev/iris-dev-tools").then((m) => m.IrisDevTools), { ssr: false }) : () => null
 
 declare module "react-aria-components" {
   interface RouterConfig {
-    routerOptions: NonNullable<
-      Parameters<ReturnType<typeof useRouter>["push"]>[1]
-    >
+    routerOptions: NonNullable<Parameters<ReturnType<typeof useRouter>["push"]>[1]>
   }
 }
 
@@ -41,10 +32,7 @@ if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
   const origError = console.error
   console.error = (...args: unknown[]) => {
     const firstArg = typeof args[0] === "string" ? args[0] : ""
-    if (
-      firstArg.includes("data-akaromi-attached") ||
-      firstArg.includes("akaromi")
-    ) {
+    if (firstArg.includes("data-akaromi-attached") || firstArg.includes("akaromi")) {
       return
     }
     origError.apply(console, args)
@@ -56,11 +44,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <RouterProvider navigate={router.push}>
-      <SessionProvider
-        refetchOnWindowFocus={false}
-        refetchInterval={0}
-        refetchWhenOffline={false}
-      >
+      <SessionProvider refetchOnWindowFocus={false} refetchInterval={0} refetchWhenOffline={false}>
         <LastAppTracker />
         <UserProvider>
           <EncryptionProvider>

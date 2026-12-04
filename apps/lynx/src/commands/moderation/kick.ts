@@ -1,22 +1,10 @@
-import {
-  ApplicationCommandOptionType,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-  User,
-} from "discord.js"
+import { ApplicationCommandOptionType, ChatInputCommandInteraction, EmbedBuilder, MessageFlags, User } from "discord.js"
 import { Command } from "../../structures/Command"
 import { client } from "../../index"
 
-const errorEmbed = new EmbedBuilder()
-  .setColor("Red")
-  .setTimestamp()
-  .setTitle("Error")
+const errorEmbed = new EmbedBuilder().setColor("Red").setTimestamp().setTitle("Error")
 
-const successEmbed = new EmbedBuilder()
-  .setColor("Green")
-  .setTimestamp()
-  .setTitle("Success")
+const successEmbed = new EmbedBuilder().setColor("Green").setTimestamp().setTitle("Success")
 
 export default class KickCommand extends Command {
   constructor() {
@@ -115,10 +103,7 @@ Kick a member from the server.
 
     try {
       await Promise.allSettled([
-        interaction.guild?.members.kick(
-          user.id,
-          reason ?? "No reason provided"
-        ),
+        interaction.guild?.members.kick(user.id, reason ?? "No reason provided"),
         this.client.prisma.orm.public.LynxKickHistory.create({
           userId: user.id,
           guildId: interaction.guild?.id!,
@@ -126,9 +111,7 @@ Kick a member from the server.
           reason: reason ?? "No reason provided",
         }),
       ])
-      successEmbed.setDescription(
-        `Successfully kicked ${user.tag} for ${reason ?? "No reason provided"}`
-      )
+      successEmbed.setDescription(`Successfully kicked ${user.tag} for ${reason ?? "No reason provided"}`)
 
       interaction.reply({
         embeds: [successEmbed],

@@ -6,25 +6,13 @@ import type { UnwrapSchema } from "elysia"
  * Unified list status accepted/returned by every list type.
  * IN_PROGRESS, ON_HOLD, DROPPED, COMPLETED, PLANNED
  */
-export const ListStatusSchema = t.Union([
-  t.Literal("IN_PROGRESS"),
-  t.Literal("ON_HOLD"),
-  t.Literal("DROPPED"),
-  t.Literal("COMPLETED"),
-  t.Literal("PLANNED"),
-  t.Literal("MAYBE"),
-])
+export const ListStatusSchema = t.Union([t.Literal("IN_PROGRESS"), t.Literal("ON_HOLD"), t.Literal("DROPPED"), t.Literal("COMPLETED"), t.Literal("PLANNED"), t.Literal("MAYBE")])
 
 /**
  * Unified entry priority accepted/returned by every list type.
  * LOW, MEDIUM, HIGH, ULTRA
  */
-export const EntryPrioritySchema = t.Union([
-  t.Literal("LOW"),
-  t.Literal("MEDIUM"),
-  t.Literal("HIGH"),
-  t.Literal("ULTRA"),
-])
+export const EntryPrioritySchema = t.Union([t.Literal("LOW"), t.Literal("MEDIUM"), t.Literal("HIGH"), t.Literal("ULTRA")])
 
 /**
  * Reusable pagination metadata schema (40 per page default)
@@ -71,9 +59,7 @@ export const BorealisListsModel = {
 
   // --- List Query Schema ---
   listQuery: t.Object({
-    page: t.Optional(
-      t.Numeric({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Numeric({
         default: 40,
@@ -84,8 +70,7 @@ export const BorealisListsModel = {
     ),
     status: t.Optional(
       t.String({
-        description:
-          "Filter by list status (IN_PROGRESS, ON_HOLD, DROPPED, COMPLETED, PLANNED) or ALL",
+        description: "Filter by list status (IN_PROGRESS, ON_HOLD, DROPPED, COMPLETED, PLANNED) or ALL",
       })
     ),
     format: t.Optional(
@@ -93,67 +78,42 @@ export const BorealisListsModel = {
         description: "Filter by format e.g. app, activity, or comma-separated",
       })
     ),
-    mediaFormat: t.Optional(
-      t.String({ description: "Filter by media format" })
-    ),
-    genre: t.Optional(
-      t.String({ description: "Filter by genre(s) comma-separated" })
-    ),
-    year: t.Optional(
-      t.String({ description: "Filter by release year(s) comma-separated" })
-    ),
-    mediaStatus: t.Optional(
-      t.String({ description: "Filter by media status(es) comma-separated" })
-    ),
+    mediaFormat: t.Optional(t.String({ description: "Filter by media format" })),
+    genre: t.Optional(t.String({ description: "Filter by genre(s) comma-separated" })),
+    year: t.Optional(t.String({ description: "Filter by release year(s) comma-separated" })),
+    mediaStatus: t.Optional(t.String({ description: "Filter by media status(es) comma-separated" })),
     sortBy: t.Optional(
       t.String({
-        description:
-          "Sort field (updatedAt, createdAt, score, progress, title, priority)",
+        description: "Sort field (updatedAt, createdAt, score, progress, title, priority)",
       })
     ),
-    order: t.Optional(
-      t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })
-    ),
+    order: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })),
     q: t.Optional(t.String({ description: "Search title within list" })),
-    userId: t.Optional(
-      t.String({ description: "Target user ID (for public profile lists)" })
-    ),
+    userId: t.Optional(t.String({ description: "Target user ID (for public profile lists)" })),
     priority: t.Optional(
       t.String({
-        description:
-          "Filter by priority (LOW, MEDIUM, HIGH, ULTRA) comma-separated",
+        description: "Filter by priority (LOW, MEDIUM, HIGH, ULTRA) comma-separated",
       })
     ),
-    privacy: t.Optional(
-      t.String({ description: "Filter by privacy (public, private)" })
-    ),
-    hasNotes: t.Optional(
-      t.String({ description: "Filter by notes presence (true/false)" })
-    ),
+    privacy: t.Optional(t.String({ description: "Filter by privacy (public, private)" })),
+    hasNotes: t.Optional(t.String({ description: "Filter by notes presence (true/false)" })),
     connection: t.Optional(
       t.String({
-        description:
-          "Filter by connection provider (e.g. anilist, mal, kitsu) comma-separated",
+        description: "Filter by connection provider (e.g. anilist, mal, kitsu) comma-separated",
       })
     ),
     company: t.Optional(
       t.String({
-        description:
-          "Filter by studio/publisher/developer/label comma-separated",
+        description: "Filter by studio/publisher/developer/label comma-separated",
       })
     ),
     season: t.Optional(
       t.String({
-        description:
-          "Filter by season (WINTER, SPRING, SUMMER, FALL) comma-separated",
+        description: "Filter by season (WINTER, SPRING, SUMMER, FALL) comma-separated",
       })
     ),
-    country: t.Optional(
-      t.String({ description: "Filter by origin country comma-separated" })
-    ),
-    isAdult: t.Optional(
-      t.String({ description: "Filter by adult (sfw, nsfw)" })
-    ),
+    country: t.Optional(t.String({ description: "Filter by origin country comma-separated" })),
+    isAdult: t.Optional(t.String({ description: "Filter by adult (sfw, nsfw)" })),
   }),
 
   // --- Stats / Filters Query Schema ---
@@ -161,12 +121,8 @@ export const BorealisListsModel = {
     t.Object({
       userId: t.Optional(t.String({ description: "Target user ID" })),
       year: t.Optional(t.Numeric({ description: "Filter year e.g. 2026" })),
-      quarter: t.Optional(
-        t.Numeric({ minimum: 1, maximum: 4, description: "Filter quarter 1-4" })
-      ),
-      month: t.Optional(
-        t.Numeric({ minimum: 1, maximum: 12, description: "Filter month 1-12" })
-      ),
+      quarter: t.Optional(t.Numeric({ minimum: 1, maximum: 4, description: "Filter quarter 1-4" })),
+      month: t.Optional(t.Numeric({ minimum: 1, maximum: 12, description: "Filter month 1-12" })),
     })
   ),
 
@@ -189,9 +145,7 @@ export const BorealisListsModel = {
   animeBody: t.Object({
     status: t.Optional(ListStatusSchema),
     priority: t.Optional(EntryPrioritySchema),
-    progress: t.Optional(
-      t.Number({ minimum: 0, description: "Episodes watched" })
-    ),
+    progress: t.Optional(t.Number({ minimum: 0, description: "Episodes watched" })),
     score: t.Optional(
       t.Nullable(
         t.Number({
@@ -202,18 +156,10 @@ export const BorealisListsModel = {
       )
     ),
     notes: t.Optional(t.Nullable(t.String({ description: "Personal notes" }))),
-    rewatched: t.Optional(
-      t.Number({ minimum: 0, description: "Rewatch count" })
-    ),
-    private: t.Optional(
-      t.Boolean({ default: false, description: "Private entry" })
-    ),
-    startedAt: t.Optional(
-      t.Nullable(t.String({ description: "Start date ISO string" }))
-    ),
-    completedAt: t.Optional(
-      t.Nullable(t.String({ description: "Completion date ISO string" }))
-    ),
+    rewatched: t.Optional(t.Number({ minimum: 0, description: "Rewatch count" })),
+    private: t.Optional(t.Boolean({ default: false, description: "Private entry" })),
+    startedAt: t.Optional(t.Nullable(t.String({ description: "Start date ISO string" }))),
+    completedAt: t.Optional(t.Nullable(t.String({ description: "Completion date ISO string" }))),
     rewatchHistory: t.Optional(t.Any()),
     connections: t.Optional(t.Any()),
   }),
@@ -228,21 +174,15 @@ export const BorealisListsModel = {
         })
       ),
       status: t.Optional(ListStatusSchema),
-      connections: t.Optional(
-        t.Any({ description: "Optional connection overrides" })
-      ),
+      connections: t.Optional(t.Any({ description: "Optional connection overrides" })),
     })
   ),
 
   mangaBody: t.Object({
     status: t.Optional(ListStatusSchema),
     priority: t.Optional(EntryPrioritySchema),
-    chaptersProgress: t.Optional(
-      t.Number({ minimum: 0, description: "Chapters read" })
-    ),
-    volumesProgress: t.Optional(
-      t.Number({ minimum: 0, description: "Volumes read" })
-    ),
+    chaptersProgress: t.Optional(t.Number({ minimum: 0, description: "Chapters read" })),
+    volumesProgress: t.Optional(t.Number({ minimum: 0, description: "Volumes read" })),
     score: t.Optional(
       t.Nullable(
         t.Number({
@@ -254,15 +194,9 @@ export const BorealisListsModel = {
     ),
     notes: t.Optional(t.Nullable(t.String({ description: "Personal notes" }))),
     reread: t.Optional(t.Number({ minimum: 0, description: "Reread count" })),
-    private: t.Optional(
-      t.Boolean({ default: false, description: "Private entry" })
-    ),
-    startedAt: t.Optional(
-      t.Nullable(t.String({ description: "Start date ISO string" }))
-    ),
-    completedAt: t.Optional(
-      t.Nullable(t.String({ description: "Completion date ISO string" }))
-    ),
+    private: t.Optional(t.Boolean({ default: false, description: "Private entry" })),
+    startedAt: t.Optional(t.Nullable(t.String({ description: "Start date ISO string" }))),
+    completedAt: t.Optional(t.Nullable(t.String({ description: "Completion date ISO string" }))),
     rereadHistory: t.Optional(t.Any()),
     connections: t.Optional(t.Any()),
   }),
@@ -283,9 +217,7 @@ export const BorealisListsModel = {
         })
       ),
       status: t.Optional(ListStatusSchema),
-      connections: t.Optional(
-        t.Any({ description: "Optional connection overrides" })
-      ),
+      connections: t.Optional(t.Any({ description: "Optional connection overrides" })),
     })
   ),
 
@@ -302,18 +234,10 @@ export const BorealisListsModel = {
       )
     ),
     notes: t.Optional(t.Nullable(t.String({ description: "Personal notes" }))),
-    rewatched: t.Optional(
-      t.Number({ minimum: 0, description: "Rewatch count" })
-    ),
-    private: t.Optional(
-      t.Boolean({ default: false, description: "Private entry" })
-    ),
-    startedAt: t.Optional(
-      t.Nullable(t.String({ description: "Start date ISO string" }))
-    ),
-    completedAt: t.Optional(
-      t.Nullable(t.String({ description: "Completion date ISO string" }))
-    ),
+    rewatched: t.Optional(t.Number({ minimum: 0, description: "Rewatch count" })),
+    private: t.Optional(t.Boolean({ default: false, description: "Private entry" })),
+    startedAt: t.Optional(t.Nullable(t.String({ description: "Start date ISO string" }))),
+    completedAt: t.Optional(t.Nullable(t.String({ description: "Completion date ISO string" }))),
     rewatchHistory: t.Optional(t.Any()),
     connections: t.Optional(t.Any()),
   }),
@@ -327,18 +251,14 @@ export const BorealisListsModel = {
           description: "Number of rewatches to increment by",
         })
       ),
-      connections: t.Optional(
-        t.Any({ description: "Optional connection overrides" })
-      ),
+      connections: t.Optional(t.Any({ description: "Optional connection overrides" })),
     })
   ),
 
   tvBody: t.Object({
     status: t.Optional(ListStatusSchema),
     priority: t.Optional(EntryPrioritySchema),
-    progress: t.Optional(
-      t.Number({ minimum: 0, description: "Episodes watched" })
-    ),
+    progress: t.Optional(t.Number({ minimum: 0, description: "Episodes watched" })),
     score: t.Optional(
       t.Nullable(
         t.Number({
@@ -349,18 +269,10 @@ export const BorealisListsModel = {
       )
     ),
     notes: t.Optional(t.Nullable(t.String({ description: "Personal notes" }))),
-    rewatched: t.Optional(
-      t.Number({ minimum: 0, description: "Rewatch count" })
-    ),
-    private: t.Optional(
-      t.Boolean({ default: false, description: "Private entry" })
-    ),
-    startedAt: t.Optional(
-      t.Nullable(t.String({ description: "Start date ISO string" }))
-    ),
-    completedAt: t.Optional(
-      t.Nullable(t.String({ description: "Completion date ISO string" }))
-    ),
+    rewatched: t.Optional(t.Number({ minimum: 0, description: "Rewatch count" })),
+    private: t.Optional(t.Boolean({ default: false, description: "Private entry" })),
+    startedAt: t.Optional(t.Nullable(t.String({ description: "Start date ISO string" }))),
+    completedAt: t.Optional(t.Nullable(t.String({ description: "Completion date ISO string" }))),
     rewatchHistory: t.Optional(t.Any()),
     connections: t.Optional(t.Any()),
   }),
@@ -375,18 +287,14 @@ export const BorealisListsModel = {
         })
       ),
       status: t.Optional(ListStatusSchema),
-      connections: t.Optional(
-        t.Any({ description: "Optional connection overrides" })
-      ),
+      connections: t.Optional(t.Any({ description: "Optional connection overrides" })),
     })
   ),
 
   gameBody: t.Object({
     status: t.Optional(ListStatusSchema),
     priority: t.Optional(EntryPrioritySchema),
-    progress: t.Optional(
-      t.Number({ minimum: 0, description: "Hours or playtime progress" })
-    ),
+    progress: t.Optional(t.Number({ minimum: 0, description: "Hours or playtime progress" })),
     score: t.Optional(
       t.Nullable(
         t.Number({
@@ -397,18 +305,10 @@ export const BorealisListsModel = {
       )
     ),
     notes: t.Optional(t.Nullable(t.String({ description: "Personal notes" }))),
-    replayed: t.Optional(
-      t.Number({ minimum: 0, description: "Replayed count" })
-    ),
-    private: t.Optional(
-      t.Boolean({ default: false, description: "Private entry" })
-    ),
-    startedAt: t.Optional(
-      t.Nullable(t.String({ description: "Start date ISO string" }))
-    ),
-    completedAt: t.Optional(
-      t.Nullable(t.String({ description: "Completion date ISO string" }))
-    ),
+    replayed: t.Optional(t.Number({ minimum: 0, description: "Replayed count" })),
+    private: t.Optional(t.Boolean({ default: false, description: "Private entry" })),
+    startedAt: t.Optional(t.Nullable(t.String({ description: "Start date ISO string" }))),
+    completedAt: t.Optional(t.Nullable(t.String({ description: "Completion date ISO string" }))),
     replayHistory: t.Optional(t.Any()),
     connections: t.Optional(t.Any()),
   }),
@@ -423,24 +323,16 @@ export const BorealisListsModel = {
         })
       ),
       status: t.Optional(ListStatusSchema),
-      connections: t.Optional(
-        t.Any({ description: "Optional connection overrides" })
-      ),
+      connections: t.Optional(t.Any({ description: "Optional connection overrides" })),
     })
   ),
 
   bookBody: t.Object({
     status: t.Optional(ListStatusSchema),
     priority: t.Optional(EntryPrioritySchema),
-    progressPages: t.Optional(
-      t.Number({ minimum: 0, description: "Pages read" })
-    ),
-    progressChapters: t.Optional(
-      t.Number({ minimum: 0, description: "Chapters read" })
-    ),
-    progressVolumes: t.Optional(
-      t.Number({ minimum: 0, description: "Volumes read" })
-    ),
+    progressPages: t.Optional(t.Number({ minimum: 0, description: "Pages read" })),
+    progressChapters: t.Optional(t.Number({ minimum: 0, description: "Chapters read" })),
+    progressVolumes: t.Optional(t.Number({ minimum: 0, description: "Volumes read" })),
     score: t.Optional(
       t.Nullable(
         t.Number({
@@ -452,15 +344,9 @@ export const BorealisListsModel = {
     ),
     notes: t.Optional(t.Nullable(t.String({ description: "Personal notes" }))),
     reread: t.Optional(t.Number({ minimum: 0, description: "Reread count" })),
-    private: t.Optional(
-      t.Boolean({ default: false, description: "Private entry" })
-    ),
-    startedAt: t.Optional(
-      t.Nullable(t.String({ description: "Start date ISO string" }))
-    ),
-    completedAt: t.Optional(
-      t.Nullable(t.String({ description: "Completion date ISO string" }))
-    ),
+    private: t.Optional(t.Boolean({ default: false, description: "Private entry" })),
+    startedAt: t.Optional(t.Nullable(t.String({ description: "Start date ISO string" }))),
+    completedAt: t.Optional(t.Nullable(t.String({ description: "Completion date ISO string" }))),
     rereadHistory: t.Optional(t.Any()),
     connections: t.Optional(t.Any()),
   }),
@@ -474,16 +360,9 @@ export const BorealisListsModel = {
           description: "Number of pages/chapters to increment by",
         })
       ),
-      type: t.Optional(
-        t.Union(
-          [t.Literal("page"), t.Literal("chapter"), t.Literal("volume")],
-          { default: "page", description: "Progress type" }
-        )
-      ),
+      type: t.Optional(t.Union([t.Literal("page"), t.Literal("chapter"), t.Literal("volume")], { default: "page", description: "Progress type" })),
       status: t.Optional(ListStatusSchema),
-      connections: t.Optional(
-        t.Any({ description: "Optional connection overrides" })
-      ),
+      connections: t.Optional(t.Any({ description: "Optional connection overrides" })),
     })
   ),
 
@@ -499,19 +378,11 @@ export const BorealisListsModel = {
         })
       )
     ),
-    playCount: t.Optional(
-      t.Number({ minimum: 0, description: "Number of times listened" })
-    ),
+    playCount: t.Optional(t.Number({ minimum: 0, description: "Number of times listened" })),
     notes: t.Optional(t.Nullable(t.String({ description: "Personal notes" }))),
-    private: t.Optional(
-      t.Boolean({ default: false, description: "Private entry" })
-    ),
-    startedAt: t.Optional(
-      t.Nullable(t.String({ description: "Start date ISO string" }))
-    ),
-    completedAt: t.Optional(
-      t.Nullable(t.String({ description: "Completion date ISO string" }))
-    ),
+    private: t.Optional(t.Boolean({ default: false, description: "Private entry" })),
+    startedAt: t.Optional(t.Nullable(t.String({ description: "Start date ISO string" }))),
+    completedAt: t.Optional(t.Nullable(t.String({ description: "Completion date ISO string" }))),
     connections: t.Optional(t.Any()),
   }),
 
@@ -524,9 +395,7 @@ export const BorealisListsModel = {
           description: "Number of listens to increment by",
         })
       ),
-      connections: t.Optional(
-        t.Any({ description: "Optional connection overrides" })
-      ),
+      connections: t.Optional(t.Any({ description: "Optional connection overrides" })),
     })
   ),
 
@@ -554,30 +423,18 @@ export const BorealisListsModel = {
       )
     ),
     notes: t.Optional(t.Nullable(t.String({ description: "Personal notes" }))),
-    private: t.Optional(
-      t.Boolean({ default: false, description: "Private entry" })
-    ),
-    rewatched: t.Optional(
-      t.Number({ minimum: 0, description: "Repeat/rewatch count" })
-    ),
+    private: t.Optional(t.Boolean({ default: false, description: "Private entry" })),
+    rewatched: t.Optional(t.Number({ minimum: 0, description: "Repeat/rewatch count" })),
     rewatchHistory: t.Optional(t.Any()),
-    startedAt: t.Optional(
-      t.Nullable(t.String({ description: "Start date ISO string" }))
-    ),
-    completedAt: t.Optional(
-      t.Nullable(t.String({ description: "Completion date ISO string" }))
-    ),
+    startedAt: t.Optional(t.Nullable(t.String({ description: "Start date ISO string" }))),
+    completedAt: t.Optional(t.Nullable(t.String({ description: "Completion date ISO string" }))),
   }),
 
   otherIncrementBody: t.Optional(
     t.Object({
-      count: t.Optional(
-        t.Number({ default: 1, minimum: 1, description: "Increment count" })
-      ),
+      count: t.Optional(t.Number({ default: 1, minimum: 1, description: "Increment count" })),
       status: t.Optional(ListStatusSchema),
-      connections: t.Optional(
-        t.Any({ description: "Optional connection overrides" })
-      ),
+      connections: t.Optional(t.Any({ description: "Optional connection overrides" })),
     })
   ),
 
@@ -619,12 +476,8 @@ export const BorealisListsModel = {
   singleResponse: t.Object({
     success: t.Boolean(),
     inList: t.Boolean(),
-    entry: t.Nullable(
-      t.Any({ description: "List entry data or null if not in list" })
-    ),
-    media: t.Optional(
-      t.Nullable(t.Any({ description: "Associated media metadata" }))
-    ),
+    entry: t.Nullable(t.Any({ description: "List entry data or null if not in list" })),
+    media: t.Optional(t.Nullable(t.Any({ description: "Associated media metadata" }))),
   }),
 
   upsertResponse: t.Object({
@@ -648,8 +501,7 @@ export const BorealisListsModel = {
         }),
         meanScore: t.Number({ description: "Average score of scored entries" }),
         totalProgress: t.Number({
-          description:
-            "Cumulative progress (episodes, chapters, hours, pages, or plays)",
+          description: "Cumulative progress (episodes, chapters, hours, pages, or plays)",
         }),
         scoreDistribution: t.Array(
           t.Object({
@@ -668,9 +520,7 @@ export const BorealisListsModel = {
     success: t.Boolean(),
     statuses: t.Array(t.Object({ value: t.String(), count: t.Number() })),
     formats: t.Array(t.Object({ value: t.String(), count: t.Number() })),
-    mediaStatuses: t.Optional(
-      t.Array(t.Object({ value: t.String(), count: t.Number() }))
-    ),
+    mediaStatuses: t.Optional(t.Array(t.Object({ value: t.String(), count: t.Number() }))),
     genres: t.Array(t.Object({ value: t.String(), count: t.Number() })),
     years: t.Array(t.Object({ value: t.Number(), count: t.Number() })),
     priorities: t.Optional(t.Any()),
@@ -694,8 +544,7 @@ export const BorealisListsModel = {
       ),
       types: t.Optional(
         t.String({
-          description:
-            "Comma-separated media types e.g. anime,manga,tv,movie,game,book,music,custom_lists",
+          description: "Comma-separated media types e.g. anime,manga,tv,movie,game,book,music,custom_lists",
         })
       ),
     })
@@ -761,16 +610,7 @@ export const BorealisListsModel = {
     items: t.Optional(
       t.Array(
         t.Object({
-          mediaType: t.Union([
-            t.Literal("anime"),
-            t.Literal("manga"),
-            t.Literal("tv"),
-            t.Literal("movie"),
-            t.Literal("game"),
-            t.Literal("book"),
-            t.Literal("music"),
-            t.Literal("custom_lists"),
-          ]),
+          mediaType: t.Union([t.Literal("anime"), t.Literal("manga"), t.Literal("tv"), t.Literal("movie"), t.Literal("game"), t.Literal("book"), t.Literal("music"), t.Literal("custom_lists")]),
           title: t.String(),
           externalIds: t.Optional(t.Record(t.String(), t.Any())),
           status: t.String(),
@@ -794,9 +634,7 @@ export const BorealisListsModel = {
         })
       )
     ),
-    lists: t.Optional(
-      t.Any({ description: "Full exported lists object from IRIS JSON backup" })
-    ),
+    lists: t.Optional(t.Any({ description: "Full exported lists object from IRIS JSON backup" })),
     skipExisting: t.Optional(
       t.Boolean({
         default: false,
@@ -816,9 +654,7 @@ export const BorealisListsModel = {
 
   fetchRemoteBody: t.Object({
     url: t.String({ description: "Remote IRIS export URL" }),
-    password: t.Optional(
-      t.String({ description: "Password for the remote export share" })
-    ),
+    password: t.Optional(t.String({ description: "Password for the remote export share" })),
   }),
 
   fetchRemoteResponse: t.Object({
@@ -829,12 +665,8 @@ export const BorealisListsModel = {
   globalStatsQuery: t.Optional(
     t.Object({
       year: t.Optional(t.Numeric({ description: "Filter year e.g. 2026" })),
-      quarter: t.Optional(
-        t.Numeric({ minimum: 1, maximum: 4, description: "Filter quarter 1-4" })
-      ),
-      month: t.Optional(
-        t.Numeric({ minimum: 1, maximum: 12, description: "Filter month 1-12" })
-      ),
+      quarter: t.Optional(t.Numeric({ minimum: 1, maximum: 4, description: "Filter quarter 1-4" })),
+      month: t.Optional(t.Numeric({ minimum: 1, maximum: 12, description: "Filter month 1-12" })),
       userId: t.Optional(t.String({ description: "Target user ID" })),
     })
   ),
@@ -978,8 +810,7 @@ export const BorealisListsModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -989,7 +820,5 @@ export const BorealisListsModel = {
 } as const
 
 export type BorealisListsModel = {
-  [k in keyof typeof BorealisListsModel]: UnwrapSchema<
-    (typeof BorealisListsModel)[k]
-  >
+  [k in keyof typeof BorealisListsModel]: UnwrapSchema<(typeof BorealisListsModel)[k]>
 }

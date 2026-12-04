@@ -1,16 +1,11 @@
 "use client"
 
-import {
-  ReactiveBackground,
-  type ReactiveBackgroundVariantProps,
-} from "./reactive-background"
+import { ReactiveBackground, type ReactiveBackgroundVariantProps } from "./reactive-background"
 
 const UV_RECT = [0.560096, 0, 0.439904, 0.999111] as const
 
 /** Hover-reactive full-body Sagittarius character background in calligraphic wireframe style. */
-export function SagittariusFullBackground(
-  props: ReactiveBackgroundVariantProps
-) {
+export function SagittariusFullBackground(props: ReactiveBackgroundVariantProps) {
   return (
     <ReactiveBackground
       textureUrl="/images/reactive-backgrounds/sagittarius-full.png"

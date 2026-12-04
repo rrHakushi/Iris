@@ -3,12 +3,7 @@
 import * as React from "react"
 import { type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import {
-  ToggleButtonGroup as ToggleGroupPrimitive,
-  ToggleButton as TogglePrimitive,
-  type ToggleButtonGroupProps,
-  type ToggleButtonProps,
-} from "react-aria-components"
+import { ToggleButtonGroup as ToggleGroupPrimitive, ToggleButton as TogglePrimitive, type ToggleButtonGroupProps, type ToggleButtonProps } from "react-aria-components"
 
 import { toggleVariants } from "@workspace/ui/components/toggle"
 
@@ -45,31 +40,16 @@ function ToggleGroup({
       data-size={size}
       data-spacing={spacing}
       orientation={orientation}
-      style={
-        { "--gap": `calc(var(--spacing) * ${spacing})` } as React.CSSProperties
-      }
-      className={cn(
-        "group/toggle-group flex w-fit flex-row items-center gap-(--gap) data-[spacing=0]:data-[variant=outline]:rounded-2xl data-vertical:flex-col data-vertical:items-stretch",
-        className
-      )}
+      style={{ "--gap": `calc(var(--spacing) * ${spacing})` } as React.CSSProperties}
+      className={cn("group/toggle-group flex w-fit flex-row items-center gap-(--gap) data-[spacing=0]:data-[variant=outline]:rounded-2xl data-vertical:flex-col data-vertical:items-stretch", className)}
       {...props}
     >
-      <ToggleGroupContext.Provider
-        value={{ variant, size, spacing, orientation }}
-      >
-        {children}
-      </ToggleGroupContext.Provider>
+      <ToggleGroupContext.Provider value={{ variant, size, spacing, orientation }}>{children}</ToggleGroupContext.Provider>
     </ToggleGroupPrimitive>
   )
 }
 
-function ToggleGroupItem({
-  className,
-  children,
-  variant = "default",
-  size = "default",
-  ...props
-}: ToggleButtonProps & VariantProps<typeof toggleVariants>) {
+function ToggleGroupItem({ className, children, variant = "default", size = "default", ...props }: ToggleButtonProps & VariantProps<typeof toggleVariants>) {
   const context = React.useContext(ToggleGroupContext)
 
   return (

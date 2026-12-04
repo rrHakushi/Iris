@@ -5,8 +5,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 
 export const metadata: Metadata = {
   title: "Borealis | Browse",
-  description:
-    "Browse and discover media across Anime, Manga, Movies, TV, Games, Books, Music, Characters, People, and Studios.",
+  description: "Browse and discover media across Anime, Manga, Movies, TV, Games, Books, Music, Characters, People, and Studios.",
 }
 
 function BrowseLoadingFallback() {
@@ -23,10 +22,7 @@ function BrowseLoadingFallback() {
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,140px)] gap-2.5 sm:gap-3">
           {Array.from({ length: 18 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex flex-col gap-2 rounded-2xl border border-border/40 p-2"
-            >
+            <div key={i} className="flex flex-col gap-2 rounded-2xl border border-border/40 p-2">
               <Skeleton className="aspect-[2/3] w-full rounded-xl" />
               <Skeleton className="h-4 w-3/4 rounded-md" />
             </div>

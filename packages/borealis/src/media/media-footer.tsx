@@ -4,14 +4,7 @@ import React, { useMemo, useState } from "react"
 import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
-import {
-  IconClock,
-  IconEdit,
-  IconExternalLink,
-  IconRefresh,
-  IconUser,
-  IconWorld,
-} from "@tabler/icons-react"
+import { IconClock, IconEdit, IconExternalLink, IconRefresh, IconUser, IconWorld } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
 import { useUser } from "@/context/user-context"
 import { hasPermission, IRISFlags } from "@NamelessLiberty/permissions"
@@ -19,13 +12,7 @@ import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 import type { NormalizedMediaData } from "./media-types"
 
-const CreateOtherItemDialog = dynamic(
-  () =>
-    import("../lists/other/create-other-item-dialog").then(
-      (m) => m.CreateOtherItemDialog
-    ),
-  { ssr: false }
-)
+const CreateOtherItemDialog = dynamic(() => import("../lists/other/create-other-item-dialog").then((m) => m.CreateOtherItemDialog), { ssr: false })
 
 interface MediaFooterProps {
   media: NormalizedMediaData
@@ -50,10 +37,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
     if (!media.sources || typeof media.sources !== "object") return null
     const entry = (media.sources as Record<string, any>)[key]
     if (!entry) return null
-    if (
-      typeof entry === "string" &&
-      (entry.startsWith("http://") || entry.startsWith("https://"))
-    ) {
+    if (typeof entry === "string" && (entry.startsWith("http://") || entry.startsWith("https://"))) {
       return entry
     }
     if (typeof entry === "object" && typeof entry.url === "string") {
@@ -75,32 +59,19 @@ export function MediaFooter({ media }: MediaFooterProps) {
         items.push({
           key: "anilist",
           name: "AniList",
-          href:
-            getSourceUrlFromMap("anilist") ||
-            getSourceUrlFromMap("al") ||
-            (media.anilistId
-              ? `https://anilist.co/anime/${media.anilistId}`
-              : "https://anilist.co"),
+          href: getSourceUrlFromMap("anilist") || getSourceUrlFromMap("al") || (media.anilistId ? `https://anilist.co/anime/${media.anilistId}` : "https://anilist.co"),
           external: true,
         })
         items.push({
           key: "mal",
           name: "MyAnimeList",
-          href:
-            getSourceUrlFromMap("mal") ||
-            (media.malId
-              ? `https://myanimelist.net/anime/${media.malId}`
-              : "https://myanimelist.net"),
+          href: getSourceUrlFromMap("mal") || (media.malId ? `https://myanimelist.net/anime/${media.malId}` : "https://myanimelist.net"),
           external: true,
         })
         items.push({
           key: "thetvdb",
           name: "TheTVDB",
-          href:
-            getSourceUrlFromMap("thetvdb") ||
-            (media.tvDBId
-              ? `https://thetvdb.com/dereferrer/series/${media.tvDBId}`
-              : "https://thetvdb.com"),
+          href: getSourceUrlFromMap("thetvdb") || (media.tvDBId ? `https://thetvdb.com/dereferrer/series/${media.tvDBId}` : "https://thetvdb.com"),
           external: true,
         })
         items.push({
@@ -115,22 +86,13 @@ export function MediaFooter({ media }: MediaFooterProps) {
         items.push({
           key: "anilist",
           name: "AniList",
-          href:
-            getSourceUrlFromMap("anilist") ||
-            getSourceUrlFromMap("al") ||
-            (media.anilistId
-              ? `https://anilist.co/manga/${media.anilistId}`
-              : "https://anilist.co"),
+          href: getSourceUrlFromMap("anilist") || getSourceUrlFromMap("al") || (media.anilistId ? `https://anilist.co/manga/${media.anilistId}` : "https://anilist.co"),
           external: true,
         })
         items.push({
           key: "mal",
           name: "MyAnimeList",
-          href:
-            getSourceUrlFromMap("mal") ||
-            (media.malId
-              ? `https://myanimelist.net/manga/${media.malId}`
-              : "https://myanimelist.net"),
+          href: getSourceUrlFromMap("mal") || (media.malId ? `https://myanimelist.net/manga/${media.malId}` : "https://myanimelist.net"),
           external: true,
         })
         items.push({
@@ -145,11 +107,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
         items.push({
           key: "thetvdb",
           name: "TheTVDB",
-          href:
-            getSourceUrlFromMap("thetvdb") ||
-            (media.tvDBId
-              ? `https://thetvdb.com/dereferrer/movie/${media.tvDBId}`
-              : "https://thetvdb.com"),
+          href: getSourceUrlFromMap("thetvdb") || (media.tvDBId ? `https://thetvdb.com/dereferrer/movie/${media.tvDBId}` : "https://thetvdb.com"),
           external: true,
         })
         break
@@ -158,11 +116,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
         items.push({
           key: "thetvdb",
           name: "TheTVDB",
-          href:
-            getSourceUrlFromMap("thetvdb") ||
-            (media.tvDBId
-              ? `https://thetvdb.com/dereferrer/series/${media.tvDBId}`
-              : "https://thetvdb.com"),
+          href: getSourceUrlFromMap("thetvdb") || (media.tvDBId ? `https://thetvdb.com/dereferrer/series/${media.tvDBId}` : "https://thetvdb.com"),
           external: true,
         })
         break
@@ -171,11 +125,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
         items.push({
           key: "igdb",
           name: "IGDB",
-          href:
-            getSourceUrlFromMap("igdb") ||
-            (media.igdbId
-              ? `https://www.igdb.com/games/${media.igdbId}`
-              : "https://www.igdb.com"),
+          href: getSourceUrlFromMap("igdb") || (media.igdbId ? `https://www.igdb.com/games/${media.igdbId}` : "https://www.igdb.com"),
           external: true,
         })
         break
@@ -184,12 +134,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
         items.push({
           key: "googlebooks",
           name: "Google Books",
-          href:
-            getSourceUrlFromMap("googleBooks") ||
-            getSourceUrlFromMap("googlebooks") ||
-            (media.googleBookId
-              ? `https://books.google.com/books?id=${media.googleBookId}`
-              : "https://books.google.com"),
+          href: getSourceUrlFromMap("googleBooks") || getSourceUrlFromMap("googlebooks") || (media.googleBookId ? `https://books.google.com/books?id=${media.googleBookId}` : "https://books.google.com"),
           external: true,
         })
         break
@@ -199,11 +144,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
         items.push({
           key: "deezer",
           name: "Deezer",
-          href:
-            getSourceUrlFromMap("deezer") ||
-            (media.deezerId
-              ? `https://www.deezer.com/${isAlbum ? "album" : "track"}/${media.deezerId}`
-              : "https://www.deezer.com"),
+          href: getSourceUrlFromMap("deezer") || (media.deezerId ? `https://www.deezer.com/${isAlbum ? "album" : "track"}/${media.deezerId}` : "https://www.deezer.com"),
           external: true,
         })
         items.push({
@@ -216,9 +157,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
       }
       case "other": {
         const creatorSlug = media.creatorUsername || media.creatorId
-        const creatorLabel =
-          media.creatorDisplayName ||
-          (media.creatorUsername ? `@${media.creatorUsername}` : "Creator")
+        const creatorLabel = media.creatorDisplayName || (media.creatorUsername ? `@${media.creatorUsername}` : "Creator")
         if (creatorSlug) {
           items.push({
             key: "creator",
@@ -258,49 +197,30 @@ export function MediaFooter({ media }: MediaFooterProps) {
 
       switch (media.category) {
         case "anime":
-          res = await (elysia.borealis as any)
-            .anime({ animeId: media.id })
-            .refresh.post()
+          res = await (elysia.borealis as any).anime({ animeId: media.id }).refresh.post()
           break
         case "manga":
-          res = await (elysia.borealis as any)
-            .manga({ mangaId: media.id })
-            .refresh.post()
+          res = await (elysia.borealis as any).manga({ mangaId: media.id }).refresh.post()
           break
         case "tv":
-          res = await (elysia.borealis as any)
-            .tv({ tvId: media.id })
-            .refresh.post()
+          res = await (elysia.borealis as any).tv({ tvId: media.id }).refresh.post()
           break
         case "movies":
-          res = await (elysia.borealis as any)
-            .movies({ movieId: media.id })
-            .refresh.post()
+          res = await (elysia.borealis as any).movies({ movieId: media.id }).refresh.post()
           break
         case "games":
-          res = await (elysia.borealis as any)
-            .games({ gameId: media.id })
-            .refresh.post()
+          res = await (elysia.borealis as any).games({ gameId: media.id }).refresh.post()
           break
         case "books":
-          res = await (elysia.borealis as any)
-            .books({ bookId: media.id })
-            .refresh.post()
+          res = await (elysia.borealis as any).books({ bookId: media.id }).refresh.post()
           break
         case "music":
-          res = await (elysia.borealis as any)
-            .music({ musicId: media.id })
-            .refresh.post()
+          res = await (elysia.borealis as any).music({ musicId: media.id }).refresh.post()
           break
       }
 
       if (res?.error) {
-        const errorMsg =
-          typeof res.error.value === "object" && res.error.value?.message
-            ? res.error.value.message
-            : typeof res.error.value === "string"
-              ? res.error.value
-              : "Failed to queue refresh"
+        const errorMsg = typeof res.error.value === "object" && res.error.value?.message ? res.error.value.message : typeof res.error.value === "string" ? res.error.value : "Failed to queue refresh"
         toast.error(errorMsg)
       } else {
         toast.success(res?.data?.message || "Data refresh queued successfully")
@@ -327,38 +247,20 @@ export function MediaFooter({ media }: MediaFooterProps) {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               {dataSources.map((source) =>
                 source.external ? (
-                  <a
-                    key={source.key}
-                    href={source.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:underline"
-                  >
+                  <a key={source.key} href={source.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:underline">
                     <span>{source.name}</span>
-                    <IconExternalLink
-                      className="size-3 opacity-60"
-                      aria-hidden="true"
-                    />
+                    <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                   </a>
                 ) : (
-                  <Link
-                    key={source.key}
-                    href={source.href}
-                    className="inline-flex items-center gap-1 text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:underline"
-                  >
-                    <IconUser
-                      className="size-3 opacity-70"
-                      aria-hidden="true"
-                    />
+                  <Link key={source.key} href={source.href} className="inline-flex items-center gap-1 text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:underline">
+                    <IconUser className="size-3 opacity-70" aria-hidden="true" />
                     <span>{source.name}</span>
                   </Link>
                 )
               )}
             </div>
           ) : (
-            <span className="text-muted-foreground/70 italic">
-              External sources not linked
-            </span>
+            <span className="text-muted-foreground/70 italic">External sources not linked</span>
           )}
         </div>
 
@@ -366,13 +268,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
         <div className="flex shrink-0 flex-col items-start gap-2.5 sm:items-end">
           {media.category === "other"
             ? (user?.id === media.creatorId || isAdmin) && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onPress={() => setIsEditOtherOpen(true)}
-                  className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
-                >
+                <Button type="button" variant="outline" size="sm" onPress={() => setIsEditOtherOpen(true)} className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground">
                   <IconEdit className="size-3.5" aria-hidden="true" />
                   <span>Edit item</span>
                 </Button>
@@ -386,23 +282,15 @@ export function MediaFooter({ media }: MediaFooterProps) {
                   onPress={handleRefresh}
                   className="cursor-pointer gap-1.5 rounded-xl border-border/70 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
                 >
-                  <IconRefresh
-                    className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`}
-                    aria-hidden="true"
-                  />
+                  <IconRefresh className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} aria-hidden="true" />
                   <span>{isRefreshing ? "Refreshing..." : "Refresh data"}</span>
                 </Button>
               )}
 
           {updatedFormatted && (
-            <div
-              className="flex items-center gap-1.5 text-muted-foreground"
-              suppressHydrationWarning
-            >
+            <div className="flex items-center gap-1.5 text-muted-foreground" suppressHydrationWarning>
               <IconClock className="size-3.5" aria-hidden="true" />
-              <span suppressHydrationWarning>
-                Last updated: {updatedFormatted}
-              </span>
+              <span suppressHydrationWarning>Last updated: {updatedFormatted}</span>
             </div>
           )}
         </div>
@@ -414,13 +302,7 @@ export function MediaFooter({ media }: MediaFooterProps) {
           onOpenChange={setIsEditOtherOpen}
           editItem={media}
           onSuccess={() => router.refresh()}
-          onDeleted={() =>
-            router.push(
-              user?.id
-                ? `/borealis/lists/${user.id}/other`
-                : "/borealis/discover/other"
-            )
-          }
+          onDeleted={() => router.push(user?.id ? `/borealis/lists/${user.id}/other` : "/borealis/discover/other")}
         />
       )}
     </footer>

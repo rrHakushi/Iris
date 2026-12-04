@@ -36,9 +36,7 @@ export const EleuthiaBookmarksModel = {
     icon: t.Nullable(t.String({ description: "Icon name or URI" })),
     color: t.Nullable(t.String({ description: "Bookmark color code" })),
     pinned: t.Boolean({ description: "Whether bookmark is pinned" }),
-    appId: t.Nullable(
-      t.String({ description: "Associated Iris app/module ID" })
-    ),
+    appId: t.Nullable(t.String({ description: "Associated Iris app/module ID" })),
     group: t.Nullable(t.String({ description: "Group or folder name" })),
     order: t.Number({ description: "Sorting order value" }),
     createdAt: t.String({ description: "Creation ISO timestamp" }),
@@ -47,9 +45,7 @@ export const EleuthiaBookmarksModel = {
 
   // --- GET /eleuthia/bookmarks (Get user bookmarks - 10 per page default) ---
   listBookmarksQuery: t.Object({
-    page: t.Optional(
-      t.Number({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Number({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Number({
         default: 10,
@@ -58,12 +54,8 @@ export const EleuthiaBookmarksModel = {
         description: "Bookmarks per page",
       })
     ),
-    group: t.Optional(
-      t.String({ description: "Filter bookmarks by group/folder" })
-    ),
-    pinned: t.Optional(
-      t.Boolean({ description: "Filter bookmarks by pinned flag" })
-    ),
+    group: t.Optional(t.String({ description: "Filter bookmarks by group/folder" })),
+    pinned: t.Optional(t.Boolean({ description: "Filter bookmarks by pinned flag" })),
   }),
 
   listBookmarksResponse: t.Object({
@@ -84,9 +76,7 @@ export const EleuthiaBookmarksModel = {
         updatedAt: t.String(),
       })
     ),
-    groups: t.Optional(
-      t.Array(t.String({ description: "Unique group/folder names" }))
-    ),
+    groups: t.Optional(t.Array(t.String({ description: "Unique group/folder names" }))),
     pagination: PaginationMetaSchema,
   }),
 
@@ -141,14 +131,10 @@ export const EleuthiaBookmarksModel = {
     }),
     icon: t.Optional(t.Nullable(t.String({ description: "Icon identifier" }))),
     color: t.Optional(t.Nullable(t.String({ description: "Color hex code" }))),
-    pinned: t.Optional(
-      t.Boolean({ default: false, description: "Whether bookmark is pinned" })
-    ),
+    pinned: t.Optional(t.Boolean({ default: false, description: "Whether bookmark is pinned" })),
     appId: t.Optional(t.Nullable(t.String({ description: "App identifier" }))),
     group: t.Optional(t.Nullable(t.String({ description: "Group name" }))),
-    order: t.Optional(
-      t.Number({ default: 0, description: "Sort order position" })
-    ),
+    order: t.Optional(t.Number({ default: 0, description: "Sort order position" })),
   }),
 
   createBookmarkResponse: t.Object({
@@ -291,8 +277,7 @@ export const EleuthiaBookmarksModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -302,7 +287,5 @@ export const EleuthiaBookmarksModel = {
 } as const
 
 export type EleuthiaBookmarksModel = {
-  [k in keyof typeof EleuthiaBookmarksModel]: UnwrapSchema<
-    (typeof EleuthiaBookmarksModel)[k]
-  >
+  [k in keyof typeof EleuthiaBookmarksModel]: UnwrapSchema<(typeof EleuthiaBookmarksModel)[k]>
 }

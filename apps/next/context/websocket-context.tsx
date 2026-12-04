@@ -1,13 +1,6 @@
 "use client"
 
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  useMemo,
-} from "react"
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react"
 import { useSession } from "@/context/session-context"
 import { API_URL } from "@/lib/elysia"
 
@@ -26,10 +19,7 @@ export interface WebSocketContextValue {
   /** Authenticated user ID confirmed by the server over WebSocket */
   authenticatedUserId: string | null
   /** Subscribes to an event or channel. Returns an unsubscribe function. */
-  subscribe: (
-    eventOrChannel: string,
-    callback: WsSubscriptionCallback
-  ) => () => void
+  subscribe: (eventOrChannel: string, callback: WsSubscriptionCallback) => () => void
   /** Sends a raw or custom event over WebSocket */
   send: (typeOrEvent: string, data?: Record<string, unknown>) => void
   /** Connects or force-reconnects the WebSocket */
@@ -57,9 +47,7 @@ let globalIsConnecting = false
 
 // Global subscriber registries
 const globalListeners = new Map<string, Set<WsSubscriptionCallback>>()
-const connectionListeners = new Set<
-  (connected: boolean, userId: string | null) => void
->()
+const connectionListeners = new Set<(connected: boolean, userId: string | null) => void>()
 
 function notifyConnectionChange(connected: boolean, userId: string | null) {
   connectionListeners.forEach((cb) => {
@@ -122,10 +110,7 @@ function getWebSocketUrl(userId?: string | null): string {
   return `${protocol}//${url.host}/ws${query}`
 }
 
-function ensureWebSocketConnected(
-  userId: string | null | undefined,
-  force = false
-) {
+function ensureWebSocketConnected(userId: string | null | undefined, force = false) {
   if (typeof window === "undefined") return
 
   // Unauthenticated -> disconnect cleanly
@@ -151,13 +136,7 @@ function ensureWebSocketConnected(
   }
 
   // Already connected or actively establishing for the same user -> DO NOT DISCONNECT OR RECONNECT
-  if (
-    !force &&
-    globalWs &&
-    (globalWs.readyState === WebSocket.OPEN ||
-      globalWs.readyState === WebSocket.CONNECTING) &&
-    globalActiveUserId === userId
-  ) {
+  if (!force && globalWs && (globalWs.readyState === WebSocket.OPEN || globalWs.readyState === WebSocket.CONNECTING) && globalActiveUserId === userId) {
     if (globalWs.readyState === WebSocket.OPEN) {
       notifyConnectionChange(true, globalAuthenticatedUserId ?? userId)
     }
@@ -267,18 +246,11 @@ export function WebSocketProvider({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession()
   const userId = session?.user?.id
 
-  const [isConnected, setIsConnected] = useState<boolean>(
-    () => globalWs?.readyState === WebSocket.OPEN
-  )
-  const [authenticatedUserId, setAuthenticatedUserId] = useState<string | null>(
-    () => globalAuthenticatedUserId
-  )
+  const [isConnected, setIsConnected] = useState<boolean>(() => globalWs?.readyState === WebSocket.OPEN)
+  const [authenticatedUserId, setAuthenticatedUserId] = useState<string | null>(() => globalAuthenticatedUserId)
 
   useEffect(() => {
-    const handleConnectionUpdate = (
-      connected: boolean,
-      authUserId: string | null
-    ) => {
+    const handleConnectionUpdate = (connected: boolean, authUserId: string | null) => {
       setIsConnected(connected)
       setAuthenticatedUserId(authUserId)
     }
@@ -304,75 +276,56 @@ export function WebSocketProvider({ children }: { children: React.ReactNode }) {
     }
   }, [status, userId])
 
-  const subscribe = useCallback(
-    (
-      eventOrChannel: string,
-      callback: WsSubscriptionCallback
-    ): (() => void) => {
-      let set = globalListeners.get(eventOrChannel)
-      if (!set) {
-        set = new Set()
-        globalListeners.set(eventOrChannel, set)
+  const subscribe = useCallback((eventOrChannel: string, callback: WsSubscriptionCallback): (() => void) => {
+    let set = globalListeners.get(eventOrChannel)
+    if (!set) {
+      set = new Set()
+      globalListeners.set(eventOrChannel, set)
 
-        if (
-          globalWs?.readyState === WebSocket.OPEN &&
-          !eventOrChannel.includes(":") &&
-          eventOrChannel !== "*"
-        ) {
-          try {
-            globalWs.send(
-              JSON.stringify({ type: "subscribe", channel: eventOrChannel })
-            )
-          } catch {}
-        }
+      if (globalWs?.readyState === WebSocket.OPEN && !eventOrChannel.includes(":") && eventOrChannel !== "*") {
+        try {
+          globalWs.send(JSON.stringify({ type: "subscribe", channel: eventOrChannel }))
+        } catch {}
       }
-      set.add(callback)
+    }
+    set.add(callback)
 
-      return () => {
-        const currentSet = globalListeners.get(eventOrChannel)
-        if (currentSet) {
-          currentSet.delete(callback)
-          if (currentSet.size === 0) {
-            globalListeners.delete(eventOrChannel)
-            if (
-              globalWs?.readyState === WebSocket.OPEN &&
-              !eventOrChannel.includes(":") &&
-              eventOrChannel !== "*"
-            ) {
-              try {
-                globalWs.send(
-                  JSON.stringify({
-                    type: "unsubscribe",
-                    channel: eventOrChannel,
-                  })
-                )
-              } catch {}
-            }
+    return () => {
+      const currentSet = globalListeners.get(eventOrChannel)
+      if (currentSet) {
+        currentSet.delete(callback)
+        if (currentSet.size === 0) {
+          globalListeners.delete(eventOrChannel)
+          if (globalWs?.readyState === WebSocket.OPEN && !eventOrChannel.includes(":") && eventOrChannel !== "*") {
+            try {
+              globalWs.send(
+                JSON.stringify({
+                  type: "unsubscribe",
+                  channel: eventOrChannel,
+                })
+              )
+            } catch {}
           }
         }
       }
-    },
-    []
-  )
+    }
+  }, [])
 
-  const send = useCallback(
-    (typeOrEvent: string, data?: Record<string, unknown>) => {
-      if (globalWs?.readyState === WebSocket.OPEN) {
-        try {
-          globalWs.send(
-            JSON.stringify({
-              type: typeOrEvent,
-              event: typeOrEvent,
-              ...data,
-            })
-          )
-        } catch (e) {
-          console.warn("[WebSocket] Failed to send frame:", e)
-        }
+  const send = useCallback((typeOrEvent: string, data?: Record<string, unknown>) => {
+    if (globalWs?.readyState === WebSocket.OPEN) {
+      try {
+        globalWs.send(
+          JSON.stringify({
+            type: typeOrEvent,
+            event: typeOrEvent,
+            ...data,
+          })
+        )
+      } catch (e) {
+        console.warn("[WebSocket] Failed to send frame:", e)
       }
-    },
-    []
-  )
+    }
+  }, [])
 
   const reconnect = useCallback(
     (force = true) => {
@@ -393,11 +346,7 @@ export function WebSocketProvider({ children }: { children: React.ReactNode }) {
     [isConnected, authenticatedUserId, subscribe, send, reconnect]
   )
 
-  return (
-    <WebSocketContext.Provider value={contextValue}>
-      {children}
-    </WebSocketContext.Provider>
-  )
+  return <WebSocketContext.Provider value={contextValue}>{children}</WebSocketContext.Provider>
 }
 
 export function useWebSocket() {

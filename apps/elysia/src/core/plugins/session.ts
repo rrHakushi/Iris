@@ -2,46 +2,11 @@ import { Elysia } from "elysia"
 import { bearer } from "@elysia/bearer"
 import { prisma as defaultPrisma, toDate } from "@NamelessLiberty/db"
 import type { PrismaClient } from "@NamelessLiberty/db"
-import { CACHE_TTL, TIME } from "../../constants"
+import { CACHE_TTL, IS_TEST, TIME } from "../../constants"
 import { Unauthorized } from "../errors/http-errors"
 import { hashApiKey, verifyJwtToken } from "../utils/auth-crypto"
-import { cache } from "../utils/cache"
-
-export type DatabaseClient = PrismaClient
-
-export interface SessionUser {
-  id: string
-  username: string
-  email: string | null
-  permissions: number[]
-}
-
-interface CachedSessionUser {
-  id: string
-  username: string
-  email: string | null
-  permissions: number[]
-  passwordChangedAt: string | number | Date | null
-}
-
-interface CachedApiKeyRecord {
-  hash: string
-  expiresAt: number | null
-}
-
-function isTestMode(): boolean {
-  return Bun.env.BUN_ENV === "test" || Bun.env.NODE_ENV === "test"
-}
-
-export async function invalidateUserSessionCache(
-  userId: string
-): Promise<void> {
-  await cache.del(`session:user:${userId}`)
-}
-
-export async function invalidateApiKeyCache(keyId: string): Promise<void> {
-  await cache.del(`apikey:valid:${keyId}`)
-}
+import { cache, getCachedData, setCachedData } from "../utils/cache"
+import type { SessionUser, CachedApiKeyRecord } from "../types/session"
 
 export class Session {
   readonly isAuthenticated: boolean
@@ -66,8 +31,7 @@ export class Session {
   }
 }
 
-function extractSessionCookie(cookieHeader: string | null): string | null {
-  if (!cookieHeader) return null
+function extractSessionCookie(cookieHeader: string): string | null {
   const parts = cookieHeader.split(";")
   for (const part of parts) {
     const trimmed = part.trim()
@@ -82,63 +46,41 @@ function extractSessionCookie(cookieHeader: string | null): string | null {
   return null
 }
 
-async function getCachedSessionUser(
-  userId: string,
-  prisma: DatabaseClient
-): Promise<CachedSessionUser | null> {
-  const fetcher = async (): Promise<CachedSessionUser | null> => {
-    const dbUser = await prisma.orm.public.User.select(
-      "id",
-      "username",
-      "email",
-      "permissions",
-      "passwordChangedAt"
-    ).first({ id: userId })
-    if (!dbUser) return null
-    return {
-      id: dbUser.id,
-      username: dbUser.username,
-      email: dbUser.email,
-      permissions: [...dbUser.permissions],
-      passwordChangedAt: dbUser.passwordChangedAt ?? null,
-    }
+async function getUserSession(userId: string, prisma: DatabaseClient): Promise<SessionUser | null> {
+  let user: SessionUser | null = await getCachedData(`session:user:${userId}`)
+  if (user) return user
+
+  const dbUser = await prisma.orm.public.User.select("id", "username", "email", "permissions", "passwordChangedAt").first({ id: userId })
+  if (!dbUser) return null
+
+  user = {
+    id: dbUser.id,
+    username: dbUser.username,
+    email: dbUser.email,
+    permissions: [...dbUser.permissions],
+    passwordChangedAt: dbUser.passwordChangedAt ?? null,
   }
 
-  if (isTestMode()) {
-    return await fetcher()
-  }
+  await setCachedData(`session:user:${userId}`, user, CACHE_TTL.SESSION_USER_SECONDS)
 
-  return await cache.getOrSet(
-    `session:user:${userId}`,
-    fetcher,
-    CACHE_TTL.SESSION_USER_SECONDS
-  )
+  return user
 }
 
-async function getCachedApiKeyRecord(
-  keyId: string,
-  prisma: DatabaseClient
-): Promise<CachedApiKeyRecord | null> {
-  const fetcher = async (): Promise<CachedApiKeyRecord | null> => {
-    const rec = await prisma.orm.public.ApiKey.where({ id: keyId })
-      .select("id", "hash", "expiresAt")
-      .first()
-    if (!rec) return null
-    return {
-      hash: rec.hash,
-      expiresAt: rec.expiresAt ? toDate(rec.expiresAt).getTime() : null,
-    }
+async function getApiKey(keyId: string, prisma: DatabaseClient): Promise<CachedApiKeyRecord | null> {
+  let key: CachedApiKeyRecord | null = await getCachedData(`apikeys:${keyId}`)
+  if (key) return key
+
+  const dbKey = await prisma.orm.public.ApiKey.where({ id: keyId }).select("hash", "expiresAt").first()
+  if (!dbKey) return null
+
+  key = {
+    hash: dbKey.hash,
+    expiresAt: dbKey.expiresAt ? toDate(dbKey.expiresAt) : null,
   }
 
-  if (isTestMode()) {
-    return await fetcher()
-  }
+  await setCachedData(`apikeys:${keyId}`, key, CACHE_TTL.SESSION_APIKEY_SECONDS)
 
-  return await cache.getOrSet(
-    `apikey:valid:${keyId}`,
-    fetcher,
-    CACHE_TTL.FIVE_MINUTES_SECONDS
-  )
+  return key
 }
 
 /**
@@ -150,63 +92,33 @@ async function getCachedApiKeyRecord(
  * 3. Signed JWT API Key (`x-api-key`, `apikey`, `x-api`, `Authorization: ApiKey <jwt>`, or Bearer)
  * 4. OAuth 2.0 Access Token (`Authorization: Bearer <oauth_token>`)
  */
-function extractRequestCredentials(
-  request: Request,
-  injectedBearer?: string,
-  injectedSessionCookie?: string
-): {
+function extractRequestCredentials(request: Request): {
   rawToken: string | null
   fromBearerOrCookie: boolean
   candidateJwt: string | null
 } {
   const authHeader = request.headers.get("authorization")
-  let rawToken: string | null = null
-  let fromBearerOrCookie = false
 
-  if (injectedBearer && injectedBearer.trim().length > 0) {
-    rawToken = injectedBearer.trim()
-    fromBearerOrCookie = true
-  } else if (authHeader?.startsWith("Bearer ")) {
-    rawToken = authHeader.slice("Bearer ".length).trim()
-    fromBearerOrCookie = true
-  }
-
-  if (!rawToken) {
-    if (injectedSessionCookie && injectedSessionCookie.trim().length > 0) {
-      rawToken = injectedSessionCookie.trim()
-      fromBearerOrCookie = true
-    } else {
-      const cookieToken = extractSessionCookie(request.headers.get("cookie"))
-      if (cookieToken) {
-        rawToken = cookieToken
-        fromBearerOrCookie = true
-      }
-    }
-  }
+  const rawToken =
+    (authHeader?.startsWith("Bearer ") ? authHeader.slice("Bearer ".length).trim() : null) ||
+    extractSessionCookie(request.headers.get("cookie")!) ||
+    null
 
   const apiKeyHeader =
-    request.headers.get("x-api-key") ||
-    request.headers.get("apikey") ||
-    request.headers.get("x-api") ||
-    (authHeader?.startsWith("ApiKey ")
-      ? authHeader.slice("ApiKey ".length).trim()
-      : null)
+    request.headers.get("x-api-key") ??
+    request.headers.get("apikey") ??
+    request.headers.get("x-api") ??
+    (authHeader?.startsWith("ApiKey ") ? authHeader.slice("ApiKey ".length) : null)
 
   return {
     rawToken,
-    fromBearerOrCookie,
+    fromBearerOrCookie: Boolean(rawToken),
     candidateJwt: rawToken || apiKeyHeader?.trim() || null,
   }
 }
 
-export async function resolveSessionFromRequest(
-  request: Request,
-  prisma: DatabaseClient = defaultPrisma,
-  injectedBearer?: string,
-  injectedSessionCookie?: string
-): Promise<{ user: SessionUser | null; token: string | null }> {
-  const { rawToken, fromBearerOrCookie, candidateJwt } =
-    extractRequestCredentials(request, injectedBearer, injectedSessionCookie)
+export async function resolveSessionFromRequest(request: Request, prisma: DatabaseClient = defaultPrisma): Promise<{ user: SessionUser | null; token: string | null }> {
+  const { rawToken, fromBearerOrCookie, candidateJwt } = extractRequestCredentials(request)
 
   if (candidateJwt) {
     try {
@@ -216,22 +128,13 @@ export async function resolveSessionFromRequest(
         // Signed API Key JWT
         if (payload.type === "apikey" && typeof payload.keyId === "string") {
           const cachedKey = await getCachedApiKeyRecord(payload.keyId, prisma)
-          if (
-            cachedKey &&
-            cachedKey.hash === hashApiKey(candidateJwt) &&
-            (!cachedKey.expiresAt || cachedKey.expiresAt > Date.now())
-          ) {
+          if (cachedKey && cachedKey.hash === hashApiKey(candidateJwt) && (!cachedKey.expiresAt || cachedKey.expiresAt > Date.now())) {
             return {
               user: {
                 id: String(payload.id),
                 username: String(payload.username ?? "").trim(),
-                email:
-                  typeof payload.email === "string" && payload.email.length > 0
-                    ? payload.email
-                    : null,
-                permissions: Array.isArray(payload.permissions)
-                  ? [...payload.permissions]
-                  : [],
+                email: typeof payload.email === "string" && payload.email.length > 0 ? payload.email : null,
+                permissions: Array.isArray(payload.permissions) ? [...payload.permissions] : [],
               },
               token: null,
             }
@@ -245,9 +148,7 @@ export async function resolveSessionFromRequest(
           if (dbUser) {
             let isRevoked = false
             if (dbUser.passwordChangedAt && typeof payload.iat === "number") {
-              const pwdChangedSeconds = Math.floor(
-                toDate(dbUser.passwordChangedAt).getTime() / TIME.MS_PER_SECOND
-              )
+              const pwdChangedSeconds = Math.floor(toDate(dbUser.passwordChangedAt).getTime() / TIME.MS_PER_SECOND)
               if (payload.iat < pwdChangedSeconds) {
                 isRevoked = true
               }
@@ -278,17 +179,10 @@ export async function resolveSessionFromRequest(
         const oauthToken = await prisma.orm.public.OAuthAccessToken.where({
           token: rawToken,
         })
-          .include("user", (u) =>
-            u.select("id", "username", "email", "permissions")
-          )
+          .include("user", (u) => u.select("id", "username", "email", "permissions"))
           .first()
 
-        if (
-          oauthToken &&
-          oauthToken.user &&
-          !oauthToken.revokedAt &&
-          toDate(oauthToken.expiresAt).getTime() > Date.now()
-        ) {
+        if (oauthToken && oauthToken.user && !oauthToken.revokedAt && toDate(oauthToken.expiresAt).getTime() > Date.now()) {
           return {
             user: {
               id: oauthToken.user.id,
@@ -312,16 +206,25 @@ export interface SessionPluginOptions {
   prisma?: DatabaseClient
 }
 
+const skippedRequests = new WeakSet<Request>()
+
 function createSessionPlugin(prismaClient: DatabaseClient = defaultPrisma) {
   return new Elysia({ name: "iris-session" })
     .use(bearer())
-    .derive("global", async ({ request, bearer: bearerToken, cookie }) => {
-      const { user, token } = await resolveSessionFromRequest(
-        request,
-        prismaClient,
-        bearerToken,
-        cookie?.session?.value as string | undefined
-      )
+    .macro({
+      skipSession: {
+        transform({ request }) {
+          skippedRequests.add(request)
+        },
+      },
+    })
+    .derive("plugin", async ({ request, bearer: bearerToken, cookie }) => {
+      if (skippedRequests.has(request)) {
+        return {
+          session: new Session(null, null),
+        }
+      }
+      const { user, token } = await resolveSessionFromRequest(request, prismaClient, bearerToken, cookie?.session?.value as string | undefined)
       return {
         session: new Session(user, token),
       }
@@ -331,8 +234,11 @@ function createSessionPlugin(prismaClient: DatabaseClient = defaultPrisma) {
 const sharedSessionPlugin = createSessionPlugin(defaultPrisma)
 
 /**
- * Elysia session plugin providing request-scoped session resolution.
+ * Elysia session plugin providing plugin-scoped session resolution.
  * Reuses a singleton plugin instance when called without custom options.
+ *
+ * Scoped to `"plugin"` so it only runs on controllers that `.use(session())`.
+ * Individual routes in the same controller can opt out via `{ skipSession: true }`.
  */
 export const session = (options?: SessionPluginOptions) => {
   if (options?.prisma && options.prisma !== defaultPrisma) {

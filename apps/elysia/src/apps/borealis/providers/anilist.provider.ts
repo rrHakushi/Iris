@@ -1,7 +1,6 @@
 import { BOREALIS_PROVIDERS, TIME, BOREALIS_LIMITS } from "../constants"
-import { HTTP_STATUS } from "../../../constants"
+import { API_URLS, HTTP_STATUS } from "../../../constants"
 import { BaseMediaProvider } from "../_shared/base-provider"
-
 
 const ANIME_DETAILS_QUERY = `
       query GetAnimeDetails($id: Int) {
@@ -682,7 +681,7 @@ export class AniListProvider extends BaseMediaProvider {
   constructor() {
     super("AniList")
   }
-  private readonly endpoint = "https://graphql.anilist.co"
+  private readonly endpoint = API_URLS.anilistGraphql
   private lastRequestTime = 0
   private readonly minDelayMs = BOREALIS_PROVIDERS.ANILIST_DELAY_MS // ~30 requests/min safe pacing (AniList degraded rate limit)
   private rateLimitRemaining: number = BOREALIS_PROVIDERS.ANILIST_RATE_LIMIT
@@ -704,7 +703,7 @@ export class AniListProvider extends BaseMediaProvider {
     }
 
     try {
-      const res = await fetch("https://anilist.co/api/v2/oauth/token", {
+      const res = await fetch(API_URLS.anilistOAuthToken, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -724,10 +723,7 @@ export class AniListProvider extends BaseMediaProvider {
         }
         if (data.access_token) {
           this.appToken = data.access_token
-          this.tokenExpiresAt =
-            now +
-            (data.expires_in || TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY) *
-              TIME.MS_PER_SECOND
+          this.tokenExpiresAt = now + (data.expires_in || TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY) * TIME.MS_PER_SECOND
           return this.appToken
         }
       }
@@ -749,23 +745,13 @@ export class AniListProvider extends BaseMediaProvider {
 
     const currentNow = Date.now()
     if (this.rateLimitRemaining <= 2 && this.rateLimitResetTimestamp > 0) {
-      const waitMs = Math.max(
-        0,
-        this.rateLimitResetTimestamp * TIME.MS_PER_SECOND -
-          currentNow +
-          TIME.MS_PER_SECOND
-      )
+      const waitMs = Math.max(0, this.rateLimitResetTimestamp * TIME.MS_PER_SECOND - currentNow + TIME.MS_PER_SECOND)
       if (waitMs > 0 && waitMs < TIME.MS_PER_MINUTE * 2) {
         const sec = (waitMs / TIME.MS_PER_SECOND).toFixed(1)
         const now2 = Date.now()
-        if (
-          now2 - this.last429LogTime >
-          BOREALIS_PROVIDERS.ANILIST_DELAY_MS * 2
-        ) {
+        if (now2 - this.last429LogTime > BOREALIS_PROVIDERS.ANILIST_DELAY_MS * 2) {
           this.last429LogTime = now2
-          console.warn(
-            `AniList threshold reached (remaining: ${this.rateLimitRemaining}). Pausing for ${sec}s...`
-          )
+          console.warn(`AniList threshold reached (remaining: ${this.rateLimitRemaining}). Pausing for ${sec}s...`)
         }
         await new Promise((r) => setTimeout(r, waitMs))
       }
@@ -777,10 +763,7 @@ export class AniListProvider extends BaseMediaProvider {
     }
   }
 
-  private async executeGraphQL<T>(
-    query: string,
-    variables: Record<string, unknown>
-  ): Promise<T> {
+  private async executeGraphQL<T>(query: string, variables: Record<string, unknown>): Promise<T> {
     const queuePromise = this.requestQueue.then(async () => {
       return await this.performGraphQLRequest<T>(query, variables)
     })
@@ -792,10 +775,7 @@ export class AniListProvider extends BaseMediaProvider {
     return queuePromise
   }
 
-  private async performGraphQLRequest<T>(
-    query: string,
-    variables: Record<string, unknown>
-  ): Promise<T> {
+  private async performGraphQLRequest<T>(query: string, variables: Record<string, unknown>): Promise<T> {
     await this.waitForRateLimit()
 
     const headers: Record<string, string> = {
@@ -829,8 +809,7 @@ export class AniListProvider extends BaseMediaProvider {
     }
 
     if (res.status === HTTP_STATUS.TOO_MANY_REQUESTS) {
-      const retryAfter =
-        Number(res.headers.get("Retry-After")) || TIME.SECONDS_PER_MINUTE
+      const retryAfter = Number(res.headers.get("Retry-After")) || TIME.SECONDS_PER_MINUTE
       this.pauseUntil = Date.now() + retryAfter * TIME.MS_PER_SECOND
       console.warn(`AniList HTTP 429. Pausing for ${retryAfter}s...`)
       await new Promise((r) => setTimeout(r, retryAfter * TIME.MS_PER_SECOND))
@@ -847,9 +826,7 @@ export class AniListProvider extends BaseMediaProvider {
       errors?: Array<{ message: string }>
     }
     if (json.errors && json.errors.length > 0) {
-      throw new Error(
-        `AniList GraphQL Error: ${json.errors[0]?.message || "Unknown error"}`
-      )
+      throw new Error(`AniList GraphQL Error: ${json.errors[0]?.message || "Unknown error"}`)
     }
 
     if (!json.data) {
@@ -862,10 +839,7 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for anime by title/query and returns minimal search preview items.
    */
-  async searchAnime(
-    query: string,
-    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
-  ): Promise<AniListAnimeSearchPreview[]> {
+  async searchAnime(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<AniListAnimeSearchPreview[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -904,9 +878,7 @@ export class AniListProvider extends BaseMediaProvider {
 
       return data.Page?.media || []
     } catch (err) {
-      console.error(
-        `searchAnime failed: ${err instanceof Error ? err.message : String(err)}`
-      )
+      console.error(`searchAnime failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
@@ -914,10 +886,7 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for manga by title/query and returns minimal search preview items.
    */
-  async searchManga(
-    query: string,
-    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
-  ): Promise<AniListMangaSearchPreview[]> {
+  async searchManga(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<AniListMangaSearchPreview[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -957,9 +926,7 @@ export class AniListProvider extends BaseMediaProvider {
 
       return data.Page?.media || []
     } catch (err) {
-      console.error(
-        `searchManga failed: ${err instanceof Error ? err.message : String(err)}`
-      )
+      console.error(`searchManga failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
@@ -970,10 +937,7 @@ export class AniListProvider extends BaseMediaProvider {
   async fetchAnime(anilistId: number): Promise<AniListAnimePayload> {
     const query = ANIME_DETAILS_QUERY
 
-    const data = await this.executeGraphQL<{ Media: AniListAnimePayload }>(
-      query,
-      { id: anilistId }
-    )
+    const data = await this.executeGraphQL<{ Media: AniListAnimePayload }>(query, { id: anilistId })
     return data.Media
   }
 
@@ -983,19 +947,14 @@ export class AniListProvider extends BaseMediaProvider {
   async fetchManga(anilistId: number): Promise<AniListMangaPayload> {
     const query = MANGA_DETAILS_QUERY
 
-    const data = await this.executeGraphQL<{ Media: AniListMangaPayload }>(
-      query,
-      { id: anilistId }
-    )
+    const data = await this.executeGraphQL<{ Media: AniListMangaPayload }>(query, { id: anilistId })
     return data.Media
   }
 
   /**
    * Fetches character details from AniList by ID with medium & large images.
    */
-  async fetchCharacter(
-    anilistId: number
-  ): Promise<AniListCharacterPayload | null> {
+  async fetchCharacter(anilistId: number): Promise<AniListCharacterPayload | null> {
     const query = `
       query GetCharacterDetails($id: Int) {
         Character(id: $id) {
@@ -1044,9 +1003,7 @@ export class AniListProvider extends BaseMediaProvider {
       }>(query, { id: anilistId })
       return data.Character || null
     } catch (err) {
-      console.error(
-        `fetchCharacter failed for AniList #${anilistId}: ${err instanceof Error ? err.message : String(err)}`
-      )
+      console.error(`fetchCharacter failed for AniList #${anilistId}: ${err instanceof Error ? err.message : String(err)}`)
       return null
     }
   }
@@ -1054,10 +1011,7 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for characters by name/query with medium & large images.
    */
-  async searchCharacters(
-    query: string,
-    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
-  ): Promise<AniListCharacterPayload[]> {
+  async searchCharacters(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<AniListCharacterPayload[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -1108,9 +1062,7 @@ export class AniListProvider extends BaseMediaProvider {
 
       return data.Page?.characters || []
     } catch (err) {
-      console.error(
-        `searchCharacters failed: ${err instanceof Error ? err.message : String(err)}`
-      )
+      console.error(`searchCharacters failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
@@ -1161,15 +1113,10 @@ export class AniListProvider extends BaseMediaProvider {
     `
 
     try {
-      const data = await this.executeGraphQL<{ Staff?: AniListStaffPayload }>(
-        query,
-        { id: anilistId }
-      )
+      const data = await this.executeGraphQL<{ Staff?: AniListStaffPayload }>(query, { id: anilistId })
       return data.Staff || null
     } catch (err) {
-      console.error(
-        `fetchStaff failed for AniList #${anilistId}: ${err instanceof Error ? err.message : String(err)}`
-      )
+      console.error(`fetchStaff failed for AniList #${anilistId}: ${err instanceof Error ? err.message : String(err)}`)
       return null
     }
   }
@@ -1177,10 +1124,7 @@ export class AniListProvider extends BaseMediaProvider {
   /**
    * Searches AniList for staff/people by name/query with medium & large images.
    */
-  async searchStaff(
-    query: string,
-    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
-  ): Promise<AniListStaffPayload[]> {
+  async searchStaff(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<AniListStaffPayload[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -1230,9 +1174,7 @@ export class AniListProvider extends BaseMediaProvider {
 
       return data.Page?.staff || []
     } catch (err) {
-      console.error(
-        `searchStaff failed: ${err instanceof Error ? err.message : String(err)}`
-      )
+      console.error(`searchStaff failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }

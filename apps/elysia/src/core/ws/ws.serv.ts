@@ -1,5 +1,5 @@
+import { IS_TEST } from "../../constants"
 import { verifyJwtToken } from "../utils/auth-crypto"
-
 
 export interface IrisWebSocket {
   send(data: string, compress?: boolean): unknown
@@ -161,12 +161,7 @@ export class WsServ {
   /**
    * Sends an event payload to a single specific WebSocket connection.
    */
-  public send(
-    ws: IrisWebSocket,
-    event: string,
-    data: unknown,
-    channel?: string
-  ): void {
+  public send(ws: IrisWebSocket, event: string, data: unknown, channel?: string): void {
     try {
       const payload: WsMessagePayload = {
         event,
@@ -206,12 +201,7 @@ export class WsServ {
   /**
    * Broadcasts an event to all subscribers of a channel.
    */
-  public broadcastChannel(
-    channel: string,
-    event: string,
-    data: unknown,
-    excludeWs?: IrisWebSocket
-  ): void {
+  public broadcastChannel(channel: string, event: string, data: unknown, excludeWs?: IrisWebSocket): void {
     const subscribers = this.channelSubscriptions.get(channel)
     if (!subscribers || subscribers.size === 0) return
 
@@ -255,10 +245,7 @@ export class WsServ {
   /**
    * Handles incoming message frames from clients.
    */
-  public async handleMessage(
-    ws: IrisWebSocket,
-    rawMessage: unknown
-  ): Promise<void> {
+  public async handleMessage(ws: IrisWebSocket, rawMessage: unknown): Promise<void> {
     try {
       let parsed: unknown = rawMessage
       if (typeof rawMessage === "string") {
@@ -270,11 +257,7 @@ export class WsServ {
       const msg = parsed as Record<string, unknown>
 
       // Authenticate via signed JWT token frame (or mock userId in test mode)
-      if (
-        msg.type === "auth" &&
-        typeof msg.userId === "string" &&
-        Bun.env.BUN_ENV === "test"
-      ) {
+      if (msg.type === "auth" && typeof msg.userId === "string" && IS_TEST) {
         const uid = msg.userId.trim()
         const conn = (ws as unknown as { raw?: IrisWebSocket }).raw ?? ws
         this.register(conn, uid)
@@ -282,11 +265,7 @@ export class WsServ {
         return
       }
 
-      if (
-        msg.type === "auth" &&
-        typeof msg.token === "string" &&
-        msg.token.trim().length > 0
-      ) {
+      if (msg.type === "auth" && typeof msg.token === "string" && msg.token.trim().length > 0) {
         if (Bun.env.JWT_SECRET) {
           try {
             const payload = await verifyJwtToken(msg.token.trim())

@@ -11,9 +11,7 @@ export class EventHandler extends Handler {
 
   public async loadEvents() {
     const glob = new Bun.Glob("src/events/**/*.{js,ts}")
-    const files = Array.from(glob.scanSync({ cwd: process.cwd() })).map(
-      (filepath) => path.resolve(filepath)
-    )
+    const files = Array.from(glob.scanSync({ cwd: process.cwd() })).map((filepath) => path.resolve(filepath))
 
     await Promise.all(
       files.map(async (file: string) => {
@@ -24,9 +22,7 @@ export class EventHandler extends Handler {
           if (!event.enabled) return
 
           if (!event.name) {
-            this.logger.error(
-              `Event: ${path.basename(file)} does not have a name`
-            )
+            this.logger.error(`Event: ${path.basename(file)} does not have a name`)
             return
           }
           const execute = (...args: any) => event.eventExecute(...args)

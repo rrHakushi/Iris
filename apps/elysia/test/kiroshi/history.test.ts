@@ -44,33 +44,14 @@ function setupPrismaMock() {
     },
   ]
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).searchHistory!.findMany = async ({ where, orderBy, take }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).searchHistory!.findMany = async ({ where, orderBy, take }) => {
     let result = mockHistories.filter((h) => {
       if (where.userId && h.userId !== where.userId) return false
-      if (
-        where.createdAt?.gte &&
-        h.createdAt.getTime() < where.createdAt.gte.getTime()
-      ) {
+      if (where.createdAt?.gte && h.createdAt.getTime() < where.createdAt.gte.getTime()) {
         return false
       }
       return true
@@ -87,15 +68,7 @@ function setupPrismaMock() {
     return result
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).searchHistory!.deleteMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).searchHistory!.deleteMany = async ({ where }) => {
     const initialLen = mockHistories.length
     mockHistories = mockHistories.filter((h) => {
       if (where.userId && h.userId !== where.userId) return true
@@ -154,9 +127,7 @@ describe("Comprehensive Kiroshi Search History Test Suite", () => {
 
   describe("GET /kiroshi/history", () => {
     it("fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/kiroshi/history", { method: "GET" })
-      )
+      const res = await app.handle(new Request("http://localhost/kiroshi/history", { method: "GET" }))
       expect(res.status).toBe(401)
     })
 
@@ -196,10 +167,7 @@ describe("Comprehensive Kiroshi Search History Test Suite", () => {
         {
           id: "sh_3",
           userId: ALICE_ID,
-          encryptedQuery: encryptConnectionData(
-            "bun runtime benchmarks",
-            ALICE_ID
-          ),
+          encryptedQuery: encryptConnectionData("bun runtime benchmarks", ALICE_ID),
           category: "it",
           createdAt: t2,
         },
@@ -355,9 +323,7 @@ describe("Comprehensive Kiroshi Search History Test Suite", () => {
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(
-        mockHistories.find((h) => h.id === "h_alice_target")
-      ).toBeUndefined()
+      expect(mockHistories.find((h) => h.id === "h_alice_target")).toBeUndefined()
     })
   })
 })

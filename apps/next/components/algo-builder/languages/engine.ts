@@ -1,9 +1,6 @@
 import type { AlgoLanguageConfig, AlgoToken, SyntaxDiagnostic } from "./types"
 
-export function tokenizeAlgoLine(
-  line: string,
-  config: AlgoLanguageConfig
-): AlgoToken[] {
+export function tokenizeAlgoLine(line: string, config: AlgoLanguageConfig): AlgoToken[] {
   const tokens: AlgoToken[] = []
   let i = 0
 
@@ -16,12 +13,8 @@ export function tokenizeAlgoLine(
 
     // Block comment inline
     if (config.blockComment && line.startsWith(config.blockComment[0], i)) {
-      const endIdx = line.indexOf(
-        config.blockComment[1],
-        i + config.blockComment[0].length
-      )
-      const end =
-        endIdx === -1 ? line.length : endIdx + config.blockComment[1].length
+      const endIdx = line.indexOf(config.blockComment[1], i + config.blockComment[0].length)
+      const end = endIdx === -1 ? line.length : endIdx + config.blockComment[1].length
       tokens.push({ kind: "comment", value: line.slice(i, end) })
       i = end
       continue
@@ -119,9 +112,7 @@ export function tokenizeAlgoLine(
 
     // Numbers
     if (/[0-9]/.test(ch)) {
-      const match = line
-        .slice(i)
-        .match(/^(?:0x[0-9a-fA-F_]+|0b[01_]+|[0-9][0-9_]*(?:\.[0-9_]+)?)/)
+      const match = line.slice(i).match(/^(?:0x[0-9a-fA-F_]+|0b[01_]+|[0-9][0-9_]*(?:\.[0-9_]+)?)/)
       if (match) {
         tokens.push({ kind: "number", value: match[0] })
         i += match[0].length
@@ -134,13 +125,7 @@ export function tokenizeAlgoLine(
       const match = line.slice(i).match(/^[A-Za-z_$][A-Za-z0-9_$]*/)
       if (match) {
         const word = match[0]
-        const kind = config.keywords.has(word)
-          ? "keyword"
-          : config.types.has(word)
-            ? "type"
-            : config.builtins.has(word)
-              ? "builtin"
-              : "plain"
+        const kind = config.keywords.has(word) ? "keyword" : config.types.has(word) ? "type" : config.builtins.has(word) ? "builtin" : "plain"
         tokens.push({ kind, value: word })
         i += word.length
         continue
@@ -149,11 +134,7 @@ export function tokenizeAlgoLine(
 
     // Operators
     if (/[=+\-*/%<>!&|^~?:]/.test(ch)) {
-      const match = line
-        .slice(i)
-        .match(
-          /^(?:===|!==|==|!=|<=|>=|=>|->|&&|\|\||\?\?|\+\+|--|[=+\-*/%<>!&|^~?:])/
-        )
+      const match = line.slice(i).match(/^(?:===|!==|==|!=|<=|>=|=>|->|&&|\|\||\?\?|\+\+|--|[=+\-*/%<>!&|^~?:])/)
       if (match) {
         tokens.push({ kind: "operator", value: match[0] })
         i += match[0].length
@@ -182,10 +163,7 @@ export function tokenizeAlgoLine(
   return tokens
 }
 
-export function checkAlgoSyntaxWithConfig(
-  code: string,
-  config: AlgoLanguageConfig
-): SyntaxDiagnostic[] {
+export function checkAlgoSyntaxWithConfig(code: string, config: AlgoLanguageConfig): SyntaxDiagnostic[] {
   const diagnostics: SyntaxDiagnostic[] = []
   if (!code.trim()) return diagnostics
 
@@ -251,11 +229,7 @@ export function checkAlgoSyntaxWithConfig(
         continue
       }
 
-      if (
-        ch === '"' ||
-        ch === "'" ||
-        (ch === "`" && config.supportsBacktickString)
-      ) {
+      if (ch === '"' || ch === "'" || (ch === "`" && config.supportsBacktickString)) {
         inString = ch
         stringStartCol = col
         continue

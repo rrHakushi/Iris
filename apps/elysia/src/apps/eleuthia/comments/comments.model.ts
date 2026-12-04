@@ -34,8 +34,7 @@ export const EleuthiaCommentsModel = {
     }),
     mediaType: t.String({
       minLength: 1,
-      description:
-        "Media domain type (anime, manga, movie, tv, game, book, music)",
+      description: "Media domain type (anime, manga, movie, tv, game, book, music)",
     }),
   }),
 
@@ -61,13 +60,9 @@ export const EleuthiaCommentsModel = {
   authorPreview: t.Object({
     id: t.String({ description: "Author user ID (UUID)" }),
     username: t.String({ description: "Author username" }),
-    displayName: t.Nullable(
-      t.String({ description: "Author custom display name" })
-    ),
+    displayName: t.Nullable(t.String({ description: "Author custom display name" })),
     avatarUrl: t.Nullable(t.String({ description: "Author avatar image URL" })),
-    avatarFrame: t.Nullable(
-      t.String({ description: "Author avatar frame URL" })
-    ),
+    avatarFrame: t.Nullable(t.String({ description: "Author avatar frame URL" })),
     bannerUrl: t.Nullable(t.String({ description: "Author banner image URL" })),
   }),
 
@@ -135,9 +130,7 @@ export const EleuthiaCommentsModel = {
 
   // --- Query Schema for Comments (10 per page default) ---
   listCommentsQuery: t.Object({
-    page: t.Optional(
-      t.Number({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Number({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Number({
         default: 10,
@@ -372,8 +365,7 @@ export const EleuthiaCommentsModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -383,7 +375,5 @@ export const EleuthiaCommentsModel = {
 } as const
 
 export type EleuthiaCommentsModel = {
-  [k in keyof typeof EleuthiaCommentsModel]: UnwrapSchema<
-    (typeof EleuthiaCommentsModel)[k]
-  >
+  [k in keyof typeof EleuthiaCommentsModel]: UnwrapSchema<(typeof EleuthiaCommentsModel)[k]>
 }

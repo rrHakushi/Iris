@@ -1,19 +1,7 @@
-import {
-  ActionRowBuilder,
-  ComponentType,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-  StringSelectMenuBuilder,
-} from "discord.js"
+import { ActionRowBuilder, ComponentType, ChatInputCommandInteraction, EmbedBuilder, MessageFlags, StringSelectMenuBuilder } from "discord.js"
 import { SubCommand } from "../../structures/SubCommand"
 import { client } from "../../index"
-import {
-  fetchElysiaJson,
-  getWebBaseUrl,
-  isValidHttpUrl,
-  resolveEleuthiaTarget,
-} from "../../utils/eleuthia"
+import { fetchElysiaJson, getWebBaseUrl, isValidHttpUrl, resolveEleuthiaTarget } from "../../utils/eleuthia"
 
 interface CombinedOverview {
   totalTitles: number
@@ -90,22 +78,16 @@ View a user's Eleuthia media statistics (Overview + per-media tabs).
     })
   }
 
-  public async slashCommandExecute(
-    interaction: ChatInputCommandInteraction
-  ): Promise<void> {
+  public async slashCommandExecute(interaction: ChatInputCommandInteraction): Promise<void> {
     const target = await resolveEleuthiaTarget(interaction)
     if (!target) return
 
     await interaction.deferReply()
 
-    const combined = await fetchElysiaJson<CombinedStatsResponse>(
-      `/borealis/lists/stats?userId=${encodeURIComponent(target.eleuthiaUserId)}`
-    )
+    const combined = await fetchElysiaJson<CombinedStatsResponse>(`/borealis/lists/stats?userId=${encodeURIComponent(target.eleuthiaUserId)}`)
 
     const webBase = getWebBaseUrl()
-    const statsUrl = webBase
-      ? `${webBase}/eleuthia/users/${target.eleuthiaUserId}?tab=stats`
-      : null
+    const statsUrl = webBase ? `${webBase}/eleuthia/users/${target.eleuthiaUserId}?tab=stats` : null
 
     if (!combined?.data?.overview) {
       const errorEmbed = new EmbedBuilder()
@@ -137,27 +119,16 @@ View a user's Eleuthia media statistics (Overview + per-media tabs).
       return
     }
 
-    const breakdown = (combined.data.mediaBreakdown || []).filter(
-      (item) => (item.totalCount ?? item.count ?? 0) > 0
-    )
+    const breakdown = (combined.data.mediaBreakdown || []).filter((item) => (item.totalCount ?? item.count ?? 0) > 0)
 
-    const tabKeys = [
-      "ALL",
-      ...breakdown
-        .map((b) => b.mediaType.toLowerCase())
-        .filter((k) => MEDIA_ENDPOINTS[k]),
-    ]
+    const tabKeys = ["ALL", ...breakdown.map((b) => b.mediaType.toLowerCase()).filter((k) => MEDIA_ENDPOINTS[k])]
 
     const mediaCache = new Map<string, MediaStatsResponse["data"]>()
     let selectedTab = "ALL"
 
     const buildOverviewEmbed = () => {
-      const hoursConsumed =
-        Math.round((overview.totalTimeMinutes / 60) * 10) / 10
-      const ratedPct =
-        overview.totalTitles > 0
-          ? Math.round((overview.scoredCount / overview.totalTitles) * 100)
-          : 0
+      const hoursConsumed = Math.round((overview.totalTimeMinutes / 60) * 10) / 10
+      const ratedPct = overview.totalTitles > 0 ? Math.round((overview.scoredCount / overview.totalTitles) * 100) : 0
 
       const embed = new EmbedBuilder()
         .setColor(0x5865f2)
@@ -180,18 +151,12 @@ View a user's Eleuthia media statistics (Overview + per-media tabs).
           },
           {
             name: "Mean Score",
-            value:
-              overview.meanScore > 0
-                ? `${overview.meanScore.toFixed(1)}/10`
-                : "N/A",
+            value: overview.meanScore > 0 ? `${overview.meanScore.toFixed(1)}/10` : "N/A",
             inline: true,
           },
           {
             name: "Std Deviation",
-            value:
-              overview.standardDeviation > 0
-                ? `±${overview.standardDeviation.toFixed(2)}`
-                : "N/A",
+            value: overview.standardDeviation > 0 ? `±${overview.standardDeviation.toFixed(2)}` : "N/A",
             inline: true,
           },
           {
@@ -212,15 +177,10 @@ View a user's Eleuthia media statistics (Overview + per-media tabs).
 
       if (breakdown.length > 0) {
         const lines = breakdown.map((item) => {
-          const label =
-            MEDIA_ENDPOINTS[item.mediaType.toLowerCase()]?.label ||
-            item.mediaType.toUpperCase()
+          const label = MEDIA_ENDPOINTS[item.mediaType.toLowerCase()]?.label || item.mediaType.toUpperCase()
           const count = item.totalCount ?? item.count ?? 0
           const completed = item.completedCount ?? 0
-          const scorePart =
-            item.meanScore && item.meanScore > 0
-              ? ` • Avg ${item.meanScore.toFixed(1)}/10`
-              : ""
+          const scorePart = item.meanScore && item.meanScore > 0 ? ` • Avg ${item.meanScore.toFixed(1)}/10` : ""
           return `**${label}**: ${count.toLocaleString()} titles (${completed.toLocaleString()} completed${scorePart})`
         })
         embed.addFields({
@@ -239,9 +199,7 @@ View a user's Eleuthia media statistics (Overview + per-media tabs).
 
       let mediaData = mediaCache.get(tabKey)
       if (!mediaData) {
-        const res = await fetchElysiaJson<MediaStatsResponse>(
-          `/borealis/lists/${meta.endpoint}/stats?userId=${encodeURIComponent(target.eleuthiaUserId)}`
-        )
+        const res = await fetchElysiaJson<MediaStatsResponse>(`/borealis/lists/${meta.endpoint}/stats?userId=${encodeURIComponent(target.eleuthiaUserId)}`)
         mediaData = res?.data || res?.stats
         if (mediaData) {
           mediaCache.set(tabKey, mediaData)
@@ -265,16 +223,8 @@ View a user's Eleuthia media statistics (Overview + per-media tabs).
       const meanScore = Number(ov.meanScore ?? 0)
       const stdDev = Number(ov.standardDeviation ?? 0)
       const timeMins = Number(ov.totalTimeMinutes ?? 0)
-      const days = Number(
-        ov.daysWatched ?? ov.daysConsumed ?? timeMins / 1440
-      ).toFixed(1)
-      const units = Number(
-        ov.episodesWatched ??
-          ov.chaptersRead ??
-          ov.pagesRead ??
-          ov.totalUnits ??
-          0
-      )
+      const days = Number(ov.daysWatched ?? ov.daysConsumed ?? timeMins / 1440).toFixed(1)
+      const units = Number(ov.episodesWatched ?? ov.chaptersRead ?? ov.pagesRead ?? ov.totalUnits ?? 0)
 
       const embed = new EmbedBuilder()
         .setColor(0x5865f2)
@@ -293,10 +243,7 @@ View a user's Eleuthia media statistics (Overview + per-media tabs).
           },
           {
             name: "Time Spent",
-            value:
-              timeMins > 0
-                ? `${days}d (${Math.round(timeMins / 60).toLocaleString()}h)`
-                : `${days}d`,
+            value: timeMins > 0 ? `${days}d (${Math.round(timeMins / 60).toLocaleString()}h)` : `${days}d`,
             inline: true,
           }
         )
@@ -353,10 +300,7 @@ View a user's Eleuthia media statistics (Overview + per-media tabs).
           .setDisabled(disabled)
           .addOptions(
             tabKeys.slice(0, 25).map((key) => ({
-              label:
-                key === "ALL"
-                  ? "All Media (Overview)"
-                  : MEDIA_ENDPOINTS[key]?.label || key.toUpperCase(),
+              label: key === "ALL" ? "All Media (Overview)" : MEDIA_ENDPOINTS[key]?.label || key.toUpperCase(),
               value: key,
               default: key === activeKey,
             }))
@@ -386,10 +330,7 @@ View a user's Eleuthia media statistics (Overview + per-media tabs).
       }
 
       selectedTab = i.values[0] || selectedTab
-      const nextEmbed =
-        selectedTab === "ALL"
-          ? buildOverviewEmbed()
-          : await buildMediaEmbed(selectedTab)
+      const nextEmbed = selectedTab === "ALL" ? buildOverviewEmbed() : await buildMediaEmbed(selectedTab)
 
       await i.update({
         embeds: [nextEmbed],
@@ -398,9 +339,7 @@ View a user's Eleuthia media statistics (Overview + per-media tabs).
     })
 
     collector.on("end", async () => {
-      await interaction
-        .editReply({ components: [buildMenu(selectedTab, true)] })
-        .catch(() => null)
+      await interaction.editReply({ components: [buildMenu(selectedTab, true)] }).catch(() => null)
     })
   }
 }

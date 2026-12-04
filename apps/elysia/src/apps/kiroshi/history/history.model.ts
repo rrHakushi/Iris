@@ -15,8 +15,7 @@ export const KiroshiHistoryModel = {
   historyQuery: t.Object({
     limit: t.Optional(
       t.String({
-        description:
-          "Number of search history entries to retrieve (default: 30, max: 100)",
+        description: "Number of search history entries to retrieve (default: 30, max: 100)",
       })
     ),
     type: t.Optional(
@@ -26,8 +25,7 @@ export const KiroshiHistoryModel = {
     ),
     category: t.Optional(
       t.String({
-        description:
-          'Filter entries by category ("general", "images", "videos", "news")',
+        description: 'Filter entries by category ("general", "images", "videos", "news")',
       })
     ),
   }),
@@ -43,9 +41,7 @@ export const KiroshiHistoryModel = {
         description: "Result category (general, images, videos, news)",
       })
     ),
-    thumbnail: t.Optional(
-      t.String({ description: "Thumbnail preview image URL" })
-    ),
+    thumbnail: t.Optional(t.String({ description: "Thumbnail preview image URL" })),
     query: t.Optional(t.String({ description: "Active search query context" })),
   }),
 
@@ -68,13 +64,9 @@ export const KiroshiHistoryModel = {
     type: t.String({ description: 'Record type: "query" or "site"' }),
     query: t.String({ description: "Search query string or query context" }),
     category: t.String({ description: "Search category" }),
-    url: t.Optional(
-      t.String({ description: "Destination URL for visited sites" })
-    ),
+    url: t.Optional(t.String({ description: "Destination URL for visited sites" })),
     title: t.Optional(t.String({ description: "Title for visited sites" })),
-    thumbnail: t.Optional(
-      t.String({ description: "Thumbnail URL for images/videos" })
-    ),
+    thumbnail: t.Optional(t.String({ description: "Thumbnail URL for images/videos" })),
     createdAt: t.String({ description: "Creation ISO timestamp" }),
   }),
 
@@ -164,8 +156,7 @@ export const KiroshiHistoryModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -175,7 +166,5 @@ export const KiroshiHistoryModel = {
 } as const
 
 export type KiroshiHistoryModel = {
-  [k in keyof typeof KiroshiHistoryModel]: UnwrapSchema<
-    (typeof KiroshiHistoryModel)[k]
-  >
+  [k in keyof typeof KiroshiHistoryModel]: UnwrapSchema<(typeof KiroshiHistoryModel)[k]>
 }

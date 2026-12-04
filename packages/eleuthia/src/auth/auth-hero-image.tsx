@@ -3,13 +3,7 @@
 import React from "react"
 import dynamic from "next/dynamic"
 
-const LazyCancerBackground = dynamic(
-  () =>
-    import("@/components/reactive-backgrounds/cancer").then(
-      (mod) => mod.CancerBackground
-    ),
-  { ssr: false }
-)
+const LazyCancerBackground = dynamic(() => import("@/components/reactive-backgrounds/cancer").then((mod) => mod.CancerBackground), { ssr: false })
 
 const DEFAULT_VIEW_OPTIONS = {
   enabled: true,
@@ -55,14 +49,7 @@ export function AuthHeroImage() {
     <div className="relative hidden overflow-hidden border-s border-border/50 bg-black select-none md:block">
       {isDesktop ? (
         <div className="absolute inset-0">
-          <LazyCancerBackground
-            className="h-full w-full"
-            animated={true}
-            playbackRate={100}
-            imageFilter="none"
-            viewOptions={DEFAULT_VIEW_OPTIONS}
-            lightingOptions={FULL_ILLUMINATION_OPTIONS}
-          />
+          <LazyCancerBackground className="h-full w-full" animated={true} playbackRate={100} imageFilter="none" viewOptions={DEFAULT_VIEW_OPTIONS} lightingOptions={FULL_ILLUMINATION_OPTIONS} />
         </div>
       ) : null}
 

@@ -321,7 +321,5 @@ export const EleuthiaOAuthModel = {
 } as const
 
 export type EleuthiaOAuthModel = {
-  [k in keyof typeof EleuthiaOAuthModel]: UnwrapSchema<
-    (typeof EleuthiaOAuthModel)[k]
-  >
+  [k in keyof typeof EleuthiaOAuthModel]: UnwrapSchema<(typeof EleuthiaOAuthModel)[k]>
 }

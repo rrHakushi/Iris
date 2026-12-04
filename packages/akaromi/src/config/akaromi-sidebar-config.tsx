@@ -2,24 +2,10 @@
 
 import React, { useMemo } from "react"
 import type { SidebarConfig } from "@/types/sidebar-config"
-import {
-  IconLayoutDashboard,
-  IconShieldLock,
-  IconKey,
-  IconNote,
-  IconCreditCard,
-  IconTerminal2,
-  IconId,
-  IconStar,
-  IconTrash,
-  IconSparkles,
-} from "@tabler/icons-react"
+import { IconLayoutDashboard, IconShieldLock, IconKey, IconNote, IconCreditCard, IconTerminal2, IconId, IconStar, IconTrash, IconSparkles } from "@tabler/icons-react"
 import type { Session } from "@/context/session-context"
 
-export function getAkaromiSidebarConfig(
-  session: Session | null,
-  t?: (key: string) => string
-): SidebarConfig {
+export function getAkaromiSidebarConfig(session: Session | null, t?: (key: string) => string): SidebarConfig {
   const tr = (key: string, fallback: string) => {
     if (!t) return fallback
     try {
@@ -178,9 +164,7 @@ export function getAkaromiSidebarConfig(
   ]
 }
 
-export function useAkaromiSidebarConfig(
-  session: Session | null
-): SidebarConfig {
+export function useAkaromiSidebarConfig(session: Session | null): SidebarConfig {
   return useMemo(() => getAkaromiSidebarConfig(session), [session])
 }
 

@@ -30,24 +30,12 @@ import {
 } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import {
-  DropdownMenu,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
+import { DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
 import { cn } from "@workspace/ui/lib/utils"
 import { AlgoCodeView } from "./algo-code-input"
 import { AlgoNodeEditor } from "./algo-node-editor"
 import { formatVarDefCode } from "./nodes/var-def-node"
-import {
-  ALL_ALGO_KINDS,
-  ALGO_KIND_META,
-  generateAlgoId,
-  type AlgoBranchKey,
-  type AlgoNode,
-  type AlgoNodeKind,
-} from "./types"
+import { ALL_ALGO_KINDS, ALGO_KIND_META, generateAlgoId, type AlgoBranchKey, type AlgoNode, type AlgoNodeKind } from "./types"
 
 interface AlgoNodeRendererProps {
   node: AlgoNode
@@ -64,20 +52,10 @@ interface AlgoNodeRendererProps {
   onDeleteNode: (id: string) => void
   onDuplicateNode: (id: string) => void
   onMoveNode: (id: string, dir: "up" | "down") => void
-  onInsertSibling?: (
-    targetId: string,
-    position: "before" | "after",
-    kind?: AlgoNodeKind
-  ) => void
+  onInsertSibling?: (targetId: string, position: "before" | "after", kind?: AlgoNodeKind) => void
   onCutNode?: (id: string) => void
   onPasteSibling?: (targetId: string, position: "before" | "after") => void
-  onAddChild: (
-    parentId: string,
-    branchKey: AlgoBranchKey,
-    kind: AlgoNodeKind,
-    caseId?: string,
-    selectionMode?: "if_else" | "switch"
-  ) => void
+  onAddChild: (parentId: string, branchKey: AlgoBranchKey, kind: AlgoNodeKind, caseId?: string, selectionMode?: "if_else" | "switch") => void
 }
 
 function renderInlineFormattedText(text: string): React.ReactNode {
@@ -85,10 +63,7 @@ function renderInlineFormattedText(text: string): React.ReactNode {
   return parts.map((part, idx) => {
     if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
       return (
-        <code
-          key={idx}
-          className="mx-0.5 rounded bg-rose-500/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-rose-700 dark:text-rose-300"
-        >
+        <code key={idx} className="mx-0.5 rounded bg-rose-500/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-rose-700 dark:text-rose-300">
           {part.slice(1, -1)}
         </code>
       )
@@ -97,10 +72,7 @@ function renderInlineFormattedText(text: string): React.ReactNode {
   })
 }
 
-const ALGO_KIND_ICONS: Record<
-  string,
-  React.ComponentType<{ className?: string }>
-> = {
+const ALGO_KIND_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   IconPoint,
   IconListNumbers,
   IconGitBranch,
@@ -113,13 +85,7 @@ const ALGO_KIND_ICONS: Record<
   IconCornerDownLeft,
 }
 
-function KindIcon({
-  iconName,
-  className,
-}: {
-  iconName: string
-  className?: string
-}) {
+function KindIcon({ iconName, className }: { iconName: string; className?: string }) {
   const Icon = ALGO_KIND_ICONS[iconName]
   if (!Icon) return null
   return <Icon className={className} />
@@ -144,37 +110,17 @@ interface BranchContainerProps {
   onDeleteNode: (id: string) => void
   onDuplicateNode: (id: string) => void
   onMoveNode: (id: string, dir: "up" | "down") => void
-  onInsertSibling?: (
-    targetId: string,
-    position: "before" | "after",
-    kind?: AlgoNodeKind
-  ) => void
+  onInsertSibling?: (targetId: string, position: "before" | "after", kind?: AlgoNodeKind) => void
   onCutNode?: (id: string) => void
   onPasteSibling?: (targetId: string, position: "before" | "after") => void
-  onAddChild: (
-    parentId: string,
-    branchKey: AlgoBranchKey,
-    kind: AlgoNodeKind,
-    caseId?: string,
-    selectionMode?: "if_else" | "switch"
-  ) => void
+  onAddChild: (parentId: string, branchKey: AlgoBranchKey, kind: AlgoNodeKind, caseId?: string, selectionMode?: "if_else" | "switch") => void
 }
 
-function AddStepInlineControl({
-  onSelect,
-}: {
-  onSelect: (kind: AlgoNodeKind) => void
-}) {
+function AddStepInlineControl({ onSelect }: { onSelect: (kind: AlgoNodeKind) => void }) {
   const [open, setOpen] = React.useState(false)
   return (
     <div className="relative inline-block">
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
-        onClick={() => setOpen((prev) => !prev)}
-      >
+      <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground" onClick={() => setOpen((prev) => !prev)}>
         <IconPlus className="me-1 size-3.5" />
         Add step
       </Button>
@@ -192,10 +138,7 @@ function AddStepInlineControl({
                 }}
                 className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-start text-xs hover:bg-muted"
               >
-                <KindIcon
-                  iconName={meta.iconName}
-                  className="size-3.5 shrink-0 opacity-80"
-                />
+                <KindIcon iconName={meta.iconName} className="size-3.5 shrink-0 opacity-80" />
                 <span className="truncate">{meta.shortLabel}</span>
               </button>
             )
@@ -285,28 +228,17 @@ const PALETTE_OPTIONS: AlgoPaletteOption[] = [
   },
 ]
 
-export function AlgoAddPalette({
-  nextNumber,
-  onAdd,
-}: {
-  nextNumber: string
-  onAdd: (kind: AlgoNodeKind, selectionMode?: "if_else" | "switch") => void
-}) {
+export function AlgoAddPalette({ nextNumber, onAdd }: { nextNumber: string; onAdd: (kind: AlgoNodeKind, selectionMode?: "if_else" | "switch") => void }) {
   return (
     <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-border/80 bg-muted/20 p-2.5 text-start">
-      <span className="pt-1 font-mono text-xs font-semibold text-muted-foreground">
-        {nextNumber}
-      </span>
+      <span className="pt-1 font-mono text-xs font-semibold text-muted-foreground">{nextNumber}</span>
       <div className="flex flex-wrap items-center gap-1.5">
         {PALETTE_OPTIONS.map((opt) => (
           <button
             key={opt.label}
             type="button"
             onClick={() => onAdd(opt.kind, opt.selectionMode)}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-opacity hover:opacity-85",
-              opt.badgeClass
-            )}
+            className={cn("inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-opacity hover:opacity-85", opt.badgeClass)}
           >
             <KindIcon iconName={opt.iconName} className="size-3.5 shrink-0" />
             <span>{opt.label}</span>
@@ -349,22 +281,14 @@ function BranchContainer({
     <div className="ms-2 mt-2.5 space-y-2 border-s-2 border-border/70 ps-4">
       {!hideLabel && (
         <div className="flex items-center justify-between gap-2">
-          <Badge
-            variant="outline"
-            className={cn(
-              "font-mono text-[11px]",
-              badgeClass ?? "bg-muted/50 text-muted-foreground"
-            )}
-          >
+          <Badge variant="outline" className={cn("font-mono text-[11px]", badgeClass ?? "bg-muted/50 text-muted-foreground")}>
             {label}
           </Badge>
         </div>
       )}
 
       {nodes.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border/70 px-3 py-2 text-xs text-muted-foreground">
-          Empty {label.toLowerCase()} block
-        </div>
+        <div className="rounded-lg border border-dashed border-border/70 px-3 py-2 text-xs text-muted-foreground">Empty {label.toLowerCase()} block</div>
       ) : (
         <div className="space-y-2">
           {nodes.map((child, idx) => (
@@ -393,14 +317,7 @@ function BranchContainer({
         </div>
       )}
 
-      {mode === "edit" && editingId === parentId && (
-        <AlgoAddPalette
-          nextNumber={`${stepPrefix}.${nodes.length + 1}.`}
-          onAdd={(kind, selectionMode) =>
-            onAddChild(parentId, branchKey, kind, caseId, selectionMode)
-          }
-        />
-      )}
+      {mode === "edit" && editingId === parentId && <AlgoAddPalette nextNumber={`${stepPrefix}.${nodes.length + 1}.`} onAdd={(kind, selectionMode) => onAddChild(parentId, branchKey, kind, caseId, selectionMode)} />}
     </div>
   )
 }
@@ -458,43 +375,21 @@ export function AlgoNodeRenderer({
   }
 
   return (
-    <div
-      className={cn("rounded-xl border p-3 transition-colors", containerStyle)}
-    >
+    <div className={cn("rounded-xl border p-3 transition-colors", containerStyle)}>
       {/* Header Row */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-start">
           {hasNestedContent && (
-            <button
-              type="button"
-              onClick={() => onToggleCollapse(node.id)}
-              className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-              aria-label={isCollapsed ? "Expand step" : "Collapse step"}
-            >
-              {isCollapsed ? (
-                <IconChevronRight className="size-4" />
-              ) : (
-                <IconChevronDown className="size-4" />
-              )}
+            <button type="button" onClick={() => onToggleCollapse(node.id)} className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={isCollapsed ? "Expand step" : "Collapse step"}>
+              {isCollapsed ? <IconChevronRight className="size-4" /> : <IconChevronDown className="size-4" />}
             </button>
           )}
 
-          <span className="font-mono text-xs font-semibold text-muted-foreground">
-            {stepNumber}.
-          </span>
+          <span className="font-mono text-xs font-semibold text-muted-foreground">{stepNumber}.</span>
 
-          <Badge
-            variant="outline"
-            className={cn("gap-1 font-mono text-[11px]", meta.badgeClass)}
-          >
+          <Badge variant="outline" className={cn("gap-1 font-mono text-[11px]", meta.badgeClass)}>
             <KindIcon iconName={meta.iconName} className="size-3" />
-            <span>
-              {node.kind === "selection"
-                ? node.selectionMode === "switch"
-                  ? "Switch"
-                  : "If"
-                : meta.shortLabel}
-            </span>
+            <span>{node.kind === "selection" ? (node.selectionMode === "switch" ? "Switch" : "If") : meta.shortLabel}</span>
           </Badge>
 
           {node.kind === "error" && node.httpStatus && (
@@ -503,23 +398,12 @@ export function AlgoNodeRenderer({
             </Badge>
           )}
 
-          {(node.kind === "selection"
-            ? node.condition || node.title
-            : node.title) && (
-            <span className="text-sm font-semibold text-foreground">
-              {renderInlineFormattedText(
-                (node.kind === "selection"
-                  ? node.condition || node.title
-                  : node.title)!
-              )}
-            </span>
+          {(node.kind === "selection" ? node.condition || node.title : node.title) && (
+            <span className="text-sm font-semibold text-foreground">{renderInlineFormattedText((node.kind === "selection" ? node.condition || node.title : node.title)!)}</span>
           )}
 
           {node.kind === "selection" && node.selectionMode !== "switch" && (
-            <Badge
-              variant="outline"
-              className="border-emerald-500/40 bg-emerald-500/10 font-mono text-[11px] text-emerald-700 dark:text-emerald-300"
-            >
+            <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
               Then
             </Badge>
           )}
@@ -527,60 +411,24 @@ export function AlgoNodeRenderer({
 
         {mode === "edit" && (
           <div className="flex shrink-0 items-center gap-0.5">
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="size-7"
-              disabled={index === 0}
-              onClick={() => onMoveNode(node.id, "up")}
-              aria-label="Move up"
-            >
+            <Button type="button" size="icon" variant="ghost" className="size-7" disabled={index === 0} onClick={() => onMoveNode(node.id, "up")} aria-label="Move up">
               <IconArrowUp className="size-3.5" />
             </Button>
 
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="size-7"
-              disabled={index === siblingCount - 1}
-              onClick={() => onMoveNode(node.id, "down")}
-              aria-label="Move down"
-            >
+            <Button type="button" size="icon" variant="ghost" className="size-7" disabled={index === siblingCount - 1} onClick={() => onMoveNode(node.id, "down")} aria-label="Move down">
               <IconArrowDown className="size-3.5" />
             </Button>
 
-            <Button
-              type="button"
-              size="icon"
-              variant={isEditingThis ? "secondary" : "ghost"}
-              className="size-7"
-              onClick={() => onToggleEdit(node.id)}
-              aria-label="Edit step"
-            >
+            <Button type="button" size="icon" variant={isEditingThis ? "secondary" : "ghost"} className="size-7" onClick={() => onToggleEdit(node.id)} aria-label="Edit step">
               <IconPencil className="size-3.5" />
             </Button>
 
-            <Button
-              type="button"
-              size="icon"
-              variant={showInsertPicker ? "secondary" : "ghost"}
-              className="size-7"
-              onClick={() => setShowInsertPicker((prev) => !prev)}
-              aria-label={meta.isContainer ? "Insert inside" : "Insert after"}
-            >
+            <Button type="button" size="icon" variant={showInsertPicker ? "secondary" : "ghost"} className="size-7" onClick={() => setShowInsertPicker((prev) => !prev)} aria-label={meta.isContainer ? "Insert inside" : "Insert after"}>
               <IconPlus className="size-3.5" />
             </Button>
 
             <DropdownMenuTrigger>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="size-7"
-                aria-label="Step actions"
-              >
+              <Button type="button" size="icon" variant="ghost" className="size-7" aria-label="Step actions">
                 <IconDotsVertical className="size-3.5" />
               </Button>
               <DropdownMenu
@@ -589,15 +437,11 @@ export function AlgoNodeRenderer({
                   const action = String(key)
                   if (action === "up") onMoveNode(node.id, "up")
                   else if (action === "down") onMoveNode(node.id, "down")
-                  else if (action === "insert-before")
-                    onInsertSibling?.(node.id, "before")
-                  else if (action === "insert-after")
-                    onInsertSibling?.(node.id, "after")
+                  else if (action === "insert-before") onInsertSibling?.(node.id, "before")
+                  else if (action === "insert-after") onInsertSibling?.(node.id, "after")
                   else if (action === "insert-inside") setShowInsertPicker(true)
-                  else if (action === "paste-before")
-                    onPasteSibling?.(node.id, "before")
-                  else if (action === "paste-after")
-                    onPasteSibling?.(node.id, "after")
+                  else if (action === "paste-before") onPasteSibling?.(node.id, "before")
+                  else if (action === "paste-after") onPasteSibling?.(node.id, "after")
                   else if (action === "change-type") {
                     if (!isEditingThis) onToggleEdit(node.id)
                   } else if (action === "duplicate") onDuplicateNode(node.id)
@@ -609,10 +453,7 @@ export function AlgoNodeRenderer({
                   <IconArrowUp className="size-4" />
                   <span>Move up</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  id="down"
-                  isDisabled={index === siblingCount - 1}
-                >
+                <DropdownMenuItem id="down" isDisabled={index === siblingCount - 1}>
                   <IconArrowDown className="size-4" />
                   <span>Move down</span>
                 </DropdownMenuItem>
@@ -676,13 +517,7 @@ export function AlgoNodeRenderer({
           (() => {
             const formatted = formatVarDefCode(node)
             if (!formatted) return null
-            return (
-              <AlgoCodeView
-                code={formatted}
-                language={node.payloadLanguage || "typescript"}
-                showDiagnostics
-              />
-            )
+            return <AlgoCodeView code={formatted} language={node.payloadLanguage || "typescript"} showDiagnostics />
           })()}
 
         {/* Algorithm Call */}
@@ -690,146 +525,76 @@ export function AlgoNodeRenderer({
           <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-muted/50 px-2.5 py-1.5 font-mono text-xs">
             {node.assignTo && (
               <>
-                <span className="text-indigo-600 dark:text-indigo-400">
-                  {node.assignTo}
-                </span>
+                <span className="text-indigo-600 dark:text-indigo-400">{node.assignTo}</span>
                 <span className="text-muted-foreground">=</span>
               </>
             )}
-            {node.isAsync && (
-              <span className="text-sky-600 dark:text-sky-400">await</span>
-            )}
-            <span className="font-semibold text-cyan-700 dark:text-cyan-300">
-              {node.targetAlg || "algorithm"}
-            </span>
-            <span className="text-muted-foreground">
-              ({node.callArgs ?? ""})
-            </span>
+            {node.isAsync && <span className="text-sky-600 dark:text-sky-400">await</span>}
+            <span className="font-semibold text-cyan-700 dark:text-cyan-300">{node.targetAlg || "algorithm"}</span>
+            <span className="text-muted-foreground">({node.callArgs ?? ""})</span>
           </div>
         )}
 
         {/* Return */}
         {node.kind === "return" && (node.returnValue || node.returnType) && (
           <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2.5 py-1.5 font-mono text-xs">
-            <span className="font-semibold text-emerald-700 dark:text-emerald-300">
-              return
-            </span>
-            {node.returnValue && (
-              <span className="text-foreground">{node.returnValue}</span>
-            )}
-            {node.returnType && (
-              <span className="ms-auto text-[11px] text-muted-foreground">
-                → {node.returnType}
-              </span>
-            )}
+            <span className="font-semibold text-emerald-700 dark:text-emerald-300">return</span>
+            {node.returnValue && <span className="text-foreground">{node.returnValue}</span>}
+            {node.returnType && <span className="ms-auto text-[11px] text-muted-foreground">→ {node.returnType}</span>}
           </div>
         )}
 
         {/* Condition line for Iteration / Warning */}
-        {node.condition &&
-          node.kind !== "selection" &&
-          node.kind !== "error" && (
-            <div className="flex flex-wrap items-start gap-2 text-xs">
-              <Badge
-                variant="outline"
-                className="border-sky-500/40 bg-sky-500/10 font-mono text-[11px] text-sky-700 dark:text-sky-300"
-              >
-                {node.kind === "iteration" ? node.loopType || "While" : "If"}
-              </Badge>
-              <span className="pt-0.5 text-foreground/90">
-                {renderInlineFormattedText(node.condition)}
-              </span>
-            </div>
-          )}
+        {node.condition && node.kind !== "selection" && node.kind !== "error" && (
+          <div className="flex flex-wrap items-start gap-2 text-xs">
+            <Badge variant="outline" className="border-sky-500/40 bg-sky-500/10 font-mono text-[11px] text-sky-700 dark:text-sky-300">
+              {node.kind === "iteration" ? node.loopType || "While" : "If"}
+            </Badge>
+            <span className="pt-0.5 text-foreground/90">{renderInlineFormattedText(node.condition)}</span>
+          </div>
+        )}
 
         {/* For-each iterator line */}
-        {node.kind === "iteration" &&
-          (node.loopType === "for_each" || !node.loopType) && (
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted-foreground">
-              <span>for</span>
-              <code className="rounded bg-violet-500/15 px-1.5 py-0.5 text-violet-700 dark:text-violet-300">
-                {node.iterator || "item"}
-              </code>
-              <span>in</span>
-              <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">
-                {node.collection || "items"}
-              </code>
-            </div>
-          )}
+        {node.kind === "iteration" && (node.loopType === "for_each" || !node.loopType) && (
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <span>for</span>
+            <code className="rounded bg-violet-500/15 px-1.5 py-0.5 text-violet-700 dark:text-violet-300">{node.iterator || "item"}</code>
+            <span>in</span>
+            <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">{node.collection || "items"}</code>
+          </div>
+        )}
 
         {/* Error / Warning Code + Message */}
         {(node.kind === "error" || node.kind === "warning") && (
           <div className="space-y-1">
             {node.code && (
               <div>
-                <code
-                  className={cn(
-                    "rounded px-1.5 py-0.5 font-mono text-xs font-semibold",
-                    node.kind === "error"
-                      ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
-                      : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                  )}
-                >
+                <code className={cn("rounded px-1.5 py-0.5 font-mono text-xs font-semibold", node.kind === "error" ? "bg-rose-500/15 text-rose-700 dark:text-rose-300" : "bg-amber-500/15 text-amber-700 dark:text-amber-300")}>
                   {node.code}
                 </code>
               </div>
             )}
-            {node.message && (
-              <p className="text-xs text-foreground/90">
-                {renderInlineFormattedText(node.message)}
-              </p>
-            )}
+            {node.message && <p className="text-xs text-foreground/90">{renderInlineFormattedText(node.message)}</p>}
           </div>
         )}
 
         {/* Description */}
-        {node.description && (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {renderInlineFormattedText(node.description)}
-          </p>
-        )}
+        {node.description && <p className="text-xs leading-relaxed text-muted-foreground">{renderInlineFormattedText(node.description)}</p>}
 
         {/* Payload Block */}
-        {node.payload && node.kind !== "error" && (
-          <AlgoCodeView
-            code={node.payload}
-            language={
-              node.payloadLanguage ||
-              (node.kind === "var_def" ? "typescript" : "json")
-            }
-            showDiagnostics
-          />
-        )}
+        {node.payload && node.kind !== "error" && <AlgoCodeView code={node.payload} language={node.payloadLanguage || (node.kind === "var_def" ? "typescript" : "json")} showDiagnostics />}
 
         {/* Inline Edit Form */}
-        {isEditingThis && (
-          <AlgoNodeEditor
-            node={node}
-            onChange={(updated) => onUpdateNode(node.id, updated)}
-          />
-        )}
+        {isEditingThis && <AlgoNodeEditor node={node} onChange={(updated) => onUpdateNode(node.id, updated)} />}
 
         {/* Quick Insert Palette triggered by Header (+) */}
         {mode === "edit" && showInsertPicker && (
           <AlgoAddPalette
-            nextNumber={
-              meta.isContainer ? `${stepNumber}.+` : `${stepNumber} →`
-            }
+            nextNumber={meta.isContainer ? `${stepNumber}.+` : `${stepNumber} →`}
             onAdd={(kind, selectionMode) => {
               if (meta.isContainer) {
-                const targetBranch: AlgoBranchKey =
-                  node.kind === "selection"
-                    ? "thenBranch"
-                    : node.kind === "try_catch_finally"
-                      ? "tryBlock"
-                      : "children"
-                onAddChild(
-                  node.id,
-                  targetBranch,
-                  kind,
-                  undefined,
-                  selectionMode
-                )
+                const targetBranch: AlgoBranchKey = node.kind === "selection" ? "thenBranch" : node.kind === "try_catch_finally" ? "tryBlock" : "children"
+                onAddChild(node.id, targetBranch, kind, undefined, selectionMode)
               } else {
                 onInsertSibling?.(node.id, "after", kind)
               }
@@ -841,51 +606,36 @@ export function AlgoNodeRenderer({
         {/* Nested Branches (when expanded) */}
         {!isCollapsed && (
           <>
-            {(node.kind === "sequence" ||
-              node.kind === "iteration" ||
-              node.kind === "step") &&
-              ((node.children?.length ?? 0) > 0 ||
-                (mode === "edit" && isEditingThis && node.kind !== "step")) && (
-                <div className="ms-2 mt-2.5 space-y-2 border-s-2 border-border/70 ps-4">
-                  {(node.children ?? []).map((child, idx) => (
-                    <AlgoNodeRenderer
-                      key={child.id}
-                      node={child}
-                      stepNumber={`${stepNumber}.${idx + 1}`}
-                      mode={mode}
-                      collapsedIds={collapsedIds}
-                      editingId={editingId}
-                      index={idx}
-                      siblingCount={node.children?.length ?? 0}
-                      hasClipboard={hasClipboard}
-                      onToggleCollapse={onToggleCollapse}
-                      onToggleEdit={onToggleEdit}
-                      onUpdateNode={onUpdateNode}
-                      onDeleteNode={onDeleteNode}
-                      onDuplicateNode={onDuplicateNode}
-                      onMoveNode={onMoveNode}
-                      onInsertSibling={onInsertSibling}
-                      onCutNode={onCutNode}
-                      onPasteSibling={onPasteSibling}
-                      onAddChild={onAddChild}
-                    />
-                  ))}
-                  {mode === "edit" && isEditingThis && node.kind !== "step" && (
-                    <AlgoAddPalette
-                      nextNumber={`${stepNumber}.${(node.children?.length ?? 0) + 1}.`}
-                      onAdd={(kind, selectionMode) =>
-                        onAddChild(
-                          node.id,
-                          "children",
-                          kind,
-                          undefined,
-                          selectionMode
-                        )
-                      }
-                    />
-                  )}
-                </div>
-              )}
+            {(node.kind === "sequence" || node.kind === "iteration" || node.kind === "step") && ((node.children?.length ?? 0) > 0 || (mode === "edit" && isEditingThis && node.kind !== "step")) && (
+              <div className="ms-2 mt-2.5 space-y-2 border-s-2 border-border/70 ps-4">
+                {(node.children ?? []).map((child, idx) => (
+                  <AlgoNodeRenderer
+                    key={child.id}
+                    node={child}
+                    stepNumber={`${stepNumber}.${idx + 1}`}
+                    mode={mode}
+                    collapsedIds={collapsedIds}
+                    editingId={editingId}
+                    index={idx}
+                    siblingCount={node.children?.length ?? 0}
+                    hasClipboard={hasClipboard}
+                    onToggleCollapse={onToggleCollapse}
+                    onToggleEdit={onToggleEdit}
+                    onUpdateNode={onUpdateNode}
+                    onDeleteNode={onDeleteNode}
+                    onDuplicateNode={onDuplicateNode}
+                    onMoveNode={onMoveNode}
+                    onInsertSibling={onInsertSibling}
+                    onCutNode={onCutNode}
+                    onPasteSibling={onPasteSibling}
+                    onAddChild={onAddChild}
+                  />
+                ))}
+                {mode === "edit" && isEditingThis && node.kind !== "step" && (
+                  <AlgoAddPalette nextNumber={`${stepNumber}.${(node.children?.length ?? 0) + 1}.`} onAdd={(kind, selectionMode) => onAddChild(node.id, "children", kind, undefined, selectionMode)} />
+                )}
+              </div>
+            )}
 
             {node.kind === "selection" && node.selectionMode !== "switch" && (
               <>
@@ -938,8 +688,7 @@ export function AlgoNodeRenderer({
                     onAddChild={onAddChild}
                   />
                 ))}
-                {((node.elseBranch?.length ?? 0) > 0 ||
-                  node.elseBranch !== undefined) && (
+                {((node.elseBranch?.length ?? 0) > 0 || node.elseBranch !== undefined) && (
                   <BranchContainer
                     label="Else"
                     badgeClass="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"

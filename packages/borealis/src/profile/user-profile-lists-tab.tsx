@@ -4,29 +4,14 @@ import React, { useState, useEffect, useCallback, useMemo } from "react"
 import dynamic from "next/dynamic"
 import { elysia } from "@/lib/elysia"
 import { LinkButton } from "@workspace/ui/components/button"
-import {
-  IconDeviceTv,
-  IconBook,
-  IconMovie,
-  IconDeviceGamepad,
-  IconArrowRight,
-  IconPlayerPlay,
-  IconCategory,
-} from "@tabler/icons-react"
+import { IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconArrowRight, IconPlayerPlay, IconCategory } from "@tabler/icons-react"
 import { resolveUserId } from "@/lib/user-profile"
-import {
-  BorealisCard,
-  BorealisCardGroup,
-  BorealisSectionHeader,
-} from "@NamelessLiberty/borealis"
+import { BorealisCard, BorealisCardGroup, BorealisSectionHeader } from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 import { toNormalizedMedia, toMediaListEntry } from "../lists/media-list-grid"
 import type { ListEntryData, MediaListType } from "../lists/types"
 
-const MediaListModal = dynamic(
-  () => import("../media/list/media-list-modal").then((m) => m.MediaListModal),
-  { ssr: false }
-)
+const MediaListModal = dynamic(() => import("../media/list/media-list-modal").then((m) => m.MediaListModal), { ssr: false })
 
 export interface ListsTabProps {
   username: string
@@ -95,10 +80,7 @@ const MEDIA_CONFIGS: MediaConfig[] = [
 ]
 
 const inFlightRequests = new Map<string, Promise<any>>()
-const listClientCache = new Map<
-  string,
-  { lists: Record<string, ListEntryData[]>; timestamp: number }
->()
+const listClientCache = new Map<string, { lists: Record<string, ListEntryData[]>; timestamp: number }>()
 const CLIENT_CACHE_TTL_MS = 30_000
 
 export function invalidateClientLists(username?: string) {
@@ -109,35 +91,26 @@ export function invalidateClientLists(username?: string) {
   }
 }
 
-export function ListsTab({
-  username,
-  userId,
-  isOwner,
-}: ListsTabProps): React.JSX.Element {
+export function ListsTab({ username, userId, isOwner }: ListsTabProps): React.JSX.Element {
   const [resolvedId, setResolvedId] = useState<string | undefined>(userId)
   const cacheKey = username
   const cached = listClientCache.get(cacheKey)
-  const isFresh = Boolean(
-    cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS
-  )
+  const isFresh = Boolean(cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS)
 
-  const [listsData, setListsData] = useState<Record<string, ListEntryData[]>>(
-    () =>
-      isFresh && cached
-        ? cached.lists
-        : {
-            anime: [],
-            tv: [],
-            movie: [],
-            manga: [],
-            game: [],
-            book: [],
-            other: [],
-          }
+  const [listsData, setListsData] = useState<Record<string, ListEntryData[]>>(() =>
+    isFresh && cached
+      ? cached.lists
+      : {
+          anime: [],
+          tv: [],
+          movie: [],
+          manga: [],
+          game: [],
+          book: [],
+          other: [],
+        }
   )
-  const [collapsedSections, setCollapsedSections] = useState<
-    Record<string, boolean>
-  >({})
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({})
   const [isLoading, setIsLoading] = useState(!isFresh)
   const [editingItem, setEditingItem] = useState<{
     item: ListEntryData
@@ -189,13 +162,7 @@ export function ListsTab({
 
       try {
         const res = await promise
-        if (
-          isMounted &&
-          res &&
-          !res.error &&
-          res.data?.success &&
-          res.data.lists
-        ) {
+        if (isMounted && res && !res.error && res.data?.success && res.data.lists) {
           const fetchedLists: Record<string, ListEntryData[]> = {
             anime: res.data.lists.anime || [],
             tv: res.data.lists.tv || [],
@@ -234,89 +201,72 @@ export function ListsTab({
     [isOwner]
   )
 
-  const handleIncrementProgress = useCallback(
-    async (item: ListEntryData, count: number, mediaType: MediaListType) => {
-      const type = mediaType
-      const entryId = item.entry.id
-      const mediaId =
-        (item.media as any)?.id ??
-        (item.entry as any)?.animeId ??
-        (item.entry as any)?.mangaId ??
-        (item.entry as any)?.movieId ??
-        (item.entry as any)?.tvId ??
-        (item.entry as any)?.gameId ??
-        (item.entry as any)?.bookId ??
-        (item.entry as any)?.otherId
+  const handleIncrementProgress = useCallback(async (item: ListEntryData, count: number, mediaType: MediaListType) => {
+    const type = mediaType
+    const entryId = item.entry.id
+    const mediaId =
+      (item.media as any)?.id ??
+      (item.entry as any)?.animeId ??
+      (item.entry as any)?.mangaId ??
+      (item.entry as any)?.movieId ??
+      (item.entry as any)?.tvId ??
+      (item.entry as any)?.gameId ??
+      (item.entry as any)?.bookId ??
+      (item.entry as any)?.otherId
 
-      if (!mediaId) return
+    if (!mediaId) return
 
-      // Optimistic state update across listsData
-      setListsData((prev) => {
-        const currentList = prev[type] || []
-        const updatedList = currentList.map((it) => {
-          if (it.entry.id === entryId) {
-            if (type === "manga") {
-              return {
-                ...it,
-                entry: {
-                  ...it.entry,
-                  chaptersProgress: (it.entry.chaptersProgress ?? 0) + count,
-                },
-              }
-            }
+    // Optimistic state update across listsData
+    setListsData((prev) => {
+      const currentList = prev[type] || []
+      const updatedList = currentList.map((it) => {
+        if (it.entry.id === entryId) {
+          if (type === "manga") {
             return {
               ...it,
               entry: {
                 ...it.entry,
-                progress: (it.entry.progress ?? 0) + count,
+                chaptersProgress: (it.entry.chaptersProgress ?? 0) + count,
               },
             }
           }
-          return it
-        })
-        return {
-          ...prev,
-          [type]: updatedList,
+          return {
+            ...it,
+            entry: {
+              ...it.entry,
+              progress: (it.entry.progress ?? 0) + count,
+            },
+          }
         }
+        return it
       })
-
-      try {
-        const numMediaId = Number(mediaId)
-        if (type === "anime") {
-          await elysia.borealis.lists
-            .anime({ animeId: numMediaId })
-            .increment.post({ count })
-        } else if (type === "tv") {
-          await elysia.borealis.lists
-            .tv({ tvId: numMediaId })
-            .increment.post({ count })
-        } else if (type === "manga") {
-          await elysia.borealis.lists
-            .manga({ mangaId: numMediaId })
-            .increment.post({ count, type: "chapter" })
-        } else if (type === "movie") {
-          await elysia.borealis.lists
-            .movies({ movieId: numMediaId })
-            .increment.post({ count: 1 })
-        } else if (type === "game") {
-          await elysia.borealis.lists
-            .games({ gameId: numMediaId })
-            .increment.post({ count })
-        } else if (type === "book") {
-          await elysia.borealis.lists
-            .books({ bookId: numMediaId })
-            .increment.post({ count, type: "chapter" })
-        } else if (type === "other") {
-          await (elysia.borealis.lists as any)
-            .other({ otherId: numMediaId })
-            .increment.post({ count })
-        }
-      } catch (err) {
-        console.error("[ListsTab] Failed to increment progress:", err)
+      return {
+        ...prev,
+        [type]: updatedList,
       }
-    },
-    []
-  )
+    })
+
+    try {
+      const numMediaId = Number(mediaId)
+      if (type === "anime") {
+        await elysia.borealis.lists.anime({ animeId: numMediaId }).increment.post({ count })
+      } else if (type === "tv") {
+        await elysia.borealis.lists.tv({ tvId: numMediaId }).increment.post({ count })
+      } else if (type === "manga") {
+        await elysia.borealis.lists.manga({ mangaId: numMediaId }).increment.post({ count, type: "chapter" })
+      } else if (type === "movie") {
+        await elysia.borealis.lists.movies({ movieId: numMediaId }).increment.post({ count: 1 })
+      } else if (type === "game") {
+        await elysia.borealis.lists.games({ gameId: numMediaId }).increment.post({ count })
+      } else if (type === "book") {
+        await elysia.borealis.lists.books({ bookId: numMediaId }).increment.post({ count, type: "chapter" })
+      } else if (type === "other") {
+        await (elysia.borealis.lists as any).other({ otherId: numMediaId }).increment.post({ count })
+      }
+    } catch (err) {
+      console.error("[ListsTab] Failed to increment progress:", err)
+    }
+  }, [])
 
   const handleItemUpdated = useCallback(
     (type: MediaListType, entryId: number, updated: any) => {
@@ -364,33 +314,12 @@ export function ListsTab({
           (item.entry as any)?.otherId
       )
       const m: any = item.media ?? {}
-      const epMax =
-        newStatus === "COMPLETED" &&
-        typeof m.episodeCount === "number" &&
-        m.episodeCount > 0
-          ? m.episodeCount
-          : undefined
-      const chMax =
-        newStatus === "COMPLETED" &&
-        typeof m.chapterCount === "number" &&
-        m.chapterCount > 0
-          ? m.chapterCount
-          : newStatus === "COMPLETED" &&
-              typeof m.pageCount === "number" &&
-              m.pageCount > 0
-            ? m.pageCount
-            : undefined
-      const volMax =
-        newStatus === "COMPLETED" &&
-        typeof m.volumeCount === "number" &&
-        m.volumeCount > 0
-          ? m.volumeCount
-          : undefined
+      const epMax = newStatus === "COMPLETED" && typeof m.episodeCount === "number" && m.episodeCount > 0 ? m.episodeCount : undefined
+      const chMax = newStatus === "COMPLETED" && typeof m.chapterCount === "number" && m.chapterCount > 0 ? m.chapterCount : newStatus === "COMPLETED" && typeof m.pageCount === "number" && m.pageCount > 0 ? m.pageCount : undefined
+      const volMax = newStatus === "COMPLETED" && typeof m.volumeCount === "number" && m.volumeCount > 0 ? m.volumeCount : undefined
       const maxFields = {
         ...(epMax !== undefined ? { progress: epMax } : {}),
-        ...(chMax !== undefined
-          ? { chaptersProgress: chMax, progress: chMax }
-          : {}),
+        ...(chMax !== undefined ? { chaptersProgress: chMax, progress: chMax } : {}),
         ...(volMax !== undefined ? { volumesProgress: volMax } : {}),
       }
       handleItemUpdated(mediaType, entryId, { status: newStatus, ...maxFields })
@@ -407,11 +336,7 @@ export function ListsTab({
   )
 
   const handleScoreChange = useCallback(
-    async (
-      item: ListEntryData,
-      newScore: number | null,
-      mediaType: MediaListType
-    ) => {
+    async (item: ListEntryData, newScore: number | null, mediaType: MediaListType) => {
       if (!isOwner) return
       const entryId = item.entry.id
       const mediaId = Number(
@@ -453,30 +378,21 @@ export function ListsTab({
     [isOwner, handleItemUpdated]
   )
 
-  const totalItemsCount = Object.values(listsData).reduce(
-    (sum, list) => sum + list.length,
-    0
-  )
+  const totalItemsCount = Object.values(listsData).reduce((sum, list) => sum + list.length, 0)
 
   return (
     <div className="flex flex-col gap-8 pb-8">
       {isLoading ? (
         <div className="flex flex-col gap-6">
           {[1, 2, 3].map((sectionIdx) => (
-            <div
-              key={sectionIdx}
-              className="flex animate-pulse flex-col gap-3 py-2"
-            >
+            <div key={sectionIdx} className="flex animate-pulse flex-col gap-3 py-2">
               <div className="flex items-center gap-2 border-b border-border/40 pb-2.5">
                 <div className="size-5 rounded-md bg-muted/60" />
                 <div className="h-5 w-28 rounded bg-muted/60" />
               </div>
               <div className="flex gap-2.5 overflow-hidden">
                 {[1, 2, 3, 4, 5, 6].map((cardIdx) => (
-                  <div
-                    key={cardIdx}
-                    className="aspect-2/3 w-[140px] shrink-0 rounded-2xl border border-border/20 bg-muted/20"
-                  />
+                  <div key={cardIdx} className="aspect-2/3 w-[140px] shrink-0 rounded-2xl border border-border/20 bg-muted/20" />
                 ))}
               </div>
             </div>
@@ -486,13 +402,8 @@ export function ListsTab({
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-card/20 py-16 text-center">
           <IconPlayerPlay className="size-8 text-muted-foreground/40" />
           <div className="space-y-1">
-            <h4 className="font-heading text-sm font-bold text-foreground">
-              No in-progress media
-            </h4>
-            <p className="text-xs text-muted-foreground">
-              @{username} doesn&apos;t have any media marked as in-progress
-              right now.
-            </p>
+            <h4 className="font-heading text-sm font-bold text-foreground">No in-progress media</h4>
+            <p className="text-xs text-muted-foreground">@{username} doesn&apos;t have any media marked as in-progress right now.</p>
           </div>
         </div>
       ) : (
@@ -506,11 +417,7 @@ export function ListsTab({
             const SectionIcon = config.icon
 
             return (
-              <section
-                key={config.id}
-                aria-label={`${config.name} in progress`}
-                className="flex flex-col gap-3"
-              >
+              <section key={config.id} aria-label={`${config.name} in progress`} className="flex flex-col gap-3">
                 <BorealisSectionHeader
                   title={config.name}
                   count={categoryItems.length}
@@ -518,12 +425,7 @@ export function ListsTab({
                   isCollapsed={isCollapsed}
                   onToggle={() => handleToggleCollapse(config.id)}
                   actions={
-                    <LinkButton
-                      href={`/borealis/lists/${resolvedId || userId || username}/${config.path}`}
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground"
-                    >
+                    <LinkButton href={`/borealis/lists/${resolvedId || userId || username}/${config.path}`} variant="ghost" size="sm" className="h-7 gap-1 text-xs text-muted-foreground hover:text-foreground">
                       <span>See Full List</span>
                       <IconArrowRight className="size-3.5" />
                     </LinkButton>
@@ -538,16 +440,7 @@ export function ListsTab({
                           ? item
                           : {
                               entry: (item as any).entry || item,
-                              media:
-                                (item as any).media ||
-                                (item as any).anime ||
-                                (item as any).manga ||
-                                (item as any).movie ||
-                                (item as any).tv ||
-                                (item as any).game ||
-                                (item as any).book ||
-                                (item as any).other ||
-                                {},
+                              media: (item as any).media || (item as any).anime || (item as any).manga || (item as any).movie || (item as any).tv || (item as any).game || (item as any).book || (item as any).other || {},
                             }
 
                       return (
@@ -561,52 +454,11 @@ export function ListsTab({
                           showExtras={true}
                           statusIconOnly={true}
                           canEdit={isOwner}
-                          onStatusChange={
-                            isOwner
-                              ? (newStatus) =>
-                                  handleStatusChange(
-                                    normalizedItem,
-                                    newStatus,
-                                    config.id
-                                  )
-                              : undefined
-                          }
-                          onScoreChange={
-                            isOwner
-                              ? (newScore) =>
-                                  handleScoreChange(
-                                    normalizedItem,
-                                    newScore,
-                                    config.id
-                                  )
-                              : undefined
-                          }
-                          onEdit={
-                            isOwner
-                              ? () =>
-                                  handleOpenEditModal(normalizedItem, config.id)
-                              : undefined
-                          }
-                          onSaveEntry={
-                            isOwner
-                              ? (payload) =>
-                                  handleSaveEntry(
-                                    normalizedItem,
-                                    payload,
-                                    config.id
-                                  )
-                              : undefined
-                          }
-                          onIncrement={
-                            isOwner
-                              ? (count) =>
-                                  handleIncrementProgress(
-                                    normalizedItem,
-                                    count,
-                                    config.id
-                                  )
-                              : undefined
-                          }
+                          onStatusChange={isOwner ? (newStatus) => handleStatusChange(normalizedItem, newStatus, config.id) : undefined}
+                          onScoreChange={isOwner ? (newScore) => handleScoreChange(normalizedItem, newScore, config.id) : undefined}
+                          onEdit={isOwner ? () => handleOpenEditModal(normalizedItem, config.id) : undefined}
+                          onSaveEntry={isOwner ? (payload) => handleSaveEntry(normalizedItem, payload, config.id) : undefined}
+                          onIncrement={isOwner ? (count) => handleIncrementProgress(normalizedItem, count, config.id) : undefined}
                           priority={idx < 4}
                         />
                       )
@@ -626,17 +478,10 @@ export function ListsTab({
           onOpenChange={(open: boolean) => {
             if (!open) setEditingItem(null)
           }}
-          media={toNormalizedMedia(
-            editingItem.item.media,
-            editingItem.mediaType
-          )}
+          media={toNormalizedMedia(editingItem.item.media, editingItem.mediaType)}
           initialEntry={toMediaListEntry(editingItem.item.entry)}
           onEntryUpdated={(updated: any) => {
-            handleItemUpdated(
-              editingItem.mediaType,
-              editingItem.item.entry.id,
-              updated
-            )
+            handleItemUpdated(editingItem.mediaType, editingItem.item.entry.id, updated)
             setEditingItem(null)
           }}
         />

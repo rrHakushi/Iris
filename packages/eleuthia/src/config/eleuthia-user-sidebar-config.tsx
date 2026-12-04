@@ -2,14 +2,7 @@
 
 import React, { useMemo } from "react"
 import type { SidebarConfig } from "@/types/sidebar-config"
-import {
-  IconLayoutDashboard,
-  IconPlayerPlay,
-  IconList,
-  IconHeart,
-  IconChartBar,
-  IconUsers,
-} from "@tabler/icons-react"
+import { IconLayoutDashboard, IconPlayerPlay, IconList, IconHeart, IconChartBar, IconUsers } from "@tabler/icons-react"
 
 export interface EleuthiaUserSidebarOptions {
   username?: string
@@ -28,13 +21,7 @@ export const ELEUTHIA_USER_TABS = [
   { id: "stats", defaultName: "Stats", icon: IconChartBar },
 ] as const
 
-export function getEleuthiaUserSidebarConfig({
-  username,
-  userId,
-  activeTab = "overview",
-  onSelectTab,
-  t,
-}: EleuthiaUserSidebarOptions): SidebarConfig {
+export function getEleuthiaUserSidebarConfig({ username, userId, activeTab = "overview", onSelectTab, t }: EleuthiaUserSidebarOptions): SidebarConfig {
   const tr = (key: string, fallback: string): string => {
     if (!t) return fallback
     try {
@@ -95,9 +82,7 @@ export function getEleuthiaUserSidebarConfig({
   ]
 }
 
-export function useEleuthiaUserSidebarConfig(
-  options: EleuthiaUserSidebarOptions
-): SidebarConfig {
+export function useEleuthiaUserSidebarConfig(options: EleuthiaUserSidebarOptions): SidebarConfig {
   const onSelectTabRef = React.useRef(options.onSelectTab)
   onSelectTabRef.current = options.onSelectTab
 

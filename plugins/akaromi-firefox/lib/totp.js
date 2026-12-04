@@ -158,11 +158,7 @@
    */
   // Step 3: TOTP Token Calculation & Countdown
   // Step 3.1: Epoch Counter Calculation & Dynamic Truncation
-  IrisTotp.generateTotpSync = function (
-    secretOrUri,
-    timeStepSeconds = 30,
-    timeOffsetSeconds = 0
-  ) {
+  IrisTotp.generateTotpSync = function (secretOrUri, timeStepSeconds = 30, timeOffsetSeconds = 0) {
     if (!secretOrUri) return ""
     try {
       const cleanSecret = IrisTotp.extractSecret(secretOrUri)
@@ -181,11 +177,7 @@
 
       const hashBytes = hmacSha1(keyBytes, counterBuffer)
       const offset = hashBytes[hashBytes.length - 1] & 0xf
-      const binary =
-        ((hashBytes[offset] & 0x7f) << 24) |
-        ((hashBytes[offset + 1] & 0xff) << 16) |
-        ((hashBytes[offset + 2] & 0xff) << 8) |
-        (hashBytes[offset + 3] & 0xff)
+      const binary = ((hashBytes[offset] & 0x7f) << 24) | ((hashBytes[offset + 1] & 0xff) << 16) | ((hashBytes[offset + 2] & 0xff) << 8) | (hashBytes[offset + 3] & 0xff)
 
       const otp = binary % 1000000
       return otp.toString().padStart(6, "0")
@@ -199,16 +191,8 @@
    * Generates a 6-digit TOTP token from base32 secret
    * Supports optional timeOffsetSeconds to compute future/next codes (e.g. +30s)
    */
-  IrisTotp.generateTotp = async function (
-    secret,
-    timeStepSeconds = 30,
-    timeOffsetSeconds = 0
-  ) {
-    const syncCode = IrisTotp.generateTotpSync(
-      secret,
-      timeStepSeconds,
-      timeOffsetSeconds
-    )
+  IrisTotp.generateTotp = async function (secret, timeStepSeconds = 30, timeOffsetSeconds = 0) {
+    const syncCode = IrisTotp.generateTotpSync(secret, timeStepSeconds, timeOffsetSeconds)
     if (syncCode) return syncCode
     return ""
   }
@@ -252,9 +236,7 @@
       const digitsParam = url.searchParams.get("digits")
       const periodParam = url.searchParams.get("period")
 
-      let label = decodeURIComponent(
-        url.pathname.replace(/^\/\/totp\//, "").replace(/^\/totp\//, "")
-      )
+      let label = decodeURIComponent(url.pathname.replace(/^\/\/totp\//, "").replace(/^\/totp\//, ""))
       if (label.includes(":")) {
         const parts = label.split(":")
         label = (parts[parts.length - 1] || "").trim()

@@ -41,13 +41,7 @@ export class BorealisEntitiesServ extends BaseService {
 
   public static async getCharacterCatalog(query?: CharacterCatalogQuery) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(
-      1,
-      Math.min(
-        PAGINATION.MAX_LIMIT,
-        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
-      )
-    )
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)))
     const skip = (page - 1) * limit
 
     const search = query?.search?.trim()
@@ -57,12 +51,7 @@ export class BorealisEntitiesServ extends BaseService {
 
     let q = prisma.orm.public.Character
     if (search) {
-      q = q.where((c) =>
-        or(
-          c.namePrimary.ilike(`%${search}%`),
-          c.nameNative.ilike(`%${search}%`)
-        )
-      )
+      q = q.where((c) => or(c.namePrimary.ilike(`%${search}%`), c.nameNative.ilike(`%${search}%`)))
     }
     if (gender) {
       q = q.where((c) => c.gender.ilike(gender))
@@ -70,37 +59,14 @@ export class BorealisEntitiesServ extends BaseService {
 
     let itemsQ = q
     if (sortBy === "name") {
-      itemsQ = itemsQ.orderBy([
-        (c) =>
-          sortOrder === "desc" ? c.namePrimary.desc() : c.namePrimary.asc(),
-        (c) => c.id.asc(),
-      ])
+      itemsQ = itemsQ.orderBy([(c) => (sortOrder === "desc" ? c.namePrimary.desc() : c.namePrimary.asc()), (c) => c.id.asc()])
     } else {
-      itemsQ = itemsQ.orderBy([
-        (c) => (sortOrder === "asc" ? c.favorites.asc() : c.favorites.desc()),
-        (c) => c.id.asc(),
-      ])
+      itemsQ = itemsQ.orderBy([(c) => (sortOrder === "asc" ? c.favorites.asc() : c.favorites.desc()), (c) => c.id.asc()])
     }
 
     const [total, items] = await Promise.all([
       countOf(q),
-      itemsQ
-        .offset(skip)
-        .limit(limit)
-        .select(
-          "id",
-          "namePrimary",
-          "nameNative",
-          "image",
-          "gender",
-          "age",
-          "description",
-          "dateOfBirthYear",
-          "dateOfBirthMonth",
-          "dateOfBirthDay",
-          "favorites"
-        )
-        .all(),
+      itemsQ.offset(skip).limit(limit).select("id", "namePrimary", "nameNative", "image", "gender", "age", "description", "dateOfBirthYear", "dateOfBirthMonth", "dateOfBirthDay", "favorites").all(),
     ])
 
     return {
@@ -153,168 +119,61 @@ export class BorealisEntitiesServ extends BaseService {
   }
 
   private static async fetchCharacterScreenMedia(characterId: number) {
-    return await prisma.orm.public.MediaCharacter.where((mc) =>
-      and(
-        mc.characterId.eq(characterId),
-        mc.mediaType.in(["ANIME", "MANGA", "MOVIE"])
-      )
-    )
+    return await prisma.orm.public.MediaCharacter.where((mc) => and(mc.characterId.eq(characterId), mc.mediaType.in(["ANIME", "MANGA", "MOVIE"])))
       .include("actor")
       .include("anime", (a) =>
         a
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "format",
-            "status",
-            "seasonYear",
-            "startDateYear",
-            "episodeCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "format", "status", "seasonYear", "startDateYear", "episodeCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("manga", (m) =>
         m
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "format",
-            "status",
-            "startDateYear",
-            "chapterCount",
-            "volumeCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "format", "status", "startDateYear", "chapterCount", "volumeCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("movie", (m) =>
         m
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "status",
-            "releaseDateYear",
-            "runtime",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "status", "releaseDateYear", "runtime", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .orderBy((m) => m.order.asc())
       .all()
   }
 
   private static async fetchCharacterTvAndBookMedia(characterId: number) {
-    return await prisma.orm.public.MediaCharacter.where((mc) =>
-      and(mc.characterId.eq(characterId), mc.mediaType.in(["TV", "BOOK"]))
-    )
+    return await prisma.orm.public.MediaCharacter.where((mc) => and(mc.characterId.eq(characterId), mc.mediaType.in(["TV", "BOOK"])))
       .include("actor")
       .include("tv", (t) =>
         t
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "showType",
-            "status",
-            "firstAiredYear",
-            "episodeCount",
-            "seasonCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "showType", "status", "firstAiredYear", "episodeCount", "seasonCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("book", (b) =>
         b
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "format",
-            "status",
-            "releaseDateYear",
-            "pageCount",
-            "chapterCount",
-            "volumeCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "description", "format", "status", "releaseDateYear", "pageCount", "chapterCount", "volumeCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .orderBy((m) => m.order.asc())
       .all()
   }
 
   private static async fetchCharacterMedia(characterId: number) {
-    const [screen, tvBook] = await Promise.all([
-      this.fetchCharacterScreenMedia(characterId),
-      this.fetchCharacterTvAndBookMedia(characterId),
-    ])
-    return [...screen, ...tvBook].sort(
-      (a, b) => (a.order ?? 0) - (b.order ?? 0)
-    )
+    const [screen, tvBook] = await Promise.all([this.fetchCharacterScreenMedia(characterId), this.fetchCharacterTvAndBookMedia(characterId)])
+    return [...screen, ...tvBook].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   }
   public static async getCharacterById(id: number) {
-    const [character, mediaCharacters] = await Promise.all([
-      prisma.orm.public.Character.where({ id }).first(),
-      this.fetchCharacterMedia(id),
-    ])
+    const [character, mediaCharacters] = await Promise.all([prisma.orm.public.Character.where({ id }).first(), this.fetchCharacterMedia(id)])
 
     if (!character) {
       throw new NotFound(`Character with ID ${id} not found`)
     }
 
     const fullCharacter = { ...character, mediaCharacters }
-    const resolvedDescription =
-      await resolveSingleCharacterDescription(fullCharacter)
+    const resolvedDescription = await resolveSingleCharacterDescription(fullCharacter)
 
     return {
       success: true,
-      character:
-        resolvedDescription !== fullCharacter.description
-          ? { ...fullCharacter, description: resolvedDescription }
-          : fullCharacter,
+      character: resolvedDescription !== fullCharacter.description ? { ...fullCharacter, description: resolvedDescription } : fullCharacter,
     }
   }
 
@@ -332,14 +191,7 @@ export class BorealisEntitiesServ extends BaseService {
 
     let q = prisma.orm.public.Person
     if (search) {
-      q = q.where((p) =>
-        or(
-          p.namePrimary.ilike(`%${search}%`),
-          p.nameNative.ilike(`%${search}%`),
-          p.givenName.ilike(`%${search}%`),
-          p.familyName.ilike(`%${search}%`)
-        )
-      )
+      q = q.where((p) => or(p.namePrimary.ilike(`%${search}%`), p.nameNative.ilike(`%${search}%`), p.givenName.ilike(`%${search}%`), p.familyName.ilike(`%${search}%`)))
     }
     if (occupation) {
       q = q.where((p) => p.primaryOccupations.ilike(`%${occupation}%`))
@@ -352,29 +204,13 @@ export class BorealisEntitiesServ extends BaseService {
     }
 
     const itemsQ =
-      sortBy === "name"
-        ? q.orderBy([
-            (p) =>
-              sortOrder === "desc" ? p.namePrimary.desc() : p.namePrimary.asc(),
-            (p) => p.id.asc(),
-          ])
-        : q.orderBy([
-            (p) =>
-              sortOrder === "asc" ? p.favorites.asc() : p.favorites.desc(),
-            (p) => p.id.asc(),
-          ])
+      sortBy === "name" ? q.orderBy([(p) => (sortOrder === "desc" ? p.namePrimary.desc() : p.namePrimary.asc()), (p) => p.id.asc()]) : q.orderBy([(p) => (sortOrder === "asc" ? p.favorites.asc() : p.favorites.desc()), (p) => p.id.asc()])
     return { q, itemsQ }
   }
 
   public static async getPeopleCatalog(query?: PersonCatalogQuery) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(
-      1,
-      Math.min(
-        PAGINATION.MAX_LIMIT,
-        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
-      )
-    )
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)))
     const skip = (page - 1) * limit
     const { q, itemsQ } = this.buildPeopleCatalogQuery(query)
 
@@ -383,23 +219,7 @@ export class BorealisEntitiesServ extends BaseService {
       itemsQ
         .offset(skip)
         .limit(limit)
-        .select(
-          "id",
-          "namePrimary",
-          "nameNative",
-          "image",
-          "primaryOccupations",
-          "language",
-          "gender",
-          "description",
-          "bloodType",
-          "homeTown",
-          "birthPlace",
-          "dateOfBirthYear",
-          "dateOfBirthMonth",
-          "dateOfBirthDay",
-          "favorites"
-        )
+        .select("id", "namePrimary", "nameNative", "image", "primaryOccupations", "language", "gender", "description", "bloodType", "homeTown", "birthPlace", "dateOfBirthYear", "dateOfBirthMonth", "dateOfBirthDay", "favorites")
         .all(),
     ])
 
@@ -477,243 +297,74 @@ export class BorealisEntitiesServ extends BaseService {
   }
 
   private static async fetchPersonVoicedAnimeMovie(actorId: number) {
-    return await prisma.orm.public.MediaCharacter.where((v) =>
-      and(v.actorId.eq(actorId), v.mediaType.in(["ANIME", "MOVIE"]))
-    )
+    return await prisma.orm.public.MediaCharacter.where((v) => and(v.actorId.eq(actorId), v.mediaType.in(["ANIME", "MOVIE"])))
       .include("character")
       .include("anime", (a) =>
         a
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "format",
-            "status",
-            "seasonYear",
-            "startDateYear",
-            "episodeCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "format", "status", "seasonYear", "startDateYear", "episodeCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("movie", (m) =>
         m
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "status",
-            "releaseDateYear",
-            "runtime",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "status", "releaseDateYear", "runtime", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .orderBy((v) => v.order.asc())
       .all()
   }
 
   private static async fetchPersonVoicedTvBook(actorId: number) {
-    return await prisma.orm.public.MediaCharacter.where((v) =>
-      and(v.actorId.eq(actorId), v.mediaType.in(["TV", "BOOK"]))
-    )
+    return await prisma.orm.public.MediaCharacter.where((v) => and(v.actorId.eq(actorId), v.mediaType.in(["TV", "BOOK"])))
       .include("character")
       .include("tv", (t) =>
         t
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "showType",
-            "status",
-            "firstAiredYear",
-            "episodeCount",
-            "seasonCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "showType", "status", "firstAiredYear", "episodeCount", "seasonCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("book", (b) =>
         b
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "format",
-            "status",
-            "releaseDateYear",
-            "pageCount",
-            "chapterCount",
-            "volumeCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "description", "format", "status", "releaseDateYear", "pageCount", "chapterCount", "volumeCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .orderBy((v) => v.order.asc())
       .all()
   }
 
   private static async fetchPersonVoicedCharacters(actorId: number) {
-    const [am, tb] = await Promise.all([
-      this.fetchPersonVoicedAnimeMovie(actorId),
-      this.fetchPersonVoicedTvBook(actorId),
-    ])
+    const [am, tb] = await Promise.all([this.fetchPersonVoicedAnimeMovie(actorId), this.fetchPersonVoicedTvBook(actorId)])
     return [...am, ...tb].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   }
   private static async fetchPersonPrintAndAnimeStaff(personId: number) {
-    return await prisma.orm.public.MediaStaff.where((ms) =>
-      and(ms.personId.eq(personId), ms.mediaType.in(["ANIME", "MANGA", "BOOK"]))
-    )
+    return await prisma.orm.public.MediaStaff.where((ms) => and(ms.personId.eq(personId), ms.mediaType.in(["ANIME", "MANGA", "BOOK"])))
       .include("anime", (a) =>
         a
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "format",
-            "status",
-            "seasonYear",
-            "startDateYear",
-            "episodeCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "format", "status", "seasonYear", "startDateYear", "episodeCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("manga", (m) =>
         m
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "format",
-            "status",
-            "startDateYear",
-            "chapterCount",
-            "volumeCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "format", "status", "startDateYear", "chapterCount", "volumeCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("book", (b) =>
         b
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "format",
-            "status",
-            "releaseDateYear",
-            "pageCount",
-            "chapterCount",
-            "volumeCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "description", "format", "status", "releaseDateYear", "pageCount", "chapterCount", "volumeCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .all()
   }
 
   private static async fetchPersonScreenAndMusicStaff(personId: number) {
-    return await prisma.orm.public.MediaStaff.where((ms) =>
-      and(ms.personId.eq(personId), ms.mediaType.in(["MOVIE", "TV", "MUSIC"]))
-    )
+    return await prisma.orm.public.MediaStaff.where((ms) => and(ms.personId.eq(personId), ms.mediaType.in(["MOVIE", "TV", "MUSIC"])))
       .include("movie", (m) =>
         m
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "status",
-            "releaseDateYear",
-            "runtime",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "status", "releaseDateYear", "runtime", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("tv", (t) =>
         t
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "description",
-            "showType",
-            "status",
-            "firstAiredYear",
-            "episodeCount",
-            "seasonCount",
-            "averageScore",
-            "popularity",
-            "favorites"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "showType", "status", "firstAiredYear", "episodeCount", "seasonCount", "averageScore", "popularity", "favorites")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .include("music", (mu) =>
         mu
@@ -737,27 +388,17 @@ export class BorealisEntitiesServ extends BaseService {
             "trackPosition",
             "artistName"
           )
-          .include("album", (al) =>
-            al.select("id", "titlePrimary", "coverImage")
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .include("album", (al) => al.select("id", "titlePrimary", "coverImage"))
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .all()
   }
 
   private static async fetchPersonMediaStaff(personId: number) {
-    const [pa, sm] = await Promise.all([
-      this.fetchPersonPrintAndAnimeStaff(personId),
-      this.fetchPersonScreenAndMusicStaff(personId),
-    ])
+    const [pa, sm] = await Promise.all([this.fetchPersonPrintAndAnimeStaff(personId), this.fetchPersonScreenAndMusicStaff(personId)])
     return [...pa, ...sm]
   }
-  private static async fetchPersonMusicTracks(
-    artistId: number,
-    namePrimary?: string | null
-  ) {
+  private static async fetchPersonMusicTracks(artistId: number, namePrimary?: string | null) {
     const linked = await prisma.orm.public.Music.where({ artistId })
       .select(
         "id",
@@ -780,18 +421,14 @@ export class BorealisEntitiesServ extends BaseService {
         "artistName"
       )
       .include("album", (al) => al.select("id", "titlePrimary", "coverImage"))
-      .include("genres", (g) =>
-        g.include("genre", (ge) => ge.select("id", "name"))
-      )
+      .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       .orderBy((m) => m.popularity.desc())
       .limit(BOREALIS_LIMITS.DEFAULT_LIST)
       .all()
 
     if (linked.length > 0 || !namePrimary) return linked
 
-    return await prisma.orm.public.Music.where((m) =>
-      m.artistName.ilike(namePrimary)
-    )
+    return await prisma.orm.public.Music.where((m) => m.artistName.ilike(namePrimary))
       .select(
         "id",
         "titlePrimary",
@@ -813,29 +450,20 @@ export class BorealisEntitiesServ extends BaseService {
         "artistName"
       )
       .include("album", (al) => al.select("id", "titlePrimary", "coverImage"))
-      .include("genres", (g) =>
-        g.include("genre", (ge) => ge.select("id", "name"))
-      )
+      .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       .orderBy((m) => m.popularity.desc())
       .limit(BOREALIS_LIMITS.DEFAULT_LIST)
       .all()
   }
 
   public static async getPersonById(id: number) {
-    const [person, voicedCharacters, mediaStaff] = await Promise.all([
-      prisma.orm.public.Person.where({ id }).first(),
-      this.fetchPersonVoicedCharacters(id),
-      this.fetchPersonMediaStaff(id),
-    ])
+    const [person, voicedCharacters, mediaStaff] = await Promise.all([prisma.orm.public.Person.where({ id }).first(), this.fetchPersonVoicedCharacters(id), this.fetchPersonMediaStaff(id)])
 
     if (!person) {
       throw new NotFound(`Person with ID ${id} not found`)
     }
 
-    const musicTracks = await this.fetchPersonMusicTracks(
-      id,
-      person.namePrimary
-    )
+    const musicTracks = await this.fetchPersonMusicTracks(id, person.namePrimary)
 
     return {
       success: true,
@@ -854,13 +482,7 @@ export class BorealisEntitiesServ extends BaseService {
 
   public static async getStudioCatalog(query?: StudioCatalogQuery) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(
-      1,
-      Math.min(
-        PAGINATION.MAX_LIMIT,
-        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
-      )
-    )
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)))
     const skip = (page - 1) * limit
 
     const search = query?.search?.trim()
@@ -878,25 +500,12 @@ export class BorealisEntitiesServ extends BaseService {
 
     let itemsQ = q
     if (sortBy === "name") {
-      itemsQ = itemsQ.orderBy([
-        (s) => (sortOrder === "desc" ? s.name.desc() : s.name.asc()),
-        (s) => s.id.asc(),
-      ])
+      itemsQ = itemsQ.orderBy([(s) => (sortOrder === "desc" ? s.name.desc() : s.name.asc()), (s) => s.id.asc()])
     } else {
-      itemsQ = itemsQ.orderBy([
-        (s) => (sortOrder === "asc" ? s.favorites.asc() : s.favorites.desc()),
-        (s) => s.id.asc(),
-      ])
+      itemsQ = itemsQ.orderBy([(s) => (sortOrder === "asc" ? s.favorites.asc() : s.favorites.desc()), (s) => s.id.asc()])
     }
 
-    const [total, items] = await Promise.all([
-      countOf(q),
-      itemsQ
-        .offset(skip)
-        .limit(limit)
-        .select("id", "name", "isAnimationStudio", "siteUrl", "favorites")
-        .all(),
-    ])
+    const [total, items] = await Promise.all([countOf(q), itemsQ.offset(skip).limit(limit).select("id", "name", "isAnimationStudio", "siteUrl", "favorites").all()])
 
     return {
       success: true,
@@ -918,10 +527,7 @@ export class BorealisEntitiesServ extends BaseService {
   }
 
   public static async getStudioFilters() {
-    const [animationCount, total] = await Promise.all([
-      countOf(prisma.orm.public.Studio.where({ isAnimationStudio: true })),
-      countOf(prisma.orm.public.Studio),
-    ])
+    const [animationCount, total] = await Promise.all([countOf(prisma.orm.public.Studio.where({ isAnimationStudio: true })), countOf(prisma.orm.public.Studio)])
 
     const otherCount = Math.max(0, total - animationCount)
 
@@ -937,93 +543,17 @@ export class BorealisEntitiesServ extends BaseService {
 
   private static async fetchStudioMediaRecords(studioId: number) {
     return await prisma.orm.public.MediaStudio.where({ studioId })
-      .include("anime", (a) =>
-        a.select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "format",
-          "seasonYear",
-          "startDateYear",
-          "averageScore",
-          "popularity",
-          "favorites",
-          "status"
-        )
-      )
-      .include("movie", (m) =>
-        m.select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "releaseDateYear",
-          "averageScore",
-          "popularity",
-          "favorites",
-          "status"
-        )
-      )
-      .include("tv", (t) =>
-        t.select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "firstAiredYear",
-          "averageScore",
-          "popularity",
-          "favorites",
-          "status"
-        )
-      )
-      .include("game", (g) =>
-        g.select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "backgroundImage",
-          "releaseDateYear",
-          "averageScore",
-          "popularity",
-          "favorites",
-          "status"
-        )
-      )
-      .include("book", (b) =>
-        b.select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "coverImage",
-          "bannerImage",
-          "releaseDateYear",
-          "averageScore",
-          "popularity",
-          "favorites",
-          "status"
-        )
-      )
+      .include("anime", (a) => a.select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "seasonYear", "startDateYear", "averageScore", "popularity", "favorites", "status"))
+      .include("movie", (m) => m.select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "releaseDateYear", "averageScore", "popularity", "favorites", "status"))
+      .include("tv", (t) => t.select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "firstAiredYear", "averageScore", "popularity", "favorites", "status"))
+      .include("game", (g) => g.select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "backgroundImage", "releaseDateYear", "averageScore", "popularity", "favorites", "status"))
+      .include("book", (b) => b.select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "releaseDateYear", "averageScore", "popularity", "favorites", "status"))
       .orderBy((ms) => ms.id.desc())
       .limit(BOREALIS_LIMITS.DEFAULT_LIST)
       .all()
   }
 
-  private static formatStudioCreation(
-    record: Awaited<
-      ReturnType<typeof BorealisEntitiesServ.fetchStudioMediaRecords>
-    >[number]
-  ) {
+  private static formatStudioCreation(record: Awaited<ReturnType<typeof BorealisEntitiesServ.fetchStudioMediaRecords>>[number]) {
     if (record.anime) {
       return {
         id: record.id,
@@ -1119,14 +649,9 @@ export class BorealisEntitiesServ extends BaseService {
       throw new NotFound(`Studio with ID ${id} not found`)
     }
 
-    const [mediaStudioRecords, totalCreations] = await Promise.all([
-      this.fetchStudioMediaRecords(id),
-      countOf(prisma.orm.public.MediaStudio.where({ studioId: id })),
-    ])
+    const [mediaStudioRecords, totalCreations] = await Promise.all([this.fetchStudioMediaRecords(id), countOf(prisma.orm.public.MediaStudio.where({ studioId: id }))])
 
-    const creations = mediaStudioRecords
-      .map((record) => this.formatStudioCreation(record))
-      .filter(Boolean)
+    const creations = mediaStudioRecords.map((record) => this.formatStudioCreation(record)).filter(Boolean)
 
     return {
       success: true,

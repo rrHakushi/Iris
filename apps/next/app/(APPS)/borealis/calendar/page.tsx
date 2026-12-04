@@ -5,8 +5,7 @@ import { CalendarLoadingFallback } from "@NamelessLiberty/borealis"
 
 export const metadata: Metadata = {
   title: "Borealis | Calendar",
-  description:
-    "Track upcoming and recent media releases across anime airing schedules, manga publications, TV series episodes, movie premieres, video games, books, and music.",
+  description: "Track upcoming and recent media releases across anime airing schedules, manga publications, TV series episodes, movie premieres, video games, books, and music.",
 }
 
 export default function CalendarPage() {

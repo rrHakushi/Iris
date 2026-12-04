@@ -3,10 +3,7 @@ import { Elysia, ValidationError } from "elysia"
 import { servarrController } from "../../src/apps/servarr/core/servarr.ctrl"
 import { isHttpError } from "../../src/core/errors/http-errors"
 import { signUserJwt } from "../../src/core/utils/auth-crypto"
-import {
-  encryptConnectionData,
-  getConnectionAdapter,
-} from "@NamelessLiberty/connections"
+import { encryptConnectionData, getConnectionAdapter } from "@NamelessLiberty/connections"
 import { prisma } from "@NamelessLiberty/db"
 
 // -----------------------------------------------------------------------------
@@ -39,21 +36,11 @@ const app = new Elysia()
 const ALICE_ID = "00000000-0000-0000-0000-000000000001"
 const BOB_ID = "00000000-0000-0000-0000-000000000002"
 
-let mockUsers: Array<
-  Record<string, string | number | boolean | number[] | object | null>
-> = []
-let mockConnections: Array<
-  Record<string, string | number | boolean | number[] | object | null>
-> = []
-let mockMovieLists: Array<
-  Record<string, string | number | boolean | number[] | object | null>
-> = []
-let mockTvLists: Array<
-  Record<string, string | number | boolean | number[] | object | null>
-> = []
-let mockAnimeLists: Array<
-  Record<string, string | number | boolean | number[] | object | null>
-> = []
+let mockUsers: Array<Record<string, string | number | boolean | number[] | object | null>> = []
+let mockConnections: Array<Record<string, string | number | boolean | number[] | object | null>> = []
+let mockMovieLists: Array<Record<string, string | number | boolean | number[] | object | null>> = []
+let mockTvLists: Array<Record<string, string | number | boolean | number[] | object | null>> = []
+let mockAnimeLists: Array<Record<string, string | number | boolean | number[] | object | null>> = []
 
 function setupPrismaMock() {
   Bun.env.JWT_SECRET = "iris-default-secret-key-32-chars!!"
@@ -108,14 +95,8 @@ function setupPrismaMock() {
     },
   ]
 
-  const encryptedRadarr = encryptConnectionData(
-    { hostUrl: "http://localhost:7878", apiKey: "test-radarr-key" },
-    ALICE_ID
-  )
-  const encryptedSonarr = encryptConnectionData(
-    { hostUrl: "http://localhost:8989", apiKey: "test-sonarr-key" },
-    ALICE_ID
-  )
+  const encryptedRadarr = encryptConnectionData({ hostUrl: "http://localhost:7878", apiKey: "test-radarr-key" }, ALICE_ID)
+  const encryptedSonarr = encryptConnectionData({ hostUrl: "http://localhost:8989", apiKey: "test-sonarr-key" }, ALICE_ID)
 
   mockConnections = [
     {
@@ -220,98 +201,38 @@ function setupPrismaMock() {
     },
   ]
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).connection!.findFirst = async ({ where }) => {
-    return (
-      mockConnections.find(
-        (c) =>
-          c.userId === where.userId &&
-          c.provider === where.provider &&
-          c.status === where.status
-      ) ?? null
-    )
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).connection!.findFirst = async ({ where }) => {
+    return mockConnections.find((c) => c.userId === where.userId && c.provider === where.provider && c.status === where.status) ?? null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).movieList!.findMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).movieList!.findMany = async ({ where }) => {
     return mockMovieLists.filter((m) => {
       if (where.userId && m.userId !== where.userId) return false
       if (where.status?.in && !where.status.in.includes(m.status)) return false
-      if (
-        where.movie?.status?.in &&
-        !where.movie.status.in.includes(m.movie.status)
-      )
-        return false
+      if (where.movie?.status?.in && !where.movie.status.in.includes(m.movie.status)) return false
       return true
     })
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).tvList!.findMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).tvList!.findMany = async ({ where }) => {
     return mockTvLists.filter((t) => {
       if (where.userId && t.userId !== where.userId) return false
       if (where.status?.in && !where.status.in.includes(t.status)) return false
-      if (where.tv?.status?.in && !where.tv.status.in.includes(t.tv.status))
-        return false
+      if (where.tv?.status?.in && !where.tv.status.in.includes(t.tv.status)) return false
       return true
     })
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).animeList!.findMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).animeList!.findMany = async ({ where }) => {
     return mockAnimeLists.filter((a) => {
       if (where.userId && a.userId !== where.userId) return false
       if (where.status?.in && !where.status.in.includes(a.status)) return false
-      if (
-        where.anime?.format?.in &&
-        !where.anime.format.in.includes(a.anime.format)
-      )
-        return false
-      if (
-        where.anime?.status?.in &&
-        !where.anime.status.in.includes(a.anime.status)
-      )
-        return false
+      if (where.anime?.format?.in && !where.anime.format.in.includes(a.anime.format)) return false
+      if (where.anime?.status?.in && !where.anime.status.in.includes(a.anime.status)) return false
       return true
     })
   }
@@ -322,22 +243,8 @@ function setupPrismaMock() {
 // -----------------------------------------------------------------------------
 
 function setupAdaptersMock() {
-  const radarrAdapter = getConnectionAdapter("RADARR") as unknown as Record<
-    string,
-    (
-      ...args: Array<
-        Record<string, string | number | boolean | number[] | object | null>
-      >
-    ) => Promise<object>
-  >
-  const sonarrAdapter = getConnectionAdapter("SONARR") as unknown as Record<
-    string,
-    (
-      ...args: Array<
-        Record<string, string | number | boolean | number[] | object | null>
-      >
-    ) => Promise<object>
-  >
+  const radarrAdapter = getConnectionAdapter("RADARR") as unknown as Record<string, (...args: Array<Record<string, string | number | boolean | number[] | object | null>>) => Promise<object>>
+  const sonarrAdapter = getConnectionAdapter("SONARR") as unknown as Record<string, (...args: Array<Record<string, string | number | boolean | number[] | object | null>>) => Promise<object>>
 
   // Radarr mocks
   radarrAdapter.getBlocklist = async () => ({
@@ -348,13 +255,7 @@ function setupAdaptersMock() {
   })
   radarrAdapter.deleteBlocklist = async () => ({})
   radarrAdapter.deleteBlocklistBulk = async () => ({})
-  radarrAdapter.executeCommand = async (
-    _cred,
-    payload: Record<
-      string,
-      string | number | boolean | number[] | object | null
-    >
-  ) => ({
+  radarrAdapter.executeCommand = async (_cred, payload: Record<string, string | number | boolean | number[] | object | null>) => ({
     id: 99,
     name: payload.name,
     state: "started",
@@ -372,13 +273,9 @@ function setupAdaptersMock() {
     page: 1,
     pageSize: 50,
     totalRecords: 1,
-    records: [
-      { id: 201, eventType: "grabbed", sourceTitle: "Oppenheimer.2023" },
-    ],
+    records: [{ id: 201, eventType: "grabbed", sourceTitle: "Oppenheimer.2023" }],
   })
-  radarrAdapter.getIndexers = async () => [
-    { id: 1, name: "Prowlarr Torrents", enableRss: true },
-  ]
+  radarrAdapter.getIndexers = async () => [{ id: 1, name: "Prowlarr Torrents", enableRss: true }]
   radarrAdapter.getMovies = async () => [
     {
       id: 1,
@@ -404,26 +301,13 @@ function setupAdaptersMock() {
     { id: 1, name: "Ultra-HD" },
     { id: 2, name: "HD-1080p" },
   ]
-  radarrAdapter.getRootFolders = async () => [
-    { id: 1, path: "/data/media/movies", freeSpace: 500000000000 },
-  ]
-  radarrAdapter.lookupMovies = async () => [
-    { id: 1, title: "Oppenheimer", tmdbId: 872585, year: 2023 },
-  ]
-  radarrAdapter.addMovie = async (
-    _cred,
-    movie: Record<string, string | number | boolean | number[] | object | null>
-  ) => ({
+  radarrAdapter.getRootFolders = async () => [{ id: 1, path: "/data/media/movies", freeSpace: 500000000000 }]
+  radarrAdapter.lookupMovies = async () => [{ id: 1, title: "Oppenheimer", tmdbId: 872585, year: 2023 }]
+  radarrAdapter.addMovie = async (_cred, movie: Record<string, string | number | boolean | number[] | object | null>) => ({
     id: 1,
     ...movie,
   })
-  radarrAdapter.bulkUpdateMovies = async (
-    _cred,
-    payload: Record<
-      string,
-      string | number | boolean | number[] | object | null
-    >
-  ) => [{ id: 1, ...payload }]
+  radarrAdapter.bulkUpdateMovies = async (_cred, payload: Record<string, string | number | boolean | number[] | object | null>) => [{ id: 1, ...payload }]
   radarrAdapter.bulkDeleteMovies = async () => ({})
   radarrAdapter.getManualImport = async () => [
     {
@@ -437,18 +321,12 @@ function setupAdaptersMock() {
     page: 1,
     pageSize: 50,
     totalRecords: 1,
-    records: [
-      { id: 301, title: "Oppenheimer", status: "downloading", size: 1000000 },
-    ],
+    records: [{ id: 301, title: "Oppenheimer", status: "downloading", size: 1000000 }],
   })
   radarrAdapter.deleteQueueItem = async () => ({})
-  radarrAdapter.getReleases = async () => [
-    { guid: "rel-1", title: "Oppenheimer.2023.2160p", indexer: "Tracker1" },
-  ]
+  radarrAdapter.getReleases = async () => [{ guid: "rel-1", title: "Oppenheimer.2023.2160p", indexer: "Tracker1" }]
   radarrAdapter.downloadRelease = async () => ({ grabbed: true })
-  radarrAdapter.getRenamePreview = async () => [
-    { movieId: 1, existingPath: "opp.mkv", newPath: "Oppenheimer (2023).mkv" },
-  ]
+  radarrAdapter.getRenamePreview = async () => [{ movieId: 1, existingPath: "opp.mkv", newPath: "Oppenheimer (2023).mkv" }]
   radarrAdapter.getWantedCutoff = async () => ({
     page: 1,
     pageSize: 50,
@@ -467,10 +345,7 @@ function setupAdaptersMock() {
     tmdbId: 872585,
     year: 2023,
   })
-  radarrAdapter.updateMovie = async (
-    _cred,
-    movie: Record<string, string | number | boolean | number[] | object | null>
-  ) => ({
+  radarrAdapter.updateMovie = async (_cred, movie: Record<string, string | number | boolean | number[] | object | null>) => ({
     ...movie,
     title: movie.title || "Oppenheimer",
     updated: true,
@@ -486,13 +361,7 @@ function setupAdaptersMock() {
   })
   sonarrAdapter.deleteBlocklist = async () => ({})
   sonarrAdapter.deleteBlocklistBulk = async () => ({})
-  sonarrAdapter.executeCommand = async (
-    _cred,
-    payload: Record<
-      string,
-      string | number | boolean | number[] | object | null
-    >
-  ) => ({
+  sonarrAdapter.executeCommand = async (_cred, payload: Record<string, string | number | boolean | number[] | object | null>) => ({
     id: 100,
     name: payload.name,
     state: "started",
@@ -518,9 +387,7 @@ function setupAdaptersMock() {
       },
     ],
   })
-  sonarrAdapter.getIndexers = async () => [
-    { id: 2, name: "Usenet Indexer", enableRss: true },
-  ]
+  sonarrAdapter.getIndexers = async () => [{ id: 2, name: "Usenet Indexer", enableRss: true }]
   sonarrAdapter.getSeries = async () => [
     {
       id: 10,
@@ -547,30 +414,15 @@ function setupAdaptersMock() {
     },
   ]
   sonarrAdapter.getQualityProfiles = async () => [{ id: 1, name: "Web-1080p" }]
-  sonarrAdapter.getRootFolders = async () => [
-    { id: 1, path: "/data/media/tv", freeSpace: 800000000000 },
-  ]
-  sonarrAdapter.lookupSeries = async () => [
-    { id: 10, title: "The Bear", tvdbId: 403294, year: 2022 },
-  ]
-  sonarrAdapter.addSeries = async (
-    _cred,
-    series: Record<string, string | number | boolean | number[] | object | null>
-  ) => ({
+  sonarrAdapter.getRootFolders = async () => [{ id: 1, path: "/data/media/tv", freeSpace: 800000000000 }]
+  sonarrAdapter.lookupSeries = async () => [{ id: 10, title: "The Bear", tvdbId: 403294, year: 2022 }]
+  sonarrAdapter.addSeries = async (_cred, series: Record<string, string | number | boolean | number[] | object | null>) => ({
     id: 10,
     ...series,
   })
-  sonarrAdapter.bulkUpdateSeries = async (
-    _cred,
-    payload: Record<
-      string,
-      string | number | boolean | number[] | object | null
-    >
-  ) => [{ id: 10, ...payload }]
+  sonarrAdapter.bulkUpdateSeries = async (_cred, payload: Record<string, string | number | boolean | number[] | object | null>) => [{ id: 10, ...payload }]
   sonarrAdapter.bulkDeleteSeries = async () => ({})
-  sonarrAdapter.getManualImport = async () => [
-    { id: 2, path: "/downloads/The.Bear.S02E01.mkv", seasonNumber: 2 },
-  ]
+  sonarrAdapter.getManualImport = async () => [{ id: 2, path: "/downloads/The.Bear.S02E01.mkv", seasonNumber: 2 }]
   sonarrAdapter.executeManualImport = async () => ({ imported: 1 })
   sonarrAdapter.getQueue = async () => ({
     page: 1,
@@ -586,9 +438,7 @@ function setupAdaptersMock() {
     ],
   })
   sonarrAdapter.deleteQueueItem = async () => ({})
-  sonarrAdapter.getReleases = async () => [
-    { guid: "rel-2", title: "The.Bear.S02E01.1080p", indexer: "Tracker2" },
-  ]
+  sonarrAdapter.getReleases = async () => [{ guid: "rel-2", title: "The.Bear.S02E01.1080p", indexer: "Tracker2" }]
   sonarrAdapter.downloadRelease = async () => ({ grabbed: true })
   sonarrAdapter.getRenamePreview = async () => [
     {
@@ -615,22 +465,14 @@ function setupAdaptersMock() {
     tvdbId: 403294,
     year: 2022,
   })
-  sonarrAdapter.getEpisodes = async (_cred, seriesId: number) => [
-    { id: 101, seriesId, episodeNumber: 1, title: "System" },
-  ]
-  sonarrAdapter.updateSeries = async (
-    _cred,
-    series: Record<string, string | number | boolean | number[] | object | null>
-  ) => ({
+  sonarrAdapter.getEpisodes = async (_cred, seriesId: number) => [{ id: 101, seriesId, episodeNumber: 1, title: "System" }]
+  sonarrAdapter.updateSeries = async (_cred, series: Record<string, string | number | boolean | number[] | object | null>) => ({
     ...series,
     title: series.title || "The Bear",
     updated: true,
   })
   sonarrAdapter.deleteSeries = async () => ({})
-  sonarrAdapter.updateEpisode = async (
-    _cred,
-    ep: Record<string, string | number | boolean | number[] | object | null>
-  ) => ({
+  sonarrAdapter.updateEpisode = async (_cred, ep: Record<string, string | number | boolean | number[] | object | null>) => ({
     ...ep,
     monitored: false,
     updated: true,
@@ -668,9 +510,7 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
   // ===========================================================================
   describe("Authentication & Parameter Validation", () => {
     it("returns 401 Unauthorized when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/servarr/radarr/blocklist")
-      )
+      const res = await app.handle(new Request("http://localhost/servarr/radarr/blocklist"))
       expect(res.status).toBe(401)
       const body = await res.json()
       expect(body.status).toBe(401)
@@ -705,12 +545,9 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
   describe("Blocklist Operations", () => {
     it("GET /servarr/radarr/blocklist returns blocklist records", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/radarr/blocklist?page=1&pageSize=10",
-          {
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/servarr/radarr/blocklist?page=1&pageSize=10", {
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const body = await res.json()
@@ -835,12 +672,9 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
   describe("History & Indexer Operations", () => {
     it("GET /servarr/radarr/history returns audit records", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/radarr/history?page=1&pageSize=10",
-          {
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/servarr/radarr/history?page=1&pageSize=10", {
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const body = await res.json()
@@ -895,14 +729,7 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
     })
 
     it("GET /servarr/radarr/library falls back to local database when live fetch fails", async () => {
-      const radarrAdapter = getConnectionAdapter("RADARR") as unknown as Record<
-        string,
-        (
-          ...args: Array<
-            Record<string, string | number | boolean | number[] | object | null>
-          >
-        ) => Promise<object>
-      >
+      const radarrAdapter = getConnectionAdapter("RADARR") as unknown as Record<string, (...args: Array<Record<string, string | number | boolean | number[] | object | null>>) => Promise<object>>
       radarrAdapter.getMovies = async () => {
         throw new Error("Connection refused")
       }
@@ -1012,12 +839,9 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
   describe("Manual Import Operations", () => {
     it("GET /servarr/radarr/manualimport previews files", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/radarr/manualimport?folder=/downloads",
-          {
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/servarr/radarr/manualimport?folder=/downloads", {
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const body = await res.json()
@@ -1063,13 +887,10 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
 
     it("DELETE /servarr/radarr/queue removes item from queue", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/radarr/queue?id=301&removeFromClient=true",
-          {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/servarr/radarr/queue?id=301&removeFromClient=true", {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const body = await res.json()
@@ -1232,13 +1053,10 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
 
     it("DELETE /servarr/radarr/movies/:id deletes movie from library", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/radarr/movies/1?deleteFiles=true&addImportListExclusion=true",
-          {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/servarr/radarr/movies/1?deleteFiles=true&addImportListExclusion=true", {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const body = await res.json()
@@ -1262,12 +1080,9 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
 
     it("GET /servarr/radarr/movies/anime/api/v3/movie proxies anime movie feed", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/radarr/movies/anime/api/v3/movie",
-          {
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/servarr/radarr/movies/anime/api/v3/movie", {
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const body = await res.json()
@@ -1277,11 +1092,7 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
     })
 
     it("GET /servarr/radarr/movies/anime/api/v3/qualityprofile returns quality profiles without auth", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/radarr/movies/anime/api/v3/qualityprofile"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/servarr/radarr/movies/anime/api/v3/qualityprofile"))
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(Array.isArray(body)).toBe(true)
@@ -1289,11 +1100,7 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
     })
 
     it("GET /servarr/radarr/movies/anime/api/v3/system/status returns system status without auth", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/radarr/movies/anime/api/v3/system/status"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/servarr/radarr/movies/anime/api/v3/system/status"))
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.appName).toBe("IRIS")
@@ -1313,22 +1120,14 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
     })
 
     it("GET /servarr/radarr/movies/api/v3/qualityprofile returns quality profiles", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/radarr/movies/api/v3/qualityprofile"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/servarr/radarr/movies/api/v3/qualityprofile"))
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body[0].name).toBe("Any")
     })
 
     it("GET /servarr/radarr/movies/api/v3/system/status returns system status", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/radarr/movies/api/v3/system/status"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/servarr/radarr/movies/api/v3/system/status"))
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.appName).toBe("IRIS")
@@ -1372,13 +1171,10 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
 
     it("DELETE /servarr/sonarr/series/:id deletes series from library", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/sonarr/series/10?deleteFiles=true&addImportListExclusion=true",
-          {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/servarr/sonarr/series/10?deleteFiles=true&addImportListExclusion=true", {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const body = await res.json()
@@ -1449,22 +1245,14 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
     })
 
     it("GET /servarr/sonarr/anime/api/v3/qualityprofile returns quality profiles", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/sonarr/anime/api/v3/qualityprofile"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/servarr/sonarr/anime/api/v3/qualityprofile"))
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body[0].name).toBe("Any")
     })
 
     it("GET /servarr/sonarr/anime/api/v3/system/status returns system status", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/servarr/sonarr/anime/api/v3/system/status"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/servarr/sonarr/anime/api/v3/system/status"))
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.appName).toBe("IRIS")
@@ -1499,18 +1287,14 @@ describe("Unified Servarr Endpoints Test Suite (/servarr/:app/*)", () => {
     })
 
     it("GET /servarr/sonarr/tv/api/v3/qualityprofile returns quality profiles", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/servarr/sonarr/tv/api/v3/qualityprofile")
-      )
+      const res = await app.handle(new Request("http://localhost/servarr/sonarr/tv/api/v3/qualityprofile"))
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body[0].name).toBe("Any")
     })
 
     it("GET /servarr/sonarr/tv/api/v3/system/status returns system status", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/servarr/sonarr/tv/api/v3/system/status")
-      )
+      const res = await app.handle(new Request("http://localhost/servarr/sonarr/tv/api/v3/system/status"))
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.appName).toBe("IRIS")

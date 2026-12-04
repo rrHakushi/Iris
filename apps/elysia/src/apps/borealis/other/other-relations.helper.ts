@@ -15,9 +15,7 @@ function slugifyTaxonomy(name: string): string {
   )
 }
 
-export function normalizeDateInput(
-  val?: string | null
-): Date | null | undefined {
+export function normalizeDateInput(val?: string | null): Date | null | undefined {
   if (val === undefined) return undefined
   if (val === null || val === "") return null
   const d = new Date(val)
@@ -28,10 +26,7 @@ export function normalizeDateInput(
  * Builds the flat scalar/JSON payload for Other.create / Other.update
  * without duplicating field mapping across both paths.
  */
-export function buildOtherScalarData(
-  body: Partial<CreateOtherBody> | UpdateOtherBody,
-  isCreate = false
-): Record<string, unknown> {
+export function buildOtherScalarData(body: Partial<CreateOtherBody> | UpdateOtherBody, isCreate = false): Record<string, unknown> {
   const data: Record<string, unknown> = {}
 
   const directKeys = [
@@ -131,33 +126,13 @@ export function buildOtherScalarData(
   return data
 }
 
-function assignArrayAndDateFields(
-  data: Record<string, unknown>,
-  body: Partial<CreateOtherBody> | UpdateOtherBody,
-  isCreate: boolean
-) {
-  const arrayKeys = [
-    "synonyms",
-    "broadcastDays",
-    "networks",
-    "authors",
-    "developers",
-    "publishers",
-    "platforms",
-    "subjects",
-    "gameModes",
-    "playerPerspectives",
-    "languages",
-    "awards",
-    "artists",
-  ] as const
+function assignArrayAndDateFields(data: Record<string, unknown>, body: Partial<CreateOtherBody> | UpdateOtherBody, isCreate: boolean) {
+  const arrayKeys = ["synonyms", "broadcastDays", "networks", "authors", "developers", "publishers", "platforms", "subjects", "gameModes", "playerPerspectives", "languages", "awards", "artists"] as const
 
   for (const key of arrayKeys) {
     const val = (body as Record<string, unknown>)[key]
     if (val !== undefined) {
-      data[key] = Array.isArray(val)
-        ? val.map((s) => String(s).trim()).filter(Boolean)
-        : []
+      data[key] = Array.isArray(val) ? val.map((s) => String(s).trim()).filter(Boolean) : []
     }
   }
 
@@ -191,11 +166,7 @@ function assignArrayAndDateFields(
  * Syncs one-way sub-tables (genres, tags, characters, staff, studios, relations, seasons, episodes, tracks)
  * when explicitly provided in the request payload.
  */
-async function syncOtherGenres(
-  tx: TxClient,
-  otherId: number,
-  genres: string[]
-): Promise<void> {
+async function syncOtherGenres(tx: TxClient, otherId: number, genres: string[]): Promise<void> {
   await tx.orm.public.OtherGenre.where({ otherId }).delete()
   const seen = new Set<number>()
   for (const rawName of genres) {
@@ -216,19 +187,14 @@ async function syncOtherGenres(
   }
 }
 
-async function syncOtherTags(
-  tx: TxClient,
-  otherId: number,
-  tags: NonNullable<UpdateOtherBody["tags"]>
-): Promise<void> {
+async function syncOtherTags(tx: TxClient, otherId: number, tags: NonNullable<UpdateOtherBody["tags"]>): Promise<void> {
   await tx.orm.public.OtherTag.where({ otherId }).delete()
   const seen = new Set<number>()
   for (const entry of tags) {
     const name = (typeof entry === "string" ? entry : entry.name).trim()
     if (!name) continue
     const rank = typeof entry === "string" ? null : (entry.rank ?? null)
-    const isSpoiler =
-      typeof entry === "string" ? false : Boolean(entry.isSpoiler)
+    const isSpoiler = typeof entry === "string" ? false : Boolean(entry.isSpoiler)
     const slug = slugifyTaxonomy(name)
     let tag = await tx.orm.public.Tag.where({ slug }).select("id").first()
     if (!tag) {
@@ -249,24 +215,16 @@ async function syncOtherTags(
   }
 }
 
-async function syncOtherPeopleAndStudios(
-  tx: TxClient,
-  otherId: number,
-  body: Partial<CreateOtherBody> | UpdateOtherBody
-): Promise<void> {
+async function syncOtherPeopleAndStudios(tx: TxClient, otherId: number, body: Partial<CreateOtherBody> | UpdateOtherBody): Promise<void> {
   if (body.characters !== undefined) {
     await tx.orm.public.OtherCharacter.where({ otherId }).delete()
     for (const ch of body.characters) {
-      const exists = await tx.orm.public.Character.where({ id: ch.characterId })
-        .select("id")
-        .first()
+      const exists = await tx.orm.public.Character.where({ id: ch.characterId }).select("id").first()
       if (!exists) {
         throw new BadRequest(`Character #${ch.characterId} does not exist`)
       }
       if (ch.actorId) {
-        const actorExists = await tx.orm.public.Person.where({ id: ch.actorId })
-          .select("id")
-          .first()
+        const actorExists = await tx.orm.public.Person.where({ id: ch.actorId }).select("id").first()
         if (!actorExists) {
           throw new BadRequest(`Actor person #${ch.actorId} does not exist`)
         }
@@ -284,9 +242,7 @@ async function syncOtherPeopleAndStudios(
   if (body.staff !== undefined) {
     await tx.orm.public.OtherStaff.where({ otherId }).delete()
     for (const st of body.staff) {
-      const exists = await tx.orm.public.Person.where({ id: st.personId })
-        .select("id")
-        .first()
+      const exists = await tx.orm.public.Person.where({ id: st.personId }).select("id").first()
       if (!exists) {
         throw new BadRequest(`Person #${st.personId} does not exist`)
       }
@@ -305,9 +261,7 @@ async function syncOtherPeopleAndStudios(
     for (const st of body.studios) {
       if (seen.has(st.studioId)) continue
       seen.add(st.studioId)
-      const exists = await tx.orm.public.Studio.where({ id: st.studioId })
-        .select("id")
-        .first()
+      const exists = await tx.orm.public.Studio.where({ id: st.studioId }).select("id").first()
       if (!exists) {
         throw new BadRequest(`Studio #${st.studioId} does not exist`)
       }
@@ -320,11 +274,7 @@ async function syncOtherPeopleAndStudios(
   }
 }
 
-async function syncOtherSeasonsEpisodesTracks(
-  tx: TxClient,
-  otherId: number,
-  body: Partial<CreateOtherBody> | UpdateOtherBody
-): Promise<void> {
+async function syncOtherSeasonsEpisodesTracks(tx: TxClient, otherId: number, body: Partial<CreateOtherBody> | UpdateOtherBody): Promise<void> {
   const seasonIdByNumber = new Map<number, number>()
   if (body.seasons !== undefined) {
     await tx.orm.public.OtherEpisode.where({ otherId }).delete()
@@ -346,18 +296,13 @@ async function syncOtherSeasonsEpisodesTracks(
   if (body.episodes !== undefined) {
     if (body.seasons === undefined) {
       await tx.orm.public.OtherEpisode.where({ otherId }).delete()
-      const existingSeasons = await tx.orm.public.OtherSeason.where({ otherId })
-        .select("id", "seasonNumber")
-        .all()
+      const existingSeasons = await tx.orm.public.OtherSeason.where({ otherId }).select("id", "seasonNumber").all()
       for (const s of existingSeasons) {
         seasonIdByNumber.set(s.seasonNumber, s.id)
       }
     }
     for (const ep of body.episodes) {
-      const seasonId =
-        ep.seasonNumber !== null && ep.seasonNumber !== undefined
-          ? (seasonIdByNumber.get(ep.seasonNumber) ?? null)
-          : null
+      const seasonId = ep.seasonNumber !== null && ep.seasonNumber !== undefined ? (seasonIdByNumber.get(ep.seasonNumber) ?? null) : null
       await tx.orm.public.OtherEpisode.create({
         otherId,
         seasonId,
@@ -391,11 +336,7 @@ async function syncOtherSeasonsEpisodesTracks(
   }
 }
 
-export async function syncOtherRelations(
-  tx: TxClient,
-  otherId: number,
-  body: Partial<CreateOtherBody> | UpdateOtherBody
-): Promise<void> {
+export async function syncOtherRelations(tx: TxClient, otherId: number, body: Partial<CreateOtherBody> | UpdateOtherBody): Promise<void> {
   if (body.genres !== undefined) {
     await syncOtherGenres(tx, otherId, body.genres)
   }
@@ -425,150 +366,39 @@ export async function syncOtherRelations(
 /**
  * Resolves OtherRelation targets across all Borealis media tables (read-only, one-way).
  */
-async function fetchPrimaryRelationTarget(
-  targetType: MediaType,
-  id: number
-): Promise<Record<string, unknown> | null> {
+async function fetchPrimaryRelationTarget(targetType: MediaType, id: number): Promise<Record<string, unknown> | null> {
   switch (targetType) {
     case "ANIME":
-      return await prisma.orm.public.Anime.where({ id })
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "format",
-          "status",
-          "seasonYear",
-          "averageScore"
-        )
-        .first()
+      return await prisma.orm.public.Anime.where({ id }).select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "seasonYear", "averageScore").first()
     case "MANGA":
-      return await prisma.orm.public.Manga.where({ id })
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "format",
-          "status",
-          "startDateYear",
-          "averageScore"
-        )
-        .first()
+      return await prisma.orm.public.Manga.where({ id }).select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "startDateYear", "averageScore").first()
     case "MOVIE":
-      return await prisma.orm.public.Movie.where({ id })
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "status",
-          "releaseDateYear",
-          "averageScore"
-        )
-        .first()
+      return await prisma.orm.public.Movie.where({ id }).select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "releaseDateYear", "averageScore").first()
     case "TV":
-      return await prisma.orm.public.Tv.where({ id })
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "showType",
-          "status",
-          "firstAiredYear",
-          "averageScore"
-        )
-        .first()
+      return await prisma.orm.public.Tv.where({ id }).select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "showType", "status", "firstAiredYear", "averageScore").first()
 
     default:
       return null
   }
 }
 
-async function fetchSecondaryRelationTarget(
-  targetType: MediaType,
-  id: number
-): Promise<Record<string, unknown> | null> {
+async function fetchSecondaryRelationTarget(targetType: MediaType, id: number): Promise<Record<string, unknown> | null> {
   switch (targetType) {
     case "GAME":
-      return await prisma.orm.public.Game.where({ id })
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "status",
-          "releaseDateYear",
-          "averageScore"
-        )
-        .first()
+      return await prisma.orm.public.Game.where({ id }).select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "releaseDateYear", "averageScore").first()
     case "BOOK":
-      return await prisma.orm.public.Book.where({ id })
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "coverImage",
-          "bannerImage",
-          "format",
-          "status",
-          "releaseDateYear",
-          "averageScore"
-        )
-        .first()
+      return await prisma.orm.public.Book.where({ id }).select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format", "status", "releaseDateYear", "averageScore").first()
     case "MUSIC":
-      return await prisma.orm.public.Music.where({ id })
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "coverImage",
-          "type",
-          "releaseDateYear"
-        )
-        .first()
+      return await prisma.orm.public.Music.where({ id }).select("id", "titlePrimary", "titleSecondary", "coverImage", "type", "releaseDateYear").first()
     case "OTHER":
-      return await prisma.orm.public.Other.where({ id })
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "format",
-          "status",
-          "startDateYear",
-          "averageScore"
-        )
-        .first()
+      return await prisma.orm.public.Other.where({ id }).select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "startDateYear", "averageScore").first()
     default:
       return null
   }
 }
 
-async function fetchOtherRelationTarget(
-  targetType: MediaType,
-  id: number
-): Promise<Record<string, unknown> | null> {
-  if (
-    targetType === "ANIME" ||
-    targetType === "MANGA" ||
-    targetType === "MOVIE" ||
-    targetType === "TV"
-  ) {
+async function fetchOtherRelationTarget(targetType: MediaType, id: number): Promise<Record<string, unknown> | null> {
+  if (targetType === "ANIME" || targetType === "MANGA" || targetType === "MOVIE" || targetType === "TV") {
     return await fetchPrimaryRelationTarget(targetType, id)
   }
   return await fetchSecondaryRelationTarget(targetType, id)
@@ -589,20 +419,8 @@ export async function resolveOtherRelations(otherId: number) {
         targetId: r.targetId,
         target: {
           ...target,
-          type:
-            category === "movie"
-              ? "movies"
-              : category === "game"
-                ? "games"
-                : category === "book"
-                  ? "books"
-                  : category,
-          year:
-            target.seasonYear ??
-            target.startDateYear ??
-            target.releaseDateYear ??
-            target.firstAiredYear ??
-            null,
+          type: category === "movie" ? "movies" : category === "game" ? "games" : category === "book" ? "books" : category,
+          year: target.seasonYear ?? target.startDateYear ?? target.releaseDateYear ?? target.firstAiredYear ?? null,
         },
       }
     })

@@ -146,8 +146,7 @@ export const docsPresets: ComponentPresetItem[] = [
     name: "Code Block",
     category: "docs",
     icon: "IconCode",
-    description:
-      "Syntax highlighted code snippet with copy button and filename header",
+    description: "Syntax highlighted code snippet with copy button and filename header",
     getNode: () => ({
       type: "CodeBlock",
       props: {
@@ -221,8 +220,7 @@ export const docsPresets: ComponentPresetItem[] = [
     name: "Algorithm Builder",
     category: "docs",
     icon: "IconListNumbers",
-    description:
-      "Interactive step-by-step algorithm specification with render & edit modes",
+    description: "Interactive step-by-step algorithm specification with render & edit modes",
     getNode: () => ({
       type: "AlgoBuilder",
       props: {

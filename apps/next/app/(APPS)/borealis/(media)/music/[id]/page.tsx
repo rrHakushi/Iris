@@ -24,10 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     }
 
-    const title =
-      musicData.titlePrimary ||
-      musicData.titleSecondary ||
-      `Music #${numericId}`
+    const title = musicData.titlePrimary || musicData.titleSecondary || `Music #${numericId}`
     const artist = musicData.artist ? ` by ${musicData.artist}` : ""
     return {
       title: `Borealis | Music > ${title}${artist}`,

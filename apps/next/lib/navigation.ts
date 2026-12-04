@@ -1,25 +1,11 @@
-import {
-  hasPermission,
-  type IRISBitFieldResolvable,
-} from "@NamelessLiberty/permissions"
-import type {
-  SidebarConfig,
-  SidebarSection,
-  SidebarItem,
-  SidebarItemChild,
-  AppSidebarCustomization,
-  CustomSidebarGroup,
-  CustomSidebarItem,
-} from "@/types/sidebar-config"
+import { hasPermission, type IRISBitFieldResolvable } from "@NamelessLiberty/permissions"
+import type { SidebarConfig, SidebarSection, SidebarItem, SidebarItemChild, AppSidebarCustomization, CustomSidebarGroup, CustomSidebarItem } from "@/types/sidebar-config"
 
 /**
  * Checks if the user has access to a resource based on its permissions.
  * If no permissions are required, it is public and accessible.
  */
-function hasAccess(
-  userPermissions: number[] | readonly number[] | null | undefined,
-  required: IRISBitFieldResolvable | undefined
-): boolean {
+function hasAccess(userPermissions: number[] | readonly number[] | null | undefined, required: IRISBitFieldResolvable | undefined): boolean {
   if (!required) return true
   if (!userPermissions) return false
   return hasPermission(userPermissions, required, "any")
@@ -27,26 +13,14 @@ function hasAccess(
 
 const MAX_SIDEBAR_DEPTH = 5
 
-function filterChildrenRecursive(
-  children: SidebarItemChild[],
-  userPermissions?: number[] | readonly number[] | null | undefined,
-  depth = 2
-): SidebarItemChild[] {
+function filterChildrenRecursive(children: SidebarItemChild[], userPermissions?: number[] | readonly number[] | null | undefined, depth = 2): SidebarItemChild[] {
   return children
     .filter((child) => hasAccess(userPermissions, child.permissions))
     .map((child) => {
-      if (
-        child.children &&
-        child.children.length > 0 &&
-        depth < MAX_SIDEBAR_DEPTH
-      ) {
+      if (child.children && child.children.length > 0 && depth < MAX_SIDEBAR_DEPTH) {
         return {
           ...child,
-          children: filterChildrenRecursive(
-            child.children,
-            userPermissions,
-            depth + 1
-          ),
+          children: filterChildrenRecursive(child.children, userPermissions, depth + 1),
         }
       }
       if (child.children && depth >= MAX_SIDEBAR_DEPTH) {
@@ -62,10 +36,7 @@ function filterChildrenRecursive(
  * Sections and items automatically inherit visibility from their children.
  * Special mobile dock sections starting with "#$" are preserved.
  */
-export function filterSidebarConfig(
-  config: SidebarConfig,
-  userPermissions: number[] | readonly number[] | null | undefined
-): SidebarConfig {
+export function filterSidebarConfig(config: SidebarConfig, userPermissions: number[] | readonly number[] | null | undefined): SidebarConfig {
   return config
     .map((section): SidebarSection => {
       // 1. Check section permission
@@ -88,11 +59,7 @@ export function filterSidebarConfig(
           if (item.children && item.children.length > 0) {
             return {
               ...item,
-              children: filterChildrenRecursive(
-                item.children,
-                userPermissions,
-                2
-              ),
+              children: filterChildrenRecursive(item.children, userPermissions, 2),
             }
           }
 
@@ -106,16 +73,8 @@ export function filterSidebarConfig(
           if (!itemAccess) return false
 
           // If item originally had children, at least one child must remain accessible
-          const originalItem = section.items.find(
-            (i) =>
-              (i.dataKey && i.dataKey === item.dataKey) ||
-              i.label === item.label
-          )
-          if (
-            originalItem &&
-            originalItem.children &&
-            originalItem.children.length > 0
-          ) {
+          const originalItem = section.items.find((i) => (i.dataKey && i.dataKey === item.dataKey) || i.label === item.label)
+          if (originalItem && originalItem.children && originalItem.children.length > 0) {
             return !!(item.children && item.children.length > 0)
           }
 
@@ -126,41 +85,27 @@ export function filterSidebarConfig(
     })
     .filter((section) => {
       // Keep sections that have items left, or are special mobile views starting with #$
-      return (
-        section.items.length > 0 ||
-        section.section?.toLowerCase().startsWith("#$")
-      )
+      return section.items.length > 0 || section.section?.toLowerCase().startsWith("#$")
     })
 }
 
 /**
  * Returns a stable unique lookup key for an item or child.
  */
-export function getItemKey(
-  item: SidebarItem | SidebarItemChild | undefined | null
-): string {
+export function getItemKey(item: SidebarItem | SidebarItemChild | undefined | null): string {
   if (!item) return ""
-  return (
-    item.dataKey ||
-    item.href ||
-    (item.component ? `label:${item.label}` : item.label)
-  )
+  return item.dataKey || item.href || (item.component ? `label:${item.label}` : item.label)
 }
 
 /**
  * Returns a stable unique lookup key for a sidebar section.
  */
-export function getSectionKey(
-  section: SidebarSection | undefined | null
-): string {
+export function getSectionKey(section: SidebarSection | undefined | null): string {
   if (!section) return ""
   return section.dataKey || section.section
 }
 
-function registerChildShortcutsRecursive(
-  children: SidebarItemChild[] | undefined,
-  shortcutMap: Map<string, SidebarItem>
-) {
+function registerChildShortcutsRecursive(children: SidebarItemChild[] | undefined, shortcutMap: Map<string, SidebarItem>) {
   if (!children) return
   children.forEach((ch) => {
     const chKey = getItemKey(ch)
@@ -185,26 +130,14 @@ function registerChildShortcutsRecursive(
   })
 }
 
-function filterAndOrderChildrenRecursive(
-  children: SidebarItemChild[],
-  parentKey: string,
-  hiddenChildren: string[],
-  childrenOrder: Record<string, string[]>,
-  depth = 2
-): SidebarItemChild[] {
+function filterAndOrderChildrenRecursive(children: SidebarItemChild[], parentKey: string, hiddenChildren: string[], childrenOrder: Record<string, string[]>, depth = 2): SidebarItemChild[] {
   const visible = children
     .filter((ch) => !hiddenChildren.includes(getItemKey(ch)))
     .map((ch) => {
       if (ch.children && ch.children.length > 0 && depth < MAX_SIDEBAR_DEPTH) {
         return {
           ...ch,
-          children: filterAndOrderChildrenRecursive(
-            ch.children,
-            getItemKey(ch),
-            hiddenChildren,
-            childrenOrder,
-            depth + 1
-          ),
+          children: filterAndOrderChildrenRecursive(ch.children, getItemKey(ch), hiddenChildren, childrenOrder, depth + 1),
         }
       }
       if (ch.children && depth >= MAX_SIDEBAR_DEPTH) {
@@ -299,17 +232,7 @@ export function applySidebarCustomization(
     return sections
   }
 
-  const {
-    sectionOrder = [],
-    hiddenSections = [],
-    itemOrder = {},
-    hiddenItems = [],
-    itemOverrides = {},
-    childrenOrder = {},
-    hiddenChildren = [],
-    customGroups = [],
-    customLinks = [],
-  } = customization
+  const { sectionOrder = [], hiddenSections = [], itemOrder = {}, hiddenItems = [], itemOverrides = {}, childrenOrder = {}, hiddenChildren = [], customGroups = [], customLinks = [] } = customization
 
   // Dynamic import of renderDockGroupIcon helper
   const { renderDockGroupIcon } = require("@/config/dock-group-icons")
@@ -361,9 +284,7 @@ export function applySidebarCustomization(
       // The first item in itemKeys is the primary clickable item on the left (with its label, icon, href).
       // The remaining items become the arrow menu children in the popover on the right!
       const targetSecKey = group.targetSectionKey
-      let targetSection = targetSecKey
-        ? sections.find((s) => getSectionKey(s) === targetSecKey)
-        : undefined
+      let targetSection = targetSecKey ? sections.find((s) => getSectionKey(s) === targetSecKey) : undefined
 
       const primaryItem = groupItems[0]
       if (primaryItem) {
@@ -390,11 +311,7 @@ export function applySidebarCustomization(
         if (remainingItems.length === 0 && primaryItem.children) {
           primaryItem.children.forEach((ch) => {
             const k = getItemKey(ch)
-            if (
-              !childKeysSeen.has(k) &&
-              (!customization.hiddenItems ||
-                !customization.hiddenItems.includes(k))
-            ) {
+            if (!childKeysSeen.has(k) && (!customization.hiddenItems || !customization.hiddenItems.includes(k))) {
               childKeysSeen.add(k)
               folderChildren.push(ch)
             }
@@ -447,10 +364,7 @@ export function applySidebarCustomization(
       sec.items.forEach((it) => {
         const itKey = getItemKey(it)
         const override = itemOverrides[itKey]
-        if (
-          override?.sectionKey &&
-          override.sectionKey !== getSectionKey(sec)
-        ) {
+        if (override?.sectionKey && override.sectionKey !== getSectionKey(sec)) {
           movedItems.push({ item: it, targetSecKey: override.sectionKey })
         } else {
           remainingItems.push(it)
@@ -464,11 +378,7 @@ export function applySidebarCustomization(
       if (!override?.sectionKey) return
       if (!includeHidden && hiddenItems.includes(itKey)) return
       const alreadyMoved = movedItems.some((m) => getItemKey(m.item) === itKey)
-      const alreadyInDest = sections.some(
-        (s) =>
-          getSectionKey(s) === override.sectionKey &&
-          s.items.some((it) => getItemKey(it) === itKey)
-      )
+      const alreadyInDest = sections.some((s) => getSectionKey(s) === override.sectionKey && s.items.some((it) => getItemKey(it) === itKey))
       if (!alreadyMoved && !alreadyInDest) {
         const shortcut = shortcutMap.get(itKey)
         if (shortcut) {
@@ -491,11 +401,7 @@ export function applySidebarCustomization(
         // Fallback: put back into first section
         if (sections[0]) {
           const itKey = getItemKey(item)
-          if (
-            !sections[0].items.some(
-              (existing) => getItemKey(existing) === itKey
-            )
-          ) {
+          if (!sections[0].items.some((existing) => getItemKey(existing) === itKey)) {
             sections[0].items.push(item)
           }
         }
@@ -516,20 +422,13 @@ export function applySidebarCustomization(
 
         // Filter hidden children recursively
         if (it.children) {
-          it.children = filterAndOrderChildrenRecursive(
-            it.children,
-            itKey,
-            hiddenChildren,
-            {},
-            2
-          )
+          it.children = filterAndOrderChildrenRecursive(it.children, itKey, hiddenChildren, {}, 2)
         }
         return true
       })
 
       // Preserve special mobile view sections starting with #$, sections with items, preserveEmptySections option, or custom sections
-      if (options?.preserveEmptySections || secKey.startsWith("group-sec:"))
-        return true
+      if (options?.preserveEmptySections || secKey.startsWith("group-sec:")) return true
       return sec.items.length > 0 || sec.section?.toLowerCase().startsWith("#$")
     })
   }
@@ -619,13 +518,7 @@ export function applySidebarCustomization(
     sec.items.forEach((it) => {
       if (it.children && it.children.length > 0) {
         const itKey = getItemKey(it)
-        it.children = filterAndOrderChildrenRecursive(
-          it.children,
-          itKey,
-          includeHidden ? [] : hiddenChildren,
-          childrenOrder,
-          2
-        )
+        it.children = filterAndOrderChildrenRecursive(it.children, itKey, includeHidden ? [] : hiddenChildren, childrenOrder, 2)
       }
     })
   })
@@ -646,15 +539,7 @@ export function normalizePath(path: string): string {
  * Determines whether a given sidebar or dock item href matches the current active route,
  * taking into account both pathname segments and query parameters (e.g. ?category=images, ?view=history).
  */
-export function isRouteActive(
-  currentPath: string,
-  href?: string,
-  searchParams?:
-    | URLSearchParams
-    | { get: (name: string) => string | null; toString: () => string }
-    | string
-    | null
-): boolean {
+export function isRouteActive(currentPath: string, href?: string, searchParams?: URLSearchParams | { get: (name: string) => string | null; toString: () => string } | string | null): boolean {
   if (!href || href === "#") return false
 
   // 1. Resolve current pathname and search parameters
@@ -769,25 +654,16 @@ export function hasActiveDescendant(
     children?: SidebarItemChild[]
   },
   pathname: string,
-  searchParams?:
-    | URLSearchParams
-    | { get: (name: string) => string | null; toString: () => string }
-    | string
-    | null,
+  searchParams?: URLSearchParams | { get: (name: string) => string | null; toString: () => string } | string | null,
   maxDepth = MAX_SIDEBAR_DEPTH,
   depth = 1
 ): boolean {
   if (depth > maxDepth) return false
   if (item.children && item.children.length > 0) {
     for (const child of item.children) {
-      const childSelfActive =
-        child.isActive !== undefined
-          ? child.isActive
-          : isRouteActive(pathname, child.href, searchParams)
+      const childSelfActive = child.isActive !== undefined ? child.isActive : isRouteActive(pathname, child.href, searchParams)
       if (childSelfActive) return true
-      if (
-        hasActiveDescendant(child, pathname, searchParams, maxDepth, depth + 1)
-      ) {
+      if (hasActiveDescendant(child, pathname, searchParams, maxDepth, depth + 1)) {
         return true
       }
     }

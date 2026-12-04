@@ -42,8 +42,7 @@ export const eleuthiaFavorites = new Elysia({ prefix: "/eleuthia/favorites" })
         [HTTP_STATUS.OK]: EleuthiaFavoritesModel.addFavoriteResponse,
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaFavoritesModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFavoritesModel.unauthorizedError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaFavoritesModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaFavoritesModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -58,25 +57,19 @@ export const eleuthiaFavorites = new Elysia({ prefix: "/eleuthia/favorites" })
     {
       params: EleuthiaFavoritesModel.favoriteParam,
       detail: {
-        summary:
-          "Check if target is in user favorites strictly by category and target ID",
+        summary: "Check if target is in user favorites strictly by category and target ID",
         tags: ["Eleuthia Favorites"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaFavoritesModel.checkFavoriteResponse,
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaFavoritesModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFavoritesModel.unauthorizedError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaFavoritesModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaFavoritesModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaFavoritesServ.checkFavorite(
-        user.id,
-        params.category,
-        params.targetId
-      )
+      return await EleuthiaFavoritesServ.checkFavorite(user.id, params.category, params.targetId)
     }
   )
 
@@ -86,8 +79,7 @@ export const eleuthiaFavorites = new Elysia({ prefix: "/eleuthia/favorites" })
     {
       params: EleuthiaFavoritesModel.favoriteParam,
       detail: {
-        summary:
-          "Remove target from user favorites strictly by category and target ID",
+        summary: "Remove target from user favorites strictly by category and target ID",
         tags: ["Eleuthia Favorites"],
       },
       response: {
@@ -95,17 +87,12 @@ export const eleuthiaFavorites = new Elysia({ prefix: "/eleuthia/favorites" })
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaFavoritesModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaFavoritesModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaFavoritesModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaFavoritesModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaFavoritesModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaFavoritesServ.removeFavorite(
-        user.id,
-        params.category,
-        params.targetId
-      )
+      return await EleuthiaFavoritesServ.removeFavorite(user.id, params.category, params.targetId)
     }
   )
 

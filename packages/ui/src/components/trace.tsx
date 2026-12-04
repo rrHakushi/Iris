@@ -2,15 +2,9 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import {
-  Button as ButtonPrimitive,
-  type ButtonProps,
-} from "react-aria-components"
+import { Button as ButtonPrimitive, type ButtonProps } from "react-aria-components"
 
-import {
-  Collapsible,
-  CollapsibleContent,
-} from "@workspace/ui/components/collapsible"
+import { Collapsible, CollapsibleContent } from "@workspace/ui/components/collapsible"
 import { IconChevronRight } from "@tabler/icons-react"
 
 function Trace({ className, ...props }: React.ComponentProps<"div">) {
@@ -51,39 +45,18 @@ function TraceIcon({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="trace-icon"
       aria-hidden="true"
-      className={cn(
-        "flex size-4 shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [[data-slot=trace-title]~&]:-ms-1",
-        className
-      )}
+      className={cn("flex size-4 shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [[data-slot=trace-title]~&]:-ms-1", className)}
       {...props}
     />
   )
 }
 
 function TraceTitle({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="trace-title"
-      className={cn("min-w-0 truncate motion-reduce:shimmer-none", className)}
-      {...props}
-    />
-  )
+  return <span data-slot="trace-title" className={cn("min-w-0 truncate motion-reduce:shimmer-none", className)} {...props} />
 }
 
-function TraceDescription({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="trace-description"
-      className={cn(
-        "shrink-0 text-muted-foreground/70 tabular-nums",
-        className
-      )}
-      {...props}
-    />
-  )
+function TraceDescription({ className, ...props }: React.ComponentProps<"span">) {
+  return <span data-slot="trace-description" className={cn("shrink-0 text-muted-foreground/70 tabular-nums", className)} {...props} />
 }
 
 function TraceCollapsible({
@@ -94,20 +67,12 @@ function TraceCollapsible({
     | { isExpanded?: undefined }
     | {
         isExpanded: boolean
-        onExpandedChange: NonNullable<
-          React.ComponentProps<typeof Collapsible>["onExpandedChange"]
-        >
+        onExpandedChange: NonNullable<React.ComponentProps<typeof Collapsible>["onExpandedChange"]>
       }
   ) & {
     className?: string
   }) {
-  return (
-    <Collapsible
-      data-slot="trace-collapsible"
-      className={cn("flex w-full min-w-0 flex-col", className)}
-      {...props}
-    />
-  )
+  return <Collapsible data-slot="trace-collapsible" className={cn("flex w-full min-w-0 flex-col", className)} {...props} />
 }
 
 function TraceCollapsibleTrigger({
@@ -140,39 +105,17 @@ function TraceCollapsibleContent({
   className,
   children,
   ...props
-}: Omit<
-  React.ComponentProps<typeof CollapsibleContent>,
-  "className" | "children"
-> & {
+}: Omit<React.ComponentProps<typeof CollapsibleContent>, "className" | "children"> & {
   className?: string
   children?: React.ReactNode
 }) {
   return (
-    <CollapsibleContent
-      data-slot="trace-collapsible-content"
-      className="h-(--disclosure-panel-height) min-w-0 overflow-clip transition-[height] duration-200"
-      {...props}
-    >
-      <div
-        data-slot="trace-collapsible-content-inner"
-        className={cn(
-          "ms-[calc(--spacing(2)-1px)] mt-2 mb-1 min-w-0 border-s ps-4 pe-1 leading-relaxed wrap-break-word text-muted-foreground",
-          className
-        )}
-      >
+    <CollapsibleContent data-slot="trace-collapsible-content" className="h-(--disclosure-panel-height) min-w-0 overflow-clip transition-[height] duration-200" {...props}>
+      <div data-slot="trace-collapsible-content-inner" className={cn("ms-[calc(--spacing(2)-1px)] mt-2 mb-1 min-w-0 border-s ps-4 pe-1 leading-relaxed wrap-break-word text-muted-foreground", className)}>
         {children}
       </div>
     </CollapsibleContent>
   )
 }
 
-export {
-  Trace,
-  TraceLine,
-  TraceIcon,
-  TraceTitle,
-  TraceDescription,
-  TraceCollapsible,
-  TraceCollapsibleTrigger,
-  TraceCollapsibleContent,
-}
+export { Trace, TraceLine, TraceIcon, TraceTitle, TraceDescription, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent }

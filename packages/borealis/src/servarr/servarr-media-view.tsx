@@ -33,14 +33,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Checkbox } from "@workspace/ui/components/checkbox"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectList,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
+import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { cn } from "@workspace/ui/lib/utils"
 import { toast } from "sonner"
@@ -48,11 +41,7 @@ import { elysia } from "@/lib/elysia"
 import { dedupGet, invalidateDedup } from "@/lib/request-dedup"
 import { ServarrAddMediaDialog } from "./servarr-add-media-dialog"
 import { ServarrMediaCard } from "./servarr-media-card"
-import {
-  ServarrCustomFilterDialog,
-  applyServarrCustomFilter,
-  type ServarrCustomFilter,
-} from "./servarr-custom-filter-dialog"
+import { ServarrCustomFilterDialog, applyServarrCustomFilter, type ServarrCustomFilter } from "./servarr-custom-filter-dialog"
 import { ServarrFilesystemDialog } from "./servarr-filesystem-dialog"
 import { useServarrRealtime } from "./use-servarr-realtime"
 import { formatBytes, servarrRequest, type ServarrApp } from "./servarr-client"
@@ -85,10 +74,8 @@ export interface ServarrMediaItem {
 }
 
 export type ServarrViewMode = "poster" | "overview" | "banner" | "table"
-export type ServarrSortField =
-  "title" | "added" | "year" | "status" | "quality" | "size"
-export type ServarrFilter =
-  "all" | "monitored" | "unmonitored" | "downloaded" | "missing"
+export type ServarrSortField = "title" | "added" | "year" | "status" | "quality" | "size"
+export type ServarrFilter = "all" | "monitored" | "unmonitored" | "downloaded" | "missing"
 
 interface ServarrMediaViewProps {
   provider: "RADARR" | "SONARR"
@@ -111,10 +98,7 @@ function formatDate(dateStr?: string | null): string {
   }
 }
 
-export function ServarrMediaView({
-  provider,
-  pageTitle,
-}: ServarrMediaViewProps): React.JSX.Element {
+export function ServarrMediaView({ provider, pageTitle }: ServarrMediaViewProps): React.JSX.Element {
   const router = useRouter()
   const { status: authStatus } = useSession()
 
@@ -140,23 +124,15 @@ export function ServarrMediaView({
 
   // Custom Filters
   const [customFilters, setCustomFilters] = useState<ServarrCustomFilter[]>([])
-  const [activeCustomFilterId, setActiveCustomFilterId] = useState<
-    number | null
-  >(null)
-  const [isCustomFilterDialogOpen, setIsCustomFilterDialogOpen] =
-    useState(false)
-  const [editingCustomFilter, setEditingCustomFilter] =
-    useState<ServarrCustomFilter | null>(null)
+  const [activeCustomFilterId, setActiveCustomFilterId] = useState<number | null>(null)
+  const [isCustomFilterDialogOpen, setIsCustomFilterDialogOpen] = useState(false)
+  const [editingCustomFilter, setEditingCustomFilter] = useState<ServarrCustomFilter | null>(null)
 
   // Inline Mass Editor
   const [isSelectMode, setIsSelectMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
-  const [qualityProfiles, setQualityProfiles] = useState<
-    { id: number; name: string }[]
-  >([])
-  const [rootFolders, setRootFolders] = useState<
-    { id: number; path: string }[]
-  >([])
+  const [qualityProfiles, setQualityProfiles] = useState<{ id: number; name: string }[]>([])
+  const [rootFolders, setRootFolders] = useState<{ id: number; path: string }[]>([])
   const [bulkQualityId, setBulkQualityId] = useState<string>("")
   const [bulkRootFolder, setBulkRootFolder] = useState<string>("")
   const [isBulkApplying, setIsBulkApplying] = useState(false)
@@ -211,14 +187,8 @@ export function ServarrMediaView({
     try {
       const [cfRes, qpRes, rfRes] = await Promise.all([
         servarrRequest<ServarrCustomFilter[]>(app, "/rules/customfilter"),
-        servarrRequest<{ id: number; name: string }[]>(
-          app,
-          "/rules/qualityprofile"
-        ),
-        servarrRequest<{ id: number; path: string }[]>(
-          app,
-          "/rules/rootfolder"
-        ),
+        servarrRequest<{ id: number; name: string }[]>(app, "/rules/qualityprofile"),
+        servarrRequest<{ id: number; path: string }[]>(app, "/rules/rootfolder"),
       ])
       if (cfRes.ok && Array.isArray(cfRes.data)) {
         setCustomFilters(cfRes.data)
@@ -258,20 +228,11 @@ export function ServarrMediaView({
     try {
       const res =
         provider === "RADARR"
-          ? await elysia.servarr.radarr.command.post(
-              { command: "refresh" },
-              { fetch: { credentials: "include" } }
-            )
-          : await elysia.servarr.sonarr.command.post(
-              { command: "refresh" },
-              { fetch: { credentials: "include" } }
-            )
+          ? await elysia.servarr.radarr.command.post({ command: "refresh" }, { fetch: { credentials: "include" } })
+          : await elysia.servarr.sonarr.command.post({ command: "refresh" }, { fetch: { credentials: "include" } })
 
       if (res?.error) {
-        toast.error(
-          (res.error.value as any)?.message ||
-            `Failed to update library in ${pageTitle}`
-        )
+        toast.error((res.error.value as any)?.message || `Failed to update library in ${pageTitle}`)
       } else {
         toast.success(`Library update triggered for ${pageTitle}`)
       }
@@ -287,20 +248,11 @@ export function ServarrMediaView({
     try {
       const res =
         provider === "RADARR"
-          ? await elysia.servarr.radarr.command.post(
-              { command: "rssSync" },
-              { fetch: { credentials: "include" } }
-            )
-          : await elysia.servarr.sonarr.command.post(
-              { command: "rssSync" },
-              { fetch: { credentials: "include" } }
-            )
+          ? await elysia.servarr.radarr.command.post({ command: "rssSync" }, { fetch: { credentials: "include" } })
+          : await elysia.servarr.sonarr.command.post({ command: "rssSync" }, { fetch: { credentials: "include" } })
 
       if (res?.error) {
-        toast.error(
-          (res.error.value as any)?.message ||
-            `Failed to trigger RSS sync in ${pageTitle}`
-        )
+        toast.error((res.error.value as any)?.message || `Failed to trigger RSS sync in ${pageTitle}`)
       } else {
         toast.success(`RSS Sync triggered for ${pageTitle}`)
       }
@@ -316,19 +268,11 @@ export function ServarrMediaView({
     try {
       const res: any =
         provider === "RADARR"
-          ? await elysia.servarr.radarr.command.post(
-              { command: "searchMissing" },
-              { fetch: { credentials: "include" } }
-            )
-          : await elysia.servarr.sonarr.command.post(
-              { command: "searchMissing" },
-              { fetch: { credentials: "include" } }
-            )
+          ? await elysia.servarr.radarr.command.post({ command: "searchMissing" }, { fetch: { credentials: "include" } })
+          : await elysia.servarr.sonarr.command.post({ command: "searchMissing" }, { fetch: { credentials: "include" } })
 
       if (res?.error) {
-        toast.error(
-          res.error.value?.message || `Failed to execute search in ${pageTitle}`
-        )
+        toast.error(res.error.value?.message || `Failed to execute search in ${pageTitle}`)
       } else {
         toast.success(`Search command queued for missing items in ${pageTitle}`)
       }
@@ -343,17 +287,10 @@ export function ServarrMediaView({
   const handleToggleMonitor = async (item: ServarrMediaItem) => {
     const id = Number(item.id)
     const nextMonitored = !item.monitored
-    setItems((prev) =>
-      prev.map((m) =>
-        Number(m.id) === id ? { ...m, monitored: nextMonitored } : m
-      )
-    )
+    setItems((prev) => prev.map((m) => (Number(m.id) === id ? { ...m, monitored: nextMonitored } : m)))
     try {
       const endpoint = app === "radarr" ? `/movie/editor` : `/series/editor`
-      const payload =
-        app === "radarr"
-          ? { movieIds: [id], monitored: nextMonitored }
-          : { seriesIds: [id], monitored: nextMonitored }
+      const payload = app === "radarr" ? { movieIds: [id], monitored: nextMonitored } : { seriesIds: [id], monitored: nextMonitored }
       const res = await servarrRequest(app, endpoint, {
         method: "PUT",
         body: JSON.stringify(payload),
@@ -361,15 +298,9 @@ export function ServarrMediaView({
       if (!res.ok) {
         throw new Error(res.error || "Failed to update monitor state")
       }
-      toast.success(
-        `${item.title} ${nextMonitored ? "monitored" : "unmonitored"}`
-      )
+      toast.success(`${item.title} ${nextMonitored ? "monitored" : "unmonitored"}`)
     } catch (err: any) {
-      setItems((prev) =>
-        prev.map((m) =>
-          Number(m.id) === id ? { ...m, monitored: !nextMonitored } : m
-        )
-      )
+      setItems((prev) => prev.map((m) => (Number(m.id) === id ? { ...m, monitored: !nextMonitored } : m)))
       toast.error(err?.message || "Failed to update monitor state")
     }
   }
@@ -379,14 +310,8 @@ export function ServarrMediaView({
     try {
       const res =
         provider === "RADARR"
-          ? await elysia.servarr.radarr.command.post(
-              { command: "searchMovie", movieIds: [id] } as any,
-              { fetch: { credentials: "include" } }
-            )
-          : await elysia.servarr.sonarr.command.post(
-              { command: "searchSeries", seriesId: id } as any,
-              { fetch: { credentials: "include" } }
-            )
+          ? await elysia.servarr.radarr.command.post({ command: "searchMovie", movieIds: [id] } as any, { fetch: { credentials: "include" } })
+          : await elysia.servarr.sonarr.command.post({ command: "searchSeries", seriesId: id } as any, { fetch: { credentials: "include" } })
       if ((res as any)?.error) {
         toast.error("Failed to start search")
       } else {
@@ -415,12 +340,7 @@ export function ServarrMediaView({
   }
 
   // Inline Mass Editor Actions
-  const applyBulkEdit = async (patch: {
-    monitored?: boolean
-    qualityProfileId?: number
-    rootFolderPath?: string
-    deleteFiles?: boolean
-  }) => {
+  const applyBulkEdit = async (patch: { monitored?: boolean; qualityProfileId?: number; rootFolderPath?: string; deleteFiles?: boolean }) => {
     const ids = Array.from(selectedIds)
     if (ids.length === 0) return
     setIsBulkApplying(true)
@@ -448,18 +368,11 @@ export function ServarrMediaView({
         toast.success(`Deleted ${ids.length} item(s)`)
         setSelectedIds(new Set())
       } else {
-        const payload =
-          app === "radarr"
-            ? { movieIds: ids, ...patch }
-            : { seriesIds: ids, ...patch }
-        const res = await servarrRequest(
-          app,
-          app === "radarr" ? "/movie/editor" : "/series/editor",
-          {
-            method: "PUT",
-            body: JSON.stringify(payload),
-          }
-        )
+        const payload = app === "radarr" ? { movieIds: ids, ...patch } : { seriesIds: ids, ...patch }
+        const res = await servarrRequest(app, app === "radarr" ? "/movie/editor" : "/series/editor", {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        })
         if (!res.ok) throw new Error(res.error || "Bulk edit failed")
         toast.success(`Updated ${ids.length} item(s)`)
       }
@@ -477,10 +390,7 @@ export function ServarrMediaView({
       const res = await servarrRequest(app, "/command", {
         method: "POST",
         body: JSON.stringify({
-          name:
-            app === "radarr"
-              ? "DownloadedMoviesScan"
-              : "DownloadedEpisodesScan",
+          name: app === "radarr" ? "DownloadedMoviesScan" : "DownloadedEpisodesScan",
           path: folderPath,
         }),
       })
@@ -505,10 +415,7 @@ export function ServarrMediaView({
     }
   }
 
-  const activeCustomFilter = useMemo(
-    () => customFilters.find((f) => f.id === activeCustomFilterId) ?? null,
-    [customFilters, activeCustomFilterId]
-  )
+  const activeCustomFilter = useMemo(() => customFilters.find((f) => f.id === activeCustomFilterId) ?? null, [customFilters, activeCustomFilterId])
 
   const qualityProfileMap = useMemo(() => {
     const map = new Map<number, string>()
@@ -522,13 +429,7 @@ export function ServarrMediaView({
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim()
-      list = list.filter(
-        (item) =>
-          item.title.toLowerCase().includes(q) ||
-          item.originalTitle?.toLowerCase().includes(q) ||
-          item.year?.toString().includes(q) ||
-          item.genres?.some((g) => g.toLowerCase().includes(q))
-      )
+      list = list.filter((item) => item.title.toLowerCase().includes(q) || item.originalTitle?.toLowerCase().includes(q) || item.year?.toString().includes(q) || item.genres?.some((g) => g.toLowerCase().includes(q)))
     }
 
     if (filter === "monitored") {
@@ -568,9 +469,7 @@ export function ServarrMediaView({
     return list
   }, [items, searchQuery, filter, activeCustomFilter, sortField, sortAsc])
 
-  const allSelected =
-    processedItems.length > 0 &&
-    processedItems.every((i) => selectedIds.has(Number(i.id)))
+  const allSelected = processedItems.length > 0 && processedItems.every((i) => selectedIds.has(Number(i.id)))
 
   return (
     <div className="flex w-full flex-1 flex-col overflow-x-hidden p-4 md:p-6">
@@ -578,68 +477,28 @@ export function ServarrMediaView({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 border-b border-border/60 pb-3.5">
         {/* Left Action Buttons */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            variant="default"
-            size="sm"
-            onClick={() => setIsAddDialogOpen(true)}
-            className="h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-xs"
-          >
+          <Button variant="default" size="sm" onClick={() => setIsAddDialogOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs font-semibold shadow-xs">
             <IconPlus className="size-3.5" />
             <span>Add {provider === "RADARR" ? "Movie" : "Series"}</span>
           </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsFsImportOpen(true)}
-            className="h-8 gap-1.5 rounded-xl text-xs font-medium"
-          >
+          <Button variant="outline" size="sm" onClick={() => setIsFsImportOpen(true)} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
             <IconFileImport className="size-3.5 text-primary" />
             <span>Import Folder</span>
           </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={isUpdating}
-            onClick={handleUpdateAll}
-            className="h-8 gap-1.5 rounded-xl text-xs font-medium"
-          >
-            {isUpdating ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <IconRefresh className="size-3.5 text-primary" />
-            )}
+          <Button variant="outline" size="sm" disabled={isUpdating} onClick={handleUpdateAll} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
+            {isUpdating ? <Spinner className="size-3.5" /> : <IconRefresh className="size-3.5 text-primary" />}
             <span>Update All</span>
           </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={isRssSyncing}
-            onClick={handleRssSync}
-            className="h-8 gap-1.5 rounded-xl text-xs font-medium"
-          >
-            {isRssSyncing ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <IconRss className="size-3.5 text-amber-500" />
-            )}
+          <Button variant="outline" size="sm" disabled={isRssSyncing} onClick={handleRssSync} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
+            {isRssSyncing ? <Spinner className="size-3.5" /> : <IconRss className="size-3.5 text-amber-500" />}
             <span>RSS Sync</span>
           </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={isSearchingAll}
-            onClick={handleSearchAll}
-            className="h-8 gap-1.5 rounded-xl text-xs font-medium"
-          >
-            {isSearchingAll ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <IconSearch className="size-3.5 text-primary" />
-            )}
+          <Button variant="outline" size="sm" disabled={isSearchingAll} onClick={handleSearchAll} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
+            {isSearchingAll ? <Spinner className="size-3.5" /> : <IconSearch className="size-3.5 text-primary" />}
             <span>Search Missing</span>
           </Button>
 
@@ -661,13 +520,7 @@ export function ServarrMediaView({
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-40 sm:w-52">
             <IconSearch className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder={`Filter ${provider === "RADARR" ? "movies" : "series"}...`}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 rounded-xl ps-8 text-xs"
-            />
+            <Input type="text" placeholder={`Filter ${provider === "RADARR" ? "movies" : "series"}...`} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 rounded-xl ps-8 text-xs" />
           </div>
 
           <div className="flex items-center rounded-xl border border-border/60 bg-muted/40 p-0.5">
@@ -685,9 +538,7 @@ export function ServarrMediaView({
                 onClick={() => setFilter(f.id)}
                 className={cn(
                   "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                  filter === f.id
-                    ? "bg-background font-semibold text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
+                  filter === f.id ? "bg-background font-semibold text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {f.label}
@@ -697,11 +548,7 @@ export function ServarrMediaView({
 
           <div className="flex items-center gap-1 rounded-xl border border-border/60 bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground">
             <IconArrowsSort className="size-3.5 shrink-0" />
-            <select
-              value={sortField}
-              onChange={(e) => setSortField(e.target.value as ServarrSortField)}
-              className="cursor-pointer bg-transparent text-xs font-medium text-foreground outline-hidden"
-            >
+            <select value={sortField} onChange={(e) => setSortField(e.target.value as ServarrSortField)} className="cursor-pointer bg-transparent text-xs font-medium text-foreground outline-hidden">
               <option value="added" className="bg-popover text-foreground">
                 Added Date
               </option>
@@ -721,12 +568,7 @@ export function ServarrMediaView({
                 Size
               </option>
             </select>
-            <button
-              type="button"
-              onClick={() => setSortAsc(!sortAsc)}
-              className="cursor-pointer rounded p-0.5 hover:text-foreground"
-              title={sortAsc ? "Sort Ascending" : "Sort Descending"}
-            >
+            <button type="button" onClick={() => setSortAsc(!sortAsc)} className="cursor-pointer rounded p-0.5 hover:text-foreground" title={sortAsc ? "Sort Ascending" : "Sort Descending"}>
               {sortAsc ? "↑" : "↓"}
             </button>
           </div>
@@ -751,12 +593,7 @@ export function ServarrMediaView({
                   key={mode.id}
                   type="button"
                   onClick={() => setViewMode(mode.id)}
-                  className={cn(
-                    "cursor-pointer rounded-lg p-1 transition-all",
-                    viewMode === mode.id
-                      ? "bg-background text-primary shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
+                  className={cn("cursor-pointer rounded-lg p-1 transition-all", viewMode === mode.id ? "bg-background text-primary shadow-xs" : "text-muted-foreground hover:text-foreground")}
                   title={mode.title}
                 >
                   <Icon className="size-4" />
@@ -793,18 +630,10 @@ export function ServarrMediaView({
               key={cf.id ?? cf.label}
               className={cn(
                 "flex items-center gap-1 rounded-lg border px-2 py-0.5 text-xs transition-colors",
-                isActive
-                  ? "border-primary/40 bg-primary/10 text-primary"
-                  : "border-border/60 bg-muted/30 text-muted-foreground hover:text-foreground"
+                isActive ? "border-primary/40 bg-primary/10 text-primary" : "border-border/60 bg-muted/30 text-muted-foreground hover:text-foreground"
               )}
             >
-              <button
-                type="button"
-                className="cursor-pointer font-medium"
-                onClick={() =>
-                  setActiveCustomFilterId(isActive ? null : (cf.id ?? null))
-                }
-              >
+              <button type="button" className="cursor-pointer font-medium" onClick={() => setActiveCustomFilterId(isActive ? null : (cf.id ?? null))}>
                 {cf.label}
               </button>
               <button
@@ -819,12 +648,7 @@ export function ServarrMediaView({
                 <IconEdit className="size-3" />
               </button>
               {cf.id && (
-                <button
-                  type="button"
-                  className="cursor-pointer opacity-70 hover:text-destructive hover:opacity-100"
-                  title="Delete filter"
-                  onClick={() => handleDeleteCustomFilter(cf.id!)}
-                >
+                <button type="button" className="cursor-pointer opacity-70 hover:text-destructive hover:opacity-100" title="Delete filter" onClick={() => handleDeleteCustomFilter(cf.id!)}>
                   <IconX className="size-3" />
                 </button>
               )}
@@ -853,9 +677,7 @@ export function ServarrMediaView({
               isSelected={allSelected}
               onChange={(checked) => {
                 if (checked) {
-                  setSelectedIds(
-                    new Set(processedItems.map((i) => Number(i.id)))
-                  )
+                  setSelectedIds(new Set(processedItems.map((i) => Number(i.id))))
                 } else {
                   setSelectedIds(new Set())
                 }
@@ -867,34 +689,18 @@ export function ServarrMediaView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={selectedIds.size === 0 || isBulkApplying}
-              onClick={() => applyBulkEdit({ monitored: true })}
-              className="h-7 gap-1 rounded-lg text-xs"
-            >
+            <Button size="sm" variant="outline" disabled={selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ monitored: true })} className="h-7 gap-1 rounded-lg text-xs">
               <IconEye className="size-3.5" />
               Monitor
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={selectedIds.size === 0 || isBulkApplying}
-              onClick={() => applyBulkEdit({ monitored: false })}
-              className="h-7 gap-1 rounded-lg text-xs"
-            >
+            <Button size="sm" variant="outline" disabled={selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ monitored: false })} className="h-7 gap-1 rounded-lg text-xs">
               <IconEyeOff className="size-3.5" />
               Unmonitor
             </Button>
 
             {qualityProfiles.length > 0 && (
               <div className="flex items-center gap-1">
-                <Select
-                  selectedKey={bulkQualityId || null}
-                  onSelectionChange={(k) => setBulkQualityId(String(k ?? ""))}
-                  placeholder="Quality Profile"
-                >
+                <Select selectedKey={bulkQualityId || null} onSelectionChange={(k) => setBulkQualityId(String(k ?? ""))} placeholder="Quality Profile">
                   <SelectTrigger className="h-7 w-36 rounded-lg text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -908,17 +714,7 @@ export function ServarrMediaView({
                     </SelectList>
                   </SelectContent>
                 </Select>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={
-                    !bulkQualityId || selectedIds.size === 0 || isBulkApplying
-                  }
-                  onClick={() =>
-                    applyBulkEdit({ qualityProfileId: Number(bulkQualityId) })
-                  }
-                  className="h-7 rounded-lg text-xs"
-                >
+                <Button size="sm" variant="outline" disabled={!bulkQualityId || selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ qualityProfileId: Number(bulkQualityId) })} className="h-7 rounded-lg text-xs">
                   Apply
                 </Button>
               </div>
@@ -926,11 +722,7 @@ export function ServarrMediaView({
 
             {rootFolders.length > 0 && (
               <div className="flex items-center gap-1">
-                <Select
-                  selectedKey={bulkRootFolder || null}
-                  onSelectionChange={(k) => setBulkRootFolder(String(k ?? ""))}
-                  placeholder="Root Folder"
-                >
+                <Select selectedKey={bulkRootFolder || null} onSelectionChange={(k) => setBulkRootFolder(String(k ?? ""))} placeholder="Root Folder">
                   <SelectTrigger className="h-7 w-40 rounded-lg text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -944,29 +736,13 @@ export function ServarrMediaView({
                     </SelectList>
                   </SelectContent>
                 </Select>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={
-                    !bulkRootFolder || selectedIds.size === 0 || isBulkApplying
-                  }
-                  onClick={() =>
-                    applyBulkEdit({ rootFolderPath: bulkRootFolder })
-                  }
-                  className="h-7 rounded-lg text-xs"
-                >
+                <Button size="sm" variant="outline" disabled={!bulkRootFolder || selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ rootFolderPath: bulkRootFolder })} className="h-7 rounded-lg text-xs">
                   Move
                 </Button>
               </div>
             )}
 
-            <Button
-              size="sm"
-              variant="destructive"
-              disabled={selectedIds.size === 0 || isBulkApplying}
-              onClick={() => applyBulkEdit({ deleteFiles: false })}
-              className="h-7 gap-1 rounded-lg text-xs"
-            >
+            <Button size="sm" variant="destructive" disabled={selectedIds.size === 0 || isBulkApplying} onClick={() => applyBulkEdit({ deleteFiles: false })} className="h-7 gap-1 rounded-lg text-xs">
               <IconTrash className="size-3.5" />
               Remove
             </Button>
@@ -978,9 +754,7 @@ export function ServarrMediaView({
       {isLoading ? (
         <div className="flex flex-1 flex-col items-center justify-center py-24">
           <Spinner className="size-8 text-primary" />
-          <p className="mt-3 text-xs font-medium text-muted-foreground">
-            Loading {pageTitle} library...
-          </p>
+          <p className="mt-3 text-xs font-medium text-muted-foreground">Loading {pageTitle} library...</p>
         </div>
       ) : !isConnected ? (
         <Card className="mx-auto max-w-lg rounded-3xl border border-border/40 bg-card p-8 text-center text-card-foreground shadow-xs ring-1 ring-foreground/5 dark:ring-foreground/10">
@@ -989,20 +763,11 @@ export function ServarrMediaView({
               <IconLink className="size-7" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="font-heading text-base font-semibold text-foreground">
-                {pageTitle} Not Connected
-              </h3>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Connect your {pageTitle} instance using your Host URL and API
-                Key in Account Connections to browse and manage your media
-                library.
-              </p>
+              <h3 className="font-heading text-base font-semibold text-foreground">{pageTitle} Not Connected</h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">Connect your {pageTitle} instance using your Host URL and API Key in Account Connections to browse and manage your media library.</p>
             </div>
             <div className="pt-2">
-              <Link
-                href="/settings/connections"
-                className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
-              >
+              <Link href="/settings/connections" className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90">
                 Configure Connections
               </Link>
             </div>
@@ -1010,37 +775,22 @@ export function ServarrMediaView({
         </Card>
       ) : processedItems.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 py-20 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
-            {provider === "RADARR" ? (
-              <IconMovie className="size-6" />
-            ) : (
-              <IconDeviceTv className="size-6" />
-            )}
-          </div>
-          <p className="text-sm font-medium text-foreground">
-            No {provider === "RADARR" ? "movies" : "series"} found
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Try adjusting your search, filters, or add new media to {pageTitle}.
-          </p>
+          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">{provider === "RADARR" ? <IconMovie className="size-6" /> : <IconDeviceTv className="size-6" />}</div>
+          <p className="text-sm font-medium text-foreground">No {provider === "RADARR" ? "movies" : "series"} found</p>
+          <p className="mt-1 text-xs text-muted-foreground">Try adjusting your search, filters, or add new media to {pageTitle}.</p>
         </div>
       ) : viewMode !== "table" ? (
         <div
           className={cn(
             "grid gap-3",
-            viewMode === "poster" &&
-              "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7",
+            viewMode === "poster" && "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7",
             viewMode === "overview" && "grid-cols-1 lg:grid-cols-2",
             viewMode === "banner" && "grid-cols-1 md:grid-cols-2 xl:grid-cols-3"
           )}
         >
           {processedItems.map((item) => {
             const numericId = Number(item.id)
-            const qpName =
-              item.qualityProfile ||
-              (item.qualityProfileId
-                ? qualityProfileMap.get(item.qualityProfileId)
-                : undefined)
+            const qpName = item.qualityProfile || (item.qualityProfileId ? qualityProfileMap.get(item.qualityProfileId) : undefined)
             return (
               <ServarrMediaCard
                 key={item.id}
@@ -1076,96 +826,43 @@ export function ServarrMediaView({
               {processedItems.map((item) => {
                 const numericId = Number(item.id)
                 return (
-                  <tr
-                    key={item.id}
-                    className="transition-colors hover:bg-muted/30"
-                  >
+                  <tr key={item.id} className="transition-colors hover:bg-muted/30">
                     {isSelectMode && (
                       <td className="p-3.5">
-                        <Checkbox
-                          isSelected={selectedIds.has(numericId)}
-                          onChange={() => handleToggleSelect(numericId)}
-                        />
+                        <Checkbox isSelected={selectedIds.has(numericId)} onChange={() => handleToggleSelect(numericId)} />
                       </td>
                     )}
                     <td className="p-3.5 font-medium text-foreground">
-                      <Link
-                        href={`/borealis/servarr/${providerLower}/${item.id}`}
-                        className="flex items-center gap-3 transition-colors hover:text-primary"
-                      >
+                      <Link href={`/borealis/servarr/${providerLower}/${item.id}`} className="flex items-center gap-3 transition-colors hover:text-primary">
                         {item.posterUrl ? (
-                          <img
-                            src={item.posterUrl}
-                            alt={item.title}
-                            className="size-8 rounded-lg object-cover"
-                          />
+                          <img src={item.posterUrl} alt={item.title} className="size-8 rounded-lg object-cover" />
                         ) : (
-                          <div className="flex size-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
-                            {provider === "RADARR" ? (
-                              <IconMovie className="size-4" />
-                            ) : (
-                              <IconDeviceTv className="size-4" />
-                            )}
-                          </div>
+                          <div className="flex size-8 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">{provider === "RADARR" ? <IconMovie className="size-4" /> : <IconDeviceTv className="size-4" />}</div>
                         )}
-                        <span className="font-heading text-xs font-semibold">
-                          {item.title}
-                        </span>
+                        <span className="font-heading text-xs font-semibold">{item.title}</span>
                       </Link>
                     </td>
-                    <td className="p-3.5 font-mono text-muted-foreground">
-                      {item.year || "—"}
-                    </td>
+                    <td className="p-3.5 font-mono text-muted-foreground">{item.year || "—"}</td>
                     <td className="p-3.5">
                       <Badge
                         variant="outline"
                         className={cn(
                           "py-0 text-[10px] font-semibold",
-                          item.hasFile
-                            ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500"
-                            : item.monitored
-                              ? "border-primary/20 bg-primary/10 text-primary"
-                              : "bg-muted text-muted-foreground"
+                          item.hasFile ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500" : item.monitored ? "border-primary/20 bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
                         )}
                       >
-                        {item.hasFile
-                          ? "Downloaded"
-                          : item.monitored
-                            ? "Wanted"
-                            : "Unmonitored"}
+                        {item.hasFile ? "Downloaded" : item.monitored ? "Wanted" : "Unmonitored"}
                       </Badge>
                     </td>
-                    <td className="p-3.5 text-muted-foreground">
-                      {item.qualityProfile || "—"}
-                    </td>
-                    <td className="p-3.5 font-mono text-muted-foreground">
-                      {formatBytes(item.sizeOnDisk)}
-                    </td>
-                    <td className="p-3.5 text-muted-foreground">
-                      {formatDate(item.added)}
-                    </td>
+                    <td className="p-3.5 text-muted-foreground">{item.qualityProfile || "—"}</td>
+                    <td className="p-3.5 font-mono text-muted-foreground">{formatBytes(item.sizeOnDisk)}</td>
+                    <td className="p-3.5 text-muted-foreground">{formatDate(item.added)}</td>
                     <td className="p-3.5 text-end">
                       <div className="flex items-center justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-7"
-                          aria-label={item.monitored ? "Unmonitor" : "Monitor"}
-                          onClick={() => handleToggleMonitor(item)}
-                        >
-                          {item.monitored ? (
-                            <IconEye className="size-3.5 text-primary" />
-                          ) : (
-                            <IconEyeOff className="size-3.5 text-muted-foreground" />
-                          )}
+                        <Button variant="ghost" size="icon" className="size-7" aria-label={item.monitored ? "Unmonitor" : "Monitor"} onClick={() => handleToggleMonitor(item)}>
+                          {item.monitored ? <IconEye className="size-3.5 text-primary" /> : <IconEyeOff className="size-3.5 text-muted-foreground" />}
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-7"
-                          aria-label="Search"
-                          onClick={() => handleAutoSearch(item)}
-                        >
+                        <Button variant="ghost" size="icon" className="size-7" aria-label="Search" onClick={() => handleAutoSearch(item)}>
                           <IconSearch className="size-3.5" />
                         </Button>
                       </div>
@@ -1179,12 +876,7 @@ export function ServarrMediaView({
       )}
 
       {/* Add Media Dialog */}
-      <ServarrAddMediaDialog
-        isOpen={isAddDialogOpen}
-        onClose={() => setIsAddDialogOpen(false)}
-        provider={provider}
-        onAdded={() => loadMedia(true, true)}
-      />
+      <ServarrAddMediaDialog isOpen={isAddDialogOpen} onClose={() => setIsAddDialogOpen(false)} provider={provider} onAdded={() => loadMedia(true, true)} />
 
       {/* Custom Filter Dialog */}
       <ServarrCustomFilterDialog
@@ -1198,13 +890,7 @@ export function ServarrMediaView({
       />
 
       {/* Server Filesystem Import Dialog */}
-      <ServarrFilesystemDialog
-        app={app}
-        isOpen={isFsImportOpen}
-        onClose={() => setIsFsImportOpen(false)}
-        onSelect={handleImportFolder}
-        title={`Import Existing ${provider === "RADARR" ? "Movies" : "Series"} Folder`}
-      />
+      <ServarrFilesystemDialog app={app} isOpen={isFsImportOpen} onClose={() => setIsFsImportOpen(false)} onSelect={handleImportFolder} title={`Import Existing ${provider === "RADARR" ? "Movies" : "Series"} Folder`} />
     </div>
   )
 }

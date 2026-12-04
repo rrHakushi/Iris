@@ -2,12 +2,7 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
@@ -22,12 +17,7 @@ export interface CreateApiKeyDialogProps {
   isCreating: boolean
 }
 
-export function CreateApiKeyDialog({
-  isOpen,
-  onOpenChange,
-  onCreate,
-  isCreating,
-}: CreateApiKeyDialogProps): React.JSX.Element {
+export function CreateApiKeyDialog({ isOpen, onOpenChange, onCreate, isCreating }: CreateApiKeyDialogProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.apiKeys")
   const [name, setName] = useState("")
   const [selectedDays, setSelectedDays] = useState<number | null>(30)
@@ -101,10 +91,7 @@ export function CreateApiKeyDialog({
         {/* Name Input */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <label
-              htmlFor="apiKeyName"
-              className="font-semibold text-foreground"
-            >
+            <label htmlFor="apiKeyName" className="font-semibold text-foreground">
               {t("keyNameLabel")}
             </label>
             <span className="text-muted-foreground">{name.length}/64</span>
@@ -143,9 +130,7 @@ export function CreateApiKeyDialog({
                   disabled={isCreating}
                   className={cn(
                     "rounded-xl border px-3 py-2 text-center text-xs font-medium transition-all",
-                    isSelected
-                      ? "border-primary bg-primary/15 font-semibold text-primary shadow-xs ring-1 ring-primary/40"
-                      : "border-border/70 bg-background/50 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                    isSelected ? "border-primary bg-primary/15 font-semibold text-primary shadow-xs ring-1 ring-primary/40" : "border-border/70 bg-background/50 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
                   )}
                 >
                   {getDurationLabel(opt.days)}
@@ -153,29 +138,14 @@ export function CreateApiKeyDialog({
               )
             })}
           </div>
-          <p className="text-[11px] text-muted-foreground">
-            {selectedDays === null
-              ? t("neverExpireDesc")
-              : t("expireInDaysDesc", { days: selectedDays })}
-          </p>
+          <p className="text-[11px] text-muted-foreground">{selectedDays === null ? t("neverExpireDesc") : t("expireInDaysDesc", { days: selectedDays })}</p>
         </div>
 
         <DialogFooter className="pt-2">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={handleClose}
-            disabled={isCreating}
-            className="rounded-xl"
-          >
+          <Button type="button" variant="ghost" onClick={handleClose} disabled={isCreating} className="rounded-xl">
             {t("cancel")}
           </Button>
-          <Button
-            type="submit"
-            variant="default"
-            disabled={isCreating || !name.trim()}
-            className="min-w-[120px] gap-1.5 rounded-xl"
-          >
+          <Button type="submit" variant="default" disabled={isCreating || !name.trim()} className="min-w-[120px] gap-1.5 rounded-xl">
             {isCreating ? (
               <>
                 <Spinner className="size-3.5" />

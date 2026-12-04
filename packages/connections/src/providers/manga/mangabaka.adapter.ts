@@ -1,9 +1,5 @@
 import crypto from "node:crypto"
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -30,8 +26,7 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
 
   private static readonly API_BASE = "https://api.mangabaka.org"
   private static readonly AUTH_BASE = "https://mangabaka.org/auth/oauth2"
-  private static readonly USER_AGENT =
-    "IRIS/1.0 (https://github.com/rrHakushi/IRIS)"
+  private static readonly USER_AGENT = "IRIS/1.0 (https://github.com/rrHakushi/IRIS)"
 
   readonly capabilities: ProviderCapability = {
     authType: "OAUTH2",
@@ -47,31 +42,21 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
 
   private getClientId(): string {
     const id = Bun.env.MANGABAKA_CLIENT_ID?.trim()
-    if (!id)
-      throw new Error(
-        "Missing required environment variable: MANGABAKA_CLIENT_ID"
-      )
+    if (!id) throw new Error("Missing required environment variable: MANGABAKA_CLIENT_ID")
     return id
   }
 
   private getClientSecret(): string {
     const secret = Bun.env.MANGABAKA_CLIENT_SECRET?.trim()
-    if (!secret)
-      throw new Error(
-        "Missing required environment variable: MANGABAKA_CLIENT_SECRET"
-      )
+    if (!secret) throw new Error("Missing required environment variable: MANGABAKA_CLIENT_SECRET")
     return secret
   }
 
-  private getAuthToken(
-    credentials?: ConnectionCredentials
-  ): string | undefined {
+  private getAuthToken(credentials?: ConnectionCredentials): string | undefined {
     return credentials?.accessToken || credentials?.apiKey
   }
 
-  private buildHeaders(
-    credentials?: ConnectionCredentials
-  ): Record<string, string> {
+  private buildHeaders(credentials?: ConnectionCredentials): Record<string, string> {
     const headers: Record<string, string> = {
       "User-Agent": MangaBakaAdapter.USER_AGENT,
       Accept: "application/json",
@@ -91,10 +76,7 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
   async getAuthUrl(options: AuthUrlOptions): Promise<AuthUrlResult> {
     const clientId = this.getClientId()
     if (!clientId) {
-      throw new ConnectionError(
-        "Missing MANGABAKA_CLIENT_ID environment variable",
-        this.provider
-      )
+      throw new ConnectionError("Missing MANGABAKA_CLIENT_ID environment variable", this.provider)
     }
     const state = options.state || Math.random().toString(36).substring(2)
 
@@ -102,17 +84,11 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
     url.searchParams.set("response_type", "code")
     url.searchParams.set("client_id", clientId)
     url.searchParams.set("redirect_uri", options.redirectUri)
-    url.searchParams.set(
-      "scope",
-      "library.read library.write openid profile offline_access"
-    )
+    url.searchParams.set("scope", "library.read library.write openid profile offline_access")
     url.searchParams.set("state", state)
 
     if (options.codeVerifier) {
-      const challenge = crypto
-        .createHash("sha256")
-        .update(options.codeVerifier)
-        .digest("base64url")
+      const challenge = crypto.createHash("sha256").update(options.codeVerifier).digest("base64url")
       url.searchParams.set("code_challenge", challenge)
       url.searchParams.set("code_challenge_method", "S256")
     }
@@ -123,11 +99,7 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    code: string,
-    redirectUri: string,
-    codeVerifier?: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, redirectUri: string, codeVerifier?: string): Promise<OAuthTokens> {
     const clientId = this.getClientId()
     const clientSecret = this.getClientSecret()
 
@@ -160,9 +132,7 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
       body: bodyParams.toString(),
     })
 
-    const expiresAt = res.expires_in
-      ? new Date(Date.now() + res.expires_in * 1000)
-      : undefined
+    const expiresAt = res.expires_in ? new Date(Date.now() + res.expires_in * 1000) : undefined
 
     return {
       accessToken: res.access_token,
@@ -202,9 +172,7 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
       body: bodyParams.toString(),
     })
 
-    const expiresAt = res.expires_in
-      ? new Date(Date.now() + res.expires_in * 1000)
-      : undefined
+    const expiresAt = res.expires_in ? new Date(Date.now() + res.expires_in * 1000) : undefined
 
     return {
       accessToken: res.access_token,
@@ -215,15 +183,10 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const token = this.getAuthToken(credentials)
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing MangaBaka access token or API key",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing MangaBaka access token or API key", this.provider)
     }
 
     try {
@@ -241,11 +204,7 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
       })
 
       const profile = res.data
-      const username =
-        profile.preferred_username ||
-        profile.nickname ||
-        profile.id ||
-        "MangaBakaUser"
+      const username = profile.preferred_username || profile.nickname || profile.id || "MangaBakaUser"
 
       return {
         id: profile.id || username,
@@ -277,10 +236,7 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
           profileUrl: `https://mangabaka.org/user/${encodeURIComponent(name)}`,
         }
       } catch {
-        throw new ConnectionAuthError(
-          `Failed to authenticate MangaBaka profile: ${(err as Error).message}`,
-          this.provider
-        )
+        throw new ConnectionAuthError(`Failed to authenticate MangaBaka profile: ${(err as Error).message}`, this.provider)
       }
     }
   }
@@ -301,24 +257,14 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async searchMedia(
-    query: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
+  async searchMedia(query: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult[]> {
     const cleanQuery = query.trim()
     if (!cleanQuery) return []
 
     // 1. Check for explicit MangaBaka ID prefixes or URLs (e.g., "id:123", "mb:123", "mangabaka:123", "#123", or "https://mangabaka.org/series/123")
-    const explicitIdMatch = cleanQuery.match(
-      /^(?:id:|mb:|mangabaka:|#|https?:\/\/(?:www\.)?mangabaka\.org\/(?:series\/)?)(\d+)/i
-    )
+    const explicitIdMatch = cleanQuery.match(/^(?:id:|mb:|mangabaka:|#|https?:\/\/(?:www\.)?mangabaka\.org\/(?:series\/)?)(\d+)/i)
     if (explicitIdMatch && explicitIdMatch[1]) {
-      const item = await this.getMediaById(
-        explicitIdMatch[1],
-        credentials,
-        options
-      )
+      const item = await this.getMediaById(explicitIdMatch[1], credentials, options)
       return item ? [item] : []
     }
 
@@ -351,10 +297,7 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
       })
 
       return (res.data || []).map((series) => {
-        const coverUrl =
-          series.cover?.url ||
-          series.covers?.find((c) => c.is_primary)?.url ||
-          series.covers?.[0]?.url
+        const coverUrl = series.cover?.url || series.covers?.find((c) => c.is_primary)?.url || series.covers?.[0]?.url
 
         return {
           id: String(series.id),
@@ -368,26 +311,18 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
             native: series.native_title,
           },
           description: series.description,
-          coverImage: coverUrl
-            ? { large: coverUrl, medium: coverUrl }
-            : undefined,
+          coverImage: coverUrl ? { large: coverUrl, medium: coverUrl } : undefined,
           releaseYear: series.year,
-          url:
-            series.canonical_url || `https://mangabaka.org/series/${series.id}`,
+          url: series.canonical_url || `https://mangabaka.org/series/${series.id}`,
         }
       })
     }
 
     if (isPlainNumeric) {
-      const [idResult, textResults] = await Promise.all([
-        this.getMediaById(cleanQuery, credentials, options).catch(() => null),
-        fetchTextSearch().catch(() => [] as MediaSearchResult[]),
-      ])
+      const [idResult, textResults] = await Promise.all([this.getMediaById(cleanQuery, credentials, options).catch(() => null), fetchTextSearch().catch(() => [] as MediaSearchResult[])])
 
       if (idResult) {
-        const deduped = textResults.filter(
-          (r) => r.externalId !== idResult.externalId
-        )
+        const deduped = textResults.filter((r) => r.externalId !== idResult.externalId)
         return [idResult, ...deduped]
       }
       return textResults
@@ -396,18 +331,11 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
     return fetchTextSearch()
   }
 
-  async getMediaById(
-    externalId: string,
-    credentials?: ConnectionCredentials,
-    _options?: SearchOptions
-  ): Promise<MediaSearchResult | null> {
+  async getMediaById(externalId: string, credentials?: ConnectionCredentials, _options?: SearchOptions): Promise<MediaSearchResult | null> {
     const cleanId = externalId
       .trim()
       .replace(/^(?:id:|mb:|mangabaka:|#)/i, "")
-      .replace(
-        /^https?:\/\/(?:www\.)?mangabaka\.org\/(?:series\/)?(\d+).*$/i,
-        "$1"
-      )
+      .replace(/^https?:\/\/(?:www\.)?mangabaka\.org\/(?:series\/)?(\d+).*$/i, "$1")
       .trim()
     const numId = Number(cleanId)
     if (Number.isNaN(numId) || numId <= 0) return null
@@ -432,10 +360,7 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
 
       if (!res?.data?.id) return null
       const series = res.data
-      const coverUrl =
-        series.cover?.url ||
-        series.covers?.find((c) => c.is_primary)?.url ||
-        series.covers?.[0]?.url
+      const coverUrl = series.cover?.url || series.covers?.find((c) => c.is_primary)?.url || series.covers?.[0]?.url
 
       return {
         id: String(series.id),
@@ -449,28 +374,19 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
           native: series.native_title,
         },
         description: series.description,
-        coverImage: coverUrl
-          ? { large: coverUrl, medium: coverUrl }
-          : undefined,
+        coverImage: coverUrl ? { large: coverUrl, medium: coverUrl } : undefined,
         releaseYear: series.year,
-        url:
-          series.canonical_url || `https://mangabaka.org/series/${series.id}`,
+        url: series.canonical_url || `https://mangabaka.org/series/${series.id}`,
       }
     } catch {
       return null
     }
   }
 
-  async getLibrary(
-    credentials: ConnectionCredentials,
-    _options?: { type?: string }
-  ): Promise<LibraryItem[]> {
+  async getLibrary(credentials: ConnectionCredentials, _options?: { type?: string }): Promise<LibraryItem[]> {
     const token = this.getAuthToken(credentials)
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing MangaBaka access token or API key for library sync",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing MangaBaka access token or API key for library sync", this.provider)
     }
 
     const res = await this.fetchJson<{
@@ -516,24 +432,15 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
     }))
   }
 
-  async updateMediaEntry(
-    credentials: ConnectionCredentials,
-    payload: UpdateMediaPayload
-  ): Promise<boolean> {
+  async updateMediaEntry(credentials: ConnectionCredentials, payload: UpdateMediaPayload): Promise<boolean> {
     const token = this.getAuthToken(credentials)
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing MangaBaka API token for updating entry",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing MangaBaka API token for updating entry", this.provider)
     }
 
     const seriesId = Number(payload.mediaId)
     if (Number.isNaN(seriesId) || seriesId <= 0) {
-      throw new ConnectionError(
-        `Invalid MangaBaka series ID: ${payload.mediaId}`,
-        this.provider
-      )
+      throw new ConnectionError(`Invalid MangaBaka series ID: ${payload.mediaId}`, this.provider)
     }
 
     const stateMap: Record<string, string> = {
@@ -550,32 +457,17 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
       DROPPED: "dropped",
     }
 
-    const state = payload.status
-      ? stateMap[payload.status.toUpperCase()] || "reading"
-      : undefined
+    const state = payload.status ? stateMap[payload.status.toUpperCase()] || "reading" : undefined
 
     const body: Record<string, unknown> = {}
     if (state) body.state = state
     if (payload.progress !== undefined && payload.progress !== null) {
-      body.progress_chapter = Math.min(
-        10000,
-        Math.max(0, Number(payload.progress))
-      )
+      body.progress_chapter = Math.min(10000, Math.max(0, Number(payload.progress)))
     }
-    if (
-      payload.extra?.volumes !== undefined &&
-      payload.extra.volumes !== null
-    ) {
-      body.progress_volume = Math.min(
-        10000,
-        Math.max(0, Number(payload.extra.volumes))
-      )
+    if (payload.extra?.volumes !== undefined && payload.extra.volumes !== null) {
+      body.progress_volume = Math.min(10000, Math.max(0, Number(payload.extra.volumes)))
     }
-    if (
-      payload.score !== undefined &&
-      payload.score !== null &&
-      Number(payload.score) > 0
-    ) {
+    if (payload.score !== undefined && payload.score !== null && Number(payload.score) > 0) {
       // MangaBaka uses 0-100 rating scale
       const numScore = Number(payload.score)
       const scaled = numScore <= 10 ? numScore * 10 : numScore
@@ -599,10 +491,7 @@ export class MangaBakaAdapter extends BaseConnectionAdapter {
       return true
     } catch (err: unknown) {
       const errStr = String(err)
-      if (
-        errStr.includes("404") ||
-        errStr.toLowerCase().includes("not found")
-      ) {
+      if (errStr.includes("404") || errStr.toLowerCase().includes("not found")) {
         // Create new library entry
         await this.fetchJson(patchUrl, {
           method: "POST",

@@ -3,18 +3,8 @@
 import React, { useRef, useState } from "react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "@workspace/ui/components/card"
-import {
-  IconUpload,
-  IconDownload,
-  IconTrash,
-  IconUser,
-} from "@tabler/icons-react"
+import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
+import { IconUpload, IconDownload, IconTrash, IconUser } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { ImageCropperModal } from "./image-cropper-modal"
 
@@ -30,24 +20,10 @@ export interface AvatarFrameCardProps {
 function isValidFrameUrl(url?: string | null): url is string {
   if (!url || typeof url !== "string") return false
   const trimmed = url.trim()
-  return (
-    trimmed !== "" &&
-    trimmed !== "none" &&
-    (trimmed.startsWith("/") ||
-      trimmed.startsWith("http") ||
-      trimmed.startsWith("data:") ||
-      trimmed.startsWith("blob:"))
-  )
+  return trimmed !== "" && trimmed !== "none" && (trimmed.startsWith("/") || trimmed.startsWith("http") || trimmed.startsWith("data:") || trimmed.startsWith("blob:"))
 }
 
-export function AvatarFrameCard({
-  avatarUrl,
-  avatarFrame,
-  fallbackInitial = "U",
-  onPendingAvatarChange,
-  onPendingFrameChange,
-  disabled = false,
-}: AvatarFrameCardProps): React.JSX.Element {
+export function AvatarFrameCard({ avatarUrl, avatarFrame, fallbackInitial = "U", onPendingAvatarChange, onPendingFrameChange, disabled = false }: AvatarFrameCardProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.profile")
 
   const avatarInputRef = useRef<HTMLInputElement>(null)
@@ -59,10 +35,7 @@ export function AvatarFrameCard({
     onComplete: (croppedFile: File) => void
   } | null>(null)
 
-  const handleFileSelect = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    type: "avatar" | "avatarFrame"
-  ) => {
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>, type: "avatar" | "avatarFrame") => {
     const file = e.target.files?.[0]
     if (!file) return
 
@@ -72,17 +45,12 @@ export function AvatarFrameCard({
       return
     }
 
-    const allowed =
-      type === "avatarFrame"
-        ? ["image/png", "image/webp", "image/svg+xml", "image/gif"]
-        : ["image/png", "image/jpeg", "image/webp", "image/gif"]
+    const allowed = type === "avatarFrame" ? ["image/png", "image/webp", "image/svg+xml", "image/gif"] : ["image/png", "image/jpeg", "image/webp", "image/gif"]
 
     if (!allowed.includes(file.type)) {
       toast.error(
         t("invalidFormat", {
-          formats: allowed
-            .map((f) => f.split("/")[1]?.toUpperCase())
-            .join(", "),
+          formats: allowed.map((f) => f.split("/")[1]?.toUpperCase()).join(", "),
         })
       )
       return
@@ -145,31 +113,16 @@ export function AvatarFrameCard({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* 1. Profile Picture (Avatar) */}
             <div className="flex flex-col gap-1.5">
-              <input
-                ref={avatarInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                className="hidden"
-                onChange={(e) => handleFileSelect(e, "avatar")}
-              />
+              <input ref={avatarInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => handleFileSelect(e, "avatar")} />
 
-              <span className="truncate text-xs font-semibold text-foreground">
-                {t("profilePicture")}
-              </span>
+              <span className="truncate text-xs font-semibold text-foreground">{t("profilePicture")}</span>
 
               <div className="group relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted/20 transition-all">
                 {avatarUrl ? (
                   <>
                     {/* Circular Avatar */}
                     <div className="relative size-16 overflow-hidden rounded-full border border-border/60 bg-background shadow-xs">
-                      <Image
-                        src={avatarUrl}
-                        alt="Profile Picture"
-                        fill
-                        sizes="64px"
-                        unoptimized
-                        className="object-cover"
-                      />
+                      <Image src={avatarUrl} alt="Profile Picture" fill sizes="64px" unoptimized className="object-cover" />
                     </div>
 
                     {/* On Hover Action Buttons Overlay */}
@@ -190,9 +143,7 @@ export function AvatarFrameCard({
                         <button
                           type="button"
                           disabled={disabled}
-                          onClick={() =>
-                            handleDownload(avatarUrl, t("profilePicture"))
-                          }
+                          onClick={() => handleDownload(avatarUrl, t("profilePicture"))}
                           aria-label="Download Image"
                           className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                         >
@@ -206,9 +157,7 @@ export function AvatarFrameCard({
                           disabled={disabled}
                           onClick={() => {
                             onPendingAvatarChange(null, null)
-                            toast.info(
-                              t("assetRemoved", { title: t("profilePicture") })
-                            )
+                            toast.info(t("assetRemoved", { title: t("profilePicture") }))
                           }}
                           aria-label="Remove Image"
                           className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15"
@@ -227,9 +176,7 @@ export function AvatarFrameCard({
                     className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-muted-foreground transition-all hover:border-primary/50 hover:bg-muted/40 hover:text-foreground"
                   >
                     <IconUpload className="size-4 text-muted-foreground" />
-                    <span className="text-[11px] font-medium">
-                      Upload Image
-                    </span>
+                    <span className="text-[11px] font-medium">Upload Image</span>
                   </button>
                 )}
               </div>
@@ -237,17 +184,9 @@ export function AvatarFrameCard({
 
             {/* 2. Avatar Frame */}
             <div className="flex flex-col gap-1.5">
-              <input
-                ref={frameInputRef}
-                type="file"
-                accept="image/png,image/webp,image/svg+xml,image/gif"
-                className="hidden"
-                onChange={(e) => handleFileSelect(e, "avatarFrame")}
-              />
+              <input ref={frameInputRef} type="file" accept="image/png,image/webp,image/svg+xml,image/gif" className="hidden" onChange={(e) => handleFileSelect(e, "avatarFrame")} />
 
-              <span className="truncate text-xs font-semibold text-foreground">
-                {t("avatarFrame")}
-              </span>
+              <span className="truncate text-xs font-semibold text-foreground">{t("avatarFrame")}</span>
 
               <div className="group relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted/20 transition-all">
                 {hasValidFrame ? (
@@ -255,30 +194,10 @@ export function AvatarFrameCard({
                     {/* Avatar with Frame Preview */}
                     <div className="relative flex size-18 items-center justify-center">
                       <div className="relative flex size-12 items-center justify-center overflow-hidden rounded-full border border-border/60 bg-background">
-                        {avatarUrl ? (
-                          <Image
-                            src={avatarUrl}
-                            alt="Avatar"
-                            fill
-                            sizes="48px"
-                            unoptimized
-                            className="object-cover"
-                          />
-                        ) : (
-                          <span className="text-sm font-bold text-primary/80 uppercase select-none">
-                            {fallbackInitial}
-                          </span>
-                        )}
+                        {avatarUrl ? <Image src={avatarUrl} alt="Avatar" fill sizes="48px" unoptimized className="object-cover" /> : <span className="text-sm font-bold text-primary/80 uppercase select-none">{fallbackInitial}</span>}
                       </div>
                       <div className="pointer-events-none absolute inset-0 z-10 size-18 select-none">
-                        <Image
-                          src={avatarFrame!}
-                          alt="Avatar Frame"
-                          fill
-                          sizes="72px"
-                          unoptimized
-                          className="object-contain"
-                        />
+                        <Image src={avatarFrame!} alt="Avatar Frame" fill sizes="72px" unoptimized className="object-contain" />
                       </div>
                     </div>
 
@@ -300,9 +219,7 @@ export function AvatarFrameCard({
                         <button
                           type="button"
                           disabled={disabled}
-                          onClick={() =>
-                            handleDownload(avatarFrame, t("avatarFrame"))
-                          }
+                          onClick={() => handleDownload(avatarFrame, t("avatarFrame"))}
                           aria-label="Download Frame"
                           className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-foreground shadow-sm transition-transform hover:scale-110 hover:bg-background"
                         >
@@ -316,9 +233,7 @@ export function AvatarFrameCard({
                           disabled={disabled}
                           onClick={() => {
                             onPendingFrameChange(null, null)
-                            toast.info(
-                              t("assetRemoved", { title: t("avatarFrame") })
-                            )
+                            toast.info(t("assetRemoved", { title: t("avatarFrame") }))
                           }}
                           aria-label="Remove Frame"
                           className="flex size-7.5 cursor-pointer items-center justify-center rounded-lg bg-background/90 text-destructive shadow-sm transition-transform hover:scale-110 hover:bg-destructive/15"
@@ -337,9 +252,7 @@ export function AvatarFrameCard({
                     className="flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed border-border/70 p-2 text-muted-foreground transition-all hover:border-primary/50 hover:bg-muted/40 hover:text-foreground"
                   >
                     <IconUpload className="size-4 text-muted-foreground" />
-                    <span className="text-[11px] font-medium">
-                      Upload Frame
-                    </span>
+                    <span className="text-[11px] font-medium">Upload Frame</span>
                   </button>
                 )}
               </div>

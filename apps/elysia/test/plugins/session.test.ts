@@ -21,15 +21,7 @@ let originalOrm: typeof prisma.orm | null = null
 
 function setupPrismaMock() {
   if (!originalOrm) {
-    originalOrm = (
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).orm
+    originalOrm = (prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).orm
   }
   mockUsers = [
     {
@@ -88,6 +80,12 @@ const app = new Elysia()
       permissions: user.permissions,
     }
   })
+  .get("/test/skipped", { skipSession: true }, ({ session: userSession }) => {
+    return {
+      isAuthenticated: userSession.isAuthenticated,
+      user: userSession.getUser(),
+    }
+  })
 
 describe("Session Plugin Test Suite", () => {
   const SECRET = "test-iris-secret-key-at-least-32-chars!"
@@ -100,32 +98,18 @@ describe("Session Plugin Test Suite", () => {
 
   afterEach(() => {
     if (originalOrm) {
-      ;(
-        prisma as unknown as Record<
-          string,
-          Record<
-            string,
-            (
-              ...args: never[]
-            ) => Promise<object | null | number> | object | void
-          >
-        >
-      ).orm = originalOrm
+      ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).orm = originalOrm
     }
   })
 
   it("handles unauthenticated requests gracefully", async () => {
-    const resOpt = await app.handle(
-      new Request("http://localhost/test/optional")
-    )
+    const resOpt = await app.handle(new Request("http://localhost/test/optional"))
     expect(resOpt.status).toBe(200)
     const dataOpt = await resOpt.json()
     expect(dataOpt.isAuthenticated).toBe(false)
     expect(dataOpt.user).toBeNull()
 
-    const resReq = await app.handle(
-      new Request("http://localhost/test/required")
-    )
+    const resReq = await app.handle(new Request("http://localhost/test/required"))
     expect(resReq.status).toBe(401)
   })
 
@@ -194,5 +178,39 @@ describe("Session Plugin Test Suite", () => {
       })
     )
     expect(res.status).toBe(401)
+  })
+
+  it("skips session extraction on routes with skipSession: true", async () => {
+    const token = await signUserJwt({
+      id: ALICE_ID,
+      username: "alice",
+      email: "alice@example.com",
+    })
+
+    const res = await app.handle(
+      new Request("http://localhost/test/skipped", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    )
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.isAuthenticated).toBe(false)
+    expect(data.user).toBeNull()
+  })
+
+  it("does not leak session derivation to sibling or parent apps without .use(session())", async () => {
+    const scopedController = new Elysia().use(session()).get("/scoped", ({ session: s }) => ({
+      hasSession: Boolean(s),
+    }))
+    const publicController = new Elysia().get("/public", (ctx) => ({
+      hasSession: "session" in ctx,
+    }))
+    const root = new Elysia().use(scopedController).use(publicController)
+
+    const scopedRes = await root.handle(new Request("http://localhost/scoped"))
+    expect(await scopedRes.json()).toEqual({ hasSession: true })
+
+    const publicRes = await root.handle(new Request("http://localhost/public"))
+    expect(await publicRes.json()).toEqual({ hasSession: false })
   })
 })

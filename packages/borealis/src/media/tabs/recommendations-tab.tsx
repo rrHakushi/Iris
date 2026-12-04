@@ -7,30 +7,9 @@ import { elysia } from "@/lib/elysia"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@workspace/ui/components/dialog"
-import {
-  IconSparkles,
-  IconSend,
-  IconUsers,
-  IconSearch,
-  IconSquare,
-  IconSquareCheck,
-  IconCheck,
-  IconLock,
-  IconX,
-  IconStar,
-  IconPlayerPlay,
-} from "@tabler/icons-react"
-import {
-  getProfileCustomization,
-  getDisplayNameStyleCss,
-  getDisplayNameEffectClasses,
-} from "@NamelessLiberty/shared"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription } from "@workspace/ui/components/dialog"
+import { IconSparkles, IconSend, IconUsers, IconSearch, IconSquare, IconSquareCheck, IconCheck, IconLock, IconX, IconStar, IconPlayerPlay } from "@tabler/icons-react"
+import { getProfileCustomization, getDisplayNameStyleCss, getDisplayNameEffectClasses } from "@NamelessLiberty/shared"
 import { toast } from "sonner"
 import { cn } from "@workspace/ui/lib/utils"
 import { BorealisCard, BorealisCardGroup } from "@NamelessLiberty/borealis"
@@ -55,12 +34,9 @@ interface FriendItem {
   }
 }
 
-export function RecommendationsMediaTab({
-  media,
-}: RecommendationsMediaTabProps): React.JSX.Element {
+export function RecommendationsMediaTab({ media }: RecommendationsMediaTabProps): React.JSX.Element {
   const { data: session, status: authStatus } = useSession()
-  const isAuthenticated =
-    authStatus === "authenticated" && Boolean(session?.user?.id)
+  const isAuthenticated = authStatus === "authenticated" && Boolean(session?.user?.id)
 
   const [modalOpen, setModalOpen] = useState(false)
   const [friends, setFriends] = useState<FriendItem[]>([])
@@ -95,21 +71,11 @@ export function RecommendationsMediaTab({
   const filteredFriends = useMemo(() => {
     if (!searchFriendQuery.trim()) return friends
     const q = searchFriendQuery.toLowerCase()
-    return friends.filter(
-      (f) =>
-        f.user.username.toLowerCase().includes(q) ||
-        (f.nickname && f.nickname.toLowerCase().includes(q)) ||
-        (f.user.customization?.displayName &&
-          String(f.user.customization.displayName).toLowerCase().includes(q))
-    )
+    return friends.filter((f) => f.user.username.toLowerCase().includes(q) || (f.nickname && f.nickname.toLowerCase().includes(q)) || (f.user.customization?.displayName && String(f.user.customization.displayName).toLowerCase().includes(q)))
   }, [friends, searchFriendQuery])
 
   const handleToggleSelectFriend = (friendId: string) => {
-    setSelectedFriendIds((prev) =>
-      prev.includes(friendId)
-        ? prev.filter((id) => id !== friendId)
-        : [...prev, friendId]
-    )
+    setSelectedFriendIds((prev) => (prev.includes(friendId) ? prev.filter((id) => id !== friendId) : [...prev, friendId]))
   }
 
   const handleSelectAll = () => {
@@ -144,8 +110,7 @@ export function RecommendationsMediaTab({
         setSelectedFriendIds([])
         setRecommendMessage("")
       } else {
-        const err =
-          (res.error as any)?.value?.message || "Failed to send recommendation"
+        const err = (res.error as any)?.value?.message || "Failed to send recommendation"
         toast.error(err)
       }
     } catch {
@@ -162,15 +127,9 @@ export function RecommendationsMediaTab({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <IconSparkles className="size-5 text-primary" />
-            <h3 className="font-heading text-base font-bold text-foreground">
-              Recommend to Friends
-            </h3>
+            <h3 className="font-heading text-base font-bold text-foreground">Recommend to Friends</h3>
           </div>
-          <p className="max-w-xl text-xs text-muted-foreground">
-            Share &ldquo;{media.titlePrimary}&rdquo; directly with your friends.
-            We&apos;ll notify them with your personal score, progress, and
-            thoughts!
-          </p>
+          <p className="max-w-xl text-xs text-muted-foreground">Share &ldquo;{media.titlePrimary}&rdquo; directly with your friends. We&apos;ll notify them with your personal score, progress, and thoughts!</p>
         </div>
 
         <Button
@@ -191,12 +150,7 @@ export function RecommendationsMediaTab({
 
       {/* Community Recommendations Section */}
       {media.relations && media.relations.length > 0 ? (
-        <BorealisCardGroup
-          title="Related & Recommended Titles"
-          rowCount={1}
-          dragFree
-          variant="none"
-        >
+        <BorealisCardGroup title="Related & Recommended Titles" rowCount={1} dragFree variant="none">
           {media.relations.map((rel) => (
             <BorealisCard
               key={`${rel.id}-${rel.targetType}-${rel.targetId}`}
@@ -222,8 +176,7 @@ export function RecommendationsMediaTab({
                   {
                     label: rel.type.replace(/_/g, " "),
                     variant: "secondary",
-                    className:
-                      "bg-frost border border-frost text-zinc-100 font-mono text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-md",
+                    className: "bg-frost border border-frost text-zinc-100 font-mono text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-md",
                   },
                 ],
               }}
@@ -235,13 +188,8 @@ export function RecommendationsMediaTab({
           <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground/60">
             <IconSparkles className="size-6" />
           </div>
-          <h3 className="font-heading text-sm font-semibold text-foreground">
-            Community Recommendations
-          </h3>
-          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-            Cross-media recommendations and user-voted pairings will appear
-            here.
-          </p>
+          <h3 className="font-heading text-sm font-semibold text-foreground">Community Recommendations</h3>
+          <p className="mt-1 max-w-sm text-xs text-muted-foreground">Cross-media recommendations and user-voted pairings will appear here.</p>
         </div>
       )}
 
@@ -249,11 +197,7 @@ export function RecommendationsMediaTab({
       {/* RECOMMEND TO A FRIEND DIALOG                                              */}
       {/* ========================================================================= */}
       {modalOpen && (
-        <Dialog
-          isOpen={modalOpen}
-          onOpenChange={setModalOpen}
-          className="max-w-lg overflow-hidden rounded-3xl p-0"
-        >
+        <Dialog isOpen={modalOpen} onOpenChange={setModalOpen} className="max-w-lg overflow-hidden rounded-3xl p-0">
           <header className="border-b border-border/60 bg-card/60 p-5 pe-12 backdrop-blur-xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -261,12 +205,8 @@ export function RecommendationsMediaTab({
                   <IconSend className="size-4.5" />
                 </div>
                 <div>
-                  <DialogTitle className="font-heading text-base font-bold text-foreground">
-                    Recommend to Friends
-                  </DialogTitle>
-                  <DialogDescription className="line-clamp-1 text-xs text-muted-foreground">
-                    {media.titlePrimary}
-                  </DialogDescription>
+                  <DialogTitle className="font-heading text-base font-bold text-foreground">Recommend to Friends</DialogTitle>
+                  <DialogDescription className="line-clamp-1 text-xs text-muted-foreground">{media.titlePrimary}</DialogDescription>
                 </div>
               </div>
             </div>
@@ -280,10 +220,7 @@ export function RecommendationsMediaTab({
                   <IconUsers className="size-3.5 text-primary" />
                   <span>Select Friends</span>
                   {selectedFriendIds.length > 0 && (
-                    <Badge
-                      variant="default"
-                      className="h-4 px-1.5 text-[10px] font-bold"
-                    >
+                    <Badge variant="default" className="h-4 px-1.5 text-[10px] font-bold">
                       {selectedFriendIds.length} selected
                     </Badge>
                   )}
@@ -291,19 +228,11 @@ export function RecommendationsMediaTab({
 
                 {friends.length > 0 && (
                   <div className="flex items-center gap-2 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={handleSelectAll}
-                      className="cursor-pointer text-primary hover:underline"
-                    >
+                    <button type="button" onClick={handleSelectAll} className="cursor-pointer text-primary hover:underline">
                       Select all
                     </button>
                     <span className="text-muted-foreground/40">•</span>
-                    <button
-                      type="button"
-                      onClick={handleClearAll}
-                      className="cursor-pointer text-muted-foreground hover:text-foreground"
-                    >
+                    <button type="button" onClick={handleClearAll} className="cursor-pointer text-muted-foreground hover:text-foreground">
                       Clear
                     </button>
                   </div>
@@ -314,36 +243,22 @@ export function RecommendationsMediaTab({
               {friends.length > 4 && (
                 <div className="relative">
                   <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    type="text"
-                    placeholder="Search friends..."
-                    value={searchFriendQuery}
-                    onChange={(e) => setSearchFriendQuery(e.target.value)}
-                    className="h-7.5 rounded-xl bg-background/80 ps-7 text-xs"
-                  />
+                  <Input type="text" placeholder="Search friends..." value={searchFriendQuery} onChange={(e) => setSearchFriendQuery(e.target.value)} className="h-7.5 rounded-xl bg-background/80 ps-7 text-xs" />
                 </div>
               )}
 
               {/* Friends Checkable List */}
               <div className="max-h-48 scrollbar-none space-y-1.5 overflow-y-auto rounded-2xl border border-border/60 bg-muted/20 p-2">
                 {isLoadingFriends ? (
-                  <div className="py-6 text-center text-xs text-muted-foreground">
-                    Loading friends...
-                  </div>
+                  <div className="py-6 text-center text-xs text-muted-foreground">Loading friends...</div>
                 ) : friends.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-muted-foreground">
-                    You haven&apos;t added any friends yet.
-                  </div>
+                  <div className="py-6 text-center text-xs text-muted-foreground">You haven&apos;t added any friends yet.</div>
                 ) : filteredFriends.length === 0 ? (
-                  <div className="py-4 text-center text-xs text-muted-foreground">
-                    No friends matching &ldquo;{searchFriendQuery}&rdquo;.
-                  </div>
+                  <div className="py-4 text-center text-xs text-muted-foreground">No friends matching &ldquo;{searchFriendQuery}&rdquo;.</div>
                 ) : (
                   filteredFriends.map((f) => {
                     const isSelected = selectedFriendIds.includes(f.friendId)
-                    const profile = getProfileCustomization(
-                      f.user.customization
-                    )
+                    const profile = getProfileCustomization(f.user.customization)
                     const nameToShow = profile.displayName || f.user.username
 
                     return (
@@ -353,46 +268,26 @@ export function RecommendationsMediaTab({
                         onClick={() => handleToggleSelectFriend(f.friendId)}
                         className={cn(
                           "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl p-2 text-start transition-colors",
-                          isSelected
-                            ? "border border-primary/40 bg-primary/15 font-semibold text-primary"
-                            : "border border-border/40 bg-card/60 text-foreground hover:border-border hover:bg-card"
+                          isSelected ? "border border-primary/40 bg-primary/15 font-semibold text-primary" : "border border-border/40 bg-card/60 text-foreground hover:border-border hover:bg-card"
                         )}
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <div className="relative size-8 shrink-0 overflow-hidden rounded-full border border-border bg-card">
                             {profile.avatarUrl ? (
-                              <Image
-                                src={profile.avatarUrl}
-                                alt={nameToShow}
-                                fill
-                                sizes="32px"
-                                unoptimized
-                                className="size-full object-cover"
-                              />
+                              <Image src={profile.avatarUrl} alt={nameToShow} fill sizes="32px" unoptimized className="size-full object-cover" />
                             ) : (
-                              <div className="flex size-full items-center justify-center bg-primary/15 text-[10px] font-bold text-primary uppercase">
-                                {nameToShow.charAt(0)}
-                              </div>
+                              <div className="flex size-full items-center justify-center bg-primary/15 text-[10px] font-bold text-primary uppercase">{nameToShow.charAt(0)}</div>
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-xs leading-tight font-bold">
-                              {nameToShow}
-                            </p>
+                            <p className="truncate text-xs leading-tight font-bold">{nameToShow}</p>
                             <p className="font-mono text-[10px] leading-tight text-muted-foreground">
-                              @{f.user.username}{" "}
-                              {f.nickname && `• ${f.nickname}`}
+                              @{f.user.username} {f.nickname && `• ${f.nickname}`}
                             </p>
                           </div>
                         </div>
 
-                        <div className="shrink-0">
-                          {isSelected ? (
-                            <IconSquareCheck className="size-4.5 text-primary" />
-                          ) : (
-                            <IconSquare className="size-4.5 text-muted-foreground/50" />
-                          )}
-                        </div>
+                        <div className="shrink-0">{isSelected ? <IconSquareCheck className="size-4.5 text-primary" /> : <IconSquare className="size-4.5 text-muted-foreground/50" />}</div>
                       </button>
                     )
                   })
@@ -403,48 +298,27 @@ export function RecommendationsMediaTab({
             {/* Optional message input (max 250 chars) */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label className="font-semibold text-foreground">
-                  Personal Message (Optional)
-                </label>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  {recommendMessage.length}/250
-                </span>
+                <label className="font-semibold text-foreground">Personal Message (Optional)</label>
+                <span className="font-mono text-[10px] text-muted-foreground">{recommendMessage.length}/250</span>
               </div>
               <textarea
                 maxLength={250}
                 rows={3}
                 placeholder="Why do you recommend this title? (e.g. Amazing soundtrack and emotional story arc!)"
                 value={recommendMessage}
-                onChange={(e) =>
-                  setRecommendMessage(e.target.value.slice(0, 250))
-                }
+                onChange={(e) => setRecommendMessage(e.target.value.slice(0, 250))}
                 className="w-full resize-none rounded-2xl border border-border bg-background p-3 text-xs outline-hidden focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
               />
             </div>
 
             {/* Action Footer */}
             <div className="flex items-center justify-end gap-2 border-t border-border/40 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onPress={() => setModalOpen(false)}
-                className="cursor-pointer rounded-xl text-xs"
-              >
+              <Button type="button" variant="outline" size="sm" onPress={() => setModalOpen(false)} className="cursor-pointer rounded-xl text-xs">
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                size="sm"
-                isDisabled={isSending || selectedFriendIds.length === 0}
-                className="cursor-pointer rounded-xl text-xs font-bold"
-              >
+              <Button type="submit" size="sm" isDisabled={isSending || selectedFriendIds.length === 0} className="cursor-pointer rounded-xl text-xs font-bold">
                 <IconSend className="mr-1.5 size-3.5" />
-                <span>
-                  {isSending
-                    ? "Sending..."
-                    : `Send to ${selectedFriendIds.length} friend${selectedFriendIds.length === 1 ? "" : "s"}`}
-                </span>
+                <span>{isSending ? "Sending..." : `Send to ${selectedFriendIds.length} friend${selectedFriendIds.length === 1 ? "" : "s"}`}</span>
               </Button>
             </div>
           </form>

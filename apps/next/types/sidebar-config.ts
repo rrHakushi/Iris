@@ -109,9 +109,4 @@ export interface DockItemData {
   children?: SidebarItemChild[]
 }
 
-export type {
-  AppSidebarCustomization,
-  CustomSidebarGroup,
-  CustomSidebarItem,
-  UserSidebarCustomization,
-} from "@NamelessLiberty/shared"
+export type { AppSidebarCustomization, CustomSidebarGroup, CustomSidebarItem, UserSidebarCustomization } from "@NamelessLiberty/shared"

@@ -58,10 +58,7 @@ export const EleuthiaQcModel = {
   }),
 
   statusResponse: t.Object({
-    status: t.Union(
-      [t.Literal("pending"), t.Literal("approved"), t.Literal("expired")],
-      { description: "Current status of the quick connect pairing session" }
-    ),
+    status: t.Union([t.Literal("pending"), t.Literal("approved"), t.Literal("expired")], { description: "Current status of the quick connect pairing session" }),
     user: t.Nullable(
       t.Object({
         id: t.String(),
@@ -70,9 +67,7 @@ export const EleuthiaQcModel = {
         passwordChangedAt: t.Nullable(t.Number()),
       })
     ),
-    token: t.Nullable(
-      t.String({ description: "Signed JWT authentication token once approved" })
-    ),
+    token: t.Nullable(t.String({ description: "Signed JWT authentication token once approved" })),
   }),
 
   // --- Detailed RFC 9457 Error Schemas ---
@@ -91,9 +86,7 @@ export const EleuthiaQcModel = {
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Bad request or invalid pairing code" }
   ),
@@ -113,9 +106,7 @@ export const EleuthiaQcModel = {
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     {
       description: "Unauthorized request or invalid authentication credentials",
@@ -134,15 +125,12 @@ export const EleuthiaQcModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({
         description: 'Machine-readable error token ("validation")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Request payload validation failed" }
   ),

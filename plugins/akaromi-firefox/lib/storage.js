@@ -8,12 +8,7 @@
  */
 
 ;(function (root) {
-  const ext =
-    typeof browser !== "undefined"
-      ? browser
-      : typeof chrome !== "undefined"
-        ? chrome
-        : null
+  const ext = typeof browser !== "undefined" ? browser : typeof chrome !== "undefined" ? chrome : null
   const memoryCache = new Map()
   let hasMigratedFromIndexedDB = false
 
@@ -57,22 +52,13 @@
               if (rows.length > 0 && ext?.storage?.local) {
                 const migrated = {}
                 for (const row of rows) {
-                  if (
-                    row &&
-                    typeof row.key === "string" &&
-                    row.key !== "__proto__" &&
-                    row.key !== "constructor" &&
-                    row.key !== "prototype" &&
-                    row.value !== undefined
-                  ) {
+                  if (row && typeof row.key === "string" && row.key !== "__proto__" && row.key !== "constructor" && row.key !== "prototype" && row.value !== undefined) {
                     migrated[row.key] = row.value
                   }
                 }
                 try {
                   await ext.storage.local.set(migrated)
-                  console.log(
-                    `[IRIS Storage] Successfully migrated ${rows.length} records from IndexedDB to browser.storage.local`
-                  )
+                  console.log(`[IRIS Storage] Successfully migrated ${rows.length} records from IndexedDB to browser.storage.local`)
                 } catch (saveErr) {
                   console.warn("[IRIS Storage] Migration save error:", saveErr)
                 }
@@ -119,10 +105,7 @@
           const data = await ext.storage.local.get(keyList)
           return data || {}
         } catch (err) {
-          console.warn(
-            "[IRIS Storage] storage.local.get error, falling back to memory:",
-            err
-          )
+          console.warn("[IRIS Storage] storage.local.get error, falling back to memory:", err)
         }
       }
 

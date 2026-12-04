@@ -50,10 +50,7 @@ import { servarrExtendedRouter } from "./servarr/extended/servarr-extended.ctrl"
 
 import { tesseractController } from "./tesseract/signaling/tesseract.ctrl"
 
-const akaromi = new Elysia({ name: "app:akaromi" })
-  .use(akaromiCiphers)
-  .use(akaromiEncryption)
-  .use(akaromiVault)
+const akaromi = new Elysia({ name: "app:akaromi" }).use(akaromiCiphers).use(akaromiEncryption).use(akaromiVault)
 
 const borealis = new Elysia({ name: "app:borealis" })
   .use(borealisAnime)
@@ -92,20 +89,8 @@ const eleuthia = new Elysia({ name: "app:eleuthia" })
   .use(eleuthiaTotp)
   .use(eleuthiaUsers)
 
-const kiroshi = new Elysia({ name: "app:kiroshi" })
-  .use(kiroshiHistory)
-  .use(kiroshiSearch)
-  .use(kiroshiSettings)
+const kiroshi = new Elysia({ name: "app:kiroshi" }).use(kiroshiHistory).use(kiroshiSearch).use(kiroshiSettings)
 
-const servarr = new Elysia({ name: "app:servarr" })
-  .use(servarrController)
-  .use(servarrExtendedRouter)
+const servarr = new Elysia({ name: "app:servarr" }).use(servarrController).use(servarrExtendedRouter)
 
-export const apps = new Elysia({ name: "apps" })
-  .use(akaromi)
-  .use(borealis)
-  .use(eleuthia)
-  .use(kiroshi)
-  .use(reliquary)
-  .use(servarr)
-  .use(tesseractController)
+export const apps = new Elysia({ name: "apps" }).use(akaromi).use(borealis).use(eleuthia).use(kiroshi).use(reliquary).use(servarr).use(tesseractController)

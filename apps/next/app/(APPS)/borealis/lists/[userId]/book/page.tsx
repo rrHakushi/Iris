@@ -20,12 +20,5 @@ export default async function BookListPage({ params }: Props) {
   const { userId } = await params
   const userData = await getUserProfile(userId)
 
-  return (
-    <UserListView
-      username={userData?.username ?? userId}
-      userId={userData?.id ?? userId}
-      mediaType="book"
-      initialProfile={userData?.profile ?? null}
-    />
-  )
+  return <UserListView username={userData?.username ?? userId} userId={userData?.id ?? userId} mediaType="book" initialProfile={userData?.profile ?? null} />
 }

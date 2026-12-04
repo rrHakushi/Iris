@@ -5,9 +5,7 @@ import { ServarrModel } from "../_shared/servarr.model"
 import { ServarrServ } from "./servarr.serv"
 import { servarrExtendedRouter } from "../extended/servarr-extended.ctrl"
 
-function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
-  app: T
-) {
+function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(app: T) {
   return new Elysia({ prefix: `/${app}` })
     .use(session())
     .get(
@@ -68,9 +66,7 @@ function createServarrAppCoreRouter<const T extends "sonarr" | "radarr">(
     .use(createServarrAppCoreFilesRouter(app))
 }
 
-function createServarrAppCoreFilesRouter<const T extends "sonarr" | "radarr">(
-  app: T
-) {
+function createServarrAppCoreFilesRouter<const T extends "sonarr" | "radarr">(app: T) {
   return new Elysia({ prefix: `/${app}` })
     .use(session())
     .get(
@@ -115,9 +111,7 @@ function createServarrAppCoreFilesRouter<const T extends "sonarr" | "radarr">(
     .use(createServarrAppCoreHistoryRouter(app))
 }
 
-function createServarrAppCoreHistoryRouter<const T extends "sonarr" | "radarr">(
-  app: T
-) {
+function createServarrAppCoreHistoryRouter<const T extends "sonarr" | "radarr">(app: T) {
   return new Elysia({ prefix: `/${app}` })
     .use(session())
     .get(
@@ -175,9 +169,7 @@ function createServarrAppCoreHistoryRouter<const T extends "sonarr" | "radarr">(
     .use(createServarrAppCoreManageRouter(app))
 }
 
-function createServarrAppCoreManageRouter<const T extends "sonarr" | "radarr">(
-  app: T
-) {
+function createServarrAppCoreManageRouter<const T extends "sonarr" | "radarr">(app: T) {
   return new Elysia({ prefix: `/${app}` })
     .use(session())
     .get(
@@ -255,9 +247,7 @@ function createServarrAppCoreManageRouter<const T extends "sonarr" | "radarr">(
     )
 }
 
-function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
-  app: T
-) {
+function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(app: T) {
   return new Elysia({ prefix: `/${app}` })
     .use(session())
     .get(
@@ -340,9 +330,7 @@ function createServarrAppOpsRouter<const T extends "sonarr" | "radarr">(
     .use(createServarrAppOpsReleaseRouter(app))
 }
 
-function createServarrAppOpsReleaseRouter<const T extends "sonarr" | "radarr">(
-  app: T
-) {
+function createServarrAppOpsReleaseRouter<const T extends "sonarr" | "radarr">(app: T) {
   return new Elysia({ prefix: `/${app}` })
     .use(session())
     .get(
@@ -367,9 +355,7 @@ function createServarrAppOpsReleaseRouter<const T extends "sonarr" | "radarr">(
     .use(createServarrAppOpsGrabRouter(app))
 }
 
-function createServarrAppOpsGrabRouter<const T extends "sonarr" | "radarr">(
-  app: T
-) {
+function createServarrAppOpsGrabRouter<const T extends "sonarr" | "radarr">(app: T) {
   return new Elysia({ prefix: `/${app}` })
     .use(session())
     .post(
@@ -432,9 +418,7 @@ function createServarrAppOpsGrabRouter<const T extends "sonarr" | "radarr">(
     .use(createServarrAppOpsWantedRouter(app))
 }
 
-function createServarrAppOpsWantedRouter<const T extends "sonarr" | "radarr">(
-  app: T
-) {
+function createServarrAppOpsWantedRouter<const T extends "sonarr" | "radarr">(app: T) {
   return new Elysia({ prefix: `/${app}` })
     .use(session())
     .get(
@@ -492,8 +476,7 @@ const servarrGenericCoreRouter = new Elysia()
       query: ServarrModel.blocklistQuery,
       detail: {
         summary: "Get blocklist entries",
-        description:
-          "Fetches blacklisted releases that failed or were manually rejected.",
+        description: "Fetches blacklisted releases that failed or were manually rejected.",
         tags: ["Servarr - Blocklist"],
       },
       response: {
@@ -517,8 +500,7 @@ const servarrGenericCoreRouter = new Elysia()
       body: ServarrModel.deleteBlocklistBody,
       detail: {
         summary: "Clear blocklist entries",
-        description:
-          "Removes one or more releases from the blocklist to allow re-downloading.",
+        description: "Removes one or more releases from the blocklist to allow re-downloading.",
         tags: ["Servarr - Blocklist"],
       },
       response: {
@@ -545,8 +527,7 @@ const servarrGenericCoreRouter = new Elysia()
       body: ServarrModel.commandBody,
       detail: {
         summary: "Trigger backend command/task",
-        description:
-          "Triggers maintenance commands (Refresh, RssSync, MissingSearch, RenameFiles, etc.).",
+        description: "Triggers maintenance commands (Refresh, RssSync, MissingSearch, RenameFiles, etc.).",
         tags: ["Servarr - Command"],
       },
       response: {
@@ -573,8 +554,7 @@ const servarrGenericCoreRouter = new Elysia()
       query: ServarrModel.filesQuery,
       detail: {
         summary: "List downloaded media files",
-        description:
-          "Fetches downloaded media files and media info for a movie or TV series.",
+        description: "Fetches downloaded media files and media info for a movie or TV series.",
         tags: ["Servarr - Files"],
       },
       response: {
@@ -598,8 +578,7 @@ const servarrGenericCoreRouter = new Elysia()
       body: ServarrModel.deleteFileBody,
       detail: {
         summary: "Delete downloaded file",
-        description:
-          "Deletes a specific movie or episode media file from disk.",
+        description: "Deletes a specific movie or episode media file from disk.",
         tags: ["Servarr - Files"],
       },
       response: {
@@ -626,8 +605,7 @@ const servarrGenericCoreRouter = new Elysia()
       query: ServarrModel.historyQuery,
       detail: {
         summary: "Get activity history",
-        description:
-          "Fetches audit log of grab, import, upgrade, and file deletion events.",
+        description: "Fetches audit log of grab, import, upgrade, and file deletion events.",
         tags: ["Servarr - History"],
       },
       response: {
@@ -679,8 +657,7 @@ const servarrGenericCoreRouter = new Elysia()
       params: ServarrModel.appParam,
       detail: {
         summary: "Get full media library",
-        description:
-          "Fetches added media library directly from the connected instance with local database fallback.",
+        description: "Fetches added media library directly from the connected instance with local database fallback.",
         tags: ["Servarr - Library"],
       },
       response: {
@@ -707,8 +684,7 @@ const servarrGenericCoreRouter = new Elysia()
       query: ServarrModel.lookupQuery,
       detail: {
         summary: "Lookup media details (?term=...)",
-        description:
-          "Searches for new media items to add, including root folders and quality profiles.",
+        description: "Searches for new media items to add, including root folders and quality profiles.",
         tags: ["Servarr - Lookup"],
       },
       response: {
@@ -758,8 +734,7 @@ const servarrGenericCoreRouter = new Elysia()
       body: ServarrModel.managePutBody,
       detail: {
         summary: "Update library items in batch",
-        description:
-          "Mass edits media items (monitored, profile, series type, root folder).",
+        description: "Mass edits media items (monitored, profile, series type, root folder).",
         tags: ["Servarr - Manage"],
       },
       response: {
@@ -913,8 +888,7 @@ const servarrGenericOpsRouter = new Elysia()
       query: ServarrModel.releaseQuery,
       detail: {
         summary: "Search releases for media",
-        description:
-          "Searches indexers for available releases (interactive search).",
+        description: "Searches indexers for available releases (interactive search).",
         tags: ["Servarr - Release"],
       },
       response: {
@@ -937,8 +911,7 @@ const servarrGenericOpsRouter = new Elysia()
       body: ServarrModel.grabReleaseBody,
       detail: {
         summary: "Grab specific release",
-        description:
-          "Instructs the application to download a specific release.",
+        description: "Instructs the application to download a specific release.",
         tags: ["Servarr - Release"],
       },
       response: {
@@ -965,8 +938,7 @@ const servarrGenericOpsRouter = new Elysia()
       query: ServarrModel.renameQuery,
       detail: {
         summary: "Preview file rename operations",
-        description:
-          "Returns preview diff of proposed filename changes for media files.",
+        description: "Returns preview diff of proposed filename changes for media files.",
         tags: ["Servarr - Rename"],
       },
       response: {
@@ -1019,8 +991,7 @@ const servarrWantedRadarrRouter = new Elysia()
       query: ServarrModel.wantedQuery,
       detail: {
         summary: "List media not meeting cutoff profile",
-        description:
-          "Fetches media whose file quality is below the profile cutoff.",
+        description: "Fetches media whose file quality is below the profile cutoff.",
         tags: ["Servarr - Wanted"],
       },
       response: {
@@ -1068,8 +1039,7 @@ const servarrWantedRadarrRouter = new Elysia()
     {
       detail: {
         summary: "List managed movies",
-        description:
-          "Fetches Radarr movie import feed based on user settings and library.",
+        description: "Fetches Radarr movie import feed based on user settings and library.",
         tags: ["Servarr - Radarr"],
       },
       response: {
@@ -1089,8 +1059,7 @@ const servarrWantedRadarrRouter = new Elysia()
     {
       detail: {
         summary: "List managed anime movies",
-        description:
-          "Fetches Radarr anime movie import feed based on user settings and library.",
+        description: "Fetches Radarr anime movie import feed based on user settings and library.",
         tags: ["Servarr - Radarr"],
       },
       response: {
@@ -1110,8 +1079,7 @@ const servarrWantedRadarrRouter = new Elysia()
     {
       detail: {
         summary: "Raw Radarr Anime v3 movie API proxy",
-        description:
-          "Emulates Radarr movie endpoint for anime movie import lists.",
+        description: "Emulates Radarr movie endpoint for anime movie import lists.",
         tags: ["Servarr - Radarr"],
       },
       response: {
@@ -1131,8 +1099,7 @@ const servarrWantedRadarrRouter = new Elysia()
     {
       detail: {
         summary: "Raw Radarr Anime v3 quality profile proxy",
-        description:
-          "Returns mock quality profiles for Radarr list validation.",
+        description: "Returns mock quality profiles for Radarr list validation.",
         tags: ["Servarr - Radarr"],
       },
       response: {
@@ -1164,8 +1131,7 @@ const servarrWantedRadarrRouter = new Elysia()
     {
       detail: {
         summary: "Raw Radarr Standard v3 movie API proxy",
-        description:
-          "Emulates Radarr movie endpoint for standard movie import lists.",
+        description: "Emulates Radarr movie endpoint for standard movie import lists.",
         tags: ["Servarr - Radarr"],
       },
       response: {
@@ -1185,8 +1151,7 @@ const servarrWantedRadarrRouter = new Elysia()
     {
       detail: {
         summary: "Raw Radarr Standard v3 quality profile proxy",
-        description:
-          "Returns mock quality profiles for Radarr list validation.",
+        description: "Returns mock quality profiles for Radarr list validation.",
         tags: ["Servarr - Radarr"],
       },
       response: {
@@ -1242,8 +1207,7 @@ const servarrWantedRadarrRouter = new Elysia()
       body: ServarrModel.radarrMovieUpdateBody,
       detail: {
         summary: "Update movie details",
-        description:
-          "Updates movie metadata, monitoring, or profile configuration.",
+        description: "Updates movie metadata, monitoring, or profile configuration.",
         tags: ["Servarr - Radarr"],
       },
       response: {
@@ -1278,14 +1242,8 @@ const servarrWantedRadarrRouter = new Elysia()
     },
     async ({ params: { id }, query, body, session: userSession }) => {
       const user = userSession.requireUser()
-      const deleteFiles =
-        query?.deleteFiles === "true" ||
-        query?.deleteFiles === true ||
-        body?.deleteFiles === true
-      const addExclusion =
-        query?.addImportListExclusion === "true" ||
-        query?.addImportListExclusion === true ||
-        body?.addImportListExclusion === true
+      const deleteFiles = query?.deleteFiles === "true" || query?.deleteFiles === true || body?.deleteFiles === true
+      const addExclusion = query?.addImportListExclusion === "true" || query?.addImportListExclusion === true || body?.addImportListExclusion === true
 
       return await ServarrServ.deleteRadarrMovie(user.id, Number(id), {
         deleteFiles,
@@ -1307,8 +1265,7 @@ const servarrSonarrRouter = new Elysia()
     {
       detail: {
         summary: "List managed anime series",
-        description:
-          "Fetches Sonarr anime series import feed based on user settings and library.",
+        description: "Fetches Sonarr anime series import feed based on user settings and library.",
         tags: ["Servarr - Sonarr"],
       },
       response: {
@@ -1328,8 +1285,7 @@ const servarrSonarrRouter = new Elysia()
     {
       detail: {
         summary: "Raw Sonarr Anime v3 series API proxy",
-        description:
-          "Emulates Sonarr series endpoint for anime series import lists.",
+        description: "Emulates Sonarr series endpoint for anime series import lists.",
         tags: ["Servarr - Sonarr"],
       },
       response: {
@@ -1349,8 +1305,7 @@ const servarrSonarrRouter = new Elysia()
     {
       detail: {
         summary: "Raw Sonarr Anime v3 quality profile proxy",
-        description:
-          "Returns mock quality profiles for Sonarr list validation.",
+        description: "Returns mock quality profiles for Sonarr list validation.",
         tags: ["Servarr - Sonarr"],
       },
       response: {
@@ -1382,8 +1337,7 @@ const servarrSonarrRouter = new Elysia()
     {
       detail: {
         summary: "List managed TV series",
-        description:
-          "Fetches Sonarr TV series import feed based on user settings and library.",
+        description: "Fetches Sonarr TV series import feed based on user settings and library.",
         tags: ["Servarr - Sonarr"],
       },
       response: {
@@ -1403,8 +1357,7 @@ const servarrSonarrRouter = new Elysia()
     {
       detail: {
         summary: "Raw Sonarr TV v3 series API proxy",
-        description:
-          "Emulates Sonarr series endpoint for TV series import lists.",
+        description: "Emulates Sonarr series endpoint for TV series import lists.",
         tags: ["Servarr - Sonarr"],
       },
       response: {
@@ -1424,8 +1377,7 @@ const servarrSonarrRouter = new Elysia()
     {
       detail: {
         summary: "Raw Sonarr TV v3 quality profile proxy",
-        description:
-          "Returns mock quality profiles for Sonarr list validation.",
+        description: "Returns mock quality profiles for Sonarr list validation.",
         tags: ["Servarr - Sonarr"],
       },
       response: {
@@ -1458,8 +1410,7 @@ const servarrSonarrRouter = new Elysia()
       params: ServarrModel.idParam,
       detail: {
         summary: "Get series details by ID",
-        description:
-          "Fetches full series data, season/episode list, and episode files.",
+        description: "Fetches full series data, season/episode list, and episode files.",
         tags: ["Servarr - Sonarr"],
       },
       response: {
@@ -1482,8 +1433,7 @@ const servarrSonarrRouter = new Elysia()
       body: ServarrModel.sonarrSeriesUpdateBody,
       detail: {
         summary: "Update series details",
-        description:
-          "Updates series metadata, monitoring, or profile configuration.",
+        description: "Updates series metadata, monitoring, or profile configuration.",
         tags: ["Servarr - Sonarr"],
       },
       response: {
@@ -1518,14 +1468,8 @@ const servarrSonarrRouter = new Elysia()
     },
     async ({ params: { id }, query, body, session: userSession }) => {
       const user = userSession.requireUser()
-      const deleteFiles =
-        query?.deleteFiles === "true" ||
-        query?.deleteFiles === true ||
-        body?.deleteFiles === true
-      const addExclusion =
-        query?.addImportListExclusion === "true" ||
-        query?.addImportListExclusion === true ||
-        body?.addImportListExclusion === true
+      const deleteFiles = query?.deleteFiles === "true" || query?.deleteFiles === true || body?.deleteFiles === true
+      const addExclusion = query?.addImportListExclusion === "true" || query?.addImportListExclusion === true || body?.addImportListExclusion === true
 
       return await ServarrServ.deleteSonarrSeries(user.id, Number(id), {
         deleteFiles,
@@ -1541,8 +1485,7 @@ const servarrSonarrRouter = new Elysia()
       body: ServarrModel.episodeMonitorBody,
       detail: {
         summary: "Batch toggle episode monitor state",
-        description:
-          "Enables or disables monitoring for a list of episode IDs.",
+        description: "Enables or disables monitoring for a list of episode IDs.",
         tags: ["Servarr - Sonarr"],
       },
       response: {
@@ -1553,11 +1496,7 @@ const servarrSonarrRouter = new Elysia()
     },
     async ({ body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ServarrServ.setEpisodeMonitoring(
-        user.id,
-        body.episodeIds,
-        body.monitored
-      )
+      return await ServarrServ.setEpisodeMonitoring(user.id, body.episodeIds, body.monitored)
     }
   )
 

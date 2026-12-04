@@ -1,26 +1,13 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Switch } from "@workspace/ui/components/switch"
 import { Label } from "@workspace/ui/components/label"
 import { Badge } from "@workspace/ui/components/badge"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconTrash,
-  IconCheck,
-  IconRefresh,
-  IconAlertTriangle,
-  IconClock,
-  IconExternalLink,
-} from "@tabler/icons-react"
+import { IconTrash, IconCheck, IconRefresh, IconAlertTriangle, IconClock, IconExternalLink } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
 import type { ProviderMetadata, UserConnectionItem } from "./types"
 import { ProviderIcon } from "./icons"
@@ -55,14 +42,7 @@ function formatRelativeTime(dateStr?: string | null): string {
   }
 }
 
-export function ConnectionSettingsDialog({
-  connection,
-  provider,
-  open,
-  onOpenChange,
-  onUpdated,
-  onDisconnected,
-}: ConnectionSettingsDialogProps): React.JSX.Element | null {
+export function ConnectionSettingsDialog({ connection, provider, open, onOpenChange, onUpdated, onDisconnected }: ConnectionSettingsDialogProps): React.JSX.Element | null {
   const [librarySync, setLibrarySync] = useState(false)
   const [isPrivate, setIsPrivate] = useState(false)
 
@@ -90,34 +70,21 @@ export function ConnectionSettingsDialog({
 
   if (!connection || !provider) return null
 
-  const isRadarrOrSonarr =
-    provider.provider === "RADARR" ||
-    provider.provider === "SONARR" ||
-    provider.category === "SERVARR"
+  const isRadarrOrSonarr = provider.provider === "RADARR" || provider.provider === "SONARR" || provider.category === "SERVARR"
 
   const handleResyncProfile = async () => {
     if (isResyncing || resyncCooldown > 0) return
     setIsResyncing(true)
 
     try {
-      const { data, error } = await elysia.eleuthia
-        .connections({ connectionId: connection.id })
-        .sync.post()
+      const { data, error } = await elysia.eleuthia.connections({ connectionId: connection.id }).sync.post()
 
       if (error || !data?.success) {
-        const errorMsg =
-          error &&
-          typeof error.value === "object" &&
-          error.value &&
-          "message" in error.value
-            ? String((error.value as { message?: unknown }).message)
-            : "Failed to resync profile data"
+        const errorMsg = error && typeof error.value === "object" && error.value && "message" in error.value ? String((error.value as { message?: unknown }).message) : "Failed to resync profile data"
         throw new Error(errorMsg)
       }
 
-      toast.success(
-        data.message || `Profile data refreshed from ${provider.name}!`
-      )
+      toast.success(data.message || `Profile data refreshed from ${provider.name}!`)
       setResyncCooldown(8)
       onUpdated()
 
@@ -135,26 +102,16 @@ export function ConnectionSettingsDialog({
   const handleSaveSettings = async () => {
     setIsSaving(true)
     try {
-      const { error } = await elysia.eleuthia
-        .connections({ connectionId: connection.id })
-        .patch({
-          settings: {
-            ...(connection.settings?.hostUrl
-              ? { hostUrl: connection.settings.hostUrl }
-              : {}),
-            ...(isRadarrOrSonarr ? {} : { librarySync }),
-            isPrivate,
-          },
-        })
+      const { error } = await elysia.eleuthia.connections({ connectionId: connection.id }).patch({
+        settings: {
+          ...(connection.settings?.hostUrl ? { hostUrl: connection.settings.hostUrl } : {}),
+          ...(isRadarrOrSonarr ? {} : { librarySync }),
+          isPrivate,
+        },
+      })
 
       if (error) {
-        const errorMsg =
-          error &&
-          typeof error.value === "object" &&
-          error.value &&
-          "message" in error.value
-            ? String((error.value as { message?: unknown }).message)
-            : "Failed to save settings"
+        const errorMsg = error && typeof error.value === "object" && error.value && "message" in error.value ? String((error.value as { message?: unknown }).message) : "Failed to save settings"
         throw new Error(errorMsg)
       }
 
@@ -172,23 +129,14 @@ export function ConnectionSettingsDialog({
   }
 
   const handleDisconnect = async () => {
-    if (!confirm(`Are you sure you want to disconnect ${provider.name}?`))
-      return
+    if (!confirm(`Are you sure you want to disconnect ${provider.name}?`)) return
 
     setIsDeleting(true)
     try {
-      const { error } = await elysia.eleuthia
-        .connections({ connectionId: connection.id })
-        .delete()
+      const { error } = await elysia.eleuthia.connections({ connectionId: connection.id }).delete()
 
       if (error) {
-        const errorMsg =
-          error &&
-          typeof error.value === "object" &&
-          error.value &&
-          "message" in error.value
-            ? String((error.value as { message?: unknown }).message)
-            : "Failed to disconnect"
+        const errorMsg = error && typeof error.value === "object" && error.value && "message" in error.value ? String((error.value as { message?: unknown }).message) : "Failed to disconnect"
         throw new Error(errorMsg)
       }
 
@@ -215,17 +163,11 @@ export function ConnectionSettingsDialog({
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-xl border border-border/40 bg-muted/40 p-2 shadow-2xs">
-              <ProviderIcon
-                provider={provider.provider}
-                iconUrl={provider.iconUrl}
-                className="size-6"
-              />
+              <ProviderIcon provider={provider.provider} iconUrl={provider.iconUrl} className="size-6" />
             </div>
             <div>
               <DialogTitle>{provider.name} Settings</DialogTitle>
-              <DialogDescription className="mt-0.5 text-xs">
-                Manage credentials, sync preferences, and profile visibility.
-              </DialogDescription>
+              <DialogDescription className="mt-0.5 text-xs">Manage credentials, sync preferences, and profile visibility.</DialogDescription>
             </div>
           </div>
         </DialogHeader>
@@ -236,23 +178,13 @@ export function ConnectionSettingsDialog({
             <div className="flex items-center justify-between gap-3 pb-3">
               <div className="flex min-w-0 items-center gap-3">
                 {connection.avatarUrl ? (
-                  <img
-                    src={connection.avatarUrl}
-                    alt={connection.displayName || "Avatar"}
-                    className="size-10 shrink-0 rounded-full border border-border/60 object-cover shadow-2xs"
-                  />
+                  <img src={connection.avatarUrl} alt={connection.displayName || "Avatar"} className="size-10 shrink-0 rounded-full border border-border/60 object-cover shadow-2xs" />
                 ) : (
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">
-                    {(connection.displayName || provider.name)
-                      .charAt(0)
-                      .toUpperCase()}
-                  </div>
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">{(connection.displayName || provider.name).charAt(0).toUpperCase()}</div>
                 )}
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h4 className="truncate text-xs font-bold text-foreground">
-                      {connection.displayName || "Linked User"}
-                    </h4>
+                    <h4 className="truncate text-xs font-bold text-foreground">{connection.displayName || "Linked User"}</h4>
                     {isConnected && (
                       <Badge className="h-4 border-emerald-500/20 bg-emerald-500/10 px-1.5 text-[9px] font-semibold text-emerald-400">
                         <IconCheck className="me-0.5 size-2.5" />
@@ -272,11 +204,7 @@ export function ConnectionSettingsDialog({
                       </Badge>
                     )}
                   </div>
-                  {connection.externalId && (
-                    <p className="truncate font-mono text-[10px] text-muted-foreground">
-                      ID: {connection.externalId}
-                    </p>
-                  )}
+                  {connection.externalId && <p className="truncate font-mono text-[10px] text-muted-foreground">ID: {connection.externalId}</p>}
                 </div>
               </div>
 
@@ -298,30 +226,13 @@ export function ConnectionSettingsDialog({
               <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <IconClock className="size-3.5 text-muted-foreground/80" />
                 <span>
-                  Last synced:{" "}
-                  <strong className="font-medium text-foreground">
-                    {formatRelativeTime(connection.lastSyncedAt)}
-                  </strong>
+                  Last synced: <strong className="font-medium text-foreground">{formatRelativeTime(connection.lastSyncedAt)}</strong>
                 </span>
               </div>
 
-              <Button
-                variant="outline"
-                size="sm"
-                onPress={handleResyncProfile}
-                isDisabled={isResyncing || resyncCooldown > 0}
-                className="h-8 gap-1.5 rounded-xl px-3 text-xs font-semibold shadow-2xs"
-              >
-                {isResyncing ? (
-                  <Spinner className="size-3.5 text-primary" />
-                ) : (
-                  <IconRefresh className="size-3.5" />
-                )}
-                <span>
-                  {resyncCooldown > 0
-                    ? `Resync (${resyncCooldown}s)`
-                    : "Resync Profile"}
-                </span>
+              <Button variant="outline" size="sm" onPress={handleResyncProfile} isDisabled={isResyncing || resyncCooldown > 0} className="h-8 gap-1.5 rounded-xl px-3 text-xs font-semibold shadow-2xs">
+                {isResyncing ? <Spinner className="size-3.5 text-primary" /> : <IconRefresh className="size-3.5" />}
+                <span>{resyncCooldown > 0 ? `Resync (${resyncCooldown}s)` : "Resync Profile"}</span>
               </Button>
             </div>
           </div>
@@ -332,28 +243,16 @@ export function ConnectionSettingsDialog({
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5 pe-4">
                   <Label className="text-xs font-semibold">Library Sync</Label>
-                  <p className="text-[11px] text-muted-foreground">
-                    Synchronize watchlists, ratings, and media status
-                    automatically.
-                  </p>
+                  <p className="text-[11px] text-muted-foreground">Synchronize watchlists, ratings, and media status automatically.</p>
                 </div>
                 <Switch isSelected={librarySync} onChange={setLibrarySync} />
               </div>
             )}
 
-            <div
-              className={cn(
-                "flex items-center justify-between",
-                !isRadarrOrSonarr && "border-t border-border/40 pt-3"
-              )}
-            >
+            <div className={cn("flex items-center justify-between", !isRadarrOrSonarr && "border-t border-border/40 pt-3")}>
               <div className="space-y-0.5 pe-4">
-                <Label className="text-xs font-semibold">
-                  Private Connection
-                </Label>
-                <p className="text-[11px] text-muted-foreground">
-                  Hide this linked account badge from your public profile.
-                </p>
+                <Label className="text-xs font-semibold">Private Connection</Label>
+                <p className="text-[11px] text-muted-foreground">Hide this linked account badge from your public profile.</p>
               </div>
               <Switch isSelected={isPrivate} onChange={setIsPrivate} />
             </div>
@@ -361,41 +260,17 @@ export function ConnectionSettingsDialog({
         </div>
 
         <DialogFooter className="flex w-full flex-row items-center justify-between sm:justify-between">
-          <Button
-            variant="destructive"
-            size="sm"
-            onPress={handleDisconnect}
-            isDisabled={isDeleting}
-            className="h-8 gap-1.5 rounded-xl text-xs"
-          >
-            {isDeleting ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <IconTrash className="size-3.5" />
-            )}
+          <Button variant="destructive" size="sm" onPress={handleDisconnect} isDisabled={isDeleting} className="h-8 gap-1.5 rounded-xl text-xs">
+            {isDeleting ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}
             Disconnect
           </Button>
 
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onPress={() => onOpenChange(false)}
-              className="h-8 rounded-xl text-xs"
-            >
+            <Button variant="outline" size="sm" onPress={() => onOpenChange(false)} className="h-8 rounded-xl text-xs">
               Cancel
             </Button>
-            <Button
-              size="sm"
-              onPress={handleSaveSettings}
-              isDisabled={isSaving}
-              className="h-8 gap-1.5 rounded-xl text-xs font-semibold"
-            >
-              {isSaving ? (
-                <Spinner className="size-3.5" />
-              ) : (
-                <IconCheck className="size-3.5" />
-              )}
+            <Button size="sm" onPress={handleSaveSettings} isDisabled={isSaving} className="h-8 gap-1.5 rounded-xl text-xs font-semibold">
+              {isSaving ? <Spinner className="size-3.5" /> : <IconCheck className="size-3.5" />}
               Save Changes
             </Button>
           </div>

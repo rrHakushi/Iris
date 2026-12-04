@@ -1,39 +1,20 @@
 import { BaseConnectionAdapter, ConnectionAuthError } from "../base.adapter.js"
-import type {
-  AuthUrlOptions,
-  AuthUrlResult,
-  ConnectionAuthType,
-  ConnectionCategory,
-  ConnectionCredentials,
-  ConnectionProvider,
-  ConnectionUserProfile,
-  GamingProfile,
-  OAuthTokens,
-  ProviderCapability,
-} from "../../types/index.js"
+import type { AuthUrlOptions, AuthUrlResult, ConnectionAuthType, ConnectionCategory, ConnectionCredentials, ConnectionProvider, ConnectionUserProfile, GamingProfile, OAuthTokens, ProviderCapability } from "../../types/index.js"
 
 export class RiotGamesAdapter extends BaseConnectionAdapter {
   readonly provider: ConnectionProvider = "RIOT_GAMES"
   readonly category: ConnectionCategory = "GAMING"
   readonly iconUrl = "/icons/connections/riotgames.svg"
   readonly requiredEnvVars = [] as const
-  readonly optionalEnvVars = [
-    "RIOT_API_KEY",
-    "RIOT_CLIENT_ID",
-    "RIOT_CLIENT_SECRET",
-  ] as const
+  readonly optionalEnvVars = ["RIOT_API_KEY", "RIOT_CLIENT_ID", "RIOT_CLIENT_SECRET"] as const
 
   get authType(): ConnectionAuthType {
-    const hasOAuth = Boolean(
-      Bun.env.RIOT_CLIENT_ID && Bun.env.RIOT_CLIENT_SECRET
-    )
+    const hasOAuth = Boolean(Bun.env.RIOT_CLIENT_ID && Bun.env.RIOT_CLIENT_SECRET)
     return hasOAuth ? "OAUTH2" : "API_KEY"
   }
 
   get capabilities(): ProviderCapability {
-    const hasOAuth = Boolean(
-      Bun.env.RIOT_CLIENT_ID && Bun.env.RIOT_CLIENT_SECRET
-    )
+    const hasOAuth = Boolean(Bun.env.RIOT_CLIENT_ID && Bun.env.RIOT_CLIENT_SECRET)
     return {
       authType: hasOAuth ? "OAUTH2" : "API_KEY",
       category: "GAMING",
@@ -48,9 +29,7 @@ export class RiotGamesAdapter extends BaseConnectionAdapter {
   }
 
   override isConfigured(): boolean {
-    const hasOAuth = Boolean(
-      Bun.env.RIOT_CLIENT_ID && Bun.env.RIOT_CLIENT_SECRET
-    )
+    const hasOAuth = Boolean(Bun.env.RIOT_CLIENT_ID && Bun.env.RIOT_CLIENT_SECRET)
     const hasApiKey = Boolean(Bun.env.RIOT_API_KEY)
     return hasOAuth || hasApiKey
   }
@@ -88,15 +67,10 @@ export class RiotGamesAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    code: string,
-    redirectUri: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, redirectUri: string): Promise<OAuthTokens> {
     const clientId = this.getClientId()
     const clientSecret = this.getClientSecret()
-    const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString(
-      "base64"
-    )
+    const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString("base64")
 
     const body = new URLSearchParams({
       grant_type: "authorization_code",
@@ -129,9 +103,7 @@ export class RiotGamesAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const token = credentials.accessToken
     const apiKey = credentials.apiKey || this.getApiKey()
 
@@ -161,24 +133,18 @@ export class RiotGamesAdapter extends BaseConnectionAdapter {
       // Lookup by Riot ID (gameName / tagLine)
       const [gameName, tagLine] = credentials.username.split("#")
       if (!gameName || !tagLine) {
-        throw new ConnectionAuthError(
-          "Riot username format must be Name#Tag",
-          this.provider
-        )
+        throw new ConnectionAuthError("Riot username format must be Name#Tag", this.provider)
       }
 
       const res = await this.fetchJson<{
         puuid: string
         gameName: string
         tagLine: string
-      }>(
-        `https://europe.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`,
-        {
-          headers: {
-            "X-Riot-Token": apiKey,
-          },
-        }
-      )
+      }>(`https://europe.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`, {
+        headers: {
+          "X-Riot-Token": apiKey,
+        },
+      })
 
       return {
         id: res.puuid,
@@ -187,15 +153,10 @@ export class RiotGamesAdapter extends BaseConnectionAdapter {
       }
     }
 
-    throw new ConnectionAuthError(
-      "Missing Riot Games credentials",
-      this.provider
-    )
+    throw new ConnectionAuthError("Missing Riot Games credentials", this.provider)
   }
 
-  async getGamingProfile(
-    credentials: ConnectionCredentials
-  ): Promise<GamingProfile> {
+  async getGamingProfile(credentials: ConnectionCredentials): Promise<GamingProfile> {
     const profile = await this.getProfile(credentials)
     return {
       id: profile.id,

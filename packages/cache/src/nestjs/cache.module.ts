@@ -1,17 +1,7 @@
-import {
-  type DynamicModule,
-  type ModuleMetadata,
-  Module,
-  type Provider,
-  type Type,
-} from "@nestjs/common"
+import { type DynamicModule, type ModuleMetadata, Module, type Provider, type Type } from "@nestjs/common"
 import { CacheManager } from "../core/cache-manager.js"
 import type { CacheOptions } from "../types.js"
-import {
-  CACHE_MANAGER,
-  CACHE_OPTIONS,
-  CACHE_SERVICE,
-} from "./cache.constants.js"
+import { CACHE_MANAGER, CACHE_OPTIONS, CACHE_SERVICE } from "./cache.constants.js"
 import { CacheService } from "./cache.service.js"
 
 /**
@@ -38,8 +28,7 @@ export interface CacheOptionsFactory {
 /**
  * Permissible types for factory arguments in async provider configurations.
  */
-export type CacheFactoryArg =
-  object | string | number | boolean | symbol | Function
+export type CacheFactoryArg = object | string | number | boolean | symbol | Function
 
 /**
  * Permissible injection tokens for NestJS DI.
@@ -49,10 +38,7 @@ export type CacheInjectionToken = string | symbol | Type<object> | Function
 /**
  * Options for configuring CacheModule asynchronously (e.g. loading from ConfigService).
  */
-export interface CacheModuleAsyncOptions extends Pick<
-  ModuleMetadata,
-  "imports"
-> {
+export interface CacheModuleAsyncOptions extends Pick<ModuleMetadata, "imports"> {
   /**
    * If true, registers the module globally across all NestJS modules.
    * @default true
@@ -69,9 +55,7 @@ export interface CacheModuleAsyncOptions extends Pick<
   /**
    * Factory function that returns CacheOptions.
    */
-  useFactory?: (
-    ...args: CacheFactoryArg[]
-  ) => Promise<CacheOptions> | CacheOptions
+  useFactory?: (...args: CacheFactoryArg[]) => Promise<CacheOptions> | CacheOptions
   /**
    * Providers to inject into the useFactory function.
    */
@@ -129,14 +113,12 @@ export class CacheModule {
       },
       {
         provide: CACHE_MANAGER,
-        useFactory: (opts: CacheOptions): CacheManager =>
-          new CacheManager(opts),
+        useFactory: (opts: CacheOptions): CacheManager => new CacheManager(opts),
         inject: [CACHE_OPTIONS],
       },
       {
         provide: CacheService,
-        useFactory: (manager: CacheManager): CacheService =>
-          new CacheService(manager),
+        useFactory: (manager: CacheManager): CacheService => new CacheService(manager),
         inject: [CACHE_MANAGER],
       },
       {
@@ -165,14 +147,12 @@ export class CacheModule {
       ...asyncProviders,
       {
         provide: CACHE_MANAGER,
-        useFactory: (opts: CacheOptions): CacheManager =>
-          new CacheManager(opts),
+        useFactory: (opts: CacheOptions): CacheManager => new CacheManager(opts),
         inject: [CACHE_OPTIONS],
       },
       {
         provide: CacheService,
-        useFactory: (manager: CacheManager): CacheService =>
-          new CacheService(manager),
+        useFactory: (manager: CacheManager): CacheService => new CacheService(manager),
         inject: [CACHE_MANAGER],
       },
       {
@@ -195,9 +175,7 @@ export class CacheModule {
    * @param options - Async options
    * @returns Array of providers
    */
-  private static createAsyncProviders(
-    options: CacheModuleAsyncOptions
-  ): Provider[] {
+  private static createAsyncProviders(options: CacheModuleAsyncOptions): Provider[] {
     if (options.useFactory) {
       return [
         {
@@ -216,9 +194,7 @@ export class CacheModule {
         },
         {
           provide: CACHE_OPTIONS,
-          useFactory: async (
-            optionsFactory: CacheOptionsFactory
-          ): Promise<CacheOptions> => await optionsFactory.createCacheOptions(),
+          useFactory: async (optionsFactory: CacheOptionsFactory): Promise<CacheOptions> => await optionsFactory.createCacheOptions(),
           inject: [options.useClass],
         },
       ]
@@ -228,9 +204,7 @@ export class CacheModule {
       return [
         {
           provide: CACHE_OPTIONS,
-          useFactory: async (
-            optionsFactory: CacheOptionsFactory
-          ): Promise<CacheOptions> => await optionsFactory.createCacheOptions(),
+          useFactory: async (optionsFactory: CacheOptionsFactory): Promise<CacheOptions> => await optionsFactory.createCacheOptions(),
           inject: [options.useExisting],
         },
       ]

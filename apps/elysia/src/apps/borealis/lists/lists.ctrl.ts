@@ -14,8 +14,7 @@ const routes1 = new Elysia()
       query: BorealisListsModel.listQuery,
       detail: {
         summary: "Get anime list (40 per page)",
-        description:
-          "Retrieves user anime list with pagination and optional filters.",
+        description: "Retrieves user anime list with pagination and optional filters.",
         tags: ["Borealis Lists - Anime"],
       },
       response: {
@@ -60,8 +59,7 @@ const routes1 = new Elysia()
       query: BorealisListsModel.statsQuery,
       detail: {
         summary: "Get available anime list filters",
-        description:
-          "Returns available filter facets from the user anime list.",
+        description: "Returns available filter facets from the user anime list.",
         tags: ["Borealis Lists - Anime"],
       },
       response: {
@@ -82,8 +80,7 @@ const routes1 = new Elysia()
       params: BorealisListsModel.animeParam,
       detail: {
         summary: "Check / get anime in user list",
-        description:
-          "Retrieves a single anime list entry for the user if present.",
+        description: "Retrieves a single anime list entry for the user if present.",
         tags: ["Borealis Lists - Anime"],
       },
       response: {
@@ -157,8 +154,7 @@ const routes2 = new Elysia()
       body: BorealisListsModel.animeIncrementBody,
       detail: {
         summary: "Increment episode progress",
-        description:
-          "Increments the episodes watched count for an anime entry.",
+        description: "Increments the episodes watched count for an anime entry.",
         tags: ["Borealis Lists - Anime"],
       },
       response: {
@@ -185,8 +181,7 @@ const routes2 = new Elysia()
       query: BorealisListsModel.listQuery,
       detail: {
         summary: "Get manga list (40 per page)",
-        description:
-          "Retrieves user manga list with pagination and optional filters.",
+        description: "Retrieves user manga list with pagination and optional filters.",
         tags: ["Borealis Lists - Manga"],
       },
       response: {
@@ -231,8 +226,7 @@ const routes2 = new Elysia()
       query: BorealisListsModel.statsQuery,
       detail: {
         summary: "Get available manga list filters",
-        description:
-          "Returns available filter facets from the user manga list.",
+        description: "Returns available filter facets from the user manga list.",
         tags: ["Borealis Lists - Manga"],
       },
       response: {
@@ -257,8 +251,7 @@ const routes3 = new Elysia()
       params: BorealisListsModel.mangaParam,
       detail: {
         summary: "Check / get manga in user list",
-        description:
-          "Retrieves a single manga list entry for the user if present.",
+        description: "Retrieves a single manga list entry for the user if present.",
         tags: ["Borealis Lists - Manga"],
       },
       response: {
@@ -328,8 +321,7 @@ const routes3 = new Elysia()
       body: BorealisListsModel.mangaIncrementBody,
       detail: {
         summary: "Increment chapter/volume progress",
-        description:
-          "Increments the chapters or volumes read count for a manga entry.",
+        description: "Increments the chapters or volumes read count for a manga entry.",
         tags: ["Borealis Lists - Manga"],
       },
       response: {
@@ -356,8 +348,7 @@ const routes3 = new Elysia()
       query: BorealisListsModel.listQuery,
       detail: {
         summary: "Get movies list (40 per page)",
-        description:
-          "Retrieves user movies list with pagination and optional filters.",
+        description: "Retrieves user movies list with pagination and optional filters.",
         tags: ["Borealis Lists - Movies"],
       },
       response: {
@@ -406,8 +397,7 @@ const routes4 = new Elysia()
       query: BorealisListsModel.statsQuery,
       detail: {
         summary: "Get available movies list filters",
-        description:
-          "Returns available filter facets from the user movie list.",
+        description: "Returns available filter facets from the user movie list.",
         tags: ["Borealis Lists - Movies"],
       },
       response: {
@@ -428,8 +418,7 @@ const routes4 = new Elysia()
       params: BorealisListsModel.movieParam,
       detail: {
         summary: "Check / get movie in user list",
-        description:
-          "Retrieves a single movie list entry for the user if present.",
+        description: "Retrieves a single movie list entry for the user if present.",
         tags: ["Borealis Lists - Movies"],
       },
       response: {
@@ -530,8 +519,7 @@ const routes5 = new Elysia()
       query: BorealisListsModel.listQuery,
       detail: {
         summary: "Get TV list (40 per page)",
-        description:
-          "Retrieves user TV series list with pagination and optional filters.",
+        description: "Retrieves user TV series list with pagination and optional filters.",
         tags: ["Borealis Lists - TV"],
       },
       response: {
@@ -597,8 +585,7 @@ const routes5 = new Elysia()
       params: BorealisListsModel.tvParam,
       detail: {
         summary: "Check / get TV series in user list",
-        description:
-          "Retrieves a single TV series list entry for the user if present.",
+        description: "Retrieves a single TV series list entry for the user if present.",
         tags: ["Borealis Lists - TV"],
       },
       response: {
@@ -672,8 +659,7 @@ const routes6 = new Elysia()
       body: BorealisListsModel.tvIncrementBody,
       detail: {
         summary: "Increment episode progress",
-        description:
-          "Increments the episodes watched count for a TV series entry.",
+        description: "Increments the episodes watched count for a TV series entry.",
         tags: ["Borealis Lists - TV"],
       },
       response: {
@@ -700,8 +686,7 @@ const routes6 = new Elysia()
       query: BorealisListsModel.listQuery,
       detail: {
         summary: "Get games list (40 per page)",
-        description:
-          "Retrieves user games list with pagination and optional filters.",
+        description: "Retrieves user games list with pagination and optional filters.",
         tags: ["Borealis Lists - Games"],
       },
       response: {
@@ -771,8 +756,7 @@ const routes7 = new Elysia()
       params: BorealisListsModel.gameParam,
       detail: {
         summary: "Check / get game in user list",
-        description:
-          "Retrieves a single game list entry for the user if present.",
+        description: "Retrieves a single game list entry for the user if present.",
         tags: ["Borealis Lists - Games"],
       },
       response: {
@@ -873,8 +857,7 @@ const routes8 = new Elysia()
       query: BorealisListsModel.listQuery,
       detail: {
         summary: "Get books list (40 per page)",
-        description:
-          "Retrieves user books list with pagination and optional filters.",
+        description: "Retrieves user books list with pagination and optional filters.",
         tags: ["Borealis Lists - Books"],
       },
       response: {
@@ -940,8 +923,7 @@ const routes8 = new Elysia()
       params: BorealisListsModel.bookParam,
       detail: {
         summary: "Check / get book in user list",
-        description:
-          "Retrieves a single book list entry for the user if present.",
+        description: "Retrieves a single book list entry for the user if present.",
         tags: ["Borealis Lists - Books"],
       },
       response: {
@@ -1015,8 +997,7 @@ const routes9 = new Elysia()
       body: BorealisListsModel.bookIncrementBody,
       detail: {
         summary: "Increment page / chapter progress",
-        description:
-          "Increments the pages or chapters read count for a book entry.",
+        description: "Increments the pages or chapters read count for a book entry.",
         tags: ["Borealis Lists - Books"],
       },
       response: {
@@ -1043,8 +1024,7 @@ const routes9 = new Elysia()
       query: BorealisListsModel.listQuery,
       detail: {
         summary: "Get music list (40 per page)",
-        description:
-          "Retrieves user music list with pagination and optional filters.",
+        description: "Retrieves user music list with pagination and optional filters.",
         tags: ["Borealis Lists - Music"],
       },
       response: {
@@ -1089,8 +1069,7 @@ const routes9 = new Elysia()
       query: BorealisListsModel.statsQuery,
       detail: {
         summary: "Get available music list filters",
-        description:
-          "Returns available filter facets from the user music list.",
+        description: "Returns available filter facets from the user music list.",
         tags: ["Borealis Lists - Music"],
       },
       response: {
@@ -1115,8 +1094,7 @@ const routes10 = new Elysia()
       params: BorealisListsModel.musicParam,
       detail: {
         summary: "Check / get album/track in user list",
-        description:
-          "Retrieves a single music list entry for the user if present.",
+        description: "Retrieves a single music list entry for the user if present.",
         tags: ["Borealis Lists - Music"],
       },
       response: {
@@ -1261,8 +1239,7 @@ const routes11 = new Elysia()
       query: BorealisListsModel.statsQuery,
       detail: {
         summary: "Get available other list filters",
-        description:
-          "Returns available filter facets from the user other list.",
+        description: "Returns available filter facets from the user other list.",
         tags: ["Borealis Lists - Other"],
       },
       response: {
@@ -1357,8 +1334,7 @@ const routes12 = new Elysia()
       body: BorealisListsModel.otherIncrementBody,
       detail: {
         summary: "Increment custom progress",
-        description:
-          "Increments the progress value for an item in the other list.",
+        description: "Increments the progress value for an item in the other list.",
         tags: ["Borealis Lists - Other"],
       },
       response: {
@@ -1385,8 +1361,7 @@ const routes12 = new Elysia()
       query: BorealisListsModel.exportQuery,
       detail: {
         summary: "Export user lists to JSON",
-        description:
-          "Exports all user media lists and custom lists as canonical IRIS JSON backup.",
+        description: "Exports all user media lists and custom lists as canonical IRIS JSON backup.",
         tags: ["Borealis Lists - Global"],
       },
       response: {
@@ -1474,8 +1449,7 @@ const routes13 = new Elysia()
       body: BorealisListsModel.importBody,
       detail: {
         summary: "Import lists from JSON / external backups",
-        description:
-          "Imports or synchronizes user media lists from IRIS JSON backup or list items.",
+        description: "Imports or synchronizes user media lists from IRIS JSON backup or list items.",
         tags: ["Borealis Lists - Global"],
       },
       response: {
@@ -1519,8 +1493,7 @@ const routes13 = new Elysia()
       query: BorealisListsModel.globalStatsQuery,
       detail: {
         summary: "Get aggregated multi-media list statistics",
-        description:
-          "Calculates overarching statistics across all 7 media types with optional period filtering.",
+        description: "Calculates overarching statistics across all 7 media types with optional period filtering.",
         tags: ["Borealis Lists - Global"],
       },
       response: {
@@ -1541,8 +1514,7 @@ const routes13 = new Elysia()
       query: BorealisListsModel.watchingQuery,
       detail: {
         summary: "Get all watching media in all lists at once",
-        description:
-          "Retrieves all currently in-progress items across anime, tv, movie, manga, game, book, music, and other lists at once.",
+        description: "Retrieves all currently in-progress items across anime, tv, movie, manga, game, book, music, and other lists at once.",
         tags: ["Borealis Lists - Global"],
       },
       response: {
@@ -1552,10 +1524,7 @@ const routes13 = new Elysia()
     },
     async ({ query, session: userSession }) => {
       const targetUserId = query?.userId || userSession.requireUser().id
-      return await BorealisListsServ.getAllWatchingMedia(
-        targetUserId,
-        query?.limit
-      )
+      return await BorealisListsServ.getAllWatchingMedia(targetUserId, query?.limit)
     }
   )
 

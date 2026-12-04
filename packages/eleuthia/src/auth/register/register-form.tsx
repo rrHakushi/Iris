@@ -3,29 +3,16 @@
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import {
-  IconArrowRight,
-  IconCheck,
-  IconEye,
-  IconEyeOff,
-} from "@tabler/icons-react"
+import { IconArrowRight, IconCheck, IconEye, IconEyeOff } from "@tabler/icons-react"
 import { isReservedKeyword } from "@NamelessLiberty/shared"
 import { elysia } from "@/lib/elysia"
 import { cn } from "@workspace/ui/lib/utils"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@workspace/ui/components/field"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  PasswordChecklist,
-  type PasswordCriteria,
-} from "@/components/shared/password-checklist"
+import { PasswordChecklist, type PasswordCriteria } from "@/components/shared/password-checklist"
 
 interface RegisterFormProps {
   footer?: React.ReactNode
@@ -58,12 +45,7 @@ export function RegisterForm({ footer }: RegisterFormProps) {
     special: /[!@#$%^&*(),.?":{}|<>~'_\-+=/\\\[\]\x60]/.test(password),
   }
 
-  const isPasswordValid =
-    criteria.length &&
-    criteria.maxLength &&
-    criteria.uppercase &&
-    criteria.number &&
-    criteria.special
+  const isPasswordValid = criteria.length && criteria.maxLength && criteria.uppercase && criteria.number && criteria.special
 
   const strengthScore = Object.values(criteria).filter(Boolean).length
 
@@ -133,12 +115,7 @@ export function RegisterForm({ footer }: RegisterFormProps) {
       const { data, error } = await elysia.eleuthia.auth.register.post(payload)
 
       if (error || !data) {
-        const message =
-          typeof error?.value === "object" &&
-          error?.value &&
-          "message" in error.value
-            ? String((error.value as { message: unknown }).message)
-            : t("registrationFailed")
+        const message = typeof error?.value === "object" && error?.value && "message" in error.value ? String((error.value as { message: unknown }).message) : t("registrationFailed")
 
         const lowerMsg = message.toLowerCase()
         const newErrors: typeof fieldErrors = {}
@@ -146,15 +123,9 @@ export function RegisterForm({ footer }: RegisterFormProps) {
         if (lowerMsg.includes("both username and email")) {
           newErrors.username = t("usernameTaken")
           newErrors.email = t("emailTaken")
-        } else if (
-          lowerMsg.includes("email already exists") ||
-          (lowerMsg.includes("email") && lowerMsg.includes("exist"))
-        ) {
+        } else if (lowerMsg.includes("email already exists") || (lowerMsg.includes("email") && lowerMsg.includes("exist"))) {
           newErrors.email = t("emailTaken")
-        } else if (
-          lowerMsg.includes("username is already taken") ||
-          (lowerMsg.includes("username") && lowerMsg.includes("exist"))
-        ) {
+        } else if (lowerMsg.includes("username is already taken") || (lowerMsg.includes("username") && lowerMsg.includes("exist"))) {
           newErrors.username = t("usernameTaken")
         } else if (lowerMsg.includes("reserved")) {
           newErrors.username = t("usernameReserved", {
@@ -192,26 +163,17 @@ export function RegisterForm({ footer }: RegisterFormProps) {
         {successMessage && (
           <Alert className="rounded-xl border-emerald-500/40 bg-emerald-500/10 py-2.5 text-emerald-500">
             <IconCheck className="size-4" />
-            <AlertDescription className="text-xs font-medium">
-              {successMessage}
-            </AlertDescription>
+            <AlertDescription className="text-xs font-medium">{successMessage}</AlertDescription>
           </Alert>
         )}
 
         {/* Username Field */}
         <Field data-invalid={Boolean(fieldErrors.username)}>
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel
-              htmlFor="username"
-              className="text-xs font-medium text-foreground/90 sm:text-sm"
-            >
+            <FieldLabel htmlFor="username" className="text-xs font-medium text-foreground/90 sm:text-sm">
               {t("username")}
             </FieldLabel>
-            {fieldErrors.username && (
-              <FieldError className="text-xs font-medium text-destructive">
-                {fieldErrors.username}
-              </FieldError>
-            )}
+            {fieldErrors.username && <FieldError className="text-xs font-medium text-destructive">{fieldErrors.username}</FieldError>}
           </div>
           <Input
             id="username"
@@ -223,28 +185,17 @@ export function RegisterForm({ footer }: RegisterFormProps) {
             onChange={(e) => handleUsernameChange(e.target.value)}
             placeholder={t("usernamePlaceholder")}
             autoComplete="username"
-            className={cn(
-              "h-11 rounded-xl text-sm",
-              fieldErrors.username &&
-                "border-destructive focus-visible:ring-destructive/30"
-            )}
+            className={cn("h-11 rounded-xl text-sm", fieldErrors.username && "border-destructive focus-visible:ring-destructive/30")}
           />
         </Field>
 
         {/* Email Field */}
         <Field data-invalid={Boolean(fieldErrors.email)}>
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel
-              htmlFor="email"
-              className="text-xs font-medium text-foreground/90 sm:text-sm"
-            >
+            <FieldLabel htmlFor="email" className="text-xs font-medium text-foreground/90 sm:text-sm">
               {t("email")}
             </FieldLabel>
-            {fieldErrors.email && (
-              <FieldError className="text-xs font-medium text-destructive">
-                {fieldErrors.email}
-              </FieldError>
-            )}
+            {fieldErrors.email && <FieldError className="text-xs font-medium text-destructive">{fieldErrors.email}</FieldError>}
           </div>
           <Input
             id="email"
@@ -256,28 +207,17 @@ export function RegisterForm({ footer }: RegisterFormProps) {
             onChange={(e) => handleEmailChange(e.target.value)}
             placeholder={t("emailPlaceholder")}
             autoComplete="email"
-            className={cn(
-              "h-11 rounded-xl text-sm",
-              fieldErrors.email &&
-                "border-destructive focus-visible:ring-destructive/30"
-            )}
+            className={cn("h-11 rounded-xl text-sm", fieldErrors.email && "border-destructive focus-visible:ring-destructive/30")}
           />
         </Field>
 
         {/* Password Field */}
         <Field data-invalid={Boolean(fieldErrors.password)}>
           <div className="flex items-center justify-between gap-2">
-            <FieldLabel
-              htmlFor="password"
-              className="text-xs font-medium text-foreground/90 sm:text-sm"
-            >
+            <FieldLabel htmlFor="password" className="text-xs font-medium text-foreground/90 sm:text-sm">
               {t("password")}
             </FieldLabel>
-            {fieldErrors.password && (
-              <FieldError className="text-xs font-medium text-destructive">
-                {fieldErrors.password}
-              </FieldError>
-            )}
+            {fieldErrors.password && <FieldError className="text-xs font-medium text-destructive">{fieldErrors.password}</FieldError>}
           </div>
           <div className="relative">
             <Input
@@ -298,11 +238,7 @@ export function RegisterForm({ footer }: RegisterFormProps) {
               onBlur={() => setIsPasswordActive(false)}
               placeholder={t("passwordPlaceholder")}
               autoComplete="new-password"
-              className={cn(
-                "h-11 rounded-xl pe-10 text-sm",
-                fieldErrors.password &&
-                  "border-destructive focus-visible:ring-destructive/30"
-              )}
+              className={cn("h-11 rounded-xl pe-10 text-sm", fieldErrors.password && "border-destructive focus-visible:ring-destructive/30")}
             />
             <button
               type="button"
@@ -312,29 +248,14 @@ export function RegisterForm({ footer }: RegisterFormProps) {
               className="absolute end-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
               aria-label={showPassword ? t("hidePassword") : t("showPassword")}
             >
-              {showPassword ? (
-                <IconEyeOff className="size-4" />
-              ) : (
-                <IconEye className="size-4" />
-              )}
+              {showPassword ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
             </button>
           </div>
 
-          {(isPasswordActive || password.length > 0) && (
-            <PasswordChecklist
-              criteria={criteria}
-              strengthScore={strengthScore}
-            />
-          )}
+          {(isPasswordActive || password.length > 0) && <PasswordChecklist criteria={criteria} strengthScore={strengthScore} />}
         </Field>
 
-        <Button
-          type="submit"
-          isDisabled={
-            loading || !isPasswordValid || Boolean(fieldErrors.username)
-          }
-          className="mt-1 h-11 w-full gap-2 rounded-xl text-sm font-semibold"
-        >
+        <Button type="submit" isDisabled={loading || !isPasswordValid || Boolean(fieldErrors.username)} className="mt-1 h-11 w-full gap-2 rounded-xl text-sm font-semibold">
           {loading ? (
             <>
               <Spinner className="size-4" />

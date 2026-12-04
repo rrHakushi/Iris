@@ -6,33 +6,19 @@
 
   if (window !== window.top) return
 
-  const ext =
-    typeof browser !== "undefined"
-      ? browser
-      : typeof chrome !== "undefined"
-        ? chrome
-        : global.AkaromiExt
+  const ext = typeof browser !== "undefined" ? browser : typeof chrome !== "undefined" ? chrome : global.AkaromiExt
 
   function isElementVisible(el) {
     if (!el || !el.isConnected || el.disabled || el.readOnly) return false
     const rects = el.getClientRects()
     if (rects.length === 0) return false
     const rect = el.getBoundingClientRect()
-    if (
-      rect.width < 8 ||
-      rect.height < 8 ||
-      rect.bottom <= 0 ||
-      rect.right <= 0
-    ) {
+    if (rect.width < 8 || rect.height < 8 || rect.bottom <= 0 || rect.right <= 0) {
       return false
     }
     try {
       const style = window.getComputedStyle(el)
-      if (
-        style.display === "none" ||
-        style.visibility === "hidden" ||
-        parseFloat(style.opacity) <= 0.05
-      ) {
+      if (style.display === "none" || style.visibility === "hidden" || parseFloat(style.opacity) <= 0.05) {
         return false
       }
     } catch {}
@@ -45,12 +31,8 @@
     if (!element) return
     try {
       element.dispatchEvent(new Event("focus", { bubbles: true }))
-      element.dispatchEvent(
-        new Event("input", { bubbles: true, cancelable: true })
-      )
-      element.dispatchEvent(
-        new Event("change", { bubbles: true, cancelable: true })
-      )
+      element.dispatchEvent(new Event("input", { bubbles: true, cancelable: true }))
+      element.dispatchEvent(new Event("change", { bubbles: true, cancelable: true }))
       element.dispatchEvent(new Event("blur", { bubbles: true }))
     } catch {}
   }
@@ -60,10 +42,7 @@
   function setNativeValue(element, value) {
     const valueSetter = Object.getOwnPropertyDescriptor(element, "value")?.set
     const prototype = Object.getPrototypeOf(element)
-    const prototypeValueSetter = Object.getOwnPropertyDescriptor(
-      prototype,
-      "value"
-    )?.set
+    const prototypeValueSetter = Object.getOwnPropertyDescriptor(prototype, "value")?.set
 
     if (prototypeValueSetter && valueSetter !== prototypeValueSetter) {
       prototypeValueSetter.call(element, value)
@@ -75,45 +54,22 @@
   }
 
   function findTotpInput(container = document) {
-    if (!container || typeof container.querySelectorAll !== "function")
-      return null
+    if (!container || typeof container.querySelectorAll !== "function") return null
     const inputs = Array.from(container.querySelectorAll("input"))
-    return (
-      inputs.find(
-        (el) =>
-          global.AkaromiDetection?.isTotpInput?.(el) && isElementVisible(el)
-      ) || null
-    )
+    return inputs.find((el) => global.AkaromiDetection?.isTotpInput?.(el) && isElementVisible(el)) || null
   }
 
   // Step 3: Multi-Field Credential Injection
   // Step 3.1: Username, Password & 2FA OTP Automatic Discovery
-  function fillCredential(
-    cipher,
-    specificPassword = null,
-    initialCode = "",
-    targetInput = null
-  ) {
+  function fillCredential(cipher, specificPassword = null, initialCode = "", targetInput = null) {
     if (!cipher) return
     const data = cipher.data || {}
     const username = data.username || data.email || ""
-    const password =
-      specificPassword !== null ? specificPassword : data.password || ""
+    const password = specificPassword !== null ? specificPassword : data.password || ""
 
-    const activeEl =
-      targetInput && targetInput.isConnected
-        ? targetInput
-        : document.activeElement
-    const targetIsTotp = Boolean(
-      activeEl && global.AkaromiDetection?.isTotpInput?.(activeEl)
-    )
-    const form =
-      (activeEl && activeEl.form) ||
-      (activeEl &&
-        activeEl.closest(
-          'form, [role="form"], [class*="auth" i], [class*="login" i], [class*="signin" i], main'
-        )) ||
-      document
+    const activeEl = targetInput && targetInput.isConnected ? targetInput : document.activeElement
+    const targetIsTotp = Boolean(activeEl && global.AkaromiDetection?.isTotpInput?.(activeEl))
+    const form = (activeEl && activeEl.form) || (activeEl && activeEl.closest('form, [role="form"], [class*="auth" i], [class*="login" i], [class*="signin" i], main')) || document
 
     if (targetIsTotp) {
       if (initialCode) {
@@ -127,30 +83,14 @@
     // Fill Username
     if (username) {
       let userInput = null
-      if (
-        activeEl &&
-        activeEl.tagName === "INPUT" &&
-        activeEl.type !== "password"
-      ) {
+      if (activeEl && activeEl.tagName === "INPUT" && activeEl.type !== "password") {
         userInput = activeEl
       } else {
-        const textInputs = Array.from(
-          form.querySelectorAll(
-            'input[type="text"], input[type="email"], input:not([type])'
-          )
-        ).filter(
-          (el) =>
-            isElementVisible(el) &&
-            !global.AkaromiDetection?.isSearchInput(el) &&
-            !global.AkaromiDetection?.isTotpInput?.(el)
+        const textInputs = Array.from(form.querySelectorAll('input[type="text"], input[type="email"], input:not([type])')).filter(
+          (el) => isElementVisible(el) && !global.AkaromiDetection?.isSearchInput(el) && !global.AkaromiDetection?.isTotpInput?.(el)
         )
 
-        userInput =
-          textInputs.find((el) =>
-            /user|login|email/i.test(
-              el.name + " " + el.id + " " + el.placeholder
-            )
-          ) || textInputs[0]
+        userInput = textInputs.find((el) => /user|login|email/i.test(el.name + " " + el.id + " " + el.placeholder)) || textInputs[0]
       }
 
       if (userInput) {
@@ -162,16 +102,10 @@
     // Fill Password
     if (password) {
       let passInput = null
-      if (
-        activeEl &&
-        activeEl.tagName === "INPUT" &&
-        activeEl.type === "password"
-      ) {
+      if (activeEl && activeEl.tagName === "INPUT" && activeEl.type === "password") {
         passInput = activeEl
       } else {
-        const passInputs = Array.from(
-          form.querySelectorAll('input[type="password"]')
-        ).filter(isElementVisible)
+        const passInputs = Array.from(form.querySelectorAll('input[type="password"]')).filter(isElementVisible)
         passInput = passInputs[0] || null
       }
 
@@ -184,9 +118,7 @@
     // Fill TOTP field automatically if one is already present on the page
     let totpFilledInline = false
     if (initialCode) {
-      const otpInput =
-        findTotpInput(form) ||
-        (form !== document ? findTotpInput(document) : null)
+      const otpInput = findTotpInput(form) || (form !== document ? findTotpInput(document) : null)
       if (otpInput) {
         setNativeValue(otpInput, initialCode)
         dispatchInputEvents(otpInput)
@@ -206,9 +138,7 @@
       let launched = false
       const invokeWidget = () => {
         if (launched) return
-        const fn =
-          global.AkaromiTotp?.showFloatingTotpWidget ||
-          globalThis.AkaromiTotp?.showFloatingTotpWidget
+        const fn = global.AkaromiTotp?.showFloatingTotpWidget || globalThis.AkaromiTotp?.showFloatingTotpWidget
         if (typeof fn === "function") {
           launched = true
           fn(cipherId, accountLabel, initialCode || "")

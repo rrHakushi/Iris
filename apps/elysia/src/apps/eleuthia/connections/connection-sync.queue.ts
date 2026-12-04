@@ -1,33 +1,17 @@
 import type { Queue } from "bullmq"
 import type { ConnectionProvider, MediaType } from "@NamelessLiberty/db"
 import { ConnectionSyncProviderQueue } from "./connection-sync-provider.queue"
-import {
-  initConnectionWorkers,
-  closeConnectionWorkers,
-} from "./connection-sync.wrk"
+import { initConnectionWorkers, closeConnectionWorkers } from "./connection-sync.wrk"
 import type { ConnectionSyncJobData } from "./connection-sync.wrk"
 
 export { type ConnectionSyncJobData }
 
-
-export const SYNC_PROVIDERS: readonly ConnectionProvider[] = [
-  "ANILIST",
-  "MAL",
-  "SIMKL",
-  "BANGUMI",
-  "HIKKA",
-  "MANGAUPDATES",
-  "MANGABAKA",
-  "TRAKT",
-] as const
+export const SYNC_PROVIDERS: readonly ConnectionProvider[] = ["ANILIST", "MAL", "SIMKL", "BANGUMI", "HIKKA", "MANGAUPDATES", "MANGABAKA", "TRAKT"] as const
 
 /**
  * Returns whether an external provider adapter supports updating a specific media category.
  */
-export function isProviderSupportedForMediaType(
-  provider: ConnectionProvider,
-  mediaType: MediaType
-): boolean {
+export function isProviderSupportedForMediaType(provider: ConnectionProvider, mediaType: MediaType): boolean {
   switch (provider) {
     case "ANILIST":
     case "MAL":
@@ -37,19 +21,11 @@ export function isProviderSupportedForMediaType(
     case "MANGABAKA":
       return mediaType === "MANGA" || mediaType === "BOOK"
     case "SIMKL":
-      return (
-        mediaType === "ANIME" || mediaType === "TV" || mediaType === "MOVIE"
-      )
+      return mediaType === "ANIME" || mediaType === "TV" || mediaType === "MOVIE"
     case "TRAKT":
       return mediaType === "TV" || mediaType === "MOVIE"
     case "BANGUMI":
-      return (
-        mediaType === "ANIME" ||
-        mediaType === "MANGA" ||
-        mediaType === "BOOK" ||
-        mediaType === "GAME" ||
-        mediaType === "MUSIC"
-      )
+      return mediaType === "ANIME" || mediaType === "MANGA" || mediaType === "BOOK" || mediaType === "GAME" || mediaType === "MUSIC"
     default:
       return false
   }
@@ -75,10 +51,7 @@ export interface EnqueueSyncOptions {
   connections?: Record<string, unknown> | null
 }
 
-const providerQueues = new Map<
-  ConnectionProvider,
-  ConnectionSyncProviderQueue
->()
+const providerQueues = new Map<ConnectionProvider, ConnectionSyncProviderQueue>()
 let isShuttingDown = false
 
 /**
@@ -86,16 +59,12 @@ let isShuttingDown = false
  * Queues are isolated per provider so outages and rate-limiting on one service
  * never delay operations on others.
  */
-export function getConnectionSyncQueue(
-  provider: ConnectionProvider
-): Queue<ConnectionSyncJobData> {
+export function getConnectionSyncQueue(provider: ConnectionProvider): Queue<ConnectionSyncJobData> {
   let wrapper = providerQueues.get(provider)
   if (!wrapper) {
     wrapper = new ConnectionSyncProviderQueue(provider)
     providerQueues.set(provider, wrapper)
-    console.info(
-      `${"🚀 [ConnectionSync Queue Ready]"}: Initialized BullMQ queue "${wrapper.queueName}"`
-    )
+    console.info(`${"🚀 [ConnectionSync Queue Ready]"}: Initialized BullMQ queue "${wrapper.queueName}"`)
   }
 
   return wrapper.getQueue()
@@ -131,9 +100,7 @@ export class ConnectionSyncQueueManager {
   /**
    * Retrieves or initializes the provider's dedicated queue.
    */
-  public static getQueue(
-    provider: ConnectionProvider
-  ): Queue<ConnectionSyncJobData> {
+  public static getQueue(provider: ConnectionProvider): Queue<ConnectionSyncJobData> {
     return getConnectionSyncQueue(provider)
   }
 
@@ -142,44 +109,20 @@ export class ConnectionSyncQueueManager {
    * Performs validation, resolves progress/status overrides, and dispatches to
    * provider-specific BullMQ queues in fire-and-forget mode.
    */
-  private static resolveProviderMediaId(
-    rawConn: RawConnectionSyncEntry
-  ): number | string | null {
-    const rawMediaId =
-      rawConn.id ??
-      rawConn.slug ??
-      rawConn.simklId ??
-      rawConn.providerId ??
-      rawConn.malId ??
-      rawConn.anilistId ??
-      rawConn.bangumiId
-    if (
-      rawMediaId === undefined ||
-      rawMediaId === null ||
-      String(rawMediaId).trim() === ""
-    ) {
+  private static resolveProviderMediaId(rawConn: RawConnectionSyncEntry): number | string | null {
+    const rawMediaId = rawConn.id ?? rawConn.slug ?? rawConn.simklId ?? rawConn.providerId ?? rawConn.malId ?? rawConn.anilistId ?? rawConn.bangumiId
+    if (rawMediaId === undefined || rawMediaId === null || String(rawMediaId).trim() === "") {
       return null
     }
-    const isPureNumeric =
-      typeof rawMediaId === "number" ||
-      (typeof rawMediaId === "string" && /^\d+$/.test(rawMediaId.trim()))
-    const providerMediaId: number | string = isPureNumeric
-      ? Number(rawMediaId)
-      : String(rawMediaId).trim()
-    if (
-      typeof providerMediaId === "number" &&
-      (Number.isNaN(providerMediaId) || providerMediaId <= 0)
-    ) {
+    const isPureNumeric = typeof rawMediaId === "number" || (typeof rawMediaId === "string" && /^\d+$/.test(rawMediaId.trim()))
+    const providerMediaId: number | string = isPureNumeric ? Number(rawMediaId) : String(rawMediaId).trim()
+    if (typeof providerMediaId === "number" && (Number.isNaN(providerMediaId) || providerMediaId <= 0)) {
       return null
     }
     return providerMediaId
   }
 
-  private static buildProviderJobData(
-    options: EnqueueSyncOptions,
-    normProvider: ConnectionProvider,
-    rawVal: unknown
-  ): ConnectionSyncJobData | null {
+  private static buildProviderJobData(options: EnqueueSyncOptions, normProvider: ConnectionProvider, rawVal: unknown): ConnectionSyncJobData | null {
     const { userId, mediaType, mediaId, mediaTitle, entry } = options
     let rawConn: RawConnectionSyncEntry
     if (typeof rawVal === "number" || typeof rawVal === "string") {
@@ -194,38 +137,18 @@ export class ConnectionSyncQueueManager {
     const providerMediaId = this.resolveProviderMediaId(rawConn)
     if (providerMediaId === null) return null
 
-    const connStatus =
-      rawConn.overrideStatus && rawConn.status ? rawConn.status : entry.status
+    const connStatus = rawConn.overrideStatus && rawConn.status ? rawConn.status : entry.status
     let connProgress = entry.progress
-    if (
-      rawConn.progressOffset !== undefined &&
-      rawConn.progressOffset !== null
-    ) {
+    if (rawConn.progressOffset !== undefined && rawConn.progressOffset !== null) {
       connProgress = (entry.progress || 0) + Number(rawConn.progressOffset)
-    } else if (
-      rawConn.overrideProgress &&
-      rawConn.progress !== undefined &&
-      rawConn.progress !== null
-    ) {
+    } else if (rawConn.overrideProgress && rawConn.progress !== undefined && rawConn.progress !== null) {
       connProgress = Number(rawConn.progress)
     }
-    const connScore =
-      rawConn.score !== undefined && rawConn.score !== null
-        ? Number(rawConn.score)
-        : entry.score
-    const connStartedAt =
-      rawConn.overrideDates && rawConn.startedAt !== undefined
-        ? rawConn.startedAt
-        : entry.startedAt
-    const connCompletedAt =
-      rawConn.overrideDates && rawConn.completedAt !== undefined
-        ? rawConn.completedAt
-        : entry.completedAt
+    const connScore = rawConn.score !== undefined && rawConn.score !== null ? Number(rawConn.score) : entry.score
+    const connStartedAt = rawConn.overrideDates && rawConn.startedAt !== undefined ? rawConn.startedAt : entry.startedAt
+    const connCompletedAt = rawConn.overrideDates && rawConn.completedAt !== undefined ? rawConn.completedAt : entry.completedAt
     const connNotes = rawConn.notes !== undefined ? rawConn.notes : entry.notes
-    const connRewatched =
-      rawConn.rewatched !== undefined
-        ? Number(rawConn.rewatched)
-        : entry.rewatched
+    const connRewatched = rawConn.rewatched !== undefined ? Number(rawConn.rewatched) : entry.rewatched
 
     return {
       userId,
@@ -241,16 +164,8 @@ export class ConnectionSyncQueueManager {
         score: connScore,
         notes: connNotes,
         rewatched: connRewatched,
-        startedAt: connStartedAt
-          ? connStartedAt instanceof Date
-            ? connStartedAt.toISOString()
-            : String(connStartedAt)
-          : null,
-        completedAt: connCompletedAt
-          ? connCompletedAt instanceof Date
-            ? connCompletedAt.toISOString()
-            : String(connCompletedAt)
-          : null,
+        startedAt: connStartedAt ? (connStartedAt instanceof Date ? connStartedAt.toISOString() : String(connStartedAt)) : null,
+        completedAt: connCompletedAt ? (connCompletedAt instanceof Date ? connCompletedAt.toISOString() : String(connCompletedAt)) : null,
         seasonNumber: entry.seasonNumber,
         episodeNumber: entry.episodeNumber,
         extra: entry.extra,
@@ -258,9 +173,7 @@ export class ConnectionSyncQueueManager {
     }
   }
 
-  public static async enqueueSyncJobs(
-    options: EnqueueSyncOptions
-  ): Promise<void> {
+  public static async enqueueSyncJobs(options: EnqueueSyncOptions): Promise<void> {
     const { connections } = options
     if (!connections || typeof connections !== "object") return
 
@@ -279,11 +192,7 @@ export class ConnectionSyncQueueManager {
         continue
       }
 
-      const jobData = this.buildProviderJobData(
-        options,
-        normProvider,
-        connections[rawKey]
-      )
+      const jobData = this.buildProviderJobData(options, normProvider, connections[rawKey])
       if (!jobData) continue
 
       try {
@@ -297,13 +206,9 @@ export class ConnectionSyncQueueManager {
           removeOnComplete: { count: 1000 },
           removeOnFail: { count: 5000 },
         })
-        console.info(
-          `${"🔄 [Sync Enqueued]"} Enqueued ${normProvider} sync job for user ${userId} | Media #${mediaId} (${mediaTitle})`
-        )
+        console.info(`${"🔄 [Sync Enqueued]"} Enqueued ${normProvider} sync job for user ${userId} | Media #${mediaId} (${mediaTitle})`)
       } catch (err) {
-        console.warn(
-          `${"⚠️ [Sync Enqueue Error]"}: Failed to enqueue ${normProvider} job for media #${mediaId}: ${err instanceof Error ? err.message : err}`
-        )
+        console.warn(`${"⚠️ [Sync Enqueue Error]"}: Failed to enqueue ${normProvider} job for media #${mediaId}: ${err instanceof Error ? err.message : err}`)
       }
     }
   }
@@ -322,9 +227,7 @@ export class ConnectionSyncQueueManager {
     if (isShuttingDown) return
     isShuttingDown = true
 
-    console.info(
-      `${"🛑 [ConnectionSync Shutdown]"}: Stopping all provider workers and queues...`
-    )
+    console.info(`${"🛑 [ConnectionSync Shutdown]"}: Stopping all provider workers and queues...`)
     try {
       await closeConnectionWorkers()
     } catch {
@@ -335,15 +238,11 @@ export class ConnectionSyncQueueManager {
       try {
         await wrapper.close()
       } catch (err) {
-        console.warn(
-          `Error closing queue for ${provider}: ${err instanceof Error ? err.message : err}`
-        )
+        console.warn(`Error closing queue for ${provider}: ${err instanceof Error ? err.message : err}`)
       }
     }
     providerQueues.clear()
     isShuttingDown = false
-    console.info(
-      `${"✅ [ConnectionSync Shutdown]"}: All provider queues stopped cleanly`
-    )
+    console.info(`${"✅ [ConnectionSync Shutdown]"}: All provider queues stopped cleanly`)
   }
 }

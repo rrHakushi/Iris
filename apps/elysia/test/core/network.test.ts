@@ -1,11 +1,5 @@
 import { describe, it, expect } from "bun:test"
-import {
-  isPrivateOrLoopbackIp,
-  normalizeIpAddress,
-  extractTrustedClientIp,
-  assertSafeExternalUrl,
-  validateReturnToUrl,
-} from "../../src/core/utils/network"
+import { isPrivateOrLoopbackIp, normalizeIpAddress, extractTrustedClientIp, assertSafeExternalUrl, validateReturnToUrl } from "../../src/core/utils/network"
 
 describe("Core Network Security Helpers", () => {
   it("normalizes IPv4-mapped IPv6, brackets, ports, and zone IDs", () => {
@@ -38,43 +32,23 @@ describe("Core Network Security Helpers", () => {
   })
 
   it("rejects private/loopback/metadata URLs in assertSafeExternalUrl", async () => {
-    await expect(
-      assertSafeExternalUrl("http://127.0.0.1:8080/export")
-    ).rejects.toThrow()
-    await expect(
-      assertSafeExternalUrl("http://169.254.169.254/latest/meta-data")
-    ).rejects.toThrow()
-    await expect(
-      assertSafeExternalUrl("http://10.0.0.1/secret")
-    ).rejects.toThrow()
-    await expect(
-      assertSafeExternalUrl("http://localhost:3000/api")
-    ).rejects.toThrow()
+    await expect(assertSafeExternalUrl("http://127.0.0.1:8080/export")).rejects.toThrow()
+    await expect(assertSafeExternalUrl("http://169.254.169.254/latest/meta-data")).rejects.toThrow()
+    await expect(assertSafeExternalUrl("http://10.0.0.1/secret")).rejects.toThrow()
+    await expect(assertSafeExternalUrl("http://localhost:3000/api")).rejects.toThrow()
     await expect(assertSafeExternalUrl("file:///etc/passwd")).rejects.toThrow()
-    await expect(
-      assertSafeExternalUrl("ftp://example.com/file")
-    ).rejects.toThrow()
+    await expect(assertSafeExternalUrl("ftp://example.com/file")).rejects.toThrow()
   })
 
   it("validates returnTo URLs against open redirects", () => {
     const fallback = "http://localhost:3000/connections"
 
-    expect(validateReturnToUrl("/profile?tab=links", fallback).toString()).toBe(
-      "http://localhost:3000/profile?tab=links"
-    )
-    expect(
-      validateReturnToUrl("http://localhost:3000/settings", fallback).toString()
-    ).toBe("http://localhost:3000/settings")
+    expect(validateReturnToUrl("/profile?tab=links", fallback).toString()).toBe("http://localhost:3000/profile?tab=links")
+    expect(validateReturnToUrl("http://localhost:3000/settings", fallback).toString()).toBe("http://localhost:3000/settings")
 
     // Disallowed external / protocol-relative / javascript: targets fall back safely
-    expect(
-      validateReturnToUrl("https://evil.example/phish", fallback).toString()
-    ).toBe(fallback)
-    expect(
-      validateReturnToUrl("//evil.example/phish", fallback).toString()
-    ).toBe(fallback)
-    expect(
-      validateReturnToUrl("javascript:alert(1)", fallback).toString()
-    ).toBe(fallback)
+    expect(validateReturnToUrl("https://evil.example/phish", fallback).toString()).toBe(fallback)
+    expect(validateReturnToUrl("//evil.example/phish", fallback).toString()).toBe(fallback)
+    expect(validateReturnToUrl("javascript:alert(1)", fallback).toString()).toBe(fallback)
   })
 })

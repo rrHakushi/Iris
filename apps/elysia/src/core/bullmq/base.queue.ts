@@ -77,11 +77,7 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
   protected async enqueue(name: string, data: TData, opts?: JobsOptions) {
     // Step 1: Delegate to BullMQ Queue.add with queue-wide defaults
     const queue = this.getQueue() as unknown as {
-      add(
-        jobName: string,
-        jobData: TData,
-        jobOpts?: JobsOptions
-      ): ReturnType<Queue<TData, TResult>["add"]>
+      add(jobName: string, jobData: TData, jobOpts?: JobsOptions): ReturnType<Queue<TData, TResult>["add"]>
     }
     return await queue.add(name, data, {
       ...this.defaultJobOptions,
@@ -92,13 +88,7 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
   /**
    * Registers or updates an idempotent repeatable/cron job with explicit timezone support.
    */
-  protected async upsertRepeatable(
-    jobId: string,
-    name: string,
-    data: TData,
-    repeat: RepeatOptions,
-    opts?: JobsOptions
-  ) {
+  protected async upsertRepeatable(jobId: string, name: string, data: TData, repeat: RepeatOptions, opts?: JobsOptions) {
     // Step 1: Normalize timezone default to UTC for deterministic cluster scheduling
     const normalizedRepeat: RepeatOptions = {
       tz: "UTC",
@@ -107,11 +97,7 @@ export abstract class BaseBullMQQueue<TData = unknown, TResult = unknown> {
 
     // Step 2: Register repeatable job with deterministic jobId
     const queue = this.getQueue() as unknown as {
-      add(
-        jobName: string,
-        jobData: TData,
-        jobOpts?: JobsOptions & { repeat?: RepeatOptions }
-      ): ReturnType<Queue<TData, TResult>["add"]>
+      add(jobName: string, jobData: TData, jobOpts?: JobsOptions & { repeat?: RepeatOptions }): ReturnType<Queue<TData, TResult>["add"]>
     }
     return await queue.add(name, data, {
       ...this.defaultJobOptions,

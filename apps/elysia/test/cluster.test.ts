@@ -11,8 +11,7 @@ describe("Elysia Single-Process Server Architecture", () => {
     const server = startServer(0)
     expect(server).toBeDefined()
 
-    const port = (server as { server?: { port?: number } } | undefined)?.server
-      ?.port
+    const port = (server as { server?: { port?: number } } | undefined)?.server?.port
     if (port) {
       const res = await fetch(`http://localhost:${port}/`)
       expect(res.status).toBe(404)

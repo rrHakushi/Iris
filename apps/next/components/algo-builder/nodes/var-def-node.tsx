@@ -15,24 +15,15 @@ export function formatVarDefCode(node: AlgoNode): string {
       .map((v) => {
         const kw = v.mutable ? "let" : "const"
         const typePart = v.type ? `: ${v.type}` : ""
-        const valPart =
-          v.value !== undefined && v.value !== "" ? ` = ${v.value}` : ""
+        const valPart = v.value !== undefined && v.value !== "" ? ` = ${v.value}` : ""
         return `${kw} ${v.name || "variable"}${typePart}${valPart}`
       })
       .join("\n")
   }
-  if (
-    node.varName !== undefined ||
-    node.varType !== undefined ||
-    node.varValue !== undefined ||
-    node.varMutable !== undefined
-  ) {
+  if (node.varName !== undefined || node.varType !== undefined || node.varValue !== undefined || node.varMutable !== undefined) {
     const kw = node.varMutable ? "let" : "const"
     const typePart = node.varType ? `: ${node.varType}` : ""
-    const valPart =
-      node.varValue !== undefined && node.varValue !== ""
-        ? ` = ${node.varValue}`
-        : ""
+    const valPart = node.varValue !== undefined && node.varValue !== "" ? ` = ${node.varValue}` : ""
     return `${kw} ${node.varName || "variable"}${typePart}${valPart}`
   }
   return ""
@@ -60,27 +51,15 @@ export function VarDefNodeFields({ node, onChange }: AlgoNodeFieldsProps) {
         label="Variables"
         value={codeValue}
         language={node.payloadLanguage ?? "typescript"}
-        placeholder={
-          "const url = new URL(urlStr)\nconst hostname = url.hostname"
-        }
+        placeholder={"const url = new URL(urlStr)\nconst hostname = url.hostname"}
         minRows={2}
         onChange={handleCodeChange}
-        onLanguageChange={(payloadLanguage) =>
-          onChange({ ...node, payloadLanguage })
-        }
+        onLanguageChange={(payloadLanguage) => onChange({ ...node, payloadLanguage })}
       />
 
       <div className="space-y-1">
-        <label className="text-[11px] font-medium text-muted-foreground">
-          Description
-        </label>
-        <Textarea
-          value={node.description ?? ""}
-          onChange={(e) => onChange({ ...node, description: e.target.value })}
-          placeholder="Describe these variables..."
-          rows={2}
-          className="text-xs"
-        />
+        <label className="text-[11px] font-medium text-muted-foreground">Description</label>
+        <Textarea value={node.description ?? ""} onChange={(e) => onChange({ ...node, description: e.target.value })} placeholder="Describe these variables..." rows={2} className="text-xs" />
       </div>
     </div>
   )

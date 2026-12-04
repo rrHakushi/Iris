@@ -4,9 +4,7 @@ interface SettingsPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-export default async function SettingsRedirectPage({
-  searchParams,
-}: SettingsPageProps) {
+export default async function SettingsRedirectPage({ searchParams }: SettingsPageProps) {
   const params = await searchParams
   const qs = new URLSearchParams()
 

@@ -1,7 +1,4 @@
-import {
-  ApplicationCommandOptionType,
-  ChatInputCommandInteraction,
-} from "discord.js"
+import { ApplicationCommandOptionType, ChatInputCommandInteraction } from "discord.js"
 import { Command } from "../../structures/Command"
 import { client } from "../../index"
 
@@ -24,14 +21,12 @@ export default class EleuthiaCommand extends Command {
       options: [
         {
           name: "connect",
-          description:
-            "Get a unique link to connect Discord or third-party accounts to Eleuthia.",
+          description: "Get a unique link to connect Discord or third-party accounts to Eleuthia.",
           type: ApplicationCommandOptionType.Subcommand,
           options: [
             {
               name: "provider",
-              description:
-                "Service to connect (only Discord if not yet linked)",
+              description: "Service to connect (only Discord if not yet linked)",
               type: ApplicationCommandOptionType.String,
               required: false,
               autocomplete: true,
@@ -40,8 +35,7 @@ export default class EleuthiaCommand extends Command {
         },
         {
           name: "disconnect",
-          description:
-            "Disconnect a linked service from your Eleuthia account.",
+          description: "Disconnect a linked service from your Eleuthia account.",
           type: ApplicationCommandOptionType.Subcommand,
           options: [
             {
@@ -122,9 +116,7 @@ Manage Eleuthia account connections and view Eleuthia profiles directly from Dis
     })
   }
 
-  public async slashCommandExecute(
-    _interaction: ChatInputCommandInteraction
-  ): Promise<void> {
+  public async slashCommandExecute(_interaction: ChatInputCommandInteraction): Promise<void> {
     // Logic is handled by subcommands
   }
 }

@@ -18,8 +18,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get TV show catalog",
-        description:
-          "Retrieves paginated TV catalog with cursor or page, supporting comprehensive multi-field filtering.",
+        description: "Retrieves paginated TV catalog with cursor or page, supporting comprehensive multi-field filtering.",
         tags: ["Borealis - TV"],
       },
     },
@@ -36,8 +35,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get TV catalog filters",
-        description:
-          "Returns available filter facets and value counts for TV catalog.",
+        description: "Returns available filter facets and value counts for TV catalog.",
         tags: ["Borealis - TV"],
       },
     },
@@ -57,8 +55,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get TV show overview",
-        description:
-          "Retrieves complete metadata overview for a TV show by ID.",
+        description: "Retrieves complete metadata overview for a TV show by ID.",
         tags: ["Borealis - TV"],
       },
     },
@@ -79,8 +76,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Refresh TV show metadata",
-        description:
-          "Enqueues background metadata refresh from external sources.",
+        description: "Enqueues background metadata refresh from external sources.",
         tags: ["Borealis - TV"],
       },
     },
@@ -105,8 +101,7 @@ const routes2 = new Elysia()
       },
       detail: {
         summary: "Get similar TV shows",
-        description:
-          "Retrieves algorithmic similarity recommendations (default 24 items).",
+        description: "Retrieves algorithmic similarity recommendations (default 24 items).",
         tags: ["Borealis - TV"],
       },
     },
@@ -229,8 +224,7 @@ const routes3 = new Elysia()
       },
       detail: {
         summary: "Get TV show statistics",
-        description:
-          "Retrieves score distribution, status counts, and aggregate metrics.",
+        description: "Retrieves score distribution, status counts, and aggregate metrics.",
         tags: ["Borealis - TV"],
       },
     },
@@ -253,8 +247,7 @@ const routes4 = new Elysia()
       },
       detail: {
         summary: "Get friends tracking TV show",
-        description:
-          "Retrieves friends tracking status and standardized primary progress.",
+        description: "Retrieves friends tracking status and standardized primary progress.",
         tags: ["Borealis - TV"],
       },
     },
@@ -276,8 +269,7 @@ const routes4 = new Elysia()
       },
       detail: {
         summary: "Get public people tracking TV show",
-        description:
-          "Retrieves paginated public user list entries for this TV show.",
+        description: "Retrieves paginated public user list entries for this TV show.",
         tags: ["Borealis - TV"],
       },
     },
@@ -306,10 +298,6 @@ const routes4 = new Elysia()
     }
   )
 
-export const borealisTv = new Elysia({ prefix: "/borealis/tv" })
-  .use(routes1)
-  .use(routes2)
-  .use(routes3)
-  .use(routes4)
+export const borealisTv = new Elysia({ prefix: "/borealis/tv" }).use(routes1).use(routes2).use(routes3).use(routes4)
 
 export default borealisTv

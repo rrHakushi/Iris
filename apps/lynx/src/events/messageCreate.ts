@@ -22,24 +22,12 @@ Triggered when a message is created in a guild channel.`,
     if (message.guildId) {
       const mentionsCount = message.mentions.users.size
       const attachmentsCount = message.attachments.size
-      const mediaCount = message.attachments.filter(
-        (a) =>
-          a.contentType?.startsWith("image/") ||
-          a.contentType?.startsWith("video/")
-      ).size
+      const mediaCount = message.attachments.filter((a) => a.contentType?.startsWith("image/") || a.contentType?.startsWith("video/")).size
       const stickersCount = message.stickers.size
-      const gifAttachmentCount = message.attachments.filter(
-        (a) =>
-          a.contentType === "image/gif" ||
-          a.name?.toLowerCase().endsWith(".gif")
-      ).size
-      const gifUrlMatches =
-        message.content.match(
-          /https?:\/\/\S*(?:tenor\.com|giphy\.com|\.gif(?:\?|\b))\S*/gi
-        ) || []
+      const gifAttachmentCount = message.attachments.filter((a) => a.contentType === "image/gif" || a.name?.toLowerCase().endsWith(".gif")).size
+      const gifUrlMatches = message.content.match(/https?:\/\/\S*(?:tenor\.com|giphy\.com|\.gif(?:\?|\b))\S*/gi) || []
       const gifsCount = gifAttachmentCount + gifUrlMatches.length
-      const linksCount = (message.content.match(/https?:\/\/[^\s]+/gi) || [])
-        .length
+      const linksCount = (message.content.match(/https?:\/\/[^\s]+/gi) || []).length
 
       rewindBuffer.recordMessageSent({
         guildId: message.guildId,

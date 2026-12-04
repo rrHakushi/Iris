@@ -1,9 +1,5 @@
 import { createHash } from "node:crypto"
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -42,10 +38,7 @@ export class LastFmAdapter extends BaseConnectionAdapter {
     const apiKey = Bun.env.LASTFM_API_KEY?.trim()
     const apiSecret = Bun.env.LASTFM_API_SECRET?.trim()
     if (!apiKey || !apiSecret) {
-      throw new ConnectionError(
-        "Missing LASTFM_API_KEY or LASTFM_API_SECRET in environment",
-        this.provider
-      )
+      throw new ConnectionError("Missing LASTFM_API_KEY or LASTFM_API_SECRET in environment", this.provider)
     }
     return { apiKey, apiSecret }
   }
@@ -55,10 +48,7 @@ export class LastFmAdapter extends BaseConnectionAdapter {
    * Parameters are ordered alphabetically by key, concatenated (key + value),
    * suffixed with the secret, and MD5 hashed.
    */
-  private generateSignature(
-    params: Record<string, string | number>,
-    secret: string
-  ): string {
+  private generateSignature(params: Record<string, string | number>, secret: string): string {
     const sortedKeys = Object.keys(params)
       .filter((k) => k !== "format" && k !== "callback" && k !== "api_sig")
       .sort()
@@ -89,10 +79,7 @@ export class LastFmAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    token: string,
-    _redirectUri: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(token: string, _redirectUri: string): Promise<OAuthTokens> {
     const { apiKey, apiSecret } = this.getCredentials()
 
     const params: Record<string, string> = {
@@ -114,10 +101,7 @@ export class LastFmAdapter extends BaseConnectionAdapter {
     }>(`https://ws.audioscrobbler.com/2.0/?${query.toString()}`)
 
     if (!res || !res.session || res.error) {
-      throw new ConnectionAuthError(
-        res?.message || "Last.fm session authorization failed",
-        this.provider
-      )
+      throw new ConnectionAuthError(res?.message || "Last.fm session authorization failed", this.provider)
     }
 
     return {
@@ -127,14 +111,9 @@ export class LastFmAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const { apiKey } = this.getCredentials()
-    const username =
-      (credentials.username as string) ||
-      (credentials as any)?.displayName ||
-      (credentials.apiKey ? "user" : undefined)
+    const username = (credentials.username as string) || (credentials as any)?.displayName || (credentials.apiKey ? "user" : undefined)
 
     const sessionKey = credentials.accessToken || credentials.apiKey
 
@@ -160,16 +139,11 @@ export class LastFmAdapter extends BaseConnectionAdapter {
     }>(`https://ws.audioscrobbler.com/2.0/?${query.toString()}`)
 
     if (!res?.user || res.error) {
-      throw new ConnectionError(
-        res?.message || "Failed to fetch Last.fm user profile",
-        this.provider
-      )
+      throw new ConnectionError(res?.message || "Failed to fetch Last.fm user profile", this.provider)
     }
 
     const u = res.user
-    const avatar =
-      u.image?.find((img) => img.size === "large")?.["#text"] ||
-      u.image?.[0]?.["#text"]
+    const avatar = u.image?.find((img) => img.size === "large")?.["#text"] || u.image?.[0]?.["#text"]
 
     return {
       id: u.name,
@@ -201,29 +175,16 @@ export class LastFmAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async scrobble(
-    credentials: ConnectionCredentials,
-    payload: ScrobblePayload
-  ): Promise<boolean> {
+  async scrobble(credentials: ConnectionCredentials, payload: ScrobblePayload): Promise<boolean> {
     const sessionKey = credentials.accessToken || credentials.apiKey
     if (!sessionKey) {
-      throw new ConnectionAuthError(
-        "Missing session key for Last.fm scrobble",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing session key for Last.fm scrobble", this.provider)
     }
 
     const { apiKey, apiSecret } = this.getCredentials()
     const track = payload.title
-    const artist =
-      payload.artist ||
-      (payload.extra as any)?.artist ||
-      (payload.extra as any)?.artistName ||
-      "Unknown Artist"
-    const timestamp = Math.floor(
-      (payload.timestamp ? new Date(payload.timestamp).getTime() : Date.now()) /
-        1000
-    )
+    const artist = payload.artist || (payload.extra as any)?.artist || (payload.extra as any)?.artistName || "Unknown Artist"
+    const timestamp = Math.floor((payload.timestamp ? new Date(payload.timestamp).getTime() : Date.now()) / 1000)
 
     const params: Record<string, string | number> = {
       method: "track.scrobble",
@@ -260,8 +221,7 @@ export class LastFmAdapter extends BaseConnectionAdapter {
 
   async getLibrary(credentials: ConnectionCredentials): Promise<LibraryItem[]> {
     const sessionKey = credentials.accessToken || credentials.apiKey
-    const username =
-      (credentials.username as string) || (credentials as any)?.displayName
+    const username = (credentials.username as string) || (credentials as any)?.displayName
     if (!username && !sessionKey) return []
 
     const { apiKey } = this.getCredentials()

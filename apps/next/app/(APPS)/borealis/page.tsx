@@ -3,8 +3,7 @@ import { WatchingDashboard } from "@NamelessLiberty/borealis"
 
 export const metadata: Metadata = {
   title: "Borealis | Home",
-  description:
-    "Track your in-progress watching, reading, and gaming library on Borealis",
+  description: "Track your in-progress watching, reading, and gaming library on Borealis",
 }
 
 export default function BorealisPage() {

@@ -2,10 +2,7 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { elysia } from "@/lib/elysia"
 import { buildBorealisDetailMetadata } from "@/lib/borealis-metadata"
-import {
-  MediaDetailView,
-  toNormalizedMediaOverview,
-} from "@NamelessLiberty/borealis"
+import { MediaDetailView, toNormalizedMediaOverview } from "@NamelessLiberty/borealis"
 
 type Props = {
   params: Promise<{ id: string }>
@@ -30,13 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     }
 
-    const title =
-      gameData.titlePrimary || gameData.titleSecondary || `Game #${numericId}`
+    const title = gameData.titlePrimary || gameData.titleSecondary || `Game #${numericId}`
     return buildBorealisDetailMetadata({
       title: `Borealis | Games > ${title}`,
-      description: gameData.description
-        ? gameData.description.slice(0, 160).replace(/<[^>]*>/g, "")
-        : `${title} details on Borealis`,
+      description: gameData.description ? gameData.description.slice(0, 160).replace(/<[^>]*>/g, "") : `${title} details on Borealis`,
       image: gameData.coverImage,
     })
   } catch {
@@ -65,10 +59,5 @@ export default async function DetailPage({ params, searchParams }: Props) {
 
   const raw = (res.data as any)?.media ?? res.data
 
-  return (
-    <MediaDetailView
-      media={toNormalizedMediaOverview("games", raw)}
-      isQueuedFetch={isQueued}
-    />
-  )
+  return <MediaDetailView media={toNormalizedMediaOverview("games", raw)} isQueuedFetch={isQueued} />
 }

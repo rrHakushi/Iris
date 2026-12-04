@@ -3,21 +3,8 @@
 import React, { useState, useEffect, useMemo } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
-import {
-  IconSparkles,
-  IconCopy,
-  IconRefresh,
-  IconCheck,
-  IconKey,
-  IconTypography,
-} from "@tabler/icons-react"
-import {
-  generatePassword,
-  generatePassphrase,
-  calculatePasswordEntropy,
-  type PasswordGeneratorOptions,
-  type PassphraseGeneratorOptions,
-} from "@NamelessLiberty/akaromi"
+import { IconSparkles, IconCopy, IconRefresh, IconCheck, IconKey, IconTypography } from "@tabler/icons-react"
+import { generatePassword, generatePassphrase, calculatePasswordEntropy, type PasswordGeneratorOptions, type PassphraseGeneratorOptions } from "@NamelessLiberty/akaromi"
 import { toast } from "sonner"
 
 type GeneratorMode = "password" | "passphrase"
@@ -38,13 +25,12 @@ export default function GeneratorPage() {
   })
 
   // Passphrase options (up to 32 words)
-  const [phraseOptions, setPhraseOptions] =
-    useState<PassphraseGeneratorOptions>({
-      wordCount: 4,
-      separator: "-",
-      capitalize: true,
-      includeNumber: true,
-    })
+  const [phraseOptions, setPhraseOptions] = useState<PassphraseGeneratorOptions>({
+    wordCount: 4,
+    separator: "-",
+    capitalize: true,
+    includeNumber: true,
+  })
 
   // Generated value
   const [generatedValue, setGeneratedValue] = useState("")
@@ -84,9 +70,7 @@ export default function GeneratorPage() {
           <div className="flex size-8 items-center justify-center rounded-xl border border-border bg-muted/60 text-foreground">
             <IconSparkles className="size-4" />
           </div>
-          <h1 className="font-heading text-xl font-bold tracking-tight text-foreground">
-            Password Generator
-          </h1>
+          <h1 className="font-heading text-xl font-bold tracking-tight text-foreground">Password Generator</h1>
         </div>
 
         {/* Mode Selector */}
@@ -94,11 +78,7 @@ export default function GeneratorPage() {
           <button
             type="button"
             onClick={() => setMode("password")}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
-              mode === "password"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+            className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${mode === "password" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
           >
             <IconKey className="size-3.5" />
             Password
@@ -107,9 +87,7 @@ export default function GeneratorPage() {
             type="button"
             onClick={() => setMode("passphrase")}
             className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
-              mode === "passphrase"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
+              mode === "passphrase" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <IconTypography className="size-3.5" />
@@ -122,28 +100,15 @@ export default function GeneratorPage() {
       <div className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-sm">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <span className="mb-1 block text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-              Generated {mode === "password" ? "Password" : "Passphrase"}
-            </span>
-            <div className="font-mono text-lg font-semibold tracking-wide break-all text-foreground select-all selection:bg-muted sm:text-2xl">
-              {generatedValue || "..."}
-            </div>
+            <span className="mb-1 block text-[11px] font-medium tracking-wider text-muted-foreground uppercase">Generated {mode === "password" ? "Password" : "Passphrase"}</span>
+            <div className="font-mono text-lg font-semibold tracking-wide break-all text-foreground select-all selection:bg-muted sm:text-2xl">{generatedValue || "..."}</div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={regenerate}
-              aria-label="Regenerate"
-              className="size-10 cursor-pointer rounded-2xl hover:bg-muted"
-            >
+            <Button variant="outline" size="icon" onClick={regenerate} aria-label="Regenerate" className="size-10 cursor-pointer rounded-2xl hover:bg-muted">
               <IconRefresh className="size-4" />
             </Button>
-            <Button
-              onClick={handleCopy}
-              className="h-10 cursor-pointer gap-1.5 rounded-2xl px-4 text-xs font-semibold shadow-xs"
-            >
+            <Button onClick={handleCopy} className="h-10 cursor-pointer gap-1.5 rounded-2xl px-4 text-xs font-semibold shadow-xs">
               {copied ? (
                 <>
                   <IconCheck className="size-4" />
@@ -164,27 +129,15 @@ export default function GeneratorPage() {
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground">Entropy:</span>
-              <span className="font-mono font-semibold text-foreground">
-                {entropyInfo.entropyBits} bits
-              </span>
+              <span className="font-mono font-semibold text-foreground">{entropyInfo.entropyBits} bits</span>
             </div>
-            <span className="font-mono text-[11px] font-semibold tracking-wider text-foreground uppercase">
-              {entropyInfo.label}
-            </span>
+            <span className="font-mono text-[11px] font-semibold tracking-wider text-foreground uppercase">{entropyInfo.label}</span>
           </div>
 
           {/* Strength Bar */}
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/80">
             <div
-              className={`h-full transition-all duration-300 ${
-                entropyInfo.score === 4
-                  ? "w-full bg-primary"
-                  : entropyInfo.score === 3
-                    ? "w-3/4 bg-primary/80"
-                    : entropyInfo.score === 2
-                      ? "w-1/2 bg-primary/60"
-                      : "w-1/4 bg-primary/40"
-              }`}
+              className={`h-full transition-all duration-300 ${entropyInfo.score === 4 ? "w-full bg-primary" : entropyInfo.score === 3 ? "w-3/4 bg-primary/80" : entropyInfo.score === 2 ? "w-1/2 bg-primary/60" : "w-1/4 bg-primary/40"}`}
             />
           </div>
         </div>
@@ -192,24 +145,17 @@ export default function GeneratorPage() {
 
       {/* Configuration Controls */}
       <div className="space-y-6 rounded-3xl border border-border bg-card p-6 shadow-sm">
-        <h2 className="font-heading text-sm font-bold text-foreground">
-          Options
-        </h2>
+        <h2 className="font-heading text-sm font-bold text-foreground">Options</h2>
 
         {mode === "password" && (
           <div className="space-y-5">
             {/* Length Slider up to 256 */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <Label
-                  htmlFor="length-slider"
-                  className="font-medium text-foreground"
-                >
+                <Label htmlFor="length-slider" className="font-medium text-foreground">
                   Password Length
                 </Label>
-                <span className="font-mono font-bold text-foreground">
-                  {pwdOptions.length} characters
-                </span>
+                <span className="font-mono font-bold text-foreground">{pwdOptions.length} characters</span>
               </div>
               <input
                 id="length-slider"
@@ -249,12 +195,8 @@ export default function GeneratorPage() {
                   className="size-4 rounded accent-primary"
                 />
                 <div>
-                  <span className="block text-xs font-semibold text-foreground">
-                    Uppercase Letters (A-Z)
-                  </span>
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    ABCDEFGHIJK
-                  </span>
+                  <span className="block text-xs font-semibold text-foreground">Uppercase Letters (A-Z)</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">ABCDEFGHIJK</span>
                 </div>
               </label>
 
@@ -271,50 +213,24 @@ export default function GeneratorPage() {
                   className="size-4 rounded accent-primary"
                 />
                 <div>
-                  <span className="block text-xs font-semibold text-foreground">
-                    Lowercase Letters (a-z)
-                  </span>
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    abcdefghijk
-                  </span>
+                  <span className="block text-xs font-semibold text-foreground">Lowercase Letters (a-z)</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">abcdefghijk</span>
                 </div>
               </label>
 
               <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border bg-background p-3 transition-colors hover:bg-muted/40">
-                <input
-                  type="checkbox"
-                  checked={pwdOptions.numbers}
-                  onChange={(e) =>
-                    setPwdOptions({ ...pwdOptions, numbers: e.target.checked })
-                  }
-                  className="size-4 rounded accent-primary"
-                />
+                <input type="checkbox" checked={pwdOptions.numbers} onChange={(e) => setPwdOptions({ ...pwdOptions, numbers: e.target.checked })} className="size-4 rounded accent-primary" />
                 <div>
-                  <span className="block text-xs font-semibold text-foreground">
-                    Numbers (0-9)
-                  </span>
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    0123456789
-                  </span>
+                  <span className="block text-xs font-semibold text-foreground">Numbers (0-9)</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">0123456789</span>
                 </div>
               </label>
 
               <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border bg-background p-3 transition-colors hover:bg-muted/40">
-                <input
-                  type="checkbox"
-                  checked={pwdOptions.symbols}
-                  onChange={(e) =>
-                    setPwdOptions({ ...pwdOptions, symbols: e.target.checked })
-                  }
-                  className="size-4 rounded accent-primary"
-                />
+                <input type="checkbox" checked={pwdOptions.symbols} onChange={(e) => setPwdOptions({ ...pwdOptions, symbols: e.target.checked })} className="size-4 rounded accent-primary" />
                 <div>
-                  <span className="block text-xs font-semibold text-foreground">
-                    Special Symbols
-                  </span>
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    !@#$%^&*-_=+
-                  </span>
+                  <span className="block text-xs font-semibold text-foreground">Special Symbols</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">!@#$%^&*-_=+</span>
                 </div>
               </label>
             </div>
@@ -333,12 +249,8 @@ export default function GeneratorPage() {
                 className="size-4 rounded accent-primary"
               />
               <div>
-                <span className="block text-xs font-semibold text-foreground">
-                  Avoid Ambiguous Characters
-                </span>
-                <span className="text-[11px] text-muted-foreground">
-                  Excludes easily confused characters: 0, O, 1, l, I, |
-                </span>
+                <span className="block text-xs font-semibold text-foreground">Avoid Ambiguous Characters</span>
+                <span className="text-[11px] text-muted-foreground">Excludes easily confused characters: 0, O, 1, l, I, |</span>
               </div>
             </label>
           </div>
@@ -349,15 +261,10 @@ export default function GeneratorPage() {
             {/* Word Count Slider up to 32 */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <Label
-                  htmlFor="words-slider"
-                  className="font-medium text-foreground"
-                >
+                <Label htmlFor="words-slider" className="font-medium text-foreground">
                   Number of Words
                 </Label>
-                <span className="font-mono font-bold text-foreground">
-                  {phraseOptions.wordCount} words
-                </span>
+                <span className="font-mono font-bold text-foreground">{phraseOptions.wordCount} words</span>
               </div>
               <input
                 id="words-slider"
@@ -384,21 +291,15 @@ export default function GeneratorPage() {
 
             {/* Separator selector */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-foreground">
-                Word Separator
-              </Label>
+              <Label className="text-xs font-medium text-foreground">Word Separator</Label>
               <div className="flex gap-2">
                 {["-", "_", " ", ".", "/"].map((sep) => (
                   <button
                     key={sep}
                     type="button"
-                    onClick={() =>
-                      setPhraseOptions({ ...phraseOptions, separator: sep })
-                    }
+                    onClick={() => setPhraseOptions({ ...phraseOptions, separator: sep })}
                     className={`size-9 cursor-pointer rounded-xl border font-mono text-xs font-bold transition-colors ${
-                      phraseOptions.separator === sep
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                      phraseOptions.separator === sep ? "border-primary bg-primary/10 text-primary" : "border-border bg-background text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {sep === " " ? "space" : sep}
@@ -422,12 +323,8 @@ export default function GeneratorPage() {
                   className="size-4 rounded accent-primary"
                 />
                 <div>
-                  <span className="block text-xs font-semibold text-foreground">
-                    Capitalize Words
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    e.g. Correct-Horse-Battery-Staple
-                  </span>
+                  <span className="block text-xs font-semibold text-foreground">Capitalize Words</span>
+                  <span className="text-[11px] text-muted-foreground">e.g. Correct-Horse-Battery-Staple</span>
                 </div>
               </label>
 
@@ -444,12 +341,8 @@ export default function GeneratorPage() {
                   className="size-4 rounded accent-primary"
                 />
                 <div>
-                  <span className="block text-xs font-semibold text-foreground">
-                    Include Random Number
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    Appends a secure 2-digit number for compliance
-                  </span>
+                  <span className="block text-xs font-semibold text-foreground">Include Random Number</span>
+                  <span className="text-[11px] text-muted-foreground">Appends a secure 2-digit number for compliance</span>
                 </div>
               </label>
             </div>

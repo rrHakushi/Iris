@@ -1,15 +1,6 @@
 "use client"
 
-export type HookKind =
-  | "useState"
-  | "useReducer"
-  | "useMemo"
-  | "useCallback"
-  | "useRef"
-  | "useEffect"
-  | "useLayoutEffect"
-  | "useContext"
-  | "unknown"
+export type HookKind = "useState" | "useReducer" | "useMemo" | "useCallback" | "useRef" | "useEffect" | "useLayoutEffect" | "useContext" | "unknown"
 
 export interface InspectedHook {
   index: number
@@ -44,18 +35,7 @@ interface RawFiber {
   _debugSource?: { fileName?: string; lineNumber?: number }
 }
 
-const DEVTOOLS_COMPONENT_NAMES = new Set([
-  "IrisDevTools",
-  "NetworkPanel",
-  "ConsolePanel",
-  "StatePanel",
-  "StoragePanel",
-  "InspectorPanel",
-  "SeoPanel",
-  "JsonSection",
-  "HookRow",
-  "ComponentHookCard",
-])
+const DEVTOOLS_COMPONENT_NAMES = new Set(["IrisDevTools", "NetworkPanel", "ConsolePanel", "StatePanel", "StoragePanel", "InspectorPanel", "SeoPanel", "JsonSection", "HookRow", "ComponentHookCard"])
 
 const NEXT_INTERNAL_NAMES = new Set([
   "OuterLayoutRouter",
@@ -87,9 +67,7 @@ function isHiddenHostFiber(fiber: RawFiber): boolean {
   return false
 }
 
-function getComponentFunction(
-  fiber: RawFiber
-): ((...args: unknown[]) => unknown) | null {
+function getComponentFunction(fiber: RawFiber): ((...args: unknown[]) => unknown) | null {
   const t = fiber.type ?? fiber.elementType
   if (typeof t === "function") return t as (...args: unknown[]) => unknown
   if (t && typeof t === "object") {
@@ -108,16 +86,7 @@ interface ParsedSourceHook {
   hookName: string
 }
 
-const BUILTIN_HOOK_NAMES = new Set([
-  "useState",
-  "useReducer",
-  "useMemo",
-  "useCallback",
-  "useRef",
-  "useEffect",
-  "useLayoutEffect",
-  "useContext",
-])
+const BUILTIN_HOOK_NAMES = new Set(["useState", "useReducer", "useMemo", "useCallback", "useRef", "useEffect", "useLayoutEffect", "useContext"])
 
 function extractHookVariableNames(fiber: RawFiber): ParsedSourceHook[] {
   const fn = getComponentFunction(fiber)
@@ -129,8 +98,7 @@ function extractHookVariableNames(fiber: RawFiber): ParsedSourceHook[] {
     return []
   }
 
-  const callPattern =
-    /(?:(?:const|let|var)\s+(\[[^\]]+\]|\{[^}]+\}|[A-Za-z_$][\w$]*)\s*=\s*)?(?:\(\s*0\s*,\s*[\w$.]+\.)?(use[A-Z][\w$]*)\s*\)?\s*\(/g
+  const callPattern = /(?:(?:const|let|var)\s+(\[[^\]]+\]|\{[^}]+\}|[A-Za-z_$][\w$]*)\s*=\s*)?(?:\(\s*0\s*,\s*[\w$.]+\.)?(use[A-Z][\w$]*)\s*\)?\s*\(/g
 
   const parsed: ParsedSourceHook[] = []
   let match: RegExpExecArray | null
@@ -167,8 +135,7 @@ function getComponentName(fiber: RawFiber): string | null {
       type?: { displayName?: string; name?: string }
     }
     if (obj.displayName) return obj.displayName
-    if (obj.render)
-      return obj.render.displayName || obj.render.name || "ForwardRef"
+    if (obj.render) return obj.render.displayName || obj.render.name || "ForwardRef"
     if (obj.type) return obj.type.displayName || obj.type.name || "Memo"
   }
   return null
@@ -219,10 +186,7 @@ export function safeSerialize(value: unknown, maxDepth = 3): string {
     // React element check
     const maybeReactEl = val as { $$typeof?: unknown; type?: unknown }
     if (maybeReactEl.$$typeof) {
-      const typeName =
-        typeof maybeReactEl.type === "string"
-          ? maybeReactEl.type
-          : (maybeReactEl.type as { name?: string })?.name || "Component"
+      const typeName = typeof maybeReactEl.type === "string" ? maybeReactEl.type : (maybeReactEl.type as { name?: string })?.name || "Component"
       return `<${typeName} />`
     }
 
@@ -244,10 +208,7 @@ export function safeSerialize(value: unknown, maxDepth = 3): string {
   }
 }
 
-function detectHookKind(
-  hookNode: Record<string, unknown>,
-  debugType?: string
-): HookKind {
+function detectHookKind(hookNode: Record<string, unknown>, debugType?: string): HookKind {
   if (debugType) {
     if (debugType === "useState") return "useState"
     if (debugType === "useReducer") return "useReducer"
@@ -262,33 +223,17 @@ function detectHookKind(
   const ms = hookNode.memoizedState
   if (hookNode.queue != null) return "useState"
 
-  if (
-    ms &&
-    typeof ms === "object" &&
-    !Array.isArray(ms) &&
-    typeof (ms as { create?: unknown }).create === "function" &&
-    "deps" in (ms as Record<string, unknown>)
-  ) {
+  if (ms && typeof ms === "object" && !Array.isArray(ms) && typeof (ms as { create?: unknown }).create === "function" && "deps" in (ms as Record<string, unknown>)) {
     // React Passive effect tag bit is 8, Layout is 4
     const tag = Number((ms as { tag?: number }).tag ?? 0)
     return (tag & 4) !== 0 ? "useLayoutEffect" : "useEffect"
   }
 
-  if (
-    Array.isArray(ms) &&
-    ms.length === 2 &&
-    (ms[1] === null || Array.isArray(ms[1]))
-  ) {
+  if (Array.isArray(ms) && ms.length === 2 && (ms[1] === null || Array.isArray(ms[1]))) {
     return typeof ms[0] === "function" ? "useCallback" : "useMemo"
   }
 
-  if (
-    ms &&
-    typeof ms === "object" &&
-    !Array.isArray(ms) &&
-    "current" in (ms as Record<string, unknown>) &&
-    Object.keys(ms as Record<string, unknown>).length === 1
-  ) {
+  if (ms && typeof ms === "object" && !Array.isArray(ms) && "current" in (ms as Record<string, unknown>) && Object.keys(ms as Record<string, unknown>).length === 1) {
     return "useRef"
   }
 
@@ -297,9 +242,7 @@ function detectHookKind(
 
 function extractHooks(fiber: RawFiber): InspectedHook[] {
   const hooks: InspectedHook[] = []
-  const debugTypes = Array.isArray(fiber._debugHookTypes)
-    ? fiber._debugHookTypes
-    : []
+  const debugTypes = Array.isArray(fiber._debugHookTypes) ? fiber._debugHookTypes : []
   const sourceHooks = extractHookVariableNames(fiber)
   const sourceUsed = new Set<number>()
 
@@ -338,9 +281,7 @@ function extractHooks(fiber: RawFiber): InspectedHook[] {
         index,
         kind,
         varName,
-        preview: effect?.deps
-          ? `deps: ${safeSerialize(effect.deps, 2)}`
-          : "deps: (every render)",
+        preview: effect?.deps ? `deps: ${safeSerialize(effect.deps, 2)}` : "deps: (every render)",
         rawValue: effect?.deps ?? null,
         deps: effect?.deps,
         canTrigger: typeof effect?.create === "function",
@@ -403,25 +344,15 @@ function extractHooks(fiber: RawFiber): InspectedHook[] {
 export function findReactRootFiber(): RawFiber | null {
   if (typeof document === "undefined") return null
 
-  const candidates: Element[] = [
-    document.body,
-    document.documentElement,
-    ...Array.from(document.body?.children ?? []),
-  ]
+  const candidates: Element[] = [document.body, document.documentElement, ...Array.from(document.body?.children ?? [])]
 
   for (const el of candidates) {
     const rec = el as unknown as Record<string, unknown>
     for (const key of Object.keys(rec)) {
       if (key.startsWith("__reactContainer$")) {
-        const container = rec[key] as
-          { stateNode?: { current?: RawFiber } } | RawFiber
-        if (
-          container &&
-          typeof container === "object" &&
-          "stateNode" in container
-        ) {
-          const sn = (container as { stateNode?: { current?: RawFiber } })
-            .stateNode
+        const container = rec[key] as { stateNode?: { current?: RawFiber } } | RawFiber
+        if (container && typeof container === "object" && "stateNode" in container) {
+          const sn = (container as { stateNode?: { current?: RawFiber } }).stateNode
           if (sn?.current) return sn.current
         }
         return container as RawFiber
@@ -495,15 +426,7 @@ export function collectReactComponents(): InspectedComponent[] {
     }
 
     // FunctionComponent (0), ForwardRef (11), SimpleMemoComponent (15), MemoComponent (14)
-    if (
-      name &&
-      !NEXT_INTERNAL_NAMES.has(name) &&
-      (fiber.tag === 0 ||
-        fiber.tag === 11 ||
-        fiber.tag === 14 ||
-        fiber.tag === 15) &&
-      fiber.memoizedState != null
-    ) {
+    if (name && !NEXT_INTERNAL_NAMES.has(name) && (fiber.tag === 0 || fiber.tag === 11 || fiber.tag === 14 || fiber.tag === 15) && fiber.memoizedState != null) {
       const hooks = extractHooks(fiber)
       if (hooks.length > 0) {
         const safeProps: Record<string, unknown> = {}

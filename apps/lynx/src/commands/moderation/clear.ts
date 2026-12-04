@@ -1,25 +1,12 @@
-import {
-  ApplicationCommandOptionType,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  TextChannel,
-  Role,
-  MessageFlags,
-} from "discord.js"
+import { ApplicationCommandOptionType, ChatInputCommandInteraction, EmbedBuilder, TextChannel, Role, MessageFlags } from "discord.js"
 import { Command } from "../../structures/Command"
 import { client } from "../../index"
 import fs from "fs"
 import path from "path"
 
-const errorEmbed = new EmbedBuilder()
-  .setColor("Red")
-  .setTimestamp()
-  .setTitle("Error")
+const errorEmbed = new EmbedBuilder().setColor("Red").setTimestamp().setTitle("Error")
 
-const successEmbed = new EmbedBuilder()
-  .setColor("Green")
-  .setTimestamp()
-  .setTitle("Success")
+const successEmbed = new EmbedBuilder().setColor("Green").setTimestamp().setTitle("Success")
 
 export default class ClearCommand extends Command {
   constructor() {
@@ -111,21 +98,15 @@ Bulk delete messages and archive them to the database.
       let filteredMessages = messages
 
       if (userFilter) {
-        filteredMessages = filteredMessages.filter(
-          (m) => m.author.id === userFilter.id
-        )
+        filteredMessages = filteredMessages.filter((m) => m.author.id === userFilter.id)
       }
 
       if (roleFilter) {
-        filteredMessages = filteredMessages.filter((m) =>
-          m.member?.roles.cache.has(roleFilter.id)
-        )
+        filteredMessages = filteredMessages.filter((m) => m.member?.roles.cache.has(roleFilter.id))
       }
 
       if (botFilter !== null) {
-        filteredMessages = filteredMessages.filter(
-          (m) => m.author.bot === botFilter
-        )
+        filteredMessages = filteredMessages.filter((m) => m.author.bot === botFilter)
       }
 
       const now = Date.now()
@@ -134,9 +115,7 @@ Bulk delete messages and archive them to the database.
       )
 
       if (validForBulkDelete.size === 0) {
-        errorEmbed.setDescription(
-          "No messages found matching criteria that can be bulk deleted (must be < 14 days old)."
-        )
+        errorEmbed.setDescription("No messages found matching criteria that can be bulk deleted (must be < 14 days old).")
         return interaction.editReply({ embeds: [errorEmbed] })
       }
 
@@ -148,12 +127,7 @@ Bulk delete messages and archive them to the database.
       })
 
       // Prepare storage
-      const storageDir = path.join(
-        process.cwd(),
-        "storage",
-        "attachments",
-        batch.id
-      )
+      const storageDir = path.join(process.cwd(), "storage", "attachments", batch.id)
       if (!fs.existsSync(storageDir)) {
         fs.mkdirSync(storageDir, { recursive: true })
       }
@@ -195,28 +169,19 @@ Bulk delete messages and archive them to the database.
             avatarUrl: m.author.avatarURL(),
             content: m.content,
             embeds: m.embeds as any,
-            attachments:
-              attachmentsData.length > 0
-                ? JSON.stringify(attachmentsData)
-                : null,
+            attachments: attachmentsData.length > 0 ? JSON.stringify(attachmentsData) : null,
             timestamp: m.createdAt,
           }
         })
       )
 
       // Bulk insert messages
-      await Promise.all(
-        messagesData.map((data) =>
-          client.prisma.orm.public.LynxClearedMessage.create(data)
-        )
-      )
+      await Promise.all(messagesData.map((data) => client.prisma.orm.public.LynxClearedMessage.create(data)))
 
       // Delete messages from Discord
       await channel.bulkDelete(validForBulkDelete, true)
 
-      successEmbed.setDescription(
-        `Cleared ${validForBulkDelete.size} messages.\nBatch ID: \`${batch.id}\``
-      )
+      successEmbed.setDescription(`Cleared ${validForBulkDelete.size} messages.\nBatch ID: \`${batch.id}\``)
       return interaction.editReply({ embeds: [successEmbed] })
     } catch (error) {
       console.error(error)

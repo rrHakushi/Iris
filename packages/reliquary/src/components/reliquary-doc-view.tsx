@@ -10,11 +10,7 @@ import type { IrisPageSchema } from "@/components/iris-page/types"
 import { useWebSocket } from "@/context/websocket-context"
 import { useSession } from "@/context/session-context"
 import { elysia, getApiUrl } from "@/lib/elysia"
-import {
-  extractApiErrorMessage,
-  type ReliquaryDocDetail,
-  type ReliquaryLockStatus,
-} from "./reliquary-types"
+import { extractApiErrorMessage, type ReliquaryDocDetail, type ReliquaryLockStatus } from "./reliquary-types"
 
 export interface ReliquaryDocViewProps {
   doc: ReliquaryDocDetail
@@ -26,15 +22,7 @@ export interface ReliquaryDocViewProps {
   onSavedSchema?: (updatedSchema: IrisPageSchema) => void
 }
 
-export function ReliquaryDocView({
-  doc,
-  pageId = null,
-  schema,
-  initialLock,
-  canEdit,
-  canManage,
-  onSavedSchema,
-}: ReliquaryDocViewProps) {
+export function ReliquaryDocView({ doc, pageId = null, schema, initialLock, canEdit, canManage, onSavedSchema }: ReliquaryDocViewProps) {
   const tLock = useTranslations("reliquary.lock")
   const tErr = useTranslations("reliquary.errors")
 
@@ -68,11 +56,7 @@ export function ReliquaryDocView({
       if ((evt.pageId ?? null) !== (pageId ?? null)) return
       if (!evt.lock) return
 
-      const nextOwned = Boolean(
-        currentUserId &&
-        evt.lock.locked &&
-        evt.lock.lockedBy?.id === currentUserId
-      )
+      const nextOwned = Boolean(currentUserId && evt.lock.locked && evt.lock.lockedBy?.id === currentUserId)
       setLockState({
         ...evt.lock,
         isOwnedByCurrentUser: nextOwned,
@@ -87,9 +71,7 @@ export function ReliquaryDocView({
   const releaseLockOnServer = useCallback(async () => {
     setHoldingLock(false)
     try {
-      await elysia.reliquary
-        .docs({ docId: doc.id })
-        .locks.release.post({ pageId: pageId ?? null })
+      await elysia.reliquary.docs({ docId: doc.id }).locks.release.post({ pageId: pageId ?? null })
     } catch {
       // Ignore cleanup errors
     }
@@ -101,9 +83,7 @@ export function ReliquaryDocView({
 
     const heartbeatTimer = window.setInterval(async () => {
       try {
-        const res = await elysia.reliquary
-          .docs({ docId: doc.id })
-          .locks.heartbeat.post({ pageId: pageId ?? null })
+        const res = await elysia.reliquary.docs({ docId: doc.id }).locks.heartbeat.post({ pageId: pageId ?? null })
         if (res.error) {
           setHoldingLock(false)
           toast.error(extractApiErrorMessage(res.error, tLock("acquireError")))
@@ -151,9 +131,7 @@ export function ReliquaryDocView({
 
   const handleBeforeEdit = useCallback(async () => {
     try {
-      const res = await elysia.reliquary
-        .docs({ docId: doc.id })
-        .locks.acquire.post({ pageId: pageId ?? null })
+      const res = await elysia.reliquary.docs({ docId: doc.id }).locks.acquire.post({ pageId: pageId ?? null })
 
       if (res.error) {
         toast.error(extractApiErrorMessage(res.error, tLock("acquireError")))
@@ -179,10 +157,7 @@ export function ReliquaryDocView({
             .docs({ docId: doc.id })
             .pages({ pageId })
             .put({
-              ...(typeof updatedSchema.title === "string" &&
-              updatedSchema.title.trim()
-                ? { title: updatedSchema.title.trim() }
-                : {}),
+              ...(typeof updatedSchema.title === "string" && updatedSchema.title.trim() ? { title: updatedSchema.title.trim() } : {}),
               schema: updatedSchema as unknown as Record<string, unknown>,
               releaseLock: true,
             })
@@ -195,12 +170,10 @@ export function ReliquaryDocView({
             setLockState(res.data.page.lock as ReliquaryLockStatus)
           }
         } else {
-          const res = await elysia.reliquary
-            .docs({ docId: doc.id })
-            .schema.put({
-              schema: updatedSchema as unknown as Record<string, unknown>,
-              releaseLock: true,
-            })
+          const res = await elysia.reliquary.docs({ docId: doc.id }).schema.put({
+            schema: updatedSchema as unknown as Record<string, unknown>,
+            releaseLock: true,
+          })
 
           if (res.error) {
             toast.error(extractApiErrorMessage(res.error, tErr("saveFailed")))
@@ -225,9 +198,7 @@ export function ReliquaryDocView({
   const handleForceUnlock = async () => {
     setUnlocking(true)
     try {
-      const res = await elysia.reliquary
-        .docs({ docId: doc.id })
-        .locks["force-unlock"].post({ pageId: pageId ?? null })
+      const res = await elysia.reliquary.docs({ docId: doc.id }).locks["force-unlock"].post({ pageId: pageId ?? null })
 
       if (res.error) {
         toast.error(extractApiErrorMessage(res.error, tErr("saveFailed")))
@@ -244,9 +215,7 @@ export function ReliquaryDocView({
     }
   }
 
-  const lockedByOther = Boolean(
-    lockState.locked && !lockState.isOwnedByCurrentUser && lockState.lockedBy
-  )
+  const lockedByOther = Boolean(lockState.locked && !lockState.isOwnedByCurrentUser && lockState.lockedBy)
 
   const lockedUsername = lockState.lockedBy?.username ?? "editor"
 
@@ -256,18 +225,10 @@ export function ReliquaryDocView({
         <div className="mx-auto mt-4 flex w-full max-w-4xl items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs">
           <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
             <IconLock className="size-4 shrink-0" />
-            <span className="font-medium">
-              {tLock("lockedBy", { username: lockedUsername })}
-            </span>
+            <span className="font-medium">{tLock("lockedBy", { username: lockedUsername })}</span>
           </div>
           {canManage && (
-            <Button
-              size="xs"
-              variant="outline"
-              isDisabled={unlocking}
-              onPress={handleForceUnlock}
-              className="shrink-0 gap-1.5"
-            >
+            <Button size="xs" variant="outline" isDisabled={unlocking} onPress={handleForceUnlock} className="shrink-0 gap-1.5">
               <IconLockOpen className="size-3.5" />
               <span>{tLock("forceUnlock")}</span>
             </Button>
@@ -284,11 +245,7 @@ export function ReliquaryDocView({
         }}
         onSaveSchema={handleSaveSchema}
         editDisabled={lockedByOther}
-        editDisabledReason={
-          lockedByOther
-            ? tLock("editingLockedTooltip", { username: lockedUsername })
-            : undefined
-        }
+        editDisabledReason={lockedByOther ? tLock("editingLockedTooltip", { username: lockedUsername }) : undefined}
       />
     </div>
   )

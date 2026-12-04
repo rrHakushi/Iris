@@ -66,7 +66,5 @@ export const PublicAssetsModel = {
 } as const
 
 export type PublicAssetsModel = {
-  [k in keyof typeof PublicAssetsModel]: UnwrapSchema<
-    (typeof PublicAssetsModel)[k]
-  >
+  [k in keyof typeof PublicAssetsModel]: UnwrapSchema<(typeof PublicAssetsModel)[k]>
 }

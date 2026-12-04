@@ -92,25 +92,7 @@ const MOCKED_TABLES = [
   "Studio",
 ] as const
 
-const ORM_MOCK_METHODS = [
-  "where",
-  "select",
-  "include",
-  "orderBy",
-  "offset",
-  "skip",
-  "limit",
-  "take",
-  "all",
-  "first",
-  "aggregate",
-  "count",
-  "create",
-  "update",
-  "delete",
-  "deleteAll",
-  "deleteAndCount",
-] as const
+const ORM_MOCK_METHODS = ["where", "select", "include", "orderBy", "offset", "skip", "limit", "take", "all", "first", "aggregate", "count", "create", "update", "delete", "deleteAll", "deleteAndCount"] as const
 
 function makePred(value: boolean) {
   return {
@@ -130,32 +112,15 @@ function createFieldProxy(row: MockRow): Record<string, object> {
         return {
           eq: (rhs) => makePred(val === rhs),
           neq: (rhs) => makePred(val !== rhs),
-          in: (arr: MockRow[]) =>
-            makePred(Array.isArray(arr) && arr.includes(val)),
-          notIn: (arr: MockRow[]) =>
-            makePred(!Array.isArray(arr) || !arr.includes(val)),
+          in: (arr: MockRow[]) => makePred(Array.isArray(arr) && arr.includes(val)),
+          notIn: (arr: MockRow[]) => makePred(!Array.isArray(arr) || !arr.includes(val)),
           lt: (rhs) => makePred(toComparable(val) < toComparable(rhs)),
           lte: (rhs) => makePred(toComparable(val) <= toComparable(rhs)),
           gt: (rhs) => makePred(toComparable(val) > toComparable(rhs)),
           gte: (rhs) => makePred(toComparable(val) >= toComparable(rhs)),
-          ilike: (rhs) =>
-            makePred(
-              typeof val === "string" &&
-                typeof rhs === "string" &&
-                val.toLowerCase().includes(rhs.toLowerCase())
-            ),
-          like: (rhs) =>
-            makePred(
-              typeof val === "string" &&
-                typeof rhs === "string" &&
-                val.includes(rhs)
-            ),
-          contains: (rhs) =>
-            makePred(
-              typeof val === "string" &&
-                typeof rhs === "string" &&
-                val.toLowerCase().includes(rhs.toLowerCase())
-            ),
+          ilike: (rhs) => makePred(typeof val === "string" && typeof rhs === "string" && val.toLowerCase().includes(rhs.toLowerCase())),
+          like: (rhs) => makePred(typeof val === "string" && typeof rhs === "string" && val.includes(rhs)),
+          contains: (rhs) => makePred(typeof val === "string" && typeof rhs === "string" && val.toLowerCase().includes(rhs.toLowerCase())),
           isNull: () => makePred(val === null || val === undefined),
           isNotNull: () => makePred(val !== null && val !== undefined),
           desc: () => ({ field: prop, dir: "desc" as const }),
@@ -168,11 +133,7 @@ function createFieldProxy(row: MockRow): Record<string, object> {
 
 function toComparable(v: MockValue): number | string {
   if (v instanceof Date) return v.getTime()
-  if (
-    typeof v === "string" &&
-    !Number.isNaN(Date.parse(v)) &&
-    /^\d{4}-\d{2}-\d{2}/.test(v)
-  ) {
+  if (typeof v === "string" && !Number.isNaN(Date.parse(v)) && /^\d{4}-\d{2}-\d{2}/.test(v)) {
     return new Date(v).getTime()
   }
   return v
@@ -210,39 +171,23 @@ function matchesWhere(row: MockRow, whereClause: MockWhere): boolean {
   return true
 }
 
-function hydrateRow(
-  tableName: string,
-  row: MockRow,
-  includes: string[]
-): MockRow {
+function hydrateRow(tableName: string, row: MockRow, includes: string[]): MockRow {
   const clone = { ...row }
   if (includes.includes("user") && clone.userId) {
     clone.user = mockDb.User.find((u) => u.id === clone.userId) ?? null
   }
   if (includes.includes("collaborators") && tableName === "CustomList") {
-    clone.collaborators = mockDb.CustomListCollaborator.filter(
-      (c) => c.listId === clone.id
-    )
+    clone.collaborators = mockDb.CustomListCollaborator.filter((c) => c.listId === clone.id)
   }
   return clone
 }
 
 function createOrmCollection(tableName: string) {
-  const makeBuilder = (state: {
-    wheres: MockRow[]
-    orders: Array<{ field: string; dir: "asc" | "desc" }>
-    includes: string[]
-    skipCount: number
-    takeCount?: number
-  }) => {
+  const makeBuilder = (state: { wheres: MockRow[]; orders: Array<{ field: string; dir: "asc" | "desc" }>; includes: string[]; skipCount: number; takeCount?: number }) => {
     const getFiltered = (extraWhere?: MockWhere): MockRow[] => {
       const store = mockDb[tableName] ?? []
-      const conditions = extraWhere
-        ? [...state.wheres, extraWhere]
-        : state.wheres
-      return store.filter((row) =>
-        conditions.every((w) => matchesWhere(row, w))
-      )
+      const conditions = extraWhere ? [...state.wheres, extraWhere] : state.wheres
+      return store.filter((row) => conditions.every((w) => matchesWhere(row, w)))
     }
 
     const applySortAndSlice = (rows: MockRow[]) => {
@@ -267,12 +212,7 @@ function createOrmCollection(tableName: string) {
       return result
     }
 
-    const builder: Record<
-      string,
-      (
-        ...args: never[]
-      ) => object | Promise<MockRow | MockRow[] | number | null>
-    > = {
+    const builder: Record<string, (...args: never[]) => object | Promise<MockRow | MockRow[] | number | null>> = {
       where(w: MockWhere) {
         return makeBuilder({ ...state, wheres: [...state.wheres, w] })
       },
@@ -282,10 +222,7 @@ function createOrmCollection(tableName: string) {
       include(rel: string) {
         return makeBuilder({ ...state, includes: [...state.includes, rel] })
       },
-      orderBy(
-        fnOrObj:
-          ((proxy: Record<string, object>) => object) | Record<string, string>
-      ) {
+      orderBy(fnOrObj: ((proxy: Record<string, object>) => object) | Record<string, string>) {
         let nextOrder: { field: string; dir: "asc" | "desc" }[] = []
         if (typeof fnOrObj === "function") {
           const spec = fnOrObj(createFieldProxy({}))
@@ -341,21 +278,15 @@ function createOrmCollection(tableName: string) {
         return updatedFirst
       },
       async delete(extraWhere?: MockWhere) {
-        const conditions = extraWhere
-          ? [...state.wheres, extraWhere]
-          : state.wheres
+        const conditions = extraWhere ? [...state.wheres, extraWhere] : state.wheres
         return deleteMatching(tableName, conditions)
       },
       async deleteAll(extraWhere?: MockWhere) {
-        const conditions = extraWhere
-          ? [...state.wheres, extraWhere]
-          : state.wheres
+        const conditions = extraWhere ? [...state.wheres, extraWhere] : state.wheres
         return deleteMatching(tableName, conditions)
       },
       async deleteAndCount(extraWhere?: MockWhere) {
-        const conditions = extraWhere
-          ? [...state.wheres, extraWhere]
-          : state.wheres
+        const conditions = extraWhere ? [...state.wheres, extraWhere] : state.wheres
         return deleteMatching(tableName, conditions)
       },
     }
@@ -373,29 +304,8 @@ function createOrmCollection(tableName: string) {
 function createRow(tableName: string, data: MockRow) {
   if (!mockDb[tableName]) mockDb[tableName] = []
   const now = new Date()
-  const numericTables = new Set([
-    "Anime",
-    "AnimeList",
-    "Manga",
-    "MangaList",
-    "Movie",
-    "MovieList",
-    "Tv",
-    "TvList",
-    "Game",
-    "GameList",
-    "Book",
-    "BookList",
-    "Music",
-    "MusicList",
-    "Other",
-    "OtherList",
-  ])
-  const id =
-    data.id ??
-    (numericTables.has(tableName)
-      ? seqCounter++
-      : `${tableName.toLowerCase()}-${seqCounter++}`)
+  const numericTables = new Set(["Anime", "AnimeList", "Manga", "MangaList", "Movie", "MovieList", "Tv", "TvList", "Game", "GameList", "Book", "BookList", "Music", "MusicList", "Other", "OtherList"])
+  const id = data.id ?? (numericTables.has(tableName) ? seqCounter++ : `${tableName.toLowerCase()}-${seqCounter++}`)
   const row = {
     createdAt: data.createdAt ?? now,
     updatedAt: data.updatedAt ?? now,
@@ -414,9 +324,7 @@ function createRow(tableName: string, data: MockRow) {
 function deleteMatching(tableName: string, wheres: MockRow[]): number {
   const store = mockDb[tableName] ?? []
   const before = store.length
-  mockDb[tableName] = store.filter(
-    (row) => !wheres.every((w) => matchesWhere(row, w))
-  )
+  mockDb[tableName] = store.filter((row) => !wheres.every((w) => matchesWhere(row, w)))
   return before - mockDb[tableName].length
 }
 
@@ -562,9 +470,7 @@ function resetMockDb() {
   }
 
   for (const tableName of MOCKED_TABLES) {
-    const collection = (prisma.orm.public as unknown as Record<string, object>)[
-      tableName
-    ]
+    const collection = (prisma.orm.public as unknown as Record<string, object>)[tableName]
     if (collection) {
       const mock = createOrmCollection(tableName)
       for (const method of ORM_MOCK_METHODS) {
@@ -576,9 +482,7 @@ function resetMockDb() {
 
 afterAll(() => {
   for (const tableName of MOCKED_TABLES) {
-    const collection = (prisma.orm.public as unknown as Record<string, object>)[
-      tableName
-    ]
+    const collection = (prisma.orm.public as unknown as Record<string, object>)[tableName]
     if (collection) {
       for (const method of ORM_MOCK_METHODS) {
         delete collection[method]
@@ -693,12 +597,8 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       expect(json.activity.isPrivate).toBe(true)
       expect(json.activity.canDelete).toBe(true)
       // Verify EleuthiaUsersModel no longer strips full profile customization
-      expect(json.activity.user.bannerUrl).toBe(
-        "https://cdn.example/alice-banner.png"
-      )
-      expect(json.activity.user.nameplateUrl).toBe(
-        "https://cdn.example/alice-nameplate.png"
-      )
+      expect(json.activity.user.bannerUrl).toBe("https://cdn.example/alice-banner.png")
+      expect(json.activity.user.nameplateUrl).toBe("https://cdn.example/alice-nameplate.png")
       expect(json.activity.user.bio).toBe("Sci-fi & fantasy nerd")
       expect(json.activity.user.statusText).toBe("Currently reading Dune")
       expect(json.activity.user.pronouns).toBe("she/her")
@@ -732,13 +632,10 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
 
       // Bob cannot like Alice's private status post
       const privRes = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/activity/${alicePrivateLog.id}/like`,
-          {
-            method: "POST",
-            headers: bobHeaders,
-          }
-        )
+        new Request(`http://localhost/eleuthia/activity/${alicePrivateLog.id}/like`, {
+          method: "POST",
+          headers: bobHeaders,
+        })
       )
       expect(privRes.status).toBe(403)
 
@@ -808,25 +705,19 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
 
       // Charlie (not collaborator) is forbidden from reading or replying
       const charlieGet = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/activity/${sharedAct.id}/replies`,
-          {
-            headers: charlieHeaders,
-          }
-        )
+        new Request(`http://localhost/eleuthia/activity/${sharedAct.id}/replies`, {
+          headers: charlieHeaders,
+        })
       )
       expect(charlieGet.status).toBe(403)
 
       // Bob (collaborator on private custom list) CAN reply!
       const bobReply = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/activity/${sharedAct.id}/replies`,
-          {
-            method: "POST",
-            headers: bobHeaders,
-            body: JSON.stringify({ content: "Great list!" }),
-          }
-        )
+        new Request(`http://localhost/eleuthia/activity/${sharedAct.id}/replies`, {
+          method: "POST",
+          headers: bobHeaders,
+          body: JSON.stringify({ content: "Great list!" }),
+        })
       )
       expect(bobReply.status).toBe(200)
       const bobReplyJson: ActivityApiResponse = await bobReply.json()
@@ -837,12 +728,9 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       // Alice (activity owner) lists & deletes Bob's reply
       const aliceHeaders = await authHeaders(ALICE_ID)
       const listReplies = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/activity/${sharedAct.id}/replies`,
-          {
-            headers: aliceHeaders,
-          }
-        )
+        new Request(`http://localhost/eleuthia/activity/${sharedAct.id}/replies`, {
+          headers: aliceHeaders,
+        })
       )
       expect(listReplies.status).toBe(200)
       const listRepliesJson: ActivityApiResponse = await listReplies.json()
@@ -850,21 +738,11 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       expect(listRepliesJson.replies[0].canDelete).toBe(true)
 
       // Charlie cannot delete Bob's reply
-      const charlieDel = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/activity/${sharedAct.id}/replies/${bobReplyJson.reply.id}`,
-          { method: "DELETE", headers: charlieHeaders }
-        )
-      )
+      const charlieDel = await app.handle(new Request(`http://localhost/eleuthia/activity/${sharedAct.id}/replies/${bobReplyJson.reply.id}`, { method: "DELETE", headers: charlieHeaders }))
       expect(charlieDel.status).toBe(403)
 
       // Alice deletes Bob's reply
-      const aliceDel = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/activity/${sharedAct.id}/replies/${bobReplyJson.reply.id}`,
-          { method: "DELETE", headers: aliceHeaders }
-        )
-      )
+      const aliceDel = await app.handle(new Request(`http://localhost/eleuthia/activity/${sharedAct.id}/replies/${bobReplyJson.reply.id}`, { method: "DELETE", headers: aliceHeaders }))
       expect(aliceDel.status).toBe(200)
       const aliceDelJson: ActivityApiResponse = await aliceDel.json()
       expect(aliceDelJson.replyCount).toBe(0)
@@ -904,47 +782,30 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       })
 
       // Public query omits private log
-      const pubRes = await app.handle(
-        new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity`)
-      )
+      const pubRes = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity`))
       expect(pubRes.status).toBe(200)
       const pubJson: ActivityApiResponse = await pubRes.json()
       expect(pubJson.activities).toHaveLength(3)
 
       // Bugfix test: overview category with explicit ?action=STATUS_POST works for owner
       const aliceHeaders = await authHeaders(ALICE_ID)
-      const ovRes = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${ALICE_ID}/activity/overview?action=STATUS_POST`,
-          { headers: aliceHeaders }
-        )
-      )
+      const ovRes = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity/overview?action=STATUS_POST`, { headers: aliceHeaders }))
       expect(ovRes.status).toBe(200)
       const ovJson: ActivityApiResponse = await ovRes.json()
       expect(ovJson.activities).toHaveLength(1)
       expect(ovJson.activities[0].id).toBe(priv.id)
 
       // Domain category includes media items + USER_MILESTONE
-      const animeRes = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${ALICE_ID}/activity/anime`
-        )
-      )
+      const animeRes = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity/anime`))
       expect(animeRes.status).toBe(200)
       const animeJson: ActivityApiResponse = await animeRes.json()
       expect(animeJson.activities.length).toBeGreaterThanOrEqual(2)
 
       // Social category includes RECOMMENDATION_POSTED
-      const socialRes = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${ALICE_ID}/activity/social`
-        )
-      )
+      const socialRes = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity/social`))
       expect(socialRes.status).toBe(200)
       const socialJson: ActivityApiResponse = await socialRes.json()
-      expect(
-        socialJson.activities.some((a) => a.type === "RECOMMENDATION_POSTED")
-      ).toBe(true)
+      expect(socialJson.activities.some((a) => a.type === "RECOMMENDATION_POSTED")).toBe(true)
 
       // Admin can delete any activity; Bob cannot delete Alice's
       const bobDel = await app.handle(
@@ -978,9 +839,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       })
       await flushAsync(40)
 
-      const mediaLogsAfterAdd = mockDb.ActivityLog.filter(
-        (l) => l.type !== "USER_MILESTONE"
-      )
+      const mediaLogsAfterAdd = mockDb.ActivityLog.filter((l) => l.type !== "USER_MILESTONE")
       expect(mediaLogsAfterAdd).toHaveLength(1)
       expect(mediaLogsAfterAdd[0].type).toBe("LIST_ITEM_ADDED")
       expect(mediaLogsAfterAdd[0].progress).toBe(2)
@@ -992,15 +851,9 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         type: "page",
       })
       await flushAsync(40)
-      const pageInc = mockDb.ActivityLog.find(
-        (l) => l.type === "LIST_PROGRESS_UPDATED"
-      )
+      const pageInc = mockDb.ActivityLog.find((l) => l.type === "LIST_PROGRESS_UPDATED")
       expect(pageInc).toBeTruthy()
-      expect(
-        pageInc.metadata.changes.some(
-          (c) => c.field === "progressPages" && c.from === 40 && c.to === 50
-        )
-      ).toBe(true)
+      expect(pageInc.metadata.changes.some((c) => c.field === "progressPages" && c.from === 40 && c.to === 50)).toBe(true)
 
       // Update status + chapters + pages + score in ONE save -> emits ONE card with ALL diffs!
       await BorealisListsServ.upsertBookEntry(ALICE_ID, 501, {
@@ -1011,9 +864,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       })
       await flushAsync(40)
 
-      const mediaLogsAfterUpdate = mockDb.ActivityLog.filter(
-        (l) => l.type !== "USER_MILESTONE"
-      )
+      const mediaLogsAfterUpdate = mockDb.ActivityLog.filter((l) => l.type !== "USER_MILESTONE")
       expect(mediaLogsAfterUpdate).toHaveLength(3)
       const updatedLog = mediaLogsAfterUpdate[2]
       expect(updatedLog.type).toBe("LIST_COMPLETED")
@@ -1051,11 +902,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       })
       await flushAsync(40)
 
-      const milestones = mockDb.ActivityLog.filter(
-        (l) =>
-          l.type === "USER_MILESTONE" &&
-          l.metadata?.milestoneKey === "COMPLETED:ANIME:10"
-      )
+      const milestones = mockDb.ActivityLog.filter((l) => l.type === "USER_MILESTONE" && l.metadata?.milestoneKey === "COMPLETED:ANIME:10")
       expect(milestones).toHaveLength(1)
       expect(milestones[0].title).toBe("Completed 10 Anime")
 
@@ -1065,11 +912,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         score: 10,
       })
       await flushAsync(40)
-      const milestonesAfter = mockDb.ActivityLog.filter(
-        (l) =>
-          l.type === "USER_MILESTONE" &&
-          l.metadata?.milestoneKey === "COMPLETED:ANIME:10"
-      )
+      const milestonesAfter = mockDb.ActivityLog.filter((l) => l.type === "USER_MILESTONE" && l.metadata?.milestoneKey === "COMPLETED:ANIME:10")
       expect(milestonesAfter).toHaveLength(1)
 
       // Unlocking a badge creates a deduplicated USER_MILESTONE
@@ -1077,18 +920,10 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         name: "First List",
         isPrivate: false,
       })
-      await EleuthiaUsersServ.evaluateBadges(
-        { id: ALICE_ID, permissions: [] },
-        ALICE_ID
-      )
+      await EleuthiaUsersServ.evaluateBadges({ id: ALICE_ID, permissions: [] }, ALICE_ID)
       await flushAsync(40)
 
-      const badgeMilestones = mockDb.ActivityLog.filter(
-        (l) =>
-          l.type === "USER_MILESTONE" &&
-          l.metadata?.milestoneKind === "BADGE" &&
-          l.metadata?.badgeId === 81
-      )
+      const badgeMilestones = mockDb.ActivityLog.filter((l) => l.type === "USER_MILESTONE" && l.metadata?.milestoneKind === "BADGE" && l.metadata?.badgeId === 81)
       expect(badgeMilestones).toHaveLength(1)
     })
 
@@ -1112,14 +947,10 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       })
       await flushAsync(40)
 
-      const summaries = mockDb.ActivityLog.filter(
-        (l) => l.metadata?.summaryKind === "BULK_IMPORT"
-      )
+      const summaries = mockDb.ActivityLog.filter((l) => l.metadata?.summaryKind === "BULK_IMPORT")
       expect(summaries).toHaveLength(1)
       expect(summaries[0].title).toBe("Imported 2 list items")
-      expect(
-        mockDb.ActivityLog.filter((l) => l.type === "LIST_ITEM_ADDED")
-      ).toHaveLength(1)
+      expect(mockDb.ActivityLog.filter((l) => l.type === "LIST_ITEM_ADDED")).toHaveLength(1)
 
       // Connection sync emits ONE CONNECTION_SYNC summary respecting connection privacy
       ActivityServ.recordImportOrSyncSummaryActivity({
@@ -1133,9 +964,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       })
       await flushAsync()
 
-      const syncSummary = mockDb.ActivityLog.find(
-        (l) => l.metadata?.summaryKind === "CONNECTION_SYNC"
-      )
+      const syncSummary = mockDb.ActivityLog.find((l) => l.metadata?.summaryKind === "CONNECTION_SYNC")
       expect(syncSummary).toBeTruthy()
       expect(syncSummary.title).toBe("Synced 5 items from ANILIST")
       expect(syncSummary.isPrivate).toBe(true)
@@ -1152,22 +981,17 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       })
       await flushAsync()
 
-      const recLog = mockDb.ActivityLog.find(
-        (l) => l.type === "RECOMMENDATION_POSTED"
-      )
+      const recLog = mockDb.ActivityLog.find((l) => l.type === "RECOMMENDATION_POSTED")
       expect(recLog).toBeTruthy()
       expect(recLog.mediaId).toBe(101)
       expect(recLog.metadata.targetMediaId).toBe(102)
       expect(recLog.metadata.targetTitle).toBe("Dungeon Meshi")
 
       // CustomList: create, add entry, reorder (MUST NOT log LIST_ITEM_ADDED), update privacy -> syncs logs
-      const { playlist } = await BorealisPlaylistsServ.createPlaylist(
-        ALICE_ID,
-        {
-          name: "Cozy Watchlist",
-          isPrivate: false,
-        }
-      )
+      const { playlist } = await BorealisPlaylistsServ.createPlaylist(ALICE_ID, {
+        name: "Cozy Watchlist",
+        isPrivate: false,
+      })
       await flushAsync()
 
       await BorealisPlaylistsServ.addPlaylistEntry(ALICE_ID, playlist.id, {
@@ -1178,9 +1002,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
 
       const addedEntry = mockDb.CustomListEntry[0]
       const countBeforeReorder = mockDb.ActivityLog.length
-      await BorealisPlaylistsServ.reorderEntries(ALICE_ID, playlist.id, [
-        addedEntry.id,
-      ])
+      await BorealisPlaylistsServ.reorderEntries(ALICE_ID, playlist.id, [addedEntry.id])
       await flushAsync()
       expect(mockDb.ActivityLog.length).toBe(countBeforeReorder) // No bogus reorder log!
 
@@ -1189,9 +1011,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         isPrivate: true,
       })
       await flushAsync()
-      const listLogs = mockDb.ActivityLog.filter(
-        (l) => l.metadata?.customListId === playlist.id
-      )
+      const listLogs = mockDb.ActivityLog.filter((l) => l.metadata?.customListId === playlist.id)
       expect(listLogs.length).toBeGreaterThanOrEqual(2)
       expect(listLogs.every((l) => l.isPrivate === true)).toBe(true)
 
@@ -1209,18 +1029,13 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
       })
 
       const bobPlaylistActivity = await app.handle(
-        new Request(
-          `http://localhost/borealis/playlists/${playlist.id}/activity`,
-          {
-            headers: await authHeaders(BOB_ID),
-          }
-        )
+        new Request(`http://localhost/borealis/playlists/${playlist.id}/activity`, {
+          headers: await authHeaders(BOB_ID),
+        })
       )
       expect(bobPlaylistActivity.status).toBe(200)
       const bobPlJson: ActivityApiResponse = await bobPlaylistActivity.json()
-      expect(bobPlJson.activity.every((a) => a.userId !== CHARLIE_ID)).toBe(
-        true
-      )
+      expect(bobPlJson.activity.every((a) => a.userId !== CHARLIE_ID)).toBe(true)
 
       // Friend privacy sync
       createRow("Friend", {
@@ -1240,9 +1055,7 @@ describe("Eleuthia & Borealis Activity Stream Test Suite (Prisma 8)", () => {
         isPrivate: true,
       })
       await flushAsync(40)
-      const syncedFriendLog = mockDb.ActivityLog.find(
-        (l) => l.type === "FRIEND_ADDED"
-      )
+      const syncedFriendLog = mockDb.ActivityLog.find((l) => l.type === "FRIEND_ADDED")
       expect(syncedFriendLog.isPrivate).toBe(true)
     })
 

@@ -4,9 +4,7 @@ import type { CacheOptions, RedisConfig } from "../types.js"
 /**
  * Fully resolved and normalized cache options with guaranteed defaults.
  */
-export interface ResolvedCacheOptions extends Required<
-  Omit<CacheOptions, "redis" | "logger">
-> {
+export interface ResolvedCacheOptions extends Required<Omit<CacheOptions, "redis" | "logger">> {
   /**
    * Normalized Redis connection configuration.
    */
@@ -35,9 +33,7 @@ export interface ResolvedCacheOptions extends Required<
  * console.log(config.redis.host);
  * ```
  */
-export function resolveCacheOptions(
-  options: CacheOptions = {}
-): ResolvedCacheOptions {
+export function resolveCacheOptions(options: CacheOptions = {}): ResolvedCacheOptions {
   const autoEnv = options.autoEnv ?? true
 
   let redisConfig: RedisConfig = {}
@@ -64,10 +60,7 @@ export function resolveCacheOptions(
     if (!redisConfig.port && envPort) {
       const parsedPort = parseInt(envPort, 10)
       if (Number.isNaN(parsedPort)) {
-        throw new MissingEnvError(
-          ["REDIS_PORT"],
-          `Invalid REDIS_PORT environment variable value: "${envPort}". Expected a number.`
-        )
+        throw new MissingEnvError(["REDIS_PORT"], `Invalid REDIS_PORT environment variable value: "${envPort}". Expected a number.`)
       }
       redisConfig.port = parsedPort
     }
@@ -80,26 +73,17 @@ export function resolveCacheOptions(
     if (redisConfig.db === undefined && envDb) {
       const parsedDb = parseInt(envDb, 10)
       if (Number.isNaN(parsedDb)) {
-        throw new MissingEnvError(
-          ["REDIS_DB"],
-          `Invalid REDIS_DB environment variable value: "${envDb}". Expected an integer.`
-        )
+        throw new MissingEnvError(["REDIS_DB"], `Invalid REDIS_DB environment variable value: "${envDb}". Expected an integer.`)
       }
       redisConfig.db = parsedDb
     }
-    if (
-      redisConfig.tls === undefined &&
-      (envTls === "true" || envTls === "1")
-    ) {
+    if (redisConfig.tls === undefined && (envTls === "true" || envTls === "1")) {
       redisConfig.tls = {}
     }
 
     // If no explicit target was given and REDIS_HOST was not found in env
     if (!hasExplicitTarget && !redisConfig.host) {
-      throw new MissingEnvError(
-        ["REDIS_HOST"],
-        "REDIS_HOST is not defined in environment variables, and no explicit redis config was provided."
-      )
+      throw new MissingEnvError(["REDIS_HOST"], "REDIS_HOST is not defined in environment variables, and no explicit redis config was provided.")
     }
   }
 
@@ -109,17 +93,10 @@ export function resolveCacheOptions(
   }
 
   let defaultTtlSeconds = options.defaultTtlSeconds ?? 300
-  if (
-    options.defaultTtlSeconds === undefined &&
-    autoEnv &&
-    Bun.env["CACHE_DEFAULT_TTL"]
-  ) {
+  if (options.defaultTtlSeconds === undefined && autoEnv && Bun.env["CACHE_DEFAULT_TTL"]) {
     const parsedTtl = parseInt(Bun.env["CACHE_DEFAULT_TTL"], 10)
     if (Number.isNaN(parsedTtl)) {
-      throw new MissingEnvError(
-        ["CACHE_DEFAULT_TTL"],
-        `Invalid CACHE_DEFAULT_TTL environment variable value: "${Bun.env["CACHE_DEFAULT_TTL"]}". Expected a number.`
-      )
+      throw new MissingEnvError(["CACHE_DEFAULT_TTL"], `Invalid CACHE_DEFAULT_TTL environment variable value: "${Bun.env["CACHE_DEFAULT_TTL"]}". Expected a number.`)
     }
     defaultTtlSeconds = parsedTtl
   }

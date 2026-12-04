@@ -1,38 +1,12 @@
 "use client"
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react"
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { useSession } from "@/context/session-context"
 import { elysia } from "@/lib/elysia"
 import { useEncryption } from "@/context/encryption-context"
-import {
-  deriveVaultKey,
-  encryptVaultData,
-  decryptVaultData,
-  encryptVaultObject,
-  decryptVaultObject,
-  setupPinUnlock,
-  unlockWithPin as unlockWithPinCrypto,
-} from "@/lib/pass-crypto"
-import {
-  getPinUnlockRecord,
-  savePinUnlockRecord,
-  deletePinUnlockRecord,
-} from "@/lib/encryption-vault"
-import type {
-  DecryptedCipher,
-  DecryptedCipherData,
-  PassCipherType,
-  PassRepromptType,
-  PassSortOption,
-} from "@NamelessLiberty/akaromi/lib/pass-types"
+import { deriveVaultKey, encryptVaultData, decryptVaultData, encryptVaultObject, decryptVaultObject, setupPinUnlock, unlockWithPin as unlockWithPinCrypto } from "@/lib/pass-crypto"
+import { getPinUnlockRecord, savePinUnlockRecord, deletePinUnlockRecord } from "@/lib/encryption-vault"
+import type { DecryptedCipher, DecryptedCipherData, PassCipherType, PassRepromptType, PassSortOption } from "@NamelessLiberty/akaromi/lib/pass-types"
 import { toast } from "sonner"
 
 export interface PassContextValue {
@@ -50,9 +24,7 @@ export interface PassContextValue {
   setSortOption: (opt: PassSortOption) => void
 
   // Vault Actions
-  unlockVault: (
-    password: string
-  ) => Promise<{ success: boolean; error?: string }>
+  unlockVault: (password: string) => Promise<{ success: boolean; error?: string }>
   unlockWithPin: (pin: string) => Promise<{ success: boolean; error?: string }>
   isPinUnlockAvailable: boolean
   setupPin: (pin: string) => Promise<{ success: boolean; error?: string }>
@@ -68,13 +40,7 @@ export interface PassContextValue {
   setClipboardTimeout: (seconds: number) => void
 
   // Cipher CRUD
-  createCipher: (data: {
-    type: PassCipherType
-    title: string
-    favorite?: boolean
-    reprompt?: PassRepromptType
-    payload: DecryptedCipherData
-  }) => Promise<DecryptedCipher | null>
+  createCipher: (data: { type: PassCipherType; title: string; favorite?: boolean; reprompt?: PassRepromptType; payload: DecryptedCipherData }) => Promise<DecryptedCipher | null>
 
   updateCipher: (
     id: string,
@@ -116,8 +82,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   const [sortOption, setSortOptionState] = useState<PassSortOption>("title_asc")
 
   // PIN state
-  const [isPinUnlockAvailable, setIsPinUnlockAvailable] =
-    useState<boolean>(false)
+  const [isPinUnlockAvailable, setIsPinUnlockAvailable] = useState<boolean>(false)
 
   // Settings
   const [autoLockTimeout, setAutoLockTimeoutState] = useState<number>(15) // 15 mins default
@@ -227,10 +192,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
       for (const c of rawCiphers) {
         try {
           const title = decryptVaultData(c.encryptedTitle, vaultKey)
-          const data = decryptVaultObject<DecryptedCipherData>(
-            c.encryptedData,
-            vaultKey
-          )
+          const data = decryptVaultObject<DecryptedCipherData>(c.encryptedData, vaultKey)
           // Ensure itemType is normalized
           if (!data.itemType) {
             data.itemType = c.type === "SSH_KEY" ? "ssh" : "login"
@@ -335,17 +297,8 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
 
     resetTimer()
 
-    const events = [
-      "mousemove",
-      "keydown",
-      "touchstart",
-      "pointerdown",
-      "click",
-      "scroll",
-    ]
-    events.forEach((ev) =>
-      window.addEventListener(ev, resetTimer, { passive: true })
-    )
+    const events = ["mousemove", "keydown", "touchstart", "pointerdown", "click", "scroll"]
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }))
 
     return () => {
       clearTimeout(timeoutId)
@@ -354,24 +307,19 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   }, [isUnlocked, autoLockTimeout, lockVault])
 
   // PIN Unlock Implementation
-  const unlockWithPin = async (
-    pin: string
-  ): Promise<{ success: boolean; error?: string }> => {
+  const unlockWithPin = async (pin: string): Promise<{ success: boolean; error?: string }> => {
     if (!userId) {
       return { success: false, error: "No active user session" }
     }
 
     try {
-      const failedCount = Number(
-        sessionStorage.getItem(PIN_ATTEMPTS_KEY) || "0"
-      )
+      const failedCount = Number(sessionStorage.getItem(PIN_ATTEMPTS_KEY) || "0")
       if (failedCount >= MAX_PIN_ATTEMPTS) {
         await deletePinUnlockRecord(userId)
         setIsPinUnlockAvailable(false)
         return {
           success: false,
-          error:
-            "Too many failed attempts. PIN unlock disabled. Enter your account password.",
+          error: "Too many failed attempts. PIN unlock disabled. Enter your account password.",
         }
       }
 
@@ -399,8 +347,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
       setVaultKey(derived)
       return { success: true }
     } catch (err: any) {
-      const currentFailed =
-        Number(sessionStorage.getItem(PIN_ATTEMPTS_KEY) || "0") + 1
+      const currentFailed = Number(sessionStorage.getItem(PIN_ATTEMPTS_KEY) || "0") + 1
       sessionStorage.setItem(PIN_ATTEMPTS_KEY, String(currentFailed))
       const remaining = MAX_PIN_ATTEMPTS - currentFailed
 
@@ -409,8 +356,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
         setIsPinUnlockAvailable(false)
         return {
           success: false,
-          error:
-            "Maximum failed attempts exceeded. PIN unlock reset. Please unlock with account password.",
+          error: "Maximum failed attempts exceeded. PIN unlock reset. Please unlock with account password.",
         }
       }
 
@@ -422,9 +368,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   }
 
   // Setup PIN Unlock
-  const setupPin = async (
-    pin: string
-  ): Promise<{ success: boolean; error?: string }> => {
+  const setupPin = async (pin: string): Promise<{ success: boolean; error?: string }> => {
     if (!encryption.secretKey || !userId) {
       return {
         success: false,
@@ -497,21 +441,12 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   }
 
   // Create Cipher
-  const createCipher = async (data: {
-    type: PassCipherType
-    title: string
-    favorite?: boolean
-    reprompt?: PassRepromptType
-    payload: DecryptedCipherData
-  }): Promise<DecryptedCipher | null> => {
+  const createCipher = async (data: { type: PassCipherType; title: string; favorite?: boolean; reprompt?: PassRepromptType; payload: DecryptedCipherData }): Promise<DecryptedCipher | null> => {
     if (!vaultKey) return null
 
     try {
-      const itemSubtype =
-        (data.payload as any).itemType ||
-        (data.type === "SSH_KEY" ? "ssh" : "login")
-      const backendType: PassCipherType =
-        itemSubtype === "ssh" ? "SSH_KEY" : "LOGIN"
+      const itemSubtype = (data.payload as any).itemType || (data.type === "SSH_KEY" ? "ssh" : "login")
+      const backendType: PassCipherType = itemSubtype === "ssh" ? "SSH_KEY" : "LOGIN"
 
       const encryptedTitle = encryptVaultData(data.title, vaultKey)
       const encryptedData = encryptVaultObject(data.payload, vaultKey)
@@ -586,10 +521,8 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
               return {
                 ...item,
                 title: data.title !== undefined ? data.title : item.title,
-                favorite:
-                  data.favorite !== undefined ? data.favorite : item.favorite,
-                reprompt:
-                  data.reprompt !== undefined ? data.reprompt : item.reprompt,
+                favorite: data.favorite !== undefined ? data.favorite : item.favorite,
+                reprompt: data.reprompt !== undefined ? data.reprompt : item.reprompt,
                 data: data.payload !== undefined ? data.payload : item.data,
                 updatedAt: updatedCipher.updatedAt,
               }
@@ -608,10 +541,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
   }
 
   // Delete Cipher (trash or permanent)
-  const deleteCipher = async (
-    id: string,
-    permanent = false
-  ): Promise<boolean> => {
+  const deleteCipher = async (id: string, permanent = false): Promise<boolean> => {
     try {
       const res = await elysia.akaromi.ciphers({ cipherId: id }).delete({
         query: { permanent },
@@ -621,11 +551,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
         if (permanent) {
           setCiphers((prev) => prev.filter((c) => c.id !== id))
         } else {
-          setCiphers((prev) =>
-            prev.map((c) =>
-              c.id === id ? { ...c, deletedAt: new Date().toISOString() } : c
-            )
-          )
+          setCiphers((prev) => prev.map((c) => (c.id === id ? { ...c, deletedAt: new Date().toISOString() } : c)))
         }
         if (selectedCipherId === id) {
           setSelectedCipherId(null)
@@ -653,9 +579,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
       })
 
       if (res?.data?.success) {
-        setCiphers((prev) =>
-          prev.map((c) => (c.id === id ? { ...c, favorite: newFav } : c))
-        )
+        setCiphers((prev) => prev.map((c) => (c.id === id ? { ...c, favorite: newFav } : c)))
         return true
       }
       return false
@@ -674,9 +598,7 @@ export function PassProvider({ children }: { children: React.ReactNode }) {
         })
         .restore.post()
       if (res?.data?.success) {
-        setCiphers((prev) =>
-          prev.map((c) => (c.id === id ? { ...c, deletedAt: null } : c))
-        )
+        setCiphers((prev) => prev.map((c) => (c.id === id ? { ...c, deletedAt: null } : c)))
         toast.success("Item restored from Trash")
         return true
       }

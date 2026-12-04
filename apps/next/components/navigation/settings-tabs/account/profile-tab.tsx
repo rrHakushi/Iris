@@ -3,25 +3,12 @@
 import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
 import { useUser } from "@/context/user-context"
-import {
-  type UserProfileCustomization,
-  type DisplayNameStyle,
-  DEFAULT_PROFILE_CUSTOMIZATION,
-} from "@NamelessLiberty/shared"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "@workspace/ui/components/card"
+import { type UserProfileCustomization, type DisplayNameStyle, DEFAULT_PROFILE_CUSTOMIZATION } from "@NamelessLiberty/shared"
+import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { DisplayNameStyleCard } from "./profile/display-name-style-card"
 import { MarkdownBioEditor } from "./profile/markdown-bio-editor"
 import { AvatarFrameCard } from "./profile/avatar-frame-card"
@@ -32,12 +19,7 @@ import { SocialLinksCard } from "./profile/social-links-card"
 import { PinnedSpotlightCard } from "./profile/pinned-spotlight-card"
 import { BadgeShowcaseCard } from "./profile/badge-showcase-card"
 import { elysia } from "@/lib/elysia"
-import {
-  IconCheck,
-  IconRotate2,
-  IconEye,
-  IconWriting,
-} from "@tabler/icons-react"
+import { IconCheck, IconRotate2, IconEye, IconWriting } from "@tabler/icons-react"
 import { toast } from "sonner"
 
 export interface ProfileTabProps {
@@ -45,20 +27,16 @@ export interface ProfileTabProps {
   setFooterContent?: (content: React.ReactNode) => void
 }
 
-export function ProfileTab({
-  setFooterContent,
-}: ProfileTabProps): React.JSX.Element {
+export function ProfileTab({ setFooterContent }: ProfileTabProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.profile")
   const { user, updateProfile, isLoading } = useUser()
   const initialProfile = user?.profile || DEFAULT_PROFILE_CUSTOMIZATION
 
   // Local draft state initialized with current user profile
-  const [draftProfile, setDraftProfile] =
-    useState<UserProfileCustomization>(initialProfile)
+  const [draftProfile, setDraftProfile] = useState<UserProfileCustomization>(initialProfile)
 
   // Snapshot of saved state to detect dirty state
-  const [savedProfile, setSavedProfile] =
-    useState<UserProfileCustomization>(initialProfile)
+  const [savedProfile, setSavedProfile] = useState<UserProfileCustomization>(initialProfile)
 
   // Staged files to upload on Save Changes
   const [pendingFiles, setPendingFiles] = useState<{
@@ -82,35 +60,19 @@ export function ProfileTab({
   }, [user?.profile])
 
   // Dirty check comparing draftProfile with savedProfile and any staged pending files
-  const isDirty = useMemo(
-    () =>
-      JSON.stringify(draftProfile) !== JSON.stringify(savedProfile) ||
-      Object.keys(pendingFiles).length > 0,
-    [draftProfile, savedProfile, pendingFiles]
-  )
+  const isDirty = useMemo(() => JSON.stringify(draftProfile) !== JSON.stringify(savedProfile) || Object.keys(pendingFiles).length > 0, [draftProfile, savedProfile, pendingFiles])
 
   const username = user?.username || "user"
   const email = user?.email || ""
   const initial = (draftProfile.displayName || username).charAt(0).toUpperCase()
 
   // Handle stage pending file from media cards
-  const handlePendingFile = (
-    assetType:
-      | "avatar"
-      | "banner"
-      | "bannerOverlay"
-      | "nameplate"
-      | "sidebarBanner"
-      | "avatarFrame",
-    file: File | null,
-    previewUrl: string | null
-  ) => {
+  const handlePendingFile = (assetType: "avatar" | "banner" | "bannerOverlay" | "nameplate" | "sidebarBanner" | "avatarFrame", file: File | null, previewUrl: string | null) => {
     setPendingFiles((prev) => ({ ...prev, [assetType]: file }))
     setDraftProfile((prev) => {
       if (assetType === "avatar") return { ...prev, avatarUrl: previewUrl }
       if (assetType === "banner") return { ...prev, bannerUrl: previewUrl }
-      if (assetType === "bannerOverlay")
-        return { ...prev, bannerOverlayUrl: previewUrl }
+      if (assetType === "bannerOverlay") return { ...prev, bannerOverlayUrl: previewUrl }
       if (assetType === "nameplate" || assetType === "sidebarBanner") {
         return {
           ...prev,
@@ -118,8 +80,7 @@ export function ProfileTab({
           sidebarBannerUrl: previewUrl,
         }
       }
-      if (assetType === "avatarFrame")
-        return { ...prev, avatarFrame: previewUrl }
+      if (assetType === "avatarFrame") return { ...prev, avatarFrame: previewUrl }
       return prev
     })
   }
@@ -135,23 +96,16 @@ export function ProfileTab({
       // Process all staged pending files (uploads and deletions)
       for (const [type, file] of Object.entries(pendingFiles)) {
         if (file instanceof File) {
-          const { data, error } = await elysia.eleuthia.users.me.assets.post(
-            { file, assetType: type as any },
-            { fetch: { credentials: "include" } }
-          )
+          const { data, error } = await elysia.eleuthia.users.me.assets.post({ file, assetType: type as any }, { fetch: { credentials: "include" } })
 
           if (error || !data?.url) {
-            const errorMsg =
-              (error as any)?.value?.message ||
-              (error as any)?.message ||
-              t("failedUpload", { type })
+            const errorMsg = (error as any)?.value?.message || (error as any)?.message || t("failedUpload", { type })
             throw new Error(errorMsg)
           }
 
           if (type === "avatar") finalProfile.avatarUrl = data.url
           else if (type === "banner") finalProfile.bannerUrl = data.url
-          else if (type === "bannerOverlay")
-            finalProfile.bannerOverlayUrl = data.url
+          else if (type === "bannerOverlay") finalProfile.bannerOverlayUrl = data.url
           else if (type === "nameplate" || type === "sidebarBanner") {
             finalProfile.nameplateUrl = data.url
             finalProfile.sidebarBannerUrl = data.url
@@ -177,21 +131,11 @@ export function ProfileTab({
             finalProfile.avatarFrame = null
           }
 
-          if (
-            oldUrl &&
-            typeof oldUrl === "string" &&
-            oldUrl.includes("users/")
-          ) {
+          if (oldUrl && typeof oldUrl === "string" && oldUrl.includes("users/")) {
             try {
-              await elysia.eleuthia.users.me.assets.delete(
-                { key: oldUrl },
-                { fetch: { credentials: "include" } }
-              )
+              await elysia.eleuthia.users.me.assets.delete({ key: oldUrl }, { fetch: { credentials: "include" } })
             } catch (delErr) {
-              console.warn(
-                `[Assets] Warning deleting ${type} from RustFS:`,
-                delErr
-              )
+              console.warn(`[Assets] Warning deleting ${type} from RustFS:`, delErr)
             }
           }
         }
@@ -229,36 +173,19 @@ export function ProfileTab({
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
           {isDirty && (
-            <Badge
-              variant="outline"
-              className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400"
-            >
+            <Badge variant="outline" className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400">
               {t("unsavedChanges")}
             </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            isDisabled={!isDirty || isSaving}
-            onPress={handleReset}
-            className="cursor-pointer rounded-xl text-xs"
-          >
+          <Button type="button" variant="ghost" size="sm" isDisabled={!isDirty || isSaving} onPress={handleReset} className="cursor-pointer rounded-xl text-xs">
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             {t("reset")}
           </Button>
 
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            isDisabled={!isDirty || isSaving}
-            onPress={handleSave}
-            className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs"
-          >
+          <Button type="button" variant="default" size="sm" isDisabled={!isDirty || isSaving} onPress={handleSave} className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs">
             {isSaving ? (
               <>
                 <Spinner className="size-3.5" />
@@ -278,15 +205,7 @@ export function ProfileTab({
     return () => {
       setFooterContent(null)
     }
-  }, [
-    isDirty,
-    isSaving,
-    draftProfile,
-    savedProfile,
-    pendingFiles,
-    setFooterContent,
-    t,
-  ])
+  }, [isDirty, isSaving, draftProfile, savedProfile, pendingFiles, setFooterContent, t])
 
   return (
     <div className="relative w-full animate-in space-y-6 pb-10 duration-200 fade-in-50">
@@ -297,21 +216,13 @@ export function ProfileTab({
           {/* Card 1: Display Name, Pronouns, Status & Effects */}
           <DisplayNameStyleCard
             displayName={draftProfile.displayName || ""}
-            onDisplayNameChange={(displayName) =>
-              setDraftProfile((prev) => ({ ...prev, displayName }))
-            }
+            onDisplayNameChange={(displayName) => setDraftProfile((prev) => ({ ...prev, displayName }))}
             pronouns={draftProfile.pronouns || ""}
-            onPronounsChange={(pronouns) =>
-              setDraftProfile((prev) => ({ ...prev, pronouns }))
-            }
+            onPronounsChange={(pronouns) => setDraftProfile((prev) => ({ ...prev, pronouns }))}
             statusText={draftProfile.statusText || ""}
-            onStatusTextChange={(statusText) =>
-              setDraftProfile((prev) => ({ ...prev, statusText }))
-            }
+            onStatusTextChange={(statusText) => setDraftProfile((prev) => ({ ...prev, statusText }))}
             style={draftProfile.displayNameStyle || {}}
-            onStyleChange={(displayNameStyle: DisplayNameStyle) =>
-              setDraftProfile((prev) => ({ ...prev, displayNameStyle }))
-            }
+            onStyleChange={(displayNameStyle: DisplayNameStyle) => setDraftProfile((prev) => ({ ...prev, displayNameStyle }))}
             username={username}
             disabled={isLoading || isSaving}
           />
@@ -325,14 +236,7 @@ export function ProfileTab({
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <MarkdownBioEditor
-                value={draftProfile.bio || ""}
-                onChange={(bio) =>
-                  setDraftProfile((prev) => ({ ...prev, bio }))
-                }
-                maxLength={500}
-                disabled={isLoading || isSaving}
-              />
+              <MarkdownBioEditor value={draftProfile.bio || ""} onChange={(bio) => setDraftProfile((prev) => ({ ...prev, bio }))} maxLength={500} disabled={isLoading || isSaving} />
             </CardContent>
           </Card>
 
@@ -341,12 +245,8 @@ export function ProfileTab({
             avatarUrl={draftProfile.avatarUrl}
             avatarFrame={draftProfile.avatarFrame}
             fallbackInitial={initial}
-            onPendingAvatarChange={(file, previewUrl) =>
-              handlePendingFile("avatar", file, previewUrl)
-            }
-            onPendingFrameChange={(file, previewUrl) =>
-              handlePendingFile("avatarFrame", file, previewUrl)
-            }
+            onPendingAvatarChange={(file, previewUrl) => handlePendingFile("avatar", file, previewUrl)}
+            onPendingFrameChange={(file, previewUrl) => handlePendingFile("avatarFrame", file, previewUrl)}
             disabled={isLoading || isSaving}
           />
 
@@ -354,90 +254,47 @@ export function ProfileTab({
           <BannerNameplateCard
             bannerUrl={draftProfile.bannerUrl}
             bannerOverlayUrl={draftProfile.bannerOverlayUrl}
-            nameplateUrl={
-              draftProfile.nameplateUrl || draftProfile.sidebarBannerUrl
-            }
-            onPendingBannerChange={(file, previewUrl) =>
-              handlePendingFile("banner", file, previewUrl)
-            }
-            onPendingOverlayChange={(file, previewUrl) =>
-              handlePendingFile("bannerOverlay", file, previewUrl)
-            }
-            onPendingNameplateChange={(file, previewUrl) =>
-              handlePendingFile("nameplate", file, previewUrl)
-            }
+            nameplateUrl={draftProfile.nameplateUrl || draftProfile.sidebarBannerUrl}
+            onPendingBannerChange={(file, previewUrl) => handlePendingFile("banner", file, previewUrl)}
+            onPendingOverlayChange={(file, previewUrl) => handlePendingFile("bannerOverlay", file, previewUrl)}
+            onPendingNameplateChange={(file, previewUrl) => handlePendingFile("nameplate", file, previewUrl)}
             disabled={isLoading || isSaving}
           />
 
           {/* Card 7: Visual Theme & Accent Colors */}
-          <VisualThemeCard
-            accentColor={draftProfile.accentColor}
-            onAccentColorChange={(accentColor) =>
-              setDraftProfile((prev) => ({ ...prev, accentColor }))
-            }
-            disabled={isLoading || isSaving}
-          />
+          <VisualThemeCard accentColor={draftProfile.accentColor} onAccentColorChange={(accentColor) => setDraftProfile((prev) => ({ ...prev, accentColor }))} disabled={isLoading || isSaving} />
 
           {/* Card 8: Profile Badges Showcase */}
           <BadgeShowcaseCard
             unlockedBadgeIds={user?.badges || []}
             showcaseBadgeIds={draftProfile.showcaseBadgeIds || []}
-            onShowcaseBadgeIdsChange={(showcaseBadgeIds) =>
-              setDraftProfile((prev) => ({ ...prev, showcaseBadgeIds }))
-            }
+            onShowcaseBadgeIdsChange={(showcaseBadgeIds) => setDraftProfile((prev) => ({ ...prev, showcaseBadgeIds }))}
             disabled={isLoading || isSaving}
           />
 
           {/* Card 9: Social & External Links */}
-          <SocialLinksCard
-            socialLinks={draftProfile.socialLinks || []}
-            onChange={(socialLinks) =>
-              setDraftProfile((prev) => ({ ...prev, socialLinks }))
-            }
-            disabled={isLoading || isSaving}
-          />
+          <SocialLinksCard socialLinks={draftProfile.socialLinks || []} onChange={(socialLinks) => setDraftProfile((prev) => ({ ...prev, socialLinks }))} disabled={isLoading || isSaving} />
 
           {/* Card 10: Pinned Spotlight Showcase */}
-          <PinnedSpotlightCard
-            spotlight={draftProfile.pinnedSpotlight}
-            onChange={(pinnedSpotlight) =>
-              setDraftProfile((prev) => ({ ...prev, pinnedSpotlight }))
-            }
-            disabled={isLoading || isSaving}
-          />
+          <PinnedSpotlightCard spotlight={draftProfile.pinnedSpotlight} onChange={(pinnedSpotlight) => setDraftProfile((prev) => ({ ...prev, pinnedSpotlight }))} disabled={isLoading || isSaving} />
         </div>
 
         {/* Right Column: Pinned Live Preview (Desktop) */}
         <div className="sticky top-0 hidden xl:col-span-5 xl:block 2xl:col-span-4">
-          <ProfilePreviewCard
-            profile={draftProfile}
-            username={username}
-            userId={user?.id}
-            email={email}
-          />
+          <ProfilePreviewCard profile={draftProfile} username={username} userId={user?.id} email={email} />
         </div>
       </div>
 
       {/* Mobile Floating Action Button (FAB) to open Preview Modal */}
       <div className="fixed end-6 bottom-18 z-40 xl:hidden">
-        <Button
-          type="button"
-          variant="default"
-          size="sm"
-          onPress={() => setMobilePreviewOpen(true)}
-          className="h-10 cursor-pointer gap-2 rounded-full bg-primary px-4 font-bold text-primary-foreground shadow-xl"
-        >
+        <Button type="button" variant="default" size="sm" onPress={() => setMobilePreviewOpen(true)} className="h-10 cursor-pointer gap-2 rounded-full bg-primary px-4 font-bold text-primary-foreground shadow-xl">
           <IconEye className="size-4" />
           <span>{t("preview")}</span>
         </Button>
       </div>
 
       {/* Mobile Preview Dialog */}
-      <Dialog
-        isOpen={mobilePreviewOpen}
-        onOpenChange={setMobilePreviewOpen}
-        className="rounded-3xl border border-border/80 bg-background/95 p-4 backdrop-blur-xl sm:max-w-md"
-      >
+      <Dialog isOpen={mobilePreviewOpen} onOpenChange={setMobilePreviewOpen} className="rounded-3xl border border-border/80 bg-background/95 p-4 backdrop-blur-xl sm:max-w-md">
         <DialogHeader className="pb-2">
           <DialogTitle className="flex items-center gap-2 text-sm font-bold">
             <IconEye className="size-4 text-primary" />
@@ -445,12 +302,7 @@ export function ProfileTab({
           </DialogTitle>
         </DialogHeader>
         <div className="pt-2">
-          <ProfilePreviewCard
-            profile={draftProfile}
-            username={username}
-            userId={user?.id}
-            email={email}
-          />
+          <ProfilePreviewCard profile={draftProfile} username={username} userId={user?.id} email={email} />
         </div>
       </Dialog>
     </div>

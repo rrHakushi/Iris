@@ -1,13 +1,5 @@
 import crypto from "node:crypto"
-import {
-  ActionRowBuilder,
-  AutocompleteInteraction,
-  ButtonBuilder,
-  ButtonStyle,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-} from "discord.js"
+import { ActionRowBuilder, AutocompleteInteraction, ButtonBuilder, ButtonStyle, ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from "discord.js"
 import { and } from "@NamelessLiberty/db"
 import { getSupportedProviders } from "@NamelessLiberty/connections"
 import { SubCommand } from "../../structures/SubCommand"
@@ -31,49 +23,26 @@ Generate a unique, expiring URL to connect Discord or other Eleuthia integration
   }
 
   private async getDiscordConnection(discordUserId: string) {
-    return this.client.prisma.orm.public.Connection.where((c) =>
-      and(
-        c.provider.eq("DISCORD"),
-        c.externalId.eq(discordUserId),
-        c.status.eq("CONNECTED")
-      )
-    ).first()
+    return this.client.prisma.orm.public.Connection.where((c) => and(c.provider.eq("DISCORD"), c.externalId.eq(discordUserId), c.status.eq("CONNECTED"))).first()
   }
 
-  public async autoComplete(
-    interaction: AutocompleteInteraction
-  ): Promise<void> {
+  public async autoComplete(interaction: AutocompleteInteraction): Promise<void> {
     const focusedValue = interaction.options.getFocused().toLowerCase().trim()
     const discordConn = await this.getDiscordConnection(interaction.user.id)
 
     if (!discordConn) {
-      const choices = [{ name: "Discord", value: "DISCORD" }].filter(
-        (c) =>
-          !focusedValue ||
-          c.name.toLowerCase().includes(focusedValue) ||
-          c.value.toLowerCase().includes(focusedValue)
-      )
+      const choices = [{ name: "Discord", value: "DISCORD" }].filter((c) => !focusedValue || c.name.toLowerCase().includes(focusedValue) || c.value.toLowerCase().includes(focusedValue))
       await interaction.respond(choices)
       return
     }
 
-    const userConnections =
-      await this.client.prisma.orm.public.Connection.where((c) =>
-        and(c.userId.eq(discordConn.userId), c.status.eq("CONNECTED"))
-      ).all()
+    const userConnections = await this.client.prisma.orm.public.Connection.where((c) => and(c.userId.eq(discordConn.userId), c.status.eq("CONNECTED"))).all()
 
-    const connectedProviders = new Set(
-      userConnections.map((c) => c.provider.toUpperCase())
-    )
+    const connectedProviders = new Set(userConnections.map((c) => c.provider.toUpperCase()))
 
     const available = getSupportedProviders()
       .filter((p) => !connectedProviders.has(p.provider.toUpperCase()))
-      .filter(
-        (p) =>
-          !focusedValue ||
-          p.name.toLowerCase().includes(focusedValue) ||
-          p.provider.toLowerCase().includes(focusedValue)
-      )
+      .filter((p) => !focusedValue || p.name.toLowerCase().includes(focusedValue) || p.provider.toLowerCase().includes(focusedValue))
       .slice(0, 25)
       .map((p) => ({
         name: p.name,
@@ -83,18 +52,14 @@ Generate a unique, expiring URL to connect Discord or other Eleuthia integration
     await interaction.respond(available)
   }
 
-  public async slashCommandExecute(
-    interaction: ChatInputCommandInteraction
-  ): Promise<void> {
+  public async slashCommandExecute(interaction: ChatInputCommandInteraction): Promise<void> {
     const baseUrl = process.env.NEXT_PUBLIC_URL?.replace(/\/+$/, "")
 
     if (!baseUrl) {
       const errorEmbed = new EmbedBuilder()
         .setColor("Red")
         .setTitle("Configuration Error")
-        .setDescription(
-          "Eleuthia connection URL is not configured (`NEXT_PUBLIC_URL` is missing)."
-        )
+        .setDescription("Eleuthia connection URL is not configured (`NEXT_PUBLIC_URL` is missing).")
         .setTimestamp()
         .setFooter({
           text: `Requested by ${interaction.user.username}`,
@@ -108,10 +73,7 @@ Generate a unique, expiring URL to connect Discord or other Eleuthia integration
       return
     }
 
-    const requestedProvider = interaction.options
-      .getString("provider")
-      ?.trim()
-      .toUpperCase()
+    const requestedProvider = interaction.options.getString("provider")?.trim().toUpperCase()
     const discordConn = await this.getDiscordConnection(interaction.user.id)
 
     // Not yet linked to Eleuthia -> only Discord connection is allowed
@@ -120,9 +82,7 @@ Generate a unique, expiring URL to connect Discord or other Eleuthia integration
         const errorEmbed = new EmbedBuilder()
           .setColor("Red")
           .setTitle("Discord Not Connected")
-          .setDescription(
-            "You need to connect your Discord account to Eleuthia first before linking other services. Run `/eleuthia connect` without a provider (or choose **Discord**)."
-          )
+          .setDescription("You need to connect your Discord account to Eleuthia first before linking other services. Run `/eleuthia connect` without a provider (or choose **Discord**).")
           .setTimestamp()
           .setFooter({
             text: `Requested by ${interaction.user.username}`,
@@ -153,21 +113,14 @@ Generate a unique, expiring URL to connect Discord or other Eleuthia integration
       const embed = new EmbedBuilder()
         .setColor(0x5865f2)
         .setTitle("Connect Discord to Eleuthia")
-        .setDescription(
-          `Click the button below to link your Discord account (**${interaction.user.username}**) to your Eleuthia account.\n\n⏳ This unique link expires <t:${expiresAt}:R>.`
-        )
+        .setDescription(`Click the button below to link your Discord account (**${interaction.user.username}**) to your Eleuthia account.\n\n⏳ This unique link expires <t:${expiresAt}:R>.`)
         .setTimestamp()
         .setFooter({
           text: `Requested by ${interaction.user.username}`,
           iconURL: interaction.user.displayAvatarURL(),
         })
 
-      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder()
-          .setLabel("Connect to Eleuthia")
-          .setStyle(ButtonStyle.Link)
-          .setURL(connectUrl)
-      )
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setLabel("Connect to Eleuthia").setStyle(ButtonStyle.Link).setURL(connectUrl))
 
       await interaction.reply({
         embeds: [embed],
@@ -183,21 +136,14 @@ Generate a unique, expiring URL to connect Discord or other Eleuthia integration
       const embed = new EmbedBuilder()
         .setColor(0x57f287)
         .setTitle("Already Connected to Eleuthia")
-        .setDescription(
-          `Your Discord account (**${interaction.user.username}**) is already linked to Eleuthia.\n\nUse \`/eleuthia connect provider:<service>\` to link another integration, or manage your connections below.`
-        )
+        .setDescription(`Your Discord account (**${interaction.user.username}**) is already linked to Eleuthia.\n\nUse \`/eleuthia connect provider:<service>\` to link another integration, or manage your connections below.`)
         .setTimestamp()
         .setFooter({
           text: `Requested by ${interaction.user.username}`,
           iconURL: interaction.user.displayAvatarURL(),
         })
 
-      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder()
-          .setLabel("Manage Connections")
-          .setStyle(ButtonStyle.Link)
-          .setURL(settingsUrl)
-      )
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setLabel("Manage Connections").setStyle(ButtonStyle.Link).setURL(settingsUrl))
 
       await interaction.reply({
         embeds: [embed],
@@ -207,17 +153,13 @@ Generate a unique, expiring URL to connect Discord or other Eleuthia integration
       return
     }
 
-    const providerMeta = getSupportedProviders().find(
-      (p) => p.provider.toUpperCase() === requestedProvider
-    )
+    const providerMeta = getSupportedProviders().find((p) => p.provider.toUpperCase() === requestedProvider)
 
     if (!providerMeta) {
       const errorEmbed = new EmbedBuilder()
         .setColor("Red")
         .setTitle("Unknown Provider")
-        .setDescription(
-          `\`${requestedProvider}\` is not a supported Eleuthia connection provider.`
-        )
+        .setDescription(`\`${requestedProvider}\` is not a supported Eleuthia connection provider.`)
         .setTimestamp()
         .setFooter({
           text: `Requested by ${interaction.user.username}`,
@@ -231,35 +173,21 @@ Generate a unique, expiring URL to connect Discord or other Eleuthia integration
       return
     }
 
-    const existingTarget = await this.client.prisma.orm.public.Connection.where(
-      (c) =>
-        and(
-          c.userId.eq(discordConn.userId),
-          c.provider.eq(providerMeta.provider),
-          c.status.eq("CONNECTED")
-        )
-    ).first()
+    const existingTarget = await this.client.prisma.orm.public.Connection.where((c) => and(c.userId.eq(discordConn.userId), c.provider.eq(providerMeta.provider), c.status.eq("CONNECTED"))).first()
 
     if (existingTarget) {
       const settingsUrl = `${baseUrl}/?tab=connections`
       const embed = new EmbedBuilder()
         .setColor(0x57f287)
         .setTitle(`${providerMeta.name} Already Connected`)
-        .setDescription(
-          `**${providerMeta.name}** is already connected to your Eleuthia account. Manage it in your Connections settings or use \`/eleuthia disconnect\`.`
-        )
+        .setDescription(`**${providerMeta.name}** is already connected to your Eleuthia account. Manage it in your Connections settings or use \`/eleuthia disconnect\`.`)
         .setTimestamp()
         .setFooter({
           text: `Requested by ${interaction.user.username}`,
           iconURL: interaction.user.displayAvatarURL(),
         })
 
-      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder()
-          .setLabel("Manage Connections")
-          .setStyle(ButtonStyle.Link)
-          .setURL(settingsUrl)
-      )
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setLabel("Manage Connections").setStyle(ButtonStyle.Link).setURL(settingsUrl))
 
       await interaction.reply({
         embeds: [embed],
@@ -282,9 +210,7 @@ Generate a unique, expiring URL to connect Discord or other Eleuthia integration
       ttlSeconds
     )
 
-    const connectUrl = providerMeta.capabilities.supportsOAuth
-      ? `${baseUrl}/eleuthia/connect/${providerMeta.provider.toLowerCase()}?token=${encodeURIComponent(token)}`
-      : `${baseUrl}/?tab=connections`
+    const connectUrl = providerMeta.capabilities.supportsOAuth ? `${baseUrl}/eleuthia/connect/${providerMeta.provider.toLowerCase()}?token=${encodeURIComponent(token)}` : `${baseUrl}/?tab=connections`
 
     const embed = new EmbedBuilder()
       .setColor(0x5865f2)
@@ -300,12 +226,7 @@ Generate a unique, expiring URL to connect Discord or other Eleuthia integration
         iconURL: interaction.user.displayAvatarURL(),
       })
 
-    const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder()
-        .setLabel(`Connect ${providerMeta.name}`)
-        .setStyle(ButtonStyle.Link)
-        .setURL(connectUrl)
-    )
+    const row = new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setLabel(`Connect ${providerMeta.name}`).setStyle(ButtonStyle.Link).setURL(connectUrl))
 
     await interaction.reply({
       embeds: [embed],

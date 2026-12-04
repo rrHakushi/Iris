@@ -1,16 +1,7 @@
 import type { Metadata } from "next"
 
-export function buildBorealisDetailMetadata({
-  title,
-  description,
-  image,
-}: {
-  title: string
-  description: string
-  image?: string | null
-}): Metadata {
-  const cleanImage =
-    typeof image === "string" && image.trim() ? image.trim() : null
+export function buildBorealisDetailMetadata({ title, description, image }: { title: string; description: string; image?: string | null }): Metadata {
+  const cleanImage = typeof image === "string" && image.trim() ? image.trim() : null
 
   return {
     title,

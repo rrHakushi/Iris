@@ -15,12 +15,7 @@ export class AkaromiEncryptionService extends BaseService {
    */
   public async getEncryptionKeys(userId: string) {
     // Step 1: Fetch user key material and password hash fallback from PostgreSQL
-    const user = await prisma.orm.public.User.select(
-      "id",
-      "publicKey",
-      "encryptedPrivateKey",
-      "passwordHash"
-    ).first({ id: userId })
+    const user = await prisma.orm.public.User.select("id", "publicKey", "encryptedPrivateKey", "passwordHash").first({ id: userId })
 
     if (!user) {
       throw new NotFound("User not found.")

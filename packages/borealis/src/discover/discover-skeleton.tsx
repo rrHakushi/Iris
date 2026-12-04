@@ -32,10 +32,7 @@ export function DiscoverSkeleton() {
       {/* Media Grid Skeleton */}
       <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-4">
         {Array.from({ length: 24 }).map((_, i) => (
-          <div
-            key={i}
-            className="border-frost bg-frost flex flex-col gap-2 rounded-2xl border p-2 shadow-xs backdrop-blur-md"
-          >
+          <div key={i} className="border-frost bg-frost flex flex-col gap-2 rounded-2xl border p-2 shadow-xs backdrop-blur-md">
             <Skeleton className="aspect-[2/3] w-full rounded-xl" />
             <Skeleton className="h-4 w-3/4 rounded-md" />
             <Skeleton className="h-3 w-full rounded-md" />

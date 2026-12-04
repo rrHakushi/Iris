@@ -67,9 +67,7 @@ function makeId(): string {
 function isElysiaUrl(inputUrl: string): boolean {
   try {
     const parsed = new URL(inputUrl, window.location.origin)
-    return (
-      parsed.pathname === "/elysia" || parsed.pathname.startsWith("/elysia/")
-    )
+    return parsed.pathname === "/elysia" || parsed.pathname.startsWith("/elysia/")
   } catch {
     return inputUrl.includes("/elysia/")
   }
@@ -84,9 +82,7 @@ function getPathAndQuery(inputUrl: string): string {
   }
 }
 
-function headersToRecord(
-  headers?: HeadersInit | Headers
-): Record<string, string> {
+function headersToRecord(headers?: HeadersInit | Headers): Record<string, string> {
   const out: Record<string, string> = {}
   if (!headers) return out
   try {
@@ -131,9 +127,7 @@ function addNetworkEntry(entry: NetworkLogEntry) {
 function updateNetworkEntry(id: string, patch: Partial<NetworkLogEntry>) {
   state = {
     ...state,
-    network: state.network.map((item) =>
-      item.id === id ? { ...item, ...patch } : item
-    ),
+    network: state.network.map((item) => (item.id === id ? { ...item, ...patch } : item)),
   }
   notify()
 }
@@ -156,9 +150,7 @@ export function clearConsoleLogs() {
   notify()
 }
 
-export async function replayNetworkRequest(
-  entry: NetworkLogEntry
-): Promise<void> {
+export async function replayNetworkRequest(entry: NetworkLogEntry): Promise<void> {
   const fetchFn = window.fetch.bind(window)
   const headers = new Headers(entry.requestHeaders)
   headers.delete("content-length")
@@ -166,10 +158,7 @@ export async function replayNetworkRequest(
   await fetchFn(entry.url, {
     method: entry.method,
     headers,
-    body:
-      entry.method !== "GET" && entry.method !== "HEAD" && entry.requestBody
-        ? entry.requestBody
-        : undefined,
+    body: entry.method !== "GET" && entry.method !== "HEAD" && entry.requestBody ? entry.requestBody : undefined,
     credentials: "include",
   })
 }
@@ -192,24 +181,14 @@ export function initDevInterceptors() {
 
   // 1. Intercept window.fetch for /elysia/* API calls only
   originalFetch = window.fetch.bind(window)
-  const interceptedFetch = async (
-    input: RequestInfo | URL,
-    init?: RequestInit
-  ) => {
-    const urlStr =
-      typeof input === "string"
-        ? input
-        : input instanceof URL
-          ? input.toString()
-          : input.url
+  const interceptedFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const urlStr = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url
 
     if (!isElysiaUrl(urlStr)) {
       return originalFetch!(input, init)
     }
 
-    const method = (
-      init?.method || (input instanceof Request ? input.method : "GET")
-    ).toUpperCase()
+    const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase()
 
     const reqHeaders = {
       ...(input instanceof Request ? headersToRecord(input.headers) : {}),
@@ -328,10 +307,7 @@ export function initDevInterceptors() {
       timestamp: Date.now(),
       message: event.message || "Uncaught Error",
       args: [event.message || "Uncaught Error"],
-      stack:
-        event.error instanceof Error
-          ? event.error.stack
-          : `${event.filename}:${event.lineno}:${event.colno}`,
+      stack: event.error instanceof Error ? event.error.stack : `${event.filename}:${event.lineno}:${event.colno}`,
     })
   })
 

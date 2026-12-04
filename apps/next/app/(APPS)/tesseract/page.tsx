@@ -1,11 +1,7 @@
 "use client"
 
 import React from "react"
-import {
-  SharedByOthersPanel,
-  SharedByYouPanel,
-  ShelfApprovalDialog,
-} from "@NamelessLiberty/tesseract"
+import { SharedByOthersPanel, SharedByYouPanel, ShelfApprovalDialog } from "@NamelessLiberty/tesseract"
 
 export default function TesseractPage() {
   return (

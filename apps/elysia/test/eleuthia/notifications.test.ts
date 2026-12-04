@@ -28,8 +28,7 @@ interface MockNotification {
   priority: "LOW" | "NORMAL" | "HIGH" | "URGENT"
   isRead: boolean
   readAt: Date | null
-  actionStatus:
-    "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED" | null
+  actionStatus: "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED" | null
   actionPayload: Record<string, string | number | boolean | null> | null
   actionHandler: string | null
   encryptedKey: string
@@ -70,46 +69,17 @@ function setupPrismaMock() {
   mockNotifications = []
 
   // Mock User findUnique
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock Notification findUnique
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).notification!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).notification!.findUnique = async ({ where }) => {
     return mockNotifications.find((n) => n.id === where.id) ?? null
   }
 
   // Mock Notification findMany
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).notification!.findMany = async ({
-    where,
-    orderBy,
-    skip = 0,
-    take = 10,
-  }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).notification!.findMany = async ({ where, orderBy, skip = 0, take = 10 }) => {
     let filtered = mockNotifications.filter((n) => {
       if (where.userId && n.userId !== where.userId) return false
       if (where.isRead !== undefined && n.isRead !== where.isRead) return false
@@ -121,28 +91,16 @@ function setupPrismaMock() {
     })
 
     if (orderBy?.createdAt === "desc") {
-      filtered = filtered.sort(
-        (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-      )
+      filtered = filtered.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     } else if (orderBy?.createdAt === "asc") {
-      filtered = filtered.sort(
-        (a, b) => a.createdAt.getTime() - b.createdAt.getTime()
-      )
+      filtered = filtered.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
     }
 
     return filtered.slice(skip, skip + take)
   }
 
   // Mock Notification count
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).notification!.count = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).notification!.count = async ({ where }) => {
     return mockNotifications.filter((n) => {
       if (where.userId && n.userId !== where.userId) return false
       if (where.isRead !== undefined && n.isRead !== where.isRead) return false
@@ -155,15 +113,7 @@ function setupPrismaMock() {
   }
 
   // Mock Notification create
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).notification!.create = async ({ data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).notification!.create = async ({ data }) => {
     const item: MockNotification = {
       id: `notif-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       userId: data.userId,
@@ -187,38 +137,21 @@ function setupPrismaMock() {
   }
 
   // Mock Notification update
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).notification!.update = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).notification!.update = async ({ where, data }) => {
     const item = mockNotifications.find((n) => n.id === where.id)
     if (!item) throw new Error("Notification not found")
 
     if (data.isRead !== undefined) item.isRead = data.isRead
     if (data.readAt !== undefined) item.readAt = data.readAt
     if (data.actionStatus !== undefined) item.actionStatus = data.actionStatus
-    if (data.actionPayload !== undefined)
-      item.actionPayload = data.actionPayload
+    if (data.actionPayload !== undefined) item.actionPayload = data.actionPayload
     item.updatedAt = new Date()
 
     return item
   }
 
   // Mock Notification updateMany
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).notification!.updateMany = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).notification!.updateMany = async ({ where, data }) => {
     let count = 0
     for (const item of mockNotifications) {
       if (where.userId && item.userId !== where.userId) continue
@@ -233,15 +166,7 @@ function setupPrismaMock() {
   }
 
   // Mock Notification delete
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).notification!.delete = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).notification!.delete = async ({ where }) => {
     const idx = mockNotifications.findIndex((n) => n.id === where.id)
     if (idx === -1) throw new Error("Notification not found")
     const [deleted] = mockNotifications.splice(idx, 1)
@@ -249,15 +174,7 @@ function setupPrismaMock() {
   }
 
   // Mock Notification deleteMany
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).notification!.deleteMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).notification!.deleteMany = async ({ where }) => {
     let count = 0
     mockNotifications = mockNotifications.filter((n) => {
       if (where.userId && n.userId !== where.userId) return true
@@ -349,10 +266,7 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
         metadata: { ip: "192.168.1.1", userAgent: "BunTest" },
       }
 
-      const encrypted = EleuthiaNotificationsServ.encryptNotificationPayload(
-        payload,
-        mockUsers[0]!.publicKey
-      )
+      const encrypted = EleuthiaNotificationsServ.encryptNotificationPayload(payload, mockUsers[0]!.publicKey)
 
       expect(typeof encrypted.encryptedKey).toBe("string")
       expect(encrypted.encryptedKey.length).toBeGreaterThan(0)
@@ -364,17 +278,11 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       expect(parts[1]!.length).toBe(32) // 16-byte AuthTag in hex = 32 chars
 
       // Decrypt using Alice's RSA private key
-      const decrypted = EleuthiaNotificationsServ.decryptNotificationPayload(
-        encrypted.encryptedKey,
-        encrypted.encryptedData,
-        aliceKeyPair.privateKey
-      )
+      const decrypted = EleuthiaNotificationsServ.decryptNotificationPayload(encrypted.encryptedKey, encrypted.encryptedData, aliceKeyPair.privateKey)
 
       expect(decrypted).toEqual(payload)
       expect(decrypted.title).toBe("Security Alert: New Sign-in")
-      expect(decrypted.body).toBe(
-        "A new session was authenticated from Tokyo, Japan."
-      )
+      expect(decrypted.body).toBe("A new session was authenticated from Tokyo, Japan.")
     })
 
     it("encrypts payload using ephemeral key pair when recipient has no public key configured", () => {
@@ -384,10 +292,7 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       }
 
       // No recipient public key provided
-      const encrypted = EleuthiaNotificationsServ.encryptNotificationPayload(
-        payload,
-        null
-      )
+      const encrypted = EleuthiaNotificationsServ.encryptNotificationPayload(payload, null)
 
       expect(typeof encrypted.encryptedKey).toBe("string")
       expect(typeof encrypted.encryptedData).toBe("string")
@@ -397,10 +302,7 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
 
     it("fails to decrypt if secret key does not match encapsulation public key", () => {
       const payload = { title: "Top Secret Notification" }
-      const encrypted = EleuthiaNotificationsServ.encryptNotificationPayload(
-        payload,
-        mockUsers[0]!.publicKey
-      )
+      const encrypted = EleuthiaNotificationsServ.encryptNotificationPayload(payload, mockUsers[0]!.publicKey)
 
       // Generate a different keypair (Bob's keys)
       const bobKeyPair = crypto.generateKeyPairSync("rsa", {
@@ -410,24 +312,14 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       })
 
       expect(() => {
-        EleuthiaNotificationsServ.decryptNotificationPayload(
-          encrypted.encryptedKey,
-          encrypted.encryptedData,
-          bobKeyPair.privateKey
-        )
+        EleuthiaNotificationsServ.decryptNotificationPayload(encrypted.encryptedKey, encrypted.encryptedData, bobKeyPair.privateKey)
       }).toThrow()
     })
 
     it("fails to decrypt if encryptedData is corrupted or has invalid format", () => {
       expect(() => {
-        EleuthiaNotificationsServ.decryptNotificationPayload(
-          "bad-key",
-          "invalid-encrypted-data",
-          aliceKeyPair.privateKey
-        )
-      }).toThrow(
-        "Invalid encrypted notification format (expected iv:authTag:cipher)"
-      )
+        EleuthiaNotificationsServ.decryptNotificationPayload("bad-key", "invalid-encrypted-data", aliceKeyPair.privateKey)
+      }).toThrow("Invalid encrypted notification format (expected iv:authTag:cipher)")
     })
 
     it("creates notification via service helper and persists encrypted fields", async () => {
@@ -453,11 +345,7 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       expect(created.encryptedData).toBeDefined()
 
       // Verify that Alice can decrypt it
-      const decrypted = EleuthiaNotificationsServ.decryptNotificationPayload(
-        created.encryptedKey,
-        created.encryptedData,
-        aliceKeyPair.privateKey
-      )
+      const decrypted = EleuthiaNotificationsServ.decryptNotificationPayload(created.encryptedKey, created.encryptedData, aliceKeyPair.privateKey)
       expect(decrypted.title).toBe("Friend Request")
       expect(decrypted.body).toBe("Bob sent you a friend request")
     })
@@ -621,13 +509,10 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/notifications?app=IRIS&priority=URGENT&category=security",
-          {
-            method: "GET",
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/notifications?app=IRIS&priority=URGENT&category=security", {
+          method: "GET",
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const json = await res.json()
@@ -951,13 +836,10 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
 
     it("fails (404) when notification ID does not exist", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/notifications/non-existent-id/read",
-          {
-            method: "POST",
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/notifications/non-existent-id/read", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(404)
     })
@@ -971,13 +853,10 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/notifications/${bobsNotif.id}/read`,
-          {
-            method: "POST",
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request(`http://localhost/eleuthia/notifications/${bobsNotif.id}/read`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(404)
     })
@@ -997,13 +876,10 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/notifications/${notif1.id}/read`,
-          {
-            method: "POST",
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request(`http://localhost/eleuthia/notifications/${notif1.id}/read`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const json = await res.json()
@@ -1015,13 +891,10 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
 
       // Idempotency: calling again maintains read status
       const res2 = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/notifications/${notif1.id}/read`,
-          {
-            method: "POST",
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request(`http://localhost/eleuthia/notifications/${notif1.id}/read`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res2.status).toBe(200)
       const json2 = await res2.json()
@@ -1037,31 +910,25 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
   describe("POST /eleuthia/notifications/:notificationId/action", () => {
     it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/notifications/notif-123/action",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "CONFIRM" }),
-          }
-        )
+        new Request("http://localhost/eleuthia/notifications/notif-123/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "CONFIRM" }),
+        })
       )
       expect(res.status).toBe(401)
     })
 
     it("fails (404) when notification ID does not exist", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/notifications/non-existent-id/action",
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${aliceToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ action: "CONFIRM" }),
-          }
-        )
+        new Request("http://localhost/eleuthia/notifications/non-existent-id/action", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${aliceToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ action: "CONFIRM" }),
+        })
       )
       expect(res.status).toBe(404)
     })
@@ -1076,17 +943,14 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/notifications/${bobsNotif.id}/action`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${aliceToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ action: "CONFIRM" }),
-          }
-        )
+        new Request(`http://localhost/eleuthia/notifications/${bobsNotif.id}/action`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${aliceToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ action: "CONFIRM" }),
+        })
       )
       expect(res.status).toBe(404)
     })
@@ -1100,17 +964,14 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/notifications/${notif.id}/action`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${aliceToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({}), // missing action
-          }
-        )
+        new Request(`http://localhost/eleuthia/notifications/${notif.id}/action`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${aliceToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({}), // missing action
+        })
       )
       expect(res.status).toBe(422)
     })
@@ -1125,17 +986,14 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/notifications/${notif.id}/action`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${aliceToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ action: "CONFIRM" }),
-          }
-        )
+        new Request(`http://localhost/eleuthia/notifications/${notif.id}/action`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${aliceToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ action: "CONFIRM" }),
+        })
       )
       expect(res.status).toBe(200)
       const json = await res.json()
@@ -1156,17 +1014,14 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/notifications/${notif.id}/action`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${aliceToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ action: "REJECT" }),
-          }
-        )
+        new Request(`http://localhost/eleuthia/notifications/${notif.id}/action`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${aliceToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ action: "REJECT" }),
+        })
       )
       expect(res.status).toBe(200)
       const json = await res.json()
@@ -1186,17 +1041,14 @@ describe("Comprehensive Eleuthia Encrypted Notifications Test Suite", () => {
 
       const customPayload = { answer: "Option B", rating: 5 }
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/notifications/${notif.id}/action`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${aliceToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ action: "SUBMIT", payload: customPayload }),
-          }
-        )
+        new Request(`http://localhost/eleuthia/notifications/${notif.id}/action`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${aliceToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ action: "SUBMIT", payload: customPayload }),
+        })
       )
       expect(res.status).toBe(200)
       const json = await res.json()

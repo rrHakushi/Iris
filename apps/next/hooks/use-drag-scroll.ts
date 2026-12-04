@@ -9,9 +9,7 @@ export interface UseDragScrollOptions {
  * Hook providing smooth mouse drag-to-scroll and mouse wheel scrolling
  * for horizontally scrollable containers on desktop.
  */
-export function useDragScroll<T extends HTMLElement = HTMLDivElement>(
-  options: UseDragScrollOptions = {}
-) {
+export function useDragScroll<T extends HTMLElement = HTMLDivElement>(options: UseDragScrollOptions = {}) {
   const { enableWheel = true, speed = 1.2 } = options
   const ref = useRef<T | null>(null)
   const isDraggingRef = useRef(false)

@@ -47,11 +47,7 @@ export const eleuthiaTotp = new Elysia({
         [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaTotpModel.validationError,
       },
     },
-    async ({
-      body,
-      session: userSession,
-      cookie: { session: sessionCookie },
-    }) => {
+    async ({ body, session: userSession, cookie: { session: sessionCookie } }) => {
       const res = await EleuthiaTotpServ.verifyTotp(userSession.user?.id, body)
       if ("token" in res && res.token && sessionCookie) {
         const { isSecure, cookieDomain } = getDomainConfig()

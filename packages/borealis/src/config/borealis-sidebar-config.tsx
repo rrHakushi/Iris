@@ -24,11 +24,7 @@ import {
 } from "@tabler/icons-react"
 import type { Session } from "@/context/session-context"
 
-export function getBorealisSidebarConfig(
-  session: Session | null,
-  t: (key: string) => string,
-  _connectedServarr: string[] = []
-): SidebarConfig {
+export function getBorealisSidebarConfig(session: Session | null, t: (key: string) => string, _connectedServarr: string[] = []): SidebarConfig {
   const userId = session?.user?.id
 
   return [
@@ -232,10 +228,7 @@ export function getBorealisSidebarConfig(
   ]
 }
 
-export function useBorealisSidebarConfig(
-  session: Session | null,
-  _initialConnectedServarr?: string[]
-): SidebarConfig {
+export function useBorealisSidebarConfig(session: Session | null, _initialConnectedServarr?: string[]): SidebarConfig {
   const t = useTranslations("navigation.listSidebar")
 
   return useMemo(() => getBorealisSidebarConfig(session, t), [session, t])

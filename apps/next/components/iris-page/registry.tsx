@@ -2,157 +2,39 @@
 
 import * as React from "react"
 import dynamic from "next/dynamic"
-import {
-  IconAlertCircle,
-  IconAlertTriangle,
-  IconBulb,
-  IconCheck,
-  IconCode,
-  IconCopy,
-  IconInfoCircle,
-  IconNote,
-} from "@tabler/icons-react"
+import { IconAlertCircle, IconAlertTriangle, IconBulb, IconCheck, IconCode, IconCopy, IconInfoCircle, IconNote } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  TABLER_ICON_MAP,
-  ALL_TABLER_ICON_NAMES,
-  loadTablerIconCatalog,
-  useTablerIconCatalogLoaded,
-  resolveTablerIcon,
-} from "./tabler-icons-catalog"
+import { TABLER_ICON_MAP, ALL_TABLER_ICON_NAMES, loadTablerIconCatalog, useTablerIconCatalogLoaded, resolveTablerIcon } from "./tabler-icons-catalog"
 
-const AlgoBuilder = dynamic(
-  () => import("@/components/algo-builder").then((m) => m.AlgoBuilder),
-  { ssr: false }
-)
+const AlgoBuilder = dynamic(() => import("@/components/algo-builder").then((m) => m.AlgoBuilder), { ssr: false })
 
 // Import all UI primitives and components from @workspace/ui
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@workspace/ui/components/accordion"
-import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogFooter,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogAction,
-  AlertDialogCancel,
-} from "@workspace/ui/components/alert-dialog"
-import {
-  Alert,
-  AlertTitle,
-  AlertDescription,
-} from "@workspace/ui/components/alert"
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@workspace/ui/components/accordion"
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogFooter, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel } from "@workspace/ui/components/alert-dialog"
+import { Alert, AlertTitle, AlertDescription } from "@workspace/ui/components/alert"
 import { AspectRatio } from "@workspace/ui/components/aspect-ratio"
-import {
-  Attachment,
-  AttachmentGroup,
-  AttachmentMedia,
-  AttachmentContent,
-  AttachmentTitle,
-  AttachmentDescription,
-  AttachmentActions,
-  AttachmentAction,
-  AttachmentTrigger,
-} from "@workspace/ui/components/attachment"
-import {
-  Avatar,
-  AvatarImage,
-  AvatarFallback,
-} from "@workspace/ui/components/avatar"
+import { Attachment, AttachmentGroup, AttachmentMedia, AttachmentContent, AttachmentTitle, AttachmentDescription, AttachmentActions, AttachmentAction, AttachmentTrigger } from "@workspace/ui/components/attachment"
+import { Avatar, AvatarImage, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbPage,
-  BreadcrumbEllipsis,
-} from "@workspace/ui/components/breadcrumb"
-import {
-  Bubble,
-  BubbleGroup,
-  BubbleContent,
-  BubbleReactions,
-} from "@workspace/ui/components/bubble"
+import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbEllipsis } from "@workspace/ui/components/breadcrumb"
+import { Bubble, BubbleGroup, BubbleContent, BubbleReactions } from "@workspace/ui/components/bubble"
 import { Button } from "@workspace/ui/components/button"
-import {
-  ButtonGroup,
-  ButtonGroupText,
-} from "@workspace/ui/components/button-group"
-const Calendar = dynamic(
-  () => import("@workspace/ui/components/calendar").then((m) => m.Calendar),
-  { ssr: false }
-)
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardAction,
-  CardContent,
-  CardFooter,
-} from "@workspace/ui/components/card"
-const Carousel = dynamic(
-  () => import("@workspace/ui/components/carousel").then((m) => m.Carousel),
-  { ssr: false }
-)
-const CarouselContent = dynamic(
-  () =>
-    import("@workspace/ui/components/carousel").then((m) => m.CarouselContent),
-  { ssr: false }
-)
-const CarouselItem = dynamic(
-  () => import("@workspace/ui/components/carousel").then((m) => m.CarouselItem),
-  { ssr: false }
-)
-const CarouselPrevious = dynamic(
-  () =>
-    import("@workspace/ui/components/carousel").then((m) => m.CarouselPrevious),
-  { ssr: false }
-)
-const CarouselNext = dynamic(
-  () => import("@workspace/ui/components/carousel").then((m) => m.CarouselNext),
-  { ssr: false }
-)
-const ChartContainer = dynamic(
-  () => import("@workspace/ui/components/chart").then((m) => m.ChartContainer),
-  { ssr: false }
-)
-const ChartTooltip = dynamic(
-  () => import("@workspace/ui/components/chart").then((m) => m.ChartTooltip),
-  { ssr: false }
-)
-const ChartTooltipContent = dynamic(
-  () =>
-    import("@workspace/ui/components/chart").then((m) => m.ChartTooltipContent),
-  { ssr: false }
-)
-const ChartLegend = dynamic(
-  () => import("@workspace/ui/components/chart").then((m) => m.ChartLegend),
-  { ssr: false }
-)
-const ChartLegendContent = dynamic(
-  () =>
-    import("@workspace/ui/components/chart").then((m) => m.ChartLegendContent),
-  { ssr: false }
-)
-const ChartStyle = dynamic(
-  () => import("@workspace/ui/components/chart").then((m) => m.ChartStyle),
-  { ssr: false }
-)
+import { ButtonGroup, ButtonGroupText } from "@workspace/ui/components/button-group"
+const Calendar = dynamic(() => import("@workspace/ui/components/calendar").then((m) => m.Calendar), { ssr: false })
+import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter } from "@workspace/ui/components/card"
+const Carousel = dynamic(() => import("@workspace/ui/components/carousel").then((m) => m.Carousel), { ssr: false })
+const CarouselContent = dynamic(() => import("@workspace/ui/components/carousel").then((m) => m.CarouselContent), { ssr: false })
+const CarouselItem = dynamic(() => import("@workspace/ui/components/carousel").then((m) => m.CarouselItem), { ssr: false })
+const CarouselPrevious = dynamic(() => import("@workspace/ui/components/carousel").then((m) => m.CarouselPrevious), { ssr: false })
+const CarouselNext = dynamic(() => import("@workspace/ui/components/carousel").then((m) => m.CarouselNext), { ssr: false })
+const ChartContainer = dynamic(() => import("@workspace/ui/components/chart").then((m) => m.ChartContainer), { ssr: false })
+const ChartTooltip = dynamic(() => import("@workspace/ui/components/chart").then((m) => m.ChartTooltip), { ssr: false })
+const ChartTooltipContent = dynamic(() => import("@workspace/ui/components/chart").then((m) => m.ChartTooltipContent), { ssr: false })
+const ChartLegend = dynamic(() => import("@workspace/ui/components/chart").then((m) => m.ChartLegend), { ssr: false })
+const ChartLegendContent = dynamic(() => import("@workspace/ui/components/chart").then((m) => m.ChartLegendContent), { ssr: false })
+const ChartStyle = dynamic(() => import("@workspace/ui/components/chart").then((m) => m.ChartStyle), { ssr: false })
 import { Checkbox } from "@workspace/ui/components/checkbox"
-import {
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-} from "@workspace/ui/components/collapsible"
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@workspace/ui/components/collapsible"
 import {
   Combobox,
   ComboboxInput,
@@ -171,44 +53,15 @@ import {
   ComboboxTrigger,
   ComboboxValue,
 } from "@workspace/ui/components/combobox"
-const Command = dynamic(
-  () => import("@workspace/ui/components/command").then((m) => m.Command),
-  { ssr: false }
-)
-const CommandDialog = dynamic(
-  () => import("@workspace/ui/components/command").then((m) => m.CommandDialog),
-  { ssr: false }
-)
-const CommandInput = dynamic(
-  () => import("@workspace/ui/components/command").then((m) => m.CommandInput),
-  { ssr: false }
-)
-const CommandList = dynamic(
-  () => import("@workspace/ui/components/command").then((m) => m.CommandList),
-  { ssr: false }
-)
-const CommandEmpty = dynamic(
-  () => import("@workspace/ui/components/command").then((m) => m.CommandEmpty),
-  { ssr: false }
-)
-const CommandGroup = dynamic(
-  () => import("@workspace/ui/components/command").then((m) => m.CommandGroup),
-  { ssr: false }
-)
-const CommandItem = dynamic(
-  () => import("@workspace/ui/components/command").then((m) => m.CommandItem),
-  { ssr: false }
-)
-const CommandShortcut = dynamic(
-  () =>
-    import("@workspace/ui/components/command").then((m) => m.CommandShortcut),
-  { ssr: false }
-)
-const CommandSeparator = dynamic(
-  () =>
-    import("@workspace/ui/components/command").then((m) => m.CommandSeparator),
-  { ssr: false }
-)
+const Command = dynamic(() => import("@workspace/ui/components/command").then((m) => m.Command), { ssr: false })
+const CommandDialog = dynamic(() => import("@workspace/ui/components/command").then((m) => m.CommandDialog), { ssr: false })
+const CommandInput = dynamic(() => import("@workspace/ui/components/command").then((m) => m.CommandInput), { ssr: false })
+const CommandList = dynamic(() => import("@workspace/ui/components/command").then((m) => m.CommandList), { ssr: false })
+const CommandEmpty = dynamic(() => import("@workspace/ui/components/command").then((m) => m.CommandEmpty), { ssr: false })
+const CommandGroup = dynamic(() => import("@workspace/ui/components/command").then((m) => m.CommandGroup), { ssr: false })
+const CommandItem = dynamic(() => import("@workspace/ui/components/command").then((m) => m.CommandItem), { ssr: false })
+const CommandShortcut = dynamic(() => import("@workspace/ui/components/command").then((m) => m.CommandShortcut), { ssr: false })
+const CommandSeparator = dynamic(() => import("@workspace/ui/components/command").then((m) => m.CommandSeparator), { ssr: false })
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -221,134 +74,26 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
 } from "@workspace/ui/components/context-menu"
-import {
-  Dialog,
-  DialogTrigger,
-  DialogHeader,
-  DialogFooter,
-  DialogTitle,
-  DialogDescription,
-  DialogClose,
-  DialogOverlay,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogTrigger, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogClose, DialogOverlay } from "@workspace/ui/components/dialog"
 import { DirectionProvider } from "@workspace/ui/components/direction"
-import {
-  Drawer,
-  DrawerTrigger,
-  DrawerContent,
-  DrawerHeader,
-  DrawerFooter,
-  DrawerTitle,
-  DrawerDescription,
-  DrawerClose,
-} from "@workspace/ui/components/drawer"
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuGroup,
-  DropdownMenuShortcut,
-} from "@workspace/ui/components/dropdown-menu"
-import {
-  Empty,
-  EmptyHeader,
-  EmptyTitle,
-  EmptyDescription,
-  EmptyContent,
-  EmptyMedia,
-} from "@workspace/ui/components/empty"
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-  FieldDescription,
-  FieldError,
-  FieldSeparator,
-  FieldSet,
-  FieldLegend,
-  FieldContent,
-  FieldTitle,
-} from "@workspace/ui/components/field"
-import {
-  HoverCard,
-  HoverCardTrigger,
-} from "@workspace/ui/components/hover-card"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  InputGroupTextarea,
-} from "@workspace/ui/components/input-group"
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-  InputOTPSeparator,
-} from "@workspace/ui/components/input-otp"
+import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerFooter, DrawerTitle, DrawerDescription, DrawerClose } from "@workspace/ui/components/drawer"
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuGroup, DropdownMenuShortcut } from "@workspace/ui/components/dropdown-menu"
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia } from "@workspace/ui/components/empty"
+import { Field, FieldGroup, FieldLabel, FieldDescription, FieldError, FieldSeparator, FieldSet, FieldLegend, FieldContent, FieldTitle } from "@workspace/ui/components/field"
+import { HoverCard, HoverCardTrigger } from "@workspace/ui/components/hover-card"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupTextarea } from "@workspace/ui/components/input-group"
+import { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "@workspace/ui/components/input-otp"
 import { Input } from "@workspace/ui/components/input"
-import {
-  Item,
-  ItemHeader,
-  ItemTitle,
-  ItemDescription,
-  ItemActions,
-  ItemContent,
-  ItemMedia,
-} from "@workspace/ui/components/item"
+import { Item, ItemHeader, ItemTitle, ItemDescription, ItemActions, ItemContent, ItemMedia } from "@workspace/ui/components/item"
 import { Kbd, KbdGroup } from "@workspace/ui/components/kbd"
 import { Label } from "@workspace/ui/components/label"
-import {
-  Marker,
-  MarkerIcon,
-  MarkerContent,
-} from "@workspace/ui/components/marker"
-import {
-  Message,
-  MessageGroup,
-  MessageAvatar,
-  MessageContent,
-  MessageHeader,
-  MessageFooter,
-} from "@workspace/ui/components/message"
-import {
-  MessageScroller,
-  MessageScrollerProvider,
-  MessageScrollerViewport,
-  MessageScrollerContent,
-  MessageScrollerItem,
-  MessageScrollerButton,
-} from "@workspace/ui/components/message-scroller"
-import {
-  NativeSelect,
-  NativeSelectOption,
-  NativeSelectOptGroup,
-} from "@workspace/ui/components/native-select"
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@workspace/ui/components/pagination"
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverDescription,
-} from "@workspace/ui/components/popover"
-import {
-  Progress,
-  ProgressTrack,
-  ProgressIndicator,
-  ProgressLabel,
-  ProgressValue,
-} from "@workspace/ui/components/progress"
+import { Marker, MarkerIcon, MarkerContent } from "@workspace/ui/components/marker"
+import { Message, MessageGroup, MessageAvatar, MessageContent, MessageHeader, MessageFooter } from "@workspace/ui/components/message"
+import { MessageScroller, MessageScrollerProvider, MessageScrollerViewport, MessageScrollerContent, MessageScrollerItem, MessageScrollerButton } from "@workspace/ui/components/message-scroller"
+import { NativeSelect, NativeSelectOption, NativeSelectOptGroup } from "@workspace/ui/components/native-select"
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@workspace/ui/components/pagination"
+import { Popover, PopoverTrigger, PopoverHeader, PopoverTitle, PopoverDescription } from "@workspace/ui/components/popover"
+import { Progress, ProgressTrack, ProgressIndicator, ProgressLabel, ProgressValue } from "@workspace/ui/components/progress"
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -366,82 +111,29 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@workspace/ui/components/questionnaire"
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from "@workspace/ui/components/radio-group"
-const ResizablePanelGroup = dynamic(
-  () =>
-    import("@workspace/ui/components/resizable").then(
-      (m) => m.ResizablePanelGroup
-    ),
-  { ssr: false }
-)
-const ResizablePanel = dynamic(
-  () =>
-    import("@workspace/ui/components/resizable").then((m) => m.ResizablePanel),
-  { ssr: false }
-)
-const ResizableHandle = dynamic(
-  () =>
-    import("@workspace/ui/components/resizable").then((m) => m.ResizableHandle),
-  { ssr: false }
-)
+import { RadioGroup, RadioGroupItem } from "@workspace/ui/components/radio-group"
+const ResizablePanelGroup = dynamic(() => import("@workspace/ui/components/resizable").then((m) => m.ResizablePanelGroup), { ssr: false })
+const ResizablePanel = dynamic(() => import("@workspace/ui/components/resizable").then((m) => m.ResizablePanel), { ssr: false })
+const ResizableHandle = dynamic(() => import("@workspace/ui/components/resizable").then((m) => m.ResizableHandle), { ssr: false })
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  SelectGroup,
-  SelectLabel,
-  SelectSeparator,
-  SelectInput,
-  SelectList,
-  SelectPopover,
-  SelectEmpty,
-} from "@workspace/ui/components/select"
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectGroup, SelectLabel, SelectSeparator, SelectInput, SelectList, SelectPopover, SelectEmpty } from "@workspace/ui/components/select"
 import { Separator } from "@workspace/ui/components/separator"
-import {
-  Sheet,
-  SheetTrigger,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetFooter,
-  SheetTitle,
-  SheetDescription,
-} from "@workspace/ui/components/sheet"
+import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription } from "@workspace/ui/components/sheet"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Slider } from "@workspace/ui/components/slider"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Switch } from "@workspace/ui/components/switch"
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-} from "@workspace/ui/components/tabs"
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@workspace/ui/components/tabs"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { Toggle } from "@workspace/ui/components/toggle"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@workspace/ui/components/toggle-group"
+import { ToggleGroup, ToggleGroupItem } from "@workspace/ui/components/toggle-group"
 import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
 
 // ============================================================================
 // Tabler Icons Universal Registry (Curated Fast Path + On-Demand Async Catalog)
 // ============================================================================
 
-export {
-  TABLER_ICON_MAP,
-  ALL_TABLER_ICON_NAMES,
-  loadTablerIconCatalog,
-  useTablerIconCatalogLoaded,
-  resolveTablerIcon,
-}
+export { TABLER_ICON_MAP, ALL_TABLER_ICON_NAMES, loadTablerIconCatalog, useTablerIconCatalogLoaded, resolveTablerIcon }
 
 const lazyIconComponentCache = new Map<string, React.ComponentType<any>>()
 
@@ -460,32 +152,14 @@ function getLazyTablerIcon(name: string): React.ComponentType<any> {
  * Universal Dynamic Tabler Icon component that resolves curated icons synchronously
  * and lazy-loads the full @tabler/icons-react catalog on demand for any other icon.
  */
-export function DynamicIcon({
-  name,
-  className,
-  size = 20,
-  stroke = 2,
-  ...props
-}: {
-  name: string
-  className?: string
-  size?: number | string
-  stroke?: number | string
-  [key: string]: any
-}) {
+export function DynamicIcon({ name, className, size = 20, stroke = 2, ...props }: { name: string; className?: string; size?: number | string; stroke?: number | string; [key: string]: any }) {
   const initialIcon = resolveTablerIcon(name)
-  const catalogLoaded = useTablerIconCatalogLoaded(
-    !initialIcon && Boolean(name)
-  )
-  const IconComponent =
-    initialIcon || (catalogLoaded ? resolveTablerIcon(name) : undefined)
+  const catalogLoaded = useTablerIconCatalogLoaded(!initialIcon && Boolean(name))
+  const IconComponent = initialIcon || (catalogLoaded ? resolveTablerIcon(name) : undefined)
 
   if (!IconComponent) {
     return (
-      <span
-        className={`inline-flex size-4 items-center justify-center rounded bg-muted text-[10px] text-muted-foreground ${className || ""}`}
-        title={catalogLoaded ? `Icon "${name}" not found` : undefined}
-      >
+      <span className={`inline-flex size-4 items-center justify-center rounded bg-muted text-[10px] text-muted-foreground ${className || ""}`} title={catalogLoaded ? `Icon "${name}" not found` : undefined}>
         {catalogLoaded ? "?" : ""}
       </span>
     )
@@ -503,22 +177,7 @@ export function DynamicIcon({
 // Standard Vanilla HTML Elements Coverage
 // ============================================================================
 
-export const VOID_HTML_TAGS = new Set([
-  "area",
-  "base",
-  "br",
-  "col",
-  "embed",
-  "hr",
-  "img",
-  "input",
-  "link",
-  "meta",
-  "param",
-  "source",
-  "track",
-  "wbr",
-])
+export const VOID_HTML_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"])
 
 export const HTML_TAGS = new Set([
   "a",
@@ -645,21 +304,12 @@ export interface CalloutProps extends React.HTMLAttributes<HTMLDivElement> {
   icon?: string
 }
 
-export const Callout: React.FC<CalloutProps> = ({
-  variant = "info",
-  title,
-  icon,
-  className,
-  children,
-  ...props
-}) => {
+export const Callout: React.FC<CalloutProps> = ({ variant = "info", title, icon, className, children, ...props }) => {
   const variantStyles: Record<string, string> = {
     info: "border-blue-500/30 bg-blue-500/10 text-blue-950 dark:text-blue-200",
     tip: "border-emerald-500/30 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200",
-    warning:
-      "border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-200",
-    danger:
-      "border-rose-500/30 bg-rose-500/10 text-rose-950 dark:text-rose-200",
+    warning: "border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-200",
+    danger: "border-rose-500/30 bg-rose-500/10 text-rose-950 dark:text-rose-200",
     destructive: "border-destructive/40 bg-destructive/10 text-destructive",
     note: "border-border/80 bg-muted/50 text-foreground",
   }
@@ -673,18 +323,10 @@ export const Callout: React.FC<CalloutProps> = ({
     note: IconNote,
   }
 
-  const IconComp: React.ComponentType<any> =
-    (icon ? resolveTablerIcon(icon) || getLazyTablerIcon(icon) : undefined) ||
-    defaultIcons[variant] ||
-    IconInfoCircle
+  const IconComp: React.ComponentType<any> = (icon ? resolveTablerIcon(icon) || getLazyTablerIcon(icon) : undefined) || defaultIcons[variant] || IconInfoCircle
 
   return (
-    <div
-      className={`my-4 flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed ${
-        variantStyles[variant] || variantStyles.info
-      } ${className || ""}`}
-      {...props}
-    >
+    <div className={`my-4 flex items-start gap-3 rounded-2xl border p-4 text-sm leading-relaxed ${variantStyles[variant] || variantStyles.info} ${className || ""}`} {...props}>
       <IconComp className="mt-0.5 size-5 shrink-0 opacity-90" />
       <div className="flex-1 space-y-1">
         {title && <div className="font-semibold tracking-tight">{title}</div>}
@@ -702,22 +344,9 @@ export interface CodeBlockProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode
 }
 
-export const CodeBlock: React.FC<CodeBlockProps> = ({
-  code,
-  language = "typescript",
-  filename,
-  className,
-  children,
-  ...props
-}) => {
-  const displayedCode =
-    code !== undefined && code !== "" ? code : (children ?? code)
-  const textContent =
-    typeof displayedCode === "string"
-      ? displayedCode
-      : typeof code === "string"
-        ? code
-        : ""
+export const CodeBlock: React.FC<CodeBlockProps> = ({ code, language = "typescript", filename, className, children, ...props }) => {
+  const displayedCode = code !== undefined && code !== "" ? code : (children ?? code)
+  const textContent = typeof displayedCode === "string" ? displayedCode : typeof code === "string" ? code : ""
   const [copied, setCopied] = React.useState(false)
   const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -744,26 +373,15 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   }
 
   return (
-    <div
-      className={`my-4 overflow-hidden rounded-2xl border border-border/80 bg-muted/40 shadow-xs ${
-        className || ""
-      }`}
-      {...props}
-    >
+    <div className={`my-4 overflow-hidden rounded-2xl border border-border/80 bg-muted/40 shadow-xs ${className || ""}`} {...props}>
       {(filename || language) && (
         <div className="flex items-center justify-between border-b border-border/60 bg-muted/60 px-4 py-2 font-mono text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <IconCode className="size-3.5" />
-            <span className="font-semibold text-foreground">
-              {filename || language}
-            </span>
+            <span className="font-semibold text-foreground">{filename || language}</span>
           </div>
           {textContent && (
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="flex items-center gap-1 rounded-md px-2 py-1 font-sans text-[11px] transition-colors hover:bg-background/80 hover:text-foreground"
-            >
+            <button type="button" onClick={handleCopy} className="flex items-center gap-1 rounded-md px-2 py-1 font-sans text-[11px] transition-colors hover:bg-background/80 hover:text-foreground">
               {copied ? (
                 <>
                   <IconCheck className="size-3.5 text-emerald-500" />
@@ -787,106 +405,41 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
 }
 CodeBlock.displayName = "CodeBlock"
 
-export const DocTable: React.FC<React.HTMLAttributes<HTMLTableElement>> = ({
-  className,
-  ...props
-}) => (
+export const DocTable: React.FC<React.HTMLAttributes<HTMLTableElement>> = ({ className, ...props }) => (
   <div className="relative my-4 w-full overflow-x-auto rounded-2xl border border-border/60 bg-card/60 shadow-xs">
-    <table
-      className={cn(
-        "w-full caption-bottom border-collapse text-start text-sm",
-        className
-      )}
-      {...props}
-    />
+    <table className={cn("w-full caption-bottom border-collapse text-start text-sm", className)} {...props} />
   </div>
 )
 DocTable.displayName = "DocTable"
 
-export const DocTableHeader: React.FC<
-  React.HTMLAttributes<HTMLTableSectionElement>
-> = ({ className, ...props }) => (
-  <thead
-    className={cn("border-border/60 bg-muted/40 [&_tr]:border-b", className)}
-    {...props}
-  />
-)
+export const DocTableHeader: React.FC<React.HTMLAttributes<HTMLTableSectionElement>> = ({ className, ...props }) => <thead className={cn("border-border/60 bg-muted/40 [&_tr]:border-b", className)} {...props} />
 DocTableHeader.displayName = "DocTableHeader"
 
-export const DocTableBody: React.FC<
-  React.HTMLAttributes<HTMLTableSectionElement>
-> = ({ className, ...props }) => (
-  <tbody
-    className={cn(
-      "divide-y divide-border/40 [&_tr:last-child]:border-0",
-      className
-    )}
-    {...props}
-  />
-)
+export const DocTableBody: React.FC<React.HTMLAttributes<HTMLTableSectionElement>> = ({ className, ...props }) => <tbody className={cn("divide-y divide-border/40 [&_tr:last-child]:border-0", className)} {...props} />
 DocTableBody.displayName = "DocTableBody"
 
-export const DocTableRow: React.FC<
-  React.HTMLAttributes<HTMLTableRowElement>
-> = ({ className, ...props }) => (
-  <tr
-    className={cn(
-      "border-b border-border/40 transition-colors hover:bg-muted/30",
-      className
-    )}
-    {...props}
-  />
-)
+export const DocTableRow: React.FC<React.HTMLAttributes<HTMLTableRowElement>> = ({ className, ...props }) => <tr className={cn("border-b border-border/40 transition-colors hover:bg-muted/30", className)} {...props} />
 DocTableRow.displayName = "DocTableRow"
 
-export const DocTableHead: React.FC<
-  React.ThHTMLAttributes<HTMLTableCellElement>
-> = ({ className, ...props }) => (
-  <th
-    className={cn(
-      "h-10 px-4 text-start align-middle font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase",
-      className
-    )}
-    {...props}
-  />
+export const DocTableHead: React.FC<React.ThHTMLAttributes<HTMLTableCellElement>> = ({ className, ...props }) => (
+  <th className={cn("h-10 px-4 text-start align-middle font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase", className)} {...props} />
 )
 DocTableHead.displayName = "DocTableHead"
 
-export const DocTableCell: React.FC<
-  React.TdHTMLAttributes<HTMLTableCellElement>
-> = ({ className, ...props }) => (
-  <td className={cn("p-4 align-middle text-sm", className)} {...props} />
-)
+export const DocTableCell: React.FC<React.TdHTMLAttributes<HTMLTableCellElement>> = ({ className, ...props }) => <td className={cn("p-4 align-middle text-sm", className)} {...props} />
 DocTableCell.displayName = "DocTableCell"
 
-export const DocTableFooter: React.FC<
-  React.HTMLAttributes<HTMLTableSectionElement>
-> = ({ className, ...props }) => (
-  <tfoot
-    className={cn("border-t bg-muted/50 font-medium", className)}
-    {...props}
-  />
-)
+export const DocTableFooter: React.FC<React.HTMLAttributes<HTMLTableSectionElement>> = ({ className, ...props }) => <tfoot className={cn("border-t bg-muted/50 font-medium", className)} {...props} />
 DocTableFooter.displayName = "DocTableFooter"
 
-export const DocTableCaption: React.FC<
-  React.HTMLAttributes<HTMLTableCaptionElement>
-> = ({ className, ...props }) => (
-  <caption
-    className={cn("mt-4 text-center text-sm text-muted-foreground", className)}
-    {...props}
-  />
-)
+export const DocTableCaption: React.FC<React.HTMLAttributes<HTMLTableCaptionElement>> = ({ className, ...props }) => <caption className={cn("mt-4 text-center text-sm text-muted-foreground", className)} {...props} />
 DocTableCaption.displayName = "DocTableCaption"
 
 // ============================================================================
 // Master UI Component Registry
 // ============================================================================
 
-export const COMPONENT_REGISTRY: Record<
-  string,
-  React.ComponentType<any> | string
-> = {
+export const COMPONENT_REGISTRY: Record<string, React.ComponentType<any> | string> = {
   // Documentation Specialized Primitives
   Callout,
   CodeBlock,
@@ -1309,9 +862,7 @@ export const COMPONENT_REGISTRY: Record<
  * 3. All vanilla HTML elements (e.g. "div", "span", "table", "video", "img", "iframe")
  * 4. All Tabler Icons (e.g. "IconSparkles", "Sparkles", "heart", "icon-chevron-right")
  */
-export function resolveComponent(
-  type: string
-): React.ComponentType<any> | string | undefined {
+export function resolveComponent(type: string): React.ComponentType<any> | string | undefined {
   if (!type) return undefined
 
   // 1. Direct registry lookup

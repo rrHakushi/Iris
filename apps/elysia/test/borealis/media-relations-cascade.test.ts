@@ -1,32 +1,17 @@
 import { describe, expect, it, beforeEach } from "bun:test"
 import { prisma } from "@NamelessLiberty/db"
-import {
-  anilistProvider,
-  deezerProvider,
-} from "../../src/apps/borealis/providers"
+import { anilistProvider, deezerProvider } from "../../src/apps/borealis/providers"
 import { MediaEntitySyncer } from "../../src/apps/borealis/sync/media-entity.syncer"
 import { MediaQueueManager } from "../../src/apps/borealis/sync/media.queue"
 import { executeMediaUpdate } from "../../src/apps/borealis/sync/media.wrk"
 
 describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
-  let createdAnimeStubs: Array<
-    Record<string, string | number | boolean | Date | object | null>
-  > = []
-  let createdMangaStubs: Array<
-    Record<string, string | number | boolean | Date | object | null>
-  > = []
-  let createdMusicStubs: Array<
-    Record<string, string | number | boolean | Date | object | null>
-  > = []
-  let upsertedRelations: Array<
-    Record<string, string | number | boolean | Date | object | null>
-  > = []
-  let updatedAnime: Array<
-    Record<string, string | number | boolean | Date | object | null>
-  > = []
-  let enqueuedJobs: Array<
-    Record<string, string | number | boolean | Date | object | null>
-  > = []
+  let createdAnimeStubs: Array<Record<string, string | number | boolean | Date | object | null>> = []
+  let createdMangaStubs: Array<Record<string, string | number | boolean | Date | object | null>> = []
+  let createdMusicStubs: Array<Record<string, string | number | boolean | Date | object | null>> = []
+  let upsertedRelations: Array<Record<string, string | number | boolean | Date | object | null>> = []
+  let updatedAnime: Array<Record<string, string | number | boolean | Date | object | null>> = []
+  let enqueuedJobs: Array<Record<string, string | number | boolean | Date | object | null>> = []
 
   beforeEach(() => {
     createdAnimeStubs = []
@@ -37,165 +22,72 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
     enqueuedJobs = []
 
     // Mock Prisma Anime
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).anime!.findUnique = async ({ where }) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.findUnique = async ({ where }) => {
       if (where.id === 603 || where.anilistId === 206949) {
         return { id: 603, anilistId: 206949, titlePrimary: "Nia Liston" }
       }
-      return (
-        createdAnimeStubs.find((a) => a.anilistId === where.anilistId) || null
-      )
+      return createdAnimeStubs.find((a) => a.anilistId === where.anilistId) || null
     }
 
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).anime!.create = async ({ data }) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.create = async ({ data }) => {
       const created = { id: 700 + createdAnimeStubs.length, ...data }
       createdAnimeStubs.push(created)
       return created
     }
 
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).anime!.update = async ({ where, data }) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.update = async ({ where, data }) => {
       updatedAnime.push({ id: where.id, ...data })
       return { id: where.id, ...data }
     }
 
     // Mock Prisma Manga
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).manga!.findUnique = async ({ where }) => {
-      return (
-        createdMangaStubs.find((m) => m.anilistId === where.anilistId) || null
-      )
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).manga!.findUnique = async ({ where }) => {
+      return createdMangaStubs.find((m) => m.anilistId === where.anilistId) || null
     }
 
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).manga!.create = async ({ data }) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).manga!.create = async ({ data }) => {
       const created = { id: 800 + createdMangaStubs.length, ...data }
       createdMangaStubs.push(created)
       return created
     }
 
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).manga!.update = async ({ where, data }) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).manga!.update = async ({ where, data }) => {
       return { id: where.id, ...data }
     }
 
     // Mock Prisma Music
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).music!.findFirst = async () => null
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).music!.findUnique = async () => null
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).music!.create = async ({ data }) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).music!.findFirst = async () => null
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).music!.findUnique = async () => null
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).music!.create = async ({ data }) => {
       const created = { id: 900 + createdMusicStubs.length, ...data }
       createdMusicStubs.push(created)
       return created
     }
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).music!.upsert = async ({ create, update: _update, where: _where }) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).music!.upsert = async ({ create, update: _update, where: _where }) => {
       const created = { id: 900 + createdMusicStubs.length, ...create }
       createdMusicStubs.push(created)
       return created
     }
 
     // Mock Prisma MediaRelation
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).mediaRelation!.upsert = async ({ create, where: _where }) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRelation!.upsert = async ({ create, where: _where }) => {
       upsertedRelations.push(create)
       return { id: upsertedRelations.length, ...create }
     }
 
     // Mock MediaQueueManager.getQueue
-    ;(MediaQueueManager as unknown as { getQueue: () => object }).getQueue =
-      () => ({
-        add: async (name: string, data: object, opts: object) => {
-          const job = {
-            id: opts?.jobId || `job-${Date.now()}`,
-            name,
-            data,
-            opts,
-          }
-          enqueuedJobs.push(job)
-          return job
-        },
-      })
+    ;(MediaQueueManager as unknown as { getQueue: () => object }).getQueue = () => ({
+      add: async (name: string, data: object, opts: object) => {
+        const job = {
+          id: opts?.jobId || `job-${Date.now()}`,
+          name,
+          data,
+          opts,
+        }
+        enqueuedJobs.push(job)
+        return job
+      },
+    })
   })
 
   it("AniList provider paces requests at 2000ms for degraded rate limit", () => {
@@ -261,9 +153,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
     // Verified Manga stub created
     expect(createdMangaStubs.length).toBe(1)
     expect(createdMangaStubs[0]!.anilistId).toBe(151608)
-    expect(createdMangaStubs[0]!.titlePrimary).toBe(
-      "Kyouran Reijou Nia Liston Manga"
-    )
+    expect(createdMangaStubs[0]!.titlePrimary).toBe("Kyouran Reijou Nia Liston Manga")
 
     // Verified MediaRelation edge created
     expect(upsertedRelations.length).toBe(1)
@@ -321,20 +211,10 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
     expect(createdMusicStubs[0]!.deezerId).toBe("1234567")
 
     // MediaRelation edge to MUSIC was created
-    expect(
-      upsertedRelations.some(
-        (r) => r.targetType === "MUSIC" && r.sourceId === 603
-      )
-    ).toBe(true)
+    expect(upsertedRelations.some((r) => r.targetType === "MUSIC" && r.sourceId === 603)).toBe(true)
 
     // MediaQueue enqueued Deezer update job
-    expect(
-      enqueuedJobs.some(
-        (j) =>
-          j.data.mediaType === "MUSIC" &&
-          String(j.data.externalId) === "1234567"
-      )
-    ).toBe(true)
+    expect(enqueuedJobs.some((j) => j.data.mediaType === "MUSIC" && String(j.data.externalId) === "1234567")).toBe(true)
   })
 
   it("cascades connected nodes recursively when maxDepth is undefined (Infinity)", async () => {
@@ -357,14 +237,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
         },
       }) as never
 
-    const success = await executeMediaUpdate(
-      "ANIME",
-      603,
-      206949,
-      0,
-      undefined,
-      []
-    )
+    const success = await executeMediaUpdate("ANIME", 603, 206949, 0, undefined, [])
 
     expect(success).toBe(true)
     // Verify relation was enqueued with depth 1 and priority 3
@@ -426,14 +299,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
       }) as never
 
     // Run Season 2 with lineage containing Anime 603
-    await executeMediaUpdate(
-      "ANIME",
-      nextJob.data.mediaId,
-      206950,
-      nextJob.data.depth,
-      nextJob.data.maxDepth,
-      nextJob.data.lineage
-    )
+    await executeMediaUpdate("ANIME", nextJob.data.mediaId, 206950, nextJob.data.depth, nextJob.data.maxDepth, nextJob.data.lineage)
 
     // Should NOT enqueue Anime 603 because of cycle detection!
     expect(enqueuedJobs.length).toBe(0)
@@ -495,9 +361,7 @@ describe("Borealis: Media Relations Cascade & Deezer Queueing", () => {
     const result = await MediaEntitySyncer.syncAnime(603, 206949)
     expect(result.synced).toBe(true)
     expect(createdMangaStubs.length).toBe(1)
-    expect(createdMangaStubs[0]!.coverImage).toBe(
-      "https://example.com/nia-large.jpg"
-    )
+    expect(createdMangaStubs[0]!.coverImage).toBe("https://example.com/nia-large.jpg")
   })
 
   it("exposes AniList character and staff fetching methods", () => {

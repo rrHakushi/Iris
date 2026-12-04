@@ -41,24 +41,14 @@ export abstract class BaseBullMQWorker<TData = unknown, TResult = unknown> {
     if (this._worker) return this._worker
 
     // Step 2: Instantiate Worker with BullMQ-compliant Redis config & concurrency limits
-    this._worker = new Worker<TData, TResult>(
-      this.queueName,
-      async (job) => await this.processJob(job),
-      {
-        connection: getBullMQConnectionOptions(),
-        concurrency: this.config.concurrency ?? 2,
-        ...(this.config.limiter ? { limiter: this.config.limiter } : {}),
-        ...(this.config.lockDuration
-          ? { lockDuration: this.config.lockDuration }
-          : {}),
-        ...(this.config.stalledInterval
-          ? { stalledInterval: this.config.stalledInterval }
-          : {}),
-        ...(this.config.maxStalledCount
-          ? { maxStalledCount: this.config.maxStalledCount }
-          : {}),
-      }
-    )
+    this._worker = new Worker<TData, TResult>(this.queueName, async (job) => await this.processJob(job), {
+      connection: getBullMQConnectionOptions(),
+      concurrency: this.config.concurrency ?? 2,
+      ...(this.config.limiter ? { limiter: this.config.limiter } : {}),
+      ...(this.config.lockDuration ? { lockDuration: this.config.lockDuration } : {}),
+      ...(this.config.stalledInterval ? { stalledInterval: this.config.stalledInterval } : {}),
+      ...(this.config.maxStalledCount ? { maxStalledCount: this.config.maxStalledCount } : {}),
+    })
 
     // Step 3: Attach required lifecycle and failure listeners
     attachBullMQErrorHandler(this._worker, `Worker:${this.queueName}`)
@@ -68,10 +58,7 @@ export abstract class BaseBullMQWorker<TData = unknown, TResult = unknown> {
     })
 
     this._worker.on("failed", (job, err) => {
-      console.error(
-        `Job ${job?.id ?? "unknown"} (${job?.name ?? "unknown"}) failed:`,
-        err
-      )
+      console.error(`Job ${job?.id ?? "unknown"} (${job?.name ?? "unknown"}) failed:`, err)
     })
 
     this._worker.on("stalled", (jobId) => {
@@ -80,9 +67,7 @@ export abstract class BaseBullMQWorker<TData = unknown, TResult = unknown> {
 
     // Step 4: Register worker with central cluster-primary coordinator
     BullMQRegistry.registerWorker(this)
-    console.info(
-      `Worker started (concurrency=${this.config.concurrency ?? 2})`
-    )
+    console.info(`Worker started (concurrency=${this.config.concurrency ?? 2})`)
 
     return this._worker
   }

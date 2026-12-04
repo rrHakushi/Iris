@@ -63,39 +63,15 @@ function setupPrismaMock() {
     },
   ]
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).apiKey!.findFirst = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).apiKey!.findFirst = async ({ where }) => {
     return mockApiKeys.find((k) => k.hash === where.hash) ?? null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).searchHistory!.create = async ({ data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).searchHistory!.create = async ({ data }) => {
     const created: MockSearchHistory = {
       id: `sh-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
       userId: data.userId,
@@ -107,15 +83,7 @@ function setupPrismaMock() {
     return created
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).searchHistory!.deleteMany = async () => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).searchHistory!.deleteMany = async () => {
     return { count: 0 }
   }
 }
@@ -168,9 +136,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
 
   describe("GET /kiroshi/search", () => {
     it("fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/kiroshi/search?q=test", { method: "GET" })
-      )
+      const res = await app.handle(new Request("http://localhost/kiroshi/search?q=test", { method: "GET" }))
       expect(res.status).toBe(401)
     })
 
@@ -230,9 +196,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
       expect(data.success).toBe(true)
       expect(data.query).toBe("typescript compiler")
       expect(data.results.length).toBe(1)
-      expect(data.results[0].title).toBe(
-        "TypeScript: JavaScript With Syntax For Types"
-      )
+      expect(data.results[0].title).toBe("TypeScript: JavaScript With Syntax For Types")
       expect(data.results[0].engine).toBe("google")
       expect(data.infoboxes.length).toBe(1)
       expect(data.suggestions).toContain("typescript tutorial")
@@ -240,10 +204,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
 
       // Verify search history record was encrypted and saved
       expect(mockHistories.length).toBe(1)
-      const decryptedQuery = decryptConnectionData<string>(
-        mockHistories[0]!.encryptedQuery,
-        ALICE_ID
-      )
+      const decryptedQuery = decryptConnectionData<string>(mockHistories[0]!.encryptedQuery, ALICE_ID)
       expect(decryptedQuery).toBe("typescript compiler")
 
       // Second identical search request hits query cache (60s TTL)
@@ -300,20 +261,14 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
 
     it("does NOT save search history when isPrivate=true", async () => {
       globalThis.fetch = (async () => {
-        return new Response(
-          JSON.stringify({ query: "private query", results: [] }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
-        )
+        return new Response(JSON.stringify({ query: "private query", results: [] }), { status: 200, headers: { "Content-Type": "application/json" } })
       }) as typeof fetch
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/kiroshi/search?q=private%20query&isPrivate=true",
-          {
-            method: "GET",
-            headers: { Authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/kiroshi/search?q=private%20query&isPrivate=true", {
+          method: "GET",
+          headers: { Authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       expect(mockHistories.length).toBe(0) // No history saved
@@ -327,10 +282,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
       })
 
       globalThis.fetch = (async () => {
-        return new Response(
-          JSON.stringify({ query: "bob query", results: [] }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
-        )
+        return new Response(JSON.stringify({ query: "bob query", results: [] }), { status: 200, headers: { "Content-Type": "application/json" } })
       }) as typeof fetch
 
       const res = await app.handle(
@@ -393,10 +345,7 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
     it("returns autocomplete suggestions in standard JSON format", async () => {
       globalThis.fetch = (async (url: string | URL) => {
         expect(String(url)).toContain("/autocompleter?q=bun")
-        return new Response(
-          JSON.stringify(["bun", ["bun js", "bun test", "bun install"]]),
-          { status: 200, headers: { "Content-Type": "application/json" } }
-        )
+        return new Response(JSON.stringify(["bun", ["bun js", "bun test", "bun install"]]), { status: 200, headers: { "Content-Type": "application/json" } })
       }) as typeof fetch
 
       const res = await app.handle(
@@ -411,19 +360,13 @@ describe("Comprehensive Kiroshi Search Test Suite", () => {
 
     it("returns suggestions in OpenSearch format [query, [suggestions]] when requested", async () => {
       globalThis.fetch = (async () => {
-        return new Response(
-          JSON.stringify(["elysia", ["elysiajs", "elysia framework"]]),
-          { status: 200, headers: { "Content-Type": "application/json" } }
-        )
+        return new Response(JSON.stringify(["elysia", ["elysiajs", "elysia framework"]]), { status: 200, headers: { "Content-Type": "application/json" } })
       }) as typeof fetch
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/kiroshi/suggestions?q=elysia&format=opensearch",
-          {
-            method: "GET",
-          }
-        )
+        new Request("http://localhost/kiroshi/suggestions?q=elysia&format=opensearch", {
+          method: "GET",
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()

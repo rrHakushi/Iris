@@ -21,18 +21,13 @@ export const eleuthiaRecommendations = new Elysia({
       response: {
         [HTTP_STATUS.OK]: EleuthiaRecommendationsModel.submitResponse,
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaRecommendationsModel.badRequestError,
-        [HTTP_STATUS.UNAUTHORIZED]:
-          EleuthiaRecommendationsModel.unauthorizedError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaRecommendationsModel.validationError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaRecommendationsModel.unauthorizedError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaRecommendationsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaRecommendationsServ.submitRecommendation(
-        user.id,
-        body
-      )
+      return await EleuthiaRecommendationsServ.submitRecommendation(user.id, body)
     }
   )
 
@@ -43,26 +38,18 @@ export const eleuthiaRecommendations = new Elysia({
       params: EleuthiaRecommendationsModel.mediaParam,
       query: EleuthiaRecommendationsModel.listRecommendationsQuery,
       detail: {
-        summary:
-          "Get recommendations for media strictly by media domain and ID (10 per page default)",
+        summary: "Get recommendations for media strictly by media domain and ID (10 per page default)",
         tags: ["Eleuthia Recommendations"],
       },
       response: {
-        [HTTP_STATUS.OK]:
-          EleuthiaRecommendationsModel.listRecommendationsResponse,
+        [HTTP_STATUS.OK]: EleuthiaRecommendationsModel.listRecommendationsResponse,
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaRecommendationsModel.badRequestError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaRecommendationsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaRecommendationsModel.validationError,
       },
     },
     async ({ params, query, session: userSession }) => {
       const currentUser = userSession.getUser()
-      return await EleuthiaRecommendationsServ.getMediaRecommendations(
-        params.type,
-        params.id,
-        query,
-        currentUser?.id
-      )
+      return await EleuthiaRecommendationsServ.getMediaRecommendations(params.type, params.id, query, currentUser?.id)
     }
   )
 
@@ -72,26 +59,20 @@ export const eleuthiaRecommendations = new Elysia({
     {
       params: EleuthiaRecommendationsModel.recommendationParam,
       detail: {
-        summary:
-          "Delete recommendation strictly by numerical recommendation ID",
+        summary: "Delete recommendation strictly by numerical recommendation ID",
         tags: ["Eleuthia Recommendations"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaRecommendationsModel.deleteResponse,
-        [HTTP_STATUS.UNAUTHORIZED]:
-          EleuthiaRecommendationsModel.unauthorizedError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaRecommendationsModel.unauthorizedError,
         [HTTP_STATUS.FORBIDDEN]: EleuthiaRecommendationsModel.forbiddenError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaRecommendationsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaRecommendationsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaRecommendationsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaRecommendationsServ.deleteRecommendation(
-        user,
-        params.id
-      )
+      return await EleuthiaRecommendationsServ.deleteRecommendation(user, params.id)
     }
   )
 
@@ -108,20 +89,14 @@ export const eleuthiaRecommendations = new Elysia({
       response: {
         [HTTP_STATUS.OK]: EleuthiaRecommendationsModel.voteResponse,
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaRecommendationsModel.badRequestError,
-        [HTTP_STATUS.UNAUTHORIZED]:
-          EleuthiaRecommendationsModel.unauthorizedError,
+        [HTTP_STATUS.UNAUTHORIZED]: EleuthiaRecommendationsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaRecommendationsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaRecommendationsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaRecommendationsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaRecommendationsServ.voteRecommendation(
-        user.id,
-        params.id,
-        body.voteType
-      )
+      return await EleuthiaRecommendationsServ.voteRecommendation(user.id, params.id, body.voteType)
     }
   )
 

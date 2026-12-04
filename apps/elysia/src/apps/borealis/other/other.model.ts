@@ -1,22 +1,9 @@
 import { t } from "elysia"
 import type { UnwrapSchema } from "elysia"
 
-export const MediaStatusSchema = t.Union([
-  t.Literal("RELEASED"),
-  t.Literal("RELEASING"),
-  t.Literal("UPCOMING"),
-  t.Literal("CANCELLED"),
-  t.Literal("HIATUS"),
-  t.Literal("UNKNOWN"),
-])
+export const MediaStatusSchema = t.Union([t.Literal("RELEASED"), t.Literal("RELEASING"), t.Literal("UPCOMING"), t.Literal("CANCELLED"), t.Literal("HIATUS"), t.Literal("UNKNOWN")])
 
-export const AnimeSeasonSchema = t.Union([
-  t.Literal("WINTER"),
-  t.Literal("SPRING"),
-  t.Literal("SUMMER"),
-  t.Literal("FALL"),
-  t.Literal("UNKNOWN"),
-])
+export const AnimeSeasonSchema = t.Union([t.Literal("WINTER"), t.Literal("SPRING"), t.Literal("SUMMER"), t.Literal("FALL"), t.Literal("UNKNOWN")])
 
 export const ProgressFieldSchema = t.Object({
   key: t.String({ minLength: 1, maxLength: 64 }),
@@ -27,23 +14,14 @@ export const ProgressFieldSchema = t.Object({
 
 export const CustomFieldSchema = t.Object({
   label: t.String({ minLength: 1, maxLength: 120 }),
-  value: t.Union([
-    t.String({ maxLength: 2000 }),
-    t.Array(t.String({ maxLength: 200 })),
-  ]),
+  value: t.Union([t.String({ maxLength: 2000 }), t.Array(t.String({ maxLength: 200 }))]),
   type: t.Union([t.Literal("text"), t.Literal("link"), t.Literal("badges")]),
 })
 
 export const OtherCharacterInputSchema = t.Object({
   characterId: t.Number({ minimum: 1 }),
   actorId: t.Optional(t.Union([t.Number({ minimum: 1 }), t.Null()])),
-  role: t.Optional(
-    t.Union([
-      t.Literal("MAIN"),
-      t.Literal("SUPPORTING"),
-      t.Literal("BACKGROUND"),
-    ])
-  ),
+  role: t.Optional(t.Union([t.Literal("MAIN"), t.Literal("SUPPORTING"), t.Literal("BACKGROUND")])),
   order: t.Optional(t.Union([t.Number(), t.Null()])),
 })
 
@@ -59,16 +37,7 @@ export const OtherStudioInputSchema = t.Object({
 })
 
 export const OtherRelationInputSchema = t.Object({
-  targetType: t.Union([
-    t.Literal("ANIME"),
-    t.Literal("MANGA"),
-    t.Literal("MOVIE"),
-    t.Literal("TV"),
-    t.Literal("GAME"),
-    t.Literal("BOOK"),
-    t.Literal("MUSIC"),
-    t.Literal("OTHER"),
-  ]),
+  targetType: t.Union([t.Literal("ANIME"), t.Literal("MANGA"), t.Literal("MOVIE"), t.Literal("TV"), t.Literal("GAME"), t.Literal("BOOK"), t.Literal("MUSIC"), t.Literal("OTHER")]),
   targetId: t.Number({ minimum: 1 }),
   relationType: t.String({ minLength: 1, maxLength: 64 }),
 })
@@ -101,9 +70,7 @@ export const OtherTrackInputSchema = t.Object({
   artistPersonId: t.Optional(t.Union([t.Number({ minimum: 1 }), t.Null()])),
   duration: t.Optional(t.Union([t.Number({ minimum: 0 }), t.Null()])),
   explicitLyrics: t.Optional(t.Boolean()),
-  audioPreviewUrl: t.Optional(
-    t.Union([t.String({ maxLength: 1024 }), t.Null()])
-  ),
+  audioPreviewUrl: t.Optional(t.Union([t.String({ maxLength: 1024 }), t.Null()])),
 })
 
 const SharedMutableFields = {
@@ -123,19 +90,11 @@ const SharedMutableFields = {
   startDate: t.Optional(t.Union([t.String(), t.Null()])),
   endDate: t.Optional(t.Union([t.String(), t.Null()])),
   startDateYear: t.Optional(t.Union([t.Number(), t.Null()])),
-  startDateMonth: t.Optional(
-    t.Union([t.Number({ minimum: 1, maximum: 12 }), t.Null()])
-  ),
-  startDateDay: t.Optional(
-    t.Union([t.Number({ minimum: 1, maximum: 31 }), t.Null()])
-  ),
+  startDateMonth: t.Optional(t.Union([t.Number({ minimum: 1, maximum: 12 }), t.Null()])),
+  startDateDay: t.Optional(t.Union([t.Number({ minimum: 1, maximum: 31 }), t.Null()])),
   endDateYear: t.Optional(t.Union([t.Number(), t.Null()])),
-  endDateMonth: t.Optional(
-    t.Union([t.Number({ minimum: 1, maximum: 12 }), t.Null()])
-  ),
-  endDateDay: t.Optional(
-    t.Union([t.Number({ minimum: 1, maximum: 31 }), t.Null()])
-  ),
+  endDateMonth: t.Optional(t.Union([t.Number({ minimum: 1, maximum: 12 }), t.Null()])),
+  endDateDay: t.Optional(t.Union([t.Number({ minimum: 1, maximum: 31 }), t.Null()])),
 
   seasonSeason: t.Optional(t.Union([AnimeSeasonSchema, t.Null()])),
   seasonYear: t.Optional(t.Union([t.Number(), t.Null()])),
@@ -144,12 +103,8 @@ const SharedMutableFields = {
   broadcastDays: t.Optional(t.Array(t.String({ maxLength: 32 }))),
   networks: t.Optional(t.Array(t.String({ maxLength: 120 }))),
   countryOfOrigin: t.Optional(t.Union([t.String({ maxLength: 64 }), t.Null()])),
-  originalLanguage: t.Optional(
-    t.Union([t.String({ maxLength: 64 }), t.Null()])
-  ),
-  nextAiringEpisodeNumber: t.Optional(
-    t.Union([t.Number({ minimum: 1 }), t.Null()])
-  ),
+  originalLanguage: t.Optional(t.Union([t.String({ maxLength: 64 }), t.Null()])),
+  nextAiringEpisodeNumber: t.Optional(t.Union([t.Number({ minimum: 1 }), t.Null()])),
   nextAiringAt: t.Optional(t.Union([t.String(), t.Null()])),
 
   isAdult: t.Optional(t.Boolean()),
@@ -178,9 +133,7 @@ const SharedMutableFields = {
   subjects: t.Optional(t.Array(t.String({ maxLength: 120 }))),
   gameModes: t.Optional(t.Array(t.String({ maxLength: 120 }))),
   playerPerspectives: t.Optional(t.Array(t.String({ maxLength: 120 }))),
-  controllerSupport: t.Optional(
-    t.Union([t.String({ maxLength: 120 }), t.Null()])
-  ),
+  controllerSupport: t.Optional(t.Union([t.String({ maxLength: 120 }), t.Null()])),
   requirements: t.Optional(t.Union([t.Any(), t.Null()])),
   languages: t.Optional(t.Array(t.String({ maxLength: 64 }))),
 
@@ -190,9 +143,7 @@ const SharedMutableFields = {
   isbn10: t.Optional(t.Union([t.String({ maxLength: 32 }), t.Null()])),
   isbn13: t.Optional(t.Union([t.String({ maxLength: 32 }), t.Null()])),
   retailPrice: t.Optional(t.Union([t.Number({ minimum: 0 }), t.Null()])),
-  retailPriceCurrency: t.Optional(
-    t.Union([t.String({ maxLength: 16 }), t.Null()])
-  ),
+  retailPriceCurrency: t.Optional(t.Union([t.String({ maxLength: 16 }), t.Null()])),
 
   albumType: t.Optional(t.Union([t.String({ maxLength: 64 }), t.Null()])),
   label: t.Optional(t.Union([t.String({ maxLength: 200 }), t.Null()])),
@@ -202,9 +153,7 @@ const SharedMutableFields = {
   bpm: t.Optional(t.Union([t.Number({ minimum: 0 }), t.Null()])),
   gain: t.Optional(t.Union([t.Number(), t.Null()])),
   explicitLyrics: t.Optional(t.Boolean()),
-  audioPreviewUrl: t.Optional(
-    t.Union([t.String({ maxLength: 1024 }), t.Null()])
-  ),
+  audioPreviewUrl: t.Optional(t.Union([t.String({ maxLength: 1024 }), t.Null()])),
   lyrics: t.Optional(t.Union([t.String({ maxLength: 50000 }), t.Null()])),
   syncedLyrics: t.Optional(t.Union([t.String({ maxLength: 50000 }), t.Null()])),
   isrc: t.Optional(t.Union([t.String({ maxLength: 32 }), t.Null()])),
@@ -221,9 +170,7 @@ const SharedMutableFields = {
   isPublished: t.Optional(t.Boolean()),
   customFields: t.Optional(t.Array(CustomFieldSchema)),
   progressFields: t.Array(ProgressFieldSchema, { minItems: 1, maxItems: 10 }),
-  incrementFieldKey: t.Optional(
-    t.Union([t.String({ maxLength: 64 }), t.Null()])
-  ),
+  incrementFieldKey: t.Optional(t.Union([t.String({ maxLength: 64 }), t.Null()])),
 
   genres: t.Optional(t.Array(t.String({ minLength: 1, maxLength: 100 }))),
   tags: t.Optional(
@@ -264,16 +211,7 @@ export const BorealisOtherModel = {
     years: t.Optional(t.String()),
     season: t.Optional(t.String()),
     isAdult: t.Optional(t.String()),
-    sortBy: t.Optional(
-      t.Union([
-        t.Literal("popularity"),
-        t.Literal("score"),
-        t.Literal("title"),
-        t.Literal("releaseDate"),
-        t.Literal("favorites"),
-        t.Literal("updatedAt"),
-      ])
-    ),
+    sortBy: t.Optional(t.Union([t.Literal("popularity"), t.Literal("score"), t.Literal("title"), t.Literal("releaseDate"), t.Literal("favorites"), t.Literal("updatedAt")])),
     sortOrder: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")])),
   }),
 
@@ -283,11 +221,7 @@ export const BorealisOtherModel = {
 
   uploadBody: t.Object({
     file: t.File({ maxSize: "10m" }),
-    type: t.Union([
-      t.Literal("cover"),
-      t.Literal("banner"),
-      t.Literal("gallery"),
-    ]),
+    type: t.Union([t.Literal("cover"), t.Literal("banner"), t.Literal("gallery")]),
   }),
 
   friendsQuery: t.Object({
@@ -327,9 +261,7 @@ export const BorealisOtherModel = {
 
   taxonomyResponse: t.Object({
     success: t.Boolean(),
-    genres: t.Array(
-      t.Object({ id: t.Number(), name: t.String(), slug: t.String() })
-    ),
+    genres: t.Array(t.Object({ id: t.Number(), name: t.String(), slug: t.String() })),
     tags: t.Array(
       t.Object({
         id: t.Number(),
@@ -447,17 +379,9 @@ export const BorealisOtherModel = {
   }),
 }
 
-export type OtherCatalogQuery = UnwrapSchema<
-  typeof BorealisOtherModel.catalogQuery
->
+export type OtherCatalogQuery = UnwrapSchema<typeof BorealisOtherModel.catalogQuery>
 export type CreateOtherBody = UnwrapSchema<typeof BorealisOtherModel.createBody>
 export type UpdateOtherBody = UnwrapSchema<typeof BorealisOtherModel.updateBody>
-export type OtherFriendsQuery = UnwrapSchema<
-  typeof BorealisOtherModel.friendsQuery
->
-export type OtherPeopleQuery = UnwrapSchema<
-  typeof BorealisOtherModel.peopleQuery
->
-export type OtherSimilarQuery = UnwrapSchema<
-  typeof BorealisOtherModel.similarQuery
->
+export type OtherFriendsQuery = UnwrapSchema<typeof BorealisOtherModel.friendsQuery>
+export type OtherPeopleQuery = UnwrapSchema<typeof BorealisOtherModel.peopleQuery>
+export type OtherSimilarQuery = UnwrapSchema<typeof BorealisOtherModel.similarQuery>

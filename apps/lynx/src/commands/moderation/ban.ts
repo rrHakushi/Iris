@@ -1,22 +1,10 @@
-import {
-  ApplicationCommandOptionType,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-  User,
-} from "discord.js"
+import { ApplicationCommandOptionType, ChatInputCommandInteraction, EmbedBuilder, MessageFlags, User } from "discord.js"
 import { Command } from "../../structures/Command"
 import { client } from "../../index"
 
-const errorEmbed = new EmbedBuilder()
-  .setColor("Red")
-  .setTimestamp()
-  .setTitle("Error")
+const errorEmbed = new EmbedBuilder().setColor("Red").setTimestamp().setTitle("Error")
 
-const successEmbed = new EmbedBuilder()
-  .setColor("Green")
-  .setTimestamp()
-  .setTitle("Success")
+const successEmbed = new EmbedBuilder().setColor("Green").setTimestamp().setTitle("Success")
 
 export default class BanCommand extends Command {
   constructor() {
@@ -134,14 +122,10 @@ Ban a member from the server.
           moderator: interaction.user.id,
           reason: reason ?? "No reason provided",
           duration: duration ?? 0,
-          until: duration
-            ? new Date(Date.now() + duration * 60 * 60 * 1000)
-            : null,
+          until: duration ? new Date(Date.now() + duration * 60 * 60 * 1000) : null,
         }),
       ])
-      successEmbed.setDescription(
-        `Successfully banned ${user.tag} for ${reason ?? "No reason provided"}`
-      )
+      successEmbed.setDescription(`Successfully banned ${user.tag} for ${reason ?? "No reason provided"}`)
 
       interaction.reply({
         embeds: [successEmbed],

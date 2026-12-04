@@ -1,18 +1,7 @@
 "use client"
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import {
-  IconCpu,
-  IconDatabase,
-  IconLayoutDashboard,
-  IconMaximize,
-  IconMinimize,
-  IconNetwork,
-  IconSeo,
-  IconTerminal2,
-  IconTool,
-  IconX,
-} from "@tabler/icons-react"
+import { IconCpu, IconDatabase, IconLayoutDashboard, IconMaximize, IconMinimize, IconNetwork, IconSeo, IconTerminal2, IconTool, IconX } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { initDevInterceptors, useDevLogs } from "./dev-interceptors"
 import { usePageMetadata } from "./use-page-metadata"
@@ -27,8 +16,7 @@ if (typeof window !== "undefined") {
   initDevInterceptors()
 }
 
-type DevToolTab =
-  "network" | "console" | "state" | "storage" | "inspector" | "seo"
+type DevToolTab = "network" | "console" | "state" | "storage" | "inspector" | "seo"
 
 interface WindowRect {
   x: number
@@ -97,29 +85,13 @@ export function IrisDevTools() {
         const parsed = JSON.parse(raw)
         if (parsed.circlePos) {
           setCirclePos({
-            x: clamp(
-              parsed.circlePos.x,
-              8,
-              window.innerWidth - CIRCLE_SIZE - 8
-            ),
-            y: clamp(
-              parsed.circlePos.y,
-              8,
-              window.innerHeight - CIRCLE_SIZE - 8
-            ),
+            x: clamp(parsed.circlePos.x, 8, window.innerWidth - CIRCLE_SIZE - 8),
+            y: clamp(parsed.circlePos.y, 8, window.innerHeight - CIRCLE_SIZE - 8),
           })
         }
         if (parsed.winRect) {
-          const w = clamp(
-            parsed.winRect.width,
-            MIN_WIDTH,
-            window.innerWidth - 16
-          )
-          const h = clamp(
-            parsed.winRect.height,
-            MIN_HEIGHT,
-            window.innerHeight - 16
-          )
+          const w = clamp(parsed.winRect.width, MIN_WIDTH, window.innerWidth - 16)
+          const h = clamp(parsed.winRect.height, MIN_HEIGHT, window.innerHeight - 16)
           setWinRect({
             x: clamp(parsed.winRect.x, 8, window.innerWidth - w - 8),
             y: clamp(parsed.winRect.y, 8, window.innerHeight - h - 8),
@@ -141,10 +113,7 @@ export function IrisDevTools() {
   useEffect(() => {
     if (!hydrated) return
     try {
-      localStorage.setItem(
-        STORAGE_KEY_STATE,
-        JSON.stringify({ circlePos, winRect, activeTab })
-      )
+      localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify({ circlePos, winRect, activeTab }))
     } catch {
       // ignore
     }
@@ -153,11 +122,7 @@ export function IrisDevTools() {
   // Keyboard shortcut: Ctrl+Shift+D / Cmd+Shift+D
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (
-        (e.ctrlKey || e.metaKey) &&
-        e.shiftKey &&
-        e.key.toLowerCase() === "d"
-      ) {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "d") {
         e.preventDefault()
         setIsOpen((v) => !v)
       }
@@ -290,11 +255,7 @@ export function IrisDevTools() {
         setWinRect((prev) => ({
           ...prev,
           width: clamp(origW + dx, MIN_WIDTH, window.innerWidth - prev.x - 8),
-          height: clamp(
-            origH + dy,
-            MIN_HEIGHT,
-            window.innerHeight - prev.y - 8
-          ),
+          height: clamp(origH + dy, MIN_HEIGHT, window.innerHeight - prev.y - 8),
         }))
       }
 
@@ -309,14 +270,8 @@ export function IrisDevTools() {
     [isMaximized, winRect.width, winRect.height]
   )
 
-  const errorCount = useMemo(
-    () => consoleLogs.filter((l) => l.level === "error").length,
-    [consoleLogs]
-  )
-  const failedNetCount = useMemo(
-    () => network.filter((n) => !n.pending && !n.ok).length,
-    [network]
-  )
+  const errorCount = useMemo(() => consoleLogs.filter((l) => l.level === "error").length, [consoleLogs])
+  const failedNetCount = useMemo(() => network.filter((n) => !n.pending && !n.ok).length, [network])
   const totalErrors = errorCount + failedNetCount
 
   const tabs: Array<{
@@ -380,13 +335,9 @@ export function IrisDevTools() {
         >
           <IconTool className="size-5 text-zinc-200" />
           {totalErrors > 0 ? (
-            <span className="absolute -end-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white shadow">
-              {totalErrors > 99 ? "99+" : totalErrors}
-            </span>
+            <span className="absolute -end-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white shadow">{totalErrors > 99 ? "99+" : totalErrors}</span>
           ) : warnCount > 0 ? (
-            <span className="absolute -end-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-black shadow">
-              {warnCount}
-            </span>
+            <span className="absolute -end-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-black shadow">{warnCount}</span>
           ) : (
             <span className="absolute end-0.5 top-0.5 size-2.5 rounded-full border border-zinc-950 bg-emerald-500" />
           )}
@@ -414,23 +365,13 @@ export function IrisDevTools() {
           className="fixed z-50 flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-background/98 shadow-2xl backdrop-blur-xl"
         >
           {/* Draggable Titlebar */}
-          <div
-            onPointerDown={onTitlePointerDown}
-            className={cn(
-              "flex items-center justify-between gap-2 border-b border-border/70 bg-muted/30 px-3 py-2 select-none",
-              !isMaximized && "cursor-move"
-            )}
-          >
+          <div onPointerDown={onTitlePointerDown} className={cn("flex items-center justify-between gap-2 border-b border-border/70 bg-muted/30 px-3 py-2 select-none", !isMaximized && "cursor-move")}>
             <div className="flex min-w-0 items-center gap-2">
               <div className="flex size-6 shrink-0 items-center justify-center rounded-md border border-zinc-700 bg-zinc-900 text-zinc-200">
                 <IconTool className="size-3.5" />
               </div>
-              <span className="truncate font-mono text-xs font-semibold text-foreground">
-                IRIS DevTools
-              </span>
-              <span className="rounded border border-zinc-700 bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-zinc-300 uppercase">
-                DEV
-              </span>
+              <span className="truncate font-mono text-xs font-semibold text-foreground">IRIS DevTools</span>
+              <span className="rounded border border-zinc-700 bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-zinc-300 uppercase">DEV</span>
             </div>
 
             <div className="flex items-center gap-1">
@@ -440,18 +381,9 @@ export function IrisDevTools() {
                 className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 title={isMaximized ? "Restore window" : "Maximize window"}
               >
-                {isMaximized ? (
-                  <IconMinimize className="size-3.5" />
-                ) : (
-                  <IconMaximize className="size-3.5" />
-                )}
+                {isMaximized ? <IconMinimize className="size-3.5" /> : <IconMaximize className="size-3.5" />}
               </button>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                title="Close DevTools (Ctrl+Shift+D)"
-              >
+              <button type="button" onClick={() => setIsOpen(false)} className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" title="Close DevTools (Ctrl+Shift+D)">
                 <IconX className="size-3.5" />
               </button>
             </div>
@@ -466,24 +398,13 @@ export function IrisDevTools() {
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
                   "flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors",
-                  activeTab === tab.id
-                    ? "bg-background font-semibold text-foreground shadow-xs"
-                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  activeTab === tab.id ? "bg-background font-semibold text-foreground shadow-xs" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}
               >
                 {tab.icon}
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
-                  <span
-                    className={cn(
-                      "py-0.2 rounded px-1 text-[9px] font-bold",
-                      tab.badgeTone === "rose"
-                        ? "bg-rose-500/20 text-rose-400"
-                        : tab.badgeTone === "amber"
-                          ? "bg-amber-500/20 text-amber-400"
-                          : "bg-muted text-muted-foreground"
-                    )}
-                  >
+                  <span className={cn("py-0.2 rounded px-1 text-[9px] font-bold", tab.badgeTone === "rose" ? "bg-rose-500/20 text-rose-400" : tab.badgeTone === "amber" ? "bg-amber-500/20 text-amber-400" : "bg-muted text-muted-foreground")}>
                     {tab.badge}
                   </span>
                 )}
@@ -498,30 +419,13 @@ export function IrisDevTools() {
             {activeTab === "state" && <StatePanel />}
             {activeTab === "storage" && <StoragePanel />}
             {activeTab === "inspector" && <InspectorPanel />}
-            {activeTab === "seo" && (
-              <SeoPanel
-                metadata={metadata}
-                diagnostics={diagnostics}
-                warnCount={warnCount}
-                refresh={refresh}
-              />
-            )}
+            {activeTab === "seo" && <SeoPanel metadata={metadata} diagnostics={diagnostics} warnCount={warnCount} refresh={refresh} />}
           </div>
 
           {/* Resize Handle (bottom-right) */}
           {!isMaximized && (
-            <div
-              onPointerDown={onResizePointerDown}
-              className="absolute end-0 bottom-0 size-4 cursor-nwse-resize"
-              title="Drag to resize"
-            >
-              <svg
-                viewBox="0 0 12 12"
-                className="size-full p-0.5 text-muted-foreground/60"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              >
+            <div onPointerDown={onResizePointerDown} className="absolute end-0 bottom-0 size-4 cursor-nwse-resize" title="Drag to resize">
+              <svg viewBox="0 0 12 12" className="size-full p-0.5 text-muted-foreground/60" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M10 4L4 10M10 8L8 10" />
               </svg>
             </div>

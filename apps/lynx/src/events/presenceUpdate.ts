@@ -15,45 +15,22 @@ export default class PresenceUpdateEvent extends Event {
     })
   }
 
-  public async eventExecute(
-    oldPresence: Presence | null,
-    newPresence: Presence
-  ) {
-    if (newPresence.user?.bot || !newPresence.guild?.id || !newPresence.userId)
-      return
+  public async eventExecute(oldPresence: Presence | null, newPresence: Presence) {
+    if (newPresence.user?.bot || !newPresence.guild?.id || !newPresence.userId) return
 
-    rewindBuffer.handlePresenceChange(
-      newPresence.guild.id,
-      newPresence.userId,
-      newPresence.status
-    )
+    rewindBuffer.handlePresenceChange(newPresence.guild.id, newPresence.userId, newPresence.status)
 
     for (const act of newPresence.activities) {
       if (act.type === 4 && act.state) {
         // Custom Status
-        rewindBuffer.recordCustomStatus(
-          newPresence.guild.id,
-          newPresence.userId,
-          act.state
-        )
+        rewindBuffer.recordCustomStatus(newPresence.guild.id, newPresence.userId, act.state)
       } else if (act.name === "Spotify" && act.details && act.state) {
         // Spotify
         // act.details is Track Name, act.state is Artist
-        rewindBuffer.recordSpotifyActivity(
-          newPresence.guild.id,
-          newPresence.userId,
-          act.details,
-          act.state,
-          30
-        )
+        rewindBuffer.recordSpotifyActivity(newPresence.guild.id, newPresence.userId, act.details, act.state, 30)
       } else if (act.type === 0 && act.name) {
         // Playing Game
-        rewindBuffer.recordGameActivity(
-          newPresence.guild.id,
-          newPresence.userId,
-          act.name,
-          30
-        )
+        rewindBuffer.recordGameActivity(newPresence.guild.id, newPresence.userId, act.name, 30)
       }
     }
   }

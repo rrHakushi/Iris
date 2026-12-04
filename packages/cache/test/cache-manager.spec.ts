@@ -16,9 +16,7 @@ describe("CacheManager", () => {
         caught = err
       }
       expect(caught instanceof MissingEnvError).toBe(true)
-      expect(
-        (caught as MissingEnvError).missingVariables.includes("REDIS_HOST")
-      ).toBe(true)
+      expect((caught as MissingEnvError).missingVariables.includes("REDIS_HOST")).toBe(true)
     } finally {
       if (originalHost !== undefined) Bun.env["REDIS_HOST"] = originalHost
     }

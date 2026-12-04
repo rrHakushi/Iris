@@ -2052,9 +2052,7 @@ function getRandomInt(max: number): number {
  * Generates a high-entropy random password.
  * NEVER retains or caches previous passwords.
  */
-export function generatePassword(
-  options: Partial<PasswordGeneratorOptions> = {}
-): string {
+export function generatePassword(options: Partial<PasswordGeneratorOptions> = {}): string {
   const opts: PasswordGeneratorOptions = {
     length: options.length ?? 16,
     uppercase: options.uppercase ?? true,
@@ -2134,9 +2132,7 @@ export function generatePassword(
 /**
  * Generates a Diceware passphrase using the curated wordlist.
  */
-export function generatePassphrase(
-  options: Partial<PassphraseGeneratorOptions> = {}
-): string {
+export function generatePassphrase(options: Partial<PassphraseGeneratorOptions> = {}): string {
   const opts: PassphraseGeneratorOptions = {
     wordCount: options.wordCount ?? 4,
     separator: options.separator ?? "-",
@@ -2165,15 +2161,10 @@ export function generatePassphrase(
 /**
  * Generates a username or email alias.
  */
-export function generateUsername(
-  serviceName?: string,
-  baseEmail?: string
-): string {
+export function generateUsername(serviceName?: string, baseEmail?: string): string {
   if (baseEmail && baseEmail.includes("@")) {
     const [local, domain] = baseEmail.split("@")
-    const tag = serviceName
-      ? serviceName.toLowerCase().replace(/[^a-z0-9]/g, "")
-      : DICEWARE_WORDS[getRandomInt(DICEWARE_WORDS.length)]
+    const tag = serviceName ? serviceName.toLowerCase().replace(/[^a-z0-9]/g, "") : DICEWARE_WORDS[getRandomInt(DICEWARE_WORDS.length)]
     return `${local}+${tag}@${domain}`
   }
 
@@ -2192,9 +2183,7 @@ export interface PasswordEntropyScore {
 /**
  * Calculates Shannon entropy in bits for a given password string.
  */
-export function calculatePasswordEntropy(
-  password: string
-): PasswordEntropyScore {
+export function calculatePasswordEntropy(password: string): PasswordEntropyScore {
   if (!password || password.length === 0) {
     return { entropyBits: 0, score: 0, label: "Empty" }
   }
@@ -2207,9 +2196,7 @@ export function calculatePasswordEntropy(
 
   if (poolSize === 0) poolSize = 10
 
-  const entropyBits = Math.round(
-    password.length * (Math.log(poolSize) / Math.LN2)
-  )
+  const entropyBits = Math.round(password.length * (Math.log(poolSize) / Math.LN2))
 
   if (entropyBits < 36) {
     return { entropyBits, score: 1, label: "Weak" }

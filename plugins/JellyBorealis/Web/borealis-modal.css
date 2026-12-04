@@ -60,9 +60,7 @@
   opacity: 0;
   transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box !important;
-  font-family:
-    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
-    monospace !important;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important;
   pointer-events: auto !important;
   touch-action: none !important;
 }
@@ -1149,8 +1147,7 @@
   font-weight: 800 !important;
 }
 #borealis-modal-backdrop .font-mono {
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }
 #borealis-modal-backdrop .tracking-wider {
   letter-spacing: 0.05em !important;
@@ -1319,20 +1316,14 @@
   backdrop-filter: blur(8px) !important;
 }
 #borealis-modal-backdrop .bg-gradient-to-t {
-  background-image: linear-gradient(
-    to top,
-    var(--tw-gradient-stops)
-  ) !important;
+  background-image: linear-gradient(to top, var(--tw-gradient-stops)) !important;
 }
 #borealis-modal-backdrop .from-\[\#121113\] {
   --tw-gradient-from: #09090b;
-  --tw-gradient-stops:
-    var(--tw-gradient-from), var(--tw-gradient-to, rgba(9, 9, 11, 0));
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(9, 9, 11, 0));
 }
 #borealis-modal-backdrop .via-\[\#121113\]\/60 {
-  --tw-gradient-stops:
-    var(--tw-gradient-from), rgba(9, 9, 11, 0.6),
-    var(--tw-gradient-to, rgba(9, 9, 11, 0));
+  --tw-gradient-stops: var(--tw-gradient-from), rgba(9, 9, 11, 0.6), var(--tw-gradient-to, rgba(9, 9, 11, 0));
 }
 #borealis-modal-backdrop .to-transparent {
   --tw-gradient-to: transparent;

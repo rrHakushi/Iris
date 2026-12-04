@@ -8,8 +8,7 @@ import { isHttpError } from "../src/core/errors/http-errors"
 import { signUserJwt } from "../src/core/utils/auth-crypto"
 import { wsHub } from "../src/core/ws/ws.serv"
 
-const UUID_V7_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+const UUID_V7_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 interface MockUser {
   id: string
@@ -76,16 +75,14 @@ interface MockVisit {
   visitedAt: Date
 }
 
-const adminWord =
-  Number(new IRISBitField().add(IRISFlags.ADMINISTRATOR).toArray()[0]) || 1
+const adminWord = Number(new IRISBitField().add(IRISFlags.ADMINISTRATOR).toArray()[0]) || 1
 
 function makeUserProxy(row: Record<string, unknown>) {
   return new Proxy(row, {
     get(target, prop) {
       return {
         eq: (val: unknown) => () => target[prop as string] === val,
-        in: (vals: readonly unknown[]) => () =>
-          vals.includes(target[prop as string]),
+        in: (vals: readonly unknown[]) => () => vals.includes(target[prop as string]),
         ilike: (pat: string) => () => {
           const needle = pat.replace(/%/g, "").toLowerCase()
           return String(target[prop as string] ?? "")
@@ -121,18 +118,11 @@ function evalWhereAst(expr: WhereAstNode): boolean {
   return Boolean(expr)
 }
 
-function makeQuery<T extends object>(
-  rows: () => T[],
-  resolver: (row: T, rel: string) => unknown,
-  predicates: Array<((row: T) => boolean) | Record<string, unknown>> = [],
-  includes: string[] = []
-) {
+function makeQuery<T extends object>(rows: () => T[], resolver: (row: T, rel: string) => unknown, predicates: Array<((row: T) => boolean) | Record<string, unknown>> = [], includes: string[] = []) {
   const matches = (row: T) =>
     predicates.every((p) => {
       if (typeof p === "function") return p(row)
-      return Object.entries(p).every(
-        ([k, v]) => (row as Record<string, unknown>)[k] === v
-      )
+      return Object.entries(p).every(([k, v]) => (row as Record<string, unknown>)[k] === v)
     })
 
   const hydrate = (row: T) => {
@@ -147,20 +137,9 @@ function makeQuery<T extends object>(
 
   let limitVal: number | undefined
   let offsetVal = 0
-  const chain: Record<
-    string,
-    (...args: never[]) => object | Promise<object | null>
-  > = {
-    where(
-      arg: WhereAstNode | Record<string, string | number | boolean | null>
-    ) {
-      const nextPred =
-        typeof arg === "function"
-          ? (row: T) =>
-              evalWhereAst(
-                arg(makeUserProxy(row as unknown as Record<string, unknown>))
-              )
-          : arg
+  const chain: Record<string, (...args: never[]) => object | Promise<object | null>> = {
+    where(arg: WhereAstNode | Record<string, string | number | boolean | null>) {
+      const nextPred = typeof arg === "function" ? (row: T) => evalWhereAst(arg(makeUserProxy(row as unknown as Record<string, unknown>))) : arg
       return makeQuery(rows, resolver, [...predicates, nextPred], includes)
     },
     include(rel: string) {
@@ -181,30 +160,14 @@ function makeQuery<T extends object>(
       return chain
     },
     async all(arg?: Record<string, unknown>) {
-      const extra = arg
-        ? [
-            (r: T) =>
-              Object.entries(arg).every(
-                ([k, v]) => (r as Record<string, unknown>)[k] === v
-              ),
-          ]
-        : []
+      const extra = arg ? [(r: T) => Object.entries(arg).every(([k, v]) => (r as Record<string, unknown>)[k] === v)] : []
       const list = rows()
         .filter((r) => matches(r) && extra.every((fn) => fn(r)))
         .map(hydrate)
-      return limitVal !== undefined
-        ? list.slice(offsetVal, offsetVal + limitVal)
-        : list.slice(offsetVal)
+      return limitVal !== undefined ? list.slice(offsetVal, offsetVal + limitVal) : list.slice(offsetVal)
     },
     async first(arg?: Record<string, unknown>) {
-      const extra = arg
-        ? [
-            (r: T) =>
-              Object.entries(arg).every(
-                ([k, v]) => (r as Record<string, unknown>)[k] === v
-              ),
-          ]
-        : []
+      const extra = arg ? [(r: T) => Object.entries(arg).every(([k, v]) => (r as Record<string, unknown>)[k] === v)] : []
       const found = rows().find((r) => matches(r) && extra.every((fn) => fn(r)))
       return found ? hydrate(found) : null
     },
@@ -277,9 +240,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
 
     originalOrm = prisma.orm
     originalTx = prisma.transaction
-    broadcastSpy = spyOn(wsHub, "broadcastChannel").mockImplementation(
-      () => undefined
-    )
+    broadcastSpy = spyOn(wsHub, "broadcastChannel").mockImplementation(() => undefined)
 
     const publicMock: Record<string, object> = {
       User: Object.assign(
@@ -293,12 +254,8 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
         makeQuery(
           () => docs,
           (d, rel) => {
-            if (rel === "creator")
-              return users.find((u) => u.id === d.creatorId) ?? null
-            if (rel === "lockedBy")
-              return d.lockedById
-                ? (users.find((u) => u.id === d.lockedById) ?? null)
-                : null
+            if (rel === "creator") return users.find((u) => u.id === d.creatorId) ?? null
+            if (rel === "lockedBy") return d.lockedById ? (users.find((u) => u.id === d.lockedById) ?? null) : null
             return null
           }
         ),
@@ -330,14 +287,8 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
         makeQuery(
           () => pages,
           (p, rel) => {
-            if (rel === "lastEditedBy")
-              return p.lastEditedById
-                ? (users.find((u) => u.id === p.lastEditedById) ?? null)
-                : null
-            if (rel === "lockedBy")
-              return p.lockedById
-                ? (users.find((u) => u.id === p.lockedById) ?? null)
-                : null
+            if (rel === "lastEditedBy") return p.lastEditedById ? (users.find((u) => u.id === p.lastEditedById) ?? null) : null
+            if (rel === "lockedBy") return p.lockedById ? (users.find((u) => u.id === p.lockedById) ?? null) : null
             return null
           }
         ),
@@ -363,10 +314,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
       ReliquaryCollaborator: Object.assign(
         makeQuery(
           () => collabs,
-          (c, rel) =>
-            rel === "user"
-              ? (users.find((u) => u.id === c.userId) ?? null)
-              : null
+          (c, rel) => (rel === "user" ? (users.find((u) => u.id === c.userId) ?? null) : null)
         ),
         {
           create: async (data) => {
@@ -382,9 +330,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
           (b, rel) => {
             if (rel === "doc") {
               const doc = docs.find((d) => d.id === b.docId)
-              return doc
-                ? { ...doc, creator: users.find((u) => u.id === doc.creatorId) }
-                : null
+              return doc ? { ...doc, creator: users.find((u) => u.id === doc.creatorId) } : null
             }
             return null
           }
@@ -403,14 +349,10 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
           (v, rel) => {
             if (rel === "doc") {
               const doc = docs.find((d) => d.id === v.docId)
-              return doc
-                ? { ...doc, creator: users.find((u) => u.id === doc.creatorId) }
-                : null
+              return doc ? { ...doc, creator: users.find((u) => u.id === doc.creatorId) } : null
             }
             if (rel === "page") {
-              return v.pageId
-                ? (pages.find((p) => p.id === v.pageId) ?? null)
-                : null
+              return v.pageId ? (pages.find((p) => p.id === v.pageId) ?? null) : null
             }
             return null
           }
@@ -426,9 +368,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
     }
 
     ;(prisma as unknown as Record<string, unknown>).orm = { public: publicMock }
-    ;(prisma as unknown as Record<string, unknown>).transaction = async (
-      fn: (tx: unknown) => Promise<unknown>
-    ) => fn({ orm: { public: publicMock } })
+    ;(prisma as unknown as Record<string, unknown>).transaction = async (fn: (tx: unknown) => Promise<unknown>) => fn({ orm: { public: publicMock } })
 
     app = new Elysia()
       .onError(({ error, set }) => {
@@ -448,24 +388,8 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
   })
 
   afterEach(() => {
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).orm = originalOrm
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).transaction = originalTx
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).orm = originalOrm
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).transaction = originalTx
     broadcastSpy?.mockRestore()
   })
 
@@ -504,9 +428,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
     expect(doc.visibility).toBe("PRIVATE")
 
     // Guest blocked from PRIVATE doc
-    const guestRes = await app.handle(
-      new Request(`http://localhost/reliquary/docs/${doc.id}`)
-    )
+    const guestRes = await app.handle(new Request(`http://localhost/reliquary/docs/${doc.id}`))
     expect(guestRes.status).toBe(403)
 
     // Non-collaborator blocked from PRIVATE doc
@@ -534,14 +456,10 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
       visibility: "UNLISTED",
       category: "WIKI",
     })
-    const guestUnlisted = await app.handle(
-      new Request(`http://localhost/reliquary/docs/${unlisted.doc.id}`)
-    )
+    const guestUnlisted = await app.handle(new Request(`http://localhost/reliquary/docs/${unlisted.doc.id}`))
     expect(guestUnlisted.status).toBe(200)
 
-    const browseGuest = await app.handle(
-      new Request("http://localhost/reliquary/docs")
-    )
+    const browseGuest = await app.handle(new Request("http://localhost/reliquary/docs"))
     const browseBody = await browseGuest.json()
     expect(browseBody.docs).toHaveLength(0)
   })
@@ -566,9 +484,7 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
       q: "Docker",
     })
     expect(pageTitleSearch.docs).toHaveLength(1)
-    expect(pageTitleSearch.docs[0]?.matchedPages?.[0]?.title).toBe(
-      "Docker Compose Setup"
-    )
+    expect(pageTitleSearch.docs[0]?.matchedPages?.[0]?.title).toBe("Docker Compose Setup")
   })
 
   it("enforces 2-minute edit lease conflicts (409), expiry, save unlock, and creator force-unlock", async () => {
@@ -646,27 +562,21 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
 
     // Bob (collaborator, not creator/admin) cannot force-unlock
     const forceB = await app.handle(
-      new Request(
-        `http://localhost/reliquary/docs/${doc.id}/locks/force-unlock`,
-        {
-          method: "POST",
-          headers: bobHeaders,
-          body: JSON.stringify({ pageId }),
-        }
-      )
+      new Request(`http://localhost/reliquary/docs/${doc.id}/locks/force-unlock`, {
+        method: "POST",
+        headers: bobHeaders,
+        body: JSON.stringify({ pageId }),
+      })
     )
     expect(forceB.status).toBe(403)
 
     // Alice (creator) CAN force-unlock
     const forceA = await app.handle(
-      new Request(
-        `http://localhost/reliquary/docs/${doc.id}/locks/force-unlock`,
-        {
-          method: "POST",
-          headers: aliceHeaders,
-          body: JSON.stringify({ pageId }),
-        }
-      )
+      new Request(`http://localhost/reliquary/docs/${doc.id}/locks/force-unlock`, {
+        method: "POST",
+        headers: aliceHeaders,
+        body: JSON.stringify({ pageId }),
+      })
     )
     expect(forceA.status).toBe(200)
     const forceBody = await forceA.json()
@@ -745,12 +655,9 @@ describe("Reliquary API, RBAC, 5-level Sidebar & Edit Locking", () => {
       })
     )
     await app.handle(
-      new Request(
-        `http://localhost/reliquary/docs/${doc.id}/pages/${p2.page.id}`,
-        {
-          headers: aliceHeaders,
-        }
-      )
+      new Request(`http://localhost/reliquary/docs/${doc.id}/pages/${p2.page.id}`, {
+        headers: aliceHeaders,
+      })
     )
     // Wait briefly so fire-and-forget visit upsert finishes before asserting
     await new Promise((r) => setTimeout(r, 20))

@@ -31,8 +31,7 @@ export const eleuthiaPublic = new Elysia()
     {
       params: PublicAssetsModel.wildcardParam,
       detail: {
-        summary:
-          "Serve static / public uploaded files (Eleuthia namespace alias)",
+        summary: "Serve static / public uploaded files (Eleuthia namespace alias)",
         tags: ["Public Assets"],
       },
       response: {

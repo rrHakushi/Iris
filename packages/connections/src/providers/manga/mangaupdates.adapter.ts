@@ -1,20 +1,5 @@
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
-import type {
-  ConnectionAuthType,
-  ConnectionCategory,
-  ConnectionCredentials,
-  ConnectionProvider,
-  ConnectionUserProfile,
-  LibraryItem,
-  MediaSearchResult,
-  ProviderCapability,
-  SearchOptions,
-  UpdateMediaPayload,
-} from "../../types/index.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
+import type { ConnectionAuthType, ConnectionCategory, ConnectionCredentials, ConnectionProvider, ConnectionUserProfile, LibraryItem, MediaSearchResult, ProviderCapability, SearchOptions, UpdateMediaPayload } from "../../types/index.js"
 
 export class MangaUpdatesAdapter extends BaseConnectionAdapter {
   readonly provider: ConnectionProvider = "MANGAUPDATES"
@@ -23,8 +8,7 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
   readonly iconUrl = "/icons/connections/mangaupdates.svg"
 
   private static readonly BASE_URL = "https://api.mangaupdates.com/v1"
-  private static readonly USER_AGENT =
-    "IRIS/1.0 (https://github.com/rrHakushi/IRIS)"
+  private static readonly USER_AGENT = "IRIS/1.0 (https://github.com/rrHakushi/IRIS)"
 
   readonly capabilities: ProviderCapability = {
     authType: "CREDENTIALS",
@@ -38,15 +22,11 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
     supportsGamingLibrary: false,
   }
 
-  private getSessionToken(
-    credentials?: ConnectionCredentials
-  ): string | undefined {
+  private getSessionToken(credentials?: ConnectionCredentials): string | undefined {
     return credentials?.accessToken || credentials?.apiKey
   }
 
-  private buildHeaders(
-    credentials?: ConnectionCredentials
-  ): Record<string, string> {
+  private buildHeaders(credentials?: ConnectionCredentials): Record<string, string> {
     const headers: Record<string, string> = {
       "User-Agent": MangaUpdatesAdapter.USER_AGENT,
       "Content-Type": "application/json",
@@ -60,28 +40,16 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
   }
 
   async getAuthUrl(_options: any): Promise<any> {
-    throw new ConnectionError(
-      "MangaUpdates does not support OAuth authentication",
-      this.provider
-    )
+    throw new ConnectionError("MangaUpdates does not support OAuth authentication", this.provider)
   }
 
   async exchangeAuthCode(_code: string, _redirectUri: string): Promise<any> {
-    throw new ConnectionError(
-      "MangaUpdates does not support OAuth code exchange",
-      this.provider
-    )
+    throw new ConnectionError("MangaUpdates does not support OAuth code exchange", this.provider)
   }
 
-  async loginWithCredentials(
-    username?: string,
-    password?: string
-  ): Promise<{ sessionToken: string }> {
+  async loginWithCredentials(username?: string, password?: string): Promise<{ sessionToken: string }> {
     if (!username || !password) {
-      throw new ConnectionAuthError(
-        "Username and password are required for MangaUpdates login",
-        this.provider
-      )
+      throw new ConnectionAuthError("Username and password are required for MangaUpdates login", this.provider)
     }
 
     const res = await fetch(`${MangaUpdatesAdapter.BASE_URL}/account/login`, {
@@ -95,46 +63,30 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
 
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as any
-      throw new ConnectionAuthError(
-        err?.reason ||
-          err?.message ||
-          `MangaUpdates login failed (${res.status})`,
-        this.provider
-      )
+      throw new ConnectionAuthError(err?.reason || err?.message || `MangaUpdates login failed (${res.status})`, this.provider)
     }
 
     const data = (await res.json()) as any
     const sessionToken = data?.context?.session_token
     if (!sessionToken) {
-      throw new ConnectionAuthError(
-        "MangaUpdates login did not return a session token",
-        this.provider
-      )
+      throw new ConnectionAuthError("MangaUpdates login did not return a session token", this.provider)
     }
 
     return { sessionToken }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     let token = this.getSessionToken(credentials)
 
     if (!token && credentials.username && credentials.password) {
-      const login = await this.loginWithCredentials(
-        credentials.username,
-        credentials.password
-      )
+      const login = await this.loginWithCredentials(credentials.username, credentials.password)
       token = login.sessionToken
       credentials.accessToken = token
       credentials.apiKey = token
     }
 
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing MangaUpdates session token or credentials",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing MangaUpdates session token or credentials", this.provider)
     }
 
     const data = await this.fetchJson<{
@@ -153,11 +105,7 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
       },
     })
 
-    const username =
-      data.username ||
-      data.context?.username ||
-      credentials.username ||
-      "MangaUpdatesUser"
+    const username = data.username || data.context?.username || credentials.username || "MangaUpdatesUser"
     const userId = String(data.user_id || data.context?.user_id || username)
 
     return {
@@ -177,15 +125,8 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
   }> {
     try {
       let activeCreds = { ...credentials }
-      if (
-        !this.getSessionToken(activeCreds) &&
-        activeCreds.username &&
-        activeCreds.password
-      ) {
-        const { sessionToken } = await this.loginWithCredentials(
-          activeCreds.username,
-          activeCreds.password
-        )
+      if (!this.getSessionToken(activeCreds) && activeCreds.username && activeCreds.password) {
+        const { sessionToken } = await this.loginWithCredentials(activeCreds.username, activeCreds.password)
         activeCreds.accessToken = sessionToken
         activeCreds.apiKey = sessionToken
       }
@@ -195,30 +136,19 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
     } catch (err: unknown) {
       return {
         ok: false,
-        message:
-          (err as Error).message || "MangaUpdates connection test failed",
+        message: (err as Error).message || "MangaUpdates connection test failed",
       }
     }
   }
 
-  async searchMedia(
-    query: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
+  async searchMedia(query: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult[]> {
     const cleanQuery = query.trim()
     if (!cleanQuery) return []
 
     // 1. Check for explicit MangaUpdates ID prefixes or URLs (e.g., "id:12345", "mu:12345", "mangaupdates:12345", "#12345", or "https://www.mangaupdates.com/series/12345/...")
-    const explicitIdMatch = cleanQuery.match(
-      /^(?:id:|mu:|mangaupdates:|#|https?:\/\/(?:www\.)?mangaupdates\.com\/series\/)(\d+)/i
-    )
+    const explicitIdMatch = cleanQuery.match(/^(?:id:|mu:|mangaupdates:|#|https?:\/\/(?:www\.)?mangaupdates\.com\/series\/)(\d+)/i)
     if (explicitIdMatch && explicitIdMatch[1]) {
-      const item = await this.getMediaById(
-        explicitIdMatch[1],
-        credentials,
-        options
-      )
+      const item = await this.getMediaById(explicitIdMatch[1], credentials, options)
       return item ? [item] : []
     }
 
@@ -268,9 +198,7 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
             english: rec.title,
           },
           description: rec.description,
-          coverImage: coverUrl
-            ? { large: coverUrl, medium: coverUrl }
-            : undefined,
+          coverImage: coverUrl ? { large: coverUrl, medium: coverUrl } : undefined,
           format: rec.type,
           releaseYear: Number.isNaN(releaseYear) ? undefined : releaseYear,
           url: `https://www.mangaupdates.com/series/${rec.series_id}`,
@@ -279,15 +207,10 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
     }
 
     if (isPlainNumeric) {
-      const [idResult, textResults] = await Promise.all([
-        this.getMediaById(cleanQuery, credentials, options).catch(() => null),
-        fetchTextSearch().catch(() => [] as MediaSearchResult[]),
-      ])
+      const [idResult, textResults] = await Promise.all([this.getMediaById(cleanQuery, credentials, options).catch(() => null), fetchTextSearch().catch(() => [] as MediaSearchResult[])])
 
       if (idResult) {
-        const deduped = textResults.filter(
-          (r) => r.externalId !== idResult.externalId
-        )
+        const deduped = textResults.filter((r) => r.externalId !== idResult.externalId)
         return [idResult, ...deduped]
       }
       return textResults
@@ -296,18 +219,11 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
     return fetchTextSearch()
   }
 
-  async getMediaById(
-    externalId: string,
-    credentials?: ConnectionCredentials,
-    _options?: SearchOptions
-  ): Promise<MediaSearchResult | null> {
+  async getMediaById(externalId: string, credentials?: ConnectionCredentials, _options?: SearchOptions): Promise<MediaSearchResult | null> {
     const cleanId = externalId
       .trim()
       .replace(/^(?:id:|mu:|mangaupdates:|#)/i, "")
-      .replace(
-        /^https?:\/\/(?:www\.)?mangaupdates\.com\/series\/(\d+).*$/i,
-        "$1"
-      )
+      .replace(/^https?:\/\/(?:www\.)?mangaupdates\.com\/series\/(\d+).*$/i, "$1")
       .trim()
     const numId = Number(cleanId)
     if (Number.isNaN(numId) || numId <= 0) return null
@@ -338,9 +254,7 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
           english: rec.title,
         },
         description: rec.description,
-        coverImage: coverUrl
-          ? { large: coverUrl, medium: coverUrl }
-          : undefined,
+        coverImage: coverUrl ? { large: coverUrl, medium: coverUrl } : undefined,
         format: rec.type,
         releaseYear: Number.isNaN(releaseYear) ? undefined : releaseYear,
         url: `https://www.mangaupdates.com/series/${rec.series_id}`,
@@ -350,27 +264,18 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getLibrary(
-    credentials: ConnectionCredentials,
-    _options?: { type?: string }
-  ): Promise<LibraryItem[]> {
+  async getLibrary(credentials: ConnectionCredentials, _options?: { type?: string }): Promise<LibraryItem[]> {
     const activeCreds = { ...credentials }
     let token = this.getSessionToken(activeCreds)
     if (!token && activeCreds.username && activeCreds.password) {
-      const login = await this.loginWithCredentials(
-        activeCreds.username,
-        activeCreds.password
-      )
+      const login = await this.loginWithCredentials(activeCreds.username, activeCreds.password)
       token = login.sessionToken
       activeCreds.accessToken = token
       activeCreds.apiKey = token
     }
 
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing MangaUpdates session token for library sync",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing MangaUpdates session token for library sync", this.provider)
     }
 
     const res = await this.fetchJson<{
@@ -419,35 +324,23 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
     })
   }
 
-  async updateMediaEntry(
-    credentials: ConnectionCredentials,
-    payload: UpdateMediaPayload
-  ): Promise<boolean> {
+  async updateMediaEntry(credentials: ConnectionCredentials, payload: UpdateMediaPayload): Promise<boolean> {
     const activeCreds = { ...credentials }
     let token = this.getSessionToken(activeCreds)
     if (!token && activeCreds.username && activeCreds.password) {
-      const login = await this.loginWithCredentials(
-        activeCreds.username,
-        activeCreds.password
-      )
+      const login = await this.loginWithCredentials(activeCreds.username, activeCreds.password)
       token = login.sessionToken
       activeCreds.accessToken = token
       activeCreds.apiKey = token
     }
 
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing MangaUpdates session token for entry update",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing MangaUpdates session token for entry update", this.provider)
     }
 
     const seriesId = Number(payload.mediaId)
     if (Number.isNaN(seriesId) || seriesId <= 0) {
-      throw new ConnectionError(
-        `Invalid MangaUpdates series ID: ${payload.mediaId}`,
-        this.provider
-      )
+      throw new ConnectionError(`Invalid MangaUpdates series ID: ${payload.mediaId}`, this.provider)
     }
 
     // 0: Reading, 1: Wish List, 2: Complete, 3: Unfinished (Dropped), 4: On Hold
@@ -480,12 +373,8 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
       }
     }
 
-    const chapter =
-      payload.progress !== undefined && payload.progress !== null
-        ? Number(payload.progress)
-        : 0
-    const volume =
-      payload.extra?.volumes !== undefined ? Number(payload.extra.volumes) : 0
+    const chapter = payload.progress !== undefined && payload.progress !== null ? Number(payload.progress) : 0
+    const volume = payload.extra?.volumes !== undefined ? Number(payload.extra.volumes) : 0
 
     const seriesItem = {
       series: {
@@ -500,26 +389,19 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
 
     let listSuccess = false
     try {
-      await this.fetchJson(
-        `${MangaUpdatesAdapter.BASE_URL}/lists/series/update`,
-        {
-          method: "POST",
-          headers: {
-            "User-Agent": MangaUpdatesAdapter.USER_AGENT,
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify([seriesItem]),
-        }
-      )
+      await this.fetchJson(`${MangaUpdatesAdapter.BASE_URL}/lists/series/update`, {
+        method: "POST",
+        headers: {
+          "User-Agent": MangaUpdatesAdapter.USER_AGENT,
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify([seriesItem]),
+      })
       listSuccess = true
     } catch (err: unknown) {
       const errStr = String(err)
-      if (
-        errStr.includes("That series isn't on your list") ||
-        errStr.includes("isn't on your list") ||
-        errStr.includes("All series updates failed")
-      ) {
+      if (errStr.includes("That series isn't on your list") || errStr.includes("isn't on your list") || errStr.includes("All series updates failed")) {
         // Automatically add to list if not present
         await this.fetchJson(`${MangaUpdatesAdapter.BASE_URL}/lists/series`, {
           method: "POST",
@@ -540,22 +422,18 @@ export class MangaUpdatesAdapter extends BaseConnectionAdapter {
     if (listSuccess && payload.score !== undefined && payload.score !== null) {
       const numScore = Number(payload.score)
       if (numScore > 0) {
-        const normalized =
-          numScore > 10 ? Math.round(numScore / 10) : Math.round(numScore)
+        const normalized = numScore > 10 ? Math.round(numScore / 10) : Math.round(numScore)
         if (normalized >= 1 && normalized <= 10) {
           try {
-            await this.fetchJson(
-              `${MangaUpdatesAdapter.BASE_URL}/series/${seriesId}/rating`,
-              {
-                method: "PUT",
-                headers: {
-                  "User-Agent": MangaUpdatesAdapter.USER_AGENT,
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({ rating: normalized }),
-              }
-            )
+            await this.fetchJson(`${MangaUpdatesAdapter.BASE_URL}/series/${seriesId}/rating`, {
+              method: "PUT",
+              headers: {
+                "User-Agent": MangaUpdatesAdapter.USER_AGENT,
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ rating: normalized }),
+            })
           } catch {
             // Non-fatal if rating endpoint encounters minor hitch
           }

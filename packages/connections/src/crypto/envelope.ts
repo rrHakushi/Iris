@@ -1,11 +1,4 @@
-import {
-  createCipheriv,
-  createDecipheriv,
-  createHash,
-  createHmac,
-  hkdfSync,
-  randomBytes,
-} from "node:crypto"
+import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes } from "node:crypto"
 import type { ConnectionProvider } from "../types/index.js"
 
 const ALGORITHM = "aes-256-gcm"
@@ -19,9 +12,7 @@ function getMasterSecret(): Buffer {
   const secret = Bun.env.JWT_SECRET
 
   if (!secret) {
-    throw new Error(
-      "JWT_SECRET environment variable is required for connection encryption."
-    )
+    throw new Error("JWT_SECRET environment variable is required for connection encryption.")
   }
   return createHash("sha256").update(secret).digest()
 }
@@ -34,18 +25,13 @@ function getMasterSecret(): Buffer {
  * @param userSalt - Optional secondary user salt (e.g. password salt or vault salt).
  * @returns 32-byte Buffer key.
  */
-export function deriveUserConnectionKey(
-  userId: string,
-  userSalt?: string
-): Buffer {
+export function deriveUserConnectionKey(userId: string, userSalt?: string): Buffer {
   if (!userId) {
     throw new Error("UserId is required for deriving connection encryption key")
   }
 
   const master = getMasterSecret()
-  const salt = userSalt
-    ? createHash("sha256").update(userSalt).digest()
-    : Buffer.from(`iris-user-conn-salt:${userId}`, "utf8")
+  const salt = userSalt ? createHash("sha256").update(userSalt).digest() : Buffer.from(`iris-user-conn-salt:${userId}`, "utf8")
 
   const info = Buffer.from(`iris:connection-envelope:${userId}`, "utf8")
 
@@ -63,11 +49,7 @@ export function deriveUserConnectionKey(
  * @param userSalt - Optional extra user salt.
  * @returns Formatted ciphertext string.
  */
-export function encryptConnectionData<T = unknown>(
-  payload: T,
-  userId: string,
-  userSalt?: string
-): string {
+export function encryptConnectionData<T = unknown>(payload: T, userId: string, userSalt?: string): string {
   if (payload === undefined || payload === null) {
     throw new Error("Payload cannot be empty for encryption")
   }
@@ -78,13 +60,9 @@ export function encryptConnectionData<T = unknown>(
     authTagLength: AUTH_TAG_LENGTH,
   })
 
-  const plaintext =
-    typeof payload === "string" ? payload : JSON.stringify(payload)
+  const plaintext = typeof payload === "string" ? payload : JSON.stringify(payload)
 
-  const encrypted = Buffer.concat([
-    cipher.update(plaintext, "utf8"),
-    cipher.final(),
-  ])
+  const encrypted = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()])
 
   const authTag = cipher.getAuthTag()
 
@@ -99,11 +77,7 @@ export function encryptConnectionData<T = unknown>(
  * @param userSalt - Optional extra user salt.
  * @returns Decrypted typed payload.
  */
-export function decryptConnectionData<T = unknown>(
-  encryptedPayload: string,
-  userId: string,
-  userSalt?: string
-): T {
+export function decryptConnectionData<T = unknown>(encryptedPayload: string, userId: string, userSalt?: string): T {
   if (!encryptedPayload) {
     throw new Error("Encrypted payload cannot be empty")
   }
@@ -132,10 +106,7 @@ export function decryptConnectionData<T = unknown>(
   })
   decipher.setAuthTag(authTag)
 
-  const decrypted = Buffer.concat([
-    decipher.update(ciphertext),
-    decipher.final(),
-  ])
+  const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()])
 
   const plaintext = decrypted.toString("utf8")
 
@@ -152,12 +123,7 @@ export function decryptConnectionData<T = unknown>(
 export function isEncryptedFormat(data: string): boolean {
   if (typeof data !== "string") return false
   const parts = data.split(":")
-  return (
-    parts.length === 3 &&
-    parts[0]!.length === IV_LENGTH * 2 &&
-    parts[1]!.length === AUTH_TAG_LENGTH * 2 &&
-    parts[2]!.length > 0
-  )
+  return parts.length === 3 && parts[0]!.length === IV_LENGTH * 2 && parts[1]!.length === AUTH_TAG_LENGTH * 2 && parts[2]!.length > 0
 }
 
 export interface OAuthStatePayload {
@@ -182,9 +148,7 @@ export function createOAuthStateToken(payload: OAuthStatePayload): string {
     timestamp: payload.timestamp || Date.now(),
   })
   const dataB64 = Buffer.from(data, "utf8").toString("base64url")
-  const signature = createHmac("sha256", master)
-    .update(dataB64)
-    .digest("base64url")
+  const signature = createHmac("sha256", master).update(dataB64).digest("base64url")
   return `${dataB64}.${signature}`
 }
 
@@ -192,10 +156,7 @@ export function createOAuthStateToken(payload: OAuthStatePayload): string {
  * Verifies and decodes an HMAC-signed OAuth state token.
  * Returns null if the token is forged, tampered, or older than maxAgeMs (default: 15 mins).
  */
-export function verifyOAuthStateToken(
-  token: string,
-  maxAgeMs = 15 * 60 * 1000
-): OAuthStatePayload | null {
+export function verifyOAuthStateToken(token: string, maxAgeMs = 15 * 60 * 1000): OAuthStatePayload | null {
   if (!token || typeof token !== "string" || !token.includes(".")) {
     return null
   }
@@ -203,9 +164,7 @@ export function verifyOAuthStateToken(
   if (!dataB64 || !signature) return null
 
   const master = getMasterSecret()
-  const expectedSig = createHmac("sha256", master)
-    .update(dataB64)
-    .digest("base64url")
+  const expectedSig = createHmac("sha256", master).update(dataB64).digest("base64url")
   if (signature !== expectedSig) {
     return null
   }

@@ -1,8 +1,5 @@
 import { elysia } from "@/lib/elysia"
-import {
-  getProfileCustomization,
-  type UserProfileCustomization,
-} from "@NamelessLiberty/shared"
+import { getProfileCustomization, type UserProfileCustomization } from "@NamelessLiberty/shared"
 
 export interface UserProfileData {
   id?: string
@@ -40,9 +37,7 @@ export function invalidateEleuthiaUserCache(userIdOrUsername?: string) {
  * Fetches user profile customization via Elysia Eden Treaty API (/eleuthia/users/:userId)
  * with in-flight deduplication and 30s cache.
  */
-export async function fetchEleuthiaUser(
-  userIdOrUsername: string
-): Promise<any | null> {
+export async function fetchEleuthiaUser(userIdOrUsername: string): Promise<any | null> {
   if (!userIdOrUsername) return null
   const key = userIdOrUsername.trim().toLowerCase()
 
@@ -58,15 +53,10 @@ export async function fetchEleuthiaUser(
 
   const promise = (async () => {
     try {
-      const isUuid =
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-          userIdOrUsername
-        )
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userIdOrUsername)
       let userData: any = null
       if (isUuid) {
-        const res = await elysia.eleuthia
-          .users({ userId: userIdOrUsername })
-          .get()
+        const res = await elysia.eleuthia.users({ userId: userIdOrUsername }).get()
         if (!res.error && res.data?.user) {
           userData = res.data.user
         }
@@ -74,13 +64,9 @@ export async function fetchEleuthiaUser(
         const searchRes = await elysia.eleuthia.users.get({
           query: { q: userIdOrUsername, limit: 1 },
         })
-        const found = searchRes.data?.users?.find(
-          (u) => u.username.toLowerCase() === userIdOrUsername.toLowerCase()
-        )
+        const found = searchRes.data?.users?.find((u) => u.username.toLowerCase() === userIdOrUsername.toLowerCase())
         if (found) {
-          const profileRes = await elysia.eleuthia
-            .users({ userId: found.id })
-            .get()
+          const profileRes = await elysia.eleuthia.users({ userId: found.id }).get()
           if (!profileRes.error && profileRes.data?.user) {
             userData = profileRes.data.user
           }
@@ -99,10 +85,7 @@ export async function fetchEleuthiaUser(
 
       return userData
     } catch (error) {
-      console.error(
-        `[fetchEleuthiaUser] Failed to fetch profile for ${userIdOrUsername}:`,
-        error
-      )
+      console.error(`[fetchEleuthiaUser] Failed to fetch profile for ${userIdOrUsername}:`, error)
       return null
     }
   })().finally(() => {
@@ -116,9 +99,7 @@ export async function fetchEleuthiaUser(
 /**
  * Fetches user profile customization via Elysia Eden Treaty API (/users/:username).
  */
-export async function getUserProfile(
-  username: string
-): Promise<UserProfileData | null> {
+export async function getUserProfile(username: string): Promise<UserProfileData | null> {
   if (!username) return null
 
   try {
@@ -136,10 +117,7 @@ export async function getUserProfile(
       createdAt: userData.createdAt,
     }
   } catch (error) {
-    console.error(
-      `[getUserProfile] Failed to fetch profile for ${username}:`,
-      error
-    )
+    console.error(`[getUserProfile] Failed to fetch profile for ${username}:`, error)
     return null
   }
 }
@@ -147,14 +125,9 @@ export async function getUserProfile(
 /**
  * Resolves an identifier (UUID or username) to a user ID.
  */
-export async function resolveUserId(
-  identifier: string
-): Promise<string | null> {
+export async function resolveUserId(identifier: string): Promise<string | null> {
   if (!identifier) return null
-  const isUuid =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      identifier
-    )
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(identifier)
   if (isUuid) return identifier
   const user = await getUserProfile(identifier)
   return user?.id || null

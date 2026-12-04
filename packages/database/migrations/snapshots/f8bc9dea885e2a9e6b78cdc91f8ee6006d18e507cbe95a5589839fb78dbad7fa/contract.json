@@ -10584,10 +10584,7 @@
                 }
               ],
               "primaryKey": { "columns": ["id"] },
-              "uniques": [
-                { "columns": ["anilistId"] },
-                { "columns": ["malId"] }
-              ]
+              "uniques": [{ "columns": ["anilistId"] }, { "columns": ["malId"] }]
             },
             "AnimeAiringSchedule": {
               "columns": {
@@ -10665,10 +10662,7 @@
                 }
               ],
               "primaryKey": { "columns": ["id"] },
-              "uniques": [
-                { "columns": ["anilistAiringId"] },
-                { "columns": ["animeId", "episodeNumber"] }
-              ]
+              "uniques": [{ "columns": ["anilistAiringId"] }, { "columns": ["animeId", "episodeNumber"] }]
             },
             "AnimeEpisode": {
               "checks": [
@@ -12124,13 +12118,7 @@
                 }
               ],
               "primaryKey": { "columns": ["id"] },
-              "uniques": [
-                { "columns": ["anilistId"] },
-                { "columns": ["malId"] },
-                { "columns": ["aniDBId"] },
-                { "columns": ["tvDBId"] },
-                { "columns": ["bangumiId"] }
-              ]
+              "uniques": [{ "columns": ["anilistId"] }, { "columns": ["malId"] }, { "columns": ["aniDBId"] }, { "columns": ["tvDBId"] }, { "columns": ["bangumiId"] }]
             },
             "Connection": {
               "checks": [
@@ -14259,10 +14247,7 @@
                 }
               ],
               "primaryKey": { "columns": ["id"] },
-              "uniques": [
-                { "columns": ["anilistId"] },
-                { "columns": ["malId"] }
-              ]
+              "uniques": [{ "columns": ["anilistId"] }, { "columns": ["malId"] }]
             },
             "MangaList": {
               "checks": [
@@ -14952,13 +14937,7 @@
               "primaryKey": { "columns": ["id"] },
               "uniques": [
                 {
-                  "columns": [
-                    "userId",
-                    "sourceType",
-                    "sourceId",
-                    "targetType",
-                    "targetId"
-                  ]
+                  "columns": ["userId", "sourceType", "sourceId", "targetType", "targetId"]
                 }
               ]
             },
@@ -15154,13 +15133,7 @@
               "primaryKey": { "columns": ["id"] },
               "uniques": [
                 {
-                  "columns": [
-                    "sourceType",
-                    "sourceId",
-                    "targetType",
-                    "targetId",
-                    "type"
-                  ]
+                  "columns": ["sourceType", "sourceId", "targetType", "targetId", "type"]
                 }
               ]
             },
@@ -15408,9 +15381,7 @@
                 }
               ],
               "primaryKey": { "columns": ["id"] },
-              "uniques": [
-                { "columns": ["mediaType", "mediaId", "personId", "role"] }
-              ]
+              "uniques": [{ "columns": ["mediaType", "mediaId", "personId", "role"] }]
             },
             "MediaStudio": {
               "checks": [
@@ -18610,13 +18581,7 @@
                 }
               ],
               "primaryKey": { "columns": ["id"] },
-              "uniques": [
-                { "columns": ["anilistId"] },
-                { "columns": ["malId"] },
-                { "columns": ["aniDBId"] },
-                { "columns": ["tvDBId"] },
-                { "columns": ["bangumiId"] }
-              ]
+              "uniques": [{ "columns": ["anilistId"] }, { "columns": ["malId"] }, { "columns": ["aniDBId"] }, { "columns": ["tvDBId"] }, { "columns": ["bangumiId"] }]
             },
             "Tag": {
               "columns": {
@@ -19209,9 +19174,7 @@
                 }
               ],
               "primaryKey": { "columns": ["id"] },
-              "uniques": [
-                { "columns": ["tvId", "seasonNumber", "episodeNumber"] }
-              ]
+              "uniques": [{ "columns": ["tvId", "seasonNumber", "episodeNumber"] }]
             },
             "TvList": {
               "checks": [
@@ -19873,9 +19836,7 @@
                 }
               ],
               "primaryKey": { "columns": ["id"] },
-              "uniques": [
-                { "columns": ["tvListId", "seasonNumber", "episodeNumber"] }
-              ]
+              "uniques": [{ "columns": ["tvListId", "seasonNumber", "episodeNumber"] }]
             },
             "User": {
               "checks": [
@@ -21124,26 +21085,11 @@
             },
             "AnimeFormat": {
               "kind": "valueSet",
-              "values": [
-                "TV",
-                "TV_SHORT",
-                "MOVIE",
-                "SPECIAL",
-                "OVA",
-                "ONA",
-                "MUSIC",
-                "UNKNOWN"
-              ]
+              "values": ["TV", "TV_SHORT", "MOVIE", "SPECIAL", "OVA", "ONA", "MUSIC", "UNKNOWN"]
             },
             "AnimeListStatus": {
               "kind": "valueSet",
-              "values": [
-                "PLANNING",
-                "WATCHING",
-                "COMPLETED",
-                "ON_HOLD",
-                "DROPPED"
-              ]
+              "values": ["PLANNING", "WATCHING", "COMPLETED", "ON_HOLD", "DROPPED"]
             },
             "AnimeSeason": {
               "kind": "valueSet",
@@ -21151,55 +21097,19 @@
             },
             "AnimeSource": {
               "kind": "valueSet",
-              "values": [
-                "ORIGINAL",
-                "MANGA",
-                "LIGHT_NOVEL",
-                "VISUAL_NOVEL",
-                "VIDEO_GAME",
-                "OTHER",
-                "NOVEL",
-                "DOUJINSHI",
-                "ANIME",
-                "WEB_NOVEL",
-                "LIVE_ACTION",
-                "GAME",
-                "COMIC",
-                "MULTIMEDIA_PROJECT",
-                "PICTURE_BOOK",
-                "UNKNOWN"
-              ]
+              "values": ["ORIGINAL", "MANGA", "LIGHT_NOVEL", "VISUAL_NOVEL", "VIDEO_GAME", "OTHER", "NOVEL", "DOUJINSHI", "ANIME", "WEB_NOVEL", "LIVE_ACTION", "GAME", "COMIC", "MULTIMEDIA_PROJECT", "PICTURE_BOOK", "UNKNOWN"]
             },
             "AnimeStatus": {
               "kind": "valueSet",
-              "values": [
-                "FINISHED",
-                "RELEASING",
-                "NOT_YET_RELEASED",
-                "CANCELLED",
-                "HIATUS",
-                "UNKNOWN"
-              ]
+              "values": ["FINISHED", "RELEASING", "NOT_YET_RELEASED", "CANCELLED", "HIATUS", "UNKNOWN"]
             },
             "BookListStatus": {
               "kind": "valueSet",
-              "values": [
-                "PLANNING",
-                "READING",
-                "COMPLETED",
-                "ON_HOLD",
-                "DROPPED"
-              ]
+              "values": ["PLANNING", "READING", "COMPLETED", "ON_HOLD", "DROPPED"]
             },
             "BookStatus": {
               "kind": "valueSet",
-              "values": [
-                "PUBLISHED",
-                "RELEASING",
-                "CANCELLED",
-                "ON_HIATUS",
-                "UNKNOWN"
-              ]
+              "values": ["PUBLISHED", "RELEASING", "CANCELLED", "ON_HIATUS", "UNKNOWN"]
             },
             "CharacterRole": {
               "kind": "valueSet",
@@ -21211,34 +21121,11 @@
             },
             "ConnectionProvider": {
               "kind": "valueSet",
-              "values": [
-                "ANILIST",
-                "MAL",
-                "SIMKL",
-                "BANGUMI",
-                "STEAM",
-                "RIOT_GAMES",
-                "RADARR",
-                "SONARR",
-                "READARR",
-                "LIDARR",
-                "JELLYFIN",
-                "PLEX",
-                "DEEZER",
-                "LASTFM",
-                "CUSTOM",
-                "IRIS"
-              ]
+              "values": ["ANILIST", "MAL", "SIMKL", "BANGUMI", "STEAM", "RIOT_GAMES", "RADARR", "SONARR", "READARR", "LIDARR", "JELLYFIN", "PLEX", "DEEZER", "LASTFM", "CUSTOM", "IRIS"]
             },
             "ConnectionStatus": {
               "kind": "valueSet",
-              "values": [
-                "CONNECTED",
-                "EXPIRED",
-                "REVOKED",
-                "ERROR",
-                "DISCONNECTED"
-              ]
+              "values": ["CONNECTED", "EXPIRED", "REVOKED", "ERROR", "DISCONNECTED"]
             },
             "EpisodeType": {
               "kind": "valueSet",
@@ -21246,21 +21133,7 @@
             },
             "FavoriteType": {
               "kind": "valueSet",
-              "values": [
-                "ANIME",
-                "MANGA",
-                "MOVIE",
-                "TV",
-                "GAME",
-                "BOOK",
-                "MUSIC_ALBUM",
-                "MUSIC_TRACK",
-                "CHARACTER",
-                "PERSON",
-                "STUDIO",
-                "USER",
-                "OTHER"
-              ]
+              "values": ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "MUSIC_ALBUM", "MUSIC_TRACK", "CHARACTER", "PERSON", "STUDIO", "USER", "OTHER"]
             },
             "FriendRequestStatus": {
               "kind": "valueSet",
@@ -21268,74 +21141,27 @@
             },
             "GameListStatus": {
               "kind": "valueSet",
-              "values": [
-                "PLANNING",
-                "PLAYING",
-                "COMPLETED",
-                "ON_HOLD",
-                "DROPPED"
-              ]
+              "values": ["PLANNING", "PLAYING", "COMPLETED", "ON_HOLD", "DROPPED"]
             },
             "GameStatus": {
               "kind": "valueSet",
-              "values": [
-                "RELEASED",
-                "EARLY_ACCESS",
-                "ANNOUNCED",
-                "IN_DEVELOPMENT",
-                "DELAYED",
-                "CANCELLED",
-                "UNKNOWN"
-              ]
+              "values": ["RELEASED", "EARLY_ACCESS", "ANNOUNCED", "IN_DEVELOPMENT", "DELAYED", "CANCELLED", "UNKNOWN"]
             },
             "MangaFormat": {
               "kind": "valueSet",
-              "values": [
-                "MANGA",
-                "NOVEL",
-                "LIGHT_NOVEL",
-                "ONE_SHOT",
-                "MANHWA",
-                "MANHUA",
-                "UNKNOWN"
-              ]
+              "values": ["MANGA", "NOVEL", "LIGHT_NOVEL", "ONE_SHOT", "MANHWA", "MANHUA", "UNKNOWN"]
             },
             "MangaListStatus": {
               "kind": "valueSet",
-              "values": [
-                "PLANNING",
-                "READING",
-                "COMPLETED",
-                "ON_HOLD",
-                "DROPPED"
-              ]
+              "values": ["PLANNING", "READING", "COMPLETED", "ON_HOLD", "DROPPED"]
             },
             "MangaStatus": {
               "kind": "valueSet",
-              "values": [
-                "FINISHED",
-                "RELEASING",
-                "NOT_YET_RELEASED",
-                "CANCELLED",
-                "HIATUS",
-                "UNKNOWN"
-              ]
+              "values": ["FINISHED", "RELEASING", "NOT_YET_RELEASED", "CANCELLED", "HIATUS", "UNKNOWN"]
             },
             "MediaType": {
               "kind": "valueSet",
-              "values": [
-                "ANIME",
-                "MANGA",
-                "MOVIE",
-                "TV",
-                "GAME",
-                "BOOK",
-                "MUSIC",
-                "MUSIC_ALBUM",
-                "MUSIC_TRACK",
-                "OTHER",
-                "UNKNOWN"
-              ]
+              "values": ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "MUSIC", "MUSIC_ALBUM", "MUSIC_TRACK", "OTHER", "UNKNOWN"]
             },
             "MovieListStatus": {
               "kind": "valueSet",
@@ -21343,24 +21169,11 @@
             },
             "MovieStatus": {
               "kind": "valueSet",
-              "values": [
-                "RELEASED",
-                "IN_PRODUCTION",
-                "POST_PRODUCTION",
-                "RUMORED",
-                "CANCELLED",
-                "UNKNOWN"
-              ]
+              "values": ["RELEASED", "IN_PRODUCTION", "POST_PRODUCTION", "RUMORED", "CANCELLED", "UNKNOWN"]
             },
             "MusicListStatus": {
               "kind": "valueSet",
-              "values": [
-                "PLANNING",
-                "LISTENING",
-                "COMPLETED",
-                "ON_HOLD",
-                "DROPPED"
-              ]
+              "values": ["PLANNING", "LISTENING", "COMPLETED", "ON_HOLD", "DROPPED"]
             },
             "MusicStatus": {
               "kind": "valueSet",
@@ -21369,13 +21182,7 @@
             "MusicType": { "kind": "valueSet", "values": ["TRACK", "ALBUM"] },
             "NotificationActionStatus": {
               "kind": "valueSet",
-              "values": [
-                "PENDING",
-                "CONFIRMED",
-                "REJECTED",
-                "SUBMITTED",
-                "EXPIRED"
-              ]
+              "values": ["PENDING", "CONFIRMED", "REJECTED", "SUBMITTED", "EXPIRED"]
             },
             "NotificationPriority": {
               "kind": "valueSet",
@@ -21383,12 +21190,7 @@
             },
             "NotificationType": {
               "kind": "valueSet",
-              "values": [
-                "INFO",
-                "ACTION_CONFIRM",
-                "ACTION_INPUT",
-                "ACTION_SELECT"
-              ]
+              "values": ["INFO", "ACTION_CONFIRM", "ACTION_INPUT", "ACTION_SELECT"]
             },
             "PassCipherType": {
               "kind": "valueSet",
@@ -21404,18 +21206,7 @@
             },
             "RelationType": {
               "kind": "valueSet",
-              "values": [
-                "PREQUEL",
-                "SEQUEL",
-                "ADAPTATION",
-                "SIDE_STORY",
-                "SPIN_OFF",
-                "SUMMARY",
-                "ALTERNATIVE",
-                "CHARACTER",
-                "OTHER",
-                "UNKNOWN"
-              ]
+              "values": ["PREQUEL", "SEQUEL", "ADAPTATION", "SIDE_STORY", "SPIN_OFF", "SUMMARY", "ALTERNATIVE", "CHARACTER", "OTHER", "UNKNOWN"]
             },
             "ReviewVoteType": {
               "kind": "valueSet",
@@ -21453,24 +21244,11 @@
             },
             "TvListStatus": {
               "kind": "valueSet",
-              "values": [
-                "WATCHING",
-                "PLANNING",
-                "COMPLETED",
-                "ON_HOLD",
-                "DROPPED"
-              ]
+              "values": ["WATCHING", "PLANNING", "COMPLETED", "ON_HOLD", "DROPPED"]
             },
             "TvStatus": {
               "kind": "valueSet",
-              "values": [
-                "RETURNING_SERIES",
-                "ENDED",
-                "CANCELED",
-                "IN_PRODUCTION",
-                "UPCOMING",
-                "UNKNOWN"
-              ]
+              "values": ["RETURNING_SERIES", "ENDED", "CANCELED", "IN_PRODUCTION", "UPCOMING", "UNKNOWN"]
             }
           }
         },

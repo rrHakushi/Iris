@@ -32,10 +32,7 @@
     let imageData = null
     if (source instanceof ImageData) {
       imageData = source
-    } else if (
-      typeof OffscreenCanvas !== "undefined" &&
-      (source.width || source.videoWidth)
-    ) {
+    } else if (typeof OffscreenCanvas !== "undefined" && (source.width || source.videoWidth)) {
       const w = source.naturalWidth || source.videoWidth || source.width
       const h = source.naturalHeight || source.videoHeight || source.height
       if (w > 0 && h > 0) {
@@ -47,8 +44,7 @@
     } else if (typeof document !== "undefined") {
       const canvas = document.createElement("canvas")
       const w = source.naturalWidth || source.videoWidth || source.width || 300
-      const h =
-        source.naturalHeight || source.videoHeight || source.height || 300
+      const h = source.naturalHeight || source.videoHeight || source.height || 300
       canvas.width = w
       canvas.height = h
       const ctx = canvas.getContext("2d")
@@ -61,19 +57,7 @@
   }
 
   // QR Alignment pattern positions table for versions 1 to 10
-  const ALIGNMENT_PATTERN_POSITIONS = [
-    [],
-    [],
-    [6, 18],
-    [6, 22],
-    [6, 26],
-    [6, 30],
-    [6, 34],
-    [6, 22, 38],
-    [6, 24, 42],
-    [6, 26, 46],
-    [6, 28, 50],
-  ]
+  const ALIGNMENT_PATTERN_POSITIONS = [[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]]
 
   // QR Code specification block and EC parameters table (versions 1-10)
   // [totalCodewords, [[ecCodewordsPerBlock, numBlocksGroup1, dataCodewordsGroup1, numBlocksGroup2, dataCodewordsGroup2], ... for L, M, Q, H]]
@@ -198,10 +182,7 @@
       }
 
       if (discrepancy !== 0) {
-        const factor = gfMul(
-          discrepancy,
-          GF256_EXP[255 - GF256_LOG[prevDiscrepancy]]
-        )
+        const factor = gfMul(discrepancy, GF256_EXP[255 - GF256_LOG[prevDiscrepancy]])
         const term = new Uint8Array(prevLocator.length + shift)
         for (let j = 0; j < prevLocator.length; j++) {
           term[j + shift] = gfMul(prevLocator[j], factor)
@@ -285,12 +266,7 @@
    * Pure JS QR Code Decoder Engine with Adaptive Thresholding & RS Correction
    */
   IrisQrDecoder.decodeImageData = function (imageData) {
-    if (
-      !imageData ||
-      !imageData.data ||
-      imageData.width < 10 ||
-      imageData.height < 10
-    ) {
+    if (!imageData || !imageData.data || imageData.width < 10 || imageData.height < 10) {
       return null
     }
 
@@ -309,12 +285,10 @@
       for (let x = 0; x < width; x++) {
         const idx = (rowOffset + x) * 4
         // Perceived luminance: 0.299 R + 0.587 G + 0.114 B
-        const g =
-          (data[idx] * 77 + data[idx + 1] * 150 + data[idx + 2] * 29) >> 8
+        const g = (data[idx] * 77 + data[idx + 1] * 150 + data[idx + 2] * 29) >> 8
         grays[rowOffset + x] = g
         rowSum += g
-        integral[intRowOffset + (x + 1)] =
-          integral[prevIntRowOffset + (x + 1)] + rowSum
+        integral[intRowOffset + (x + 1)] = integral[prevIntRowOffset + (x + 1)] + rowSum
       }
     }
 
@@ -334,15 +308,10 @@
         const x2 = Math.min(width, x + s2)
         const count = (x2 - x1) * (y2 - y1)
 
-        const sum =
-          integral[y2 * (width + 1) + x2] -
-          integral[y1 * (width + 1) + x2] -
-          integral[y2 * (width + 1) + x1] +
-          integral[y1 * (width + 1) + x1]
+        const sum = integral[y2 * (width + 1) + x2] - integral[y1 * (width + 1) + x2] - integral[y2 * (width + 1) + x1] + integral[y1 * (width + 1) + x1]
 
         const localAvg = sum / count
-        binarized[rowOffset + x] =
-          grays[rowOffset + x] < localAvg * (1 - t) ? 1 : 0
+        binarized[rowOffset + x] = grays[rowOffset + x] < localAvg * (1 - t) ? 1 : 0
       }
     }
 
@@ -413,9 +382,7 @@
       const total = vState[0] + vState[1] + vState[2] + vState[3] + vState[4]
       if (5 * Math.abs(total - originalTotal) >= 2 * originalTotal) return NaN
 
-      return checkRatio(vState)
-        ? y - vState[4] - vState[3] - vState[2] / 2.0
-        : NaN
+      return checkRatio(vState) ? y - vState[4] - vState[3] - vState[2] / 2.0 : NaN
     }
 
     // Horizontal row scanning for finders
@@ -435,29 +402,15 @@
           if ((currentState & 1) === 0) {
             if (currentState === 4) {
               if (checkRatio(stateCount)) {
-                const totalCount =
-                  stateCount[0] +
-                  stateCount[1] +
-                  stateCount[2] +
-                  stateCount[3] +
-                  stateCount[4]
-                const centerCol =
-                  x - stateCount[4] - stateCount[3] - stateCount[2] / 2.0
-                const centerRow = checkVertical(
-                  centerCol | 0,
-                  y,
-                  stateCount[2],
-                  totalCount
-                )
+                const totalCount = stateCount[0] + stateCount[1] + stateCount[2] + stateCount[3] + stateCount[4]
+                const centerCol = x - stateCount[4] - stateCount[3] - stateCount[2] / 2.0
+                const centerRow = checkVertical(centerCol | 0, y, stateCount[2], totalCount)
                 if (!isNaN(centerRow)) {
                   const estModuleSize = totalCount / 7.0
                   let found = false
                   for (let i = 0; i < possibleCenters.length; i++) {
                     const p = possibleCenters[i]
-                    if (
-                      Math.abs(p.y - centerRow) < estModuleSize * 1.5 &&
-                      Math.abs(p.x - centerCol) < estModuleSize * 1.5
-                    ) {
+                    if (Math.abs(p.y - centerRow) < estModuleSize * 1.5 && Math.abs(p.x - centerCol) < estModuleSize * 1.5) {
                       p.count++
                       found = true
                       break
@@ -521,9 +474,7 @@
     }
 
     // Orient top-right vs bottom-left via cross product
-    const crossProduct =
-      (topRight.x - topLeft.x) * (bottomLeft.y - topLeft.y) -
-      (topRight.y - topLeft.y) * (bottomLeft.x - topLeft.x)
+    const crossProduct = (topRight.x - topLeft.x) * (bottomLeft.y - topLeft.y) - (topRight.y - topLeft.y) * (bottomLeft.x - topLeft.x)
     if (crossProduct < 0) {
       const temp = topRight
       topRight = bottomLeft
@@ -535,13 +486,9 @@
 
     const distTop = distance(topLeft, topRight)
     const distLeft = distance(topLeft, bottomLeft)
-    const dimEstimate =
-      Math.round((distTop + distLeft) / (2 * avgModuleSize)) + 7
+    const dimEstimate = Math.round((distTop + distLeft) / (2 * avgModuleSize)) + 7
 
-    const version = Math.max(
-      1,
-      Math.min(10, Math.round((dimEstimate - 17) / 4))
-    )
+    const version = Math.max(1, Math.min(10, Math.round((dimEstimate - 17) / 4)))
     const gridDimension = 4 * version + 17
 
     // 3. Grid Sampling with Finder Center Offset (+3.5 modules)
@@ -557,17 +504,9 @@
       for (let c = 0; c < gridDimension; c++) {
         const u = (c - 3) / span // relative position along horizontal axis
 
-        const px =
-          (1 - u) * (1 - v) * topLeft.x +
-          u * (1 - v) * topRight.x +
-          (1 - u) * v * bottomLeft.x +
-          u * v * (topRight.x + bottomLeft.x - topLeft.x)
+        const px = (1 - u) * (1 - v) * topLeft.x + u * (1 - v) * topRight.x + (1 - u) * v * bottomLeft.x + u * v * (topRight.x + bottomLeft.x - topLeft.x)
 
-        const py =
-          (1 - u) * (1 - v) * topLeft.y +
-          u * (1 - v) * topRight.y +
-          (1 - u) * v * bottomLeft.y +
-          u * v * (topRight.y + bottomLeft.y - topLeft.y)
+        const py = (1 - u) * (1 - v) * topLeft.y + u * (1 - v) * topRight.y + (1 - u) * v * bottomLeft.y + u * v * (topRight.y + bottomLeft.y - topLeft.y)
 
         grid[r][c] = getPixel(Math.round(px), Math.round(py))
       }
@@ -586,8 +525,7 @@
     const maskPattern = (formatInfo >> 10) & 0x07
 
     // Map 2-bit EC code to index in QR_BLOCK_TABLE: 0=L, 1=M, 2=Q, 3=H
-    const ecIndex =
-      ecLevelCode === 1 ? 0 : ecLevelCode === 0 ? 1 : ecLevelCode === 3 ? 2 : 3
+    const ecIndex = ecLevelCode === 1 ? 0 : ecLevelCode === 0 ? 1 : ecLevelCode === 3 ? 2 : 3
 
     function isMasked(row, col, pattern) {
       switch (pattern) {
@@ -625,11 +563,7 @@
       for (const ar of alignmentCoords) {
         for (const ac of alignmentCoords) {
           // Avoid corners occupied by finders
-          if (
-            (ar === 6 && ac === 6) ||
-            (ar === 6 && ac === dim - 7) ||
-            (ar === dim - 7 && ac === 6)
-          ) {
+          if ((ar === 6 && ac === 6) || (ar === 6 && ac === dim - 7) || (ar === dim - 7 && ac === 6)) {
             continue
           }
           if (Math.abs(row - ar) <= 2 && Math.abs(col - ac) <= 2) {
@@ -763,8 +697,7 @@
         }
       } else if (mode === 2) {
         // Alphanumeric mode
-        const ALPHANUMERIC_CHARS =
-          "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
+        const ALPHANUMERIC_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
         const count = readBits(version <= 9 ? 9 : 11)
         for (let i = 0; i < count - 1; i += 2) {
           const val = readBits(11)

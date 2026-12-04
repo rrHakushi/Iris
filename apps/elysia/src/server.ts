@@ -8,14 +8,7 @@ import { serverTiming } from "@elysia/server-timing"
 import { opentelemetry } from "@elysia/opentelemetry"
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node"
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto"
-import {
-  rateLimit,
-  memoryStore,
-  firstOf,
-  header,
-  custom,
-  ip,
-} from "elysia-nazli"
+import { rateLimit, memoryStore, firstOf, header, custom, ip } from "elysia-nazli"
 import type { RedisClientLike } from "elysia-nazli"
 import { redisStore } from "elysia-nazli/redis"
 import { RedisClient } from "bun"
@@ -23,11 +16,8 @@ import { resolveSessionFromRequest } from "./core/plugins/session"
 import { isHttpError } from "./core/errors/http-errors"
 import { wsHub } from "./core/ws/ws.serv"
 import type { IrisWebSocket } from "./core/ws/ws.serv"
-import {
-  isPrivateLanOrigin,
-  tesseractServ,
-} from "./apps/tesseract/signaling/tesseract.serv"
-import { HTTP_STATUS, SERVER_LIMITS, TIME, WS_CLOSE_CODE } from "./constants"
+import { isPrivateLanOrigin, tesseractServ } from "./apps/tesseract/signaling/tesseract.serv"
+import { API_URLS, HTTP_STATUS, IS_PROD, IS_TEST, SERVER_LIMITS, TIME, WS_CLOSE_CODE } from "./constants"
 import { ActivityServ } from "./apps/eleuthia/activity/activity.serv"
 import { MediaQueueManager } from "./apps/borealis/sync/media.queue"
 import { apps } from "./apps"
@@ -40,61 +30,48 @@ declare global {
 }
 
 if (!("toJSON" in BigInt.prototype)) {
-  ;(BigInt.prototype as unknown as { toJSON?: () => number | string }).toJSON =
-    function toJSON() {
-      const num = Number(this)
-      return Number.isSafeInteger(num) ? num : this.toString()
-    }
+  ;(BigInt.prototype as unknown as { toJSON?: () => number | string }).toJSON = function toJSON() {
+    const num = Number(this)
+    return Number.isSafeInteger(num) ? num : this.toString()
+  }
 }
 
 const authTimeouts = new WeakMap<object, ReturnType<typeof setTimeout>>()
 
-const isTest = Bun.env.BUN_ENV === "test" || Bun.env.NODE_ENV === "test"
-const isDev = Bun.env.BUN_ENV !== "production"
+const isDev = !IS_PROD
 
 function extractPathname(url: string): string {
   const schemeIdx = url.indexOf("://")
-  const start =
-    schemeIdx !== -1 ? url.indexOf("/", schemeIdx + "://".length) : 0
+  const start = schemeIdx !== -1 ? url.indexOf("/", schemeIdx + "://".length) : 0
   if (start === -1) return "/"
   const qIdx = url.indexOf("?", start)
   return qIdx === -1 ? url.slice(start) : url.slice(start, qIdx)
 }
 
 function isWsRoute(pathname: string): boolean {
-  return (
-    pathname === "/ws" ||
-    pathname.startsWith("/ws/") ||
-    pathname === "/tesseract/ws" ||
-    pathname === "/tesseract/events"
-  )
+  return pathname === "/ws" || pathname.startsWith("/ws/") || pathname === "/tesseract/ws" || pathname === "/tesseract/events"
 }
 
 const allowedOrigins = new Set<string>()
-if (Bun.env.NEXT_PUBLIC_URL) {
+if (API_URLS.next) {
   try {
-    allowedOrigins.add(new URL(Bun.env.NEXT_PUBLIC_URL).origin)
+    allowedOrigins.add(new URL(API_URLS.next).origin)
   } catch {
     /* ignored */
   }
 }
-if (isDev) {
-  allowedOrigins.add("http://localhost:3000")
-  allowedOrigins.add("http://127.0.0.1:3000")
-  allowedOrigins.add("http://localhost:4000")
-  allowedOrigins.add("http://127.0.0.1:4000")
-}
 
 function createRateLimitPlugin() {
   const redisHost = Bun.env.REDIS_HOST
-  const redisPort = Number(Bun.env.REDIS_PORT || 0)
+  const redisPortRaw = Bun.env.REDIS_PORT
+  const redisPort = redisPortRaw ? Number(redisPortRaw) : NaN
 
-  const useRedis = !isTest && Boolean(redisHost && redisPort)
-  const auth = Bun.env.REDIS_PASSWORD
-    ? `:${encodeURIComponent(Bun.env.REDIS_PASSWORD)}@`
-    : ""
-  const db = Number(Bun.env.REDIS_DB || 0)
-  const redisUrl = `redis://${auth}${redisHost}:${redisPort}/${Number.isFinite(db) ? db : 0}`
+  const useRedis = !IS_TEST && Boolean(redisHost && Number.isFinite(redisPort) && redisPort > 0)
+  const auth = Bun.env.REDIS_PASSWORD ? `:${encodeURIComponent(Bun.env.REDIS_PASSWORD)}@` : ""
+  const dbRaw = Bun.env.REDIS_DB
+  const db = dbRaw !== undefined && dbRaw !== "" ? Number(dbRaw) : undefined
+  const dbPath = db !== undefined && Number.isFinite(db) ? `/${db}` : ""
+  const redisUrl = `redis://${auth}${redisHost}:${redisPort}${dbPath}`
 
   const store = useRedis
     ? redisStore({
@@ -140,20 +117,14 @@ function createRateLimitPlugin() {
     ),
     skip: (ctx) => {
       const pathname = extractPathname(ctx.request.url)
-      return (
-        isWsRoute(pathname) ||
-        pathname.startsWith("/public/") ||
-        pathname.startsWith("/openapi")
-      )
+      return isWsRoute(pathname) || pathname.startsWith("/public/") || pathname.startsWith("/openapi")
     },
   })
 }
 
-const baseApp = new Elysia()
-  .use(compress())
-  .use(serverTiming({ enabled: isDev }))
+const baseApp = new Elysia().use(compress()).use(serverTiming({ enabled: isDev }))
 
-if (!isTest) {
+if (!IS_TEST) {
   baseApp.use(
     opentelemetry({
       serviceName: "iris-elysia",
@@ -169,9 +140,7 @@ if (!isTest) {
         try {
           await ActivityServ.purgeOldActivities(TIME.DAYS_PER_MONTH)
         } catch (err) {
-          console.warn(
-            `Activity retention cron failed: ${err instanceof Error ? err.message : err}`
-          )
+          console.warn(`Activity retention cron failed: ${err instanceof Error ? err.message : err}`)
         }
       },
     })
@@ -186,9 +155,7 @@ if (!isTest) {
           try {
             await MediaQueueManager.triggerActiveMediaSync()
           } catch (err) {
-            console.warn(
-              `Borealis weekly active sync cron failed: ${err instanceof Error ? err.message : err}`
-            )
+            console.warn(`Borealis weekly active sync cron failed: ${err instanceof Error ? err.message : err}`)
           }
         },
       })
@@ -211,13 +178,7 @@ export const app = baseApp
       },
       credentials: true,
       methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-      allowedHeaders: [
-        "Content-Type",
-        "Authorization",
-        "x-api-key",
-        "apikey",
-        "x-device-id",
-      ],
+      allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "apikey", "x-device-id"],
     })
   )
   .use(createRateLimitPlugin())
@@ -227,14 +188,9 @@ export const app = baseApp
     // 1. Custom RFC 9457 HttpErrors (4xx, 5xx)
     if (isHttpError(error)) {
       if (error.status >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
-        console.error(
-          `${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`,
-          error.cause ?? error.stack
-        )
+        console.error(`${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`, error.cause ?? error.stack)
       } else {
-        console.warn(
-          `${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`
-        )
+        console.warn(`${method} ${url} -> ${error.status} [${error.code}]: ${error.message}`)
       }
       return error.toResponse()
     }
@@ -266,12 +222,7 @@ export const app = baseApp
       title: "Internal Server Error",
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
       code: "internal-server-error",
-      detail:
-        Bun.env.BUN_ENV === "production"
-          ? "An unexpected internal server error occurred."
-          : error instanceof Error
-            ? error.message
-            : String(error),
+      detail: IS_PROD ? "An unexpected internal server error occurred." : error instanceof Error ? error.message : String(error),
     }
   })
   .use(apps)
@@ -284,7 +235,7 @@ export const app = baseApp
       documentation: {
         servers: [
           {
-            url: `${Bun.env.NEXT_PUBLIC_URL}/elysia`,
+            url: `${API_URLS.next}/elysia`,
             description: "Proxied API URL",
           },
         ],
@@ -308,17 +259,11 @@ export const app = baseApp
           const rawUrl = typeof request.url === "string" ? request.url : ""
           let token: string | undefined
           if (rawUrl) {
-            const parsedUrl = new URL(rawUrl, "http://localhost:4000")
-            token =
-              parsedUrl.searchParams.get("token") ||
-              parsedUrl.searchParams.get("bearer") ||
-              undefined
+            const qIdx = rawUrl.indexOf("?")
+            const searchParams = new URLSearchParams(qIdx === -1 ? "" : rawUrl.slice(qIdx + 1))
+            token = searchParams.get("token") || searchParams.get("bearer") || undefined
           }
-          const { user } = await resolveSessionFromRequest(
-            request,
-            undefined,
-            token
-          )
+          const { user } = await resolveSessionFromRequest(request, undefined, token)
           if (user?.id) {
             authenticatedUserId = user.id
           }
@@ -386,7 +331,8 @@ export const app = baseApp
       let queryParams: URLSearchParams | null = null
       try {
         const rawUrl = typeof request.url === "string" ? request.url : ""
-        queryParams = new URL(rawUrl, "http://localhost:4000").searchParams
+        const qIdx = rawUrl.indexOf("?")
+        queryParams = new URLSearchParams(qIdx === -1 ? "" : rawUrl.slice(qIdx + 1))
       } catch {
         /* ignored */
       }
@@ -413,10 +359,7 @@ export const app = baseApp
       const conn = wsObj.raw ?? wsObj
       const peerId = tesseractServ.getPeerIdByTransportKey(conn)
       if (!peerId) return
-      await tesseractServ.handleClientSignal(
-        peerId,
-        message as Parameters<typeof tesseractServ.handleClientSignal>[1]
-      )
+      await tesseractServ.handleClientSignal(peerId, message as Parameters<typeof tesseractServ.handleClientSignal>[1])
     },
     async close(ws) {
       const wsObj = ws as unknown as { raw?: IrisWebSocket }
@@ -432,12 +375,7 @@ export type App = typeof app
  */
 export function startServer(port?: number) {
   const resolvedPort = port ?? Number(Bun.env.ELYSIA_PORT)
-  if (
-    resolvedPort === undefined ||
-    resolvedPort === null ||
-    Number.isNaN(resolvedPort) ||
-    resolvedPort < 0
-  ) {
+  if (resolvedPort === undefined || resolvedPort === null || Number.isNaN(resolvedPort) || resolvedPort < 0) {
     throw new Error("Missing or invalid environment variable: ELYSIA_PORT")
   }
 
@@ -446,10 +384,9 @@ export function startServer(port?: number) {
       port: resolvedPort,
     },
     ({ hostname, port }) => {
-      const host = hostname === "0.0.0.0" ? "localhost" : hostname
-      console.info(`Server ${process.pid} listening on http://${host}:${port}`)
+      console.info(`Server ${process.pid} listening on http://${hostname}:${port}`)
       console.info(`Server ${process.pid} loaded ${app.routes.length} routes`)
-      console.info(`OpenAPI docs available at http://${host}:${port}/openapi`)
+      console.info(`OpenAPI docs available at http://${hostname}:${port}/openapi`)
     }
   )
 }

@@ -10,22 +10,13 @@ export interface KiroshiInfoboxProps {
   className?: string
 }
 
-export const KiroshiInfobox = memo(function KiroshiInfobox({
-  infoboxes,
-  className,
-}: KiroshiInfoboxProps): React.JSX.Element | null {
+export const KiroshiInfobox = memo(function KiroshiInfobox({ infoboxes, className }: KiroshiInfoboxProps): React.JSX.Element | null {
   if (!infoboxes || infoboxes.length === 0) return null
 
   return (
-    <aside
-      className={cn("w-full shrink-0 space-y-4 lg:w-80", className)}
-      aria-label="Knowledge Panel"
-    >
+    <aside className={cn("w-full shrink-0 space-y-4 lg:w-80", className)} aria-label="Knowledge Panel">
       {infoboxes.map((ib, idx) => (
-        <div
-          key={`${ib.infobox}-${idx}`}
-          className="space-y-3.5 rounded-2xl border border-border/60 bg-card p-4 text-start shadow-xs transition-colors"
-        >
+        <div key={`${ib.infobox}-${idx}`} className="space-y-3.5 rounded-2xl border border-border/60 bg-card p-4 text-start shadow-xs transition-colors">
           {ib.img_src && (
             <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted/40">
               <img
@@ -46,11 +37,7 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({
               <span className="font-medium">Knowledge Panel</span>
             </div>
             <h3 className="text-base leading-snug font-bold">{ib.infobox}</h3>
-            {ib.content && (
-              <p className="mt-1 line-clamp-6 text-xs leading-relaxed text-muted-foreground">
-                {ib.content}
-              </p>
-            )}
+            {ib.content && <p className="mt-1 line-clamp-6 text-xs leading-relaxed text-muted-foreground">{ib.content}</p>}
           </div>
 
           {ib.attributes && ib.attributes.length > 0 && (
@@ -62,14 +49,8 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({
                 if (!label && !value) return null
                 return (
                   <div key={aIdx} className="flex justify-between gap-2">
-                    <span className="shrink-0 text-muted-foreground/80">
-                      {label}
-                    </span>
-                    <span className="text-end font-medium break-all">
-                      {typeof value === "string"
-                        ? value
-                        : JSON.stringify(value)}
-                    </span>
+                    <span className="shrink-0 text-muted-foreground/80">{label}</span>
+                    <span className="text-end font-medium break-all">{typeof value === "string" ? value : JSON.stringify(value)}</span>
                   </div>
                 )
               })}
@@ -81,13 +62,7 @@ export const KiroshiInfobox = memo(function KiroshiInfobox({
               {ib.urls.map((u, uIdx) => {
                 if (!u || !u.url) return null
                 return (
-                  <a
-                    key={uIdx}
-                    href={u.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                  >
+                  <a key={uIdx} href={u.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
                     <span>{u.title || "Reference"}</span>
                     <IconExternalLink className="size-3" />
                   </a>

@@ -1,20 +1,11 @@
-import { OAUTH_BYTES } from "../../constants"
+import { API_URLS, OAUTH_BYTES } from "../../constants"
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
 
 /**
  * Standard advertised OAuth 2.0 and OpenID Connect (OIDC) scopes.
  * Note: Under the "allow everything" policy, all scopes are permitted without restriction.
  */
-export const SUPPORTED_SCOPES = [
-  "identify",
-  "profile",
-  "email",
-  "lists:read",
-  "lists:write",
-  "activity:read",
-  "activity:write",
-  "offline_access",
-] as const
+export const SUPPORTED_SCOPES = ["identify", "profile", "email", "lists:read", "lists:write", "activity:read", "activity:write", "offline_access"] as const
 
 export type IrisScope = (typeof SUPPORTED_SCOPES)[number]
 
@@ -59,10 +50,7 @@ export function hashClientSecret(secret: string): string {
 /**
  * Constant-time comparison to verify a submitted client secret against the stored hash.
  */
-export function verifyClientSecret(
-  submittedSecret: string,
-  storedHash: string
-): boolean {
+export function verifyClientSecret(submittedSecret: string, storedHash: string): boolean {
   try {
     const submittedHash = hashClientSecret(submittedSecret)
     const a = Buffer.from(submittedHash, "hex")
@@ -77,20 +65,14 @@ export function verifyClientSecret(
 /**
  * Verifies RFC 7636 PKCE code verifier against code challenge.
  */
-export function verifyPkceChallenge(
-  codeVerifier: string,
-  codeChallenge: string,
-  method: "S256" | "plain" = "S256"
-): boolean {
+export function verifyPkceChallenge(codeVerifier: string, codeChallenge: string, method: "S256" | "plain" = "S256"): boolean {
   if (!codeVerifier || !codeChallenge) return false
 
   if (method === "plain") {
     return codeVerifier.trim() === codeChallenge.trim()
   }
 
-  const hashed = createHash("sha256")
-    .update(codeVerifier.trim())
-    .digest("base64url")
+  const hashed = createHash("sha256").update(codeVerifier.trim()).digest("base64url")
 
   return hashed === codeChallenge.trim()
 }
@@ -98,10 +80,7 @@ export function verifyPkceChallenge(
 /**
  * Generates an opaque, cryptographically secure bearer token or code with a custom prefix.
  */
-export function generateSecureToken(
-  prefix = "",
-  bytes: number = OAUTH_BYTES.DEFAULT_TOKEN
-): string {
+export function generateSecureToken(prefix = "", bytes: number = OAUTH_BYTES.DEFAULT_TOKEN): string {
   return `${prefix}${randomBytes(bytes).toString("base64url")}`
 }
 
@@ -109,7 +88,7 @@ export function generateSecureToken(
  * Resolves the server base URL for discovery metadata and issuer identification.
  */
 export function getIssuerUrl(): string {
-  const url = Bun.env.NEXT_PUBLIC_URL
+  const url = API_URLS.next
   if (!url) {
     throw new Error("Missing required environment variable: NEXT_PUBLIC_URL")
   }

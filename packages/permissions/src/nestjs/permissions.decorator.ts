@@ -45,15 +45,8 @@ export interface PermissionsMetadata {
  * }
  * ```
  */
-export const RequirePermissions = (
-  flags: readonly IRISBitFieldResolvable[] | IRISBitFieldResolvable,
-  operator: PermissionOperator = "all"
-): CustomDecorator<string> => {
-  const normalizedFlags: readonly IRISBitFieldResolvable[] = Array.isArray(
-    flags
-  )
-    ? flags
-    : [flags]
+export const RequirePermissions = (flags: readonly IRISBitFieldResolvable[] | IRISBitFieldResolvable, operator: PermissionOperator = "all"): CustomDecorator<string> => {
+  const normalizedFlags: readonly IRISBitFieldResolvable[] = Array.isArray(flags) ? flags : [flags]
 
   const metadata: PermissionsMetadata = {
     flags: normalizedFlags,

@@ -1,18 +1,9 @@
 export type { MediaStatus } from "./media-status-text"
 export type { ListStatus } from "./media-list-status-text"
 
-export {
-  MediaStatusText,
-  getMediaStatusText,
-  normalizeMediaStatus,
-} from "./media-status-text"
+export { MediaStatusText, getMediaStatusText, normalizeMediaStatus } from "./media-status-text"
 
-export {
-  MediaListStatusText,
-  getMediaListStatusText,
-  normalizeListStatus,
-  getInProgressVerb,
-} from "./media-list-status-text"
+export { MediaListStatusText, getMediaListStatusText, normalizeListStatus, getInProgressVerb } from "./media-list-status-text"
 
 /**
  * Returns Tailwind text color class for a given MediaStatus.

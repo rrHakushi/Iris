@@ -1,23 +1,10 @@
-import {
-  ApplicationCommandOptionType,
-  ChannelType,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-  TextChannel,
-} from "discord.js"
+import { ApplicationCommandOptionType, ChannelType, ChatInputCommandInteraction, EmbedBuilder, MessageFlags, TextChannel } from "discord.js"
 import { Command } from "../../structures/Command"
 import { client } from "../../index"
 
-const errorEmbed = new EmbedBuilder()
-  .setColor("Red")
-  .setTimestamp()
-  .setTitle("Error")
+const errorEmbed = new EmbedBuilder().setColor("Red").setTimestamp().setTitle("Error")
 
-const successEmbed = new EmbedBuilder()
-  .setColor("Green")
-  .setTimestamp()
-  .setTitle("Success")
+const successEmbed = new EmbedBuilder().setColor("Green").setTimestamp().setTitle("Success")
 
 export default class SlowmodeCommand extends Command {
   constructor() {
@@ -65,8 +52,7 @@ Set the slowmode (rate limit) for a channel.
 
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {
     const duration = interaction.options.getInteger("duration", true)
-    const channel = (interaction.options.getChannel("channel") ||
-      interaction.channel) as TextChannel
+    const channel = (interaction.options.getChannel("channel") || interaction.channel) as TextChannel
 
     errorEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
@@ -88,9 +74,7 @@ Set the slowmode (rate limit) for a channel.
     try {
       await channel.setRateLimitPerUser(duration)
 
-      successEmbed.setDescription(
-        `Successfully set slowmode for ${channel} to ${duration} seconds.`
-      )
+      successEmbed.setDescription(`Successfully set slowmode for ${channel} to ${duration} seconds.`)
       return interaction.reply({ embeds: [successEmbed] })
     } catch (error) {
       console.error(error)

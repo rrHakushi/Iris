@@ -30,9 +30,7 @@ export function damerauLevenshtein(a: string, b: string): number {
   if (m === 0) return n
   if (n === 0) return m
 
-  const dp: number[][] = Array.from({ length: m + 1 }, () =>
-    new Array<number>(n + 1).fill(0)
-  )
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0))
 
   for (let i = 0; i <= m; i++) dp[i]![0] = i
   for (let j = 0; j <= n; j++) dp[0]![j] = j
@@ -65,10 +63,7 @@ function maxEditsForLength(len: number): number {
  * Returns a relevance score in [0, 1] for how well `candidate` matches `query`.
  * Returns 0 when it does not match.
  */
-export function fuzzyMatchScore(
-  query: string,
-  candidate: string | null | undefined
-): number {
+export function fuzzyMatchScore(query: string, candidate: string | null | undefined): number {
   if (!candidate) return 0
   const normQuery = normalizeSearchText(query)
   if (!normQuery) return 1
@@ -122,16 +117,10 @@ export function fuzzyMatchScore(
       // Whole-string fuzzy fallback for short single/merged-word queries (e.g. "frieran")
       if (queryTokens.length === 1 && compactQuery.length >= 4) {
         const wholeMax = maxEditsForLength(compactQuery.length)
-        if (
-          Math.abs(compactCandidate.length - compactQuery.length) <= wholeMax
-        ) {
+        if (Math.abs(compactCandidate.length - compactQuery.length) <= wholeMax) {
           const dist = damerauLevenshtein(compactQuery, compactCandidate)
           if (dist <= wholeMax) {
-            return (
-              (1 -
-                dist / Math.max(compactQuery.length, compactCandidate.length)) *
-              0.75
-            )
+            return (1 - dist / Math.max(compactQuery.length, compactCandidate.length)) * 0.75
           }
         }
       }
@@ -147,10 +136,7 @@ export function fuzzyMatchScore(
 /**
  * Returns true if `query` fuzzy-matches at least one non-empty candidate string.
  */
-export function matchesAnyFuzzy(
-  query: string,
-  candidates: Array<string | null | undefined>
-): boolean {
+export function matchesAnyFuzzy(query: string, candidates: Array<string | null | undefined>): boolean {
   if (!query.trim()) return true
   for (const candidate of candidates) {
     if (fuzzyMatchScore(query, candidate) > 0) {

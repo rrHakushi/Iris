@@ -39,8 +39,7 @@ interface StudioDetailViewProps {
   studio: StudioDetails
 }
 
-type SortByOption =
-  "releaseDate" | "popularity" | "score" | "favorites" | "title"
+type SortByOption = "releaseDate" | "popularity" | "score" | "favorites" | "title"
 type SortOrderOption = "asc" | "desc"
 type MediaTypeFilter = "ALL" | "ANIME" | "MOVIE" | "TV" | "GAME" | "BOOK"
 
@@ -61,12 +60,9 @@ const MEDIA_TYPE_FILTERS: Array<{ value: MediaTypeFilter; label: string }> = [
   { value: "BOOK", label: "Books" },
 ]
 
-export function StudioDetailView({
-  studio,
-}: StudioDetailViewProps): React.JSX.Element {
+export function StudioDetailView({ studio }: StudioDetailViewProps): React.JSX.Element {
   const { user } = useUser()
-  const mediaTitlePreference =
-    getMediaPreferences(user?.customization).title || "primary"
+  const mediaTitlePreference = getMediaPreferences(user?.customization).title || "primary"
 
   // Track page visit in Browse recently visited
   useEffect(() => {
@@ -80,22 +76,15 @@ export function StudioDetailView({
   }, [studio.id, studio.name, studio.isAnimationStudio])
 
   // Data & Pagination state
-  const [creations, setCreations] = useState<StudioCreationItem[]>(
-    studio.creations || []
-  )
-  const [nextCursor, setNextCursor] = useState<number | null>(
-    studio.pagination?.nextCursor ?? null
-  )
-  const [hasMore, setHasMore] = useState<boolean>(
-    Boolean(studio.pagination?.hasMore)
-  )
+  const [creations, setCreations] = useState<StudioCreationItem[]>(studio.creations || [])
+  const [nextCursor, setNextCursor] = useState<number | null>(studio.pagination?.nextCursor ?? null)
+  const [hasMore, setHasMore] = useState<boolean>(Boolean(studio.pagination?.hasMore))
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const isFetchingRef = useRef(false)
 
   // Filters & Sorting state
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedMediaType, setSelectedMediaType] =
-    useState<MediaTypeFilter>("ALL")
+  const [selectedMediaType, setSelectedMediaType] = useState<MediaTypeFilter>("ALL")
   const [sortBy, setSortBy] = useState<SortByOption>("releaseDate")
   const [sortOrder, setSortOrder] = useState<SortOrderOption>("desc")
   const [copied, setCopied] = useState(false)
@@ -108,9 +97,7 @@ export function StudioDetailView({
 
   // Year Range calculation
   const yearRange = useMemo(() => {
-    const years = creations
-      .map((c) => c.releaseYear)
-      .filter((y): y is number => typeof y === "number" && y > 1900)
+    const years = creations.map((c) => c.releaseYear).filter((y): y is number => typeof y === "number" && y > 1900)
     if (years.length === 0) return null
     const minYear = Math.min(...years)
     const maxYear = Math.max(...years)
@@ -138,17 +125,9 @@ export function StudioDetailView({
 
     const reloadFiltered = async () => {
       try {
-        const { data, error } = await elysia.borealis
-          .studios({ id: studio.id })
-          .get()
+        const { data, error } = await elysia.borealis.studios({ id: studio.id }).get()
 
-        if (
-          !isCancelled &&
-          !error &&
-          data &&
-          data.success &&
-          data.studio?.creations
-        ) {
+        if (!isCancelled && !error && data && data.success && data.studio?.creations) {
           setCreations(data.studio.creations)
           setHasMore(false)
         }
@@ -206,9 +185,7 @@ export function StudioDetailView({
     const groups = new Map<string, StudioCreationItem[]>()
 
     for (const item of filteredCreations) {
-      const yearKey = item.releaseYear
-        ? String(item.releaseYear)
-        : "TBA / Unknown"
+      const yearKey = item.releaseYear ? String(item.releaseYear) : "TBA / Unknown"
       if (!groups.has(yearKey)) {
         groups.set(yearKey, [])
       }
@@ -216,21 +193,18 @@ export function StudioDetailView({
     }
 
     // Sort group keys
-    const sortedEntries = Array.from(groups.entries()).sort(
-      ([yearA], [yearB]) => {
-        if (yearA === "TBA / Unknown") return 1
-        if (yearB === "TBA / Unknown") return -1
-        const numA = parseInt(yearA, 10)
-        const numB = parseInt(yearB, 10)
-        return sortOrder === "asc" ? numA - numB : numB - numA
-      }
-    )
+    const sortedEntries = Array.from(groups.entries()).sort(([yearA], [yearB]) => {
+      if (yearA === "TBA / Unknown") return 1
+      if (yearB === "TBA / Unknown") return -1
+      const numA = parseInt(yearA, 10)
+      const numB = parseInt(yearB, 10)
+      return sortOrder === "asc" ? numA - numB : numB - numA
+    })
 
     return sortedEntries
   }, [filteredCreations, sortOrder])
 
-  const currentSortLabel =
-    SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Release Date"
+  const currentSortLabel = SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Release Date"
 
   return (
     <div className="flex w-full flex-col gap-8 pb-16">
@@ -239,13 +213,7 @@ export function StudioDetailView({
         {/* Backdrop visual banner */}
         {backdropImage && (
           <div className="absolute inset-0 z-0 overflow-hidden opacity-20 blur-xl filter">
-            <Image
-              src={backdropImage}
-              alt={studio.name}
-              fill
-              className="object-cover"
-              priority
-            />
+            <Image src={backdropImage} alt={studio.name} fill className="object-cover" priority />
             <div className="absolute inset-0 bg-gradient-to-t from-card via-card/80 to-transparent" />
           </div>
         )}
@@ -260,26 +228,16 @@ export function StudioDetailView({
 
               <div className="flex flex-col gap-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
-                    {studio.name}
-                  </h1>
-                  <Badge
-                    variant="secondary"
-                    className="rounded-full border-primary/20 bg-primary/10 px-3 py-0.5 text-[11px] font-semibold tracking-wider text-primary uppercase"
-                  >
-                    {studio.isAnimationStudio
-                      ? "Animation Studio"
-                      : "Production Studio"}
+                  <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">{studio.name}</h1>
+                  <Badge variant="secondary" className="rounded-full border-primary/20 bg-primary/10 px-3 py-0.5 text-[11px] font-semibold tracking-wider text-primary uppercase">
+                    {studio.isAnimationStudio ? "Animation Studio" : "Production Studio"}
                   </Badge>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground sm:text-sm">
                   <span className="flex items-center gap-1.5">
                     <IconMovie className="size-4 text-primary opacity-70" />
-                    <strong className="font-semibold text-foreground">
-                      {studio.creationsCount}
-                    </strong>{" "}
-                    Creations
+                    <strong className="font-semibold text-foreground">{studio.creationsCount}</strong> Creations
                   </span>
 
                   {yearRange && (
@@ -297,41 +255,22 @@ export function StudioDetailView({
 
             {/* Actions: Favorite, Website, Share */}
             <div className="flex flex-wrap items-center gap-2.5 pt-2 md:pt-0">
-              <FavoriteButton
-                targetId={studio.id}
-                type="STUDIO"
-                showLabel
-                variant="outline"
-                size="sm"
-                className="h-9 rounded-2xl px-4 text-xs font-semibold"
-              />
+              <FavoriteButton targetId={studio.id} type="STUDIO" showLabel variant="outline" size="sm" className="h-9 rounded-2xl px-4 text-xs font-semibold" />
 
               {studio.siteUrl && (
                 <a
                   href={studio.siteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "sm" }),
-                    "h-9 gap-1.5 rounded-2xl border-border/70 px-4 text-xs font-semibold text-foreground hover:bg-muted"
-                  )}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9 gap-1.5 rounded-2xl border-border/70 px-4 text-xs font-semibold text-foreground hover:bg-muted")}
                 >
                   <IconWorld className="size-4 opacity-70" />
                   <span>Website</span>
                 </a>
               )}
 
-              <Button
-                variant="outline"
-                size="sm"
-                onPress={handleShare}
-                className="h-9 gap-1.5 rounded-2xl border-border/70 px-4 text-xs font-semibold text-foreground hover:bg-muted"
-              >
-                {copied ? (
-                  <IconCheck className="size-4 text-emerald-500" />
-                ) : (
-                  <IconShare className="size-4 opacity-70" />
-                )}
+              <Button variant="outline" size="sm" onPress={handleShare} className="h-9 gap-1.5 rounded-2xl border-border/70 px-4 text-xs font-semibold text-foreground hover:bg-muted">
+                {copied ? <IconCheck className="size-4 text-emerald-500" /> : <IconShare className="size-4 opacity-70" />}
                 <span>{copied ? "Copied" : "Share"}</span>
               </Button>
             </div>
@@ -353,9 +292,7 @@ export function StudioDetailView({
                 onPress={() => setSelectedMediaType(f.value)}
                 className={cn(
                   "h-7 shrink-0 rounded-full px-3 text-xs font-semibold tracking-wider uppercase transition-all select-none",
-                  isSelected
-                    ? "bg-primary text-primary-foreground shadow-sm shadow-primary/30 hover:bg-primary/90"
-                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  isSelected ? "bg-primary text-primary-foreground shadow-sm shadow-primary/30 hover:bg-primary/90" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 )}
               >
                 {f.label}
@@ -389,18 +326,11 @@ export function StudioDetailView({
             )}
           </div>
 
-          <Separator
-            orientation="vertical"
-            className="hidden h-5 bg-border/40 sm:block"
-          />
+          <Separator orientation="vertical" className="hidden h-5 bg-border/40 sm:block" />
 
           {/* Sort Menu */}
           <DialogTrigger>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 gap-1.5 rounded-2xl border border-border/60 bg-card/60 px-3 text-xs font-medium text-foreground select-none hover:bg-muted hover:text-foreground"
-            >
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-2xl border border-border/60 bg-card/60 px-3 text-xs font-medium text-foreground select-none hover:bg-muted hover:text-foreground">
               <span>{currentSortLabel}</span>
               <IconChevronDown className="size-3.5 shrink-0 opacity-60" />
             </Button>
@@ -421,15 +351,11 @@ export function StudioDetailView({
                       onPress={() => setSortBy(opt.value)}
                       className={cn(
                         "flex h-auto w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-start text-xs select-none",
-                        isSelected
-                          ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15"
-                          : "text-foreground hover:bg-muted/60"
+                        isSelected ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15" : "text-foreground hover:bg-muted/60"
                       )}
                     >
                       <span>{opt.label}</span>
-                      {isSelected && (
-                        <span className="size-1.5 rounded-full bg-primary" />
-                      )}
+                      {isSelected && <span className="size-1.5 rounded-full bg-primary" />}
                     </Button>
                   )
                 })}
@@ -442,16 +368,10 @@ export function StudioDetailView({
             variant="outline"
             size="icon-sm"
             onPress={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-            aria-label={
-              sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"
-            }
+            aria-label={sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"}
             className="size-8 rounded-2xl border border-border/60 bg-card/60 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            {sortOrder === "asc" ? (
-              <IconSortAscending className="size-4" />
-            ) : (
-              <IconSortDescending className="size-4" />
-            )}
+            {sortOrder === "asc" ? <IconSortAscending className="size-4" /> : <IconSortDescending className="size-4" />}
           </Button>
         </div>
       </div>
@@ -465,14 +385,9 @@ export function StudioDetailView({
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
                   <span className="size-2 rounded-full bg-primary shadow-sm shadow-primary/50" />
-                  <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                    {year}
-                  </h2>
+                  <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">{year}</h2>
                 </div>
-                <Badge
-                  variant="secondary"
-                  className="rounded-full border-none bg-muted px-2.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground"
-                >
+                <Badge variant="secondary" className="rounded-full border-none bg-muted px-2.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground">
                   {items.length} {items.length === 1 ? "release" : "releases"}
                 </Badge>
                 <div className="h-px flex-1 bg-border/40" />
@@ -481,39 +396,25 @@ export function StudioDetailView({
               {/* Creations Media Grid: fixed 140px cards auto-filling the row */}
               <div className="grid grid-cols-[repeat(auto-fill,140px)] gap-2.5 sm:gap-3">
                 {items.map((item) => (
-                  <StudioCreationCard
-                    key={`${item.mediaType}-${item.mediaId}`}
-                    item={item}
-                    mediaTitlePreference={mediaTitlePreference}
-                  />
+                  <StudioCreationCard key={`${item.mediaType}-${item.mediaId}`} item={item} mediaTitlePreference={mediaTitlePreference} />
                 ))}
               </div>
             </div>
           ))}
 
           {/* Bottom Loading Sentinel & Indicator */}
-          <div
-            ref={sentinelRef}
-            className="flex min-h-12 w-full items-center justify-center py-6"
-          >
+          <div ref={sentinelRef} className="flex min-h-12 w-full items-center justify-center py-6">
             {isLoadingMore ? (
               <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 <IconLoader2 className="size-4 animate-spin text-primary" />
                 <span>Loading more creations...</span>
               </div>
             ) : hasMore ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onPress={loadMoreCreations}
-                className="h-8 rounded-full border-border/60 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground"
-              >
+              <Button variant="outline" size="sm" onPress={loadMoreCreations} className="h-8 rounded-full border-border/60 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground">
                 Load More
               </Button>
             ) : creations.length > 0 ? (
-              <p className="text-xs font-medium text-muted-foreground/60">
-                You've reached the end of all {creations.length} productions
-              </p>
+              <p className="text-xs font-medium text-muted-foreground/60">You've reached the end of all {creations.length} productions</p>
             ) : null}
           </div>
         </div>
@@ -523,14 +424,8 @@ export function StudioDetailView({
           <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/50 text-muted-foreground">
             <IconLayersLinked className="size-7 stroke-[1.5]" />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-foreground">
-            No creations found
-          </h3>
-          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-            {searchQuery
-              ? `No creations matched "${searchQuery}". Try clearing search or switching filter.`
-              : "No creations recorded for this studio under the selected filter."}
-          </p>
+          <h3 className="mt-4 text-base font-semibold text-foreground">No creations found</h3>
+          <p className="mt-1 max-w-sm text-xs text-muted-foreground">{searchQuery ? `No creations matched "${searchQuery}". Try clearing search or switching filter.` : "No creations recorded for this studio under the selected filter."}</p>
           {(searchQuery || selectedMediaType !== "ALL") && (
             <Button
               variant="outline"
@@ -558,10 +453,7 @@ interface StudioCreationCardProps {
   mediaTitlePreference?: "primary" | "secondary" | "native"
 }
 
-function StudioCreationCard({
-  item,
-  mediaTitlePreference = "primary",
-}: StudioCreationCardProps): React.JSX.Element {
+function StudioCreationCard({ item, mediaTitlePreference = "primary" }: StudioCreationCardProps): React.JSX.Element {
   const [imgError, setImgError] = useState(false)
 
   const title = (() => {
@@ -578,13 +470,7 @@ function StudioCreationCard({
     format: item.format,
   })
 
-  const scoreFormatted =
-    item.averageScore !== null && item.averageScore !== undefined
-      ? (item.averageScore > 10
-          ? item.averageScore / 10
-          : item.averageScore
-        ).toFixed(1)
-      : null
+  const scoreFormatted = item.averageScore !== null && item.averageScore !== undefined ? (item.averageScore > 10 ? item.averageScore / 10 : item.averageScore).toFixed(1) : null
 
   return (
     <Link
@@ -615,10 +501,7 @@ function StudioCreationCard({
         {/* Top Badges: Format & Score */}
         <div className="absolute inset-x-1.5 top-1.5 flex items-center justify-between gap-1">
           {item.format ? (
-            <Badge
-              variant="secondary"
-              className="h-5 rounded-md border-none bg-black/60 px-1.5 text-[10px] font-semibold text-white/90 backdrop-blur-md"
-            >
+            <Badge variant="secondary" className="h-5 rounded-md border-none bg-black/60 px-1.5 text-[10px] font-semibold text-white/90 backdrop-blur-md">
               {item.format.replace(/_/g, " ")}
             </Badge>
           ) : (
@@ -626,10 +509,7 @@ function StudioCreationCard({
           )}
 
           {scoreFormatted ? (
-            <Badge
-              variant="secondary"
-              className="flex h-5 items-center gap-1 rounded-md border-none bg-black/60 px-1.5 text-[10px] font-bold text-amber-300 backdrop-blur-md"
-            >
+            <Badge variant="secondary" className="flex h-5 items-center gap-1 rounded-md border-none bg-black/60 px-1.5 text-[10px] font-bold text-amber-300 backdrop-blur-md">
               <IconStar className="size-3 fill-amber-300 text-amber-300" />
               <span>{scoreFormatted}</span>
             </Badge>
@@ -639,27 +519,18 @@ function StudioCreationCard({
         {/* Main studio indicator pill if isMain is true */}
         {item.isMain && (
           <div className="absolute start-1.5 bottom-1.5 opacity-90 transition-opacity">
-            <span className="rounded-md bg-primary/90 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-primary-foreground uppercase backdrop-blur-md">
-              Main
-            </span>
+            <span className="rounded-md bg-primary/90 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-primary-foreground uppercase backdrop-blur-md">Main</span>
           </div>
         )}
       </div>
 
       {/* Card Info Details */}
       <div className="flex flex-1 flex-col justify-between gap-1 p-2 sm:p-2.5">
-        <h3
-          title={title}
-          className="line-clamp-2 text-xs font-semibold text-foreground transition-colors group-hover:text-primary sm:text-sm"
-        >
+        <h3 title={title} className="line-clamp-2 text-xs font-semibold text-foreground transition-colors group-hover:text-primary sm:text-sm">
           {title}
         </h3>
 
-        {item.genres && item.genres.length > 0 ? (
-          <p className="line-clamp-1 text-[11px] text-muted-foreground">
-            {item.genres.slice(0, 2).join(", ")}
-          </p>
-        ) : null}
+        {item.genres && item.genres.length > 0 ? <p className="line-clamp-1 text-[11px] text-muted-foreground">{item.genres.slice(0, 2).join(", ")}</p> : null}
       </div>
     </Link>
   )

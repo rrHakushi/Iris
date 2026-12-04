@@ -1,9 +1,4 @@
-import {
-  IRISBitField,
-  IRISFlags,
-  DEFAULT_PERMISSIONS,
-  hasPermission,
-} from "./index"
+import { IRISBitField, IRISFlags, DEFAULT_PERMISSIONS, hasPermission } from "./index"
 
 /**
  * Demonstrates basic and advanced usage of `@NamelessLiberty/permissions`.
@@ -20,32 +15,20 @@ function runDemo(): void {
   console.log("2. Standard User Permissions (Empty array in DB):")
   const standardDbPermissions: number[] = []
   console.log("Database user.permissions:", standardDbPermissions)
-  console.log(
-    "hasPermission(standard, ADMINISTRATOR):",
-    hasPermission(standardDbPermissions, IRISFlags.ADMINISTRATOR)
-  ) // false
+  console.log("hasPermission(standard, ADMINISTRATOR):", hasPermission(standardDbPermissions, IRISFlags.ADMINISTRATOR)) // false
   console.log("")
 
   // 3. Admin User (Int[] [1] in DB)
   console.log("3. Administrator User (DB permissions = [1]):")
   const adminDbPermissions: number[] = [1]
   console.log("Database user.permissions:", adminDbPermissions)
-  console.log(
-    "hasPermission(admin, ADMINISTRATOR):",
-    hasPermission(adminDbPermissions, IRISFlags.ADMINISTRATOR)
-  ) // true
-  console.log(
-    "hasPermission(admin, 'ADMINISTRATOR'):",
-    hasPermission(adminDbPermissions, "ADMINISTRATOR")
-  ) // true
+  console.log("hasPermission(admin, ADMINISTRATOR):", hasPermission(adminDbPermissions, IRISFlags.ADMINISTRATOR)) // true
+  console.log("hasPermission(admin, 'ADMINISTRATOR'):", hasPermission(adminDbPermissions, "ADMINISTRATOR")) // true
   console.log("")
 
   // 4. Null & Unauthenticated Safety
   console.log("4. Null / Unauthenticated Safety:")
-  console.log(
-    "hasPermission(null, ADMINISTRATOR):",
-    hasPermission(null, IRISFlags.ADMINISTRATOR)
-  ) // false
+  console.log("hasPermission(null, ADMINISTRATOR):", hasPermission(null, IRISFlags.ADMINISTRATOR)) // false
   console.log("")
 
   // 5. Using IRISBitField Object Directly

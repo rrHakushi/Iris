@@ -21,57 +21,21 @@ import {
   type SelectValueProps,
 } from "react-aria-components"
 
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@workspace/ui/components/input-group"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@workspace/ui/components/input-group"
 import { IconSelector, IconSearch, IconCheck } from "@tabler/icons-react"
 
-function Select<T extends object, M extends "single" | "multiple" = "single">({
-  className,
-  ...props
-}: SelectProps<T, M>) {
-  return (
-    <SelectPrimitive
-      data-slot="select"
-      className={cn("w-fit", className)}
-      {...props}
-    />
-  )
+function Select<T extends object, M extends "single" | "multiple" = "single">({ className, ...props }: SelectProps<T, M>) {
+  return <SelectPrimitive data-slot="select" className={cn("w-fit", className)} {...props} />
 }
 
-function SelectGroup<T extends object>({
-  className,
-  ...props
-}: SelectGroupProps<T>) {
-  return (
-    <ListBoxSectionPrimitive
-      data-slot="select-group"
-      className={cn("scroll-my-1.5 p-1", className)}
-      {...props}
-    />
-  )
+function SelectGroup<T extends object>({ className, ...props }: SelectGroupProps<T>) {
+  return <ListBoxSectionPrimitive data-slot="select-group" className={cn("scroll-my-1.5 p-1", className)} {...props} />
 }
 
-function SelectValue<T extends object>({
-  className,
-  children,
-  ...props
-}: SelectValueProps<T>) {
+function SelectValue<T extends object>({ className, children, ...props }: SelectValueProps<T>) {
   return (
-    <SelectValuePrimitive
-      data-slot="select-value"
-      className={cn(
-        "flex flex-1 text-start data-placeholder:text-muted-foreground",
-        className
-      )}
-      {...props}
-    >
-      {typeof children === "function"
-        ? children
-        : ({ selectedItems, selectedText, defaultChildren }) =>
-            selectedItems.length > 1 ? selectedText : defaultChildren}
+    <SelectValuePrimitive data-slot="select-value" className={cn("flex flex-1 text-start data-placeholder:text-muted-foreground", className)} {...props}>
+      {typeof children === "function" ? children : ({ selectedItems, selectedText, defaultChildren }) => (selectedItems.length > 1 ? selectedText : defaultChildren)}
     </SelectValuePrimitive>
   )
 }
@@ -108,21 +72,12 @@ function SelectContent({
   offset = 4,
   crossOffset = 0,
   ...props
-}: Omit<
-  React.ComponentProps<typeof PopoverPrimitive>,
-  "className" | "children"
-> & {
+}: Omit<React.ComponentProps<typeof PopoverPrimitive>, "className" | "children"> & {
   className?: string
   children?: React.ReactNode
 }) {
   return (
-    <SelectPopover
-      className={className}
-      placement={placement}
-      offset={offset}
-      crossOffset={crossOffset}
-      {...props}
-    >
+    <SelectPopover className={className} placement={placement} offset={offset} crossOffset={crossOffset} {...props}>
       <SelectList>{children}</SelectList>
     </SelectPopover>
   )
@@ -135,10 +90,7 @@ function SelectPopover({
   offset = 4,
   crossOffset = 0,
   ...props
-}: Omit<
-  React.ComponentProps<typeof PopoverPrimitive>,
-  "className" | "children"
-> & {
+}: Omit<React.ComponentProps<typeof PopoverPrimitive>, "className" | "children"> & {
   className?: string
   children?: React.ReactNode
 }) {
@@ -159,35 +111,15 @@ function SelectPopover({
   )
 }
 
-function SelectList<T extends object>({
-  className,
-  ...props
-}: ListBoxProps<T>) {
-  return (
-    <ListBoxPrimitive
-      data-slot="select-list"
-      className={cn(
-        "group/select-list max-h-[inherit] overflow-x-hidden overflow-y-auto p-0 outline-hidden",
-        className
-      )}
-      {...props}
-    />
-  )
+function SelectList<T extends object>({ className, ...props }: ListBoxProps<T>) {
+  return <ListBoxPrimitive data-slot="select-list" className={cn("group/select-list max-h-[inherit] overflow-x-hidden overflow-y-auto p-0 outline-hidden", className)} {...props} />
 }
 
 function SelectInput({ className, ...props }: SearchFieldProps) {
   return (
-    <SearchField
-      {...props}
-      autoFocus
-      data-slot="select-input-wrapper"
-      className={cn("p-1 pb-0", className)}
-    >
+    <SearchField {...props} autoFocus data-slot="select-input-wrapper" className={cn("p-1 pb-0", className)}>
       <InputGroup>
-        <InputGroupInput
-          data-slot="select-input"
-          className="[&::-webkit-search-cancel-button]:hidden"
-        />
+        <InputGroupInput data-slot="select-input" className="[&::-webkit-search-cancel-button]:hidden" />
         <InputGroupAddon>
           <IconSearch className="size-4 shrink-0 opacity-50" />
         </InputGroupAddon>
@@ -196,24 +128,11 @@ function SelectInput({ className, ...props }: SearchFieldProps) {
   )
 }
 
-function SelectLabel({
-  className,
-  ...props
-}: React.ComponentProps<typeof HeaderPrimitive>) {
-  return (
-    <HeaderPrimitive
-      data-slot="select-label"
-      className={cn("px-2 py-1 text-xs text-muted-foreground", className)}
-      {...props}
-    />
-  )
+function SelectLabel({ className, ...props }: React.ComponentProps<typeof HeaderPrimitive>) {
+  return <HeaderPrimitive data-slot="select-label" className={cn("px-2 py-1 text-xs text-muted-foreground", className)} {...props} />
 }
 
-function SelectItem({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof ListBoxItemPrimitive>) {
+function SelectItem({ className, children, ...props }: React.ComponentProps<typeof ListBoxItemPrimitive>) {
   return (
     <ListBoxItemPrimitive
       data-slot="select-item"
@@ -226,55 +145,20 @@ function SelectItem({
     >
       {composeRenderProps(children, (children, { isSelected }) => (
         <>
-          <span className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
-            {children}
-          </span>
-          <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
-            {isSelected ? <IconCheck className="pointer-events-none" /> : null}
-          </span>
+          <span className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">{children}</span>
+          <span className="pointer-events-none absolute end-2 flex size-4 items-center justify-center">{isSelected ? <IconCheck className="pointer-events-none" /> : null}</span>
         </>
       ))}
     </ListBoxItemPrimitive>
   )
 }
 
-function SelectSeparator({
-  className,
-  ...props
-}: React.ComponentProps<typeof SeparatorPrimitive>) {
-  return (
-    <SeparatorPrimitive
-      data-slot="select-separator"
-      className={cn("pointer-events-none -mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  )
+function SelectSeparator({ className, ...props }: React.ComponentProps<typeof SeparatorPrimitive>) {
+  return <SeparatorPrimitive data-slot="select-separator" className={cn("pointer-events-none -mx-1 my-1 h-px bg-border", className)} {...props} />
 }
 
 function SelectEmpty({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="select-empty"
-      className={cn(
-        "hidden w-full justify-center py-2 text-center text-sm text-muted-foreground group-data-empty/select-list:flex",
-        className
-      )}
-      {...props}
-    />
-  )
+  return <div data-slot="select-empty" className={cn("hidden w-full justify-center py-2 text-center text-sm text-muted-foreground group-data-empty/select-list:flex", className)} {...props} />
 }
 
-export {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectInput,
-  SelectItem,
-  SelectLabel,
-  SelectList,
-  SelectPopover,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-  SelectEmpty,
-}
+export { Select, SelectContent, SelectGroup, SelectInput, SelectItem, SelectLabel, SelectList, SelectPopover, SelectSeparator, SelectTrigger, SelectValue, SelectEmpty }

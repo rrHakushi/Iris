@@ -1,12 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "@workspace/ui/components/card"
+import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import { Button } from "@workspace/ui/components/button"
 import { IconPalette, IconColorPicker, IconRotate2 } from "@tabler/icons-react"
@@ -18,11 +13,7 @@ export interface VisualThemeCardProps {
   disabled?: boolean
 }
 
-export function VisualThemeCard({
-  accentColor,
-  onAccentColorChange,
-  disabled = false,
-}: VisualThemeCardProps): React.JSX.Element {
+export function VisualThemeCard({ accentColor, onAccentColorChange, disabled = false }: VisualThemeCardProps): React.JSX.Element {
   const [customHex, setCustomHex] = useState(accentColor || "")
 
   useEffect(() => {
@@ -57,14 +48,7 @@ export function VisualThemeCard({
             Profile Accent Color
           </CardTitle>
           {accentColor && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={disabled}
-              onClick={handleReset}
-              className="h-7 cursor-pointer gap-1 rounded-lg px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground"
-            >
+            <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={handleReset} className="h-7 cursor-pointer gap-1 rounded-lg px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground">
               <IconRotate2 className="size-3" />
               Reset to Default
             </Button>
@@ -78,11 +62,7 @@ export function VisualThemeCard({
             <IconColorPicker className="size-3.5 text-primary" />
             Custom Accent Color
           </label>
-          {accentColor && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-              Active: {accentColor.toUpperCase()}
-            </span>
-          )}
+          {accentColor && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">Active: {accentColor.toUpperCase()}</span>}
         </div>
 
         <div className="flex items-center gap-2">
@@ -98,46 +78,21 @@ export function VisualThemeCard({
           </div>
 
           <div className="relative flex-1">
-            <Input
-              type="text"
-              disabled={disabled}
-              placeholder="#RRGGBB (e.g. #8b5cf6)"
-              value={customHex}
-              onChange={(e) => handleHexInput(e.target.value)}
-              maxLength={7}
-              className="h-8 font-mono text-xs uppercase"
-            />
+            <Input type="text" disabled={disabled} placeholder="#RRGGBB (e.g. #8b5cf6)" value={customHex} onChange={(e) => handleHexInput(e.target.value)} maxLength={7} className="h-8 font-mono text-xs uppercase" />
           </div>
 
-          {customHex && /^#[0-9A-Fa-f]{6}$/.test(customHex.trim()) && (
-            <div
-              className="size-8 shrink-0 rounded-lg border border-border/60 shadow-2xs"
-              style={{ backgroundColor: customHex.trim() }}
-              title="Current custom color preview"
-            />
-          )}
+          {customHex && /^#[0-9A-Fa-f]{6}$/.test(customHex.trim()) && <div className="size-8 shrink-0 rounded-lg border border-border/60 shadow-2xs" style={{ backgroundColor: customHex.trim() }} title="Current custom color preview" />}
 
           {accentColor && (
             <span title="Reset to default color">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={disabled}
-                onClick={handleReset}
-                aria-label="Reset to default color"
-                className="h-8 cursor-pointer gap-1 rounded-xl px-2.5 text-xs font-medium"
-              >
+              <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={handleReset} aria-label="Reset to default color" className="h-8 cursor-pointer gap-1 rounded-xl px-2.5 text-xs font-medium">
                 <IconRotate2 className="size-3.5" />
                 <span className="hidden sm:inline">Reset</span>
               </Button>
             </span>
           )}
         </div>
-        <p className="text-[11px] text-muted-foreground">
-          Choose any custom accent color to highlight your profile cards, tags,
-          and badges.
-        </p>
+        <p className="text-[11px] text-muted-foreground">Choose any custom accent color to highlight your profile cards, tags, and badges.</p>
       </CardContent>
     </Card>
   )

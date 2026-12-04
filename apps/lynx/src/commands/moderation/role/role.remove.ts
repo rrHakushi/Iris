@@ -1,22 +1,10 @@
-import {
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  GuildMember,
-  MessageFlags,
-  Role,
-} from "discord.js"
+import { ChatInputCommandInteraction, EmbedBuilder, GuildMember, MessageFlags, Role } from "discord.js"
 import { SubCommand } from "../../../structures/SubCommand"
 import { client } from "../../../index"
 
-const errorEmbed = new EmbedBuilder()
-  .setColor("Red")
-  .setTimestamp()
-  .setTitle("Error")
+const errorEmbed = new EmbedBuilder().setColor("Red").setTimestamp().setTitle("Error")
 
-const successEmbed = new EmbedBuilder()
-  .setColor("Green")
-  .setTimestamp()
-  .setTitle("Success")
+const successEmbed = new EmbedBuilder().setColor("Green").setTimestamp().setTitle("Success")
 
 export default class RoleRemoveSubCommand extends SubCommand {
   constructor() {
@@ -64,12 +52,8 @@ Remove a role from a member.
       })
     }
 
-    if (
-      role.position >= interaction.guild!.members.me!.roles.highest.position
-    ) {
-      errorEmbed.setDescription(
-        "I cannot remove this role because it is higher than or equal to my highest role."
-      )
+    if (role.position >= interaction.guild!.members.me!.roles.highest.position) {
+      errorEmbed.setDescription("I cannot remove this role because it is higher than or equal to my highest role.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,
@@ -77,13 +61,8 @@ Remove a role from a member.
     }
 
     const executor = interaction.member as GuildMember
-    if (
-      role.position >= executor.roles.highest.position &&
-      interaction.user.id !== interaction.guild!.ownerId
-    ) {
-      errorEmbed.setDescription(
-        "You cannot remove this role because it is higher than or equal to your highest role."
-      )
+    if (role.position >= executor.roles.highest.position && interaction.user.id !== interaction.guild!.ownerId) {
+      errorEmbed.setDescription("You cannot remove this role because it is higher than or equal to your highest role.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,

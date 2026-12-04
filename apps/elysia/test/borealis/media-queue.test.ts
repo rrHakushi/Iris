@@ -1,15 +1,8 @@
 import { describe, expect, it, beforeEach } from "bun:test"
 import { prisma } from "@NamelessLiberty/db"
-import {
-  MediaQueueManager,
-  syncActiveMedia,
-  MEDIA_QUEUE_NAME,
-} from "../../src/apps/borealis/sync/media.queue"
+import { MediaQueueManager, syncActiveMedia, MEDIA_QUEUE_NAME } from "../../src/apps/borealis/sync/media.queue"
 import type { MediaJobData } from "../../src/apps/borealis/sync/media.queue"
-import {
-  executeMediaUpdate,
-  createMediaWorker,
-} from "../../src/apps/borealis/sync/media.wrk"
+import { executeMediaUpdate, createMediaWorker } from "../../src/apps/borealis/sync/media.wrk"
 
 describe("Borealis Media Queue & Weekly Cron Worker Test Suite", () => {
   let enqueuedJobs: Array<{
@@ -23,11 +16,7 @@ describe("Borealis Media Queue & Weekly Cron Worker Test Suite", () => {
 
     // Mock BullMQ queue.add & upsertJobScheduler
     const mockQueue = {
-      add: async (
-        name: string,
-        data: MediaJobData,
-        opts?: Record<string, string | number | boolean | object>
-      ) => {
+      add: async (name: string, data: MediaJobData, opts?: Record<string, string | number | boolean | object>) => {
         enqueuedJobs.push({ name, data, opts })
         return {
           id: `job-${enqueuedJobs.length}`,
@@ -36,11 +25,7 @@ describe("Borealis Media Queue & Weekly Cron Worker Test Suite", () => {
           opts,
         }
       },
-      upsertJobScheduler: async (
-        jobSchedulerId: string,
-        repeatOpts,
-        jobTemplate: Record<string, string | number | boolean | object>
-      ) => {
+      upsertJobScheduler: async (jobSchedulerId: string, repeatOpts, jobTemplate: Record<string, string | number | boolean | object>) => {
         enqueuedJobs.push({
           name: jobTemplate?.name ?? jobSchedulerId,
           data: jobTemplate?.data,
@@ -57,80 +42,20 @@ describe("Borealis Media Queue & Weekly Cron Worker Test Suite", () => {
     }
 
     // Intercept getQueue
-    ;(
-      MediaQueueManager as unknown as { getQueue: () => typeof mockQueue }
-    ).getQueue = () => mockQueue
+    ;(MediaQueueManager as unknown as { getQueue: () => typeof mockQueue }).getQueue = () => mockQueue
   })
 
   it("scans active/releasing/hiatus media across categories and queues them with depth 0", async () => {
     // Mock Prisma findMany queries for active items
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).anime!.findMany = async () => [
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.findMany = async () => [
       { id: 101, anilistId: 15000, status: "RELEASING" },
       { id: 102, anilistId: 15001, status: "HIATUS" },
     ]
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).manga!.findMany = async () => [
-      { id: 201, anilistId: 25000, status: "RELEASING" },
-    ]
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).tv!.findMany = async () => [
-      { id: 301, tvDBId: "tv-3001", status: "RETURNING_SERIES" },
-    ]
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).movie!.findMany = async () => [
-      { id: 401, tvDBId: "mov-4001", status: "IN_PRODUCTION" },
-    ]
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).book!.findMany = async () => [
-      { id: 501, googleBookId: "book-5001", status: "RELEASING" },
-    ]
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).game!.findMany = async () => [
-      { id: 601, igdbId: "game-6001", status: "EARLY_ACCESS" },
-    ]
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).manga!.findMany = async () => [{ id: 201, anilistId: 25000, status: "RELEASING" }]
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).tv!.findMany = async () => [{ id: 301, tvDBId: "tv-3001", status: "RETURNING_SERIES" }]
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).movie!.findMany = async () => [{ id: 401, tvDBId: "mov-4001", status: "IN_PRODUCTION" }]
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).book!.findMany = async () => [{ id: 501, googleBookId: "book-5001", status: "RELEASING" }]
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).game!.findMany = async () => [{ id: 601, igdbId: "game-6001", status: "EARLY_ACCESS" }]
 
     const stats = await syncActiveMedia()
 
@@ -192,27 +117,11 @@ describe("Borealis Media Queue & Weekly Cron Worker Test Suite", () => {
     let updatedAnimeId: number | undefined
     let updatedMangaId: number | undefined
 
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).anime!.update = async ({ where }) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.update = async ({ where }) => {
       updatedAnimeId = where.id
       return {}
     }
-    ;(
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).manga!.update = async ({ where }) => {
+    ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).manga!.update = async ({ where }) => {
       updatedMangaId = where.id
       return {}
     }

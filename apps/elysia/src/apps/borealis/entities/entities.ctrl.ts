@@ -15,14 +15,12 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
       query: BorealisEntitiesModel.characterCatalogQuery,
       detail: {
         summary: "Get characters catalog (40 per page)",
-        description:
-          "Browse paginated characters catalog with keyword searching, gender filters, and sorting.",
+        description: "Browse paginated characters catalog with keyword searching, gender filters, and sorting.",
         tags: ["Borealis - Characters"],
       },
       response: {
         [HTTP_STATUS.OK]: BorealisEntitiesModel.characterCatalogResponse,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisEntitiesModel.validationError,
       },
     },
     async ({ query }) => {
@@ -36,8 +34,7 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
     {
       detail: {
         summary: "Get available character filters",
-        description:
-          "Returns available filter facets and distribution counts across character genders.",
+        description: "Returns available filter facets and distribution counts across character genders.",
         tags: ["Borealis - Characters"],
       },
       response: {
@@ -56,15 +53,13 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
       params: BorealisEntitiesModel.entityDetailParam,
       detail: {
         summary: "Get character details by ID",
-        description:
-          "Fetches character details with appearances across anime, manga, movies, tv, books, and voice actors.",
+        description: "Fetches character details with appearances across anime, manga, movies, tv, books, and voice actors.",
         tags: ["Borealis - Characters"],
       },
       response: {
         [HTTP_STATUS.OK]: BorealisEntitiesModel.characterDetailResponse,
         [HTTP_STATUS.NOT_FOUND]: BorealisEntitiesModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisEntitiesModel.validationError,
       },
     },
     async ({ params: { id } }) => {
@@ -83,14 +78,12 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
       query: BorealisEntitiesModel.personCatalogQuery,
       detail: {
         summary: "Get people (staff/voice actors) (40 per page)",
-        description:
-          "Browse paginated people catalog with occupation, language, and gender filters.",
+        description: "Browse paginated people catalog with occupation, language, and gender filters.",
         tags: ["Borealis - People"],
       },
       response: {
         [HTTP_STATUS.OK]: BorealisEntitiesModel.personCatalogResponse,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisEntitiesModel.validationError,
       },
     },
     async ({ query }) => {
@@ -104,8 +97,7 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
     {
       detail: {
         summary: "Get available people filters",
-        description:
-          "Returns available filter facets and counts for primary occupations, languages, and genders.",
+        description: "Returns available filter facets and counts for primary occupations, languages, and genders.",
         tags: ["Borealis - People"],
       },
       response: {
@@ -124,15 +116,13 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
       params: BorealisEntitiesModel.entityDetailParam,
       detail: {
         summary: "Get person details by ID",
-        description:
-          "Fetches detailed person profile with voiced characters, staff credits across media, and music discography.",
+        description: "Fetches detailed person profile with voiced characters, staff credits across media, and music discography.",
         tags: ["Borealis - People"],
       },
       response: {
         [HTTP_STATUS.OK]: BorealisEntitiesModel.personDetailResponse,
         [HTTP_STATUS.NOT_FOUND]: BorealisEntitiesModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisEntitiesModel.validationError,
       },
     },
     async ({ params: { id } }) => {
@@ -151,14 +141,12 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
       query: BorealisEntitiesModel.studioCatalogQuery,
       detail: {
         summary: "Get studios (40 per page)",
-        description:
-          "Browse paginated studios catalog with animation studio filtering and sorting.",
+        description: "Browse paginated studios catalog with animation studio filtering and sorting.",
         tags: ["Borealis - Studios"],
       },
       response: {
         [HTTP_STATUS.OK]: BorealisEntitiesModel.studioCatalogResponse,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisEntitiesModel.validationError,
       },
     },
     async ({ query }) => {
@@ -172,8 +160,7 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
     {
       detail: {
         summary: "Get available studio filters",
-        description:
-          "Returns available studio classification facets (animation studios vs production companies).",
+        description: "Returns available studio classification facets (animation studios vs production companies).",
         tags: ["Borealis - Studios"],
       },
       response: {
@@ -192,15 +179,13 @@ export const borealisEntities = new Elysia({ prefix: "/borealis" })
       params: BorealisEntitiesModel.entityDetailParam,
       detail: {
         summary: "Get studio details by ID",
-        description:
-          "Fetches studio metadata, favorites, and list of media creations across anime, movies, tv, games, and books.",
+        description: "Fetches studio metadata, favorites, and list of media creations across anime, movies, tv, games, and books.",
         tags: ["Borealis - Studios"],
       },
       response: {
         [HTTP_STATUS.OK]: BorealisEntitiesModel.studioDetailResponse,
         [HTTP_STATUS.NOT_FOUND]: BorealisEntitiesModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          BorealisEntitiesModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: BorealisEntitiesModel.validationError,
       },
     },
     async ({ params: { id } }) => {

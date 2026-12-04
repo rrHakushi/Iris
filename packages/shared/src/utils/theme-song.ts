@@ -47,9 +47,7 @@ export function parseMalThemeSong(rawText: string): ParsedThemeSong {
 
   // 2. Extract and strip trailing episode spans: (eps 2-3, 5, 8-10), [ep 4], (ep 1)
   let episodes: string | undefined
-  const epMatch = cleaned.match(
-    /\s*(\((?:eps?|episodes?)[^)]*\)|\[(?:eps?|episodes?)[^\]]*\])\s*$/i
-  )
+  const epMatch = cleaned.match(/\s*(\((?:eps?|episodes?)[^)]*\)|\[(?:eps?|episodes?)[^\]]*\])\s*$/i)
   if (epMatch && epMatch[1] !== undefined && epMatch.index !== undefined) {
     episodes = epMatch[1].replace(/^[([)]|[)\]]$/g, "").trim()
     cleaned = cleaned.slice(0, epMatch.index).trim()
@@ -118,10 +116,7 @@ export function parseMalThemeSong(rawText: string): ParsedThemeSong {
 /**
  * Generates an official Deezer web search URL pre-filled for a song and artist.
  */
-export function getDeezerFallbackSearchUrl(
-  artist?: string | null,
-  title?: string | null
-): string {
+export function getDeezerFallbackSearchUrl(artist?: string | null, title?: string | null): string {
   const query = `${artist || ""} ${title || ""}`.trim()
   return `https://www.deezer.com/search/${encodeURIComponent(query)}`
 }

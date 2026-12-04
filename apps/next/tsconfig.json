@@ -22,9 +22,7 @@
       "@/*": ["./*"],
       "@NamelessLiberty/elysia": ["../elysia/src/index.ts"],
       "@NamelessLiberty/elysia/*": ["../elysia/src/*"],
-      "@NamelessLiberty/connections": [
-        "../../packages/connections/src/index.ts"
-      ],
+      "@NamelessLiberty/connections": ["../../packages/connections/src/index.ts"],
       "@NamelessLiberty/connections/*": ["../../packages/connections/src/*"],
       "@workspace/ui/postcss.config": ["../../packages/ui/postcss.config.mjs"],
       "@workspace/ui/globals.css": ["../../packages/ui/src/styles/globals.css"],
@@ -40,14 +38,6 @@
       }
     ]
   },
-  "include": [
-    "next-env.d.ts",
-    "next.config.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    "**/*.mts",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-  ],
+  "include": ["next-env.d.ts", "next.config.ts", "**/*.ts", "**/*.tsx", "**/*.mts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
   "exclude": ["node_modules"]
 }

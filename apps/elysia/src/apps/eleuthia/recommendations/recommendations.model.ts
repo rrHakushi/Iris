@@ -23,8 +23,7 @@ export const EleuthiaRecommendationsModel = {
   mediaParam: t.Object({
     type: t.String({
       minLength: 1,
-      description:
-        "Media domain type (anime, manga, movie, tv, game, book, music)",
+      description: "Media domain type (anime, manga, movie, tv, game, book, music)",
     }),
     id: t.Numeric({
       minimum: 1,
@@ -45,9 +44,7 @@ export const EleuthiaRecommendationsModel = {
     username: t.String({ description: "Author username" }),
     displayName: t.Nullable(t.String({ description: "Author display name" })),
     avatarUrl: t.Nullable(t.String({ description: "Author avatar image URL" })),
-    avatarFrame: t.Nullable(
-      t.String({ description: "Author avatar frame URL" })
-    ),
+    avatarFrame: t.Nullable(t.String({ description: "Author avatar frame URL" })),
     bannerUrl: t.Nullable(t.String({ description: "Author banner image URL" })),
   }),
 
@@ -61,17 +58,14 @@ export const EleuthiaRecommendationsModel = {
     sourceId: t.Number({ description: "Origin media ID" }),
     targetType: t.String({ description: "Recommended media domain" }),
     targetId: t.Number({ description: "Recommended media ID" }),
-    body: t.Nullable(
-      t.String({ description: "Recommendation review / explanation" })
-    ),
+    body: t.Nullable(t.String({ description: "Recommendation review / explanation" })),
     upvotes: t.Number({ description: "Total helpful upvotes" }),
     downvotes: t.Number({ description: "Total unhelpful downvotes" }),
     score: t.Number({ description: "Net score (upvotes - downvotes)" }),
     userVote: t.Optional(
       t.Nullable(
         t.String({
-          description:
-            "Current user vote if authenticated (UPVOTE, DOWNVOTE, or null)",
+          description: "Current user vote if authenticated (UPVOTE, DOWNVOTE, or null)",
         })
       )
     ),
@@ -91,8 +85,7 @@ export const EleuthiaRecommendationsModel = {
   submitBody: t.Object({
     sourceType: t.String({
       minLength: 1,
-      description:
-        "Origin media domain (anime, manga, movie, tv, game, book, music)",
+      description: "Origin media domain (anime, manga, movie, tv, game, book, music)",
     }),
     sourceId: t.Number({
       minimum: 1,
@@ -143,9 +136,7 @@ export const EleuthiaRecommendationsModel = {
 
   // --- GET /eleuthia/recommendations/:type/:id (Get recommendations for media) ---
   listRecommendationsQuery: t.Object({
-    page: t.Optional(
-      t.Number({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Number({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Number({
         default: 10,
@@ -196,10 +187,7 @@ export const EleuthiaRecommendationsModel = {
 
   // --- POST /eleuthia/recommendations/:id/vote (Vote on recommendation) ---
   voteBody: t.Object({
-    voteType: t.Union(
-      [t.Literal("UPVOTE"), t.Literal("DOWNVOTE"), t.Literal("NONE")],
-      { description: "Vote action: UPVOTE, DOWNVOTE, or NONE to remove" }
-    ),
+    voteType: t.Union([t.Literal("UPVOTE"), t.Literal("DOWNVOTE"), t.Literal("NONE")], { description: "Vote action: UPVOTE, DOWNVOTE, or NONE to remove" }),
   }),
 
   voteResponse: t.Object({
@@ -295,8 +283,7 @@ export const EleuthiaRecommendationsModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -306,7 +293,5 @@ export const EleuthiaRecommendationsModel = {
 } as const
 
 export type EleuthiaRecommendationsModel = {
-  [k in keyof typeof EleuthiaRecommendationsModel]: UnwrapSchema<
-    (typeof EleuthiaRecommendationsModel)[k]
-  >
+  [k in keyof typeof EleuthiaRecommendationsModel]: UnwrapSchema<(typeof EleuthiaRecommendationsModel)[k]>
 }

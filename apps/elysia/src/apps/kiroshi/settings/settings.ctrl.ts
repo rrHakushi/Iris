@@ -12,8 +12,7 @@ export const kiroshiSettings = new Elysia({ prefix: "/kiroshi/settings" })
     "/",
     {
       detail: {
-        summary:
-          "Get search engine settings and preferences for authenticated user",
+        summary: "Get search engine settings and preferences for authenticated user",
         tags: ["Kiroshi Settings"],
       },
       response: {
@@ -33,16 +32,14 @@ export const kiroshiSettings = new Elysia({ prefix: "/kiroshi/settings" })
     {
       body: KiroshiSettingsModel.updateSettingsBody,
       detail: {
-        summary:
-          "Update search engine settings and preferences (e.g. historyEnabled)",
+        summary: "Update search engine settings and preferences (e.g. historyEnabled)",
         tags: ["Kiroshi Settings"],
       },
       response: {
         [HTTP_STATUS.OK]: KiroshiSettingsModel.updateSettingsResponse,
         [HTTP_STATUS.BAD_REQUEST]: KiroshiSettingsModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: KiroshiSettingsModel.unauthorizedError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          KiroshiSettingsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: KiroshiSettingsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {

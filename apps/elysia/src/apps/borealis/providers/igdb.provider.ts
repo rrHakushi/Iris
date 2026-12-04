@@ -1,12 +1,6 @@
-import {
-  BOREALIS_LIMITS,
-  BOREALIS_PROVIDERS,
-  TIME,
-  CACHE_TTL,
-} from "../constants"
-import { HTTP_STATUS } from "../../../constants"
+import { BOREALIS_LIMITS, BOREALIS_PROVIDERS, TIME, CACHE_TTL } from "../constants"
+import { API_URLS, HTTP_STATUS } from "../../../constants"
 import { BaseMediaProvider } from "../_shared/base-provider"
-
 
 export interface IgdbSearchPreview {
   id: number
@@ -54,7 +48,7 @@ export class IGDBProvider extends BaseMediaProvider {
   constructor() {
     super("IGDB")
   }
-  private readonly baseUrl = "https://api.igdb.com/v4"
+  private readonly baseUrl = API_URLS.igdb
   private accessToken: string | null = null
   private tokenExpiresAt = 0
   private lastRequestTime = 0
@@ -63,9 +57,7 @@ export class IGDBProvider extends BaseMediaProvider {
   private getClientId(): string {
     const id = Bun.env.IGDB_CLIENT_ID
     if (!id) {
-      throw new Error(
-        "[IGDBProvider] Missing required environment variable: IGDB_CLIENT_ID"
-      )
+      throw new Error("[IGDBProvider] Missing required environment variable: IGDB_CLIENT_ID")
     }
     return id
   }
@@ -73,9 +65,7 @@ export class IGDBProvider extends BaseMediaProvider {
   private getClientSecret(): string {
     const secret = Bun.env.IGDB_CLIENT_SECRET
     if (!secret) {
-      throw new Error(
-        "[IGDBProvider] Missing required environment variable: IGDB_CLIENT_SECRET"
-      )
+      throw new Error("[IGDBProvider] Missing required environment variable: IGDB_CLIENT_SECRET")
     }
     return secret
   }
@@ -99,19 +89,15 @@ export class IGDBProvider extends BaseMediaProvider {
     const clientSecret = this.getClientSecret()
 
     if (!clientId || !clientSecret) {
-      throw new Error(
-        "[IGDBProvider] IGDB_CLIENT_ID or IGDB_CLIENT_SECRET is missing in environment"
-      )
+      throw new Error("[IGDBProvider] IGDB_CLIENT_ID or IGDB_CLIENT_SECRET is missing in environment")
     }
 
-    const tokenUrl = `https://id.twitch.tv/oauth2/token?client_id=${clientId}&client_secret=${clientSecret}&grant_type=client_credentials`
+    const tokenUrl = `${API_URLS.twitchOAuthToken}?client_id=${clientId}&client_secret=${clientSecret}&grant_type=client_credentials`
     const res = await fetch(tokenUrl, { method: "POST" })
 
     if (!res.ok) {
       const errText = await res.text().catch(() => "")
-      throw new Error(
-        `[IGDBProvider] Twitch OAuth token failed HTTP ${res.status}: ${errText}`
-      )
+      throw new Error(`[IGDBProvider] Twitch OAuth token failed HTTP ${res.status}: ${errText}`)
     }
 
     const json = (await res.json()) as {
@@ -119,19 +105,14 @@ export class IGDBProvider extends BaseMediaProvider {
       expires_in: number
     }
     this.accessToken = json.access_token
-    this.tokenExpiresAt =
-      now +
-      (json.expires_in - CACHE_TTL.FIVE_MINUTES_SECONDS) * TIME.MS_PER_SECOND
+    this.tokenExpiresAt = now + (json.expires_in - CACHE_TTL.FIVE_MINUTES_SECONDS) * TIME.MS_PER_SECOND
     return this.accessToken
   }
 
   /**
    * Searches IGDB for games by title/query.
    */
-  async searchGames(
-    query: string,
-    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
-  ): Promise<IgdbSearchPreview[]> {
+  async searchGames(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<IgdbSearchPreview[]> {
     const clean = query.trim()
     if (!clean) return []
 
@@ -140,10 +121,7 @@ export class IGDBProvider extends BaseMediaProvider {
       const token = await this.getValidToken()
       const clientId = this.getClientId()
 
-      const maxResults = Math.min(
-        Math.max(limit, 1),
-        BOREALIS_LIMITS.PROVIDER_SEARCH_MAX
-      )
+      const maxResults = Math.min(Math.max(limit, 1), BOREALIS_LIMITS.PROVIDER_SEARCH_MAX)
       const sanitized = clean.replace(/"/g, '\\"')
       const igdbQuery = `
         search "${sanitized}";
@@ -163,9 +141,7 @@ export class IGDBProvider extends BaseMediaProvider {
       })
 
       if (res.status === HTTP_STATUS.TOO_MANY_REQUESTS) {
-        const retryAfter =
-          Number(res.headers.get("Retry-After")) ||
-          BOREALIS_PROVIDERS.DEFAULT_RETRY_AFTER_SECONDS
+        const retryAfter = Number(res.headers.get("Retry-After")) || BOREALIS_PROVIDERS.DEFAULT_RETRY_AFTER_SECONDS
         console.warn(`IGDB HTTP 429. Backing off for ${retryAfter}s...`)
         await new Promise((r) => setTimeout(r, retryAfter * TIME.MS_PER_SECOND))
         return this.searchGames(query, limit)
@@ -178,9 +154,7 @@ export class IGDBProvider extends BaseMediaProvider {
 
       return items.filter((g) => Boolean(g && typeof g.id === "number"))
     } catch (err) {
-      console.error(
-        `searchGames failed: ${err instanceof Error ? err.message : String(err)}`
-      )
+      console.error(`searchGames failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }

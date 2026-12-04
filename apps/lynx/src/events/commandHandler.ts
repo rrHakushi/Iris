@@ -1,13 +1,4 @@
-import {
-  AutocompleteInteraction,
-  ChannelType,
-  ChatInputCommandInteraction,
-  Collection,
-  EmbedBuilder,
-  Events,
-  MessageFlags,
-  PermissionsBitField,
-} from "discord.js"
+import { AutocompleteInteraction, ChannelType, ChatInputCommandInteraction, Collection, EmbedBuilder, Events, MessageFlags, PermissionsBitField } from "discord.js"
 import { Event } from "../structures/Event"
 import { LynxClient } from "../client/client"
 import { Command } from "../structures/Command"
@@ -31,13 +22,9 @@ Triggered by interaction creation.
     })
   }
 
-  public async eventExecute(
-    interaction: ChatInputCommandInteraction | AutocompleteInteraction
-  ) {
+  public async eventExecute(interaction: ChatInputCommandInteraction | AutocompleteInteraction) {
     if (interaction.isChatInputCommand()) {
-      const command: Command | undefined = this.client.commands.get(
-        interaction.commandName
-      )
+      const command: Command | undefined = this.client.commands.get(interaction.commandName)
 
       if (!command) {
         const embed = new EmbedBuilder()
@@ -87,11 +74,7 @@ Triggered by interaction creation.
         )
         const embed = new EmbedBuilder()
           .setTitle(`You do not have permission to use this command!`)
-          .setDescription(
-            `You need the following permissions to use this command: ${command.userPermissions.join(
-              ", "
-            )}`
-          )
+          .setDescription(`You need the following permissions to use this command: ${command.userPermissions.join(", ")}`)
           .setColor("Red")
           .setTimestamp()
           .setFooter({
@@ -114,11 +97,7 @@ Triggered by interaction creation.
       if (lynx) {
         const embed = new EmbedBuilder()
           .setTitle(`I dont have required permissions to use this command!`)
-          .setDescription(
-            `I need the following permissions to use this command: ${command.clientPermissions.join(
-              ", "
-            )}`
-          )
+          .setDescription(`I need the following permissions to use this command: ${command.clientPermissions.join(", ")}`)
           .setColor("Red")
           .setTimestamp()
           .setFooter({
@@ -137,10 +116,7 @@ Triggered by interaction creation.
 
       // check if command is only for specific user/s
 
-      if (
-        command.userOnly.length > 0 &&
-        !command.userOnly.includes(interaction.user.id)
-      ) {
+      if (command.userOnly.length > 0 && !command.userOnly.includes(interaction.user.id)) {
         const embed = new EmbedBuilder()
           .setTitle("This command is only for specified people.")
           .setColor("Red")
@@ -156,9 +132,7 @@ Triggered by interaction creation.
         })
       }
 
-      const isNSFW =
-        interaction.channel?.type === ChannelType.GuildText &&
-        interaction.channel.nsfw
+      const isNSFW = interaction.channel?.type === ChannelType.GuildText && interaction.channel.nsfw
       if (command.nsfw && !isNSFW) {
         const embed = new EmbedBuilder()
           .setTitle("This command can only be used in an NSFW channel.")
@@ -176,10 +150,7 @@ Triggered by interaction creation.
       }
 
       // bypass cooldowns for owner and filtered users
-      if (
-        interaction.user.id !== this.client.owner &&
-        !command.cooldownFilteredUsers.includes(interaction.user.id)
-      ) {
+      if (interaction.user.id !== this.client.owner && !command.cooldownFilteredUsers.includes(interaction.user.id)) {
         const cooldownKey = `lynx:cooldown:${command.name}:${interaction.user.id}`
         const now = Date.now()
         const cooldownAmount = command.cooldown * 1000
@@ -188,9 +159,7 @@ Triggered by interaction creation.
         if (expiresAt && now < expiresAt) {
           const embed = new EmbedBuilder()
             .setTitle("Cooldown")
-            .setDescription(
-              `You are on cooldown for ${((expiresAt - now) / 1000).toFixed(1)} seconds`
-            )
+            .setDescription(`You are on cooldown for ${((expiresAt - now) / 1000).toFixed(1)} seconds`)
             .setColor("Red")
             .setTimestamp()
             .setFooter({
@@ -205,27 +174,17 @@ Triggered by interaction creation.
           return
         }
 
-        await this.client.cache.set(
-          cooldownKey,
-          now + cooldownAmount,
-          command.cooldown
-        )
+        await this.client.cache.set(cooldownKey, now + cooldownAmount, command.cooldown)
       }
 
       try {
         const subCommandGroup = interaction.options.getSubcommandGroup(false)
-        const subCommand = `${interaction.commandName}${
-          subCommandGroup ? `.${subCommandGroup}` : ""
-        }.${interaction.options.getSubcommand(false) || ""}`
+        const subCommand = `${interaction.commandName}${subCommandGroup ? `.${subCommandGroup}` : ""}.${interaction.options.getSubcommand(false) || ""}`
 
         const subCommandExec = this.client.subCommands.get(subCommand)
 
         if (interaction.guildId) {
-          rewindBuffer.recordCommandUsage(
-            interaction.guildId,
-            interaction.user.id,
-            interaction.commandName
-          )
+          rewindBuffer.recordCommandUsage(interaction.guildId, interaction.user.id, interaction.commandName)
         }
 
         // Await subcommand if it exists
@@ -238,9 +197,7 @@ Triggered by interaction creation.
 
         //return command?.slashCommandExecute(interaction) || this.client.subCommands?.get(subCommand)?.slashCommandExecute(interaction)
       } catch (e) {
-        this.logger.error(
-          `Error while executing slash command ${interaction.commandName}: ${e}`
-        )
+        this.logger.error(`Error while executing slash command ${interaction.commandName}: ${e}`)
       }
     }
 
@@ -248,21 +205,15 @@ Triggered by interaction creation.
       const command = this.client.commands.get(interaction.commandName)
 
       if (!command) {
-        this.logger.error(
-          `No command matching ${interaction.commandName} was found.`
-        )
+        this.logger.error(`No command matching ${interaction.commandName} was found.`)
         return
       }
 
       try {
         const subCommandGroup = interaction.options.getSubcommandGroup(false)
         const subCommandName = interaction.options.getSubcommand(false)
-        const subCommandKey = subCommandName
-          ? `${interaction.commandName}${subCommandGroup ? `.${subCommandGroup}` : ""}.${subCommandName}`
-          : null
-        const subCommandExec = subCommandKey
-          ? this.client.subCommands.get(subCommandKey)
-          : undefined
+        const subCommandKey = subCommandName ? `${interaction.commandName}${subCommandGroup ? `.${subCommandGroup}` : ""}.${subCommandName}` : null
+        const subCommandExec = subCommandKey ? this.client.subCommands.get(subCommandKey) : undefined
 
         if (subCommandExec) {
           await subCommandExec.autoComplete(interaction)
@@ -270,9 +221,7 @@ Triggered by interaction creation.
           await command.autoComplete(interaction)
         }
       } catch (error) {
-        this.logger.error(
-          `Error while executing autocomplete command ${interaction.commandName}: ${error}`
-        )
+        this.logger.error(`Error while executing autocomplete command ${interaction.commandName}: ${error}`)
       }
     }
   }

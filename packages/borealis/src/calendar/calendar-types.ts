@@ -1,7 +1,6 @@
 export type CalendarViewMode = "month" | "week" | "agenda"
 
-export type CalendarMediaType =
-  "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music"
+export type CalendarMediaType = "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music"
 
 export type CalendarMediaTypeFilter = "all" | CalendarMediaType
 

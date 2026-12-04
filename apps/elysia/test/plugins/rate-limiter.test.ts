@@ -61,8 +61,7 @@ describe("Rate Limiter Plugin Test Suite (elysia-nazli)", () => {
           limit: 1,
           window: "1m",
           store: memoryStore({ maxEntries: 1000 }),
-          skip: (ctx) =>
-            ctx.request?.headers.get("x-internal-admin") === "true",
+          skip: (ctx) => ctx.request?.headers.get("x-internal-admin") === "true",
         })
       )
       .get("/admin", () => ({ ok: true }))

@@ -25,8 +25,7 @@ export class KiroshiSettingsService extends BaseService {
 
     // Step 2: Normalize search settings with historyEnabled defaulting to true
     const rawSettings = (dbUser.settings as Record<string, unknown>) || {}
-    const searchSettings =
-      (rawSettings.search as { historyEnabled?: boolean }) || {}
+    const searchSettings = (rawSettings.search as { historyEnabled?: boolean }) || {}
 
     return {
       success: true,
@@ -39,10 +38,7 @@ export class KiroshiSettingsService extends BaseService {
   /**
    * Updates search engine settings and preferences for the user.
    */
-  public async updateSettings(
-    userId: string,
-    body: { historyEnabled: boolean }
-  ) {
+  public async updateSettings(userId: string, body: { historyEnabled: boolean }) {
     // Step 1: Load current user settings object
     const dbUser = await prisma.orm.public.User.select("settings").first({
       id: userId,

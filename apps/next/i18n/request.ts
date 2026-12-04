@@ -4,28 +4,18 @@ import { defaultLocale, locales, type Locale } from "./routing"
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies()
-  const cookieLocale = cookieStore.get("NEXT_LOCALE")?.value as
-    Locale | undefined
-  const locale: Locale =
-    cookieLocale && locales.includes(cookieLocale)
-      ? cookieLocale
-      : defaultLocale
+  const cookieLocale = cookieStore.get("NEXT_LOCALE")?.value as Locale | undefined
+  const locale: Locale = cookieLocale && locales.includes(cookieLocale) ? cookieLocale : defaultLocale
 
   const baseMessages = (await import(`../locales/${locale}.json`)).default
   // @app:borealis:start
-  const borealisMessages = (
-    await import(`@NamelessLiberty/borealis/locales/${locale}.json`)
-  ).default
+  const borealisMessages = (await import(`@NamelessLiberty/borealis/locales/${locale}.json`)).default
   // @app:borealis:end
   // @app:tesseract:start
-  const tesseractMessages = (
-    await import(`@NamelessLiberty/tesseract/locales/${locale}.json`)
-  ).default
+  const tesseractMessages = (await import(`@NamelessLiberty/tesseract/locales/${locale}.json`)).default
   // @app:tesseract:end
   // @app:reliquary:start
-  const reliquaryMessages = (
-    await import(`@NamelessLiberty/reliquary/locales/${locale}.json`)
-  ).default
+  const reliquaryMessages = (await import(`@NamelessLiberty/reliquary/locales/${locale}.json`)).default
   // @app:reliquary:end
 
   return {

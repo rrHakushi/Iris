@@ -1,13 +1,6 @@
 "use client"
 
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 
 import { normalizeBorealisData } from "../normalizers"
 import { StatusBadge } from "../status-badge"
@@ -96,11 +89,7 @@ export function BorealisCard({
       {children ? (
         children
       ) : expanded ? (
-        <BorealisCardExpandedContent
-          imagePosition={imagePosition}
-          priority={priority}
-          showHoverCard={showHoverCard}
-        />
+        <BorealisCardExpandedContent imagePosition={imagePosition} priority={priority} showHoverCard={showHoverCard} />
       ) : (
         <>
           <BorealisCardImage priority={priority} />

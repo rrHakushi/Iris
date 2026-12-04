@@ -3,7 +3,6 @@ import { prisma, countOf } from "@NamelessLiberty/db"
 import type { FavoriteType, MediaType } from "@NamelessLiberty/db"
 import { BaseService } from "../../../core/base/base.serv"
 
-
 export function initScoreDistribution(): Record<string, number> {
   const dist: Record<string, number> = {}
   for (let i = 1; i <= MATH.SCORE_SCALE_MAX; i++) {
@@ -32,29 +31,19 @@ export function computeMediaStats(entries: EntryItem[]) {
     if (item.score !== null && item.score !== undefined && item.score > 0) {
       let normalized = Number(item.score)
       // Normalize score to 10-point scale: if > 10 (e.g. 85), divide by 10
-      if (normalized > MATH.SCORE_SCALE_MAX)
-        normalized = normalized / MATH.SCORE_SCALE_MAX
+      if (normalized > MATH.SCORE_SCALE_MAX) normalized = normalized / MATH.SCORE_SCALE_MAX
       normalized = Math.min(MATH.SCORE_SCALE_MAX, Math.max(0, normalized))
 
       scoredCount++
       rawScoreSum += normalized
 
-      const bucket = Math.min(
-        MATH.SCORE_SCALE_MAX,
-        Math.max(1, Math.round(normalized))
-      )
-      scoreDistribution[String(bucket)] =
-        (scoreDistribution[String(bucket)] || 0) + 1
+      const bucket = Math.min(MATH.SCORE_SCALE_MAX, Math.max(1, Math.round(normalized)))
+      scoreDistribution[String(bucket)] = (scoreDistribution[String(bucket)] || 0) + 1
     }
   }
 
   const totalScoreSum = scoredCount > 0 ? Math.round(rawScoreSum) : null
-  const averageScore =
-    scoredCount > 0
-      ? Math.round(
-          (rawScoreSum / scoredCount) * BOREALIS_MATH.ONE_DECIMAL_FACTOR
-        ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
-      : null
+  const averageScore = scoredCount > 0 ? Math.round((rawScoreSum / scoredCount) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : null
 
   return {
     popularity,
@@ -71,10 +60,7 @@ export class MediaStatsServ extends BaseService {
    * Recalculates community statistics (averageScore, popularity, totalScoreSum,
    * scoredCount, statusDistribution, scoreDistribution) for a single media item.
    */
-  public static async recalculateMediaStats(
-    mediaType: MediaType | string,
-    mediaId: number
-  ): Promise<void> {
+  public static async recalculateMediaStats(mediaType: MediaType | string, mediaId: number): Promise<void> {
     const normType = String(mediaType).toUpperCase()
 
     try {
@@ -140,9 +126,7 @@ export class MediaStatsServ extends BaseService {
           break
         }
         case "MUSIC": {
-          const count = await countOf(
-            prisma.orm.public.MusicList.where({ musicId: mediaId })
-          )
+          const count = await countOf(prisma.orm.public.MusicList.where({ musicId: mediaId }))
           await prisma.orm.public.Music.where({ id: mediaId }).update({
             popularity: count,
           })
@@ -159,30 +143,21 @@ export class MediaStatsServ extends BaseService {
           break
         }
         default:
-          console.warn(
-            `Unknown media type for stats recalculation: ${mediaType}`
-          )
+          console.warn(`Unknown media type for stats recalculation: ${mediaType}`)
       }
     } catch (err) {
-      console.error(
-        `Failed to recalculate stats for ${normType} #${mediaId}: ${err instanceof Error ? err.message : err}`
-      )
+      console.error(`Failed to recalculate stats for ${normType} #${mediaId}: ${err instanceof Error ? err.message : err}`)
     }
   }
 
   /**
    * Recalculates the exact favorite count for a target entity from the Favorite table.
    */
-  public static async recalculateFavoritesCount(
-    favoriteType: FavoriteType | string,
-    targetId: number
-  ): Promise<void> {
+  public static async recalculateFavoritesCount(favoriteType: FavoriteType | string, targetId: number): Promise<void> {
     const normType = String(favoriteType).toUpperCase() as FavoriteType
 
     try {
-      const count = await countOf(
-        prisma.orm.public.Favorite.where({ type: normType, targetId })
-      )
+      const count = await countOf(prisma.orm.public.Favorite.where({ type: normType, targetId }))
 
       switch (normType) {
         case "ANIME":
@@ -245,9 +220,7 @@ export class MediaStatsServ extends BaseService {
           break
       }
     } catch (err) {
-      console.error(
-        `Failed to recalculate favorites for ${normType} #${targetId}: ${err instanceof Error ? err.message : err}`
-      )
+      console.error(`Failed to recalculate favorites for ${normType} #${targetId}: ${err instanceof Error ? err.message : err}`)
     }
   }
 }

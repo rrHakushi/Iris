@@ -1,14 +1,12 @@
 /**
  * Media release status enum matching database schema
  */
-export type MediaStatus =
-  "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+export type MediaStatus = "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
 
 /**
  * User personal list status enum matching database schema
  */
-export type ListStatus =
-  "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+export type ListStatus = "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
 
 /**
  * Returns Tailwind text color class for a given MediaStatus
@@ -16,9 +14,7 @@ export type ListStatus =
  * @param status MediaStatus enum or string value
  * @returns Tailwind CSS color class (e.g. "text-emerald-400")
  */
-export function getMediaStatusColor(
-  status?: MediaStatus | string | null
-): string {
+export function getMediaStatusColor(status?: MediaStatus | string | null): string {
   const norm = String(status || "")
     .toUpperCase()
     .replace(/\s+/g, "_")
@@ -47,9 +43,7 @@ export function getMediaStatusColor(
  * @param status ListStatus enum or string value
  * @returns Tailwind CSS color class (e.g. "text-cyan-400")
  */
-export function getMediaListStatusColor(
-  status?: ListStatus | string | null
-): string {
+export function getMediaListStatusColor(status?: ListStatus | string | null): string {
   const norm = String(status || "")
     .toUpperCase()
     .replace(/\s+/g, "_")
@@ -74,9 +68,7 @@ export function getMediaListStatusColor(
 /**
  * Returns Tailwind dot background class for user ListStatus
  */
-export function getMediaListStatusDotBg(
-  status?: ListStatus | string | null
-): string {
+export function getMediaListStatusDotBg(status?: ListStatus | string | null): string {
   const norm = String(status || "")
     .toUpperCase()
     .replace(/\s+/g, "_")
@@ -111,29 +103,16 @@ export function getMediaListStatusDotBg(
  * @param mediaType media category / type e.g. "ANIME", "anime", "manga", "movie", "tv", "game", "book", "music"
  * @returns Object mapping ListStatus enum keys to status label strings
  */
-export function getMediaListStatusText(
-  mediaType?: string | null
-): Record<ListStatus, string> {
+export function getMediaListStatusText(mediaType?: string | null): Record<ListStatus, string> {
   const norm = (mediaType || "").toLowerCase().trim()
   let inProgressLabel = "In Progress"
-  if (
-    norm === "anime" ||
-    norm === "tv" ||
-    norm === "movie" ||
-    norm === "movies"
-  ) {
+  if (norm === "anime" || norm === "tv" || norm === "movie" || norm === "movies") {
     inProgressLabel = "Watching"
   } else if (norm === "manga" || norm === "book" || norm === "books") {
     inProgressLabel = "Reading"
   } else if (norm === "game" || norm === "games") {
     inProgressLabel = "Playing"
-  } else if (
-    norm === "music" ||
-    norm === "music_album" ||
-    norm === "music_track" ||
-    norm === "track" ||
-    norm === "album"
-  ) {
+  } else if (norm === "music" || norm === "music_album" || norm === "music_track" || norm === "track" || norm === "album") {
     inProgressLabel = "Listening"
   }
 

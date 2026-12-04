@@ -10,8 +10,7 @@ export default class VoiceStateUpdateEvent extends Event {
       type: Events.VoiceStateUpdate,
       once: false,
       enabled: true,
-      description:
-        "Triggered when a member joins, leaves, or switches a voice channel.",
+      description: "Triggered when a member joins, leaves, or switches a voice channel.",
       docs: "Tracks voice session duration and voice companions.",
     })
   }
@@ -31,8 +30,7 @@ export default class VoiceStateUpdateEvent extends Event {
       }
     }
 
-    const newChannelHumanCount =
-      newState.channel?.members.filter((m) => !m.user.bot).size ?? 0
+    const newChannelHumanCount = newState.channel?.members.filter((m) => !m.user.bot).size ?? 0
 
     const voiceDetails = {
       isStreaming: newState.streaming || false,
@@ -44,12 +42,7 @@ export default class VoiceStateUpdateEvent extends Event {
 
     // Member joined a VC
     if (!oldState.channelId && newState.channelId) {
-      rewindBuffer.handleVoiceJoin(
-        guildId,
-        userId,
-        newState.channelId,
-        voiceDetails
-      )
+      rewindBuffer.handleVoiceJoin(guildId, userId, newState.channelId, voiceDetails)
       syncChannelSoloState(newState.channel)
       return
     }
@@ -63,36 +56,18 @@ export default class VoiceStateUpdateEvent extends Event {
     }
 
     // Member moved between VCs
-    if (
-      oldState.channelId &&
-      newState.channelId &&
-      oldState.channelId !== newState.channelId
-    ) {
+    if (oldState.channelId && newState.channelId && oldState.channelId !== newState.channelId) {
       const companions = oldState.channel?.members.map((m) => m.id) || []
       rewindBuffer.handleVoiceLeave(guildId, userId, companions)
-      rewindBuffer.handleVoiceJoin(
-        guildId,
-        userId,
-        newState.channelId,
-        voiceDetails
-      )
+      rewindBuffer.handleVoiceJoin(guildId, userId, newState.channelId, voiceDetails)
       syncChannelSoloState(oldState.channel)
       syncChannelSoloState(newState.channel)
       return
     }
 
     // Member toggled streaming, camera, mute, or deafen in the same VC
-    if (
-      oldState.channelId &&
-      newState.channelId &&
-      oldState.channelId === newState.channelId
-    ) {
-      rewindBuffer.handleVoiceUpdate(
-        guildId,
-        userId,
-        newState.channelId,
-        voiceDetails
-      )
+    if (oldState.channelId && newState.channelId && oldState.channelId === newState.channelId) {
+      rewindBuffer.handleVoiceUpdate(guildId, userId, newState.channelId, voiceDetails)
       return
     }
   }

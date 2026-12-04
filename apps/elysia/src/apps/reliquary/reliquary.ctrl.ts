@@ -12,8 +12,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
     "/home",
     {
       detail: {
-        summary:
-          "Get recently visited, bookmarked, and owned/shared Reliquary documents",
+        summary: "Get recently visited, bookmarked, and owned/shared Reliquary documents",
         tags: ["Reliquary"],
       },
       response: {
@@ -33,8 +32,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
     {
       query: ReliquaryModel.userSearchQuery,
       detail: {
-        summary:
-          "Search IRIS users by username to invite as Reliquary collaborators",
+        summary: "Search IRIS users by username to invite as Reliquary collaborators",
         tags: ["Reliquary"],
       },
       response: {
@@ -97,8 +95,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
     {
       params: ReliquaryModel.docParam,
       detail: {
-        summary:
-          "Get a Reliquary Main Doc landing schema and 5-level sidebar tree",
+        summary: "Get a Reliquary Main Doc landing schema and 5-level sidebar tree",
         tags: ["Reliquary"],
       },
       response: {
@@ -218,8 +215,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.createPageBody,
       detail: {
-        summary:
-          "Create a sub-doc page (UUID v7) and insert into sidebarConfig",
+        summary: "Create a sub-doc page (UUID v7) and insert into sidebarConfig",
         tags: ["Reliquary"],
       },
       response: {
@@ -255,11 +251,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
     },
     async ({ params, session: userSession }) => {
       const currentUser = userSession.getUser()
-      return await ReliquaryServ.getPage(
-        currentUser,
-        params.docId,
-        params.pageId
-      )
+      return await ReliquaryServ.getPage(currentUser, params.docId, params.pageId)
     }
   )
 
@@ -285,12 +277,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ReliquaryServ.updatePage(
-        user,
-        params.docId,
-        params.pageId,
-        body
-      )
+      return await ReliquaryServ.updatePage(user, params.docId, params.pageId, body)
     }
   )
 
@@ -300,8 +287,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
     {
       params: ReliquaryModel.pageParam,
       detail: {
-        summary:
-          "Delete a sub-doc page and promote child sidebar nodes up one level",
+        summary: "Delete a sub-doc page and promote child sidebar nodes up one level",
         tags: ["Reliquary"],
       },
       response: {
@@ -391,8 +377,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
       params: ReliquaryModel.docParam,
       body: ReliquaryModel.collaboratorBody,
       detail: {
-        summary:
-          "Add or update a collaborator role on a Main Doc (Creator or Admin)",
+        summary: "Add or update a collaborator role on a Main Doc (Creator or Admin)",
         tags: ["Reliquary"],
       },
       response: {
@@ -428,11 +413,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ReliquaryServ.removeCollaborator(
-        user,
-        params.docId,
-        params.userId
-      )
+      return await ReliquaryServ.removeCollaborator(user, params.docId, params.userId)
     }
   )
 
@@ -528,11 +509,7 @@ export const reliquary = new Elysia({ prefix: "/reliquary" })
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ReliquaryServ.forceUnlockLock(
-        user,
-        params.docId,
-        body.pageId
-      )
+      return await ReliquaryServ.forceUnlockLock(user, params.docId, body.pageId)
     }
   )
 

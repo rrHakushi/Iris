@@ -5,55 +5,18 @@ import Link from "next/link"
 import Image from "next/image"
 import { useSession } from "@/context/session-context"
 import { toast } from "sonner"
-import {
-  IconCornerDownRight,
-  IconTrash,
-  IconPencil,
-  IconEye,
-  IconEyeOff,
-  IconCrown,
-  IconSend,
-  IconCheck,
-  IconLoader2,
-  IconMessages,
-  IconLock,
-  IconClock,
-} from "@tabler/icons-react"
+import { IconCornerDownRight, IconTrash, IconPencil, IconEye, IconEyeOff, IconCrown, IconSend, IconCheck, IconLoader2, IconMessages, IconLock, IconClock } from "@tabler/icons-react"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@workspace/ui/components/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { Switch } from "@workspace/ui/components/switch"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose,
-} from "@workspace/ui/components/dialog"
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@workspace/ui/components/pagination"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@workspace/ui/components/dialog"
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@workspace/ui/components/pagination"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  getDisplayNameStyleCss,
-  getDisplayNameEffectClasses,
-  type UserProfileCustomization,
-  type DisplayNameStyle,
-} from "@NamelessLiberty/shared"
+import { getDisplayNameStyleCss, getDisplayNameEffectClasses, type UserProfileCustomization, type DisplayNameStyle } from "@NamelessLiberty/shared"
 import { MarkdownRenderer } from "@/components/markdown"
 
 export interface CommentAuthor {
@@ -103,13 +66,7 @@ export interface UserProfileCommentsProps {
 function isValidFrameUrl(url?: string | null): url is string {
   if (!url || typeof url !== "string") return false
   const trimmed = url.trim()
-  return (
-    trimmed !== "" &&
-    trimmed !== "none" &&
-    (trimmed.startsWith("/") ||
-      trimmed.startsWith("http") ||
-      trimmed.startsWith("data:"))
-  )
+  return trimmed !== "" && trimmed !== "none" && (trimmed.startsWith("/") || trimmed.startsWith("http") || trimmed.startsWith("data:"))
 }
 
 function formatCommentDate(dateStr: string | Date): {
@@ -143,15 +100,9 @@ function formatCommentDate(dateStr: string | Date): {
   }
 }
 
-export function UserProfileComments({
-  username,
-  userId,
-  isOwner,
-  pageSize = 4,
-}: UserProfileCommentsProps): React.JSX.Element {
+export function UserProfileComments({ username, userId, isOwner, pageSize = 4 }: UserProfileCommentsProps): React.JSX.Element {
   const { data: session, status } = useSession()
-  const isAuthenticated =
-    status === "authenticated" && Boolean(session?.user?.id)
+  const isAuthenticated = status === "authenticated" && Boolean(session?.user?.id)
 
   const [comments, setComments] = useState<ProfileCommentItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -162,9 +113,7 @@ export function UserProfileComments({
   const [commentText, setCommentText] = useState("")
   const [isSpoiler, setIsSpoiler] = useState(false)
   const [isSubmittingComment, setIsSubmittingComment] = useState(false)
-  const [revealedSpoilers, setRevealedSpoilers] = useState<Set<string>>(
-    new Set()
-  )
+  const [revealedSpoilers, setRevealedSpoilers] = useState<Set<string>>(new Set())
 
   const [replyingToId, setReplyingToId] = useState<string | null>(null)
   const [replyText, setReplyText] = useState("")
@@ -174,12 +123,10 @@ export function UserProfileComments({
   const [editReplyText, setEditReplyText] = useState("")
   const [isSavingEditReply, setIsSavingEditReply] = useState(false)
 
-  const [deleteCommentTarget, setDeleteCommentTarget] =
-    useState<ProfileCommentItem | null>(null)
+  const [deleteCommentTarget, setDeleteCommentTarget] = useState<ProfileCommentItem | null>(null)
   const [isDeletingComment, setIsDeletingComment] = useState(false)
 
-  const [deleteReplyTarget, setDeleteReplyTarget] =
-    useState<CommentReply | null>(null)
+  const [deleteReplyTarget, setDeleteReplyTarget] = useState<CommentReply | null>(null)
   const [isDeletingReply, setIsDeletingReply] = useState(false)
 
   const isFetchingRef = useRef(false)
@@ -198,20 +145,14 @@ export function UserProfileComments({
         const targetId = await getTargetUserId()
         if (!targetId) return
 
-        const res = await elysia.eleuthia.comments
-          .user({ userId: targetId })
-          .get({
-            query: {
-              page: pageToFetch,
-              limit: pageSize,
-            },
-          })
+        const res = await elysia.eleuthia.comments.user({ userId: targetId }).get({
+          query: {
+            page: pageToFetch,
+            limit: pageSize,
+          },
+        })
 
-        if (
-          !res.error &&
-          res.data?.success &&
-          Array.isArray(res.data.comments)
-        ) {
+        if (!res.error && res.data?.success && Array.isArray(res.data.comments)) {
           setComments(res.data.comments as any)
           const pagination = res.data.pagination
           if (pagination) {
@@ -278,12 +219,10 @@ export function UserProfileComments({
       const targetId = await getTargetUserId()
       if (!targetId) return
 
-      const res = await elysia.eleuthia.comments
-        .user({ userId: targetId })
-        .post({
-          content: commentText.trim(),
-          isSpoiler,
-        })
+      const res = await elysia.eleuthia.comments.user({ userId: targetId }).post({
+        content: commentText.trim(),
+        isSpoiler,
+      })
 
       if (res.status === 429) {
         startRateLimitCountdown(60)
@@ -300,8 +239,7 @@ export function UserProfileComments({
           setCurrentPage(1)
         }
       } else {
-        const rawErr =
-          (res.error as any)?.value?.message || (res.error as any)?.message
+        const rawErr = (res.error as any)?.value?.message || (res.error as any)?.message
         toast.error(rawErr || "Failed to post comment.")
       }
     } catch {
@@ -315,17 +253,11 @@ export function UserProfileComments({
     if (!replyText.trim()) return
     setIsSubmittingReply(true)
     try {
-      const res = await elysia.eleuthia
-        .comments({ commentId })
-        .reply.post({ content: replyText.trim() })
+      const res = await elysia.eleuthia.comments({ commentId }).reply.post({ content: replyText.trim() })
 
       const createdReply = res.data?.reply || (res.data as any)?.data
       if (!res.error && res.data?.success && createdReply) {
-        setComments((prev) =>
-          prev.map((c) =>
-            c.id === commentId ? { ...c, reply: createdReply as any } : c
-          )
-        )
+        setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, reply: createdReply as any } : c)))
         setReplyingToId(null)
         setReplyText("")
         toast.success("Reply posted!")
@@ -343,18 +275,11 @@ export function UserProfileComments({
     if (!editReplyText.trim()) return
     setIsSavingEditReply(true)
     try {
-      const res = await elysia.eleuthia
-        .comments({ commentId })
-        .reply({ replyId: editingReplyId! })
-        .patch({ content: editReplyText.trim() })
+      const res = await elysia.eleuthia.comments({ commentId }).reply({ replyId: editingReplyId! }).patch({ content: editReplyText.trim() })
 
       const updatedReply = res.data?.reply || (res.data as any)?.data
       if (!res.error && res.data?.success && updatedReply) {
-        setComments((prev) =>
-          prev.map((c) =>
-            c.id === commentId ? { ...c, reply: updatedReply as any } : c
-          )
-        )
+        setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, reply: updatedReply as any } : c)))
         setEditingReplyId(null)
         setEditReplyText("")
         toast.success("Reply updated!")
@@ -372,17 +297,10 @@ export function UserProfileComments({
     if (!deleteReplyTarget) return
     setIsDeletingReply(true)
     try {
-      const res = await elysia.eleuthia
-        .comments({ commentId: deleteReplyTarget.commentId })
-        .reply({ replyId: deleteReplyTarget.id })
-        .delete()
+      const res = await elysia.eleuthia.comments({ commentId: deleteReplyTarget.commentId }).reply({ replyId: deleteReplyTarget.id }).delete()
 
       if (!res.error) {
-        setComments((prev) =>
-          prev.map((c) =>
-            c.id === deleteReplyTarget.commentId ? { ...c, reply: null } : c
-          )
-        )
+        setComments((prev) => prev.map((c) => (c.id === deleteReplyTarget.commentId ? { ...c, reply: null } : c)))
         toast.success("Reply deleted.")
         setDeleteReplyTarget(null)
       } else {
@@ -399,9 +317,7 @@ export function UserProfileComments({
     if (!deleteCommentTarget) return
     setIsDeletingComment(true)
     try {
-      const res = await elysia.eleuthia
-        .comments({ commentId: deleteCommentTarget.id })
-        .delete()
+      const res = await elysia.eleuthia.comments({ commentId: deleteCommentTarget.id }).delete()
 
       if (!res.error) {
         toast.success("Comment deleted.")
@@ -427,9 +343,7 @@ export function UserProfileComments({
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <IconMessages className="size-4 text-primary" />
-            <h3 className="font-heading text-sm font-bold text-foreground">
-              Comments
-            </h3>
+            <h3 className="font-heading text-sm font-bold text-foreground">Comments</h3>
           </div>
           <span className="text-xs font-semibold text-muted-foreground">
             {totalComments} {totalComments === 1 ? "comment" : "comments"}
@@ -457,24 +371,10 @@ export function UserProfileComments({
             {isInputActive && (
               <div className="flex animate-in flex-wrap items-center justify-between gap-2 pt-1 duration-200 fade-in-50">
                 <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground select-none hover:text-foreground">
-                  <Switch
-                    isSelected={isSpoiler}
-                    onChange={setIsSpoiler}
-                    isDisabled={isSubmittingComment}
-                  />
+                  <Switch isSelected={isSpoiler} onChange={setIsSpoiler} isDisabled={isSubmittingComment} />
                   <div className="flex items-center gap-1">
-                    {isSpoiler ? (
-                      <IconEyeOff className="size-3.5 text-destructive" />
-                    ) : (
-                      <IconEye className="size-3.5" />
-                    )}
-                    <span
-                      className={cn(
-                        isSpoiler && "font-semibold text-destructive"
-                      )}
-                    >
-                      Mark as spoiler
-                    </span>
+                    {isSpoiler ? <IconEyeOff className="size-3.5 text-destructive" /> : <IconEye className="size-3.5" />}
+                    <span className={cn(isSpoiler && "font-semibold text-destructive")}>Mark as spoiler</span>
                   </div>
                 </label>
 
@@ -494,17 +394,7 @@ export function UserProfileComments({
                     Cancel
                   </Button>
 
-                  <Button
-                    type="submit"
-                    variant="default"
-                    size="sm"
-                    isDisabled={
-                      isSubmittingComment ||
-                      !commentText.trim() ||
-                      Boolean(rateLimitSeconds)
-                    }
-                    className="h-7 cursor-pointer gap-1.5 rounded-xl px-3 text-xs shadow-xs"
-                  >
+                  <Button type="submit" variant="default" size="sm" isDisabled={isSubmittingComment || !commentText.trim() || Boolean(rateLimitSeconds)} className="h-7 cursor-pointer gap-1.5 rounded-xl px-3 text-xs shadow-xs">
                     {isSubmittingComment ? (
                       <>
                         <IconLoader2 className="size-3.5 animate-spin" />
@@ -529,9 +419,7 @@ export function UserProfileComments({
         ) : (
           <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 py-3 text-xs text-muted-foreground">
             <IconLock className="size-3.5" />
-            <span>
-              Sign in to leave a message on @{username}&apos;s profile.
-            </span>
+            <span>Sign in to leave a message on @{username}&apos;s profile.</span>
           </div>
         )}
       </div>
@@ -540,10 +428,7 @@ export function UserProfileComments({
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="flex animate-pulse items-start gap-3 rounded-2xl border border-border/40 bg-card/30 p-4"
-            >
+            <div key={i} className="flex animate-pulse items-start gap-3 rounded-2xl border border-border/40 bg-card/30 p-4">
               <div className="size-9 shrink-0 rounded-full bg-muted/70" />
               <div className="flex-1 space-y-2">
                 <div className="h-3 w-32 rounded bg-muted/60" />
@@ -555,23 +440,16 @@ export function UserProfileComments({
       ) : comments.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border/60 bg-card/20 py-8 text-center">
           <IconMessages className="size-6 text-muted-foreground/40" />
-          <p className="text-xs font-medium text-muted-foreground">
-            No comments yet. Be the first to say hello!
-          </p>
+          <p className="text-xs font-medium text-muted-foreground">No comments yet. Be the first to say hello!</p>
         </div>
       ) : (
         <div className="space-y-3">
           {comments.map((comment) => {
             const isRevealed = revealedSpoilers.has(comment.id)
             const commentDate = formatCommentDate(comment.createdAt)
-            const authorStyle = getDisplayNameStyleCss(
-              comment.author.displayNameStyle ?? undefined
-            )
-            const authorEffect = getDisplayNameEffectClasses(
-              comment.author.displayNameStyle?.effect ?? undefined
-            )
-            const authorName =
-              comment.author.displayName || comment.author.username
+            const authorStyle = getDisplayNameStyleCss(comment.author.displayNameStyle ?? undefined)
+            const authorEffect = getDisplayNameEffectClasses(comment.author.displayNameStyle?.effect ?? undefined)
+            const authorName = comment.author.displayName || comment.author.username
             const authorInitial = authorName.charAt(0).toUpperCase()
             const hasAuthorFrame = isValidFrameUrl(comment.author.avatarFrame)
             const isCommentAuthor = session?.user?.id === comment.authorId
@@ -579,87 +457,47 @@ export function UserProfileComments({
 
             const reply = comment.reply
             const replyDate = reply ? formatCommentDate(reply.createdAt) : null
-            const replyAuthorName = reply
-              ? reply.author.displayName || reply.author.username
-              : ""
+            const replyAuthorName = reply ? reply.author.displayName || reply.author.username : ""
 
             return (
-              <div
-                key={comment.id}
-                className="relative overflow-hidden rounded-2xl border border-border/50 bg-card/50 p-4 shadow-xs"
-              >
+              <div key={comment.id} className="relative overflow-hidden rounded-2xl border border-border/50 bg-card/50 p-4 shadow-xs">
                 {/* Comment author info row */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <Link
-                      href={`/eleuthia/users/${comment.author.id}`}
-                      className="group relative flex shrink-0 cursor-pointer items-center justify-center rounded-full"
-                    >
+                    <Link href={`/eleuthia/users/${comment.author.id}`} className="group relative flex shrink-0 cursor-pointer items-center justify-center rounded-full">
                       <Avatar className="size-9 border border-border/60">
-                        {comment.author.avatarUrl ? (
-                          <AvatarImage
-                            src={comment.author.avatarUrl}
-                            alt={authorName}
-                          />
-                        ) : null}
-                        <AvatarFallback className="bg-primary/15 text-xs font-bold text-primary uppercase">
-                          {authorInitial}
-                        </AvatarFallback>
+                        {comment.author.avatarUrl ? <AvatarImage src={comment.author.avatarUrl} alt={authorName} /> : null}
+                        <AvatarFallback className="bg-primary/15 text-xs font-bold text-primary uppercase">{authorInitial}</AvatarFallback>
                       </Avatar>
                       {hasAuthorFrame && (
                         <div className="pointer-events-none absolute -inset-1 z-10 size-11 max-w-none select-none">
-                          <Image
-                            src={comment.author.avatarFrame!}
-                            alt="Frame"
-                            fill
-                            sizes="44px"
-                            unoptimized
-                            className="object-contain"
-                          />
+                          <Image src={comment.author.avatarFrame!} alt="Frame" fill sizes="44px" unoptimized className="object-contain" />
                         </div>
                       )}
                     </Link>
 
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <Link
-                          href={`/eleuthia/users/${comment.author.id}`}
-                          className={cn(
-                            "text-xs font-bold hover:underline",
-                            authorEffect
-                          )}
-                          style={authorStyle}
-                        >
+                        <Link href={`/eleuthia/users/${comment.author.id}`} className={cn("text-xs font-bold hover:underline", authorEffect)} style={authorStyle}>
                           {authorName}
                         </Link>
-                        {comment.author.username.toLowerCase() ===
-                          username.toLowerCase() && (
+                        {comment.author.username.toLowerCase() === username.toLowerCase() && (
                           <Badge className="h-4 gap-0.5 border-amber-500/30 bg-amber-500/10 px-1 text-[8px] font-bold text-amber-400">
                             <IconCrown className="size-2.5" />
                             <span>Owner</span>
                           </Badge>
                         )}
-                        <span
-                          className="text-[10px] text-muted-foreground"
-                          title={commentDate.full}
-                        >
+                        <span className="text-[10px] text-muted-foreground" title={commentDate.full}>
                           • {commentDate.relative}
                         </span>
                       </div>
-                      <span className="font-mono text-[10px] text-muted-foreground">
-                        @{comment.author.username}
-                      </span>
+                      <span className="font-mono text-[10px] text-muted-foreground">@{comment.author.username}</span>
                     </div>
                   </div>
 
                   {/* Actions (Delete for owner/author) */}
                   {canDeleteComment && (
-                    <button
-                      type="button"
-                      onClick={() => setDeleteCommentTarget(comment)}
-                      className="cursor-pointer text-muted-foreground opacity-60 transition-opacity hover:text-destructive hover:opacity-100"
-                      title="Delete comment"
-                    >
+                    <button type="button" onClick={() => setDeleteCommentTarget(comment)} className="cursor-pointer text-muted-foreground opacity-60 transition-opacity hover:text-destructive hover:opacity-100" title="Delete comment">
                       <IconTrash className="size-3.5" />
                     </button>
                   )}
@@ -682,11 +520,7 @@ export function UserProfileComments({
                     <div>
                       <MarkdownRenderer content={comment.content} size="xs" />
                       {comment.isSpoiler && (
-                        <button
-                          type="button"
-                          onClick={() => toggleSpoiler(comment.id)}
-                          className="mt-1.5 flex cursor-pointer items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground"
-                        >
+                        <button type="button" onClick={() => toggleSpoiler(comment.id)} className="mt-1.5 flex cursor-pointer items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground">
                           <IconEye className="size-3" />
                           <span>Hide spoiler</span>
                         </button>
@@ -701,16 +535,9 @@ export function UserProfileComments({
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <IconCornerDownRight className="size-3.5 text-primary" />
-                        <span className="text-xs font-bold text-foreground">
-                          {replyAuthorName}
-                        </span>
-                        <Badge className="h-3.5 border-amber-500/30 bg-amber-500/10 px-1 text-[8px] font-bold text-amber-400">
-                          Owner Reply
-                        </Badge>
-                        <span
-                          className="text-[10px] text-muted-foreground"
-                          title={replyDate?.full}
-                        >
+                        <span className="text-xs font-bold text-foreground">{replyAuthorName}</span>
+                        <Badge className="h-3.5 border-amber-500/30 bg-amber-500/10 px-1 text-[8px] font-bold text-amber-400">Owner Reply</Badge>
+                        <span className="text-[10px] text-muted-foreground" title={replyDate?.full}>
                           • {replyDate?.relative}
                         </span>
                       </div>
@@ -728,12 +555,7 @@ export function UserProfileComments({
                           >
                             <IconPencil className="size-3" />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteReplyTarget(reply)}
-                            className="cursor-pointer text-muted-foreground hover:text-destructive"
-                            title="Delete reply"
-                          >
+                          <button type="button" onClick={() => setDeleteReplyTarget(reply)} className="cursor-pointer text-muted-foreground hover:text-destructive" title="Delete reply">
                             <IconTrash className="size-3" />
                           </button>
                         </div>
@@ -742,30 +564,12 @@ export function UserProfileComments({
 
                     {editingReplyId === reply.id ? (
                       <div className="mt-2 space-y-2">
-                        <Textarea
-                          value={editReplyText}
-                          onChange={(e) => setEditReplyText(e.target.value)}
-                          rows={2}
-                          className="min-h-[40px] text-xs"
-                        />
+                        <Textarea value={editReplyText} onChange={(e) => setEditReplyText(e.target.value)} rows={2} className="min-h-[40px] text-xs" />
                         <div className="flex justify-end gap-1.5">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onPress={() => setEditingReplyId(null)}
-                            className="h-6 text-[10px]"
-                          >
+                          <Button variant="ghost" size="sm" onPress={() => setEditingReplyId(null)} className="h-6 text-[10px]">
                             Cancel
                           </Button>
-                          <Button
-                            variant="default"
-                            size="sm"
-                            isDisabled={
-                              isSavingEditReply || !editReplyText.trim()
-                            }
-                            onPress={() => handleSaveEditReply(comment.id)}
-                            className="h-6 text-[10px]"
-                          >
+                          <Button variant="default" size="sm" isDisabled={isSavingEditReply || !editReplyText.trim()} onPress={() => handleSaveEditReply(comment.id)} className="h-6 text-[10px]">
                             Save
                           </Button>
                         </div>
@@ -792,29 +596,12 @@ export function UserProfileComments({
                   </div>
                 ) : isOwner && replyingToId === comment.id ? (
                   <div className="mt-3 ml-8 space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
-                    <Textarea
-                      placeholder="Write your reply as profile owner..."
-                      value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
-                      rows={2}
-                      className="min-h-[44px] text-xs"
-                    />
+                    <Textarea placeholder="Write your reply as profile owner..." value={replyText} onChange={(e) => setReplyText(e.target.value)} rows={2} className="min-h-[44px] text-xs" />
                     <div className="flex justify-end gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onPress={() => setReplyingToId(null)}
-                        className="h-7 text-xs"
-                      >
+                      <Button variant="ghost" size="sm" onPress={() => setReplyingToId(null)} className="h-7 text-xs">
                         Cancel
                       </Button>
-                      <Button
-                        variant="default"
-                        size="sm"
-                        isDisabled={isSubmittingReply || !replyText.trim()}
-                        onPress={() => handlePostReply(comment.id)}
-                        className="h-7 gap-1 text-xs"
-                      >
+                      <Button variant="default" size="sm" isDisabled={isSubmittingReply || !replyText.trim()} onPress={() => handlePostReply(comment.id)} className="h-7 gap-1 text-xs">
                         <IconSend className="size-3" />
                         <span>Reply</span>
                       </Button>
@@ -831,30 +618,17 @@ export function UserProfileComments({
               <Pagination>
                 <PaginationContent>
                   <PaginationItem>
-                    <PaginationPrevious
-                      onPress={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      isDisabled={currentPage <= 1}
-                    />
+                    <PaginationPrevious onPress={() => setCurrentPage((p) => Math.max(1, p - 1))} isDisabled={currentPage <= 1} />
                   </PaginationItem>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                    (p) => (
-                      <PaginationItem key={p}>
-                        <PaginationLink
-                          isActive={currentPage === p}
-                          onPress={() => setCurrentPage(p)}
-                        >
-                          {p}
-                        </PaginationLink>
-                      </PaginationItem>
-                    )
-                  )}
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                    <PaginationItem key={p}>
+                      <PaginationLink isActive={currentPage === p} onPress={() => setCurrentPage(p)}>
+                        {p}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
                   <PaginationItem>
-                    <PaginationNext
-                      onPress={() =>
-                        setCurrentPage((p) => Math.min(totalPages, p + 1))
-                      }
-                      isDisabled={currentPage >= totalPages}
-                    />
+                    <PaginationNext onPress={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} isDisabled={currentPage >= totalPages} />
                   </PaginationItem>
                 </PaginationContent>
               </Pagination>
@@ -864,65 +638,32 @@ export function UserProfileComments({
       )}
 
       {/* Delete Comment Confirmation Dialog */}
-      <Dialog
-        isOpen={Boolean(deleteCommentTarget)}
-        onOpenChange={(open) => !open && setDeleteCommentTarget(null)}
-        className="rounded-3xl border border-border/80 bg-background/95 p-4 backdrop-blur-xl sm:max-w-md"
-      >
+      <Dialog isOpen={Boolean(deleteCommentTarget)} onOpenChange={(open) => !open && setDeleteCommentTarget(null)} className="rounded-3xl border border-border/80 bg-background/95 p-4 backdrop-blur-xl sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-sm font-bold">
-            Delete Comment
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Are you sure you want to delete this comment? This action cannot be
-            undone.
-          </DialogDescription>
+          <DialogTitle className="text-sm font-bold">Delete Comment</DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">Are you sure you want to delete this comment? This action cannot be undone.</DialogDescription>
         </DialogHeader>
         <DialogFooter className="mt-4 flex gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={() => setDeleteCommentTarget(null)}
-          >
+          <Button variant="ghost" size="sm" onPress={() => setDeleteCommentTarget(null)}>
             Cancel
           </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            isDisabled={isDeletingComment}
-            onPress={handleConfirmDeleteComment}
-          >
+          <Button variant="destructive" size="sm" isDisabled={isDeletingComment} onPress={handleConfirmDeleteComment}>
             {isDeletingComment ? "Deleting..." : "Delete"}
           </Button>
         </DialogFooter>
       </Dialog>
 
       {/* Delete Reply Confirmation Dialog */}
-      <Dialog
-        isOpen={Boolean(deleteReplyTarget)}
-        onOpenChange={(open) => !open && setDeleteReplyTarget(null)}
-        className="rounded-3xl border border-border/80 bg-background/95 p-4 backdrop-blur-xl sm:max-w-md"
-      >
+      <Dialog isOpen={Boolean(deleteReplyTarget)} onOpenChange={(open) => !open && setDeleteReplyTarget(null)} className="rounded-3xl border border-border/80 bg-background/95 p-4 backdrop-blur-xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-sm font-bold">Delete Reply</DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Are you sure you want to remove your reply?
-          </DialogDescription>
+          <DialogDescription className="text-xs text-muted-foreground">Are you sure you want to remove your reply?</DialogDescription>
         </DialogHeader>
         <DialogFooter className="mt-4 flex gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={() => setDeleteReplyTarget(null)}
-          >
+          <Button variant="ghost" size="sm" onPress={() => setDeleteReplyTarget(null)}>
             Cancel
           </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            isDisabled={isDeletingReply}
-            onPress={handleConfirmDeleteReply}
-          >
+          <Button variant="destructive" size="sm" isDisabled={isDeletingReply} onPress={handleConfirmDeleteReply}>
             {isDeletingReply ? "Deleting..." : "Delete"}
           </Button>
         </DialogFooter>

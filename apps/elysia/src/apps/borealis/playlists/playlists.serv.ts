@@ -2,11 +2,7 @@ import { PAGINATION, BOREALIS_LIMITS } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { prisma, countOf, toDate, or } from "@NamelessLiberty/db"
 import type { MediaType } from "@NamelessLiberty/db"
-import {
-  NotFound,
-  BadRequest,
-  Forbidden,
-} from "../../../core/errors/http-errors"
+import { NotFound, BadRequest, Forbidden } from "../../../core/errors/http-errors"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
 import { ActivityServ } from "../../eleuthia/activity/activity.serv"
@@ -42,8 +38,7 @@ function formatUser(
 ) {
   if (!user) return null
   const profile = getProfileCustomization(user.customization)
-  const trimmed =
-    typeof profile.displayName === "string" ? profile.displayName.trim() : ""
+  const trimmed = typeof profile.displayName === "string" ? profile.displayName.trim() : ""
   return {
     id: user.id,
     username: user.username,
@@ -68,20 +63,8 @@ interface PlaylistRecordInput {
   updatedAt: Parameters<typeof toDate>[0]
 }
 
-function formatPlaylist(
-  p: PlaylistRecordInput,
-  entriesCount?: number,
-  role?: string,
-  isOwner?: boolean,
-  owner?: ReturnType<typeof formatUser>,
-  covers?: string[]
-) {
-  const count =
-    entriesCount !== undefined
-      ? entriesCount
-      : typeof p.entries === "number"
-        ? p.entries
-        : (p._count?.entries ?? 0)
+function formatPlaylist(p: PlaylistRecordInput, entriesCount?: number, role?: string, isOwner?: boolean, owner?: ReturnType<typeof formatUser>, covers?: string[]) {
+  const count = entriesCount !== undefined ? entriesCount : typeof p.entries === "number" ? p.entries : (p._count?.entries ?? 0)
 
   return {
     id: p.id,
@@ -148,15 +131,8 @@ export class BorealisPlaylistsServ extends BaseService {
     }
 
     const isOwner = playlist.userId === userId
-    const collab = (
-      playlist.collaborators as
-        Array<{ userId: string; role: string }> | undefined
-    )?.find((c) => c.userId === userId)
-    const role: "OWNER" | "EDITOR" | "VIEWER" | null = isOwner
-      ? "OWNER"
-      : collab
-        ? (collab.role as "EDITOR" | "VIEWER")
-        : null
+    const collab = (playlist.collaborators as Array<{ userId: string; role: string }> | undefined)?.find((c) => c.userId === userId)
+    const role: "OWNER" | "EDITOR" | "VIEWER" | null = isOwner ? "OWNER" : collab ? (collab.role as "EDITOR" | "VIEWER") : null
 
     const canEdit = isOwner || role === "EDITOR"
     const canView = isOwner || !!role || !playlist.isPrivate
@@ -177,9 +153,7 @@ export class BorealisPlaylistsServ extends BaseService {
     const coversMap = new Map<string, string[]>()
     if (playlistIds.length === 0) return coversMap
     try {
-      const topEntries = await prisma.orm.public.CustomListEntry.where((cle) =>
-        cle.listId.in(playlistIds)
-      )
+      const topEntries = await prisma.orm.public.CustomListEntry.where((cle) => cle.listId.in(playlistIds))
         .orderBy((cle) => cle.order.asc())
         .include("anime", (a) => a.select("coverImage"))
         .include("manga", (m) => m.select("coverImage"))
@@ -201,15 +175,7 @@ export class BorealisPlaylistsServ extends BaseService {
           book?: { coverImage?: string | null } | null
           music?: { coverImage?: string | null } | null
         }
-        const cover =
-          e.anime?.coverImage ||
-          e.manga?.coverImage ||
-          e.movie?.coverImage ||
-          e.tv?.coverImage ||
-          e.game?.coverImage ||
-          e.book?.coverImage ||
-          e.music?.coverImage ||
-          null
+        const cover = e.anime?.coverImage || e.manga?.coverImage || e.movie?.coverImage || e.tv?.coverImage || e.game?.coverImage || e.book?.coverImage || e.music?.coverImage || null
         if (cover) {
           const list = coversMap.get(e.listId) ?? []
           if (list.length < BOREALIS_LIMITS.PLAYLIST_MIN_DEFAULTS) {
@@ -224,18 +190,9 @@ export class BorealisPlaylistsServ extends BaseService {
     return coversMap
   }
 
-  public static async listPlaylists(
-    userId: string,
-    query?: ListPlaylistsQuery
-  ) {
+  public static async listPlaylists(userId: string, query?: ListPlaylistsQuery) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(
-      1,
-      Math.min(
-        PAGINATION.MAX_LIMIT,
-        Number(query?.limit ?? PAGINATION.DEFAULT_LIMIT)
-      )
-    )
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query?.limit ?? PAGINATION.DEFAULT_LIMIT)))
     const skip = (page - 1) * limit
 
     // Find lists where user is a collaborator
@@ -243,9 +200,7 @@ export class BorealisPlaylistsServ extends BaseService {
       userId,
     }).all()
     const collabListIds = collabRecords.map((c) => c.listId)
-    const collabRoleMap = new Map<string, string>(
-      collabRecords.map((c) => [c.listId, c.role])
-    )
+    const collabRoleMap = new Map<string, string>(collabRecords.map((c) => [c.listId, c.role]))
 
     let q = prisma.orm.public.CustomList
     if (collabListIds.length > 0) {
@@ -284,9 +239,7 @@ export class BorealisPlaylistsServ extends BaseService {
         mediaId: mId,
       }).all()
       const ids = new Set(playlists.map((p) => p.id))
-      containing = new Set(
-        entries.map((e) => e.listId).filter((id: string) => ids.has(id))
-      )
+      containing = new Set(entries.map((e) => e.listId).filter((id: string) => ids.has(id)))
     }
     const checkMembership = Boolean(query?.mediaType && query?.mediaId)
 
@@ -298,14 +251,7 @@ export class BorealisPlaylistsServ extends BaseService {
         const owner = formatUser(p.user)
 
         return {
-          ...formatPlaylist(
-            p,
-            undefined,
-            role,
-            isOwner,
-            owner,
-            coversMap.get(p.id) || []
-          ),
+          ...formatPlaylist(p, undefined, role, isOwner, owner, coversMap.get(p.id) || []),
           ...(checkMembership ? { containsMedia: containing.has(p.id) } : {}),
         }
       }),
@@ -405,8 +351,7 @@ export class BorealisPlaylistsServ extends BaseService {
       if (!trimmed) throw new BadRequest("Playlist name cannot be empty")
       updateData.name = trimmed
     }
-    if (body.description !== undefined)
-      updateData.description = body.description
+    if (body.description !== undefined) updateData.description = body.description
     if (body.isPrivate !== undefined) {
       // Only owner can change privacy
       if (!access.isOwner) {
@@ -429,27 +374,15 @@ export class BorealisPlaylistsServ extends BaseService {
       })
         .select("userId")
         .all()
-      const memberIds = Array.from(
-        new Set([access.playlist.userId, ...collabs.map((c) => c.userId)])
-      )
+      const memberIds = Array.from(new Set([access.playlist.userId, ...collabs.map((c) => c.userId)]))
       setImmediate(async () => {
         try {
-          const logs = await prisma.orm.public.ActivityLog.where((a) =>
-            a.userId.in(memberIds)
-          )
+          const logs = await prisma.orm.public.ActivityLog.where((a) => a.userId.in(memberIds))
             .select("id", "metadata")
             .all()
-          const matchingIds = logs
-            .filter(
-              (l) =>
-                (l.metadata as { customListId?: string } | null)
-                  ?.customListId === playlistId
-            )
-            .map((l) => l.id)
+          const matchingIds = logs.filter((l) => (l.metadata as { customListId?: string } | null)?.customListId === playlistId).map((l) => l.id)
           if (matchingIds.length > 0) {
-            await prisma.orm.public.ActivityLog.where((a) =>
-              a.id.in(matchingIds)
-            ).update({ isPrivate: nextPrivate })
+            await prisma.orm.public.ActivityLog.where((a) => a.id.in(matchingIds)).update({ isPrivate: nextPrivate })
           }
         } catch {
           /* ignored */
@@ -466,12 +399,7 @@ export class BorealisPlaylistsServ extends BaseService {
     return {
       success: true,
       message: "Playlist updated successfully",
-      playlist: formatPlaylist(
-        updated,
-        count.length,
-        access.role || "EDITOR",
-        access.isOwner
-      ),
+      playlist: formatPlaylist(updated, count.length, access.role || "EDITOR", access.isOwner),
     }
   }
 
@@ -502,19 +430,11 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * Get entries of a playlist with pagination and resolved media details.
    */
-  private static async fetchPopulatedEntries(
-    itemsQ: ReturnType<typeof prisma.orm.public.CustomListEntry.where>,
-    skip: number,
-    limit: number
-  ) {
+  private static async fetchPopulatedEntries(itemsQ: ReturnType<typeof prisma.orm.public.CustomListEntry.where>, skip: number, limit: number) {
     return await this.fetchPopulatedEntries(itemsQ, skip, limit)
   }
 
-  public static async getPlaylistEntries(
-    userId: string,
-    playlistId: string,
-    query?: GetEntriesQuery
-  ) {
+  public static async getPlaylistEntries(userId: string, playlistId: string, query?: GetEntriesQuery) {
     const access = await this.getPlaylistAccess(playlistId, userId)
     if (!access.playlist) {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
@@ -526,13 +446,7 @@ export class BorealisPlaylistsServ extends BaseService {
     const playlist = access.playlist
 
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(
-      1,
-      Math.min(
-        PAGINATION.MAX_LIMIT,
-        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
-      )
-    )
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)))
     const skip = (page - 1) * limit
     const order = query?.order === "desc" ? "desc" : "asc"
 
@@ -546,19 +460,12 @@ export class BorealisPlaylistsServ extends BaseService {
 
     let itemsQ = q
     if (query?.sortBy === "addedAt") {
-      itemsQ = itemsQ.orderBy((cle) =>
-        order === "desc" ? cle.addedAt.desc() : cle.addedAt.asc()
-      )
+      itemsQ = itemsQ.orderBy((cle) => (order === "desc" ? cle.addedAt.desc() : cle.addedAt.asc()))
     } else {
-      itemsQ = itemsQ.orderBy((cle) =>
-        order === "desc" ? cle.order.desc() : cle.order.asc()
-      )
+      itemsQ = itemsQ.orderBy((cle) => (order === "desc" ? cle.order.desc() : cle.order.asc()))
     }
 
-    const [total, entries] = await Promise.all([
-      countOf(q),
-      this.fetchPopulatedEntries(itemsQ, skip, limit),
-    ])
+    const [total, entries] = await Promise.all([countOf(q), this.fetchPopulatedEntries(itemsQ, skip, limit)])
 
     return {
       success: true,
@@ -573,15 +480,7 @@ export class BorealisPlaylistsServ extends BaseService {
         isOwner: access.isOwner,
       },
       items: entries.map((item) => {
-        const media =
-          item.anime ||
-          item.manga ||
-          item.movie ||
-          item.tv ||
-          item.game ||
-          item.book ||
-          item.music ||
-          null
+        const media = item.anime || item.manga || item.movie || item.tv || item.game || item.book || item.music || null
 
         return {
           entry: formatEntry(item, playlist.userId),
@@ -616,9 +515,7 @@ export class BorealisPlaylistsServ extends BaseService {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
     }
     if (!access.canEdit) {
-      throw new Forbidden(
-        "You do not have permission to add entries to this playlist"
-      )
+      throw new Forbidden("You do not have permission to add entries to this playlist")
     }
 
     const mediaType = body.mediaType.toUpperCase() as MediaType
@@ -652,9 +549,7 @@ export class BorealisPlaylistsServ extends BaseService {
           id: existingEntry.id,
         }).update({
           order,
-          ...(body.customNotes !== undefined
-            ? { customNotes: body.customNotes }
-            : {}),
+          ...(body.customNotes !== undefined ? { customNotes: body.customNotes } : {}),
         })
       : await prisma.orm.public.CustomListEntry.create({
           listId: playlistId,
@@ -679,10 +574,7 @@ export class BorealisPlaylistsServ extends BaseService {
     const listName = access.playlist.name
     setImmediate(async () => {
       try {
-        const mediaSummary = await ActivityServ.resolveEntitySummary(
-          mediaType,
-          mediaId
-        )
+        const mediaSummary = await ActivityServ.resolveEntitySummary(mediaType, mediaId)
         await prisma.orm.public.ActivityLog.create({
           userId,
           type: "LIST_ITEM_ADDED",
@@ -730,9 +622,7 @@ export class BorealisPlaylistsServ extends BaseService {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
     }
     if (!access.canEdit) {
-      throw new Forbidden(
-        "You do not have permission to modify entries in this playlist"
-      )
+      throw new Forbidden("You do not have permission to modify entries in this playlist")
     }
 
     // Handle batch reorder
@@ -772,8 +662,7 @@ export class BorealisPlaylistsServ extends BaseService {
 
     const updateData: { order?: number; customNotes?: string | null } = {}
     if (body.order !== undefined) updateData.order = Number(body.order)
-    if (body.customNotes !== undefined)
-      updateData.customNotes = body.customNotes
+    if (body.customNotes !== undefined) updateData.customNotes = body.customNotes
 
     const updated = await prisma.orm.public.CustomListEntry.where({
       id: entry.id,
@@ -805,9 +694,7 @@ export class BorealisPlaylistsServ extends BaseService {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
     }
     if (!access.canEdit) {
-      throw new Forbidden(
-        "You do not have permission to remove entries from this playlist"
-      )
+      throw new Forbidden("You do not have permission to remove entries from this playlist")
     }
 
     const entry = target.id
@@ -834,10 +721,7 @@ export class BorealisPlaylistsServ extends BaseService {
     const listName = access.playlist.name
     setImmediate(async () => {
       try {
-        const mediaSummary = await ActivityServ.resolveEntitySummary(
-          entry.mediaType,
-          entry.mediaId
-        )
+        const mediaSummary = await ActivityServ.resolveEntitySummary(entry.mediaType, entry.mediaId)
         await prisma.orm.public.ActivityLog.create({
           userId,
           type: "LIST_ITEM_REMOVED",
@@ -867,11 +751,7 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * Reorder entries in bulk by passing ordered array of entry IDs.
    */
-  public static async reorderEntries(
-    userId: string,
-    playlistId: string,
-    entryIds: string[]
-  ) {
+  public static async reorderEntries(userId: string, playlistId: string, entryIds: string[]) {
     const access = await this.getPlaylistAccess(playlistId, userId)
     if (!access.playlist) {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
@@ -933,11 +813,7 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * Add a collaborator by username (Owner only).
    */
-  public static async addCollaborator(
-    userId: string,
-    playlistId: string,
-    body: { username: string; role?: "EDITOR" | "VIEWER" }
-  ) {
+  public static async addCollaborator(userId: string, playlistId: string, body: { username: string; role?: "EDITOR" | "VIEWER" }) {
     const access = await this.getPlaylistAccess(playlistId, userId)
     if (!access.playlist) {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
@@ -947,9 +823,7 @@ export class BorealisPlaylistsServ extends BaseService {
     }
 
     const username = body.username.trim()
-    const target = await prisma.orm.public.User.where((u) =>
-      u.username.ilike(username)
-    )
+    const target = await prisma.orm.public.User.where((u) => u.username.ilike(username))
       .select("id", "username", "customization")
       .first()
 
@@ -967,9 +841,7 @@ export class BorealisPlaylistsServ extends BaseService {
     }).first()
 
     if (existing) {
-      throw new BadRequest(
-        `@${target.username} is already a collaborator on this list`
-      )
+      throw new BadRequest(`@${target.username} is already a collaborator on this list`)
     }
 
     const role = body.role || "EDITOR"
@@ -1012,12 +884,7 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * Update a collaborator's role (Owner only).
    */
-  public static async updateCollaborator(
-    userId: string,
-    playlistId: string,
-    collaboratorId: string,
-    role: "EDITOR" | "VIEWER"
-  ) {
+  public static async updateCollaborator(userId: string, playlistId: string, collaboratorId: string, role: "EDITOR" | "VIEWER") {
     const access = await this.getPlaylistAccess(playlistId, userId)
     if (!access.playlist) {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
@@ -1058,11 +925,7 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * Remove a collaborator (Owner or the collaborator leaving).
    */
-  public static async removeCollaborator(
-    userId: string,
-    playlistId: string,
-    collaboratorId: string
-  ) {
+  public static async removeCollaborator(userId: string, playlistId: string, collaboratorId: string) {
     const access = await this.getPlaylistAccess(playlistId, userId)
     if (!access.playlist) {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
@@ -1078,9 +941,7 @@ export class BorealisPlaylistsServ extends BaseService {
     }
 
     if (!access.isOwner && collab.userId !== userId) {
-      throw new Forbidden(
-        "You do not have permission to remove this collaborator"
-      )
+      throw new Forbidden("You do not have permission to remove this collaborator")
     }
 
     await prisma.orm.public.CustomListCollaborator.where({
@@ -1096,11 +957,7 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * List comments on a custom playlist.
    */
-  public static async listComments(
-    userId: string,
-    playlistId: string,
-    query?: { page?: number; limit?: number }
-  ) {
+  public static async listComments(userId: string, playlistId: string, query?: { page?: number; limit?: number }) {
     const access = await this.getPlaylistAccess(playlistId, userId)
     if (!access.playlist) {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
@@ -1110,13 +967,7 @@ export class BorealisPlaylistsServ extends BaseService {
     }
 
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(
-      1,
-      Math.min(
-        BOREALIS_LIMITS.DEFAULT_LIST,
-        Number(query?.limit ?? PAGINATION.DEFAULT_LIMIT)
-      )
-    )
+    const limit = Math.max(1, Math.min(BOREALIS_LIMITS.DEFAULT_LIST, Number(query?.limit ?? PAGINATION.DEFAULT_LIMIT)))
     const skip = (page - 1) * limit
 
     const commentQ = prisma.orm.public.ListComment.where({
@@ -1130,11 +981,7 @@ export class BorealisPlaylistsServ extends BaseService {
         .offset(skip)
         .limit(limit)
         .include("author", (u) => u.select("id", "username", "customization"))
-        .include("reply", (r) =>
-          r.include("author", (u) =>
-            u.select("id", "username", "customization")
-          )
-        )
+        .include("reply", (r) => r.include("author", (u) => u.select("id", "username", "customization")))
         .all(),
     ])
 
@@ -1177,11 +1024,7 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * Post a comment on a custom playlist.
    */
-  public static async createComment(
-    userId: string,
-    playlistId: string,
-    body: { content: string; isSpoiler?: boolean }
-  ) {
+  public static async createComment(userId: string, playlistId: string, body: { content: string; isSpoiler?: boolean }) {
     const access = await this.getPlaylistAccess(playlistId, userId)
     if (!access.playlist) {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
@@ -1236,11 +1079,7 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * Delete a comment on a custom playlist.
    */
-  public static async deleteComment(
-    user: { id: string; permissions: number[] },
-    playlistId: string,
-    commentId: string
-  ) {
+  public static async deleteComment(user: { id: string; permissions: number[] }, playlistId: string, commentId: string) {
     const access = await this.getPlaylistAccess(playlistId, user.id)
     if (!access.playlist) {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
@@ -1257,9 +1096,7 @@ export class BorealisPlaylistsServ extends BaseService {
 
     const isAuthor = comment.authorId === user.id
     const isOwner = access.isOwner
-    const isAdmin = new IRISBitField(user.permissions).has(
-      IRISFlags.ADMINISTRATOR
-    )
+    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
 
     if (!isAuthor && !isOwner && !isAdmin) {
       throw new Forbidden("You do not have permission to delete this comment")
@@ -1276,12 +1113,7 @@ export class BorealisPlaylistsServ extends BaseService {
   /**
    * Get chronological activity log for a custom playlist.
    */
-  public static async listActivity(
-    userId: string,
-    playlistId: string,
-    query?: { page?: number; limit?: number },
-    permissions: number[] = []
-  ) {
+  public static async listActivity(userId: string, playlistId: string, query?: { page?: number; limit?: number }, permissions: number[] = []) {
     const access = await this.getPlaylistAccess(playlistId, userId)
     if (!access.playlist) {
       throw new NotFound(`Playlist with ID ${playlistId} not found`)
@@ -1291,34 +1123,18 @@ export class BorealisPlaylistsServ extends BaseService {
     }
 
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        BOREALIS_LIMITS.DEFAULT_LIST,
-        query?.limit ?? BOREALIS_LIMITS.PLAYLIST_DEFAULT_ITEMS
-      )
-    )
+    const limit = Math.max(1, Math.min(BOREALIS_LIMITS.DEFAULT_LIST, query?.limit ?? BOREALIS_LIMITS.PLAYLIST_DEFAULT_ITEMS))
     const skip = (page - 1) * limit
 
-    const collaboratorIds = (
-      (access.playlist.collaborators as Array<{ userId: string }>) || []
-    ).map((c) => c.userId)
-    const memberIds = Array.from(
-      new Set([access.playlist.userId, ...collaboratorIds])
-    )
+    const collaboratorIds = ((access.playlist.collaborators as Array<{ userId: string }>) || []).map((c) => c.userId)
+    const memberIds = Array.from(new Set([access.playlist.userId, ...collaboratorIds]))
 
-    const rawMemberLogs = await prisma.orm.public.ActivityLog.where((a) =>
-      a.userId.in(memberIds)
-    )
+    const rawMemberLogs = await prisma.orm.public.ActivityLog.where((a) => a.userId.in(memberIds))
       .orderBy((a) => a.createdAt.desc())
       .include("user")
       .all()
 
-    const matchingLogs = rawMemberLogs.filter(
-      (l) =>
-        l.metadata &&
-        (l.metadata as { customListId?: string }).customListId === playlistId
-    )
+    const matchingLogs = rawMemberLogs.filter((l) => l.metadata && (l.metadata as { customListId?: string }).customListId === playlistId)
 
     const isAdmin = new IRISBitField(permissions).has(IRISFlags.ADMINISTRATOR)
     const total = matchingLogs.length

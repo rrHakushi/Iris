@@ -6,24 +6,8 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
-import {
-  IconKey,
-  IconCopy,
-  IconCheck,
-  IconPencil,
-  IconRotate2,
-  IconTrash,
-  IconAlertTriangle,
-  IconClock,
-  IconActivity,
-} from "@tabler/icons-react"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@workspace/ui/components/dialog"
+import { IconKey, IconCopy, IconCheck, IconPencil, IconRotate2, IconTrash, IconAlertTriangle, IconClock, IconActivity } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { cn } from "@workspace/ui/lib/utils"
 import type { ApiKeyItem } from "./types"
@@ -38,15 +22,7 @@ export interface ApiKeyItemCardProps {
   isDeleting: boolean
 }
 
-export function ApiKeyItemCard({
-  apiKey,
-  onRename,
-  onRegenerate,
-  onDelete,
-  isRenaming,
-  isRegenerating,
-  isDeleting,
-}: ApiKeyItemCardProps): React.JSX.Element {
+export function ApiKeyItemCard({ apiKey, onRename, onRegenerate, onDelete, isRenaming, isRegenerating, isDeleting }: ApiKeyItemCardProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.apiKeys")
 
   // Modal states
@@ -63,25 +39,16 @@ export function ApiKeyItemCard({
 
   // Expiration calculation
   const now = Date.now()
-  const isExpired = apiKey.expiresAt
-    ? new Date(apiKey.expiresAt).getTime() < now
-    : false
+  const isExpired = apiKey.expiresAt ? new Date(apiKey.expiresAt).getTime() < now : false
 
-  const daysRemaining = apiKey.expiresAt
-    ? Math.ceil(
-        (new Date(apiKey.expiresAt).getTime() - now) / (1000 * 60 * 60 * 24)
-      )
-    : null
+  const daysRemaining = apiKey.expiresAt ? Math.ceil((new Date(apiKey.expiresAt).getTime() - now) / (1000 * 60 * 60 * 24)) : null
 
   // Format dates
-  const formattedCreated = new Date(apiKey.createdAt).toLocaleDateString(
-    undefined,
-    {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }
-  )
+  const formattedCreated = new Date(apiKey.createdAt).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  })
 
   const formattedLastUsed = apiKey.lastUsedAt
     ? new Date(apiKey.lastUsedAt).toLocaleDateString(undefined, {
@@ -150,51 +117,29 @@ export function ApiKeyItemCard({
         {/* Header row: Key Icon + Name + Badges + Actions */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-3">
-            <div
-              className={cn(
-                "mt-0.5 flex size-8.5 shrink-0 items-center justify-center rounded-xl border",
-                isExpired
-                  ? "border-destructive/20 bg-destructive/10 text-destructive"
-                  : "border-primary/20 bg-primary/10 text-primary"
-              )}
-            >
+            <div className={cn("mt-0.5 flex size-8.5 shrink-0 items-center justify-center rounded-xl border", isExpired ? "border-destructive/20 bg-destructive/10 text-destructive" : "border-primary/20 bg-primary/10 text-primary")}>
               <IconKey className="size-4" />
             </div>
 
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h4 className="truncate text-sm font-semibold text-foreground">
-                  {apiKey.name}
-                </h4>
+                <h4 className="truncate text-sm font-semibold text-foreground">{apiKey.name}</h4>
 
                 {/* Status Badge */}
                 {isExpired ? (
-                  <Badge
-                    variant="outline"
-                    className="h-4.5 border-destructive/30 bg-destructive/10 px-2 text-[10px] font-semibold text-destructive"
-                  >
+                  <Badge variant="outline" className="h-4.5 border-destructive/30 bg-destructive/10 px-2 text-[10px] font-semibold text-destructive">
                     {t("expired")}
                   </Badge>
                 ) : (
-                  <Badge
-                    variant="outline"
-                    className="h-4.5 border-emerald-500/30 bg-emerald-500/10 px-2 text-[10px] font-semibold text-emerald-400"
-                  >
+                  <Badge variant="outline" className="h-4.5 border-emerald-500/30 bg-emerald-500/10 px-2 text-[10px] font-semibold text-emerald-400">
                     {t("active")}
                   </Badge>
                 )}
 
                 {/* Expiration badge */}
                 {!isExpired && (
-                  <Badge
-                    variant="outline"
-                    className="h-4.5 border-border/70 px-2 text-[10px] font-normal text-muted-foreground"
-                  >
-                    {daysRemaining !== null
-                      ? daysRemaining <= 1
-                        ? t("expiresToday")
-                        : t("expiresInDays", { days: daysRemaining })
-                      : t("neverExpires")}
+                  <Badge variant="outline" className="h-4.5 border-border/70 px-2 text-[10px] font-normal text-muted-foreground">
+                    {daysRemaining !== null ? (daysRemaining <= 1 ? t("expiresToday") : t("expiresInDays", { days: daysRemaining })) : t("neverExpires")}
                   </Badge>
                 )}
               </div>
@@ -208,11 +153,7 @@ export function ApiKeyItemCard({
                   className="group inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border/60 bg-background/80 px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
                 >
                   <span>{apiKey.prefix}••••••••</span>
-                  {copiedPrefix ? (
-                    <IconCheck className="size-3 text-emerald-400" />
-                  ) : (
-                    <IconCopy className="size-3 opacity-60 group-hover:opacity-100" />
-                  )}
+                  {copiedPrefix ? <IconCheck className="size-3 text-emerald-400" /> : <IconCopy className="size-3 opacity-60 group-hover:opacity-100" />}
                 </button>
               </div>
             </div>
@@ -235,25 +176,11 @@ export function ApiKeyItemCard({
               <IconPencil className="size-3.5" />
             </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t("regenerateAria")}
-              onClick={() => setRegenerateOpen(true)}
-              className="size-7.5 rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary"
-            >
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={t("regenerateAria")} onClick={() => setRegenerateOpen(true)} className="size-7.5 rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary">
               <IconRotate2 className="size-3.5" />
             </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t("revokeAria")}
-              onClick={() => setDeleteOpen(true)}
-              className="size-7.5 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-            >
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={t("revokeAria")} onClick={() => setDeleteOpen(true)} className="size-7.5 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
               <IconTrash className="size-3.5" />
             </Button>
           </div>
@@ -292,10 +219,7 @@ export function ApiKeyItemCard({
 
         <form onSubmit={handleRenameSubmit} className="space-y-4 py-1">
           <div className="space-y-1.5">
-            <label
-              htmlFor={`rename-${apiKey.id}`}
-              className="text-xs font-semibold text-foreground"
-            >
+            <label htmlFor={`rename-${apiKey.id}`} className="text-xs font-semibold text-foreground">
               {t("keyName")}
             </label>
             <Input
@@ -311,31 +235,14 @@ export function ApiKeyItemCard({
               className="w-full rounded-xl text-xs"
               autoFocus
             />
-            {renameError && (
-              <p className="mt-1 text-xs text-destructive">{renameError}</p>
-            )}
+            {renameError && <p className="mt-1 text-xs text-destructive">{renameError}</p>}
           </div>
 
           <DialogFooter className="pt-2">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setRenameOpen(false)}
-              disabled={isRenaming}
-              className="rounded-xl"
-            >
+            <Button type="button" variant="ghost" onClick={() => setRenameOpen(false)} disabled={isRenaming} className="rounded-xl">
               {t("cancel")}
             </Button>
-            <Button
-              type="submit"
-              variant="default"
-              disabled={
-                isRenaming ||
-                !editName.trim() ||
-                editName.trim() === apiKey.name
-              }
-              className="min-w-[100px] gap-1.5 rounded-xl"
-            >
+            <Button type="submit" variant="default" disabled={isRenaming || !editName.trim() || editName.trim() === apiKey.name} className="min-w-[100px] gap-1.5 rounded-xl">
               {isRenaming ? (
                 <>
                   <Spinner className="size-3.5" />
@@ -362,35 +269,19 @@ export function ApiKeyItemCard({
             <IconAlertTriangle className="size-5" />
             <DialogTitle>{t("regenerateTitle")}</DialogTitle>
           </div>
-          <DialogDescription>
-            {t("regenerateConfirm", { name: apiKey.name })}
-          </DialogDescription>
+          <DialogDescription>{t("regenerateConfirm", { name: apiKey.name })}</DialogDescription>
         </DialogHeader>
 
         <div className="my-2 space-y-1 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
           <p className="font-semibold text-amber-200">{t("warning")}</p>
-          <p className="leading-relaxed text-amber-300/90">
-            {t("regenerateWarningDesc")}
-          </p>
+          <p className="leading-relaxed text-amber-300/90">{t("regenerateWarningDesc")}</p>
         </div>
 
         <DialogFooter className="pt-2">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setRegenerateOpen(false)}
-            disabled={isRegenerating}
-            className="rounded-xl"
-          >
+          <Button type="button" variant="ghost" onClick={() => setRegenerateOpen(false)} disabled={isRegenerating} className="rounded-xl">
             {t("cancel")}
           </Button>
-          <Button
-            type="button"
-            variant="default"
-            onClick={handleConfirmRegenerate}
-            disabled={isRegenerating}
-            className="min-w-[120px] gap-1.5 rounded-xl bg-amber-600 text-white hover:bg-amber-700"
-          >
+          <Button type="button" variant="default" onClick={handleConfirmRegenerate} disabled={isRegenerating} className="min-w-[120px] gap-1.5 rounded-xl bg-amber-600 text-white hover:bg-amber-700">
             {isRegenerating ? (
               <>
                 <Spinner className="size-3.5" />
@@ -419,35 +310,19 @@ export function ApiKeyItemCard({
             <IconTrash className="size-5" />
             <DialogTitle>{t("revokeTitle")}</DialogTitle>
           </div>
-          <DialogDescription>
-            {t("revokeConfirm", { name: apiKey.name })}
-          </DialogDescription>
+          <DialogDescription>{t("revokeConfirm", { name: apiKey.name })}</DialogDescription>
         </DialogHeader>
 
         <div className="my-2 space-y-1 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
           <p className="font-semibold">{t("revokePermanentDesc")}</p>
-          <p className="leading-relaxed text-destructive/90">
-            {t("revokeAccessDesc")}
-          </p>
+          <p className="leading-relaxed text-destructive/90">{t("revokeAccessDesc")}</p>
         </div>
 
         <DialogFooter className="pt-2">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setDeleteOpen(false)}
-            disabled={isDeleting}
-            className="rounded-xl"
-          >
+          <Button type="button" variant="ghost" onClick={() => setDeleteOpen(false)} disabled={isDeleting} className="rounded-xl">
             {t("cancel")}
           </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={handleConfirmDelete}
-            disabled={isDeleting}
-            className="min-w-[100px] gap-1.5 rounded-xl"
-          >
+          <Button type="button" variant="destructive" onClick={handleConfirmDelete} disabled={isDeleting} className="min-w-[100px] gap-1.5 rounded-xl">
             {isDeleting ? (
               <>
                 <Spinner className="size-3.5" />

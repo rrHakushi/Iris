@@ -45,19 +45,12 @@ export interface MediaDetailHrefOptions {
  * Correctly handles singular media types ("movie" -> "movies", "game" -> "games", "book" -> "books")
  * and resolves music tracks vs albums.
  */
-export function getMediaDetailHref(
-  mediaType: string,
-  mediaId: string | number,
-  options?: MediaDetailHrefOptions
-): string {
+export function getMediaDetailHref(mediaType: string, mediaId: string | number, options?: MediaDetailHrefOptions): string {
   const category = toMediaCategorySlug(mediaType)
   const query = options?.queuedForFetch ? "?queuedFetch=true" : ""
 
   if (category === "music") {
-    const isTrack =
-      options?.format?.toUpperCase() === "TRACK" ||
-      options?.itemType?.toUpperCase() === "TRACK" ||
-      Boolean(options?.trackId && !options?.albumId)
+    const isTrack = options?.format?.toUpperCase() === "TRACK" || options?.itemType?.toUpperCase() === "TRACK" || Boolean(options?.trackId && !options?.albumId)
     const subpath = isTrack ? "tracks" : "albums"
     return `/borealis/music/${subpath}/${mediaId}${query}`
   }

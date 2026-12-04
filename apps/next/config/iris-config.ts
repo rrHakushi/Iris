@@ -8,16 +8,11 @@ let cachedConfig: IrisConfig | null = null
 
 function readLiveIrisConfig(): IrisConfig {
   if (cachedConfig) return cachedConfig
-  const candidates = [
-    path.resolve(process.cwd(), "iris.json"),
-    path.resolve(process.cwd(), "../../iris.json"),
-  ]
+  const candidates = [path.resolve(process.cwd(), "iris.json"), path.resolve(process.cwd(), "../../iris.json")]
   for (const candidate of candidates) {
     if (fs.existsSync(/*turbopackIgnore: true*/ candidate)) {
       try {
-        cachedConfig = JSON.parse(
-          fs.readFileSync(/*turbopackIgnore: true*/ candidate, "utf8")
-        ) as IrisConfig
+        cachedConfig = JSON.parse(fs.readFileSync(/*turbopackIgnore: true*/ candidate, "utf8")) as IrisConfig
         return cachedConfig
       } catch {
         // Fall through to bundled config

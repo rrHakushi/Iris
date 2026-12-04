@@ -57,35 +57,16 @@ function setupPrismaMock() {
   ]
 
   // Mock User findUnique
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock PassCipher findMany
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passCipher!.findMany = async ({ where, select, orderBy }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passCipher!.findMany = async ({ where, select, orderBy }) => {
     const result = mockCiphers.filter((c) => {
       if (where.userId && c.userId !== where.userId) return false
       if (where.deletedAt === null && c.deletedAt !== null) return false
-      if (
-        where.updatedAt?.gte &&
-        c.updatedAt.getTime() < where.updatedAt.gte.getTime()
-      ) {
+      if (where.updatedAt?.gte && c.updatedAt.getTime() < where.updatedAt.gte.getTime()) {
         return false
       }
       return true
@@ -97,10 +78,7 @@ function setupPrismaMock() {
 
     if (select) {
       return result.map((c) => {
-        const sel: Record<
-          string,
-          object | string | number | boolean | Date | null | undefined
-        > = {}
+        const sel: Record<string, object | string | number | boolean | Date | null | undefined> = {}
         if (select.id) sel.id = c.id
         if (select.type) sel.type = c.type
         if (select.favorite !== undefined) sel.favorite = c.favorite
@@ -116,15 +94,7 @@ function setupPrismaMock() {
   }
 
   // Mock PassCipher create
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passCipher!.create = async ({ data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passCipher!.create = async ({ data }) => {
     const created: MockCipher = {
       id: `cipher-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       userId: data.userId,
@@ -190,9 +160,7 @@ describe("Comprehensive Akaromi Vault Test Suite", () => {
 
   describe("GET /akaromi/sync", () => {
     it("fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/akaromi/sync", { method: "GET" })
-      )
+      const res = await app.handle(new Request("http://localhost/akaromi/sync", { method: "GET" }))
       expect(res.status).toBe(401)
     })
 
@@ -292,9 +260,7 @@ describe("Comprehensive Akaromi Vault Test Suite", () => {
 
   describe("GET /akaromi/export", () => {
     it("fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/akaromi/export", { method: "GET" })
-      )
+      const res = await app.handle(new Request("http://localhost/akaromi/export", { method: "GET" }))
       expect(res.status).toBe(401)
     })
 
@@ -392,15 +358,11 @@ describe("Comprehensive Akaromi Vault Test Suite", () => {
       expect(data.success).toBe(true)
       expect(data.importedCiphersCount).toBe(2)
 
-      const loginCipher = mockCiphers.find(
-        (c) => c.encryptedTitle === "enc_imported_login"
-      )
+      const loginCipher = mockCiphers.find((c) => c.encryptedTitle === "enc_imported_login")
       expect(loginCipher).toBeDefined()
       expect(loginCipher?.favorite).toBe(true)
 
-      const sshCipher = mockCiphers.find(
-        (c) => c.encryptedTitle === "enc_imported_ssh"
-      )
+      const sshCipher = mockCiphers.find((c) => c.encryptedTitle === "enc_imported_ssh")
       expect(sshCipher).toBeDefined()
       expect(sshCipher?.favorite).toBe(false)
     })

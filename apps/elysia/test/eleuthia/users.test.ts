@@ -183,41 +183,23 @@ function setupPrismaMock() {
   mockCustomListCount = 0
 
   // Mock User
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findFirst = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findFirst = async ({ where }) => {
     return (
       mockUsers.find((u) => {
         if (where.id && u.id !== where.id) return false
         if (where.username) {
           if (where.username.equals) {
-            const matches =
-              u.username.toLowerCase() === where.username.equals.toLowerCase()
+            const matches = u.username.toLowerCase() === where.username.equals.toLowerCase()
             if (!matches) return false
           }
         }
         if (where.email) {
           if (where.email.equals) {
-            const matches =
-              u.email.toLowerCase() === where.email.equals.toLowerCase()
+            const matches = u.email.toLowerCase() === where.email.equals.toLowerCase()
             if (!matches) return false
           }
         }
@@ -229,15 +211,7 @@ function setupPrismaMock() {
     )
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findMany = async ({ where, skip = 0, take = 10 }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findMany = async ({ where, skip = 0, take = 10 }) => {
     let list = [...mockUsers]
     if (where?.username?.contains) {
       const q = where.username.contains.toLowerCase()
@@ -246,15 +220,7 @@ function setupPrismaMock() {
     return list.slice(skip, skip + take)
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.count = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.count = async ({ where }) => {
     let list = [...mockUsers]
     if (where?.username?.contains) {
       const q = where.username.contains.toLowerCase()
@@ -263,21 +229,12 @@ function setupPrismaMock() {
     return list.length
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.update = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found")
     if (data.username !== undefined) user.username = data.username
     if (data.email !== undefined) user.email = data.email
-    if (data.customization !== undefined)
-      user.customization = data.customization
+    if (data.customization !== undefined) user.customization = data.customization
     if (data.settings !== undefined) user.settings = data.settings
     if (data.badges !== undefined) user.badges = data.badges
     user.updatedAt = new Date()
@@ -285,39 +242,17 @@ function setupPrismaMock() {
   }
 
   // Mock UserBlock
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).userBlock!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).userBlock!.findUnique = async ({ where }) => {
     if (where.blockerId_blockedId) {
       const { blockerId, blockedId } = where.blockerId_blockedId
-      return (
-        mockUserBlocks.find(
-          (b) => b.blockerId === blockerId && b.blockedId === blockedId
-        ) ?? null
-      )
+      return mockUserBlocks.find((b) => b.blockerId === blockerId && b.blockedId === blockedId) ?? null
     }
     return null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).userBlock!.upsert = async ({ where, create: _create }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).userBlock!.upsert = async ({ where, create: _create }) => {
     const { blockerId, blockedId } = where.blockerId_blockedId
-    let existing = mockUserBlocks.find(
-      (b) => b.blockerId === blockerId && b.blockedId === blockedId
-    )
+    let existing = mockUserBlocks.find((b) => b.blockerId === blockerId && b.blockedId === blockedId)
     if (!existing) {
       existing = {
         id: `block-${Date.now()}-${Math.random()}`,
@@ -330,19 +265,10 @@ function setupPrismaMock() {
     return existing
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).userBlock!.deleteMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).userBlock!.deleteMany = async ({ where }) => {
     let count = 0
     mockUserBlocks = mockUserBlocks.filter((b) => {
-      const matches =
-        b.blockerId === where.blockerId && b.blockedId === where.blockedId
+      const matches = b.blockerId === where.blockerId && b.blockedId === where.blockedId
       if (matches) count++
       return !matches
     })
@@ -350,60 +276,26 @@ function setupPrismaMock() {
   }
 
   // Mock Friend & FriendRequest
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friend!.findFirst = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friend!.findFirst = async ({ where }) => {
     if (where.OR) {
-      return (
-        mockFriends.find((f) =>
-          where.OR.some(
-            (cond) => cond.userId === f.userId && cond.friendId === f.friendId
-          )
-        ) ?? null
-      )
+      return mockFriends.find((f) => where.OR.some((cond) => cond.userId === f.userId && cond.friendId === f.friendId)) ?? null
     }
     return null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friend!.count = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friend!.count = async ({ where }) => {
     if (where?.OR) {
       const targetId = where.OR[0]?.userId ?? where.OR[0]?.friendId
-      return mockFriends.filter(
-        (f) => f.userId === targetId || f.friendId === targetId
-      ).length
+      return mockFriends.filter((f) => f.userId === targetId || f.friendId === targetId).length
     }
     return mockFriends.length
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friend!.deleteMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friend!.deleteMany = async ({ where }) => {
     let count = 0
     if (where.OR) {
       mockFriends = mockFriends.filter((f) => {
-        const matches = where.OR.some(
-          (cond) => cond.userId === f.userId && cond.friendId === f.friendId
-        )
+        const matches = where.OR.some((cond) => cond.userId === f.userId && cond.friendId === f.friendId)
         if (matches) count++
         return !matches
       })
@@ -411,46 +303,18 @@ function setupPrismaMock() {
     return { count }
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friendRequest!.findFirst = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friendRequest!.findFirst = async ({ where }) => {
     if (where.OR) {
-      return (
-        mockFriendRequests.find((r) =>
-          where.OR.some(
-            (cond) =>
-              cond.senderId === r.senderId &&
-              cond.receiverId === r.receiverId &&
-              (!cond.status || cond.status === r.status)
-          )
-        ) ?? null
-      )
+      return mockFriendRequests.find((r) => where.OR.some((cond) => cond.senderId === r.senderId && cond.receiverId === r.receiverId && (!cond.status || cond.status === r.status))) ?? null
     }
     return null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friendRequest!.deleteMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friendRequest!.deleteMany = async ({ where }) => {
     let count = 0
     if (where.OR) {
       mockFriendRequests = mockFriendRequests.filter((r) => {
-        const matches = where.OR.some(
-          (cond) =>
-            cond.senderId === r.senderId && cond.receiverId === r.receiverId
-        )
+        const matches = where.OR.some((cond) => cond.senderId === r.senderId && cond.receiverId === r.receiverId)
         if (matches) count++
         return !matches
       })
@@ -459,37 +323,19 @@ function setupPrismaMock() {
   }
 
   // Mock ActivityLog
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).activityLog!.count = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).activityLog!.count = async ({ where }) => {
     return mockActivityLogs.filter((a) => {
       if (where.userId && a.userId !== where.userId) return false
-      if (where.isPrivate !== undefined && a.isPrivate !== where.isPrivate)
-        return false
+      if (where.isPrivate !== undefined && a.isPrivate !== where.isPrivate) return false
       if (where.type?.in && !where.type.in.includes(a.type)) return false
       return true
     }).length
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).activityLog!.findMany = async ({ where, skip = 0, take = 10 }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).activityLog!.findMany = async ({ where, skip = 0, take = 10 }) => {
     const filtered = mockActivityLogs.filter((a) => {
       if (where.userId && a.userId !== where.userId) return false
-      if (where.isPrivate !== undefined && a.isPrivate !== where.isPrivate)
-        return false
+      if (where.isPrivate !== undefined && a.isPrivate !== where.isPrivate) return false
       if (where.type?.in && !where.type.in.includes(a.type)) return false
       return true
     })
@@ -506,27 +352,11 @@ function setupPrismaMock() {
     })
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).activityLog!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).activityLog!.findUnique = async ({ where }) => {
     return mockActivityLogs.find((a) => a.id === where.id) ?? null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).activityLog!.delete = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).activityLog!.delete = async ({ where }) => {
     const idx = mockActivityLogs.findIndex((a) => a.id === where.id)
     if (idx === -1) throw new Error("Activity item not found")
     const [deleted] = mockActivityLogs.splice(idx, 1)
@@ -534,15 +364,7 @@ function setupPrismaMock() {
   }
 
   // Mock Favorites
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).favorite!.count = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).favorite!.count = async ({ where }) => {
     return mockFavorites.filter((f) => {
       if (where.userId && f.userId !== where.userId) return false
       if (where.type && f.type !== where.type) return false
@@ -550,15 +372,7 @@ function setupPrismaMock() {
     }).length
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).favorite!.findMany = async ({ where, skip = 0, take = 10 }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).favorite!.findMany = async ({ where, skip = 0, take = 10 }) => {
     return mockFavorites
       .filter((f) => {
         if (where.userId && f.userId !== where.userId) return false
@@ -569,78 +383,14 @@ function setupPrismaMock() {
   }
 
   // Mock Media List Counts for Badge Evaluation
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).animeList!.count = async () => mockAnimeCount
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mangaList!.count = async () => mockMangaCount
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).movieList!.count = async () => mockMovieCount
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).tvList!.count = async () => mockTvCount
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).gameList!.count = async () => mockGameCount
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).bookList!.count = async () => mockBookCount
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).musicList!.count = async () => mockMusicCount
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).customList!.count = async () => mockCustomListCount
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).animeList!.count = async () => mockAnimeCount
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mangaList!.count = async () => mockMangaCount
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).movieList!.count = async () => mockMovieCount
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).tvList!.count = async () => mockTvCount
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).gameList!.count = async () => mockGameCount
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).bookList!.count = async () => mockBookCount
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).musicList!.count = async () => mockMusicCount
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).customList!.count = async () => mockCustomListCount
 }
 
 // -----------------------------------------------------------------------------
@@ -693,9 +443,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
   // ===========================================================================
   describe("GET /eleuthia/users", () => {
     it("lists users with pagination defaults (10 per page)", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/users")
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/users"))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
@@ -708,9 +456,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
     })
 
     it("filters users by search query parameter q", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/users?q=bob")
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/users?q=bob"))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
@@ -719,9 +465,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
     })
 
     it("fails (422) on invalid pagination limit (> 50)", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/users?limit=100")
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/users?limit=100"))
       expect(res.status).toBe(422)
     })
   })
@@ -731,9 +475,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
   // ===========================================================================
   describe("GET /eleuthia/users/me", () => {
     it("fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/users/me")
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/users/me"))
       expect(res.status).toBe(401)
       const data = await res.json()
       expect(data.code).toBe("unauthorized")
@@ -842,12 +584,8 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
       expect(data.message).toBe("Account updated successfully")
       expect(data.user.settings.theme).toBe("light")
       expect(data.user.settings.fontSize).toBe("lg")
-      expect(data.user.customization.profile.avatarUrl).toBe(
-        "https://example.com/alice-new-avatar.png"
-      )
-      expect(data.user.customization.profile.avatarFrame).toBe(
-        "https://example.com/frame-gold.png"
-      )
+      expect(data.user.customization.profile.avatarUrl).toBe("https://example.com/alice-new-avatar.png")
+      expect(data.user.customization.profile.avatarFrame).toBe("https://example.com/frame-gold.png")
     })
   })
 
@@ -856,11 +594,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
   // ===========================================================================
   describe("GET /eleuthia/users/:userId", () => {
     it("fails (404) when target user ID does not exist", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999"))
       expect(res.status).toBe(404)
       const data = await res.json()
       expect(data.code).toBe("not-found")
@@ -868,9 +602,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
 
     it("fails (404) when passing username instead of user ID (strictly IDs only)", async () => {
       // Testing that looking up by username string fails, ensuring only IDs are accepted
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/users/alice")
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/users/alice"))
       expect(res.status).toBe(404)
       const data = await res.json()
       expect(data.code).toBe("not-found")
@@ -878,9 +610,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
     })
 
     it("successfully returns public profile info strictly by user ID", async () => {
-      const res = await app.handle(
-        new Request(`http://localhost/eleuthia/users/${ALICE_ID}`)
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}`))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
@@ -913,13 +643,10 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
 
     it("fails (404) when target user ID does not exist", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999/block",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999/block", {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(404)
     })
@@ -990,9 +717,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
   // ===========================================================================
   describe("GET /eleuthia/users/:userId/friendship", () => {
     it("fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request(`http://localhost/eleuthia/users/${BOB_ID}/friendship`)
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${BOB_ID}/friendship`))
       expect(res.status).toBe(401)
     })
 
@@ -1109,18 +834,12 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
   // ===========================================================================
   describe("GET /eleuthia/users/:userId/assets", () => {
     it("fails (404) when target user ID does not exist", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999/assets"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999/assets"))
       expect(res.status).toBe(404)
     })
 
     it("returns user assets strictly by user ID", async () => {
-      const res = await app.handle(
-        new Request(`http://localhost/eleuthia/users/${ALICE_ID}/assets`)
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/assets`))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
@@ -1135,18 +854,12 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
   // ===========================================================================
   describe("GET /eleuthia/users/:userId/badges", () => {
     it("fails (404) when target user ID does not exist", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999/badges"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999/badges"))
       expect(res.status).toBe(404)
     })
 
     it("returns user badges enriched with metadata from @NamelessLiberty/shared", async () => {
-      const res = await app.handle(
-        new Request(`http://localhost/eleuthia/users/${ALICE_ID}/badges`)
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/badges`))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
@@ -1164,25 +877,19 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
   describe("POST /eleuthia/users/:userId/badges/evaluate", () => {
     it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${BOB_ID}/badges/evaluate`,
-          {
-            method: "POST",
-          }
-        )
+        new Request(`http://localhost/eleuthia/users/${BOB_ID}/badges/evaluate`, {
+          method: "POST",
+        })
       )
       expect(res.status).toBe(401)
     })
 
     it("fails (403) when normal user tries to evaluate another user ID", async () => {
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${BOB_ID}/badges/evaluate`,
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request(`http://localhost/eleuthia/users/${BOB_ID}/badges/evaluate`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(403)
       const data = await res.json()
@@ -1195,13 +902,10 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
       mockAnimeCount = 10 // awards badge #4 (First Anime: 1) and #5 (Anime Novice: 10)
 
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${BOB_ID}/badges/evaluate`,
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${bobToken}` },
-          }
-        )
+        new Request(`http://localhost/eleuthia/users/${BOB_ID}/badges/evaluate`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${bobToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -1212,13 +916,10 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
 
       // Re-evaluating immediately should award 0 additional badges
       const reRes = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${BOB_ID}/badges/evaluate`,
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${bobToken}` },
-          }
-        )
+        new Request(`http://localhost/eleuthia/users/${BOB_ID}/badges/evaluate`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${bobToken}` },
+        })
       )
       const reData = await reRes.json()
       expect(reData.newlyAwardedCount).toBe(0)
@@ -1228,13 +929,10 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
       mockMovieCount = 1 // awards badge #26 (First Movie: 1)
 
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${BOB_ID}/badges/evaluate`,
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${adminToken}` },
-          }
-        )
+        new Request(`http://localhost/eleuthia/users/${BOB_ID}/badges/evaluate`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${adminToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -1313,9 +1011,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
     })
 
     it("returns public activities and hides private activities from unauthenticated users", async () => {
-      const res = await app.handle(
-        new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity`)
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity`))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
@@ -1337,11 +1033,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
     })
 
     it('filters activity by category "media"', async () => {
-      const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${ALICE_ID}/activity/media`
-        )
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity/media`))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
@@ -1350,11 +1042,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
     })
 
     it('filters activity by category "social"', async () => {
-      const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${ALICE_ID}/activity/social`
-        )
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity/social`))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
@@ -1363,11 +1051,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
     })
 
     it("fails (400) when activity category is invalid", async () => {
-      const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${ALICE_ID}/activity/nonexistent-category`
-        )
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/activity/nonexistent-category`))
       expect(res.status).toBe(400)
       const data = await res.json()
       expect(data.code).toBe("bad-request")
@@ -1472,13 +1156,10 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/users/activity/act-delete-admin",
-          {
-            method: "DELETE",
-            headers: { authorization: `Bearer ${adminToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/users/activity/act-delete-admin", {
+          method: "DELETE",
+          headers: { authorization: `Bearer ${adminToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -1510,18 +1191,12 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
     })
 
     it("fails (404) when target user ID does not exist", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999/favorites"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999/favorites"))
       expect(res.status).toBe(404)
     })
 
     it("returns all user favorites with pagination", async () => {
-      const res = await app.handle(
-        new Request(`http://localhost/eleuthia/users/${ALICE_ID}/favorites`)
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/favorites`))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
@@ -1530,11 +1205,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
     })
 
     it('returns favorites filtered by category "anime"', async () => {
-      const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${ALICE_ID}/favorites/anime`
-        )
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/favorites/anime`))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
@@ -1544,11 +1215,7 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
     })
 
     it("fails (400) when favorite category is invalid", async () => {
-      const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/users/${ALICE_ID}/favorites/unknown-type`
-        )
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/favorites/unknown-type`))
       expect(res.status).toBe(400)
       const data = await res.json()
       expect(data.code).toBe("bad-request")
@@ -1560,18 +1227,12 @@ describe("Comprehensive Eleuthia Users & Profiles Test Suite", () => {
   // ===========================================================================
   describe("GET /eleuthia/users/:userId/friends", () => {
     it("fails (404) when target user ID does not exist", async () => {
-      const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999/friends"
-        )
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/users/00000000-0000-0000-0000-999999999999/friends"))
       expect(res.status).toBe(404)
     })
 
     it("returns public friends for target user", async () => {
-      const res = await app.handle(
-        new Request(`http://localhost/eleuthia/users/${ALICE_ID}/friends`)
-      )
+      const res = await app.handle(new Request(`http://localhost/eleuthia/users/${ALICE_ID}/friends`))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)

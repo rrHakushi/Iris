@@ -1,9 +1,5 @@
 import crypto from "node:crypto"
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -29,8 +25,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
   readonly optionalEnvVars = ["TRAKT_CLIENT_SECRET"] as const
 
   private static readonly BASE_URL = "https://api.trakt.tv"
-  private static readonly USER_AGENT =
-    "IRIS/1.0 (https://github.com/rrHakushi/IRIS)"
+  private static readonly USER_AGENT = "IRIS/1.0 (https://github.com/rrHakushi/IRIS)"
 
   readonly capabilities: ProviderCapability = {
     authType: "OAUTH2",
@@ -46,8 +41,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
 
   private getClientId(): string {
     const id = Bun.env.TRAKT_CLIENT_ID?.trim()
-    if (!id)
-      throw new Error("Missing required environment variable: TRAKT_CLIENT_ID")
+    if (!id) throw new Error("Missing required environment variable: TRAKT_CLIENT_ID")
     return id
   }
 
@@ -55,9 +49,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
     return (Bun.env.TRAKT_CLIENT_SECRET || "").trim()
   }
 
-  private buildHeaders(
-    credentials?: ConnectionCredentials
-  ): Record<string, string> {
+  private buildHeaders(credentials?: ConnectionCredentials): Record<string, string> {
     const clientId = this.getClientId()
     const headers: Record<string, string> = {
       "User-Agent": TraktAdapter.USER_AGENT,
@@ -76,10 +68,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
   async getAuthUrl(options: AuthUrlOptions): Promise<AuthUrlResult> {
     const clientId = this.getClientId()
     if (!clientId) {
-      throw new ConnectionError(
-        "Missing TRAKT_CLIENT_ID environment variable",
-        this.provider
-      )
+      throw new ConnectionError("Missing TRAKT_CLIENT_ID environment variable", this.provider)
     }
     const state = options.state || Math.random().toString(36).substring(2)
     const url = new URL("https://trakt.tv/oauth/authorize")
@@ -89,10 +78,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
     url.searchParams.set("state", state)
 
     if (options.codeVerifier) {
-      const challenge = crypto
-        .createHash("sha256")
-        .update(options.codeVerifier)
-        .digest("base64url")
+      const challenge = crypto.createHash("sha256").update(options.codeVerifier).digest("base64url")
       url.searchParams.set("code_challenge", challenge)
       url.searchParams.set("code_challenge_method", "S256")
     }
@@ -103,11 +89,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    code: string,
-    redirectUri: string,
-    codeVerifier?: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, redirectUri: string, codeVerifier?: string): Promise<OAuthTokens> {
     const clientId = this.getClientId()
     const clientSecret = this.getClientSecret()
 
@@ -183,9 +165,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const token = credentials.accessToken || credentials.apiKey
     if (!token) {
       throw new ConnectionAuthError("Missing Trakt access token", this.provider)
@@ -226,34 +206,17 @@ export class TraktAdapter extends BaseConnectionAdapter {
     }
   }
 
-  private extractCoverImage(images?: {
-    poster?: string[]
-    thumb?: string[]
-    fanart?: string[]
-  }): { large?: string; medium?: string } | undefined {
+  private extractCoverImage(images?: { poster?: string[]; thumb?: string[]; fanart?: string[] }): { large?: string; medium?: string } | undefined {
     const raw = images?.poster?.[0] || images?.thumb?.[0] || images?.fanart?.[0]
     if (!raw || typeof raw !== "string") return undefined
     const trimmed = raw.trim()
     if (!trimmed) return undefined
-    const url =
-      trimmed.startsWith("http://") || trimmed.startsWith("https://")
-        ? trimmed
-        : trimmed.startsWith("//")
-          ? `https:${trimmed}`
-          : `https://${trimmed}`
+    const url = trimmed.startsWith("http://") || trimmed.startsWith("https://") ? trimmed : trimmed.startsWith("//") ? `https:${trimmed}` : `https://${trimmed}`
     return { large: url, medium: url }
   }
 
-  async searchMedia(
-    query: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
-    if (
-      options?.type === "MANGA" ||
-      options?.type === "BOOK" ||
-      options?.type === "GAME"
-    ) {
+  async searchMedia(query: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult[]> {
+    if (options?.type === "MANGA" || options?.type === "BOOK" || options?.type === "GAME") {
       return []
     }
 
@@ -261,9 +224,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
     if (!cleanQuery) return []
 
     // 1. Check for explicit Trakt ID/slug/IMDb prefixes or URLs (e.g., "id:1390", "trakt:1390", "#1390", "tt0903747", or "https://trakt.tv/shows/breaking-bad")
-    const explicitIdMatch = cleanQuery.match(
-      /^(?:id:|trakt:|imdb:|#|https?:\/\/(?:www\.)?trakt\.tv\/(?:movies|shows)\/)([^/?#\s]+)|^(tt\d+)$/i
-    )
+    const explicitIdMatch = cleanQuery.match(/^(?:id:|trakt:|imdb:|#|https?:\/\/(?:www\.)?trakt\.tv\/(?:movies|shows)\/)([^/?#\s]+)|^(tt\d+)$/i)
     if (explicitIdMatch && (explicitIdMatch[1] || explicitIdMatch[2])) {
       const item = await this.getMediaById(cleanQuery, credentials, options)
       return item ? [item] : []
@@ -277,13 +238,9 @@ export class TraktAdapter extends BaseConnectionAdapter {
 
     // If type is explicitly MOVIE or TV, search that specific endpoint; otherwise search movies and shows
     const endpoints = isMovie
-      ? [
-          `/search/movie?query=${encodeURIComponent(cleanQuery)}&limit=${limit}&page=${page}&extended=images`,
-        ]
+      ? [`/search/movie?query=${encodeURIComponent(cleanQuery)}&limit=${limit}&page=${page}&extended=images`]
       : isTv
-        ? [
-            `/search/show?query=${encodeURIComponent(cleanQuery)}&limit=${limit}&page=${page}&extended=images`,
-          ]
+        ? [`/search/show?query=${encodeURIComponent(cleanQuery)}&limit=${limit}&page=${page}&extended=images`]
         : [
             `/search/movie?query=${encodeURIComponent(cleanQuery)}&limit=${Math.ceil(limit / 2)}&page=${page}&extended=images`,
             `/search/show?query=${encodeURIComponent(cleanQuery)}&limit=${Math.ceil(limit / 2)}&page=${page}&extended=images`,
@@ -359,10 +316,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
             })
           }
         } catch (err: any) {
-          console.warn(
-            `[Trakt] Search failed for endpoint ${ep}:`,
-            err?.message || err
-          )
+          console.warn(`[Trakt] Search failed for endpoint ${ep}:`, err?.message || err)
         }
       }
 
@@ -370,15 +324,10 @@ export class TraktAdapter extends BaseConnectionAdapter {
     }
 
     if (isPlainNumeric) {
-      const [idResult, textResults] = await Promise.all([
-        this.getMediaById(cleanQuery, credentials, options).catch(() => null),
-        fetchTextSearch().catch(() => [] as MediaSearchResult[]),
-      ])
+      const [idResult, textResults] = await Promise.all([this.getMediaById(cleanQuery, credentials, options).catch(() => null), fetchTextSearch().catch(() => [] as MediaSearchResult[])])
 
       if (idResult) {
-        const deduped = textResults.filter(
-          (r) => r.externalId !== idResult.externalId
-        )
+        const deduped = textResults.filter((r) => r.externalId !== idResult.externalId)
         return [idResult, ...deduped]
       }
       return textResults
@@ -387,34 +336,19 @@ export class TraktAdapter extends BaseConnectionAdapter {
     return fetchTextSearch()
   }
 
-  async getMediaById(
-    externalId: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult | null> {
+  async getMediaById(externalId: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult | null> {
     const raw = externalId.trim()
-    const urlMatch = raw.match(
-      /^https?:\/\/(?:www\.)?trakt\.tv\/(movies|shows)\/([^/?#\s]+)/i
-    )
-    const cleanId = (
-      urlMatch?.[2] || raw.replace(/^(?:id:|trakt:|imdb:|#)/i, "")
-    ).trim()
+    const urlMatch = raw.match(/^https?:\/\/(?:www\.)?trakt\.tv\/(movies|shows)\/([^/?#\s]+)/i)
+    const cleanId = (urlMatch?.[2] || raw.replace(/^(?:id:|trakt:|imdb:|#)/i, "")).trim()
     if (!cleanId) return null
 
     const urlType = urlMatch?.[1]?.toLowerCase()
-    const preferMovie =
-      urlType === "movies"
-        ? true
-        : urlType === "shows"
-          ? false
-          : options?.type === "MOVIE"
+    const preferMovie = urlType === "movies" ? true : urlType === "shows" ? false : options?.type === "MOVIE"
 
     const candidateModes = [preferMovie, !preferMovie]
 
     for (const isMovie of candidateModes) {
-      const endpoint = isMovie
-        ? `/movies/${encodeURIComponent(cleanId)}?extended=full,images`
-        : `/shows/${encodeURIComponent(cleanId)}?extended=full,images`
+      const endpoint = isMovie ? `/movies/${encodeURIComponent(cleanId)}?extended=full,images` : `/shows/${encodeURIComponent(cleanId)}?extended=full,images`
 
       try {
         const item = await this.fetchJson<{
@@ -456,10 +390,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
     return null
   }
 
-  async getLibrary(
-    credentials: ConnectionCredentials,
-    options?: { type?: string }
-  ): Promise<LibraryItem[]> {
+  async getLibrary(credentials: ConnectionCredentials, options?: { type?: string }): Promise<LibraryItem[]> {
     const isMovie = options?.type === "MOVIE"
     const endpoint = isMovie ? "/sync/watched/movies" : "/sync/watched/shows"
 
@@ -486,9 +417,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
     return (data || []).map((entry) => {
       const item = entry.movie || entry.show
       const traktId = String(item?.ids?.trakt || Math.random())
-      const totalWatchedEpisodes =
-        entry.seasons?.reduce((acc, s) => acc + (s.episodes?.length || 0), 0) ??
-        entry.plays
+      const totalWatchedEpisodes = entry.seasons?.reduce((acc, s) => acc + (s.episodes?.length || 0), 0) ?? entry.plays
 
       return {
         id: traktId,
@@ -499,39 +428,24 @@ export class TraktAdapter extends BaseConnectionAdapter {
         status: "COMPLETED",
         progress: isMovie ? entry.plays : totalWatchedEpisodes,
         totalEpisodes: entry.show?.aired_episodes,
-        updatedAt: entry.last_watched_at
-          ? new Date(entry.last_watched_at)
-          : undefined,
+        updatedAt: entry.last_watched_at ? new Date(entry.last_watched_at) : undefined,
       }
     })
   }
 
-  async updateMediaEntry(
-    credentials: ConnectionCredentials,
-    payload: UpdateMediaPayload
-  ): Promise<boolean> {
+  async updateMediaEntry(credentials: ConnectionCredentials, payload: UpdateMediaPayload): Promise<boolean> {
     const token = credentials.accessToken || credentials.apiKey
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing Trakt access token for entry update",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing Trakt access token for entry update", this.provider)
     }
 
-    if (
-      payload.mediaType === "MANGA" ||
-      payload.mediaType === "BOOK" ||
-      payload.mediaType === "GAME"
-    ) {
+    if (payload.mediaType === "MANGA" || payload.mediaType === "BOOK" || payload.mediaType === "GAME") {
       return false
     }
 
     const traktId = Number(payload.mediaId)
     if (Number.isNaN(traktId) || traktId <= 0) {
-      throw new ConnectionError(
-        `Invalid Trakt ID: ${payload.mediaId}`,
-        this.provider
-      )
+      throw new ConnectionError(`Invalid Trakt ID: ${payload.mediaId}`, this.provider)
     }
 
     const isMovie = payload.mediaType === "MOVIE"
@@ -539,10 +453,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
 
     // 1. Sync Watch History / Scrobble
     const statusUpper = (payload.status || "").toUpperCase()
-    const isWatched =
-      statusUpper === "COMPLETED" ||
-      statusUpper === "WATCHING" ||
-      statusUpper === "IN_PROGRESS"
+    const isWatched = statusUpper === "COMPLETED" || statusUpper === "WATCHING" || statusUpper === "IN_PROGRESS"
 
     if (isWatched) {
       if (isMovie) {
@@ -576,8 +487,7 @@ export class TraktAdapter extends BaseConnectionAdapter {
                     episodes: [
                       {
                         number: epNum,
-                        watched_at:
-                          payload.completedAt || new Date().toISOString(),
+                        watched_at: payload.completedAt || new Date().toISOString(),
                       },
                     ],
                   },
@@ -587,15 +497,9 @@ export class TraktAdapter extends BaseConnectionAdapter {
           }),
         })
       }
-    } else if (
-      statusUpper === "PLANNED" ||
-      statusUpper === "PLANNING" ||
-      statusUpper === "WISH"
-    ) {
+    } else if (statusUpper === "PLANNED" || statusUpper === "PLANNING" || statusUpper === "WISH") {
       // Add to Watchlist
-      const watchlistPayload = isMovie
-        ? { movies: [{ ids: { trakt: traktId } }] }
-        : { shows: [{ ids: { trakt: traktId } }] }
+      const watchlistPayload = isMovie ? { movies: [{ ids: { trakt: traktId } }] } : { shows: [{ ids: { trakt: traktId } }] }
 
       await this.fetchJson(`${TraktAdapter.BASE_URL}/sync/watchlist`, {
         method: "POST",
@@ -605,20 +509,11 @@ export class TraktAdapter extends BaseConnectionAdapter {
     }
 
     // 2. Sync Rating (if score provided)
-    if (
-      payload.score !== undefined &&
-      payload.score !== null &&
-      Number(payload.score) > 0
-    ) {
+    if (payload.score !== undefined && payload.score !== null && Number(payload.score) > 0) {
       const rawScore = Number(payload.score)
-      const rating = Math.min(
-        10,
-        Math.max(1, Math.round(rawScore > 10 ? rawScore / 10 : rawScore))
-      )
+      const rating = Math.min(10, Math.max(1, Math.round(rawScore > 10 ? rawScore / 10 : rawScore)))
 
-      const ratingsPayload = isMovie
-        ? { movies: [{ rating, ids: { trakt: traktId } }] }
-        : { shows: [{ rating, ids: { trakt: traktId } }] }
+      const ratingsPayload = isMovie ? { movies: [{ rating, ids: { trakt: traktId } }] } : { shows: [{ rating, ids: { trakt: traktId } }] }
 
       await this.fetchJson(`${TraktAdapter.BASE_URL}/sync/ratings`, {
         method: "POST",

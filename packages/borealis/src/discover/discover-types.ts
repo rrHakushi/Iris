@@ -1,43 +1,11 @@
 import type React from "react"
-import {
-  IconDeviceTv,
-  IconBook2,
-  IconMovie,
-  IconDeviceGamepad,
-  IconBook,
-  IconMusic,
-  IconUserHeart,
-  IconUserCheck,
-  IconBuildingSkyscraper,
-  IconCategory,
-} from "@tabler/icons-react"
+import { IconDeviceTv, IconBook2, IconMovie, IconDeviceGamepad, IconBook, IconMusic, IconUserHeart, IconUserCheck, IconBuildingSkyscraper, IconCategory } from "@tabler/icons-react"
 
-export type DiscoverCategory =
-  | "anime"
-  | "manga"
-  | "movies"
-  | "tv"
-  | "games"
-  | "books"
-  | "music"
-  | "other"
-  | "characters"
-  | "staff"
-  | "studios"
+export type DiscoverCategory = "anime" | "manga" | "movies" | "tv" | "games" | "books" | "music" | "other" | "characters" | "staff" | "studios"
 
-export type DiscoverStatusKey =
-  | "ALL"
-  | "RELEASED"
-  | "RELEASING"
-  | "UPCOMING"
-  | "CANCELLED"
-  | "HIATUS"
-  | "UNKNOWN"
-  | "FINISHED"
-  | "NOT_YET_RELEASED"
+export type DiscoverStatusKey = "ALL" | "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN" | "FINISHED" | "NOT_YET_RELEASED"
 
-export type DiscoverSortByOption =
-  "popularity" | "score" | "favorites" | "title" | "releaseDate" | "updatedAt"
+export type DiscoverSortByOption = "popularity" | "score" | "favorites" | "title" | "releaseDate" | "updatedAt"
 
 export type DiscoverSortOrderOption = "asc" | "desc"
 
@@ -87,8 +55,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "anime",
     label: "Anime",
     singularLabel: "Anime",
-    description:
-      "Explore trending seasonal anime, critically acclaimed classics, and upcoming series.",
+    description: "Explore trending seasonal anime, critically acclaimed classics, and upcoming series.",
     href: "/borealis/discover/anime",
     icon: IconDeviceTv,
   },
@@ -96,8 +63,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "manga",
     label: "Manga",
     singularLabel: "Manga",
-    description:
-      "Discover ongoing serializations, acclaimed graphic novels, and light novels.",
+    description: "Discover ongoing serializations, acclaimed graphic novels, and light novels.",
     href: "/borealis/discover/manga",
     icon: IconBook2,
   },
@@ -105,8 +71,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "movies",
     label: "Movies",
     singularLabel: "Movie",
-    description:
-      "Browse blockbusters, fresh releases, and cinematic hall-of-famers.",
+    description: "Browse blockbusters, fresh releases, and cinematic hall-of-famers.",
     href: "/borealis/discover/movies",
     icon: IconMovie,
   },
@@ -114,8 +79,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "tv",
     label: "TV Shows",
     singularLabel: "TV Show",
-    description:
-      "Find binge-worthy television series, returning drama, and trending sitcoms.",
+    description: "Find binge-worthy television series, returning drama, and trending sitcoms.",
     href: "/borealis/discover/tv",
     icon: IconDeviceTv,
   },
@@ -123,8 +87,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "games",
     label: "Games",
     singularLabel: "Game",
-    description:
-      "Uncover top video games across PC, consoles, and indie frontiers.",
+    description: "Uncover top video games across PC, consoles, and indie frontiers.",
     href: "/borealis/discover/games",
     icon: IconDeviceGamepad,
   },
@@ -132,8 +95,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "books",
     label: "Books",
     singularLabel: "Book",
-    description:
-      "Explore bestsellers, literary classics, and upcoming author publications.",
+    description: "Explore bestsellers, literary classics, and upcoming author publications.",
     href: "/borealis/discover/books",
     icon: IconBook,
   },
@@ -141,8 +103,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "music",
     label: "Music",
     singularLabel: "Music",
-    description:
-      "Listen to trending audio tracks, acclaimed studio albums, and chart hits.",
+    description: "Listen to trending audio tracks, acclaimed studio albums, and chart hits.",
     href: "/borealis/discover/music",
     icon: IconMusic,
   },
@@ -158,8 +119,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "characters",
     label: "Characters",
     singularLabel: "Character",
-    description:
-      "Discover popular and beloved fictional characters across anime, manga, and media.",
+    description: "Discover popular and beloved fictional characters across anime, manga, and media.",
     href: "/borealis/discover/characters",
     icon: IconUserHeart,
   },
@@ -167,8 +127,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "staff",
     label: "Staff",
     singularLabel: "Person",
-    description:
-      "Explore voice actors, directors, authors, composers, and creative staff.",
+    description: "Explore voice actors, directors, authors, composers, and creative staff.",
     href: "/borealis/discover/staff",
     icon: IconUserCheck,
   },
@@ -176,8 +135,7 @@ export const DISCOVER_MEDIA_METAS: DiscoverMediaMeta[] = [
     key: "studios",
     label: "Studios",
     singularLabel: "Studio",
-    description:
-      "Discover leading animation studios, production houses, and game developers.",
+    description: "Discover leading animation studios, production houses, and game developers.",
     href: "/borealis/discover/studios",
     icon: IconBuildingSkyscraper,
   },

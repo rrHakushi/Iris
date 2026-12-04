@@ -8,9 +8,7 @@ export const BorealisEntitiesModel = {
   // ===========================================================================
   characterCatalogQuery: t.Optional(
     t.Object({
-      page: t.Optional(
-        t.Numeric({ default: 1, minimum: 1, description: "Page number" })
-      ),
+      page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
       limit: t.Optional(
         t.Numeric({
           default: 40,
@@ -19,19 +17,10 @@ export const BorealisEntitiesModel = {
           description: "Items per page (default 40)",
         })
       ),
-      search: t.Optional(
-        t.String({ description: "Filter by character name keyword" })
-      ),
+      search: t.Optional(t.String({ description: "Filter by character name keyword" })),
       gender: t.Optional(t.String({ description: "Filter by gender" })),
-      sortBy: t.Optional(
-        t.Union(
-          [t.Literal("popularity"), t.Literal("favorites"), t.Literal("name")],
-          { default: "popularity" }
-        )
-      ),
-      sortOrder: t.Optional(
-        t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })
-      ),
+      sortBy: t.Optional(t.Union([t.Literal("popularity"), t.Literal("favorites"), t.Literal("name")], { default: "popularity" })),
+      sortOrder: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })),
     })
   ),
 
@@ -70,8 +59,7 @@ export const BorealisEntitiesModel = {
   characterDetailResponse: t.Object({
     success: t.Boolean(),
     character: t.Any({
-      description:
-        "Full character metadata including media appearances and voice actors",
+      description: "Full character metadata including media appearances and voice actors",
     }),
   }),
 
@@ -80,9 +68,7 @@ export const BorealisEntitiesModel = {
   // ===========================================================================
   personCatalogQuery: t.Optional(
     t.Object({
-      page: t.Optional(
-        t.Numeric({ default: 1, minimum: 1, description: "Page number" })
-      ),
+      page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
       limit: t.Optional(
         t.Numeric({
           default: 40,
@@ -91,23 +77,12 @@ export const BorealisEntitiesModel = {
           description: "Items per page (default 40)",
         })
       ),
-      search: t.Optional(
-        t.String({ description: "Filter by person name keyword" })
-      ),
-      occupation: t.Optional(
-        t.String({ description: "Filter by primary occupation" })
-      ),
+      search: t.Optional(t.String({ description: "Filter by person name keyword" })),
+      occupation: t.Optional(t.String({ description: "Filter by primary occupation" })),
       language: t.Optional(t.String({ description: "Filter by language" })),
       gender: t.Optional(t.String({ description: "Filter by gender" })),
-      sortBy: t.Optional(
-        t.Union(
-          [t.Literal("popularity"), t.Literal("favorites"), t.Literal("name")],
-          { default: "popularity" }
-        )
-      ),
-      sortOrder: t.Optional(
-        t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })
-      ),
+      sortBy: t.Optional(t.Union([t.Literal("popularity"), t.Literal("favorites"), t.Literal("name")], { default: "popularity" })),
+      sortOrder: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })),
     })
   ),
 
@@ -152,8 +127,7 @@ export const BorealisEntitiesModel = {
   personDetailResponse: t.Object({
     success: t.Boolean(),
     person: t.Any({
-      description:
-        "Full person metadata including voiced characters, staff roles, and music releases",
+      description: "Full person metadata including voiced characters, staff roles, and music releases",
     }),
   }),
 
@@ -162,9 +136,7 @@ export const BorealisEntitiesModel = {
   // ===========================================================================
   studioCatalogQuery: t.Optional(
     t.Object({
-      page: t.Optional(
-        t.Numeric({ default: 1, minimum: 1, description: "Page number" })
-      ),
+      page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
       limit: t.Optional(
         t.Numeric({
           default: 40,
@@ -173,21 +145,10 @@ export const BorealisEntitiesModel = {
           description: "Items per page (default 40)",
         })
       ),
-      search: t.Optional(
-        t.String({ description: "Filter by studio name keyword" })
-      ),
-      isAnimationStudio: t.Optional(
-        t.Boolean({ description: "Filter by animation studio" })
-      ),
-      sortBy: t.Optional(
-        t.Union(
-          [t.Literal("popularity"), t.Literal("favorites"), t.Literal("name")],
-          { default: "popularity" }
-        )
-      ),
-      sortOrder: t.Optional(
-        t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })
-      ),
+      search: t.Optional(t.String({ description: "Filter by studio name keyword" })),
+      isAnimationStudio: t.Optional(t.Boolean({ description: "Filter by animation studio" })),
+      sortBy: t.Optional(t.Union([t.Literal("popularity"), t.Literal("favorites"), t.Literal("name")], { default: "popularity" })),
+      sortOrder: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")], { default: "desc" })),
     })
   ),
 
@@ -221,8 +182,7 @@ export const BorealisEntitiesModel = {
   studioDetailResponse: t.Object({
     success: t.Boolean(),
     studio: t.Any({
-      description:
-        "Full studio metadata including creations across all media types",
+      description: "Full studio metadata including creations across all media types",
     }),
   }),
 
@@ -259,7 +219,5 @@ export const BorealisEntitiesModel = {
 } as const
 
 export type BorealisEntitiesModel = {
-  [k in keyof typeof BorealisEntitiesModel]: UnwrapSchema<
-    (typeof BorealisEntitiesModel)[k]
-  >
+  [k in keyof typeof BorealisEntitiesModel]: UnwrapSchema<(typeof BorealisEntitiesModel)[k]>
 }

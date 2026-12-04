@@ -44,8 +44,7 @@ export const EleuthiaFriendsModel = {
   mediaTrackingParam: t.Object({
     mediaType: t.String({
       minLength: 1,
-      description:
-        "Media domain type (anime, manga, movie, tv, game, book, music)",
+      description: "Media domain type (anime, manga, movie, tv, game, book, music)",
     }),
     id: t.Numeric({
       minimum: 1,
@@ -55,9 +54,7 @@ export const EleuthiaFriendsModel = {
 
   // --- GET /eleuthia/friends (Get friends list) ---
   listFriendsQuery: t.Object({
-    page: t.Optional(
-      t.Number({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Number({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Number({
         default: 10,
@@ -71,24 +68,16 @@ export const EleuthiaFriendsModel = {
   friendUserPreview: t.Object({
     id: t.String({ description: "Friend user ID (UUID)" }),
     username: t.String({ description: "Friend unique username" }),
-    displayName: t.Nullable(
-      t.String({ description: "Friend profile display name" })
-    ),
-    avatarUrl: t.Nullable(
-      t.String({ description: "Friend profile avatar URL" })
-    ),
-    avatarFrame: t.Nullable(
-      t.String({ description: "Friend profile avatar frame overlay URL" })
-    ),
+    displayName: t.Nullable(t.String({ description: "Friend profile display name" })),
+    avatarUrl: t.Nullable(t.String({ description: "Friend profile avatar URL" })),
+    avatarFrame: t.Nullable(t.String({ description: "Friend profile avatar frame overlay URL" })),
     badges: t.Array(t.Number(), { description: "Unlocked badge IDs" }),
   }),
 
   friendItem: t.Object({
     id: t.String({ description: "Friendship record ID" }),
     friendId: t.String({ description: "Friend user ID (UUID)" }),
-    nickname: t.Nullable(
-      t.String({ description: "Optional custom friend nickname" })
-    ),
+    nickname: t.Nullable(t.String({ description: "Optional custom friend nickname" })),
     isPrivate: t.Boolean({
       description: "Whether friendship is hidden on public profile",
     }),
@@ -150,18 +139,12 @@ export const EleuthiaFriendsModel = {
   // --- GET /eleuthia/friends/requests (Get pending requests) ---
   listRequestsQuery: t.Object({
     type: t.Optional(
-      t.Union(
-        [t.Literal("incoming"), t.Literal("outgoing"), t.Literal("all")],
-        {
-          default: "incoming",
-          description:
-            "Direction of friend requests to list (incoming, outgoing, or all)",
-        }
-      )
+      t.Union([t.Literal("incoming"), t.Literal("outgoing"), t.Literal("all")], {
+        default: "incoming",
+        description: "Direction of friend requests to list (incoming, outgoing, or all)",
+      })
     ),
-    page: t.Optional(
-      t.Number({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Number({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Number({
         default: 10,
@@ -177,9 +160,7 @@ export const EleuthiaFriendsModel = {
     username: t.String({ description: "Username" }),
     displayName: t.Nullable(t.String({ description: "Display name" })),
     avatarUrl: t.Nullable(t.String({ description: "Avatar URL" })),
-    avatarFrame: t.Nullable(
-      t.String({ description: "Avatar frame overlay URL" })
-    ),
+    avatarFrame: t.Nullable(t.String({ description: "Avatar frame overlay URL" })),
   }),
 
   friendRequestItem: t.Object({
@@ -188,8 +169,7 @@ export const EleuthiaFriendsModel = {
     receiverId: t.String({ description: "Receiver user ID (UUID)" }),
     message: t.Nullable(t.String({ description: "Optional greeting note" })),
     status: t.String({
-      description:
-        "Friend request status (PENDING, ACCEPTED, DECLINED, BLOCKED)",
+      description: "Friend request status (PENDING, ACCEPTED, DECLINED, BLOCKED)",
     }),
     createdAt: t.String({ description: "Request created ISO timestamp" }),
     sender: t.Object({
@@ -261,11 +241,7 @@ export const EleuthiaFriendsModel = {
 
   // --- POST /eleuthia/friends/requests/:requestId/respond ---
   respondRequestBody: t.Object({
-    action: t.Union([
-      t.Literal("ACCEPT"),
-      t.Literal("DECLINE"),
-      t.Literal("BLOCK"),
-    ]),
+    action: t.Union([t.Literal("ACCEPT"), t.Literal("DECLINE"), t.Literal("BLOCK")]),
   }),
 
   respondRequestResponse: t.Object({
@@ -324,12 +300,8 @@ export const EleuthiaFriendsModel = {
     status: t.String({
       description: "Media tracking status (e.g. COMPLETED, WATCHING, READING)",
     }),
-    progress: t.Nullable(
-      t.Number({ description: "Current progress episodes/chapters" })
-    ),
-    progressVolumes: t.Nullable(
-      t.Number({ description: "Current progress volumes" })
-    ),
+    progress: t.Nullable(t.Number({ description: "Current progress episodes/chapters" })),
+    progressVolumes: t.Nullable(t.Number({ description: "Current progress volumes" })),
     score: t.Nullable(t.Number({ description: "Rating score" })),
     updatedAt: t.String({ description: "Last tracked entry update timestamp" }),
     user: t.Object({
@@ -371,15 +343,13 @@ export const EleuthiaFriendsModel = {
     friendIds: t.Array(
       t.String({
         minLength: 1,
-        description:
-          "Target friend user ID (UUID) - strictly user ID, never username",
+        description: "Target friend user ID (UUID) - strictly user ID, never username",
       }),
       { minItems: 1, description: "List of target friend user IDs" }
     ),
     mediaType: t.String({
       minLength: 1,
-      description:
-        "Media domain type (anime, manga, movie, tv, game, book, music)",
+      description: "Media domain type (anime, manga, movie, tv, game, book, music)",
     }),
     mediaId: t.Number({
       minimum: 1,
@@ -389,12 +359,8 @@ export const EleuthiaFriendsModel = {
       minLength: 1,
       description: "Title of the recommended media",
     }),
-    mediaCover: t.Optional(
-      t.String({ description: "Optional media cover thumbnail URL" })
-    ),
-    message: t.Optional(
-      t.String({ maxLength: 250, description: "Personal recommendation note" })
-    ),
+    mediaCover: t.Optional(t.String({ description: "Optional media cover thumbnail URL" })),
+    message: t.Optional(t.String({ maxLength: 250, description: "Personal recommendation note" })),
   }),
 
   recommendResponse: t.Object({
@@ -421,9 +387,7 @@ export const EleuthiaFriendsModel = {
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Bad request or invalid parameters" }
   ),
@@ -443,9 +407,7 @@ export const EleuthiaFriendsModel = {
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Unauthorized request or missing/invalid session" }
   ),
@@ -467,9 +429,7 @@ export const EleuthiaFriendsModel = {
       code: t.String({
         description: 'Machine-readable error token ("not-found")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Friend, user, or request not found" }
   ),
@@ -486,22 +446,17 @@ export const EleuthiaFriendsModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({
         description: 'Machine-readable error token ("validation")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Request payload validation failed" }
   ),
 } as const
 
 export type EleuthiaFriendsModel = {
-  [k in keyof typeof EleuthiaFriendsModel]: UnwrapSchema<
-    (typeof EleuthiaFriendsModel)[k]
-  >
+  [k in keyof typeof EleuthiaFriendsModel]: UnwrapSchema<(typeof EleuthiaFriendsModel)[k]>
 }

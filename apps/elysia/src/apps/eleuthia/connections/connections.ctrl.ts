@@ -1,4 +1,4 @@
-import { HTTP_STATUS } from "../../../constants"
+import { API_URLS, HTTP_STATUS } from "../../../constants"
 import { Elysia } from "elysia"
 import { verifyOAuthStateToken } from "@NamelessLiberty/connections"
 import { session } from "../../../core/plugins/session"
@@ -6,6 +6,14 @@ import { EleuthiaConnectionsModel } from "./connections.model"
 import { EleuthiaConnectionsServ } from "./connections.serv"
 import { Unauthorized, BadRequest } from "../../../core/errors/http-errors"
 import { validateReturnToUrl } from "../../../core/utils/network"
+
+function getConnectionsSettingsUrl(): string {
+  const baseUrl = API_URLS.next
+  if (!baseUrl) {
+    throw new Error("Missing required environment variable: NEXT_PUBLIC_URL")
+  }
+  return `${baseUrl.replace(/\/+$/, "")}/settings?tab=connections`
+}
 
 export const eleuthiaConnections = new Elysia({
   prefix: "/eleuthia/connections",
@@ -18,15 +26,13 @@ export const eleuthiaConnections = new Elysia({
     {
       query: EleuthiaConnectionsModel.listConnectionsQuery,
       detail: {
-        summary:
-          "Get paginated connected accounts for authenticated user (10 per page default)",
+        summary: "Get paginated connected accounts for authenticated user (10 per page default)",
         tags: ["Eleuthia Connections"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaConnectionsModel.listConnectionsResponse,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -41,16 +47,14 @@ export const eleuthiaConnections = new Elysia({
     {
       body: EleuthiaConnectionsModel.createConnectionBody,
       detail: {
-        summary:
-          "Create or update connected account with manual credentials or API Key",
+        summary: "Create or update connected account with manual credentials or API Key",
         tags: ["Eleuthia Connections"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaConnectionsModel.createConnectionResponse,
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaConnectionsModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -64,8 +68,7 @@ export const eleuthiaConnections = new Elysia({
     "/providers",
     {
       detail: {
-        summary:
-          "Get available third-party integration providers and capability matrix",
+        summary: "Get available third-party integration providers and capability matrix",
         tags: ["Eleuthia Connections"],
       },
       response: {
@@ -83,16 +86,14 @@ export const eleuthiaConnections = new Elysia({
     {
       query: EleuthiaConnectionsModel.searchQuery,
       detail: {
-        summary:
-          "Search media or lookup external item ID via third-party provider proxy",
+        summary: "Search media or lookup external item ID via third-party provider proxy",
         tags: ["Eleuthia Connections"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaConnectionsModel.searchResponse,
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaConnectionsModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -108,8 +109,7 @@ export const eleuthiaConnections = new Elysia({
       params: EleuthiaConnectionsModel.connectionParam,
       query: EleuthiaConnectionsModel.getAuthUrlQuery,
       detail: {
-        summary:
-          "Get OAuth initiation URL and CSRF state token for target connection or provider",
+        summary: "Get OAuth initiation URL and CSRF state token for target connection or provider",
         tags: ["Eleuthia Connections"],
       },
       response: {
@@ -117,17 +117,12 @@ export const eleuthiaConnections = new Elysia({
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaConnectionsModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, query, cookie, session: userSession }) => {
       const user = userSession.requireUser()
-      const authResult = await EleuthiaConnectionsServ.getAuthUrl(
-        user.id,
-        params.connectionId,
-        query
-      )
+      const authResult = await EleuthiaConnectionsServ.getAuthUrl(user.id, params.connectionId, query)
 
       const stateCookie = (
         cookie as {
@@ -159,8 +154,7 @@ export const eleuthiaConnections = new Elysia({
       params: EleuthiaConnectionsModel.connectionParam,
       query: EleuthiaConnectionsModel.callbackQuery,
       detail: {
-        summary:
-          "OAuth callback handler to exchange code and persist encrypted tokens",
+        summary: "OAuth callback handler to exchange code and persist encrypted tokens",
         tags: ["Eleuthia Connections"],
       },
     },
@@ -180,15 +174,9 @@ export const eleuthiaConnections = new Elysia({
       // Check for OAuth error from provider
       if (query.error) {
         if (request.headers.get("accept")?.includes("text/html")) {
-          const redirectUrl = validateReturnToUrl(
-            statePayload?.returnTo,
-            "http://localhost:3000/settings?tab=connections"
-          )
+          const redirectUrl = validateReturnToUrl(statePayload?.returnTo, getConnectionsSettingsUrl())
           redirectUrl.searchParams.set("tab", "connections")
-          redirectUrl.searchParams.set(
-            "error",
-            query.error_description || query.error
-          )
+          redirectUrl.searchParams.set("error", query.error_description || query.error)
           return Response.redirect(redirectUrl.toString(), HTTP_STATUS.FOUND)
         }
         throw new BadRequest(query.error_description || query.error)
@@ -204,11 +192,7 @@ export const eleuthiaConnections = new Elysia({
         state: rawState || query.state,
       }
 
-      const result = await EleuthiaConnectionsServ.handleOAuthCallback(
-        userId,
-        params.connectionId,
-        effectiveQuery
-      )
+      const result = await EleuthiaConnectionsServ.handleOAuthCallback(userId, params.connectionId, effectiveQuery)
 
       if (stateCookie) {
         try {
@@ -219,15 +203,9 @@ export const eleuthiaConnections = new Elysia({
       }
 
       if (request.headers.get("accept")?.includes("text/html")) {
-        const redirectUrl = validateReturnToUrl(
-          statePayload?.returnTo,
-          "http://localhost:3000/settings?tab=connections"
-        )
+        const redirectUrl = validateReturnToUrl(statePayload?.returnTo, getConnectionsSettingsUrl())
         redirectUrl.searchParams.set("tab", "connections")
-        redirectUrl.searchParams.set(
-          "connected",
-          params.connectionId.toLowerCase()
-        )
+        redirectUrl.searchParams.set("connected", params.connectionId.toLowerCase())
         return Response.redirect(redirectUrl.toString(), HTTP_STATUS.FOUND)
       }
 
@@ -241,8 +219,7 @@ export const eleuthiaConnections = new Elysia({
     {
       query: EleuthiaConnectionsModel.callbackQuery,
       detail: {
-        summary:
-          "Fallback OAuth callback handler to exchange code and persist encrypted tokens",
+        summary: "Fallback OAuth callback handler to exchange code and persist encrypted tokens",
         tags: ["Eleuthia Connections"],
       },
     },
@@ -261,15 +238,9 @@ export const eleuthiaConnections = new Elysia({
 
       if (query.error) {
         if (request.headers.get("accept")?.includes("text/html")) {
-          const redirectUrl = validateReturnToUrl(
-            statePayload?.returnTo,
-            "http://localhost:3000/settings?tab=connections"
-          )
+          const redirectUrl = validateReturnToUrl(statePayload?.returnTo, getConnectionsSettingsUrl())
           redirectUrl.searchParams.set("tab", "connections")
-          redirectUrl.searchParams.set(
-            "error",
-            query.error_description || query.error
-          )
+          redirectUrl.searchParams.set("error", query.error_description || query.error)
           return Response.redirect(redirectUrl.toString(), HTTP_STATUS.FOUND)
         }
         throw new BadRequest(query.error_description || query.error)
@@ -286,11 +257,7 @@ export const eleuthiaConnections = new Elysia({
         state: rawState || query.state,
       }
 
-      const result = await EleuthiaConnectionsServ.handleOAuthCallback(
-        userId,
-        providerKey,
-        effectiveQuery
-      )
+      const result = await EleuthiaConnectionsServ.handleOAuthCallback(userId, providerKey, effectiveQuery)
 
       if (stateCookie) {
         try {
@@ -301,10 +268,7 @@ export const eleuthiaConnections = new Elysia({
       }
 
       if (request.headers.get("accept")?.includes("text/html")) {
-        const redirectUrl = validateReturnToUrl(
-          statePayload?.returnTo,
-          "http://localhost:3000/settings?tab=connections"
-        )
+        const redirectUrl = validateReturnToUrl(statePayload?.returnTo, getConnectionsSettingsUrl())
         redirectUrl.searchParams.set("tab", "connections")
         redirectUrl.searchParams.set("connected", providerKey)
         return Response.redirect(redirectUrl.toString(), HTTP_STATUS.FOUND)
@@ -320,24 +284,19 @@ export const eleuthiaConnections = new Elysia({
     {
       params: EleuthiaConnectionsModel.connectionParam,
       detail: {
-        summary:
-          "Trigger immediate synchronization of library or watchlist from provider",
+        summary: "Trigger immediate synchronization of library or watchlist from provider",
         tags: ["Eleuthia Connections"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaConnectionsModel.syncResponse,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaConnectionsServ.syncConnection(
-        user.id,
-        params.connectionId
-      )
+      return await EleuthiaConnectionsServ.syncConnection(user.id, params.connectionId)
     }
   )
 
@@ -347,24 +306,19 @@ export const eleuthiaConnections = new Elysia({
     {
       params: EleuthiaConnectionsModel.connectionParam,
       detail: {
-        summary:
-          "Test connection health and validity against external provider API",
+        summary: "Test connection health and validity against external provider API",
         tags: ["Eleuthia Connections"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaConnectionsModel.testConnectionResponse,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaConnectionsServ.testConnection(
-        user.id,
-        params.connectionId
-      )
+      return await EleuthiaConnectionsServ.testConnection(user.id, params.connectionId)
     }
   )
 
@@ -374,24 +328,19 @@ export const eleuthiaConnections = new Elysia({
     {
       params: EleuthiaConnectionsModel.connectionParam,
       detail: {
-        summary:
-          "Get single connected account info strictly by connection ID (UUID)",
+        summary: "Get single connected account info strictly by connection ID (UUID)",
         tags: ["Eleuthia Connections"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaConnectionsModel.singleConnectionResponse,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaConnectionsServ.getConnection(
-        user.id,
-        params.connectionId
-      )
+      return await EleuthiaConnectionsServ.getConnection(user.id, params.connectionId)
     }
   )
 
@@ -402,25 +351,19 @@ export const eleuthiaConnections = new Elysia({
       params: EleuthiaConnectionsModel.connectionParam,
       body: EleuthiaConnectionsModel.updateConnectionBody,
       detail: {
-        summary:
-          "Update integration settings or profile info strictly by connection ID (UUID)",
+        summary: "Update integration settings or profile info strictly by connection ID (UUID)",
         tags: ["Eleuthia Connections"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaConnectionsModel.updateConnectionResponse,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaConnectionsServ.updateConnection(
-        user.id,
-        params.connectionId,
-        body
-      )
+      return await EleuthiaConnectionsServ.updateConnection(user.id, params.connectionId, body)
     }
   )
 
@@ -430,24 +373,19 @@ export const eleuthiaConnections = new Elysia({
     {
       params: EleuthiaConnectionsModel.connectionParam,
       detail: {
-        summary:
-          "Disconnect and delete integration record strictly by connection ID (UUID)",
+        summary: "Disconnect and delete integration record strictly by connection ID (UUID)",
         tags: ["Eleuthia Connections"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaConnectionsModel.deleteConnectionResponse,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaConnectionsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaConnectionsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaConnectionsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaConnectionsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaConnectionsServ.deleteConnection(
-        user.id,
-        params.connectionId
-      )
+      return await EleuthiaConnectionsServ.deleteConnection(user.id, params.connectionId)
     }
   )
 

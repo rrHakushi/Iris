@@ -1,11 +1,6 @@
 import { EventEmitter } from "node:events"
 import type { Redis as RedisClient } from "ioredis"
-import type {
-  CacheEvents,
-  CacheOptions,
-  CacheStatus,
-  SerializableValue,
-} from "../types.js"
+import type { CacheEvents, CacheOptions, CacheStatus, SerializableValue } from "../types.js"
 import { MemoryStore } from "./memory-store.js"
 import { RedisStore } from "./redis-store.js"
 import { type ISerializer } from "./serializer.js"
@@ -24,10 +19,7 @@ export interface CacheManager {
    * @param event - Lifecycle event name
    * @param args - Event parameters
    */
-  emit<U extends keyof CacheEvents>(
-    event: U,
-    ...args: Parameters<CacheEvents[U]>
-  ): boolean
+  emit<U extends keyof CacheEvents>(event: U, ...args: Parameters<CacheEvents[U]>): boolean
 }
 /**
  * Main cache orchestrator managing Redis connectivity with automatic in-memory fallback,
@@ -175,11 +167,7 @@ export declare class CacheManager extends EventEmitter {
    * await cache.set('session:token', { userId: '123' }, 3600);
    * ```
    */
-  set<T = SerializableValue>(
-    key: string,
-    value: T,
-    ttlSeconds?: number
-  ): Promise<void>
+  set<T = SerializableValue>(key: string, value: T, ttlSeconds?: number): Promise<void>
   /**
    * Deletes one or more keys from the cache.
    *
@@ -223,11 +211,7 @@ export declare class CacheManager extends EventEmitter {
    * }, 600);
    * ```
    */
-  getOrSet<T = SerializableValue>(
-    key: string,
-    factory: () => Promise<T>,
-    ttlSeconds?: number
-  ): Promise<T>
+  getOrSet<T = SerializableValue>(key: string, factory: () => Promise<T>, ttlSeconds?: number): Promise<T>
   /**
    * Batch retrieves multiple keys in a single operation.
    *

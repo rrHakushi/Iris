@@ -4,10 +4,7 @@
  * Eliminates redundant environment variables (RP_ID, COOKIE_DOMAIN, NEXTAUTH_URL).
  */
 export function getDomainConfig() {
-  const urlStr =
-    typeof Bun !== "undefined"
-      ? Bun.env.NEXT_PUBLIC_URL
-      : process.env.NEXT_PUBLIC_URL
+  const urlStr = typeof Bun !== "undefined" ? Bun.env.NEXT_PUBLIC_URL : process.env.NEXT_PUBLIC_URL
   if (!urlStr) {
     throw new Error("NEXT_PUBLIC_URL environment variable is required")
   }
@@ -24,13 +21,10 @@ export function getDomainConfig() {
   let cookieDomain: string | undefined = undefined
   if (!isLocalhost) {
     const parts = hostname.split(".")
-    cookieDomain =
-      parts.length >= 2 ? `.${parts.slice(-2).join(".")}` : `.${hostname}`
+    cookieDomain = parts.length >= 2 ? `.${parts.slice(-2).join(".")}` : `.${hostname}`
   }
 
-  const bunEnv =
-    (typeof Bun !== "undefined" ? Bun.env.BUN_ENV : process.env.BUN_ENV) ||
-    process.env.NODE_ENV
+  const bunEnv = (typeof Bun !== "undefined" ? Bun.env.BUN_ENV : process.env.BUN_ENV) || process.env.NODE_ENV
   const isSecure = bunEnv === "production" && !isLocalhost
 
   return {

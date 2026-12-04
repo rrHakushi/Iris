@@ -2,12 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
-import type {
-  PageMetadataInfo,
-  RawMetaTag,
-  DiagnosticItem,
-  DiagnosticStatus,
-} from "./types"
+import type { PageMetadataInfo, RawMetaTag, DiagnosticItem, DiagnosticStatus } from "./types"
 
 export function usePageMetadata() {
   const pathname = usePathname()
@@ -52,8 +47,7 @@ export function usePageMetadata() {
       return el?.getAttribute("content")?.trim() || ""
     }
 
-    const description =
-      getMeta('[name="description"]') || getMeta('[property="og:description"]')
+    const description = getMeta('[name="description"]') || getMeta('[property="og:description"]')
 
     const ogTitle = getMeta('[property="og:title"]') || title
     const ogDescription = getMeta('[property="og:description"]') || description
@@ -62,34 +56,21 @@ export function usePageMetadata() {
     const ogType = getMeta('[property="og:type"]') || "website"
     const ogUrl = getMeta('[property="og:url"]') || window.location.href
 
-    const twitterCard =
-      getMeta('[name="twitter:card"]') ||
-      getMeta('[name="twitter:card" i]') ||
-      (ogImage ? "summary_large_image" : "summary")
+    const twitterCard = getMeta('[name="twitter:card"]') || getMeta('[name="twitter:card" i]') || (ogImage ? "summary_large_image" : "summary")
     const twitterTitle = getMeta('[name="twitter:title"]') || ogTitle || title
-    const twitterDescription =
-      getMeta('[name="twitter:description"]') || ogDescription || description
-    const twitterImage =
-      getMeta('[name="twitter:image"]') ||
-      getMeta('[name="twitter:image:src"]') ||
-      ogImage
+    const twitterDescription = getMeta('[name="twitter:description"]') || ogDescription || description
+    const twitterImage = getMeta('[name="twitter:image"]') || getMeta('[name="twitter:image:src"]') || ogImage
     const twitterSite = getMeta('[name="twitter:site"]')
     const twitterCreator = getMeta('[name="twitter:creator"]')
 
-    const themeColor =
-      getMeta('[name="theme-color"]') ||
-      getMeta('[name="theme_color"]') ||
-      "#e11d48" // Rose accent fallback
+    const themeColor = getMeta('[name="theme-color"]') || getMeta('[name="theme_color"]') || "#e11d48" // Rose accent fallback
 
     const robots = getMeta('[name="robots"]')
 
     const canonicalEl = head.querySelector('link[rel="canonical"]')
-    const canonical =
-      canonicalEl?.getAttribute("href")?.trim() || window.location.href
+    const canonical = canonicalEl?.getAttribute("href")?.trim() || window.location.href
 
-    const iconEl =
-      head.querySelector('link[rel="icon"]') ||
-      head.querySelector('link[rel="shortcut icon"]')
+    const iconEl = head.querySelector('link[rel="icon"]') || head.querySelector('link[rel="shortcut icon"]')
     const favicon = iconEl?.getAttribute("href") || "/favicon.ico"
 
     // Raw tags collection
@@ -106,14 +87,8 @@ export function usePageMetadata() {
     }
 
     head.querySelectorAll("meta").forEach((el, index) => {
-      const name =
-        el.getAttribute("name") ||
-        el.getAttribute("property") ||
-        el.getAttribute("http-equiv") ||
-        el.getAttribute("charset") ||
-        `meta-${index}`
-      const content =
-        el.getAttribute("content") || el.getAttribute("charset") || ""
+      const name = el.getAttribute("name") || el.getAttribute("property") || el.getAttribute("http-equiv") || el.getAttribute("charset") || `meta-${index}`
+      const content = el.getAttribute("content") || el.getAttribute("charset") || ""
 
       rawTags.push({
         id: `meta-${index}-${name}`,
@@ -124,20 +99,18 @@ export function usePageMetadata() {
       })
     })
 
-    head
-      .querySelectorAll('link[rel="canonical"], link[rel*="icon"]')
-      .forEach((el, index) => {
-        const rel = el.getAttribute("rel") || "link"
-        const href = el.getAttribute("href") || ""
+    head.querySelectorAll('link[rel="canonical"], link[rel*="icon"]').forEach((el, index) => {
+      const rel = el.getAttribute("rel") || "link"
+      const href = el.getAttribute("href") || ""
 
-        rawTags.push({
-          id: `link-${index}-${rel}`,
-          tag: "link",
-          key: `link[rel="${rel}"]`,
-          value: href,
-          rawHtml: el.outerHTML,
-        })
+      rawTags.push({
+        id: `link-${index}-${rel}`,
+        tag: "link",
+        key: `link[rel="${rel}"]`,
+        value: href,
+        rawHtml: el.outerHTML,
       })
+    })
 
     setMetadata({
       url: window.location.href,
@@ -204,8 +177,7 @@ export function usePageMetadata() {
       label: "Page Title",
       status: "fail",
       message: "Missing <title> tag.",
-      recommendation:
-        "Define 'title' in your route's metadata or generateMetadata().",
+      recommendation: "Define 'title' in your route's metadata or generateMetadata().",
     })
   } else if (metadata.title.length < 15) {
     diagnostics.push({
@@ -222,8 +194,7 @@ export function usePageMetadata() {
       label: "Page Title",
       status: "warn",
       message: `Title may be truncated (${metadata.title.length} chars).`,
-      recommendation:
-        "Google typically truncates titles over 60 characters on desktop.",
+      recommendation: "Google typically truncates titles over 60 characters on desktop.",
       value: metadata.title,
     })
   } else {
@@ -243,8 +214,7 @@ export function usePageMetadata() {
       label: "Meta Description",
       status: "fail",
       message: "Missing meta description.",
-      recommendation:
-        "Add 'description' in metadata. Platforms will show an empty snippet or fall back to page body.",
+      recommendation: "Add 'description' in metadata. Platforms will show an empty snippet or fall back to page body.",
     })
   } else if (metadata.description.length < 50) {
     diagnostics.push({
@@ -252,8 +222,7 @@ export function usePageMetadata() {
       label: "Meta Description",
       status: "warn",
       message: `Description is brief (${metadata.description.length} chars).`,
-      recommendation:
-        "Aim for 50–160 characters for complete search snippets and Discord previews.",
+      recommendation: "Aim for 50–160 characters for complete search snippets and Discord previews.",
       value: metadata.description,
     })
   } else if (metadata.description.length > 160) {
@@ -262,8 +231,7 @@ export function usePageMetadata() {
       label: "Meta Description",
       status: "warn",
       message: `Description may truncate (${metadata.description.length} chars).`,
-      recommendation:
-        "Google search snippets typically truncate around 155–160 characters.",
+      recommendation: "Google search snippets typically truncate around 155–160 characters.",
       value: metadata.description,
     })
   } else {
@@ -283,13 +251,10 @@ export function usePageMetadata() {
       label: "Open Graph Image",
       status: "warn",
       message: "Missing og:image tag.",
-      recommendation:
-        "Discord, Twitter, and LinkedIn will not display rich image preview cards without og:image.",
+      recommendation: "Discord, Twitter, and LinkedIn will not display rich image preview cards without og:image.",
     })
   } else {
-    const isRelative =
-      metadata.openGraph.image.startsWith("/") ||
-      !metadata.openGraph.image.startsWith("http")
+    const isRelative = metadata.openGraph.image.startsWith("/") || !metadata.openGraph.image.startsWith("http")
 
     if (isRelative) {
       diagnostics.push({
@@ -297,8 +262,7 @@ export function usePageMetadata() {
         label: "Open Graph Image",
         status: "warn",
         message: "Relative image URL detected.",
-        recommendation:
-          "Social bots require absolute URLs (https://...). Configure 'metadataBase' in your root layout.",
+        recommendation: "Social bots require absolute URLs (https://...). Configure 'metadataBase' in your root layout.",
         value: metadata.openGraph.image,
       })
     } else {
@@ -319,8 +283,7 @@ export function usePageMetadata() {
       label: "Twitter Card",
       status: "warn",
       message: "twitter:card is not explicitly specified.",
-      recommendation:
-        "Set 'twitter: { card: \"summary_large_image\" }' in metadata for full-width preview banners on X.",
+      recommendation: "Set 'twitter: { card: \"summary_large_image\" }' in metadata for full-width preview banners on X.",
     })
   } else {
     diagnostics.push({
@@ -339,8 +302,7 @@ export function usePageMetadata() {
       label: "Canonical URL",
       status: "info",
       message: "No canonical link specified; using current URL.",
-      recommendation:
-        "Set 'alternates: { canonical: ... }' to prevent duplicate content indexing.",
+      recommendation: "Set 'alternates: { canonical: ... }' to prevent duplicate content indexing.",
     })
   } else {
     diagnostics.push({
@@ -353,9 +315,7 @@ export function usePageMetadata() {
   }
 
   const passCount = diagnostics.filter((d) => d.status === "pass").length
-  const warnCount = diagnostics.filter(
-    (d) => d.status === "warn" || d.status === "fail"
-  ).length
+  const warnCount = diagnostics.filter((d) => d.status === "warn" || d.status === "fail").length
 
   return {
     metadata,

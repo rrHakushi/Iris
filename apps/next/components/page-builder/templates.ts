@@ -4,8 +4,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
   {
     id: "docs-guide",
     name: "Getting Started Guide",
-    description:
-      "Standard documentation article with callouts, code blocks, and steps",
+    description: "Standard documentation article with callouts, code blocks, and steps",
     icon: "IconBook",
     schema: {
       title: "Getting Started with IRIS",
@@ -146,8 +145,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
   {
     id: "api-reference",
     name: "API Reference",
-    description:
-      "Endpoint documentation with method badges, parameter table, and code blocks",
+    description: "Endpoint documentation with method badges, parameter table, and code blocks",
     icon: "IconCode",
     schema: {
       title: "User Profile API Reference",
@@ -168,8 +166,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                   {
                     type: "code",
                     props: {
-                      className:
-                        "font-mono text-sm px-2 py-0.5 rounded bg-muted font-bold",
+                      className: "font-mono text-sm px-2 py-0.5 rounded bg-muted font-bold",
                     },
                     text: "/api/v1/users/me",
                   },
@@ -228,8 +225,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                           {
                             type: "TableCell",
                             props: {
-                              className:
-                                "font-mono text-xs text-muted-foreground",
+                              className: "font-mono text-xs text-muted-foreground",
                             },
                             text: "string",
                           },
@@ -292,16 +288,14 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
               {
                 type: "h1",
                 props: {
-                  className:
-                    "text-3xl md:text-4xl font-extrabold tracking-tight",
+                  className: "text-3xl md:text-4xl font-extrabold tracking-tight",
                 },
                 text: "Built for Clean, Beautiful Docs",
               },
               {
                 type: "p",
                 props: {
-                  className:
-                    "text-base text-muted-foreground max-w-xl mx-auto leading-relaxed",
+                  className: "text-base text-muted-foreground max-w-xl mx-auto leading-relaxed",
                 },
                 text: "Modular UI components, markdown support, code blocks, and callouts designed for readability.",
               },
@@ -320,8 +314,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                       {
                         type: "div",
                         props: {
-                          className:
-                            "p-2.5 rounded-xl bg-primary/10 text-primary w-fit mb-2",
+                          className: "p-2.5 rounded-xl bg-primary/10 text-primary w-fit mb-2",
                         },
                         children: [
                           {
@@ -353,8 +346,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                       {
                         type: "div",
                         props: {
-                          className:
-                            "p-2.5 rounded-xl bg-primary/10 text-primary w-fit mb-2",
+                          className: "p-2.5 rounded-xl bg-primary/10 text-primary w-fit mb-2",
                         },
                         children: [
                           {
@@ -386,8 +378,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
                       {
                         type: "div",
                         props: {
-                          className:
-                            "p-2.5 rounded-xl bg-primary/10 text-primary w-fit mb-2",
+                          className: "p-2.5 rounded-xl bg-primary/10 text-primary w-fit mb-2",
                         },
                         children: [
                           {

@@ -56,127 +56,55 @@ export const BOOKMARK_ICON_OPTIONS: BookmarkIconOption[] = [
     id: "app:eleuthia",
     label: "Eleuthia",
     type: "app",
-    customRender: (className = "size-4") => (
-      <Image
-        src="/icons/eleuthia.png"
-        alt="Eleuthia"
-        width={24}
-        height={24}
-        className={`${className} rounded-full object-contain`}
-      />
-    ),
+    customRender: (className = "size-4") => <Image src="/icons/eleuthia.png" alt="Eleuthia" width={24} height={24} className={`${className} rounded-full object-contain`} />,
   },
   {
     id: "app:borealis",
     label: "Borealis",
     type: "app",
-    customRender: (className = "size-4") => (
-      <Image
-        src="/icons/borealis.png"
-        alt="Borealis"
-        width={24}
-        height={24}
-        className={`${className} rounded-full object-contain`}
-      />
-    ),
+    customRender: (className = "size-4") => <Image src="/icons/borealis.png" alt="Borealis" width={24} height={24} className={`${className} rounded-full object-contain`} />,
   },
   {
     id: "app:akaromi",
     label: "Akaromi",
     type: "app",
-    customRender: (className = "size-4") => (
-      <Image
-        src="/icons/akaromi.png"
-        alt="Akaromi"
-        width={24}
-        height={24}
-        className={`${className} rounded-full object-contain`}
-      />
-    ),
+    customRender: (className = "size-4") => <Image src="/icons/akaromi.png" alt="Akaromi" width={24} height={24} className={`${className} rounded-full object-contain`} />,
   },
   {
     id: "app:kiroshi",
     label: "Kiroshi",
     type: "app",
-    customRender: (className = "size-4") => (
-      <Image
-        src="/icons/kiroshi.png"
-        alt="Kiroshi"
-        width={24}
-        height={24}
-        className={`${className} rounded-full object-contain`}
-      />
-    ),
+    customRender: (className = "size-4") => <Image src="/icons/kiroshi.png" alt="Kiroshi" width={24} height={24} className={`${className} rounded-full object-contain`} />,
   },
   {
     id: "app:tesseract",
     label: "Tesseract",
     type: "app",
-    customRender: (className = "size-4") => (
-      <Image
-        src="/icons/tesseract.png"
-        alt="Tesseract"
-        width={24}
-        height={24}
-        className={`${className} rounded-full object-contain`}
-      />
-    ),
+    customRender: (className = "size-4") => <Image src="/icons/tesseract.png" alt="Tesseract" width={24} height={24} className={`${className} rounded-full object-contain`} />,
   },
   {
     id: "app:iris-cloud",
     label: "IRIS Cloud",
     type: "app",
-    customRender: (className = "size-4") => (
-      <Image
-        src="/icons/amadeus.png"
-        alt="IRIS Cloud"
-        width={24}
-        height={24}
-        className={`${className} rounded-full object-contain`}
-      />
-    ),
+    customRender: (className = "size-4") => <Image src="/icons/amadeus.png" alt="IRIS Cloud" width={24} height={24} className={`${className} rounded-full object-contain`} />,
   },
   {
     id: "app:iris-mail",
     label: "IRIS Mail",
     type: "app",
-    customRender: (className = "size-4") => (
-      <Image
-        src="/icons/astra.png"
-        alt="IRIS Mail"
-        width={24}
-        height={24}
-        className={`${className} rounded-full object-contain`}
-      />
-    ),
+    customRender: (className = "size-4") => <Image src="/icons/astra.png" alt="IRIS Mail" width={24} height={24} className={`${className} rounded-full object-contain`} />,
   },
   {
     id: "app:iris-messages",
     label: "IRIS Messages",
     type: "app",
-    customRender: (className = "size-4") => (
-      <Image
-        src="/icons/spica.png"
-        alt="IRIS Messages"
-        width={24}
-        height={24}
-        className={`${className} rounded-full object-contain`}
-      />
-    ),
+    customRender: (className = "size-4") => <Image src="/icons/spica.png" alt="IRIS Messages" width={24} height={24} className={`${className} rounded-full object-contain`} />,
   },
   {
     id: "app:iris-docs",
     label: "IRIS Docs",
     type: "app",
-    customRender: (className = "size-4") => (
-      <Image
-        src="/icons/reliquary.png"
-        alt="IRIS Docs"
-        width={24}
-        height={24}
-        className={`${className} rounded-full object-contain`}
-      />
-    ),
+    customRender: (className = "size-4") => <Image src="/icons/reliquary.png" alt="IRIS Docs" width={24} height={24} className={`${className} rounded-full object-contain`} />,
   },
   { id: "bookmark", label: "Bookmark", type: "tabler", icon: IconBookmark },
   { id: "star", label: "Star", type: "tabler", icon: IconStar },
@@ -217,20 +145,15 @@ export const BOOKMARK_ICON_OPTIONS: BookmarkIconOption[] = [
   { id: "link", label: "Link", type: "tabler", icon: IconLink },
 ]
 
-export const BOOKMARK_ICONS_MAP: Record<string, BookmarkIconOption> =
-  BOOKMARK_ICON_OPTIONS.reduce(
-    (acc, opt) => {
-      acc[opt.id] = opt
-      return acc
-    },
-    {} as Record<string, BookmarkIconOption>
-  )
+export const BOOKMARK_ICONS_MAP: Record<string, BookmarkIconOption> = BOOKMARK_ICON_OPTIONS.reduce(
+  (acc, opt) => {
+    acc[opt.id] = opt
+    return acc
+  },
+  {} as Record<string, BookmarkIconOption>
+)
 
-export function renderBookmarkIcon(
-  iconId?: string | null,
-  className = "size-5",
-  style?: React.CSSProperties
-): React.JSX.Element {
+export function renderBookmarkIcon(iconId?: string | null, className = "size-5", style?: React.CSSProperties): React.JSX.Element {
   if (!iconId) {
     return <IconBookmark className={className} style={style} />
   }

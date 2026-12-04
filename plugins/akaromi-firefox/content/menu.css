@@ -21,9 +21,7 @@
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.7),
     0 0 0 1px rgba(255, 255, 255, 0.05) !important;
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    "Courier New", monospace !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
   color: #fafafa !important;
   font-size: 13px !important;
   overflow: hidden !important;
@@ -451,9 +449,7 @@ svg.akaromi-sub-chevron {
   border-radius: 9999px !important;
   padding: 8px 18px !important;
   color: #fafafa !important;
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    "Courier New", monospace !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
   font-size: 13px !important;
   font-weight: 500 !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
@@ -498,8 +494,7 @@ svg.akaromi-sub-chevron {
   background: oklch(0.09 0.003 285.885) !important;
   color: #38bdf8 !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
   font-size: 11px !important;
   font-weight: 600 !important;
   padding: 2px 6px !important;
@@ -527,9 +522,7 @@ svg.akaromi-sub-chevron {
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    "Courier New", monospace !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
   color: #fafafa !important;
   user-select: none !important;
   -webkit-user-select: none !important;
@@ -630,8 +623,7 @@ svg.akaromi-sub-chevron {
 }
 
 .iris-totp-widget-code {
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
   font-size: 20px !important;
   font-weight: 700 !important;
   letter-spacing: 0.12em !important;

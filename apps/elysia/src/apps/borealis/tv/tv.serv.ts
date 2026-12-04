@@ -1,9 +1,4 @@
-import {
-  PAGINATION,
-  BOREALIS_LIMITS,
-  BOREALIS_SIMILARITY,
-  CACHE_TTL,
-} from "../constants"
+import { PAGINATION, BOREALIS_LIMITS, BOREALIS_SIMILARITY, CACHE_TTL } from "../constants"
 import { BaseBorealisMediaService } from "../_shared/base-media.serv"
 import { prisma, countOf, or, and, toDate } from "@NamelessLiberty/db"
 import type { MediaType } from "@NamelessLiberty/db"
@@ -12,13 +7,7 @@ import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { MediaQueueManager } from "../sync/media.queue"
 import { fetchMediaRelations } from "../_shared/media-relations.helper"
 import { MediaEntitySyncer } from "../sync/media-entity.syncer"
-import {
-  fetchTopCharacters,
-  pick,
-  flattenGenres,
-  flattenTags,
-  imageSource,
-} from "../_shared/media-overview.helper"
+import { fetchTopCharacters, pick, flattenGenres, flattenTags, imageSource } from "../_shared/media-overview.helper"
 import { cache } from "../../../core/utils/cache"
 
 export interface TvCatalogQuery {
@@ -33,14 +22,7 @@ export interface TvCatalogQuery {
   years?: string
   country?: string
   networks?: string
-  sortBy?:
-    | "popularity"
-    | "score"
-    | "title"
-    | "releaseDate"
-    | "trending"
-    | "favorites"
-    | "updatedAt"
+  sortBy?: "popularity" | "score" | "title" | "releaseDate" | "trending" | "favorites" | "updatedAt"
   sortOrder?: "asc" | "desc"
 }
 
@@ -53,10 +35,7 @@ function parseList(val?: unknown): string[] {
 }
 
 export class BorealisTvServ extends BaseBorealisMediaService {
-  private static buildCatalogFilterQuery(
-    query: TvCatalogQuery | undefined,
-    sortOrder: string
-  ) {
+  private static buildCatalogFilterQuery(query: TvCatalogQuery | undefined, sortOrder: string) {
     const search = query?.search?.trim()
     const genres = parseList(query?.genres)
     const tags = parseList(query?.tags)
@@ -69,46 +48,28 @@ export class BorealisTvServ extends BaseBorealisMediaService {
 
     let q = prisma.orm.public.Tv
     if (search) {
-      q = q.where((m) =>
-        or(
-          m.titlePrimary.ilike(`%${search}%`),
-          m.titleSecondary.ilike(`%${search}%`),
-          m.titleNative.ilike(`%${search}%`)
-        )
-      )
+      q = q.where((m) => or(m.titlePrimary.ilike(`%${search}%`), m.titleSecondary.ilike(`%${search}%`), m.titleNative.ilike(`%${search}%`)))
     }
     if (genres.length > 0) {
-      q = q.where((m) =>
-        m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))
-      )
+      q = q.where((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres))))
     }
     if (tags.length > 0) {
-      q = q.where((m) =>
-        m.tags.some((t) => t.tag.some((te) => te.name.in(tags)))
-      )
+      q = q.where((m) => m.tags.some((t) => t.tag.some((te) => te.name.in(tags))))
     }
     if (formats.length > 0) {
-      q = q.where((m) =>
-        m.showType.in(formats as Parameters<typeof m.showType.in>[0])
-      )
+      q = q.where((m) => m.showType.in(formats as Parameters<typeof m.showType.in>[0]))
     }
     if (statuses.length > 0) {
-      q = q.where((m) =>
-        m.status.in(statuses as Parameters<typeof m.status.in>[0])
-      )
+      q = q.where((m) => m.status.in(statuses as Parameters<typeof m.status.in>[0]))
     }
     if (years.length > 0) {
       q = q.where((m) => m.firstAiredYear.in(years))
     }
     if (networks.length > 0) {
-      q = q.where((m) =>
-        m.studios.some((s) => s.studio.some((st) => st.name.in(networks)))
-      )
+      q = q.where((m) => m.studios.some((s) => s.studio.some((st) => st.name.in(networks))))
     }
     if (query?.cursor) {
-      q = q.where((m) =>
-        sortOrder === "asc" ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)
-      )
+      q = q.where((m) => (sortOrder === "asc" ? m.id.gt(query.cursor!) : m.id.lt(query.cursor!)))
     }
     return q
   }
@@ -140,63 +101,28 @@ export class BorealisTvServ extends BaseBorealisMediaService {
     return items
   }
 
-  private static orderCatalogQuery(
-    q: ReturnType<typeof BorealisTvServ.buildCatalogFilterQuery>,
-    sortBy: string,
-    sortOrder: "asc" | "desc"
-  ) {
+  private static orderCatalogQuery(q: ReturnType<typeof BorealisTvServ.buildCatalogFilterQuery>, sortBy: string, sortOrder: "asc" | "desc") {
     if (sortBy === "score") {
-      return q.orderBy([
-        (x) =>
-          sortOrder === "asc"
-            ? x.averageScore.asc({ nulls: "last" })
-            : x.averageScore.desc({ nulls: "last" }),
-        (x) => x.id.asc(),
-      ])
+      return q.orderBy([(x) => (sortOrder === "asc" ? x.averageScore.asc({ nulls: "last" }) : x.averageScore.desc({ nulls: "last" })), (x) => x.id.asc()])
     }
     if (sortBy === "title") {
-      return q.orderBy([
-        (x) =>
-          sortOrder === "asc" ? x.titlePrimary.asc() : x.titlePrimary.desc(),
-        (x) => x.id.asc(),
-      ])
+      return q.orderBy([(x) => (sortOrder === "asc" ? x.titlePrimary.asc() : x.titlePrimary.desc()), (x) => x.id.asc()])
     }
     if (sortBy === "releaseDate") {
-      return q.orderBy([
-        (x) =>
-          sortOrder === "asc"
-            ? x.firstAiredYear.asc({ nulls: "last" })
-            : x.firstAiredYear.desc({ nulls: "last" }),
-        (x) => x.id.asc(),
-      ])
+      return q.orderBy([(x) => (sortOrder === "asc" ? x.firstAiredYear.asc({ nulls: "last" }) : x.firstAiredYear.desc({ nulls: "last" })), (x) => x.id.asc()])
     }
     if (sortBy === "trending" || sortBy === "favorites") {
-      return q.orderBy([
-        (x) => (sortOrder === "asc" ? x.favorites.asc() : x.favorites.desc()),
-        (x) => x.id.asc(),
-      ])
+      return q.orderBy([(x) => (sortOrder === "asc" ? x.favorites.asc() : x.favorites.desc()), (x) => x.id.asc()])
     }
     if (sortBy === "updatedAt") {
-      return q.orderBy([
-        (x) => (sortOrder === "asc" ? x.updatedAt.asc() : x.updatedAt.desc()),
-        (x) => x.id.asc(),
-      ])
+      return q.orderBy([(x) => (sortOrder === "asc" ? x.updatedAt.asc() : x.updatedAt.desc()), (x) => x.id.asc()])
     }
-    return q.orderBy([
-      (x) => (sortOrder === "asc" ? x.popularity.asc() : x.popularity.desc()),
-      (x) => x.id.asc(),
-    ])
+    return q.orderBy([(x) => (sortOrder === "asc" ? x.popularity.asc() : x.popularity.desc()), (x) => x.id.asc()])
   }
 
   public static async getCatalog(query?: TvCatalogQuery) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(
-      1,
-      Math.min(
-        PAGINATION.MAX_LIMIT,
-        Number(query?.limit ?? BOREALIS_LIMITS.DEFAULT_LIST)
-      )
-    )
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query?.limit ?? BOREALIS_LIMITS.DEFAULT_LIST)))
     const skip = query?.cursor ? 0 : (page - 1) * limit
 
     const sortBy = query?.sortBy ?? "popularity"
@@ -209,32 +135,10 @@ export class BorealisTvServ extends BaseBorealisMediaService {
       itemsQ
         .offset(skip)
         .limit(limit)
-        .select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "description",
-          "showType",
-          "status",
-          "firstAiredYear",
-          "episodeCount",
-          "seasonCount",
-          "averageScore",
-          "popularity",
-          "favorites"
-        )
-        .include("genres", (g) =>
-          g.include("genre", (ge) => ge.select("id", "name"))
-        )
-        .include("tags", (t) =>
-          t.include("tag", (te) => te.select("id", "name"))
-        )
-        .include("studios", (st) =>
-          st.include("studio", (s) => s.select("id", "name"))
-        )
+        .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "description", "showType", "status", "firstAiredYear", "episodeCount", "seasonCount", "averageScore", "popularity", "favorites")
+        .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
+        .include("tags", (t) => t.include("tag", (te) => te.select("id", "name")))
+        .include("studios", (st) => st.include("studio", (s) => s.select("id", "name")))
         .all(),
     ])
 
@@ -280,15 +184,9 @@ export class BorealisTvServ extends BaseBorealisMediaService {
 
         return {
           success: true,
-          statuses: statuses
-            .filter((r) => r.status !== null)
-            .map((r) => ({ value: r.status as string, count: r.count })),
-          formats: formats
-            .filter((r) => r.showType !== null)
-            .map((r) => ({ value: r.showType as string, count: r.count })),
-          genres: allGenres
-            .map((g) => ({ value: g.name, count: g.tv ?? 0 }))
-            .filter((g) => g.count > 0),
+          statuses: statuses.filter((r) => r.status !== null).map((r) => ({ value: r.status as string, count: r.count })),
+          formats: formats.filter((r) => r.showType !== null).map((r) => ({ value: r.showType as string, count: r.count })),
+          genres: allGenres.map((g) => ({ value: g.name, count: g.tv ?? 0 })).filter((g) => g.count > 0),
           tags: [],
           years: years
             .filter((r) => r.firstAiredYear !== null)
@@ -303,15 +201,9 @@ export class BorealisTvServ extends BaseBorealisMediaService {
   public static async getById(id: number) {
     const load = () =>
       prisma.orm.public.Tv.where({ id })
-        .include("genres", (g) =>
-          g.include("genre", (ge) => ge.select("id", "name"))
-        )
-        .include("tags", (t) =>
-          t.include("tag", (te) => te.select("id", "name"))
-        )
-        .include("studios", (st) =>
-          st.include("studio", (s) => s.select("id", "name"))
-        )
+        .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
+        .include("tags", (t) => t.include("tag", (te) => te.select("id", "name")))
+        .include("studios", (st) => st.include("studio", (s) => s.select("id", "name")))
         .first()
 
     let tv = await load()
@@ -378,17 +270,13 @@ export class BorealisTvServ extends BaseBorealisMediaService {
         sources: t.sources ?? null,
         genres: flattenGenres(t.genres),
         tags: flattenTags(t.tags),
-        studios: (t.studios || [])
-          .filter((s) => Boolean(s.studio))
-          .map((s) => s.studio!),
+        studios: (t.studios || []).filter((s) => Boolean(s.studio)).map((s) => s.studio!),
         characters,
       },
     }
   }
   public static async refresh(id: number) {
-    const tv = await prisma.orm.public.Tv.where({ id })
-      .select("id", "tvDBId", "titlePrimary")
-      .first()
+    const tv = await prisma.orm.public.Tv.where({ id }).select("id", "tvDBId", "titlePrimary").first()
     if (!tv) {
       throw new NotFound(`TV show with ID ${id} not found`)
     }
@@ -423,9 +311,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
       const { genres, tags, ...rest } = candidate
       return {
         ...rest,
-        genres: (genres || [])
-          .filter((g) => Boolean(g.genre))
-          .map((g) => g.genre!),
+        genres: (genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!),
         tags: (tags || []).filter((t) => Boolean(t.tag)).map((t) => t.tag!),
       }
     })
@@ -450,41 +336,22 @@ export class BorealisTvServ extends BaseBorealisMediaService {
       genres: Array<{ id: number; name: string }>
       tags: Array<{ id: number; name: string }>
     },
-  >(
-    candidates: T[],
-    sourceGenreIds: Set<number>,
-    sourceTagIds: Set<number>,
-    sourceFormat?: string | null
-  ) {
+  >(candidates: T[], sourceGenreIds: Set<number>, sourceTagIds: Set<number>, sourceFormat?: string | null) {
     return candidates.map((candidate) => {
       let similarityScore = 0
       const candGenreIds = new Set(candidate.genres.map((g) => g.id))
-      const genreIntersection = Array.from(sourceGenreIds).filter((gid) =>
-        candGenreIds.has(gid)
-      )
+      const genreIntersection = Array.from(sourceGenreIds).filter((gid) => candGenreIds.has(gid))
       const genreUnion = new Set([...sourceGenreIds, ...candGenreIds])
       if (genreUnion.size > 0 && genreIntersection.length > 0) {
-        similarityScore += Math.round(
-          (genreIntersection.length / genreUnion.size) *
-            BOREALIS_SIMILARITY.GENRE_WEIGHT
-        )
+        similarityScore += Math.round((genreIntersection.length / genreUnion.size) * BOREALIS_SIMILARITY.GENRE_WEIGHT)
       }
       const candTagIds = new Set(candidate.tags.map((t) => t.id))
-      const tagIntersection = Array.from(sourceTagIds).filter((tid) =>
-        candTagIds.has(tid)
-      )
+      const tagIntersection = Array.from(sourceTagIds).filter((tid) => candTagIds.has(tid))
       const tagUnion = new Set([...sourceTagIds, ...candTagIds])
       if (tagUnion.size > 0 && tagIntersection.length > 0) {
-        similarityScore += Math.round(
-          (tagIntersection.length / tagUnion.size) *
-            BOREALIS_SIMILARITY.TAG_WEIGHT
-        )
+        similarityScore += Math.round((tagIntersection.length / tagUnion.size) * BOREALIS_SIMILARITY.TAG_WEIGHT)
       }
-      if (
-        candidate.format &&
-        sourceFormat &&
-        String(candidate.format) === sourceFormat
-      ) {
+      if (candidate.format && sourceFormat && String(candidate.format) === sourceFormat) {
         similarityScore += BOREALIS_SIMILARITY.FORMAT_BONUS
       }
       return {
@@ -522,14 +389,9 @@ export class BorealisTvServ extends BaseBorealisMediaService {
     return items
   }
 
-  public static async getSimilar(
-    id: number,
-    limit: number = BOREALIS_LIMITS.SIMILAR_DEFAULT
-  ) {
+  public static async getSimilar(id: number, limit: number = BOREALIS_LIMITS.SIMILAR_DEFAULT) {
     const source = await prisma.orm.public.Tv.where({ id })
-      .include("genres", (g) =>
-        g.include("genre", (ge) => ge.select("id", "name"))
-      )
+      .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       .include("tags", (t) => t.include("tag", (te) => te.select("id", "name")))
       .first()
 
@@ -537,12 +399,8 @@ export class BorealisTvServ extends BaseBorealisMediaService {
       throw new NotFound(`TV show with ID ${id} not found`)
     }
 
-    const sourceGenres = (source.genres || [])
-      .filter((g) => Boolean(g.genre))
-      .map((g) => g.genre!)
-    const sourceTags = (source.tags || [])
-      .filter((t) => Boolean(t.tag))
-      .map((t) => t.tag!)
+    const sourceGenres = (source.genres || []).filter((g) => Boolean(g.genre)).map((g) => g.genre!)
+    const sourceTags = (source.tags || []).filter((t) => Boolean(t.tag)).map((t) => t.tag!)
     const sourceGenreIds = new Set(sourceGenres.map((g) => g.id))
     const sourceTagIds = new Set(sourceTags.map((t) => t.id))
 
@@ -551,9 +409,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
       candidatesQ = candidatesQ.where((m) => {
         const conds: ReturnType<typeof m.id.neq>[] = []
         if (sourceGenreIds.size > 0) {
-          conds.push(
-            m.genres.some((g) => g.genreId.in(Array.from(sourceGenreIds)))
-          )
+          conds.push(m.genres.some((g) => g.genreId.in(Array.from(sourceGenreIds))))
         }
         if (sourceTagIds.size > 0) {
           conds.push(m.tags.some((t) => t.tagId.in(Array.from(sourceTagIds))))
@@ -565,9 +421,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
 
     const rawCandidates = await candidatesQ
       .limit(BOREALIS_LIMITS.SIMILAR_CANDIDATES)
-      .include("genres", (g) =>
-        g.include("genre", (ge) => ge.select("id", "name"))
-      )
+      .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       .include("tags", (t) => t.include("tag", (te) => te.select("id", "name")))
       .all()
 
@@ -576,32 +430,18 @@ export class BorealisTvServ extends BaseBorealisMediaService {
     const scored = candidates.map((candidate) => {
       let similarityScore = 0
       const candGenreIds = new Set(candidate.genres.map((g) => g.id))
-      const genreIntersection = Array.from(sourceGenreIds).filter((gid) =>
-        candGenreIds.has(gid)
-      )
+      const genreIntersection = Array.from(sourceGenreIds).filter((gid) => candGenreIds.has(gid))
       const genreUnion = new Set([...sourceGenreIds, ...candGenreIds])
       if (genreUnion.size > 0 && genreIntersection.length > 0) {
-        similarityScore += Math.round(
-          (genreIntersection.length / genreUnion.size) *
-            BOREALIS_SIMILARITY.GENRE_WEIGHT
-        )
+        similarityScore += Math.round((genreIntersection.length / genreUnion.size) * BOREALIS_SIMILARITY.GENRE_WEIGHT)
       }
       const candTagIds = new Set(candidate.tags.map((t) => t.id))
-      const tagIntersection = Array.from(sourceTagIds).filter((tid) =>
-        candTagIds.has(tid)
-      )
+      const tagIntersection = Array.from(sourceTagIds).filter((tid) => candTagIds.has(tid))
       const tagUnion = new Set([...sourceTagIds, ...candTagIds])
       if (tagUnion.size > 0 && tagIntersection.length > 0) {
-        similarityScore += Math.round(
-          (tagIntersection.length / tagUnion.size) *
-            BOREALIS_SIMILARITY.TAG_WEIGHT
-        )
+        similarityScore += Math.round((tagIntersection.length / tagUnion.size) * BOREALIS_SIMILARITY.TAG_WEIGHT)
       }
-      if (
-        candidate.showType &&
-        source.showType &&
-        candidate.showType === source.showType
-      ) {
+      if (candidate.showType && source.showType && candidate.showType === source.showType) {
         similarityScore += BOREALIS_SIMILARITY.FORMAT_BONUS
       }
 
@@ -649,9 +489,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
   }
 
   public static async getCharacters(id: number) {
-    const raw = await prisma.orm.public.MediaCharacter.where((mc) =>
-      and(mc.mediaType.eq("TV" as MediaType), mc.mediaId.eq(id))
-    )
+    const raw = await prisma.orm.public.MediaCharacter.where((mc) => and(mc.mediaType.eq("TV" as MediaType), mc.mediaId.eq(id)))
       .include("character")
       .include("actor")
       .all()
@@ -692,9 +530,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
   }
 
   public static async getStaff(id: number) {
-    const raw = await prisma.orm.public.MediaStaff.where((ms) =>
-      and(ms.mediaType.eq("TV" as MediaType), ms.mediaId.eq(id))
-    )
+    const raw = await prisma.orm.public.MediaStaff.where((ms) => and(ms.mediaType.eq("TV" as MediaType), ms.mediaId.eq(id)))
       .include("person")
       .all()
 
@@ -727,22 +563,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
       .all()
     return {
       success: true,
-      seasons: seasons.map((s) =>
-        pick(s, [
-          "id",
-          "tvId",
-          "seasonNumber",
-          "titlePrimary",
-          "titleSecondary",
-          "description",
-          "posterImage",
-          "airDateYear",
-          "airDateMonth",
-          "airDateDay",
-          "episodeCount",
-          "trailers",
-        ])
-      ),
+      seasons: seasons.map((s) => pick(s, ["id", "tvId", "seasonNumber", "titlePrimary", "titleSecondary", "description", "posterImage", "airDateYear", "airDateMonth", "airDateDay", "episodeCount", "trailers"])),
     }
   }
 
@@ -753,10 +574,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
     return {
       success: true,
       episodes: [...episodes]
-        .sort(
-          (a, b) =>
-            a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber
-        )
+        .sort((a, b) => a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber)
         .map((e) => ({
           ...pick(e, [
             "id",
@@ -802,19 +620,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
   }
 
   public static async getStats(id: number) {
-    const tv = await prisma.orm.public.Tv.where({ id })
-      .select(
-        "averageScore",
-        "favorites",
-        "popularity",
-        "scoreDistribution",
-        "statusDistribution",
-        "imdbRating",
-        "imdbVotes",
-        "tvmazeRating",
-        "rottenTomatoesScore"
-      )
-      .first()
+    const tv = await prisma.orm.public.Tv.where({ id }).select("averageScore", "favorites", "popularity", "scoreDistribution", "statusDistribution", "imdbRating", "imdbVotes", "tvmazeRating", "rottenTomatoesScore").first()
     if (!tv) throw new NotFound(`TV show with ID ${id} not found`)
     return {
       success: true,
@@ -824,12 +630,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
         popularity: tv.popularity ?? 0,
         scoreDistribution: tv.scoreDistribution ?? {},
         statusDistribution: tv.statusDistribution ?? {},
-        ...pick(tv, [
-          "imdbRating",
-          "imdbVotes",
-          "tvmazeRating",
-          "rottenTomatoesScore",
-        ]),
+        ...pick(tv, ["imdbRating", "imdbVotes", "tvmazeRating", "rottenTomatoesScore"]),
       },
     }
   }
@@ -845,9 +646,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
     const friendIds = userFriends.map((f) => f.friendId)
     if (friendIds.length === 0) return { success: true, friends: [] }
 
-    const rawEntries = await prisma.orm.public.TvList.where((l) =>
-      and(l.tvId.eq(id), l.private.eq(false), l.userId.in(friendIds))
-    )
+    const rawEntries = await prisma.orm.public.TvList.where((l) => and(l.tvId.eq(id), l.private.eq(false), l.userId.in(friendIds)))
       .include("user", (u) => u.select("id", "username", "customization"))
       .all()
 
@@ -878,27 +677,16 @@ export class BorealisTvServ extends BaseBorealisMediaService {
     return { success: true, friends }
   }
 
-  public static async getPeople(
-    id: number,
-    query?: { page?: number; limit?: number; status?: string }
-  ) {
+  public static async getPeople(id: number, query?: { page?: number; limit?: number; status?: string }) {
     const page = Math.max(1, Number(query?.page ?? 1))
-    const limit = Math.max(
-      1,
-      Math.min(
-        PAGINATION.MAX_LIMIT,
-        Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
-      )
-    )
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)))
     const skip = (page - 1) * limit
     const filterStatus = query?.status?.toUpperCase()?.trim()
 
     let q = prisma.orm.public.TvList.where({ tvId: id, private: false })
     if (filterStatus) {
       q = q.where({
-        status: filterStatus as Parameters<
-          typeof prisma.orm.public.TvList.create
-        >[0]["status"],
+        status: filterStatus as Parameters<typeof prisma.orm.public.TvList.create>[0]["status"],
       })
     }
 
@@ -950,9 +738,7 @@ export class BorealisTvServ extends BaseBorealisMediaService {
   }
 
   public static async getRecommendations(id: number) {
-    const recs = await prisma.orm.public.MediaRecommendation.where((r) =>
-      and(r.sourceType.eq("TV" as MediaType), r.sourceId.eq(id))
-    )
+    const recs = await prisma.orm.public.MediaRecommendation.where((r) => and(r.sourceType.eq("TV" as MediaType), r.sourceId.eq(id)))
       .include("user", (u) => u.select("id", "username", "customization"))
       .orderBy((r) => r.score.desc())
       .all()

@@ -1,43 +1,17 @@
 "use client"
 
 import React, { useState, useMemo } from "react"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Switch } from "@workspace/ui/components/switch"
 import { Badge } from "@workspace/ui/components/badge"
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconSearch,
-  IconX,
-  IconCheck,
-  IconDeviceTv,
-  IconBook,
-  IconMovie,
-  IconDeviceGamepad2,
-  IconHeadphones,
-  IconPlaylist,
-  IconCloudDownload,
-  IconFilter,
-} from "@tabler/icons-react"
+import { IconSearch, IconX, IconCheck, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad2, IconHeadphones, IconPlaylist, IconCloudDownload, IconFilter } from "@tabler/icons-react"
 
 export interface ImportItemPayload {
-  mediaType:
-    | "anime"
-    | "manga"
-    | "tv"
-    | "movie"
-    | "game"
-    | "book"
-    | "music"
-    | "custom_lists"
+  mediaType: "anime" | "manga" | "tv" | "movie" | "game" | "book" | "music" | "custom_lists"
   title: string
   externalIds: {
     anilistId?: number | null
@@ -77,17 +51,11 @@ interface ImportItemSelectionDialogProps {
   onOpenChange: (open: boolean) => void
   sourceName: string
   items: ImportItemPayload[]
-  onConfirmImport: (
-    selectedItems: ImportItemPayload[],
-    skipExisting: boolean
-  ) => Promise<void>
+  onConfirmImport: (selectedItems: ImportItemPayload[], skipExisting: boolean) => Promise<void>
   isSubmitting?: boolean
 }
 
-const TYPE_ICONS: Record<
-  string,
-  React.ComponentType<{ className?: string }>
-> = {
+const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   anime: IconDeviceTv,
   manga: IconBook,
   tv: IconDeviceTv,
@@ -109,18 +77,9 @@ const TYPE_LABELS: Record<string, string> = {
   custom_lists: "Custom List",
 }
 
-export function ImportItemSelectionDialog({
-  open,
-  onOpenChange,
-  sourceName,
-  items,
-  onConfirmImport,
-  isSubmitting = false,
-}: ImportItemSelectionDialogProps): React.JSX.Element {
+export function ImportItemSelectionDialog({ open, onOpenChange, sourceName, items, onConfirmImport, isSubmitting = false }: ImportItemSelectionDialogProps): React.JSX.Element {
   // Selected indices map: Set of indices into `items`
-  const [selectedIndices, setSelectedIndices] = useState<Set<number>>(
-    () => new Set(items.map((_, i) => i))
-  )
+  const [selectedIndices, setSelectedIndices] = useState<Set<number>>(() => new Set(items.map((_, i) => i)))
   const [activeCategory, setActiveCategory] = useState<string>("all")
   const [searchQuery, setSearchQuery] = useState<string>("")
   const [skipExisting, setSkipExisting] = useState<boolean>(false)
@@ -145,9 +104,7 @@ export function ImportItemSelectionDialog({
   }, [items])
 
   const availableCategories = useMemo(() => {
-    return Object.keys(categoryCounts).filter(
-      (k) => k === "all" || (categoryCounts[k] ?? 0) > 0
-    )
+    return Object.keys(categoryCounts).filter((k) => k === "all" || (categoryCounts[k] ?? 0) > 0)
   }, [categoryCounts])
 
   // Filtered items based on activeCategory and searchQuery
@@ -208,27 +165,15 @@ export function ImportItemSelectionDialog({
   }
 
   return (
-    <Dialog
-      isOpen={open}
-      onOpenChange={onOpenChange}
-      className="max-w-2xl sm:max-w-3xl"
-      aria-label="Review & Select Items to Import"
-    >
+    <Dialog isOpen={open} onOpenChange={onOpenChange} className="max-w-2xl sm:max-w-3xl" aria-label="Review & Select Items to Import">
       <div className="flex max-h-[85vh] flex-col gap-4">
         {/* Header */}
         <DialogHeader>
           <div className="flex items-center justify-between pe-6">
             <div>
-              <DialogTitle className="text-base font-bold text-foreground">
-                Review & Select Items to Import
-              </DialogTitle>
+              <DialogTitle className="text-base font-bold text-foreground">Review & Select Items to Import</DialogTitle>
               <DialogDescription className="mt-0.5 text-xs text-muted-foreground">
-                Detected{" "}
-                <span className="font-medium text-foreground">
-                  {items.length} items
-                </span>{" "}
-                from {sourceName}. You can deselect any entries you do not wish
-                to import.
+                Detected <span className="font-medium text-foreground">{items.length} items</span> from {sourceName}. You can deselect any entries you do not wish to import.
               </DialogDescription>
             </div>
           </div>
@@ -249,22 +194,12 @@ export function ImportItemSelectionDialog({
                   type="button"
                   onClick={() => setActiveCategory(cat)}
                   className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium transition-colors ${
-                    isSelected
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    isSelected ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                   <span>{label}</span>
-                  <span
-                    className={`py-0.2 rounded-md px-1.5 text-[10px] ${
-                      isSelected
-                        ? "bg-primary-foreground/20 text-primary-foreground"
-                        : "bg-background text-muted-foreground"
-                    }`}
-                  >
-                    {categoryCounts[cat] || 0}
-                  </span>
+                  <span className={`py-0.2 rounded-md px-1.5 text-[10px] ${isSelected ? "bg-primary-foreground/20 text-primary-foreground" : "bg-background text-muted-foreground"}`}>{categoryCounts[cat] || 0}</span>
                 </button>
               )
             })}
@@ -274,29 +209,15 @@ export function ImportItemSelectionDialog({
           <div className="flex items-center justify-between gap-3">
             <div className="relative flex-1">
               <IconSearch className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search items by title..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 ps-8 pe-8 text-xs"
-              />
+              <Input placeholder="Search items by title..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 ps-8 pe-8 text-xs" />
               {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
+                <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                   <IconX className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggleSelectAllFiltered}
-              className="h-8 shrink-0 text-xs"
-            >
+            <Button variant="outline" size="sm" onClick={toggleSelectAllFiltered} className="h-8 shrink-0 text-xs">
               {areAllFilteredSelected ? "Deselect View" : "Select View"}
             </Button>
           </div>
@@ -306,12 +227,8 @@ export function ImportItemSelectionDialog({
         <div className="flex-1 overflow-y-auto rounded-xl border border-border/60 bg-muted/10 p-2">
           {filteredIndexedItems.length === 0 ? (
             <div className="flex h-48 flex-col items-center justify-center text-center">
-              <p className="text-xs font-medium text-foreground">
-                No items match your filter.
-              </p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
-                Try adjusting your search query or category filter.
-              </p>
+              <p className="text-xs font-medium text-foreground">No items match your filter.</p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">Try adjusting your search query or category filter.</p>
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -341,45 +258,24 @@ export function ImportItemSelectionDialog({
                     key={`${item.mediaType}-${index}`}
                     onClick={() => toggleItem(index)}
                     className={`flex cursor-pointer items-center justify-between rounded-xl border p-2.5 transition-colors ${
-                      isChecked
-                        ? "border-primary/40 bg-primary/5 hover:border-primary/60"
-                        : "border-border/50 bg-card/60 opacity-60 hover:opacity-90"
+                      isChecked ? "border-primary/40 bg-primary/5 hover:border-primary/60" : "border-border/50 bg-card/60 opacity-60 hover:opacity-90"
                     }`}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <Checkbox
-                        isSelected={isChecked}
-                        onChange={() => toggleItem(index)}
-                        aria-label={`Select ${item.title}`}
-                      />
+                      <Checkbox isSelected={isChecked} onChange={() => toggleItem(index)} aria-label={`Select ${item.title}`} />
 
                       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                         <Icon className="h-3.5 w-3.5" />
                       </div>
 
                       <div className="min-w-0 flex-1 text-start">
-                        <p className="truncate text-xs font-medium text-foreground">
-                          {item.title}
-                        </p>
+                        <p className="truncate text-xs font-medium text-foreground">{item.title}</p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground">
-                          <span className="capitalize">
-                            {item.status.toLowerCase().replace(/_/g, " ")}
-                          </span>
-                          {typeof item.progress === "number" && (
-                            <span>• Prog: {item.progress}</span>
-                          )}
-                          {item.score !== null &&
-                            item.score !== undefined &&
-                            item.score > 0 && (
-                              <span className="font-medium text-rose-500 dark:text-rose-400">
-                                ★ {item.score}
-                              </span>
-                            )}
+                          <span className="capitalize">{item.status.toLowerCase().replace(/_/g, " ")}</span>
+                          {typeof item.progress === "number" && <span>• Prog: {item.progress}</span>}
+                          {item.score !== null && item.score !== undefined && item.score > 0 && <span className="font-medium text-rose-500 dark:text-rose-400">★ {item.score}</span>}
                           {primaryId && (
-                            <Badge
-                              variant="outline"
-                              className="px-1 py-0 text-[9px]"
-                            >
+                            <Badge variant="outline" className="px-1 py-0 text-[9px]">
                               {primaryId}
                             </Badge>
                           )}
@@ -396,37 +292,17 @@ export function ImportItemSelectionDialog({
         {/* Options & Footer */}
         <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <Switch
-              size="sm"
-              isSelected={skipExisting}
-              onChange={setSkipExisting}
-              id="skip-existing-toggle"
-            />
-            <label
-              htmlFor="skip-existing-toggle"
-              className="cursor-pointer text-xs text-muted-foreground select-none"
-            >
+            <Switch size="sm" isSelected={skipExisting} onChange={setSkipExisting} id="skip-existing-toggle" />
+            <label htmlFor="skip-existing-toggle" className="cursor-pointer text-xs text-muted-foreground select-none">
               Skip existing items (don't overwrite progress/score)
             </label>
           </div>
 
           <DialogFooter className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-              disabled={isSubmitting}
-              className="h-8 text-xs"
-            >
+            <Button variant="outline" size="sm" onClick={() => onOpenChange(false)} disabled={isSubmitting} className="h-8 text-xs">
               Cancel
             </Button>
-            <Button
-              variant="default"
-              size="sm"
-              onClick={handleStartImport}
-              disabled={selectedIndices.size === 0 || isSubmitting}
-              className="h-8 gap-1.5 text-xs"
-            >
+            <Button variant="default" size="sm" onClick={handleStartImport} disabled={selectedIndices.size === 0 || isSubmitting} className="h-8 gap-1.5 text-xs">
               {isSubmitting ? (
                 <>
                   <Spinner className="h-3.5 w-3.5" />

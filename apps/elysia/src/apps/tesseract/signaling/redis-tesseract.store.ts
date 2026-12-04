@@ -1,27 +1,17 @@
 import { RedisClient } from "bun"
 import type { TesseractPeer } from "@NamelessLiberty/shared"
 import { CACHE_TTL } from "../constants"
-import {
-  getPeerAliveKey,
-  getRoomPeersKey,
-  getSseSecretKey,
-} from "./tesseract.store"
+import { getPeerAliveKey, getRoomPeersKey, getSseSecretKey } from "./tesseract.store"
 import type { BusEnvelope, TesseractStore } from "./tesseract.store"
 
 const PEER_TTL_SECONDS = CACHE_TTL.PEER_ALIVE_SECONDS
 const PEER_HASH_TTL_SECONDS = CACHE_TTL.ONE_DAY_SECONDS
 const REDIS_BUS_CHANNEL = "tesseract:bus"
 
-function buildRedisUrl(redisConfig: {
-  host: string
-  port: number
-  password?: string
-  db: number
-}): string {
-  const auth = redisConfig.password
-    ? `:${encodeURIComponent(redisConfig.password)}@`
-    : ""
-  return `redis://${auth}${redisConfig.host}:${redisConfig.port}/${redisConfig.db}`
+function buildRedisUrl(redisConfig: { host: string; port: number; password?: string; db?: number }): string {
+  const auth = redisConfig.password ? `:${encodeURIComponent(redisConfig.password)}@` : ""
+  const dbPath = redisConfig.db !== undefined ? `/${redisConfig.db}` : ""
+  return `redis://${auth}${redisConfig.host}:${redisConfig.port}${dbPath}`
 }
 
 export class RedisTesseractStore implements TesseractStore {
@@ -34,7 +24,7 @@ export class RedisTesseractStore implements TesseractStore {
       host: string
       port: number
       password?: string
-      db: number
+      db?: number
     },
     onBus: (envelope: BusEnvelope) => void
   ) {
@@ -70,11 +60,7 @@ export class RedisTesseractStore implements TesseractStore {
 
   async putPeer(roomId: string, peer: TesseractPeer): Promise<void> {
     const peersKey = getRoomPeersKey(roomId)
-    await Promise.all([
-      this.pub.hset(peersKey, peer.peerId, JSON.stringify(peer)),
-      this.pub.expire(peersKey, PEER_HASH_TTL_SECONDS),
-      this.pub.set(getPeerAliveKey(peer.peerId), roomId, "EX", PEER_TTL_SECONDS),
-    ])
+    await Promise.all([this.pub.hset(peersKey, peer.peerId, JSON.stringify(peer)), this.pub.expire(peersKey, PEER_HASH_TTL_SECONDS), this.pub.set(getPeerAliveKey(peer.peerId), roomId, "EX", PEER_TTL_SECONDS)])
   }
 
   async getPeer(roomId: string, peerId: string): Promise<TesseractPeer | null> {
@@ -92,31 +78,20 @@ export class RedisTesseractStore implements TesseractStore {
   }
 
   async removePeer(roomId: string, peerId: string): Promise<void> {
-    await Promise.all([
-      this.pub.hdel(getRoomPeersKey(roomId), peerId),
-      this.pub.del(getPeerAliveKey(peerId)),
-      this.pub.del(getSseSecretKey(peerId)),
-    ])
+    await Promise.all([this.pub.hdel(getRoomPeersKey(roomId), peerId), this.pub.del(getPeerAliveKey(peerId)), this.pub.del(getSseSecretKey(peerId))])
   }
 
   async refreshPeerAlive(peerId: string, roomId: string): Promise<void> {
-    await Promise.all([
-      this.pub.set(getPeerAliveKey(peerId), roomId, "EX", PEER_TTL_SECONDS),
-      this.pub.expire(getRoomPeersKey(roomId), PEER_HASH_TTL_SECONDS),
-    ])
+    await Promise.all([this.pub.set(getPeerAliveKey(peerId), roomId, "EX", PEER_TTL_SECONDS), this.pub.expire(getRoomPeersKey(roomId), PEER_HASH_TTL_SECONDS)])
   }
 
-  async listAlivePeers(
-    roomId: string
-  ): Promise<{ alive: TesseractPeer[]; prunedPeerIds: string[] }> {
+  async listAlivePeers(roomId: string): Promise<{ alive: TesseractPeer[]; prunedPeerIds: string[] }> {
     const peersKey = getRoomPeersKey(roomId)
     const rawEntries = await this.pub.hgetall(peersKey)
     const peerIds = Object.keys(rawEntries)
     if (peerIds.length === 0) return { alive: [], prunedPeerIds: [] }
 
-    const existsRes = await Promise.all(
-      peerIds.map((id) => this.pub.exists(getPeerAliveKey(id)))
-    )
+    const existsRes = await Promise.all(peerIds.map((id) => this.pub.exists(getPeerAliveKey(id))))
 
     const alive: TesseractPeer[] = []
     const prunedPeerIds: string[] = []
@@ -144,12 +119,7 @@ export class RedisTesseractStore implements TesseractStore {
   }
 
   async setSseSecret(peerId: string, secret: string): Promise<void> {
-    await this.pub.set(
-      getSseSecretKey(peerId),
-      secret,
-      "EX",
-      PEER_HASH_TTL_SECONDS
-    )
+    await this.pub.set(getSseSecretKey(peerId), secret, "EX", PEER_HASH_TTL_SECONDS)
   }
 
   async getSseSecret(peerId: string): Promise<string | null> {

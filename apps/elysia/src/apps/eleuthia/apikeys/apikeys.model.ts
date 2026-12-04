@@ -84,8 +84,7 @@ export const EleuthiaApiKeysModel = {
   createResponse: t.Object({
     success: t.Boolean(),
     rawKey: t.String({
-      description:
-        "Full plaintext API key token. Displayed only once upon creation.",
+      description: "Full plaintext API key token. Displayed only once upon creation.",
     }),
     apiKey: t.Object({
       id: t.String(),
@@ -135,8 +134,7 @@ export const EleuthiaApiKeysModel = {
   regenerateResponse: t.Object({
     success: t.Boolean(),
     rawKey: t.String({
-      description:
-        "Newly generated plaintext API key token. Displayed only once.",
+      description: "Newly generated plaintext API key token. Displayed only once.",
     }),
     apiKey: t.Object({
       id: t.String(),
@@ -165,9 +163,7 @@ export const EleuthiaApiKeysModel = {
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Bad request or invalid parameters" }
   ),
@@ -187,9 +183,7 @@ export const EleuthiaApiKeysModel = {
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     {
       description: "Unauthorized request or invalid authentication credentials",
@@ -213,9 +207,7 @@ export const EleuthiaApiKeysModel = {
       code: t.String({
         description: 'Machine-readable error token ("not-found")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "API key not found" }
   ),
@@ -232,22 +224,17 @@ export const EleuthiaApiKeysModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({
         description: 'Machine-readable error token ("validation")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Request payload validation failed" }
   ),
 } as const
 
 export type EleuthiaApiKeysModel = {
-  [k in keyof typeof EleuthiaApiKeysModel]: UnwrapSchema<
-    (typeof EleuthiaApiKeysModel)[k]
-  >
+  [k in keyof typeof EleuthiaApiKeysModel]: UnwrapSchema<(typeof EleuthiaApiKeysModel)[k]>
 }

@@ -86,13 +86,8 @@ const CURATED_TABLER_ICONS: Record<string, React.ComponentType<any>> = {
 export const TABLER_ICON_MAP = new Map<string, React.ComponentType<any>>()
 export const ALL_TABLER_ICON_NAMES: string[] = []
 
-function isValidIconComponent(
-  value: unknown
-): value is React.ComponentType<any> {
-  return (
-    typeof value === "function" ||
-    (typeof value === "object" && value !== null && "$$typeof" in value)
-  )
+function isValidIconComponent(value: unknown): value is React.ComponentType<any> {
+  return typeof value === "function" || (typeof value === "object" && value !== null && "$$typeof" in value)
 }
 
 function registerIcon(exportName: string, Component: React.ComponentType<any>) {
@@ -123,10 +118,7 @@ export function loadTablerIconCatalog(): Promise<void> {
     catalogPromise = import("@tabler/icons-react")
       .then((mod) => {
         for (const [exportName, Component] of Object.entries(mod)) {
-          if (
-            !exportName.startsWith("Icon") ||
-            !isValidIconComponent(Component)
-          ) {
+          if (!exportName.startsWith("Icon") || !isValidIconComponent(Component)) {
             continue
           }
           registerIcon(exportName, Component)
@@ -169,23 +161,17 @@ export function useTablerIconCatalogLoaded(enabled = true): boolean {
 /**
  * Resolves a Tabler icon by variation ("IconSparkles", "Sparkles", "sparkles", "icon-chevron-right").
  */
-export function resolveTablerIcon(
-  name: string
-): React.ComponentType<any> | undefined {
+export function resolveTablerIcon(name: string): React.ComponentType<any> | undefined {
   if (!name) return undefined
 
   const direct = CURATED_TABLER_ICONS[name]
   if (direct) return direct
 
-  const pascalWithIcon = name.startsWith("Icon")
-    ? name
-    : `Icon${name.charAt(0).toUpperCase()}${name.slice(1)}`
+  const pascalWithIcon = name.startsWith("Icon") ? name : `Icon${name.charAt(0).toUpperCase()}${name.slice(1)}`
   if (CURATED_TABLER_ICONS[pascalWithIcon]) {
     return CURATED_TABLER_ICONS[pascalWithIcon]
   }
 
   const normalized = name.replace(/[-_\s]/g, "").toLowerCase()
-  return (
-    TABLER_ICON_MAP.get(normalized) || TABLER_ICON_MAP.get(`icon${normalized}`)
-  )
+  return TABLER_ICON_MAP.get(normalized) || TABLER_ICON_MAP.get(`icon${normalized}`)
 }

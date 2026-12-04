@@ -40,9 +40,7 @@ export class AkaromiVaultService extends BaseService {
     const rawCiphers = await query.orderBy((c) => c.updatedAt.desc()).all()
 
     // Step 3: Partition soft-deleted cipher IDs for client-side trash reconciliation
-    const deletedCipherIds = rawCiphers
-      .filter((c) => c.deletedAt !== null)
-      .map((c) => c.id)
+    const deletedCipherIds = rawCiphers.filter((c) => c.deletedAt !== null).map((c) => c.id)
 
     return {
       success: true,
@@ -59,15 +57,7 @@ export class AkaromiVaultService extends BaseService {
     // Step 1: Query all active (non-deleted) ciphers ordered chronologically
     const ciphers = await prisma.orm.public.PassCipher.where({ userId })
       .where((c) => c.deletedAt.isNull())
-      .select(
-        "id",
-        "type",
-        "favorite",
-        "encryptedTitle",
-        "encryptedData",
-        "createdAt",
-        "updatedAt"
-      )
+      .select("id", "type", "favorite", "encryptedTitle", "encryptedData", "createdAt", "updatedAt")
       .orderBy((c) => c.createdAt.asc())
       .all()
 
@@ -92,9 +82,7 @@ export class AkaromiVaultService extends BaseService {
    */
   public async importVault(userId: string, body: ImportVaultBody) {
     // Step 1: Validate and batch-persist non-empty encrypted cipher payloads
-    const validCiphers = body.ciphers.filter(
-      (c) => c.encryptedTitle?.trim() && c.encryptedData?.trim()
-    )
+    const validCiphers = body.ciphers.filter((c) => c.encryptedTitle?.trim() && c.encryptedData?.trim())
 
     if (validCiphers.length > 0) {
       await Promise.all(

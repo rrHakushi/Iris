@@ -1,25 +1,10 @@
 import { ELEUTHIA_AUTH, ELEUTHIA_LIMITS } from "../constants"
+import { API_URLS } from "../../../constants"
 import crypto from "node:crypto"
 import { prisma, and, toDate, countOf } from "@NamelessLiberty/db"
-import type {
-  ConnectionProvider,
-  ConnectionStatus,
-  ConnectionAuthType,
-} from "@NamelessLiberty/db"
-import {
-  encryptConnectionData,
-  decryptConnectionData,
-  createOAuthStateToken,
-  verifyOAuthStateToken,
-  getConnectionAdapter,
-  getSupportedProviders,
-  SearchProxyManager,
-} from "@NamelessLiberty/connections"
-import type {
-  MediaType,
-  OAuthTokens,
-  ConnectionCredentials,
-} from "@NamelessLiberty/connections"
+import type { ConnectionProvider, ConnectionStatus, ConnectionAuthType } from "@NamelessLiberty/db"
+import { encryptConnectionData, decryptConnectionData, createOAuthStateToken, verifyOAuthStateToken, getConnectionAdapter, getSupportedProviders, SearchProxyManager } from "@NamelessLiberty/connections"
+import type { MediaType, OAuthTokens, ConnectionCredentials } from "@NamelessLiberty/connections"
 import { BaseService } from "../../../core/base/base.serv"
 import { NotFound, BadRequest } from "../../../core/errors/http-errors"
 import { BorealisListsServ } from "../../borealis/lists/lists.serv"
@@ -81,9 +66,7 @@ export class EleuthiaConnectionsServ extends BaseService {
     profileUrl: string | null
     status: ConnectionStatus
     errorMessage: string | null
-    settings: Parameters<
-      typeof prisma.orm.public.Connection.create
-    >[0]["settings"]
+    settings: Parameters<typeof prisma.orm.public.Connection.create>[0]["settings"]
     lastSyncedAt: Parameters<typeof toDate>[0] | null
     expiresAt: Parameters<typeof toDate>[0] | null
     createdAt: Parameters<typeof toDate>[0]
@@ -101,9 +84,7 @@ export class EleuthiaConnectionsServ extends BaseService {
       status: conn.status,
       errorMessage: conn.errorMessage,
       settings: conn.settings,
-      lastSyncedAt: conn.lastSyncedAt
-        ? toDate(conn.lastSyncedAt).toISOString()
-        : null,
+      lastSyncedAt: conn.lastSyncedAt ? toDate(conn.lastSyncedAt).toISOString() : null,
       expiresAt: conn.expiresAt ? toDate(conn.expiresAt).toISOString() : null,
       createdAt: toDate(conn.createdAt).toISOString(),
       updatedAt: toDate(conn.updatedAt).toISOString(),
@@ -123,18 +104,10 @@ export class EleuthiaConnectionsServ extends BaseService {
     }
   ) {
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
-    let queryBuilder = prisma.orm.public.Connection.where((c) =>
-      c.userId.eq(userId)
-    )
+    let queryBuilder = prisma.orm.public.Connection.where((c) => c.userId.eq(userId))
 
     if (query?.provider?.trim()) {
       const p = query.provider.trim().toUpperCase() as ConnectionProvider
@@ -188,10 +161,7 @@ export class EleuthiaConnectionsServ extends BaseService {
   /**
    * Manually creates or updates a connected account with API key or credentials.
    */
-  private static buildManualConnectionSettings(
-    hostUrl?: string,
-    settings?: Record<string, unknown>
-  ): Parameters<typeof prisma.orm.public.Connection.create>[0]["settings"] {
+  private static buildManualConnectionSettings(hostUrl?: string, settings?: Record<string, unknown>): Parameters<typeof prisma.orm.public.Connection.create>[0]["settings"] {
     return {
       librarySync: true,
       isPrivate: false,
@@ -217,27 +187,9 @@ export class EleuthiaConnectionsServ extends BaseService {
     } | null
     encryptedData: string
   }) {
-    const {
-      userId,
-      provider,
-      externalId,
-      authType,
-      adapterAuthType,
-      hostUrl,
-      username,
-      settings,
-      profile,
-      encryptedData,
-    } = p
-    const existing = await prisma.orm.public.Connection.where((c) =>
-      and(
-        c.userId.eq(userId),
-        c.provider.eq(provider),
-        c.externalId.eq(externalId)
-      )
-    ).first()
-    const displayName =
-      profile?.displayName || profile?.username || username || provider
+    const { userId, provider, externalId, authType, adapterAuthType, hostUrl, username, settings, profile, encryptedData } = p
+    const existing = await prisma.orm.public.Connection.where((c) => and(c.userId.eq(userId), c.provider.eq(provider), c.externalId.eq(externalId))).first()
+    const displayName = profile?.displayName || profile?.username || username || provider
     const builtSettings = this.buildManualConnectionSettings(hostUrl, settings)
     const common = {
       displayName,
@@ -249,21 +201,12 @@ export class EleuthiaConnectionsServ extends BaseService {
       lastSyncedAt: new Date(),
     }
     if (existing) {
-      return prisma.orm.public.Connection.where((c) =>
-        c.id.eq(existing.id)
-      ).update({ ...common, errorMessage: null })
+      return prisma.orm.public.Connection.where((c) => c.id.eq(existing.id)).update({ ...common, errorMessage: null })
     }
     return prisma.orm.public.Connection.create({
       userId,
       provider,
-      authType:
-        (authType?.toUpperCase() as Parameters<
-          typeof prisma.orm.public.Connection.create
-        >[0]["authType"]) ||
-        (adapterAuthType as Parameters<
-          typeof prisma.orm.public.Connection.create
-        >[0]["authType"]) ||
-        "API_KEY",
+      authType: (authType?.toUpperCase() as Parameters<typeof prisma.orm.public.Connection.create>[0]["authType"]) || (adapterAuthType as Parameters<typeof prisma.orm.public.Connection.create>[0]["authType"]) || "API_KEY",
       externalId,
       ...common,
     })
@@ -298,9 +241,7 @@ export class EleuthiaConnectionsServ extends BaseService {
 
     const testResult = await adapter.testConnection(credentials)
     if (!testResult.ok) {
-      throw new BadRequest(
-        testResult.message || "Failed to authenticate with provider"
-      )
+      throw new BadRequest(testResult.message || "Failed to authenticate with provider")
     }
 
     const finalCredentials = testResult.credentials || credentials
@@ -339,9 +280,7 @@ export class EleuthiaConnectionsServ extends BaseService {
    * Retrieves single connected account details strictly by connection ID.
    */
   public static async getConnection(userId: string, connectionId: string) {
-    const connection = await prisma.orm.public.Connection.where((c) =>
-      c.id.eq(connectionId.trim())
-    ).first()
+    const connection = await prisma.orm.public.Connection.where((c) => c.id.eq(connectionId.trim())).first()
 
     if (!connection || connection.userId !== userId) {
       throw new NotFound("Connection not found")
@@ -366,9 +305,7 @@ export class EleuthiaConnectionsServ extends BaseService {
       profileUrl?: string
     }
   ) {
-    const connection = await prisma.orm.public.Connection.where((c) =>
-      c.id.eq(connectionId.trim())
-    ).first()
+    const connection = await prisma.orm.public.Connection.where((c) => c.id.eq(connectionId.trim())).first()
 
     if (!connection || connection.userId !== userId) {
       throw new NotFound("Connection not found")
@@ -376,31 +313,18 @@ export class EleuthiaConnectionsServ extends BaseService {
 
     let mergedSettings = connection.settings
     if (body.settings !== undefined) {
-      const current =
-        typeof connection.settings === "object" &&
-        connection.settings !== null &&
-        !Array.isArray(connection.settings)
-          ? (connection.settings as Record<string, unknown>)
-          : {}
+      const current = typeof connection.settings === "object" && connection.settings !== null && !Array.isArray(connection.settings) ? (connection.settings as Record<string, unknown>) : {}
       mergedSettings = {
         ...current,
         ...body.settings,
       } as typeof connection.settings
     }
 
-    const updated = await prisma.orm.public.Connection.where((c) =>
-      c.id.eq(connection.id)
-    ).update({
+    const updated = await prisma.orm.public.Connection.where((c) => c.id.eq(connection.id)).update({
       settings: mergedSettings ?? {},
-      ...(body.displayName !== undefined
-        ? { displayName: body.displayName.trim() || null }
-        : {}),
-      ...(body.avatarUrl !== undefined
-        ? { avatarUrl: body.avatarUrl.trim() || null }
-        : {}),
-      ...(body.profileUrl !== undefined
-        ? { profileUrl: body.profileUrl.trim() || null }
-        : {}),
+      ...(body.displayName !== undefined ? { displayName: body.displayName.trim() || null } : {}),
+      ...(body.avatarUrl !== undefined ? { avatarUrl: body.avatarUrl.trim() || null } : {}),
+      ...(body.profileUrl !== undefined ? { profileUrl: body.profileUrl.trim() || null } : {}),
     })
 
     if (!updated) {
@@ -418,17 +342,13 @@ export class EleuthiaConnectionsServ extends BaseService {
    * Disconnects / deletes a connected account strictly by connection ID.
    */
   public static async deleteConnection(userId: string, connectionId: string) {
-    const connection = await prisma.orm.public.Connection.where((c) =>
-      c.id.eq(connectionId.trim())
-    ).first()
+    const connection = await prisma.orm.public.Connection.where((c) => c.id.eq(connectionId.trim())).first()
 
     if (!connection || connection.userId !== userId) {
       throw new NotFound("Connection not found")
     }
 
-    await prisma.orm.public.Connection.where((c) =>
-      c.id.eq(connection.id)
-    ).deleteAll()
+    await prisma.orm.public.Connection.where((c) => c.id.eq(connection.id)).deleteAll()
 
     return {
       success: true,
@@ -454,9 +374,7 @@ export class EleuthiaConnectionsServ extends BaseService {
     if (this.REGISTERED_PROVIDERS.includes(normalized)) {
       provider = normalized as ConnectionProvider
     } else {
-      const existing = await prisma.orm.public.Connection.where((c) =>
-        c.id.eq(connectionIdOrProvider.trim())
-      ).first()
+      const existing = await prisma.orm.public.Connection.where((c) => c.id.eq(connectionIdOrProvider.trim())).first()
       if (existing && existing.userId === userId) {
         provider = existing.provider
       }
@@ -468,21 +386,15 @@ export class EleuthiaConnectionsServ extends BaseService {
 
     const adapter = getConnectionAdapter(provider)
     if (!adapter.capabilities.supportsOAuth) {
-      throw new BadRequest(
-        `Provider ${provider} does not support OAuth authentication`
-      )
+      throw new BadRequest(`Provider ${provider} does not support OAuth authentication`)
     }
 
-    if (!Bun.env.NEXT_PUBLIC_URL) {
+    if (!API_URLS.next) {
       throw new Error("Missing required environment variable: NEXT_PUBLIC_URL")
     }
-    const apiBaseUrl = `${Bun.env.NEXT_PUBLIC_URL.replace(/\/+$/, "")}/elysia`
-    const redirectUri =
-      query?.redirectUri?.trim() ||
-      `${apiBaseUrl}/eleuthia/connections/${provider.toLowerCase()}/callback`
-    const codeVerifier = crypto
-      .randomBytes(ELEUTHIA_AUTH.TOKEN_BYTES)
-      .toString("base64url")
+    const apiBaseUrl = `${API_URLS.next.replace(/\/+$/, "")}/elysia`
+    const redirectUri = query?.redirectUri?.trim() || `${apiBaseUrl}/eleuthia/connections/${provider.toLowerCase()}/callback`
+    const codeVerifier = crypto.randomBytes(ELEUTHIA_AUTH.TOKEN_BYTES).toString("base64url")
     const stateToken = createOAuthStateToken({
       userId,
       provider,
@@ -537,17 +449,13 @@ export class EleuthiaConnectionsServ extends BaseService {
     if (this.REGISTERED_PROVIDERS.includes(normalized)) {
       provider = normalized as ConnectionProvider
     } else {
-      const existing = await prisma.orm.public.Connection.where((c) =>
-        c.id.eq(connectionIdOrProvider.trim())
-      ).first()
+      const existing = await prisma.orm.public.Connection.where((c) => c.id.eq(connectionIdOrProvider.trim())).first()
       if (existing && existing.userId === userId) {
         provider = existing.provider
       }
     }
     if (!provider) {
-      throw new BadRequest(
-        "Missing OAuth state parameter and provider could not be resolved"
-      )
+      throw new BadRequest("Missing OAuth state parameter and provider could not be resolved")
     }
     return {
       provider,
@@ -567,27 +475,12 @@ export class EleuthiaConnectionsServ extends BaseService {
     profileUrl: string | null
     expiresAt: Date | null
   }) {
-    const {
-      userId,
-      connectionIdOrProvider,
-      resolvedProvider,
-      adapter,
-      encryptedData,
-      externalId,
-      displayName,
-      avatarUrl,
-      profileUrl,
-      expiresAt,
-    } = p
+    const { userId, connectionIdOrProvider, resolvedProvider, adapter, encryptedData, externalId, displayName, avatarUrl, profileUrl, expiresAt } = p
     // Check if target is an existing connection ID
-    let target = await prisma.orm.public.Connection.where((c) =>
-      c.id.eq(connectionIdOrProvider.trim())
-    ).first()
+    let target = await prisma.orm.public.Connection.where((c) => c.id.eq(connectionIdOrProvider.trim())).first()
 
     if (target && target.userId === userId) {
-      target = await prisma.orm.public.Connection.where((c) =>
-        c.id.eq(target!.id)
-      ).update({
+      target = await prisma.orm.public.Connection.where((c) => c.id.eq(target!.id)).update({
         encryptedData,
         status: "CONNECTED",
         errorMessage: null,
@@ -600,18 +493,14 @@ export class EleuthiaConnectionsServ extends BaseService {
     } else {
       // Find existing connection for this user and provider/externalId, or create new
 
-      let existingQuery = prisma.orm.public.Connection.where((c) =>
-        and(c.userId.eq(userId), c.provider.eq(resolvedProvider))
-      )
+      let existingQuery = prisma.orm.public.Connection.where((c) => and(c.userId.eq(userId), c.provider.eq(resolvedProvider)))
       if (externalId) {
         existingQuery = existingQuery.where((c) => c.externalId.eq(externalId))
       }
       const existing = await existingQuery.first()
 
       if (existing) {
-        target = await prisma.orm.public.Connection.where((c) =>
-          c.id.eq(existing.id)
-        ).update({
+        target = await prisma.orm.public.Connection.where((c) => c.id.eq(existing.id)).update({
           encryptedData,
           status: "CONNECTED",
           errorMessage: null,
@@ -662,30 +551,15 @@ export class EleuthiaConnectionsServ extends BaseService {
     if (!authCode) {
       throw new BadRequest("Missing required OAuth code or state parameter")
     }
-    if (!Bun.env.NEXT_PUBLIC_URL) {
+    if (!API_URLS.next) {
       throw new Error("Missing required environment variable: NEXT_PUBLIC_URL")
     }
-    const apiBaseUrl = `${Bun.env.NEXT_PUBLIC_URL.replace(/\/+$/, "")}/elysia`
-    const {
-      provider: resolvedProvider,
-      redirectUri,
-      codeVerifier,
-      hostUrl,
-    } = await this.resolveOAuthCallbackContext(
-      userId,
-      connectionIdOrProvider,
-      query,
-      apiBaseUrl
-    )
+    const apiBaseUrl = `${API_URLS.next.replace(/\/+$/, "")}/elysia`
+    const { provider: resolvedProvider, redirectUri, codeVerifier, hostUrl } = await this.resolveOAuthCallbackContext(userId, connectionIdOrProvider, query, apiBaseUrl)
 
     const adapter = getConnectionAdapter(resolvedProvider)
 
-    const tokens: OAuthTokens = await adapter.exchangeAuthCode(
-      authCode,
-      redirectUri,
-      codeVerifier,
-      { hostUrl }
-    )
+    const tokens: OAuthTokens = await adapter.exchangeAuthCode(authCode, redirectUri, codeVerifier, { hostUrl })
 
     const profile = await adapter.getProfile(tokens)
 
@@ -743,15 +617,12 @@ export class EleuthiaConnectionsServ extends BaseService {
     else if (prov.includes("MAL")) externalIds.malId = item.externalId
     else if (prov.includes("SIMKL")) externalIds.simklId = item.externalId
     else if (prov.includes("BANGUMI")) externalIds.bangumiId = item.externalId
-    else if (prov.includes("MANGAUPDATES"))
-      externalIds.mangaUpdatesId = item.externalId
-    else if (prov.includes("MANGABAKA"))
-      externalIds.mangabakaId = item.externalId
+    else if (prov.includes("MANGAUPDATES")) externalIds.mangaUpdatesId = item.externalId
+    else if (prov.includes("MANGABAKA")) externalIds.mangabakaId = item.externalId
     else if (prov.includes("TRAKT")) externalIds.traktId = item.externalId
     else if (prov.includes("HIKKA")) externalIds.hikkaId = item.externalId
     else if (prov.includes("RADARR")) externalIds.tmdbId = item.externalId
-    else if (prov.includes("TVDB") || prov.includes("SONARR"))
-      externalIds.tvDBId = item.externalId
+    else if (prov.includes("TVDB") || prov.includes("SONARR")) externalIds.tvDBId = item.externalId
     else if (prov.includes("DEEZER")) externalIds.deezerId = item.externalId
 
     return {
@@ -768,14 +639,8 @@ export class EleuthiaConnectionsServ extends BaseService {
     }
   }
 
-  private static async fetchAdapterLibraryItems(
-    adapter: ReturnType<typeof getConnectionAdapter>,
-    credentials: ConnectionCredentials,
-    provider: ConnectionProvider
-  ) {
-    const rawItems: Array<
-      Parameters<typeof EleuthiaConnectionsServ.mapSyncItemForImport>[0]
-    > = []
+  private static async fetchAdapterLibraryItems(adapter: ReturnType<typeof getConnectionAdapter>, credentials: ConnectionCredentials, provider: ConnectionProvider) {
+    const rawItems: Array<Parameters<typeof EleuthiaConnectionsServ.mapSyncItemForImport>[0]> = []
     if (adapter.getLibrary) {
       const items = await adapter.getLibrary(credentials).catch(() => [])
       if (Array.isArray(items)) rawItems.push(...items)
@@ -798,29 +663,18 @@ export class EleuthiaConnectionsServ extends BaseService {
   }
 
   public static async syncConnection(userId: string, connectionId: string) {
-    const connection = await prisma.orm.public.Connection.where((c) =>
-      c.id.eq(connectionId.trim())
-    ).first()
+    const connection = await prisma.orm.public.Connection.where((c) => c.id.eq(connectionId.trim())).first()
     if (!connection || connection.userId !== userId) {
       throw new NotFound("Connection not found")
     }
-    const credentials = decryptConnectionData<ConnectionCredentials>(
-      connection.encryptedData,
-      userId
-    )
+    const credentials = decryptConnectionData<ConnectionCredentials>(connection.encryptedData, userId)
     const adapter = getConnectionAdapter(connection.provider)
-    const rawItems = await this.fetchAdapterLibraryItems(
-      adapter,
-      credentials,
-      connection.provider
-    )
+    const rawItems = await this.fetchAdapterLibraryItems(adapter, credentials, connection.provider)
     const syncedItemsCount = rawItems.length
 
     if (rawItems.length > 0) {
       try {
-        const mappedItems = rawItems.map((item) =>
-          this.mapSyncItemForImport(item, connection.provider)
-        )
+        const mappedItems = rawItems.map((item) => this.mapSyncItemForImport(item, connection.provider))
 
         const importSummary = await BorealisListsServ.importUserLists(userId, {
           items: mappedItems,
@@ -828,13 +682,7 @@ export class EleuthiaConnectionsServ extends BaseService {
           suppressSummaryActivity: true,
         })
 
-        const touchedTypes = Array.from(
-          new Set(
-            mappedItems
-              .map((i) => String(i.mediaType || "").toUpperCase())
-              .filter(Boolean)
-          )
-        )
+        const touchedTypes = Array.from(new Set(mappedItems.map((i) => String(i.mediaType || "").toUpperCase()).filter(Boolean)))
         ActivityServ.recordImportOrSyncSummaryActivity({
           userId,
           source: "CONNECTION_SYNC",
@@ -842,23 +690,8 @@ export class EleuthiaConnectionsServ extends BaseService {
           importedCount: importSummary?.imported ?? 0,
           updatedCount: importSummary?.updated ?? 0,
           mediaTypes: touchedTypes,
-          mediaType:
-            touchedTypes.length === 1 &&
-            [
-              "ANIME",
-              "MANGA",
-              "MOVIE",
-              "TV",
-              "GAME",
-              "BOOK",
-              "MUSIC",
-              "OTHER",
-            ].includes(touchedTypes[0]!)
-              ? (touchedTypes[0] as MediaType)
-              : null,
-          isPrivate: Boolean(
-            (connection.settings as { isPrivate?: boolean } | null)?.isPrivate
-          ),
+          mediaType: touchedTypes.length === 1 && ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "MUSIC", "OTHER"].includes(touchedTypes[0]!) ? (touchedTypes[0] as MediaType) : null,
+          isPrivate: Boolean((connection.settings as { isPrivate?: boolean } | null)?.isPrivate),
         })
         EleuthiaUsersServ.evaluateBadgesNonBlocking(userId)
       } catch (err) {
@@ -866,9 +699,7 @@ export class EleuthiaConnectionsServ extends BaseService {
       }
     }
 
-    const updated = await prisma.orm.public.Connection.where((c) =>
-      c.id.eq(connection.id)
-    ).update({
+    const updated = await prisma.orm.public.Connection.where((c) => c.id.eq(connection.id)).update({
       lastSyncedAt: new Date(),
       status: "CONNECTED",
       errorMessage: null,
@@ -891,30 +722,21 @@ export class EleuthiaConnectionsServ extends BaseService {
    * Tests connection health and validity against external provider API.
    */
   public static async testConnection(userId: string, connectionId: string) {
-    const connection = await prisma.orm.public.Connection.where((c) =>
-      c.id.eq(connectionId.trim())
-    ).first()
+    const connection = await prisma.orm.public.Connection.where((c) => c.id.eq(connectionId.trim())).first()
 
     if (!connection || connection.userId !== userId) {
       throw new NotFound("Connection not found")
     }
 
-    const credentials = decryptConnectionData<ConnectionCredentials>(
-      connection.encryptedData,
-      userId
-    )
+    const credentials = decryptConnectionData<ConnectionCredentials>(connection.encryptedData, userId)
 
     const adapter = getConnectionAdapter(connection.provider)
     const testResult = await adapter.testConnection(credentials)
 
     const newStatus: ConnectionStatus = testResult.ok ? "CONNECTED" : "ERROR"
-    const newErrorMessage = testResult.ok
-      ? null
-      : testResult.message || "Health check failed"
+    const newErrorMessage = testResult.ok ? null : testResult.message || "Health check failed"
 
-    await prisma.orm.public.Connection.where((c) =>
-      c.id.eq(connection.id)
-    ).update({
+    await prisma.orm.public.Connection.where((c) => c.id.eq(connection.id)).update({
       status: newStatus,
       errorMessage: newErrorMessage,
     })
@@ -923,9 +745,7 @@ export class EleuthiaConnectionsServ extends BaseService {
       success: true,
       ok: testResult.ok,
       status: newStatus,
-      message:
-        testResult.message ||
-        (testResult.ok ? "Connection active" : "Connection failed"),
+      message: testResult.message || (testResult.ok ? "Connection active" : "Connection failed"),
       profile: testResult.profile ?? null,
     }
   }
@@ -933,16 +753,9 @@ export class EleuthiaConnectionsServ extends BaseService {
   /**
    * Dispatches media search query or direct ID lookup via third-party provider proxy.
    */
-  private static async lookupLastFmByMbid(
-    baseUrl: string,
-    apiKey: string,
-    mbid: string,
-    isAlbum: boolean
-  ) {
+  private static async lookupLastFmByMbid(baseUrl: string, apiKey: string, mbid: string, isAlbum: boolean) {
     const method = isAlbum ? "album.getInfo" : "track.getInfo"
-    const res = await fetch(
-      `${baseUrl}?method=${method}&api_key=${apiKey}&mbid=${encodeURIComponent(mbid)}&format=json`
-    )
+    const res = await fetch(`${baseUrl}?method=${method}&api_key=${apiKey}&mbid=${encodeURIComponent(mbid)}&format=json`)
     if (res.ok) {
       const data = (await res.json()) as LastFmApiResponse
       const item = data?.album || data?.track
@@ -952,10 +765,7 @@ export class EleuthiaConnectionsServ extends BaseService {
             ?.slice()
             ?.reverse()
             ?.find((i) => i["#text"]?.trim())?.["#text"] || null
-        const artistName =
-          typeof item.artist === "string"
-            ? item.artist
-            : item.artist?.name || ""
+        const artistName = typeof item.artist === "string" ? item.artist : item.artist?.name || ""
         return {
           success: true,
           provider: "LASTFM",
@@ -967,8 +777,7 @@ export class EleuthiaConnectionsServ extends BaseService {
               mediaType: isAlbum ? "MUSIC_ALBUM" : "MUSIC_TRACK",
               format: isAlbum ? "ALBUM" : "TRACK",
               title: {
-                userPreferred:
-                  `${item.name}${artistName ? ` - ${artistName}` : ""}`.trim(),
+                userPreferred: `${item.name}${artistName ? ` - ${artistName}` : ""}`.trim(),
                 english: item.name,
               },
               coverImage: img ? { large: img, medium: img } : undefined,
@@ -982,12 +791,7 @@ export class EleuthiaConnectionsServ extends BaseService {
     return null
   }
 
-  private static async searchLastFmProxy(query: {
-    q?: string
-    id?: string
-    type?: string
-    perPage?: number
-  }) {
+  private static async searchLastFmProxy(query: { q?: string; id?: string; type?: string; perPage?: number }) {
     const apiKey = Bun.env.LASTFM_API_KEY?.trim()
     const searchQuery = (query.q || query.id || "").trim()
     if (!apiKey || !searchQuery) {
@@ -997,44 +801,27 @@ export class EleuthiaConnectionsServ extends BaseService {
     try {
       const rawType = query.type?.toUpperCase()
       const isAlbum = rawType === "ALBUM" || rawType === "MUSIC_ALBUM"
-      const baseUrl = "https://ws.audioscrobbler.com/2.0/"
+      const baseUrl = API_URLS.lastFm
       const idCandidate = (query.id || searchQuery).trim()
-      const mbidMatch = idCandidate.match(
-        /^(?:id:|mbid:|lastfm:|#)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
-      )
+      const mbidMatch = idCandidate.match(/^(?:id:|mbid:|lastfm:|#)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i)
 
       if (mbidMatch?.[1]) {
-        const direct = await this.lookupLastFmByMbid(
-          baseUrl,
-          apiKey,
-          mbidMatch[1],
-          isAlbum
-        )
+        const direct = await this.lookupLastFmByMbid(baseUrl, apiKey, mbidMatch[1], isAlbum)
         if (direct) return direct
       }
       const method = isAlbum ? "album.search" : "track.search"
       const paramKey = isAlbum ? "album" : "track"
-      const limit = Math.min(
-        query.perPage ?? ELEUTHIA_AUTH.PASSWORD_RESET_MINUTES,
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT
-      )
-      const res = await fetch(
-        `${baseUrl}?method=${method}&${paramKey}=${encodeURIComponent(searchQuery)}&limit=${limit}&api_key=${apiKey}&format=json`
-      )
+      const limit = Math.min(query.perPage ?? ELEUTHIA_AUTH.PASSWORD_RESET_MINUTES, ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT)
+      const res = await fetch(`${baseUrl}?method=${method}&${paramKey}=${encodeURIComponent(searchQuery)}&limit=${limit}&api_key=${apiKey}&format=json`)
       if (res.ok) {
         const data = (await res.json()) as LastFmApiResponse
-        const list = isAlbum
-          ? data?.results?.albummatches?.album
-          : data?.results?.trackmatches?.track
+        const list = isAlbum ? data?.results?.albummatches?.album : data?.results?.trackmatches?.track
         const normalized = Array.isArray(list) ? list : list ? [list] : []
         const results = normalized.map((item) => {
-          const img =
-            item.image?.reverse()?.find((i) => i["#text"]?.trim())?.["#text"] ||
-            null
+          const img = item.image?.reverse()?.find((i) => i["#text"]?.trim())?.["#text"] || null
           return {
             id: item.mbid || item.url,
-            externalId:
-              item.url || item.mbid || `${item.artist} - ${item.name}`,
+            externalId: item.url || item.mbid || `${item.artist} - ${item.name}`,
             provider: "LASTFM",
             mediaType: isAlbum ? "MUSIC_ALBUM" : "MUSIC_TRACK",
             format: isAlbum ? "ALBUM" : "TRACK",
@@ -1054,31 +841,13 @@ export class EleuthiaConnectionsServ extends BaseService {
     return { success: true, provider: "LASTFM", results: [] }
   }
 
-  private static async lookupDirectProxyItem(
-    provider: ConnectionProvider,
-    id: string,
-    userConnection: Parameters<typeof SearchProxyManager.getById>[2],
-    type?: string
-  ) {
+  private static async lookupDirectProxyItem(provider: ConnectionProvider, id: string, userConnection: Parameters<typeof SearchProxyManager.getById>[2], type?: string) {
     try {
-      const direct = await SearchProxyManager.getById(
-        provider,
-        id,
-        userConnection,
-        { type: type?.toUpperCase() as MediaType }
-      )
+      const direct = await SearchProxyManager.getById(provider, id, userConnection, { type: type?.toUpperCase() as MediaType })
       if (!direct) return null
-      const hasValidExt =
-        Boolean(direct.externalId) &&
-        direct.externalId !== "undefined" &&
-        direct.externalId !== "null"
-      const hasValidId =
-        Boolean(direct.id) && direct.id !== "undefined" && direct.id !== "null"
-      const finalId = hasValidExt
-        ? direct.externalId
-        : hasValidId
-          ? direct.id
-          : id
+      const hasValidExt = Boolean(direct.externalId) && direct.externalId !== "undefined" && direct.externalId !== "null"
+      const hasValidId = Boolean(direct.id) && direct.id !== "undefined" && direct.id !== "null"
+      const finalId = hasValidExt ? direct.externalId : hasValidId ? direct.id : id
       return {
         ...direct,
         id: hasValidId ? direct.id : finalId,
@@ -1089,32 +858,17 @@ export class EleuthiaConnectionsServ extends BaseService {
     }
   }
 
-  private static async resolveUserConnectionForProxy(
-    userId: string,
-    provider: ConnectionProvider
-  ) {
-    const userConnRaw = await prisma.orm.public.Connection.where((c) =>
-      and(
-        c.userId.eq(userId),
-        c.provider.eq(provider),
-        c.status.eq("CONNECTED")
-      )
-    ).first()
+  private static async resolveUserConnectionForProxy(userId: string, provider: ConnectionProvider) {
+    const userConnRaw = await prisma.orm.public.Connection.where((c) => and(c.userId.eq(userId), c.provider.eq(provider), c.status.eq("CONNECTED"))).first()
     return userConnRaw
       ? {
           ...userConnRaw,
-          expiresAt: userConnRaw.expiresAt
-            ? toDate(userConnRaw.expiresAt)
-            : null,
+          expiresAt: userConnRaw.expiresAt ? toDate(userConnRaw.expiresAt) : null,
         }
       : null
   }
 
-  private static buildProxyFallbackUrl(
-    prov: string,
-    extId: string,
-    mType?: string
-  ): string {
+  private static buildProxyFallbackUrl(prov: string, extId: string, mType?: string): string {
     const isManga = mType === "MANGA" || mType === "BOOK"
     const isMovie = mType === "MOVIE"
     const isTv = mType === "TV"
@@ -1139,30 +893,13 @@ export class EleuthiaConnectionsServ extends BaseService {
     }
   }
 
-  private static async prepareProxySearch(
-    userId: string,
-    provider: ConnectionProvider,
-    query: { q?: string; id?: string; type?: string }
-  ) {
-    const userConnection = await this.resolveUserConnectionForProxy(
-      userId,
-      provider
-    )
+  private static async prepareProxySearch(userId: string, provider: ConnectionProvider, query: { q?: string; id?: string; type?: string }) {
+    const userConnection = await this.resolveUserConnectionForProxy(userId, provider)
 
     const searchQuery = (query.q || "").trim()
-    const isExplicitIdOnly =
-      Boolean(query.id) &&
-      (!searchQuery ||
-        /^(?:id:|#|[a-z]+:|https?:\/\/|tt\d+$)/i.test(searchQuery))
+    const isExplicitIdOnly = Boolean(query.id) && (!searchQuery || /^(?:id:|#|[a-z]+:|https?:\/\/|tt\d+$)/i.test(searchQuery))
 
-    const directItem = query.id
-      ? await this.lookupDirectProxyItem(
-          provider,
-          query.id,
-          userConnection,
-          query.type
-        )
-      : null
+    const directItem = query.id ? await this.lookupDirectProxyItem(provider, query.id, userConnection, query.type) : null
     if (directItem && isExplicitIdOnly) {
       return {
         early: { success: true, provider, results: [directItem] } as const,
@@ -1213,55 +950,28 @@ export class EleuthiaConnectionsServ extends BaseService {
         perPage: query.perPage,
       },
       async (connId, updatedEncrypted, expiresAt) => {
-        await prisma.orm.public.Connection.where((c) => c.id.eq(connId)).update(
-          {
-            encryptedData: updatedEncrypted,
-            expiresAt,
-            status: "CONNECTED",
-          }
-        )
+        await prisma.orm.public.Connection.where((c) => c.id.eq(connId)).update({
+          encryptedData: updatedEncrypted,
+          expiresAt,
+          status: "CONNECTED",
+        })
       }
     )
 
-    const buildFallbackUrl = (prov: string, extId: string, mType?: string) =>
-      this.buildProxyFallbackUrl(prov, extId, mType)
+    const buildFallbackUrl = (prov: string, extId: string, mType?: string) => this.buildProxyFallbackUrl(prov, extId, mType)
 
-    const combinedRaw = directItem
-      ? [
-          directItem,
-          ...(results || []).filter(
-            (r) =>
-              String(r.externalId || r.id) !==
-              String(directItem.externalId || directItem.id)
-          ),
-        ]
-      : results || []
+    const combinedRaw = directItem ? [directItem, ...(results || []).filter((r) => String(r.externalId || r.id) !== String(directItem.externalId || directItem.id))] : results || []
 
     const cleanedResults = combinedRaw.map((r, idx: number) => {
-      const hasValidExt =
-        Boolean(r.externalId) &&
-        r.externalId !== "undefined" &&
-        r.externalId !== "null"
-      const hasValidId =
-        Boolean(r.id) && r.id !== "undefined" && r.id !== "null"
-      const finalId = hasValidExt
-        ? r.externalId
-        : hasValidId
-          ? r.id
-          : String(idx)
+      const hasValidExt = Boolean(r.externalId) && r.externalId !== "undefined" && r.externalId !== "null"
+      const hasValidId = Boolean(r.id) && r.id !== "undefined" && r.id !== "null"
+      const finalId = hasValidExt ? r.externalId : hasValidId ? r.id : String(idx)
 
       return {
         ...r,
         id: hasValidId ? r.id : finalId,
         externalId: finalId,
-        url:
-          r.url && !r.url.endsWith("/undefined")
-            ? r.url
-            : buildFallbackUrl(
-                provider,
-                String(finalId),
-                r.mediaType || query.type?.toUpperCase()
-              ),
+        url: r.url && !r.url.endsWith("/undefined") ? r.url : buildFallbackUrl(provider, String(finalId), r.mediaType || query.type?.toUpperCase()),
       }
     })
 

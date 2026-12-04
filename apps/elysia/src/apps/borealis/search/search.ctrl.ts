@@ -11,8 +11,7 @@ export const borealisSearch = new Elysia({ prefix: "/borealis" })
       query: BorealisSearchModel.searchQuery,
       detail: {
         summary: "Search media catalog (?q=...&category=...)",
-        description:
-          "Searches media catalog items across media, anime, manga, movies, tv, music, books, characters, people, studios.",
+        description: "Searches media catalog items across media, anime, manga, movies, tv, music, books, characters, people, studios.",
         tags: ["Borealis - Search"],
       },
       response: {

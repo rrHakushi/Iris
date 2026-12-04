@@ -1,12 +1,4 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ChatInputCommandInteraction,
-  ComponentType,
-  EmbedBuilder,
-  MessageFlags,
-} from "discord.js"
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChatInputCommandInteraction, ComponentType, EmbedBuilder, MessageFlags } from "discord.js"
 import { and } from "@NamelessLiberty/db"
 import { SubCommand } from "../../structures/SubCommand"
 import { client } from "../../index"
@@ -71,25 +63,14 @@ Search the web via Kiroshi / SearXNG with paginated results (5 per tab).
     })
   }
 
-  public async slashCommandExecute(
-    interaction: ChatInputCommandInteraction
-  ): Promise<void> {
-    const discordConn = await this.client.prisma.orm.public.Connection.where(
-      (c) =>
-        and(
-          c.provider.eq("DISCORD"),
-          c.externalId.eq(interaction.user.id),
-          c.status.eq("CONNECTED")
-        )
-    ).first()
+  public async slashCommandExecute(interaction: ChatInputCommandInteraction): Promise<void> {
+    const discordConn = await this.client.prisma.orm.public.Connection.where((c) => and(c.provider.eq("DISCORD"), c.externalId.eq(interaction.user.id), c.status.eq("CONNECTED"))).first()
 
     if (!discordConn) {
       const embed = new EmbedBuilder()
         .setColor("Red")
         .setTitle("Eleuthia Connection Required")
-        .setDescription(
-          "Only users connected to **Eleuthia** can use `/kiroshi search`.\n\nRun `/eleuthia connect` to link your Discord account first."
-        )
+        .setDescription("Only users connected to **Eleuthia** can use `/kiroshi search`.\n\nRun `/eleuthia connect` to link your Discord account first.")
         .setTimestamp()
         .setFooter({
           text: `Requested by ${interaction.user.username}`,
@@ -108,9 +89,7 @@ Search the web via Kiroshi / SearXNG with paginated results (5 per tab).
       const embed = new EmbedBuilder()
         .setColor("Red")
         .setTitle("Configuration Error")
-        .setDescription(
-          "Kiroshi search backend (`SEARXNG_URL`) is not configured."
-        )
+        .setDescription("Kiroshi search backend (`SEARXNG_URL`) is not configured.")
         .setTimestamp()
         .setFooter({
           text: `Requested by ${interaction.user.username}`,
@@ -125,9 +104,7 @@ Search the web via Kiroshi / SearXNG with paginated results (5 per tab).
     }
 
     const query = interaction.options.getString("query", true).trim()
-    const category = (
-      interaction.options.getString("category") || "general"
-    ).toLowerCase()
+    const category = (interaction.options.getString("category") || "general").toLowerCase()
     const safesearch = interaction.options.getString("safesearch") || "0"
 
     await interaction.deferReply()
@@ -141,10 +118,7 @@ Search the web via Kiroshi / SearXNG with paginated results (5 per tab).
       searchUrl.searchParams.set("format", "json")
       searchUrl.searchParams.set("safesearch", safesearch)
       if (category !== "general") {
-        searchUrl.searchParams.set(
-          "categories",
-          category === "social_media" ? "social media" : category
-        )
+        searchUrl.searchParams.set("categories", category === "social_media" ? "social media" : category)
       }
 
       const startTime = performance.now()
@@ -153,8 +127,7 @@ Search the web via Kiroshi / SearXNG with paginated results (5 per tab).
         res = await globalThis.fetch(searchUrl.toString(), {
           headers: {
             Accept: "application/json",
-            "User-Agent":
-              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 IRIS-Search/1.0",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 IRIS-Search/1.0",
           },
         })
       } catch (err: unknown) {
@@ -196,9 +169,7 @@ Search the web via Kiroshi / SearXNG with paginated results (5 per tab).
         const embed = new EmbedBuilder()
           .setColor("Red")
           .setTitle("Search Failed")
-          .setDescription(
-            "Failed to parse response from Kiroshi search backend."
-          )
+          .setDescription("Failed to parse response from Kiroshi search backend.")
           .setTimestamp()
           .setFooter({
             text: `Requested by ${interaction.user.username}`,
@@ -230,8 +201,7 @@ Search the web via Kiroshi / SearXNG with paginated results (5 per tab).
                   return {
                     answer: obj.answer,
                     url: typeof obj.url === "string" ? obj.url : undefined,
-                    engine:
-                      typeof obj.engine === "string" ? obj.engine : undefined,
+                    engine: typeof obj.engine === "string" ? obj.engine : undefined,
                   }
                 }
               }
@@ -270,36 +240,21 @@ Search the web via Kiroshi / SearXNG with paginated results (5 per tab).
     const pages: EmbedBuilder[] = []
 
     for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
-      const slice = payload.results.slice(
-        pageIdx * PAGE_SIZE,
-        (pageIdx + 1) * PAGE_SIZE
-      )
+      const slice = payload.results.slice(pageIdx * PAGE_SIZE, (pageIdx + 1) * PAGE_SIZE)
 
       const topAnswer = payload.answers[0]
-      const answerBanner =
-        pageIdx === 0 && topAnswer
-          ? `**Instant Answer:** ${truncate(topAnswer.answer, 320)}${
-              topAnswer.url
-                ? ` ([${getHostname(topAnswer.url)}](${topAnswer.url}))`
-                : ""
-            }\n\n`
-          : ""
+      const answerBanner = pageIdx === 0 && topAnswer ? `**Instant Answer:** ${truncate(topAnswer.answer, 320)}${topAnswer.url ? ` ([${getHostname(topAnswer.url)}](${topAnswer.url}))` : ""}\n\n` : ""
 
       const resultBlocks = slice.map((item, i) => {
         const rank = pageIdx * PAGE_SIZE + i + 1
         const safeTitle = truncate(item.title, 120).replace(/[\[\]]/g, "")
         const host = getHostname(item.url)
-        const snippet = item.content
-          ? truncate(item.content, 200)
-          : "No description provided."
+        const snippet = item.content ? truncate(item.content, 200) : "No description provided."
         return `**${rank}. [${safeTitle}](${item.url})** • \`${host}\`\n${snippet}`
       })
 
       const header = `Found **${payload.results.length}** results (${payload.responseTimeMs}ms) • Category: \`${payload.category}\``
-      const fullDescription = clampLength(
-        `${header}\n\n${answerBanner}${resultBlocks.join("\n\n")}`,
-        4096
-      )
+      const fullDescription = clampLength(`${header}\n\n${answerBanner}${resultBlocks.join("\n\n")}`, 4096)
 
       const embed = new EmbedBuilder()
         .setColor(0x5865f2)
@@ -359,10 +314,7 @@ Search the web via Kiroshi / SearXNG with paginated results (5 per tab).
 
       if (i.customId === "kiroshi_prev" && currentPage > 0) {
         currentPage--
-      } else if (
-        i.customId === "kiroshi_next" &&
-        currentPage < pages.length - 1
-      ) {
+      } else if (i.customId === "kiroshi_next" && currentPage < pages.length - 1) {
         currentPage++
       }
 
@@ -373,9 +325,7 @@ Search the web via Kiroshi / SearXNG with paginated results (5 per tab).
     })
 
     collector.on("end", async () => {
-      await interaction
-        .editReply({ components: [getRow(currentPage, true)] })
-        .catch(() => null)
+      await interaction.editReply({ components: [getRow(currentPage, true)] }).catch(() => null)
     })
   }
 }

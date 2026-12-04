@@ -4,17 +4,8 @@ import { prisma, toDate } from "@NamelessLiberty/db"
 import { CACHE_TTL, ELEUTHIA_MFA, TIME } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
 import { cache } from "../../../core/utils/cache"
-import {
-  encryptSecret,
-  decryptSecret,
-  verifyPassword,
-  generateBackupCodes,
-} from "../../../core/utils/auth-crypto"
-import {
-  BadRequest,
-  NotFound,
-  Unauthorized,
-} from "../../../core/errors/http-errors"
+import { encryptSecret, decryptSecret, verifyPassword, generateBackupCodes } from "../../../core/utils/auth-crypto"
+import { BadRequest, NotFound, Unauthorized } from "../../../core/errors/http-errors"
 import type { EleuthiaTotpModel } from "./totp.model"
 
 export class EleuthiaTotpServ extends BaseMfaService {
@@ -36,9 +27,7 @@ export class EleuthiaTotpServ extends BaseMfaService {
     const secret = generateSecret()
     const isDev = Bun.env.BUN_ENV === "development"
     const issuer = isDev ? "Eleuthia Dev" : "Eleuthia"
-    const label = user.email
-      ? `${user.username} (${user.email})`
-      : user.username
+    const label = user.email ? `${user.username} (${user.email})` : user.username
 
     const otpauthUrl = generateURI({
       issuer,
@@ -56,11 +45,7 @@ export class EleuthiaTotpServ extends BaseMfaService {
     })
 
     // Cache pending TOTP secret for 10 minutes (600s)
-    await cache.set(
-      `auth:totp:pending:${user.id}`,
-      secret,
-      CACHE_TTL.TEN_MINUTES_SECONDS
-    )
+    await cache.set(`auth:totp:pending:${user.id}`, secret, CACHE_TTL.TEN_MINUTES_SECONDS)
 
     return {
       secret,
@@ -74,9 +59,7 @@ export class EleuthiaTotpServ extends BaseMfaService {
    * Handles either an active login challenge (via mfaTicket) or setup verification (authenticated).
    */
   private static async verifyTotpTicketLogin(mfaTicket: string, code: string) {
-    const ticketData = await cache.get<{ userId: string }>(
-      `auth:mfa-ticket:${mfaTicket}`
-    )
+    const ticketData = await cache.get<{ userId: string }>(`auth:mfa-ticket:${mfaTicket}`)
     if (!ticketData?.userId) {
       throw new BadRequest("Invalid or expired MFA session ticket.")
     }
@@ -85,9 +68,7 @@ export class EleuthiaTotpServ extends BaseMfaService {
       id: ticketData.userId,
     }).first()
     if (!user || !user.TOTPSecret || !user.TOTPEnabled) {
-      throw new Unauthorized(
-        "TOTP is not configured or active on this account."
-      )
+      throw new Unauthorized("TOTP is not configured or active on this account.")
     }
 
     const decryptedSecret = decryptSecret(user.TOTPSecret)
@@ -109,14 +90,10 @@ export class EleuthiaTotpServ extends BaseMfaService {
       if (attempts >= ELEUTHIA_MFA.MAX_CODE_ATTEMPTS) {
         await cache.del(`auth:mfa-ticket:${mfaTicket}`)
         await cache.del(attemptKey)
-        throw new Unauthorized(
-          "Too many failed verification attempts. Please log in again."
-        )
+        throw new Unauthorized("Too many failed verification attempts. Please log in again.")
       }
       await cache.set(attemptKey, attempts + 1, CACHE_TTL.FIVE_MINUTES_SECONDS)
-      throw new Unauthorized(
-        `Invalid verification code. ${ELEUTHIA_MFA.MAX_CODE_ATTEMPTS - attempts} attempt(s) remaining.`
-      )
+      throw new Unauthorized(`Invalid verification code. ${ELEUTHIA_MFA.MAX_CODE_ATTEMPTS - attempts} attempt(s) remaining.`)
     }
 
     await EleuthiaTotpServ.instance.clearMfaTicket(mfaTicket)
@@ -134,17 +111,12 @@ export class EleuthiaTotpServ extends BaseMfaService {
         id: user.id,
         username: user.username.trim(),
         email: user.email,
-        passwordChangedAt: pwdChangedAt
-          ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND)
-          : null,
+        passwordChangedAt: pwdChangedAt ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND) : null,
       },
     }
   }
 
-  static async verifyTotp(
-    userId: string | null | undefined,
-    body: EleuthiaTotpModel["verifyBody"]
-  ) {
+  static async verifyTotp(userId: string | null | undefined, body: EleuthiaTotpModel["verifyBody"]) {
     // 1. Unauthenticated Login Challenge Flow via mfaTicket
     if (body.mfaTicket) {
       return await this.verifyTotpTicketLogin(body.mfaTicket, body.code)
@@ -152,9 +124,7 @@ export class EleuthiaTotpServ extends BaseMfaService {
 
     // 2. Setup Verification Flow (requires authenticated session)
     if (!userId) {
-      throw new Unauthorized(
-        "Authentication required or valid mfaTicket required."
-      )
+      throw new Unauthorized("Authentication required or valid mfaTicket required.")
     }
 
     const user = await prisma.orm.public.User.where({ id: userId }).first()
@@ -163,14 +133,10 @@ export class EleuthiaTotpServ extends BaseMfaService {
       throw new NotFound(`User with ID '${userId}' was not found.`)
     }
 
-    const secretToVerify = await cache.get<string>(
-      `auth:totp:pending:${user.id}`
-    )
+    const secretToVerify = await cache.get<string>(`auth:totp:pending:${user.id}`)
 
     if (!secretToVerify) {
-      throw new BadRequest(
-        "TOTP setup session expired or was not initiated. Please generate a new QR code."
-      )
+      throw new BadRequest("TOTP setup session expired or was not initiated. Please generate a new QR code.")
     }
 
     let isCodeValid: boolean
@@ -186,9 +152,7 @@ export class EleuthiaTotpServ extends BaseMfaService {
     }
 
     if (!isCodeValid) {
-      throw new BadRequest(
-        "Invalid verification code. Check that the time on your authenticator device is synchronized."
-      )
+      throw new BadRequest("Invalid verification code. Check that the time on your authenticator device is synchronized.")
     }
 
     const encryptedSecret = encryptSecret(secretToVerify)
@@ -224,13 +188,8 @@ export class EleuthiaTotpServ extends BaseMfaService {
   /**
    * Remove TOTP authenticator from user account.
    */
-  static async deleteTotp(
-    userId: string,
-    body?: EleuthiaTotpModel["deleteBody"] | null
-  ) {
-    const user = await prisma.orm.public.User.where({ id: userId })
-      .include("passkeys")
-      .first()
+  static async deleteTotp(userId: string, body?: EleuthiaTotpModel["deleteBody"] | null) {
+    const user = await prisma.orm.public.User.where({ id: userId }).include("passkeys").first()
 
     if (!user) {
       throw new NotFound(`User with ID '${userId}' was not found.`)
@@ -266,10 +225,7 @@ export class EleuthiaTotpServ extends BaseMfaService {
     // Option B: Verify via Account Password
     else if (body?.password) {
       if (user.passwordHash) {
-        const isPasswordValid = await verifyPassword(
-          body.password,
-          user.passwordHash
-        )
+        const isPasswordValid = await verifyPassword(body.password, user.passwordHash)
         if (isPasswordValid) {
           isAuthorized = true
         } else {
@@ -285,9 +241,7 @@ export class EleuthiaTotpServ extends BaseMfaService {
     }
 
     if (!isAuthorized) {
-      throw new BadRequest(
-        "Please enter a 6-digit authenticator code or your account password to disable TOTP."
-      )
+      throw new BadRequest("Please enter a 6-digit authenticator code or your account password to disable TOTP.")
     }
 
     const remainingMfa = user.emailMfaEnabled || user.passkeys.length > 0

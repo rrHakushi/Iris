@@ -21,11 +21,7 @@ export const EleuthiaAuthModel = {
     success: t.Boolean(),
     mfaRequired: t.Boolean(),
     mfaTicket: t.Nullable(t.String()),
-    allowedMfaTypes: t.Nullable(
-      t.Array(
-        t.Union([t.Literal("totp"), t.Literal("email"), t.Literal("passkey")])
-      )
-    ),
+    allowedMfaTypes: t.Nullable(t.Array(t.Union([t.Literal("totp"), t.Literal("email"), t.Literal("passkey")]))),
     user: t.Nullable(
       t.Object({
         id: t.String(),
@@ -137,9 +133,7 @@ export const EleuthiaAuthModel = {
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Bad request or invalid parameters" }
   ),
@@ -156,15 +150,12 @@ export const EleuthiaAuthModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Detailed unauthorized reason (e.g. invalid credentials or expired session)",
+        description: "Detailed unauthorized reason (e.g. invalid credentials or expired session)",
       }),
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     {
       description: "Unauthorized request or invalid authentication credentials",
@@ -188,9 +179,7 @@ export const EleuthiaAuthModel = {
       code: t.String({
         description: 'Machine-readable error token ("not-found")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Target user account or resource not found" }
   ),
@@ -207,15 +196,12 @@ export const EleuthiaAuthModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Detailed conflict message (e.g. duplicate username or email)",
+        description: "Detailed conflict message (e.g. duplicate username or email)",
       }),
       code: t.String({
         description: 'Machine-readable error token ("conflict")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Conflict with existing username or email registration" }
   ),
@@ -232,22 +218,17 @@ export const EleuthiaAuthModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({
         description: 'Machine-readable error token ("validation")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Request payload validation failed" }
   ),
 } as const
 
 export type EleuthiaAuthModel = {
-  [k in keyof typeof EleuthiaAuthModel]: UnwrapSchema<
-    (typeof EleuthiaAuthModel)[k]
-  >
+  [k in keyof typeof EleuthiaAuthModel]: UnwrapSchema<(typeof EleuthiaAuthModel)[k]>
 }

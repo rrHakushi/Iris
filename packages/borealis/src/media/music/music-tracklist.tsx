@@ -2,12 +2,7 @@
 
 import React, { useState, useRef, useMemo } from "react"
 import Link from "next/link"
-import {
-  IconDisc,
-  IconMusic,
-  IconPlayerPlay,
-  IconPlayerPause,
-} from "@tabler/icons-react"
+import { IconDisc, IconMusic, IconPlayerPlay, IconPlayerPause } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
@@ -30,15 +25,7 @@ function formatDuration(seconds?: number | null): string {
   return `${mins}:${secs.toString().padStart(2, "0")}`
 }
 
-export function MusicTracklist({
-  tracks,
-  albumTitle,
-  albumArtistPersonId,
-  className,
-  limit,
-  onViewAll,
-  disableTrackLinks = false,
-}: MusicTracklistProps) {
+export function MusicTracklist({ tracks, albumTitle, albumArtistPersonId, className, limit, onViewAll, disableTrackLinks = false }: MusicTracklistProps) {
   const [playingTrackId, setPlayingTrackId] = useState<number | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
@@ -117,13 +104,8 @@ export function MusicTracklist({
   if (tracks.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-10 text-center">
-        <IconDisc
-          className="size-8 text-muted-foreground/40"
-          aria-hidden="true"
-        />
-        <p className="mt-2 text-sm text-muted-foreground">
-          No tracks available for this album.
-        </p>
+        <IconDisc className="size-8 text-muted-foreground/40" aria-hidden="true" />
+        <p className="mt-2 text-sm text-muted-foreground">No tracks available for this album.</p>
       </div>
     )
   }
@@ -136,9 +118,7 @@ export function MusicTracklist({
             <div className="flex items-center gap-2 px-1 text-xs font-semibold text-muted-foreground">
               <IconDisc className="size-3.5 text-primary" aria-hidden="true" />
               <span>Disc {discNumber}</span>
-              <span className="text-muted-foreground/60">
-                • {discTracks.length} tracks
-              </span>
+              <span className="text-muted-foreground/60">• {discTracks.length} tracks</span>
             </div>
           )}
 
@@ -149,10 +129,7 @@ export function MusicTracklist({
               const hasPreview = Boolean(track.audioPreviewUrl)
 
               return (
-                <div
-                  key={track.id}
-                  className="group relative flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-accent/40 sm:px-4"
-                >
+                <div key={track.id} className="group relative flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-accent/40 sm:px-4">
                   {/* Left Column: Track Number / Play Button & Title */}
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     {/* Track Number / Audio Preview Toggle */}
@@ -163,50 +140,29 @@ export function MusicTracklist({
                           onClick={(e) => handleTogglePlay(e, track)}
                           className={cn(
                             "flex size-7 items-center justify-center rounded-full transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
-                            isPlaying
-                              ? "scale-105 bg-primary text-primary-foreground shadow-xs"
-                              : "text-muted-foreground group-hover:scale-105 hover:bg-primary/10 hover:text-primary"
+                            isPlaying ? "scale-105 bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground group-hover:scale-105 hover:bg-primary/10 hover:text-primary"
                           )}
-                          title={
-                            isPlaying ? "Pause Preview" : "Play 30s Preview"
-                          }
-                          aria-label={
-                            isPlaying
-                              ? `Pause preview of ${track.titlePrimary}`
-                              : `Play preview of ${track.titlePrimary}`
-                          }
+                          title={isPlaying ? "Pause Preview" : "Play 30s Preview"}
+                          aria-label={isPlaying ? `Pause preview of ${track.titlePrimary}` : `Play preview of ${track.titlePrimary}`}
                         >
                           {isPlaying ? (
-                            <IconPlayerPause
-                              className="size-3.5 fill-current"
-                              aria-hidden="true"
-                            />
+                            <IconPlayerPause className="size-3.5 fill-current" aria-hidden="true" />
                           ) : (
                             <>
-                              <span className="font-mono text-xs text-muted-foreground group-hover:hidden">
-                                {trackNum}
-                              </span>
-                              <IconPlayerPlay
-                                className="hidden size-3.5 fill-current ps-0.5 group-hover:block"
-                                aria-hidden="true"
-                              />
+                              <span className="font-mono text-xs text-muted-foreground group-hover:hidden">{trackNum}</span>
+                              <IconPlayerPlay className="hidden size-3.5 fill-current ps-0.5 group-hover:block" aria-hidden="true" />
                             </>
                           )}
                         </button>
                       ) : (
-                        <span className="font-mono text-xs text-muted-foreground/80">
-                          {trackNum}
-                        </span>
+                        <span className="font-mono text-xs text-muted-foreground/80">{trackNum}</span>
                       )}
                     </div>
 
                     {/* Track Title and Artist */}
                     <div className="flex min-w-0 flex-1 flex-col">
                       {disableTrackLinks ? (
-                        <span
-                          className="truncate text-sm font-medium text-foreground"
-                          title={track.titlePrimary}
-                        >
+                        <span className="truncate text-sm font-medium text-foreground" title={track.titlePrimary}>
                           {track.titlePrimary}
                         </span>
                       ) : (
@@ -220,16 +176,11 @@ export function MusicTracklist({
                       )}
                       {track.artistName &&
                         (track.artistPersonId || albumArtistPersonId ? (
-                          <Link
-                            href={`/borealis/people/${track.artistPersonId || albumArtistPersonId}`}
-                            className="truncate text-xs text-muted-foreground transition-colors hover:text-primary hover:underline"
-                          >
+                          <Link href={`/borealis/people/${track.artistPersonId || albumArtistPersonId}`} className="truncate text-xs text-muted-foreground transition-colors hover:text-primary hover:underline">
                             {track.artistName}
                           </Link>
                         ) : (
-                          <span className="truncate text-xs text-muted-foreground">
-                            {track.artistName}
-                          </span>
+                          <span className="truncate text-xs text-muted-foreground">{track.artistName}</span>
                         ))}
                     </div>
                   </div>
@@ -237,16 +188,11 @@ export function MusicTracklist({
                   {/* Right Column: Duration and Link Arrow */}
                   <div className="flex shrink-0 items-center gap-3">
                     {hasPreview && (
-                      <Badge
-                        variant="secondary"
-                        className="hidden h-4 px-1.5 py-0 font-mono text-[10px] sm:inline-flex"
-                      >
+                      <Badge variant="secondary" className="hidden h-4 px-1.5 py-0 font-mono text-[10px] sm:inline-flex">
                         Preview
                       </Badge>
                     )}
-                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                      {formatDuration(track.duration)}
-                    </span>
+                    <span className="font-mono text-xs text-muted-foreground tabular-nums">{formatDuration(track.duration)}</span>
                     {!disableTrackLinks && (
                       <Link
                         href={`/borealis/music/tracks/${track.id}`}
@@ -266,12 +212,7 @@ export function MusicTracklist({
 
       {hasMoreTracks && onViewAll && (
         <div className="flex justify-center pt-1">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onViewAll}
-            className="gap-1.5 rounded-2xl text-xs font-medium"
-          >
+          <Button variant="outline" size="sm" onClick={onViewAll} className="gap-1.5 rounded-2xl text-xs font-medium">
             <span>View all {totalTracksCount} tracks</span>
           </Button>
         </div>

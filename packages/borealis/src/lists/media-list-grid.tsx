@@ -2,55 +2,22 @@
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import dynamic from "next/dynamic"
-import {
-  IconInbox,
-  IconChevronDown,
-  IconChevronRight,
-  IconChevronUp,
-  IconLayoutGrid,
-} from "@tabler/icons-react"
+import { IconInbox, IconChevronDown, IconChevronRight, IconChevronUp, IconLayoutGrid } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import type { NormalizedMediaData } from "../media/media-types"
 
-const MediaListModal = dynamic(
-  () => import("../media/list/media-list-modal").then((m) => m.MediaListModal),
-  { ssr: false }
-)
-import {
-  type MediaListEntryData,
-  type MediaListStatus,
-  parseRewatchHistory,
-} from "../media/list/types"
-import {
-  type ListEntryData,
-  type MediaListType,
-  type StatusKey,
-  type ListFilterFacets,
-  MEDIA_CATEGORIES,
-} from "./types"
-import {
-  BorealisCard,
-  BorealisCardGroup,
-  BorealisSectionHeader,
-  type ListStatus,
-} from "@NamelessLiberty/borealis"
+const MediaListModal = dynamic(() => import("../media/list/media-list-modal").then((m) => m.MediaListModal), { ssr: false })
+import { type MediaListEntryData, type MediaListStatus, parseRewatchHistory } from "../media/list/types"
+import { type ListEntryData, type MediaListType, type StatusKey, type ListFilterFacets, MEDIA_CATEGORIES } from "./types"
+import { BorealisCard, BorealisCardGroup, BorealisSectionHeader, type ListStatus } from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 
-export function MediaListCardSkeleton({
-  isMusic = false,
-}: {
-  isMusic?: boolean
-}): React.JSX.Element {
+export function MediaListCardSkeleton({ isMusic = false }: { isMusic?: boolean }): React.JSX.Element {
   return (
     <div className="relative flex animate-pulse flex-col overflow-hidden rounded-xl border border-border/40 bg-card/60">
-      <div
-        className={cn(
-          "w-full bg-muted/60",
-          isMusic ? "aspect-square" : "aspect-2/3"
-        )}
-      />
+      <div className={cn("w-full bg-muted/60", isMusic ? "aspect-square" : "aspect-2/3")} />
       <div className="flex flex-col gap-1.5 p-2.5">
         <div className="h-3.5 w-3/4 rounded bg-muted/70" />
         <div className="h-2.5 w-1/2 rounded bg-muted/40" />
@@ -69,17 +36,11 @@ export interface MediaListGridProps {
   onLoadMore?: () => void
   isOwner?: boolean
   viewMode?: "standard" | "compact" | "covers"
-  onItemUpdated?: (
-    entryId: number,
-    updatedEntry: MediaListEntryData | null
-  ) => void
+  onItemUpdated?: (entryId: number, updatedEntry: MediaListEntryData | null) => void
   onIncrementProgress?: (item: ListEntryData, count: number) => Promise<void>
   onIncrementVolume?: (item: ListEntryData, count: number) => Promise<void>
   onStatusChange?: (item: ListEntryData, newStatus: ListStatus) => Promise<void>
-  onScoreChange?: (
-    item: ListEntryData,
-    newScore: number | null
-  ) => Promise<void>
+  onScoreChange?: (item: ListEntryData, newScore: number | null) => Promise<void>
   mediaTitlePreference?: "primary" | "secondary" | "native"
   searchQuery?: string
   facets?: ListFilterFacets
@@ -87,10 +48,7 @@ export interface MediaListGridProps {
   className?: string
 }
 
-export function toNormalizedMedia(
-  media: ListEntryData["media"],
-  category: MediaListType
-): NormalizedMediaData {
+export function toNormalizedMedia(media: ListEntryData["media"], category: MediaListType): NormalizedMediaData {
   const normCat =
     category === "movie"
       ? ("movies" as const)
@@ -107,18 +65,10 @@ export function toNormalizedMedia(
   return {
     id: media.id,
     category: normCat,
-    titlePrimary:
-      media.titlePrimary ||
-      media.titleEnglish ||
-      media.titleRomaji ||
-      media.title ||
-      media.name ||
-      "Untitled",
-    titleSecondary:
-      media.titleSecondary || media.titleEnglish || media.titleRomaji || null,
+    titlePrimary: media.titlePrimary || media.titleEnglish || media.titleRomaji || media.title || media.name || "Untitled",
+    titleSecondary: media.titleSecondary || media.titleEnglish || media.titleRomaji || null,
     titleNative: media.titleNative || null,
-    coverImage:
-      media.coverImage || media.posterImage || media.bannerImage || null,
+    coverImage: media.coverImage || media.posterImage || media.bannerImage || null,
     bannerImage: media.bannerImage || null,
     description: media.description || null,
     format: media.format || null,
@@ -131,9 +81,7 @@ export function toNormalizedMedia(
             : {
                 id: g.id || idx,
                 name: g.name,
-                slug: (g.slug || g.name || "")
-                  .toLowerCase()
-                  .replace(/\s+/g, "-"),
+                slug: (g.slug || g.name || "").toLowerCase().replace(/\s+/g, "-"),
               }
         )
       : [],
@@ -142,13 +90,7 @@ export function toNormalizedMedia(
     characters: [],
     staff: [],
     relations: [],
-    episodeCount:
-      typeof media.episodeCount === "number" && media.episodeCount > 0
-        ? media.episodeCount
-        : Array.isArray((media as any).episodes) &&
-            (media as any).episodes.length > 0
-          ? (media as any).episodes.length
-          : null,
+    episodeCount: typeof media.episodeCount === "number" && media.episodeCount > 0 ? media.episodeCount : Array.isArray((media as any).episodes) && (media as any).episodes.length > 0 ? (media as any).episodes.length : null,
     seasonCount: (media as any).seasonCount ?? null,
     chapterCount: media.chapters ?? media.chapterCount ?? null,
     volumeCount: media.volumes ?? media.volumeCount ?? null,
@@ -175,27 +117,15 @@ export function toNormalizedMedia(
       : undefined,
     progressFields: (media as any).progressFields || undefined,
     incrementFieldKey: (media as any).incrementFieldKey || undefined,
-    updatedAt: (media as any).updatedAt
-      ? new Date((media as any).updatedAt)
-      : new Date(),
+    updatedAt: (media as any).updatedAt ? new Date((media as any).updatedAt) : new Date(),
   }
 }
 
-export function toMediaListEntry(
-  entry: ListEntryData["entry"]
-): MediaListEntryData {
+export function toMediaListEntry(entry: ListEntryData["entry"]): MediaListEntryData {
   const e = entry as any
   let raw = entry.status?.toUpperCase() || "PLANNED"
   let status: MediaListStatus = "PLANNED"
-  if (
-    raw === "IN_PROGRESS" ||
-    raw === "WATCHING" ||
-    raw === "READING" ||
-    raw === "PLAYING" ||
-    raw === "LISTENING" ||
-    raw === "CURRENT" ||
-    raw === "TRACKING"
-  ) {
+  if (raw === "IN_PROGRESS" || raw === "WATCHING" || raw === "READING" || raw === "PLAYING" || raw === "LISTENING" || raw === "CURRENT" || raw === "TRACKING") {
     status = "IN_PROGRESS"
   } else if (raw === "ON_HOLD" || raw === "HOLD" || raw === "PAUSED") {
     status = "ON_HOLD"
@@ -208,16 +138,8 @@ export function toMediaListEntry(
   } else {
     status = "PLANNED"
   }
-  const rewatchedCount =
-    entry.rewatched ??
-    entry.reread ??
-    e.replayed ??
-    entry.playCount ??
-    e.relistens ??
-    0
-  const history = parseRewatchHistory(
-    e.rewatchHistory ?? e.rereadHistory ?? e.replayHistory ?? e.listenHistory
-  )
+  const rewatchedCount = entry.rewatched ?? entry.reread ?? e.replayed ?? entry.playCount ?? e.relistens ?? 0
+  const history = parseRewatchHistory(e.rewatchHistory ?? e.rereadHistory ?? e.replayHistory ?? e.listenHistory)
   return {
     id: entry.id,
     status,
@@ -255,14 +177,8 @@ interface MemoizedMediaListCardProps {
   onStatusChange?: (item: ListEntryData, newStatus: ListStatus) => Promise<void>
   onIncrementProgress?: (item: ListEntryData, count: number) => Promise<void>
   onIncrementVolume?: (item: ListEntryData, count: number) => Promise<void>
-  onScoreChange?: (
-    item: ListEntryData,
-    newScore: number | null
-  ) => Promise<void>
-  onItemUpdated?: (
-    entryId: number,
-    updatedEntry: MediaListEntryData | null
-  ) => void
+  onScoreChange?: (item: ListEntryData, newScore: number | null) => Promise<void>
+  onItemUpdated?: (entryId: number, updatedEntry: MediaListEntryData | null) => void
 }
 
 /**
@@ -288,25 +204,13 @@ const MemoizedMediaListCard = React.memo(function MemoizedMediaListCard({
     onOpenEditModal(item)
   }, [onOpenEditModal, item])
 
-  const handleStatusChange = useCallback(
-    (newStatus: ListStatus) => onStatusChange!(item, newStatus),
-    [onStatusChange, item]
-  )
+  const handleStatusChange = useCallback((newStatus: ListStatus) => onStatusChange!(item, newStatus), [onStatusChange, item])
 
-  const handleIncrement = useCallback(
-    (count: number) => onIncrementProgress!(item, count),
-    [onIncrementProgress, item]
-  )
+  const handleIncrement = useCallback((count: number) => onIncrementProgress!(item, count), [onIncrementProgress, item])
 
-  const handleIncrementVolume = useCallback(
-    (count: number) => onIncrementVolume!(item, count),
-    [onIncrementVolume, item]
-  )
+  const handleIncrementVolume = useCallback((count: number) => onIncrementVolume!(item, count), [onIncrementVolume, item])
 
-  const handleScoreChange = useCallback(
-    (newScore: number | null) => onScoreChange!(item, newScore),
-    [onScoreChange, item]
-  )
+  const handleScoreChange = useCallback((newScore: number | null) => onScoreChange!(item, newScore), [onScoreChange, item])
 
   const handleSaveEntry = useCallback(
     async (payload: any) => {
@@ -333,20 +237,13 @@ const MemoizedMediaListCard = React.memo(function MemoizedMediaListCard({
       size={viewMode === "compact" ? "sm" : "md"}
       canEdit={isOwner}
       onEdit={isOwner ? handleEdit : undefined}
-      onStatusChange={
-        isOwner && onStatusChange ? handleStatusChange : undefined
-      }
+      onStatusChange={isOwner && onStatusChange ? handleStatusChange : undefined}
       onIncrement={isOwner && onIncrementProgress ? handleIncrement : undefined}
-      onIncrementVolume={
-        isOwner && onIncrementVolume ? handleIncrementVolume : undefined
-      }
+      onIncrementVolume={isOwner && onIncrementVolume ? handleIncrementVolume : undefined}
       onScoreChange={isOwner && onScoreChange ? handleScoreChange : undefined}
       onSaveEntry={isOwner ? handleSaveEntry : undefined}
       priority={priority}
-      className={cn(
-        "[contain-intrinsic-size:auto_280px] [content-visibility:auto]",
-        !inCarousel && "w-full"
-      )}
+      className={cn("[contain-intrinsic-size:auto_280px] [content-visibility:auto]", !inCarousel && "w-full")}
     />
   )
 })
@@ -371,14 +268,8 @@ interface LibraryStatusSectionProps {
   onStatusChange?: (item: ListEntryData, newStatus: ListStatus) => Promise<void>
   onIncrementProgress?: (item: ListEntryData, count: number) => Promise<void>
   onIncrementVolume?: (item: ListEntryData, count: number) => Promise<void>
-  onScoreChange?: (
-    item: ListEntryData,
-    newScore: number | null
-  ) => Promise<void>
-  onItemUpdated?: (
-    entryId: number,
-    updatedEntry: MediaListEntryData | null
-  ) => void
+  onScoreChange?: (item: ListEntryData, newScore: number | null) => Promise<void>
+  onItemUpdated?: (entryId: number, updatedEntry: MediaListEntryData | null) => void
 }
 
 function LibraryStatusSection({
@@ -402,10 +293,7 @@ function LibraryStatusSection({
   const [isExpanded, setIsExpanded] = useState(false)
   const [isOverflowing, setIsOverflowing] = useState(false)
 
-  const displayCount =
-    section.expectedCount > 0 && (hasMore || isLoadingMore)
-      ? section.expectedCount
-      : section.items.length
+  const displayCount = section.expectedCount > 0 && (hasMore || isLoadingMore) ? section.expectedCount : section.items.length
 
   return (
     <div className="flex flex-col gap-3">
@@ -417,13 +305,7 @@ function LibraryStatusSection({
         headerClassName="border-b-0 pb-0"
         actions={
           !isCollapsed && (isOverflowing || isExpanded) ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsExpanded((prev) => !prev)}
-              className="h-7 cursor-pointer gap-1.5 px-2 text-xs text-zinc-400 hover:text-zinc-100"
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => setIsExpanded((prev) => !prev)} className="h-7 cursor-pointer gap-1.5 px-2 text-xs text-zinc-400 hover:text-zinc-100">
               {isExpanded ? (
                 <>
                   <span>Show less</span>
@@ -441,14 +323,7 @@ function LibraryStatusSection({
       />
 
       {!isCollapsed && (
-        <BorealisCardGroup
-          rowCount={1}
-          dragFree
-          grid={isExpanded}
-          onOverflowChange={setIsOverflowing}
-          gap={viewMode === "compact" ? "sm" : "md"}
-          className="w-full"
-        >
+        <BorealisCardGroup rowCount={1} dragFree grid={isExpanded} onOverflowChange={setIsOverflowing} gap={viewMode === "compact" ? "sm" : "md"} className="w-full">
           {section.items.map((item, idx) => (
             <MemoizedMediaListCard
               key={`${item.entry.id}-${item.media.id}`}
@@ -501,9 +376,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
   // Edit Modal State
   const [editingItem, setEditingItem] = useState<ListEntryData | null>(null)
   // Collapsed sections in grouped view
-  const [collapsedSections, setCollapsedSections] = useState<
-    Record<string, boolean>
-  >({})
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({})
 
   const toggleSection = useCallback((key: string) => {
     setCollapsedSections((prev) => ({
@@ -531,21 +404,9 @@ export const MediaListGrid = React.memo(function MediaListGrid({
 
     facets.statuses.forEach((item) => {
       const upper = item.value.toUpperCase()
-      if (
-        upper === "IN_PROGRESS" ||
-        upper === "WATCHING" ||
-        upper === "READING" ||
-        upper === "PLAYING" ||
-        upper === "LISTENING" ||
-        upper === "CURRENT" ||
-        upper === "TRACKING"
-      ) {
+      if (upper === "IN_PROGRESS" || upper === "WATCHING" || upper === "READING" || upper === "PLAYING" || upper === "LISTENING" || upper === "CURRENT" || upper === "TRACKING") {
         map.IN_PROGRESS = (map.IN_PROGRESS || 0) + item.count
-      } else if (
-        upper === "ON_HOLD" ||
-        upper === "HOLD" ||
-        upper === "PAUSED"
-      ) {
+      } else if (upper === "ON_HOLD" || upper === "HOLD" || upper === "PAUSED") {
         map.ON_HOLD = (map.ON_HOLD || 0) + item.count
       } else if (upper === "COMPLETED" || upper === "FINISHED") {
         map.COMPLETED = (map.COMPLETED || 0) + item.count
@@ -612,21 +473,9 @@ export const MediaListGrid = React.memo(function MediaListGrid({
 
     for (const item of items) {
       const upperStatus = (item.entry.status || "").toUpperCase()
-      if (
-        upperStatus === "IN_PROGRESS" ||
-        upperStatus === "WATCHING" ||
-        upperStatus === "READING" ||
-        upperStatus === "PLAYING" ||
-        upperStatus === "CURRENT" ||
-        upperStatus === "LISTENING" ||
-        upperStatus === "TRACKING"
-      ) {
+      if (upperStatus === "IN_PROGRESS" || upperStatus === "WATCHING" || upperStatus === "READING" || upperStatus === "PLAYING" || upperStatus === "CURRENT" || upperStatus === "LISTENING" || upperStatus === "TRACKING") {
         inProgressSection.items.push(item)
-      } else if (
-        upperStatus === "ON_HOLD" ||
-        upperStatus === "HOLD" ||
-        upperStatus === "PAUSED"
-      ) {
+      } else if (upperStatus === "ON_HOLD" || upperStatus === "HOLD" || upperStatus === "PAUSED") {
         onHoldSection.items.push(item)
       } else if (upperStatus === "COMPLETED" || upperStatus === "FINISHED") {
         completedSection.items.push(item)
@@ -639,14 +488,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
       }
     }
 
-    const sections = [
-      inProgressSection,
-      onHoldSection,
-      completedSection,
-      droppedSection,
-      plannedSection,
-      maybeSection,
-    ]
+    const sections = [inProgressSection, onHoldSection, completedSection, droppedSection, plannedSection, maybeSection]
 
     const hasFilter = Boolean(searchQuery?.trim())
 
@@ -666,15 +508,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
 
       return false
     })
-  }, [
-    items,
-    activeStatus,
-    currentCategory?.activeVerb,
-    statusExpectedCounts,
-    searchQuery,
-    hasMore,
-    isLoadingMore,
-  ])
+  }, [items, activeStatus, currentCategory?.activeVerb, statusExpectedCounts, searchQuery, hasMore, isLoadingMore])
 
   // Infinite Scroll IntersectionObserver with generous rootMargin
   useEffect(() => {
@@ -702,12 +536,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
   if (isLoading) {
     const isMusic = mediaType === "music"
     return (
-      <div
-        className={cn(
-          "grid w-full grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-4",
-          className
-        )}
-      >
+      <div className={cn("grid w-full grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-4", className)}>
         {Array.from({ length: 18 }).map((_, i) => (
           <MediaListCardSkeleton key={i} isMusic={isMusic} />
         ))}
@@ -722,15 +551,9 @@ export const MediaListGrid = React.memo(function MediaListGrid({
         <div className="border-frost flex size-14 items-center justify-center rounded-2xl border bg-zinc-900/80 text-zinc-400">
           <IconInbox className="size-7" />
         </div>
-        <h3 className="mt-4 font-heading text-base font-semibold text-zinc-100">
-          {searchQuery
-            ? `No entries found matching "${searchQuery}"`
-            : "No entries found"}
-        </h3>
+        <h3 className="mt-4 font-heading text-base font-semibold text-zinc-100">{searchQuery ? `No entries found matching "${searchQuery}"` : "No entries found"}</h3>
         <p className="mt-1 max-w-sm text-xs text-zinc-400">
-          {searchQuery
-            ? "No items in this list match your search query or synonyms. Try another keyword or clear the search."
-            : "There are no items matching the selected status or filters in this list."}
+          {searchQuery ? "No items in this list match your search query or synonyms. Try another keyword or clear the search." : "There are no items matching the selected status or filters in this list."}
         </p>
       </div>
     )
@@ -763,12 +586,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
           ))}
         </div>
       ) : (
-        <BorealisCardGroup
-          grid
-          variant="none"
-          gap={viewMode === "compact" ? "sm" : "md"}
-          className="w-full"
-        >
+        <BorealisCardGroup grid variant="none" gap={viewMode === "compact" ? "sm" : "md"} className="w-full">
           {items.map((item, idx) => (
             <MemoizedMediaListCard
               key={`${item.entry.id}-${item.media.id}`}
@@ -808,10 +626,7 @@ export const MediaListGrid = React.memo(function MediaListGrid({
       )}
 
       {/* Infinite Scroll Sentinel & Loading Indicator */}
-      <div
-        ref={sentinelRef}
-        className="flex h-12 w-full items-center justify-center"
-      >
+      <div ref={sentinelRef} className="flex h-12 w-full items-center justify-center">
         {isLoadingMore && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Spinner className="size-4" />

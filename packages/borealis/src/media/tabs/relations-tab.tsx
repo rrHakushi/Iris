@@ -6,11 +6,7 @@ import { IconPhotoOff, IconFilter } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
-import {
-  BorealisCard,
-  BorealisCardGroup,
-  type BorealisEntityType,
-} from "@NamelessLiberty/borealis"
+import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
 import type { RelationItem } from "../media-types"
 
 interface RelationsTabProps {
@@ -41,26 +37,14 @@ const RELATION_ORDER: Record<string, { label: string; priority: number }> = {
   OTHER: { label: "Other Relation", priority: 9 },
 }
 
-function formatTitle(
-  target: RelationItem["target"],
-  pref: "primary" | "secondary" | "native" = "primary"
-): string {
+function formatTitle(target: RelationItem["target"], pref: "primary" | "secondary" | "native" = "primary"): string {
   if (!target) return "Untitled"
-  if (pref === "secondary" && target.titleSecondary)
-    return target.titleSecondary
+  if (pref === "secondary" && target.titleSecondary) return target.titleSecondary
   if (pref === "native" && target.titleNative) return target.titleNative
-  return (
-    target.titlePrimary ||
-    target.titleSecondary ||
-    target.titleNative ||
-    "Untitled"
-  )
+  return target.titlePrimary || target.titleSecondary || target.titleNative || "Untitled"
 }
 
-export function RelationsTab({
-  relations,
-  titlePreference = "primary",
-}: RelationsTabProps) {
+export function RelationsTab({ relations, titlePreference = "primary" }: RelationsTabProps) {
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<string>("ALL")
 
   // Available unique types for filter bar
@@ -91,13 +75,11 @@ export function RelationsTab({
     }
 
     // Sort Types by priority
-    const sortedTypes = Array.from(typeMap.entries()).sort(
-      ([typeA], [typeB]) => {
-        const pA = TYPE_ORDER[typeA]?.priority ?? 99
-        const pB = TYPE_ORDER[typeB]?.priority ?? 99
-        return pA - pB
-      }
-    )
+    const sortedTypes = Array.from(typeMap.entries()).sort(([typeA], [typeB]) => {
+      const pA = TYPE_ORDER[typeA]?.priority ?? 99
+      const pB = TYPE_ORDER[typeB]?.priority ?? 99
+      return pA - pB
+    })
 
     return sortedTypes.map(([typeKey, typeItems]) => {
       // 2. Group within this type by Relation
@@ -110,13 +92,11 @@ export function RelationsTab({
       }
 
       // Sort relations by priority
-      const sortedRelations = Array.from(relMap.entries()).sort(
-        ([relA], [relB]) => {
-          const pA = RELATION_ORDER[relA]?.priority ?? 99
-          const pB = RELATION_ORDER[relB]?.priority ?? 99
-          return pA - pB
-        }
-      )
+      const sortedRelations = Array.from(relMap.entries()).sort(([relA], [relB]) => {
+        const pA = RELATION_ORDER[relA]?.priority ?? 99
+        const pB = RELATION_ORDER[relB]?.priority ?? 99
+        return pA - pB
+      })
 
       return {
         typeKey,
@@ -138,11 +118,7 @@ export function RelationsTab({
   }, [relations, selectedTypeFilter])
 
   if (!relations || relations.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
-        No relations available for this title.
-      </div>
-    )
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No relations available for this title.</div>
   }
 
   return (
@@ -158,18 +134,14 @@ export function RelationsTab({
             type="button"
             onClick={() => setSelectedTypeFilter("ALL")}
             className={`rounded-xl px-2.5 py-1 text-xs font-medium transition-colors outline-none select-none ${
-              selectedTypeFilter === "ALL"
-                ? "bg-primary font-semibold text-primary-foreground shadow-xs"
-                : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+              selectedTypeFilter === "ALL" ? "bg-primary font-semibold text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
             }`}
           >
             All ({relations.length})
           </button>
           {availableTypes.map((typeKey) => {
             const label = TYPE_ORDER[typeKey]?.label ?? typeKey
-            const count = relations.filter(
-              (r) => r.targetType.toUpperCase() === typeKey
-            ).length
+            const count = relations.filter((r) => r.targetType.toUpperCase() === typeKey).length
             const isActive = selectedTypeFilter === typeKey
             return (
               <button
@@ -177,9 +149,7 @@ export function RelationsTab({
                 type="button"
                 onClick={() => setSelectedTypeFilter(typeKey)}
                 className={`rounded-xl px-2.5 py-1 text-xs font-medium transition-colors outline-none select-none ${
-                  isActive
-                    ? "bg-primary font-semibold text-primary-foreground shadow-xs"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  isActive ? "bg-primary font-semibold text-primary-foreground shadow-xs" : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                 }`}
               >
                 {label} ({count})
@@ -191,88 +161,65 @@ export function RelationsTab({
 
       {/* Relations Grouped by Type then Relation */}
       <div className="flex flex-col gap-10">
-        {groupedRelations.map(
-          ({ typeKey, typeLabel, totalCount, relations: relGroups }) => (
-            <section
-              key={typeKey}
-              aria-labelledby={`relation-type-${typeKey}`}
-              className="flex flex-col gap-6 rounded-2xl border border-border/40 bg-card/40 p-4 sm:p-6"
-            >
-              {/* Type Header */}
-              <div className="flex items-center justify-between border-b border-border/40 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <h3
-                    id={`relation-type-${typeKey}`}
-                    className="text-base font-bold text-foreground"
-                  >
-                    {typeLabel}
-                  </h3>
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">
-                    {totalCount}
-                  </span>
-                </div>
+        {groupedRelations.map(({ typeKey, typeLabel, totalCount, relations: relGroups }) => (
+          <section key={typeKey} aria-labelledby={`relation-type-${typeKey}`} className="flex flex-col gap-6 rounded-2xl border border-border/40 bg-card/40 p-4 sm:p-6">
+            {/* Type Header */}
+            <div className="flex items-center justify-between border-b border-border/40 pb-3">
+              <div className="flex items-center gap-2.5">
+                <h3 id={`relation-type-${typeKey}`} className="text-base font-bold text-foreground">
+                  {typeLabel}
+                </h3>
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">{totalCount}</span>
               </div>
+            </div>
 
-              {/* Relation Sub-sections */}
-              <div className="flex flex-col gap-6">
-                {relGroups.map(({ relKey, relLabel, items }) => (
-                  <BorealisCardGroup
-                    key={relKey}
-                    title={relLabel}
-                    rowCount={1}
-                    dragFree
-                    expandable
-                    variant="none"
-                  >
-                    {items.map((rel) => {
-                      const rawType =
-                        rel.targetType.toLowerCase() as BorealisEntityType
-                      const href = getMediaDetailHref(
-                        rel.targetType,
-                        rel.targetId
-                      )
+            {/* Relation Sub-sections */}
+            <div className="flex flex-col gap-6">
+              {relGroups.map(({ relKey, relLabel, items }) => (
+                <BorealisCardGroup key={relKey} title={relLabel} rowCount={1} dragFree expandable variant="none">
+                  {items.map((rel) => {
+                    const rawType = rel.targetType.toLowerCase() as BorealisEntityType
+                    const href = getMediaDetailHref(rel.targetType, rel.targetId)
 
-                      return (
-                        <BorealisCard
-                          key={`${rel.id}-${rel.targetType}-${rel.targetId}`}
-                          type={rawType}
-                          href={href}
-                          titlePreference={titlePreference}
-                          showSubtitle={false}
-                          showExtras={false}
-                          data={{
-                            id: rel.targetId,
-                            titlePrimary: rel.target?.titlePrimary,
-                            titleSecondary: rel.target?.titleSecondary,
-                            titleNative: rel.target?.titleNative,
-                            coverImage: rel.target?.coverImage,
-                            bannerImage: rel.target?.bannerImage,
-                            description: rel.target?.description,
-                            format: rel.target?.format,
-                            status: rel.target?.status,
-                            seasonYear: rel.target?.seasonYear,
-                            year: rel.target?.seasonYear,
-                            score: rel.target?.averageScore,
-                            averageScore: rel.target?.averageScore,
-                            genres: rel.target?.genres,
-                            badges: [
-                              {
-                                label: rel.type.replace(/_/g, " "),
-                                variant: "secondary",
-                                className:
-                                  "bg-frost border border-frost text-zinc-100 font-mono text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-md",
-                              },
-                            ],
-                          }}
-                        />
-                      )
-                    })}
-                  </BorealisCardGroup>
-                ))}
-              </div>
-            </section>
-          )
-        )}
+                    return (
+                      <BorealisCard
+                        key={`${rel.id}-${rel.targetType}-${rel.targetId}`}
+                        type={rawType}
+                        href={href}
+                        titlePreference={titlePreference}
+                        showSubtitle={false}
+                        showExtras={false}
+                        data={{
+                          id: rel.targetId,
+                          titlePrimary: rel.target?.titlePrimary,
+                          titleSecondary: rel.target?.titleSecondary,
+                          titleNative: rel.target?.titleNative,
+                          coverImage: rel.target?.coverImage,
+                          bannerImage: rel.target?.bannerImage,
+                          description: rel.target?.description,
+                          format: rel.target?.format,
+                          status: rel.target?.status,
+                          seasonYear: rel.target?.seasonYear,
+                          year: rel.target?.seasonYear,
+                          score: rel.target?.averageScore,
+                          averageScore: rel.target?.averageScore,
+                          genres: rel.target?.genres,
+                          badges: [
+                            {
+                              label: rel.type.replace(/_/g, " "),
+                              variant: "secondary",
+                              className: "bg-frost border border-frost text-zinc-100 font-mono text-[10px] font-bold tracking-wider uppercase shadow-md backdrop-blur-md",
+                            },
+                          ],
+                        }}
+                      />
+                    )
+                  })}
+                </BorealisCardGroup>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   )

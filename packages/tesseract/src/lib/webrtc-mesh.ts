@@ -1,12 +1,5 @@
-import type {
-  TesseractClientSignal,
-  TesseractTransferItemMeta,
-} from "@NamelessLiberty/shared"
-import type {
-  OutgoingTransferFileSpec,
-  PeerConnectionDiagnostics,
-  RemoteShelfItem,
-} from "./types"
+import type { TesseractClientSignal, TesseractTransferItemMeta } from "@NamelessLiberty/shared"
+import type { OutgoingTransferFileSpec, PeerConnectionDiagnostics, RemoteShelfItem } from "./types"
 import type { MultiFileReceiverSink, BinaryByteSink } from "./download-writer"
 
 const CHUNK_SIZE = 64 * 1024 // 64 KB SCTP-safe chunk size
@@ -35,11 +28,7 @@ function base64ToUint8Array(base64: string): Uint8Array {
 // Include public STUN servers (no TURN) so peers on Tailscale, VPNs, or
 // mDNS-restricted LANs can discover reflexive candidates while keeping transfers P2P.
 export const DEFAULT_RTC_CONFIG: RTCConfiguration = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" },
-    { urls: "stun:stun.cloudflare.com:3478" },
-  ],
+  iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }],
   iceCandidatePoolSize: 4,
 }
 
@@ -75,12 +64,7 @@ export interface DirectTextDeliverPayload {
 }
 
 type ControlMessage =
-  | { type: "shelf:manifest"; items: RemoteShelfItem[] }
-  | PullRequestPayload
-  | PullDecisionPayload
-  | DirectTextDeliverPayload
-  | { type: "xfer:cancel"; transferId: string; reason?: string }
-  | { type: "xfer:ack"; transferId: string }
+  { type: "shelf:manifest"; items: RemoteShelfItem[] } | PullRequestPayload | PullDecisionPayload | DirectTextDeliverPayload | { type: "xfer:cancel"; transferId: string; reason?: string } | { type: "xfer:ack"; transferId: string }
 
 type XferFrameHeader =
   | {
@@ -111,10 +95,7 @@ export type IncomingReceiverSinkFactory = (meta: {
   totalBytes: number
   firstFileName: string
   firstFileMimeType: string
-}) => Promise<
-  | { kind: "single"; sink: BinaryByteSink }
-  | { kind: "multi"; sink: MultiFileReceiverSink }
->
+}) => Promise<{ kind: "single"; sink: BinaryByteSink } | { kind: "multi"; sink: MultiFileReceiverSink }>
 
 export interface WebRtcMeshCallbacks {
   sendSignal: (signal: TesseractClientSignal) => void
@@ -123,29 +104,12 @@ export interface WebRtcMeshCallbacks {
   onRemoteManifest: (peerId: string, items: RemoteShelfItem[]) => void
   onPullRequest: (peerId: string, payload: PullRequestPayload) => void
   onPullDecision: (peerId: string, payload: PullDecisionPayload) => void
-  onDirectTextDelivered: (
-    peerId: string,
-    payload: DirectTextDeliverPayload
-  ) => void
+  onDirectTextDelivered: (peerId: string, payload: DirectTextDeliverPayload) => void
   createReceiverSink: IncomingReceiverSinkFactory
-  onIncomingTransferStarted?: (meta: {
-    transferId: string
-    peerId: string
-    mode: "pull" | "direct"
-    fileCount: number
-    totalBytes: number
-  }) => void
-  onTransferProgress: (
-    transferId: string,
-    transferredBytes: number,
-    totalBytes: number
-  ) => void
+  onIncomingTransferStarted?: (meta: { transferId: string; peerId: string; mode: "pull" | "direct"; fileCount: number; totalBytes: number }) => void
+  onTransferProgress: (transferId: string, transferredBytes: number, totalBytes: number) => void
   onTransferCompleted: (transferId: string) => void
-  onTransferFailed: (
-    transferId: string,
-    reason: string,
-    cancelled?: boolean
-  ) => void
+  onTransferFailed: (transferId: string, reason: string, cancelled?: boolean) => void
 }
 
 interface OutgoingSendControl {
@@ -297,16 +261,10 @@ export class TesseractWebRtcMesh {
 
   public isPeerCtrlReady(peerId: string): boolean {
     const slot = this.peers.get(peerId)
-    return Boolean(
-      (slot?.ctrlChannel && slot.ctrlChannel.readyState === "open") ||
-      slot?.relayFallback
-    )
+    return Boolean((slot?.ctrlChannel && slot.ctrlChannel.readyState === "open") || slot?.relayFallback)
   }
 
-  public async waitForPeerConnected(
-    peerId: string,
-    timeoutMs = 10_000
-  ): Promise<void> {
+  public async waitForPeerConnected(peerId: string, timeoutMs = 10_000): Promise<void> {
     if (this.isPeerCtrlReady(peerId)) return
     this.ensurePeerConnection(peerId, false)
 
@@ -319,10 +277,7 @@ export class TesseractWebRtcMesh {
     throw new Error("Peer P2P data channel did not open in time")
   }
 
-  public async handleOfferSignal(
-    fromPeerId: string,
-    sdp: unknown
-  ): Promise<void> {
+  public async handleOfferSignal(fromPeerId: string, sdp: unknown): Promise<void> {
     if (this.destroyed || !this.selfPeerId) return
 
     const incomingSessionId = extractSdpSessionId(sdp)
@@ -330,14 +285,7 @@ export class TesseractWebRtcMesh {
 
     // Detect if remote peer tore down and created a brand-new RTCPeerConnection,
     // or if our existing connection already failed/closed and needs a clean reset.
-    if (
-      slot &&
-      (slot.pc.connectionState === "failed" ||
-        slot.pc.connectionState === "closed" ||
-        (incomingSessionId &&
-          slot.lastRemoteSessionId &&
-          slot.lastRemoteSessionId !== incomingSessionId))
-    ) {
+    if (slot && (slot.pc.connectionState === "failed" || slot.pc.connectionState === "closed" || (incomingSessionId && slot.lastRemoteSessionId && slot.lastRemoteSessionId !== incomingSessionId))) {
       this.teardownPeerSlot(slot, "Peer reset connection")
       this.peers.delete(fromPeerId)
       slot = undefined
@@ -349,8 +297,7 @@ export class TesseractWebRtcMesh {
     }
 
     const polite = this.selfPeerId > fromPeerId
-    const offerCollision =
-      slot.makingOffer || slot.pc.signalingState !== "stable"
+    const offerCollision = slot.makingOffer || slot.pc.signalingState !== "stable"
     slot.ignoreOffer = !polite && offerCollision
     if (slot.ignoreOffer) return
 
@@ -374,16 +321,12 @@ export class TesseractWebRtcMesh {
     } catch (err) {
       this.updateDiagnostics(slot, {
         state: "unreachable",
-        errorReason:
-          err instanceof Error ? err.message : "Failed to accept WebRTC offer",
+        errorReason: err instanceof Error ? err.message : "Failed to accept WebRTC offer",
       })
     }
   }
 
-  public async handleAnswerSignal(
-    fromPeerId: string,
-    sdp: unknown
-  ): Promise<void> {
+  public async handleAnswerSignal(fromPeerId: string, sdp: unknown): Promise<void> {
     const slot = this.peers.get(fromPeerId)
     if (!slot) return
 
@@ -398,16 +341,12 @@ export class TesseractWebRtcMesh {
     } catch (err) {
       this.updateDiagnostics(slot, {
         state: "unreachable",
-        errorReason:
-          err instanceof Error ? err.message : "Failed to apply WebRTC answer",
+        errorReason: err instanceof Error ? err.message : "Failed to apply WebRTC answer",
       })
     }
   }
 
-  public async handleIceSignal(
-    fromPeerId: string,
-    candidate: unknown
-  ): Promise<void> {
+  public async handleIceSignal(fromPeerId: string, candidate: unknown): Promise<void> {
     const slot = this.peers.get(fromPeerId)
     if (!slot || !candidate) return
 
@@ -426,12 +365,7 @@ export class TesseractWebRtcMesh {
     }
   }
 
-  public async sendFilesToPeer(options: {
-    transferId: string
-    peerId: string
-    mode: "pull" | "direct"
-    files: OutgoingTransferFileSpec[]
-  }): Promise<void> {
+  public async sendFilesToPeer(options: { transferId: string; peerId: string; mode: "pull" | "direct"; files: OutgoingTransferFileSpec[] }): Promise<void> {
     const { transferId, peerId, mode, files } = options
     await this.waitForPeerConnected(peerId)
 
@@ -440,10 +374,7 @@ export class TesseractWebRtcMesh {
       throw new Error("Target peer is no longer connected")
     }
 
-    if (
-      slot.relayFallback &&
-      (!slot.ctrlChannel || slot.ctrlChannel.readyState !== "open")
-    ) {
+    if (slot.relayFallback && (!slot.ctrlChannel || slot.ctrlChannel.readyState !== "open")) {
       return this.sendFilesOverRelay(slot, transferId, mode, files)
     }
 
@@ -514,11 +445,7 @@ export class TesseractWebRtcMesh {
           const now = Date.now()
           if (now - lastEmit >= 120 || transferredBytes === totalBytes) {
             lastEmit = now
-            this.callbacks.onTransferProgress(
-              transferId,
-              transferredBytes,
-              totalBytes
-            )
+            this.callbacks.onTransferProgress(transferId, transferredBytes, totalBytes)
           }
         }
 
@@ -544,14 +471,9 @@ export class TesseractWebRtcMesh {
             })
           } catch {}
         }
-        this.callbacks.onTransferFailed(
-          transferId,
-          control.cancelReason || "Transfer cancelled",
-          true
-        )
+        this.callbacks.onTransferFailed(transferId, control.cancelReason || "Transfer cancelled", true)
       } else {
-        const message =
-          err instanceof Error ? err.message : "Transfer failed unexpectedly"
+        const message = err instanceof Error ? err.message : "Transfer failed unexpectedly"
         this.callbacks.onTransferFailed(transferId, message, false)
       }
       throw err
@@ -559,21 +481,14 @@ export class TesseractWebRtcMesh {
       if (control.ackTimeout) clearTimeout(control.ackTimeout)
       this.outgoing.delete(transferId)
       try {
-        if (
-          channel.readyState === "open" ||
-          channel.readyState === "connecting"
-        ) {
+        if (channel.readyState === "open" || channel.readyState === "connecting") {
           channel.close()
         }
       } catch {}
     }
   }
 
-  public cancelTransfer(
-    transferId: string,
-    peerId?: string,
-    reason?: string
-  ): void {
+  public cancelTransfer(transferId: string, peerId?: string, reason?: string): void {
     const out = this.outgoing.get(transferId)
     if (out) {
       out.cancelled = true
@@ -688,8 +603,7 @@ export class TesseractWebRtcMesh {
     } catch (err) {
       this.updateDiagnostics(slot, {
         state: "unreachable",
-        errorReason:
-          err instanceof Error ? err.message : "Failed to create WebRTC offer",
+        errorReason: err instanceof Error ? err.message : "Failed to create WebRTC offer",
       })
     } finally {
       slot.makingOffer = false
@@ -766,10 +680,7 @@ export class TesseractWebRtcMesh {
     }
   }
 
-  private handleRemoteTransferCancel(
-    transferId: string,
-    reason?: string
-  ): void {
+  private handleRemoteTransferCancel(transferId: string, reason?: string): void {
     const out = this.outgoing.get(transferId)
     if (out) {
       out.cancelled = true
@@ -790,11 +701,7 @@ export class TesseractWebRtcMesh {
     }
   }
 
-  private attachIncomingTransferChannel(
-    peerId: string,
-    transferId: string,
-    channel: RTCDataChannel
-  ): void {
+  private attachIncomingTransferChannel(peerId: string, transferId: string, channel: RTCDataChannel): void {
     channel.binaryType = "arraybuffer"
 
     const state: IncomingReceiveState = {
@@ -825,8 +732,7 @@ export class TesseractWebRtcMesh {
         await this.processIncomingFrame(state, payload)
       })
       state.chain.catch(async (err) => {
-        const reason =
-          err instanceof Error ? err.message : "Failed writing received data"
+        const reason = err instanceof Error ? err.message : "Failed writing received data"
         await this.abortIncomingState(state, reason, false)
       })
     }
@@ -835,20 +741,13 @@ export class TesseractWebRtcMesh {
       state.chain = state.chain.then(async () => {
         if (this.incoming.has(transferId) && !state.cancelled) {
           // Channel closed unexpectedly before xfer:end
-          await this.abortIncomingState(
-            state,
-            "Transfer channel closed before completion",
-            false
-          )
+          await this.abortIncomingState(state, "Transfer channel closed before completion", false)
         }
       })
     }
   }
 
-  private async processIncomingFrame(
-    state: IncomingReceiveState,
-    payload: string | ArrayBuffer | Blob
-  ): Promise<void> {
+  private async processIncomingFrame(state: IncomingReceiveState, payload: string | ArrayBuffer | Blob): Promise<void> {
     if (typeof payload === "string") {
       const header = JSON.parse(payload) as XferFrameHeader
 
@@ -912,11 +811,7 @@ export class TesseractWebRtcMesh {
           type: "xfer:ack",
           transferId: state.transferId,
         })
-        this.callbacks.onTransferProgress(
-          state.transferId,
-          state.totalBytes,
-          state.totalBytes
-        )
+        this.callbacks.onTransferProgress(state.transferId, state.totalBytes, state.totalBytes)
         this.callbacks.onTransferCompleted(state.transferId)
         try {
           state.channel?.close()
@@ -925,20 +820,13 @@ export class TesseractWebRtcMesh {
       }
 
       if (header.type === "xfer:cancel") {
-        await this.abortIncomingState(
-          state,
-          header.reason || "Cancelled by sender",
-          true
-        )
+        await this.abortIncomingState(state, header.reason || "Cancelled by sender", true)
         return
       }
       return
     }
 
-    const bytes =
-      payload instanceof ArrayBuffer
-        ? new Uint8Array(payload)
-        : new Uint8Array(await payload.arrayBuffer())
+    const bytes = payload instanceof ArrayBuffer ? new Uint8Array(payload) : new Uint8Array(await payload.arrayBuffer())
 
     if (state.sinkKind === "single" && state.singleSink) {
       await state.singleSink.write(bytes)
@@ -950,24 +838,13 @@ export class TesseractWebRtcMesh {
     state.transferredBytes += bytes.byteLength
 
     const now = Date.now()
-    if (
-      now - state.lastProgressEmitAt >= 120 ||
-      state.transferredBytes >= state.totalBytes
-    ) {
+    if (now - state.lastProgressEmitAt >= 120 || state.transferredBytes >= state.totalBytes) {
       state.lastProgressEmitAt = now
-      this.callbacks.onTransferProgress(
-        state.transferId,
-        state.transferredBytes,
-        state.totalBytes
-      )
+      this.callbacks.onTransferProgress(state.transferId, state.transferredBytes, state.totalBytes)
     }
   }
 
-  private async abortIncomingState(
-    state: IncomingReceiveState,
-    reason: string,
-    cancelled: boolean
-  ): Promise<void> {
+  private async abortIncomingState(state: IncomingReceiveState, reason: string, cancelled: boolean): Promise<void> {
     if (!this.incoming.has(state.transferId)) return
     this.incoming.delete(state.transferId)
     state.cancelled = true
@@ -1001,10 +878,7 @@ export class TesseractWebRtcMesh {
     channel.send(JSON.stringify(frame))
   }
 
-  private async waitForChannelOpen(
-    channel: RTCDataChannel,
-    control: OutgoingSendControl
-  ): Promise<void> {
+  private async waitForChannelOpen(channel: RTCDataChannel, control: OutgoingSendControl): Promise<void> {
     if (channel.readyState === "open") return
     await new Promise<void>((resolve, reject) => {
       const cleanup = () => {
@@ -1038,10 +912,7 @@ export class TesseractWebRtcMesh {
     })
   }
 
-  private async waitForBufferedAmountLow(
-    channel: RTCDataChannel,
-    control: OutgoingSendControl
-  ): Promise<void> {
+  private async waitForBufferedAmountLow(channel: RTCDataChannel, control: OutgoingSendControl): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       const cleanup = () => {
         channel.removeEventListener("bufferedamountlow", onLow)
@@ -1073,10 +944,7 @@ export class TesseractWebRtcMesh {
     })
   }
 
-  private async waitForSenderDrainAndAck(
-    channel: RTCDataChannel,
-    control: OutgoingSendControl
-  ): Promise<void> {
+  private async waitForSenderDrainAndAck(channel: RTCDataChannel, control: OutgoingSendControl): Promise<void> {
     await new Promise<void>((resolve) => {
       let finished = false
       const done = () => {
@@ -1125,17 +993,10 @@ export class TesseractWebRtcMesh {
       const stats = await slot.pc.getStats()
       let candidateType = "host"
       stats.forEach((report) => {
-        if (
-          report.type === "candidate-pair" &&
-          report.state === "succeeded" &&
-          report.nominated
-        ) {
+        if (report.type === "candidate-pair" && report.state === "succeeded" && report.nominated) {
           const local = stats.get(report.localCandidateId)
           if (local) {
-            candidateType = sanitizeDiagnosticCandidate(
-              local.candidateType,
-              local.protocol
-            )
+            candidateType = sanitizeDiagnosticCandidate(local.candidateType, local.protocol)
           }
         }
       })
@@ -1214,12 +1075,7 @@ export class TesseractWebRtcMesh {
     }
   }
 
-  public handleRelayXferSignal(
-    fromPeerId: string,
-    transferId: string,
-    frameType: "header" | "chunk",
-    data: string
-  ): void {
+  public handleRelayXferSignal(fromPeerId: string, transferId: string, frameType: "header" | "chunk", data: string): void {
     if (this.destroyed || !transferId) return
 
     let state = this.incoming.get(transferId)
@@ -1246,28 +1102,19 @@ export class TesseractWebRtcMesh {
     if (!state || state.cancelled) return
 
     const activeState = state
-    const payload: string | ArrayBuffer =
-      frameType === "chunk"
-        ? (base64ToUint8Array(data).buffer as ArrayBuffer)
-        : data
+    const payload: string | ArrayBuffer = frameType === "chunk" ? (base64ToUint8Array(data).buffer as ArrayBuffer) : data
 
     activeState.chain = activeState.chain.then(async () => {
       if (activeState.cancelled) return
       await this.processIncomingFrame(activeState, payload)
     })
     activeState.chain.catch(async (err) => {
-      const reason =
-        err instanceof Error ? err.message : "Failed writing relayed data"
+      const reason = err instanceof Error ? err.message : "Failed writing relayed data"
       await this.abortIncomingState(activeState, reason, false)
     })
   }
 
-  private async sendFilesOverRelay(
-    slot: PeerSlot,
-    transferId: string,
-    mode: "pull" | "direct",
-    files: OutgoingTransferFileSpec[]
-  ): Promise<void> {
+  private async sendFilesOverRelay(slot: PeerSlot, transferId: string, mode: "pull" | "direct", files: OutgoingTransferFileSpec[]): Promise<void> {
     const totalBytes = files.reduce((acc, f) => acc + f.size, 0)
     const control: OutgoingSendControl = {
       peerId: slot.peerId,
@@ -1342,11 +1189,7 @@ export class TesseractWebRtcMesh {
           const now = Date.now()
           if (now - lastEmit >= 120 || transferredBytes === totalBytes) {
             lastEmit = now
-            this.callbacks.onTransferProgress(
-              transferId,
-              transferredBytes,
-              totalBytes
-            )
+            this.callbacks.onTransferProgress(transferId, transferredBytes, totalBytes)
           }
         }
 
@@ -1372,8 +1215,7 @@ export class TesseractWebRtcMesh {
       }
       this.callbacks.onTransferCompleted(transferId)
     } catch (err) {
-      const reason =
-        err instanceof Error ? err.message : "Relayed transfer failed"
+      const reason = err instanceof Error ? err.message : "Relayed transfer failed"
       this.callbacks.onTransferFailed(transferId, reason, control.cancelled)
       throw err
     } finally {
@@ -1388,10 +1230,7 @@ export class TesseractWebRtcMesh {
     }
   }
 
-  private updateDiagnostics(
-    slot: PeerSlot,
-    diag: PeerConnectionDiagnostics
-  ): void {
+  private updateDiagnostics(slot: PeerSlot, diag: PeerConnectionDiagnostics): void {
     slot.diagnostics = diag
     this.callbacks.onPeerDiagnostics(slot.peerId, diag)
   }

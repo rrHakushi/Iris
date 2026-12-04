@@ -18,11 +18,7 @@ export function getNodeByPath(root: IrisNode, path: NodePath): IrisNode | null {
       const child = current.children[idx]
       if (typeof child !== "object" || child === null) return null
       current = child as IrisNode
-    } else if (
-      idx === 0 &&
-      typeof current.children === "object" &&
-      current.children !== null
-    ) {
+    } else if (idx === 0 && typeof current.children === "object" && current.children !== null) {
       current = current.children as IrisNode
     } else {
       return null
@@ -35,11 +31,7 @@ export function getNodeByPath(root: IrisNode, path: NodePath): IrisNode | null {
 /**
  * Immutably updates a node at a given path using an updater function.
  */
-export function updateNodeByPath(
-  root: IrisNode,
-  path: NodePath,
-  updater: (node: IrisNode) => IrisNode
-): IrisNode {
+export function updateNodeByPath(root: IrisNode, path: NodePath, updater: (node: IrisNode) => IrisNode): IrisNode {
   if (path.length === 0) {
     return updater(root)
   }
@@ -48,11 +40,7 @@ export function updateNodeByPath(
   if (head === undefined) return root
 
   const clone: IrisNode = { ...root }
-  const children = Array.isArray(clone.children)
-    ? [...clone.children]
-    : clone.children != null
-      ? [clone.children]
-      : []
+  const children = Array.isArray(clone.children) ? [...clone.children] : clone.children != null ? [clone.children] : []
 
   if (head < 0 || head >= children.length) {
     return root
@@ -71,12 +59,7 @@ export function updateNodeByPath(
 /**
  * Immutably inserts a child node into a target parent node.
  */
-export function insertChildNode(
-  root: IrisNode,
-  parentPath: NodePath,
-  newNode: IrisNode,
-  index?: number
-): { newRoot: IrisNode; newPath: NodePath } {
+export function insertChildNode(root: IrisNode, parentPath: NodePath, newNode: IrisNode, index?: number): { newRoot: IrisNode; newPath: NodePath } {
   let insertedIndex = 0
 
   const newRoot = updateNodeByPath(root, parentPath, (parent) => {
@@ -84,11 +67,7 @@ export function insertChildNode(
     if (parentClone.text === "") {
       delete parentClone.text
     }
-    const currentChildren: IrisChild[] = Array.isArray(parentClone.children)
-      ? [...parentClone.children]
-      : parentClone.children != null && parentClone.children !== ""
-        ? [parentClone.children]
-        : []
+    const currentChildren: IrisChild[] = Array.isArray(parentClone.children) ? [...parentClone.children] : parentClone.children != null && parentClone.children !== "" ? [parentClone.children] : []
 
     if (index !== undefined && index >= 0 && index <= currentChildren.length) {
       currentChildren.splice(index, 0, newNode)
@@ -111,10 +90,7 @@ export function insertChildNode(
 /**
  * Immutably deletes a node at a given path.
  */
-export function deleteNodeByPath(
-  root: IrisNode,
-  path: NodePath
-): { newRoot: IrisNode; newPath: NodePath } {
+export function deleteNodeByPath(root: IrisNode, path: NodePath): { newRoot: IrisNode; newPath: NodePath } {
   if (path.length === 0) return { newRoot: root, newPath: [] }
 
   const parentPath = path.slice(0, -1)
@@ -128,26 +104,20 @@ export function deleteNodeByPath(
       return parentClone
     }
 
-    const nextChildren = parentClone.children.filter(
-      (_, idx) => idx !== targetIndex
-    )
+    const nextChildren = parentClone.children.filter((_, idx) => idx !== targetIndex)
     parentClone.children = nextChildren
     return parentClone
   })
 
   // Select parent or previous sibling after deletion
-  const newPath =
-    targetIndex > 0 ? [...parentPath, targetIndex - 1] : parentPath
+  const newPath = targetIndex > 0 ? [...parentPath, targetIndex - 1] : parentPath
   return { newRoot, newPath }
 }
 
 /**
  * Immutably duplicates a node at a given path.
  */
-export function duplicateNodeByPath(
-  root: IrisNode,
-  path: NodePath
-): { newRoot: IrisNode; newPath: NodePath } {
+export function duplicateNodeByPath(root: IrisNode, path: NodePath): { newRoot: IrisNode; newPath: NodePath } {
   if (path.length === 0) return { newRoot: root, newPath: [] }
 
   const targetNode = getNodeByPath(root, path)
@@ -182,11 +152,7 @@ export function duplicateNodeByPath(
 /**
  * Immutably moves a node up or down within its sibling array.
  */
-export function moveNodeByPath(
-  root: IrisNode,
-  path: NodePath,
-  direction: "up" | "down"
-): { newRoot: IrisNode; newPath: NodePath } {
+export function moveNodeByPath(root: IrisNode, path: NodePath, direction: "up" | "down"): { newRoot: IrisNode; newPath: NodePath } {
   if (path.length === 0) return { newRoot: root, newPath: [] }
 
   const parentPath = path.slice(0, -1)
@@ -198,8 +164,7 @@ export function moveNodeByPath(
   let didSwap = false
   const newRoot = updateNodeByPath(root, parentPath, (parent) => {
     if (!Array.isArray(parent.children)) return parent
-    if (targetSwapIndex < 0 || targetSwapIndex >= parent.children.length)
-      return parent
+    if (targetSwapIndex < 0 || targetSwapIndex >= parent.children.length) return parent
 
     const children = [...parent.children]
     const temp = children[targetIndex]
@@ -222,13 +187,8 @@ export function moveNodeByPath(
 /**
  * Builds breadcrumb representation of the path from root to current node.
  */
-export function getNodeBreadcrumbs(
-  root: IrisNode,
-  path: NodePath
-): Array<{ label: string; path: NodePath }> {
-  const crumbs: Array<{ label: string; path: NodePath }> = [
-    { label: root.type || "Root", path: [] },
-  ]
+export function getNodeBreadcrumbs(root: IrisNode, path: NodePath): Array<{ label: string; path: NodePath }> {
+  const crumbs: Array<{ label: string; path: NodePath }> = [{ label: root.type || "Root", path: [] }]
 
   let current: IrisNode = root
   const runningPath: number[] = []
@@ -246,11 +206,7 @@ export function getNodeBreadcrumbs(
         crumbs.push({ label: String(child), path: [...runningPath] })
         break
       }
-    } else if (
-      idx === 0 &&
-      typeof current.children === "object" &&
-      current.children !== null
-    ) {
+    } else if (idx === 0 && typeof current.children === "object" && current.children !== null) {
       current = current.children as IrisNode
       crumbs.push({ label: current.type, path: [...runningPath] })
     } else {
@@ -307,9 +263,7 @@ export function hasElementChildren(node: IrisNode | null | undefined): boolean {
     return false
   }
   if (Array.isArray(node.children)) {
-    return node.children.some(
-      (child) => typeof child === "object" && child !== null
-    )
+    return node.children.some((child) => typeof child === "object" && child !== null)
   }
   return typeof node.children === "object"
 }
@@ -335,19 +289,13 @@ export function getNodeEditableText(node: IrisNode | null | undefined): string {
  * Updates a node's text cleanly without leaving stale empty `text` fields
  * or shadowing structured element children.
  */
-export function updateNodeTextSafely(
-  node: IrisNode,
-  nextText: string
-): IrisNode {
+export function updateNodeTextSafely(node: IrisNode, nextText: string): IrisNode {
   const clone: IrisNode = { ...node }
   const elementChildrenPresent = hasElementChildren(clone)
 
   if (nextText === "") {
     delete clone.text
-    if (
-      typeof clone.children === "string" ||
-      typeof clone.children === "number"
-    ) {
+    if (typeof clone.children === "string" || typeof clone.children === "number") {
       delete clone.children
     }
     return clone
@@ -371,20 +319,10 @@ export function updateNodeTextSafely(
 /**
  * Inserts a node immediately above (before) or under (after) a target node.
  */
-export function insertNodeAdjacent(
-  root: IrisNode,
-  targetPath: NodePath,
-  position: "above" | "below",
-  newNode: IrisNode
-): { newRoot: IrisNode; newPath: NodePath } {
+export function insertNodeAdjacent(root: IrisNode, targetPath: NodePath, position: "above" | "below", newNode: IrisNode): { newRoot: IrisNode; newPath: NodePath } {
   // If target is root, append or prepend to root children
   if (targetPath.length === 0) {
-    const insertIdx =
-      position === "above"
-        ? 0
-        : Array.isArray(root.children)
-          ? root.children.length
-          : 1
+    const insertIdx = position === "above" ? 0 : Array.isArray(root.children) ? root.children.length : 1
     return insertChildNode(root, [], newNode, insertIdx)
   }
 
@@ -399,18 +337,7 @@ export function insertNodeAdjacent(
   return insertChildNode(root, parentPath, newNode, insertIndex)
 }
 
-export type SectionPresetType =
-  | "12-col-grid"
-  | "3-zone-canvas"
-  | "4-col-grid"
-  | "sidebar-canvas"
-  | "split-screen"
-  | "fluid-full"
-  | "1-col"
-  | "2-col"
-  | "3-col"
-  | "hero"
-  | "card-grid"
+export type SectionPresetType = "12-col-grid" | "3-zone-canvas" | "4-col-grid" | "sidebar-canvas" | "split-screen" | "fluid-full" | "1-col" | "2-col" | "3-col" | "hero" | "card-grid"
 
 /**
  * Generates a structured section node with wireframe layouts.
@@ -547,8 +474,7 @@ export function createSectionPreset(type: SectionPresetType): IrisNode {
           {
             type: "div",
             props: {
-              className:
-                "grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start",
+              className: "grid grid-cols-1 lg:grid-cols-2 gap-8 w-full items-start",
             },
             children: [
               {
@@ -655,8 +581,7 @@ export function createSectionPreset(type: SectionPresetType): IrisNode {
       return {
         type: "section",
         props: {
-          className:
-            "w-full py-16 text-center space-y-4 border-b border-border/40",
+          className: "w-full py-16 text-center space-y-4 border-b border-border/40",
         },
         children: [
           {
@@ -676,8 +601,7 @@ export function createSectionPreset(type: SectionPresetType): IrisNode {
             props: {
               className: "text-base text-muted-foreground max-w-xl mx-auto",
             },
-            children:
-              "Build dynamic web interfaces directly from JSON with instant wireframe editing.",
+            children: "Build dynamic web interfaces directly from JSON with instant wireframe editing.",
           },
           {
             type: "div",
@@ -721,8 +645,7 @@ export function createSectionPreset(type: SectionPresetType): IrisNode {
                     children: [
                       {
                         type: "p",
-                        children:
-                          "Describe your capability with high fidelity.",
+                        children: "Describe your capability with high fidelity.",
                       },
                     ],
                   },
@@ -740,8 +663,7 @@ export function createSectionPreset(type: SectionPresetType): IrisNode {
                     children: [
                       {
                         type: "p",
-                        children:
-                          "Seamless reactive binding and Elysia treaty.",
+                        children: "Seamless reactive binding and Elysia treaty.",
                       },
                     ],
                   },
@@ -752,9 +674,7 @@ export function createSectionPreset(type: SectionPresetType): IrisNode {
                 children: [
                   {
                     type: "CardHeader",
-                    children: [
-                      { type: "CardTitle", children: "Feature Three" },
-                    ],
+                    children: [{ type: "CardTitle", children: "Feature Three" }],
                   },
                   {
                     type: "CardContent",

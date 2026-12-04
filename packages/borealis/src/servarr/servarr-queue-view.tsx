@@ -7,20 +7,7 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Progress } from "@workspace/ui/components/progress"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Card, CardContent } from "@workspace/ui/components/card"
-import {
-  IconCloudDownload,
-  IconRefresh,
-  IconTrash,
-  IconFileImport,
-  IconAlertTriangle,
-  IconCheck,
-  IconPlayerPause,
-  IconSettings,
-  IconLink,
-  IconClock,
-  IconBrandSpeedtest,
-  IconDownload,
-} from "@tabler/icons-react"
+import { IconCloudDownload, IconRefresh, IconTrash, IconFileImport, IconAlertTriangle, IconCheck, IconPlayerPause, IconSettings, IconLink, IconClock, IconBrandSpeedtest, IconDownload } from "@tabler/icons-react"
 import { servarrRequest, type ServarrApp } from "./servarr-client"
 import { useServarrRealtime } from "./use-servarr-realtime"
 import { elysia } from "@/lib/elysia"
@@ -53,9 +40,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
   const [items, setItems] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
-  const [filter, setFilter] = useState<
-    "all" | "downloading" | "queued" | "failed"
-  >("all")
+  const [filter, setFilter] = useState<"all" | "downloading" | "queued" | "failed">("all")
   const [autoRefresh, setAutoRefresh] = useState<number>(5) // 5s interval default
   const [isManualImportOpen, setIsManualImportOpen] = useState(false)
   const [removingId, setRemovingId] = useState<number | null>(null)
@@ -140,8 +125,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
   })
 
   const handleGrabQueueItem = async (item: any) => {
-    const itemApp: ServarrApp =
-      item._provider === "RADARR" ? "radarr" : "sonarr"
+    const itemApp: ServarrApp = item._provider === "RADARR" ? "radarr" : "sonarr"
     setGrabbingId(item.id)
     try {
       const res = await servarrRequest(itemApp, `/queue/grab/${item.id}`, {
@@ -167,11 +151,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
     return () => clearInterval(interval)
   }, [autoRefresh, loadQueue])
 
-  const handleRemoveQueueItem = async (
-    item: any,
-    removeFromClient = true,
-    blocklist = false
-  ) => {
+  const handleRemoveQueueItem = async (item: any, removeFromClient = true, blocklist = false) => {
     setRemovingId(item.id)
     try {
       let res: any
@@ -230,12 +210,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
     } else if (filter === "queued") {
       list = list.filter((i) => i.status === "queued" || i.status === "pending")
     } else if (filter === "failed") {
-      list = list.filter(
-        (i) =>
-          i.status === "failed" ||
-          i.status === "warning" ||
-          (Array.isArray(i.statusMessages) && i.statusMessages.length > 0)
-      )
+      list = list.filter((i) => i.status === "failed" || i.status === "warning" || (Array.isArray(i.statusMessages) && i.statusMessages.length > 0))
     }
     return list
   }, [items, filter])
@@ -246,18 +221,8 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2.5 border-b border-border/60 pb-3.5">
         {/* Left Action Buttons */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={isRefreshing}
-            onClick={() => loadQueue(true)}
-            className="h-8 gap-1.5 rounded-xl text-xs font-medium"
-          >
-            {isRefreshing ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <IconRefresh className="size-3.5 text-primary" />
-            )}
+          <Button variant="outline" size="sm" disabled={isRefreshing} onClick={() => loadQueue(true)} className="h-8 gap-1.5 rounded-xl text-xs font-medium">
+            {isRefreshing ? <Spinner className="size-3.5" /> : <IconRefresh className="size-3.5 text-primary" />}
             <span>Refresh Queue</span>
           </Button>
         </div>
@@ -278,12 +243,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
-                className={cn(
-                  "cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none",
-                  filter === f.id
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
+                className={cn("cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-all select-none", filter === f.id ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}
               >
                 {f.label}
               </button>
@@ -293,11 +253,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
           {/* Auto Refresh Toggle */}
           <div className="flex items-center gap-1.5 rounded-xl border border-border/60 bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground">
             <IconClock className="size-3.5 shrink-0" />
-            <select
-              value={autoRefresh}
-              onChange={(e) => setAutoRefresh(Number(e.target.value))}
-              className="cursor-pointer bg-transparent text-xs font-medium text-foreground outline-hidden"
-            >
+            <select value={autoRefresh} onChange={(e) => setAutoRefresh(Number(e.target.value))} className="cursor-pointer bg-transparent text-xs font-medium text-foreground outline-hidden">
               <option value="5" className="bg-popover text-foreground">
                 5s Auto
               </option>
@@ -319,22 +275,15 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
       {isLoading ? (
         <div className="flex flex-1 flex-col items-center justify-center py-24">
           <Spinner className="size-8 text-primary" />
-          <p className="mt-3 text-xs font-medium text-muted-foreground">
-            Loading activity queue...
-          </p>
+          <p className="mt-3 text-xs font-medium text-muted-foreground">Loading activity queue...</p>
         </div>
       ) : processedItems.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center py-24 text-center">
           <div className="flex size-14 items-center justify-center rounded-2xl border border-border/50 bg-muted/40 text-muted-foreground">
             <IconCloudDownload className="size-7" />
           </div>
-          <h3 className="mt-3 font-heading text-sm font-semibold text-foreground">
-            Activity queue is empty
-          </h3>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
-            There are currently no active downloads or queued items. New grabs
-            from RSS Sync or searches will appear here.
-          </p>
+          <h3 className="mt-3 font-heading text-sm font-semibold text-foreground">Activity queue is empty</h3>
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">There are currently no active downloads or queued items. New grabs from RSS Sync or searches will appear here.</p>
         </div>
       ) : (
         /* IRIS Native Queue Table */
@@ -352,49 +301,27 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
             </thead>
             <tbody className="divide-y divide-border/30">
               {processedItems.map((item) => {
-                const title =
-                  item.title ||
-                  item.series?.title ||
-                  item.movie?.title ||
-                  "Unknown Item"
+                const title = item.title || item.series?.title || item.movie?.title || "Unknown Item"
                 const size = item.size || 0
                 const sizeleft = item.sizeleft || 0
                 const downloaded = Math.max(0, size - sizeleft)
-                const percent =
-                  size > 0
-                    ? Math.min(100, Math.round((downloaded / size) * 100))
-                    : 0
+                const percent = size > 0 ? Math.min(100, Math.round((downloaded / size) * 100)) : 0
                 const isRemoving = removingId === item.id
-                const hasWarnings =
-                  Array.isArray(item.statusMessages) &&
-                  item.statusMessages.length > 0
+                const hasWarnings = Array.isArray(item.statusMessages) && item.statusMessages.length > 0
 
                 return (
-                  <tr
-                    key={item.id}
-                    className="transition-colors hover:bg-muted/30"
-                  >
+                  <tr key={item.id} className="transition-colors hover:bg-muted/30">
                     <td className="max-w-sm p-3.5 font-medium text-foreground">
-                      <div className="truncate font-heading font-semibold text-foreground">
-                        {title}
-                      </div>
+                      <div className="truncate font-heading font-semibold text-foreground">{title}</div>
                       {item.episode && (
                         <div className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
-                          S{String(item.episode.seasonNumber).padStart(2, "0")}E
-                          {String(item.episode.episodeNumber).padStart(2, "0")}{" "}
-                          — {item.episode.title}
+                          S{String(item.episode.seasonNumber).padStart(2, "0")}E{String(item.episode.episodeNumber).padStart(2, "0")} — {item.episode.title}
                         </div>
                       )}
                       {hasWarnings && (
                         <div className="mt-1 flex items-center gap-1 text-[10.5px] text-amber-500">
                           <IconAlertTriangle className="size-3.5 shrink-0" />
-                          <span className="truncate">
-                            {item.statusMessages
-                              .map(
-                                (m: any) => m.messages?.join(", ") || m.title
-                              )
-                              .join("; ")}
-                          </span>
+                          <span className="truncate">{item.statusMessages.map((m: any) => m.messages?.join(", ") || m.title).join("; ")}</span>
                         </div>
                       )}
                     </td>
@@ -410,17 +337,11 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
                     </td>
 
                     <td className="p-3.5 text-muted-foreground">
-                      <div className="font-medium text-foreground">
-                        {item.downloadClient || "Download Client"}
-                      </div>
-                      <div className="font-mono text-[10px] text-muted-foreground uppercase">
-                        {item.protocol || "Torrent"}
-                      </div>
+                      <div className="font-medium text-foreground">{item.downloadClient || "Download Client"}</div>
+                      <div className="font-mono text-[10px] text-muted-foreground uppercase">{item.protocol || "Torrent"}</div>
                     </td>
 
-                    <td className="p-3.5 font-mono text-[11px] text-muted-foreground">
-                      {formatTimeLeft(item.timeleft)}
-                    </td>
+                    <td className="p-3.5 font-mono text-[11px] text-muted-foreground">{formatTimeLeft(item.timeleft)}</td>
 
                     <td className="p-3.5">
                       <Badge
@@ -448,11 +369,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
                           className="h-7 rounded-xl px-2 text-xs text-emerald-500 hover:bg-emerald-500/10"
                           aria-label="Grab / Force Download"
                         >
-                          {grabbingId === item.id ? (
-                            <Spinner className="size-3" />
-                          ) : (
-                            <IconDownload className="size-3.5" />
-                          )}
+                          {grabbingId === item.id ? <Spinner className="size-3" /> : <IconDownload className="size-3.5" />}
                         </Button>
                         <Button
                           variant="ghost"
@@ -462,11 +379,7 @@ export function ServarrQueueView({ provider }: ServarrQueueViewProps) {
                           className="h-7 rounded-xl px-2 text-xs text-destructive hover:bg-destructive/10"
                           aria-label="Cancel and remove from queue"
                         >
-                          {isRemoving ? (
-                            <Spinner className="size-3" />
-                          ) : (
-                            <IconTrash className="size-3.5" />
-                          )}
+                          {isRemoving ? <Spinner className="size-3" /> : <IconTrash className="size-3.5" />}
                         </Button>
                       </div>
                     </td>

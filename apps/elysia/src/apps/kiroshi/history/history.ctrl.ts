@@ -55,8 +55,7 @@ export const kiroshiHistory = new Elysia({ prefix: "/kiroshi/history" })
     {
       query: KiroshiHistoryModel.historyDeleteQuery,
       detail: {
-        summary:
-          "Clear all user search history or delete specific entry if query ?id is provided",
+        summary: "Clear all user search history or delete specific entry if query ?id is provided",
         tags: ["Kiroshi History"],
       },
       response: {

@@ -257,44 +257,14 @@ function setupPrismaMock() {
   mockOtherLists = []
 
   // User queries
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Helper to attach list model mock handlers
-  function bindListMock(
-    modelName: string,
-    mockListArray: MockRow[],
-    catalogArray: MockRow[],
-    mediaField: string,
-    idField: string
-  ) {
-    const model = (
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    )[modelName]!
-    const catalog = (
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    )[mediaField]!
+  function bindListMock(modelName: string, mockListArray: MockRow[], catalogArray: MockRow[], mediaField: string, idField: string) {
+    const model = (prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>)[modelName]!
+    const catalog = (prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>)[mediaField]!
 
     catalog.findUnique = async ({ where }) => {
       return catalogArray.find((m) => m.id === where.id) ?? null
@@ -328,9 +298,7 @@ function setupPrismaMock() {
       const compoundKey = `userId_${idField}`
       const target = where[compoundKey]
       if (target) {
-        const item = mockListArray.find(
-          (i) => i.userId === target.userId && i[idField] === target[idField]
-        )
+        const item = mockListArray.find((i) => i.userId === target.userId && i[idField] === target[idField])
         if (!item) return null
         const media = catalogArray.find((m) => m.id === item[idField]) ?? null
         return {
@@ -344,9 +312,7 @@ function setupPrismaMock() {
     model.upsert = async ({ where, create, update }) => {
       const compoundKey = `userId_${idField}`
       const target = where[compoundKey]
-      const idx = mockListArray.findIndex(
-        (i) => i.userId === target.userId && i[idField] === target[idField]
-      )
+      const idx = mockListArray.findIndex((i) => i.userId === target.userId && i[idField] === target[idField])
       const now = new Date()
 
       if (idx !== -1) {
@@ -423,25 +389,9 @@ function setupPrismaMock() {
   bindListMock("otherList", mockOtherLists, mockOther, "other", "otherId")
 
   const mockCustomLists: MockRow[] = []
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).customList = {
-    findMany: async ({ where }) =>
-      mockCustomLists.filter(
-        (l) => !where?.userId || l.userId === where.userId
-      ),
-    findFirst: async ({ where }) =>
-      mockCustomLists.find(
-        (l) =>
-          (!where?.userId || l.userId === where.userId) &&
-          (!where?.name || l.name === where.name)
-      ) ?? null,
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).customList = {
+    findMany: async ({ where }) => mockCustomLists.filter((l) => !where?.userId || l.userId === where.userId),
+    findFirst: async ({ where }) => mockCustomLists.find((l) => (!where?.userId || l.userId === where.userId) && (!where?.name || l.name === where.name)) ?? null,
     create: async ({ data }) => {
       const created = {
         id: `cl-${mockCustomLists.length + 1}`,
@@ -508,9 +458,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
   // ===========================================================================
   describe("Media Lists: Anime", () => {
     it("GET /borealis/lists/anime fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/lists/anime")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/lists/anime"))
       expect(res.status).toBe(401)
     })
 
@@ -1070,9 +1018,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
   // ===========================================================================
   describe("Media Lists: Other", () => {
     it("requires authentication for /borealis/lists/other endpoints", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/lists/other")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/lists/other"))
       expect(res.status).toBe(401)
     })
 
@@ -1180,9 +1126,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
   // ===========================================================================
   describe("Global List Operations", () => {
     it("requires authentication for global list endpoints", async () => {
-      const exportRes = await app.handle(
-        new Request("http://localhost/borealis/lists/export")
-      )
+      const exportRes = await app.handle(new Request("http://localhost/borealis/lists/export"))
       expect(exportRes.status).toBe(401)
 
       const importRes = await app.handle(
@@ -1194,9 +1138,7 @@ describe("Comprehensive Borealis Media Lists Test Suite", () => {
       )
       expect(importRes.status).toBe(401)
 
-      const statsRes = await app.handle(
-        new Request("http://localhost/borealis/lists/stats")
-      )
+      const statsRes = await app.handle(new Request("http://localhost/borealis/lists/stats"))
       expect(statsRes.status).toBe(401)
     })
 

@@ -1,19 +1,8 @@
 "use client"
 
 import React, { useState, useMemo } from "react"
-import {
-  DialogTrigger,
-  Popover,
-  Dialog,
-  Heading,
-  Button as RACButton,
-} from "react-aria-components"
-import {
-  IconChevronDown,
-  IconCheck,
-  IconSearch,
-  IconX,
-} from "@tabler/icons-react"
+import { DialogTrigger, Popover, Dialog, Heading, Button as RACButton } from "react-aria-components"
+import { IconChevronDown, IconCheck, IconSearch, IconX } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -34,15 +23,7 @@ export interface MultiSelectFilterPopoverProps {
   className?: string
 }
 
-export function MultiSelectFilterPopover({
-  label,
-  allLabel = `All ${label}`,
-  options,
-  selected,
-  onChange,
-  searchable = true,
-  className,
-}: MultiSelectFilterPopoverProps): React.JSX.Element {
+export function MultiSelectFilterPopover({ label, allLabel = `All ${label}`, options, selected, onChange, searchable = true, className }: MultiSelectFilterPopoverProps): React.JSX.Element {
   const [searchTerm, setSearchTerm] = useState("")
 
   const filteredOptions = useMemo(() => {
@@ -73,9 +54,7 @@ export function MultiSelectFilterPopover({
         className={cn(
           "inline-flex shrink-0 items-center justify-center font-medium outline-hidden transition-all select-none focus-visible:ring-3 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",
           "h-8 gap-1.5 rounded-2xl border px-3 text-xs backdrop-blur-md",
-          hasSelection
-            ? "border-primary/50 bg-primary/20 text-primary hover:bg-primary/25"
-            : "border-frost bg-frost/80 text-zinc-300 hover:border-zinc-500 hover:bg-zinc-800 hover:text-white",
+          hasSelection ? "border-primary/50 bg-primary/20 text-primary hover:bg-primary/25" : "border-frost bg-frost/80 text-zinc-300 hover:border-zinc-500 hover:bg-zinc-800 hover:text-white",
           className
         )}
       >
@@ -94,19 +73,11 @@ export function MultiSelectFilterPopover({
         <Dialog aria-label={label} className="flex flex-col outline-hidden">
           {/* Header */}
           <div className="border-frost/50 flex items-center justify-between border-b px-3 py-2">
-            <Heading
-              slot="title"
-              className="text-xs font-semibold text-zinc-100"
-            >
+            <Heading slot="title" className="text-xs font-semibold text-zinc-100">
               {label}
             </Heading>
             {hasSelection && (
-              <Button
-                variant="link"
-                size="xs"
-                onPress={clearAll}
-                className="h-auto p-0 text-[11px] font-medium text-primary hover:underline"
-              >
+              <Button variant="link" size="xs" onPress={clearAll} className="h-auto p-0 text-[11px] font-medium text-primary hover:underline">
                 Clear all
               </Button>
             )}
@@ -125,13 +96,7 @@ export function MultiSelectFilterPopover({
                 className="border-frost h-7 w-full rounded-xl border bg-zinc-900/80 ps-7 pe-6 text-xs text-zinc-100 backdrop-blur-md placeholder:text-zinc-500 focus-visible:bg-zinc-900 focus-visible:ring-1 focus-visible:ring-primary"
               />
               {searchTerm && (
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  onPress={clearAll}
-                  aria-label="Clear filter search"
-                  className="absolute end-3.5 top-1/2 z-10 size-5 -translate-y-1/2 rounded-full text-zinc-400 hover:text-white"
-                >
+                <Button variant="ghost" size="icon-xs" onPress={clearAll} aria-label="Clear filter search" className="absolute end-3.5 top-1/2 z-10 size-5 -translate-y-1/2 rounded-full text-zinc-400 hover:text-white">
                   <IconX className="size-3" />
                 </Button>
               )}
@@ -141,9 +106,7 @@ export function MultiSelectFilterPopover({
           {/* Options List */}
           <div className="no-scrollbar max-h-60 overflow-y-auto p-1">
             {filteredOptions.length === 0 ? (
-              <div className="p-3 text-center text-xs text-zinc-500">
-                No matching options
-              </div>
+              <div className="p-3 text-center text-xs text-zinc-500">No matching options</div>
             ) : (
               filteredOptions.map((opt) => {
                 const isChecked = selected.includes(opt.value)
@@ -155,35 +118,19 @@ export function MultiSelectFilterPopover({
                     onPress={() => toggleOption(opt.value)}
                     className={cn(
                       "flex h-auto w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-start text-xs select-none",
-                      isChecked
-                        ? "bg-primary/20 font-medium text-primary hover:bg-primary/25"
-                        : "text-zinc-300 hover:bg-zinc-800/60 hover:text-white"
+                      isChecked ? "bg-primary/20 font-medium text-primary hover:bg-primary/25" : "text-zinc-300 hover:bg-zinc-800/60 hover:text-white"
                     )}
                   >
                     <div className="flex items-center gap-2">
                       <div
-                        className={cn(
-                          "flex size-4 shrink-0 items-center justify-center rounded-md border text-[10px] transition-colors",
-                          isChecked
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-zinc-700 bg-zinc-900/60"
-                        )}
+                        className={cn("flex size-4 shrink-0 items-center justify-center rounded-md border text-[10px] transition-colors", isChecked ? "border-primary bg-primary text-primary-foreground" : "border-zinc-700 bg-zinc-900/60")}
                       >
                         {isChecked && <IconCheck className="size-3" />}
                       </div>
                       <span className="truncate">{opt.label}</span>
                     </div>
 
-                    {opt.count !== undefined && (
-                      <span
-                        className={cn(
-                          "font-mono text-[11px]",
-                          isChecked ? "text-primary/80" : "text-zinc-500"
-                        )}
-                      >
-                        {opt.count}
-                      </span>
-                    )}
+                    {opt.count !== undefined && <span className={cn("font-mono text-[11px]", isChecked ? "text-primary/80" : "text-zinc-500")}>{opt.count}</span>}
                   </Button>
                 )
               })

@@ -16,16 +16,8 @@ export function buildDatabaseUrl(): string {
   const db = env.POSTGRE_DB
 
   if (!user || !pass || !host || !port || !db) {
-    const missing = [
-      !user && "POSTGRE_USER",
-      !pass && "POSTGRE_PASS",
-      !host && "POSTGRE_HOST",
-      !port && "POSTGRE_PORT",
-      !db && "POSTGRE_DB",
-    ].filter(Boolean)
-    throw new Error(
-      `Database connection failed: missing required environment variable(s): ${missing.join(", ")}`
-    )
+    const missing = [!user && "POSTGRE_USER", !pass && "POSTGRE_PASS", !host && "POSTGRE_HOST", !port && "POSTGRE_PORT", !db && "POSTGRE_DB"].filter(Boolean)
+    throw new Error(`Database connection failed: missing required environment variable(s): ${missing.join(", ")}`)
   }
 
   return `postgresql://${user}:${pass}@${host}:${port}/${db}`
@@ -50,10 +42,7 @@ export const prisma: PrismaClient =
 
 export const db = prisma
 
-if (
-  (typeof Bun !== "undefined" ? Bun.env.BUN_ENV : process.env.BUN_ENV) !==
-  "production"
-) {
+if ((typeof Bun !== "undefined" ? Bun.env.BUN_ENV : process.env.BUN_ENV) !== "production") {
   globalThis.prismaGlobal = prisma
 }
 
@@ -67,8 +56,7 @@ export type { ResultType } from "@prisma/orm-postgres/components/runtime"
 
 // Enum types extracted from the emitted contract
 type PublicEnums = Contract["domain"]["namespaces"]["public"]["enum"]
-export type EnumValues<E extends keyof PublicEnums> =
-  PublicEnums[E]["members"][number]["value"]
+export type EnumValues<E extends keyof PublicEnums> = PublicEnums[E]["members"][number]["value"]
 
 export type ActivityType = EnumValues<"ActivityType">
 export type MediaType = EnumValues<"MediaType">
@@ -101,40 +89,15 @@ export type MusicType = EnumValues<"MusicType">
 export type ReliquaryVisibility = EnumValues<"ReliquaryVisibility">
 export type ReliquaryCategory = EnumValues<"ReliquaryCategory">
 
-export const RELIQUARY_VISIBILITIES = [
-  "PUBLIC",
-  "UNLISTED",
-  "PRIVATE",
-] as const satisfies readonly ReliquaryVisibility[]
+export const RELIQUARY_VISIBILITIES = ["PUBLIC", "UNLISTED", "PRIVATE"] as const satisfies readonly ReliquaryVisibility[]
 
-export const RELIQUARY_CATEGORIES = [
-  "API_DOCS",
-  "WIKI",
-  "GUIDES",
-  "TUTORIALS",
-  "REFERENCE",
-  "OTHER",
-] as const satisfies readonly ReliquaryCategory[]
+export const RELIQUARY_CATEGORIES = ["API_DOCS", "WIKI", "GUIDES", "TUTORIALS", "REFERENCE", "OTHER"] as const satisfies readonly ReliquaryCategory[]
 
 export const ENTRY_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "ULTRA"] as const
 
-export const LIST_STATUSES = [
-  "IN_PROGRESS",
-  "ON_HOLD",
-  "DROPPED",
-  "COMPLETED",
-  "PLANNED",
-  "MAYBE",
-] as const satisfies readonly ListStatus[]
+export const LIST_STATUSES = ["IN_PROGRESS", "ON_HOLD", "DROPPED", "COMPLETED", "PLANNED", "MAYBE"] as const satisfies readonly ListStatus[]
 
-export const MEDIA_STATUSES = [
-  "RELEASED",
-  "RELEASING",
-  "UPCOMING",
-  "CANCELLED",
-  "HIATUS",
-  "UNKNOWN",
-] as const satisfies readonly MediaStatus[]
+export const MEDIA_STATUSES = ["RELEASED", "RELEASING", "UPCOMING", "CANCELLED", "HIATUS", "UNKNOWN"] as const satisfies readonly MediaStatus[]
 
 const LEGACY_LIST_STATUS: Record<string, ListStatus> = {
   PLANNING: "PLANNED",
@@ -171,10 +134,7 @@ const LEGACY_MEDIA_STATUS: Record<string, MediaStatus> = {
  * Normalises any list-status string (including pre-unification values found in
  * old backups/imports) to the unified `ListStatus`. Unknown values -> fallback.
  */
-export function normalizeListStatus(
-  value: unknown,
-  fallback: ListStatus = "PLANNED"
-): ListStatus {
+export function normalizeListStatus(value: unknown, fallback: ListStatus = "PLANNED"): ListStatus {
   if (typeof value !== "string") return fallback
   const v = value
     .trim()
@@ -196,9 +156,7 @@ export function normalizeMediaStatus(value: unknown): MediaStatus {
 }
 
 // Helper utilities
-export async function countOf(collection: {
-  aggregate: (fn: (agg: any) => any) => Promise<any>
-}): Promise<number> {
+export async function countOf(collection: { aggregate: (fn: (agg: any) => any) => Promise<any> }): Promise<number> {
   const result = await collection.aggregate((a) => ({ count: a.count() }))
   return result?.count ?? 0
 }

@@ -7,9 +7,7 @@ export const EleuthiaPasskeysModel = {
   passkeyItem: t.Object(
     {
       id: t.String({ description: "Unique WebAuthn credential ID" }),
-      name: t.Nullable(
-        t.String({ description: "Optional user-friendly label" })
-      ),
+      name: t.Nullable(t.String({ description: "Optional user-friendly label" })),
       createdAt: t.String({ description: "ISO 8601 creation timestamp" }),
       transports: t.Array(t.String(), {
         description: "Allowed or registered authenticator transports",
@@ -57,9 +55,7 @@ export const EleuthiaPasskeysModel = {
     challenge: t.String({ description: "WebAuthn base64url challenge string" }),
     rp: t.Object({
       name: t.String({ description: "Relying party name" }),
-      id: t.Optional(
-        t.String({ description: "Relying party identifier (domain/hostname)" })
-      ),
+      id: t.Optional(t.String({ description: "Relying party identifier (domain/hostname)" })),
     }),
     user: t.Object({
       id: t.String(),
@@ -80,9 +76,7 @@ export const EleuthiaPasskeysModel = {
         userVerification: t.Optional(t.String()),
       })
     ),
-    timeout: t.Optional(
-      t.Number({ description: "Registration timeout in milliseconds" })
-    ),
+    timeout: t.Optional(t.Number({ description: "Registration timeout in milliseconds" })),
     attestation: t.Optional(t.String()),
     excludeCredentials: t.Optional(t.Array(t.Any())),
     extensions: t.Optional(t.Any()),
@@ -92,9 +86,7 @@ export const EleuthiaPasskeysModel = {
   // --- POST /eleuthia/auth/twofactor/passkeys/login (challenge) ---
   loginBody: t.Optional(
     t.Object({
-      identifier: t.Optional(
-        t.String({ description: "Optional username or email" })
-      ),
+      identifier: t.Optional(t.String({ description: "Optional username or email" })),
     })
   ),
 
@@ -149,8 +141,7 @@ export const EleuthiaPasskeysModel = {
     message: t.String({ description: "Verification result message" }),
     backupCodes: t.Optional(
       t.Array(t.String(), {
-        description:
-          "Generated plaintext backup codes if this is the first 2FA setup",
+        description: "Generated plaintext backup codes if this is the first 2FA setup",
       })
     ),
   }),
@@ -183,9 +174,7 @@ export const EleuthiaPasskeysModel = {
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Bad request or verification challenge failure" }
   ),
@@ -205,9 +194,7 @@ export const EleuthiaPasskeysModel = {
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     {
       description: "Unauthorized request or invalid authentication credentials",
@@ -231,9 +218,7 @@ export const EleuthiaPasskeysModel = {
       code: t.String({
         description: 'Machine-readable error token ("not-found")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Passkey not found" }
   ),
@@ -250,22 +235,17 @@ export const EleuthiaPasskeysModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({
         description: 'Machine-readable error token ("validation")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Request payload validation failed" }
   ),
 } as const
 
 export type EleuthiaPasskeysModel = {
-  [k in keyof typeof EleuthiaPasskeysModel]: UnwrapSchema<
-    (typeof EleuthiaPasskeysModel)[k]
-  >
+  [k in keyof typeof EleuthiaPasskeysModel]: UnwrapSchema<(typeof EleuthiaPasskeysModel)[k]>
 }

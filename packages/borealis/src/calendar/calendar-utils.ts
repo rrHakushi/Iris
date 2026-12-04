@@ -1,10 +1,7 @@
 import type { CalendarMediaType } from "./calendar-types"
 import { getMediaDetailHref } from "@NamelessLiberty/borealis/lib/media-routes"
 
-export function getMediaHref(
-  mediaType: CalendarMediaType,
-  mediaId: number
-): string {
+export function getMediaHref(mediaType: CalendarMediaType, mediaId: number): string {
   return getMediaDetailHref(mediaType, mediaId)
 }
 
@@ -79,9 +76,7 @@ export function getItemDateKey(releaseDate: string | Date | unknown): string {
   return toDateKey(d)
 }
 
-export function formatReleaseTime(
-  releaseDate: string | Date | unknown
-): string {
+export function formatReleaseTime(releaseDate: string | Date | unknown): string {
   const date = getItemDate(releaseDate)
   if (isNaN(date.getTime())) return ""
 
@@ -97,11 +92,7 @@ export function formatReleaseTime(
 }
 
 export function isSameDay(d1: Date, d2: Date): boolean {
-  return (
-    d1.getFullYear() === d2.getFullYear() &&
-    d1.getMonth() === d2.getMonth() &&
-    d1.getDate() === d2.getDate()
-  )
+  return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate()
 }
 
 export function toDateKey(date: Date): string {

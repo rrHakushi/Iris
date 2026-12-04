@@ -1,9 +1,4 @@
-import {
-  TIME,
-  ELEUTHIA_API_KEY,
-  ELEUTHIA_LIMITS,
-  PAGINATION,
-} from "../constants"
+import { TIME, ELEUTHIA_API_KEY, ELEUTHIA_LIMITS, PAGINATION } from "../constants"
 import { randomBytes } from "node:crypto"
 import { prisma, countOf, toDate } from "@NamelessLiberty/db"
 import { BaseService } from "../../../core/base/base.serv"
@@ -36,18 +31,9 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
   /**
    * List API keys for the authenticated user with pagination (10 per page default).
    */
-  static async listKeys(
-    userId: string,
-    query: { page?: number; limit?: number } = {}
-  ) {
+  static async listKeys(userId: string, query: { page?: number; limit?: number } = {}) {
     const page = Math.max(1, Number(query.page) || 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        PAGINATION.MAX_LIMIT,
-        Number(query.limit) || ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(PAGINATION.MAX_LIMIT, Number(query.limit) || ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     const [total, keys] = await Promise.all([
@@ -72,23 +58,13 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
    * Create a new JWT-signed API key for the user.
    * Stores SHA-256 hash & prefix in PostgreSQL and returns the signed JWT once.
    */
-  static async createKey(
-    userId: string,
-    body: EleuthiaApiKeysModel["createBody"]
-  ) {
+  static async createKey(userId: string, body: EleuthiaApiKeysModel["createBody"]) {
     const rawName = (body.name || "").trim()
     if (!rawName) {
-      throw new BadRequest(
-        "API key name cannot be empty or contain only whitespace."
-      )
+      throw new BadRequest("API key name cannot be empty or contain only whitespace.")
     }
 
-    const user = await prisma.orm.public.User.select(
-      "id",
-      "username",
-      "email",
-      "permissions"
-    ).first({ id: userId })
+    const user = await prisma.orm.public.User.select("id", "username", "email", "permissions").first({ id: userId })
 
     if (!user) {
       throw new NotFound(`User account '${userId}' was not found.`)
@@ -99,9 +75,7 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
       expiresAt = new Date(Date.now() + body.expirationDays * TIME.MS_PER_DAY)
     }
 
-    const placeholderHash = randomBytes(ELEUTHIA_API_KEY.SECRET_BYTES).toString(
-      "hex"
-    )
+    const placeholderHash = randomBytes(ELEUTHIA_API_KEY.SECRET_BYTES).toString("hex")
     const created = await prisma.orm.public.ApiKey.create({
       userId,
       name: rawName.slice(0, ELEUTHIA_API_KEY.KEY_LENGTH),
@@ -135,16 +109,10 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
   /**
    * Update display name of an existing API key.
    */
-  static async updateKey(
-    userId: string,
-    keyId: string,
-    body: EleuthiaApiKeysModel["updateBody"]
-  ) {
+  static async updateKey(userId: string, keyId: string, body: EleuthiaApiKeysModel["updateBody"]) {
     const rawName = (body.name || "").trim()
     if (!rawName) {
-      throw new BadRequest(
-        "API key name cannot be empty or contain only whitespace."
-      )
+      throw new BadRequest("API key name cannot be empty or contain only whitespace.")
     }
 
     const existing = await prisma.orm.public.ApiKey.where({
@@ -207,12 +175,7 @@ export abstract class EleuthiaApiKeysServ extends BaseService {
       throw new NotFound(`API key with ID '${keyId}' was not found.`)
     }
 
-    const user = await prisma.orm.public.User.select(
-      "id",
-      "username",
-      "email",
-      "permissions"
-    ).first({ id: userId })
+    const user = await prisma.orm.public.User.select("id", "username", "email", "permissions").first({ id: userId })
 
     if (!user) {
       throw new NotFound(`User account '${userId}' was not found.`)

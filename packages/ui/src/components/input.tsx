@@ -2,16 +2,9 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import {
-  composeRenderProps,
-  Input as InputPrimitive,
-} from "react-aria-components"
+import { composeRenderProps, Input as InputPrimitive } from "react-aria-components"
 
-function Input({
-  className,
-  type,
-  ...props
-}: React.ComponentProps<typeof InputPrimitive>) {
+function Input({ className, type, ...props }: React.ComponentProps<typeof InputPrimitive>) {
   return (
     <InputPrimitive
       type={type}

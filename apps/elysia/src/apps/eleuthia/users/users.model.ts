@@ -1,10 +1,7 @@
 import { HTTP_STATUS } from "../../../constants"
 import { t } from "elysia"
 import type { UnwrapSchema } from "elysia"
-import {
-  ActivityAuthorPreviewSchema,
-  ActivityLogItemSchema,
-} from "../activity/activity.model"
+import { ActivityAuthorPreviewSchema, ActivityLogItemSchema } from "../activity/activity.model"
 
 /**
  * Reusable pagination metadata schema
@@ -45,8 +42,7 @@ export const EleuthiaUsersModel = {
     }),
     category: t.String({
       minLength: 1,
-      description:
-        "Activity category filter (anime, manga, movie, tv, game, book, music, media, lists, social, posts, status, or specific ActivityType enum)",
+      description: "Activity category filter (anime, manga, movie, tv, game, book, music, media, lists, social, posts, status, or specific ActivityType enum)",
     }),
   }),
 
@@ -64,17 +60,14 @@ export const EleuthiaUsersModel = {
     }),
     category: t.String({
       minLength: 1,
-      description:
-        "Favorite item category (anime, manga, movie, tv, game, book, music, character, person, studio, user)",
+      description: "Favorite item category (anime, manga, movie, tv, game, book, music, character, person, studio, user)",
     }),
   }),
 
   // --- GET /eleuthia/users ---
   listUsersQuery: t.Object({
     q: t.Optional(t.String({ description: "Search term filtering username" })),
-    page: t.Optional(
-      t.Number({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Number({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Number({
         default: 10,
@@ -89,15 +82,9 @@ export const EleuthiaUsersModel = {
     id: t.String({ description: "User unique identifier" }),
     username: t.String({ description: "Unique user handle" }),
     displayName: t.Nullable(t.String({ description: "Profile display name" })),
-    avatarUrl: t.Nullable(
-      t.String({ description: "Profile avatar image URL" })
-    ),
-    avatarFrame: t.Nullable(
-      t.String({ description: "Profile avatar frame overlay URL" })
-    ),
-    bannerUrl: t.Nullable(
-      t.String({ description: "Profile banner image URL" })
-    ),
+    avatarUrl: t.Nullable(t.String({ description: "Profile avatar image URL" })),
+    avatarFrame: t.Nullable(t.String({ description: "Profile avatar frame overlay URL" })),
+    bannerUrl: t.Nullable(t.String({ description: "Profile banner image URL" })),
     bio: t.Nullable(t.String({ description: "User biography description" })),
     badges: t.Array(t.Number(), { description: "Array of unlocked badge IDs" }),
     createdAt: t.String({ description: "Account creation ISO timestamp" }),
@@ -124,15 +111,9 @@ export const EleuthiaUsersModel = {
   connectionSummaryItem: t.Object({
     id: t.String({ description: "Connection record UUID" }),
     provider: t.String({ description: "Integration provider name" }),
-    displayName: t.Nullable(
-      t.String({ description: "Connected account display name" })
-    ),
-    avatarUrl: t.Nullable(
-      t.String({ description: "Connected account avatar URL" })
-    ),
-    profileUrl: t.Nullable(
-      t.String({ description: "External profile page URL" })
-    ),
+    displayName: t.Nullable(t.String({ description: "Connected account display name" })),
+    avatarUrl: t.Nullable(t.String({ description: "Connected account avatar URL" })),
+    profileUrl: t.Nullable(t.String({ description: "External profile page URL" })),
     status: t.String({ description: "Current connection status" }),
     createdAt: t.String({
       description: "Connection establishment ISO timestamp",
@@ -194,15 +175,7 @@ export const EleuthiaUsersModel = {
   // --- GET /eleuthia/users/:userId/friendship ---
   friendshipResponse: t.Object({
     success: t.Boolean(),
-    status: t.Union([
-      t.Literal("none"),
-      t.Literal("friends"),
-      t.Literal("incoming_request"),
-      t.Literal("outgoing_request"),
-      t.Literal("blocked"),
-      t.Literal("blocked_by"),
-      t.Literal("self"),
-    ]),
+    status: t.Union([t.Literal("none"), t.Literal("friends"), t.Literal("incoming_request"), t.Literal("outgoing_request"), t.Literal("blocked"), t.Literal("blocked_by"), t.Literal("self")]),
     isFriend: t.Boolean(),
     isBlocked: t.Boolean(),
     isBlockedBy: t.Boolean(),
@@ -227,14 +200,7 @@ export const EleuthiaUsersModel = {
   // --- POST /eleuthia/users/me/assets (Upload user asset to storage) ---
   uploadAssetBody: t.Object({
     file: t.File({ description: "Asset file buffer" }),
-    assetType: t.Union([
-      t.Literal("avatar"),
-      t.Literal("banner"),
-      t.Literal("bannerOverlay"),
-      t.Literal("nameplate"),
-      t.Literal("sidebarBanner"),
-      t.Literal("avatarFrame"),
-    ]),
+    assetType: t.Union([t.Literal("avatar"), t.Literal("banner"), t.Literal("bannerOverlay"), t.Literal("nameplate"), t.Literal("sidebarBanner"), t.Literal("avatarFrame")]),
   }),
 
   uploadAssetResponse: t.Object({
@@ -291,9 +257,7 @@ export const EleuthiaUsersModel = {
 
   // --- GET /eleuthia/users/:userId/activity and /:category ---
   activityPaginationQuery: t.Object({
-    page: t.Optional(
-      t.Number({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Number({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Number({
         default: 10,
@@ -304,8 +268,7 @@ export const EleuthiaUsersModel = {
     ),
     action: t.Optional(
       t.String({
-        description:
-          "Action filter (ALL, ADDED, PROGRESS, STATUS, COMPLETED, SCORE, REMOVED)",
+        description: "Action filter (ALL, ADDED, PROGRESS, STATUS, COMPLETED, SCORE, REMOVED)",
       })
     ),
   }),
@@ -475,19 +438,12 @@ export const EleuthiaUsersModel = {
         minLength: 3,
         maxLength: 32,
         pattern: "^[a-zA-Z0-9_-]+$",
-        description:
-          "Updated username (letters, numbers, hyphens, and underscores)",
+        description: "Updated username (letters, numbers, hyphens, and underscores)",
       })
     ),
-    email: t.Optional(
-      t.String({ format: "email", description: "Updated email address" })
-    ),
-    customization: t.Optional(
-      t.Any({ description: "Full or partial user customization object" })
-    ),
-    settings: t.Optional(
-      t.Any({ description: "Full or partial user settings JSON" })
-    ),
+    email: t.Optional(t.String({ format: "email", description: "Updated email address" })),
+    customization: t.Optional(t.Any({ description: "Full or partial user customization object" })),
+    settings: t.Optional(t.Any({ description: "Full or partial user settings JSON" })),
     assets: t.Optional(
       t.Object(
         {
@@ -498,8 +454,7 @@ export const EleuthiaUsersModel = {
           avatarFrame: t.Optional(t.Nullable(t.String())),
         },
         {
-          description:
-            "Convenience asset URLs to automatically merge into profile customization",
+          description: "Convenience asset URLs to automatically merge into profile customization",
         }
       )
     ),
@@ -540,9 +495,7 @@ export const EleuthiaUsersModel = {
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Bad request or invalid parameters" }
   ),
@@ -562,9 +515,7 @@ export const EleuthiaUsersModel = {
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Unauthorized request or missing/invalid session" }
   ),
@@ -584,9 +535,7 @@ export const EleuthiaUsersModel = {
       code: t.String({
         description: 'Machine-readable error token ("forbidden")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Forbidden action (insufficient permissions)" }
   ),
@@ -608,9 +557,7 @@ export const EleuthiaUsersModel = {
       code: t.String({
         description: 'Machine-readable error token ("not-found")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "User or resource not found" }
   ),
@@ -627,22 +574,17 @@ export const EleuthiaUsersModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({
         description: 'Machine-readable error token ("validation")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Request payload validation failed" }
   ),
 } as const
 
 export type EleuthiaUsersModel = {
-  [k in keyof typeof EleuthiaUsersModel]: UnwrapSchema<
-    (typeof EleuthiaUsersModel)[k]
-  >
+  [k in keyof typeof EleuthiaUsersModel]: UnwrapSchema<(typeof EleuthiaUsersModel)[k]>
 }

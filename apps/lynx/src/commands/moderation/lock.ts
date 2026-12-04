@@ -1,24 +1,10 @@
-import {
-  ApplicationCommandOptionType,
-  ChannelType,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  TextChannel,
-  PermissionFlagsBits,
-  MessageFlags,
-} from "discord.js"
+import { ApplicationCommandOptionType, ChannelType, ChatInputCommandInteraction, EmbedBuilder, TextChannel, PermissionFlagsBits, MessageFlags } from "discord.js"
 import { Command } from "../../structures/Command"
 import { client } from "../../index"
 
-const errorEmbed = new EmbedBuilder()
-  .setColor("Red")
-  .setTimestamp()
-  .setTitle("Error")
+const errorEmbed = new EmbedBuilder().setColor("Red").setTimestamp().setTitle("Error")
 
-const successEmbed = new EmbedBuilder()
-  .setColor("Green")
-  .setTimestamp()
-  .setTitle("Success")
+const successEmbed = new EmbedBuilder().setColor("Green").setTimestamp().setTitle("Success")
 
 export default class LockCommand extends Command {
   constructor() {
@@ -57,8 +43,7 @@ Lock a channel by denying @everyone permission to send messages.
   }
 
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {
-    const channel = (interaction.options.getChannel("channel") ||
-      interaction.channel) as TextChannel
+    const channel = (interaction.options.getChannel("channel") || interaction.channel) as TextChannel
 
     errorEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
@@ -77,11 +62,7 @@ Lock a channel by denying @everyone permission to send messages.
       })
     }
 
-    if (
-      channel.permissionOverwrites.cache
-        .get(interaction.guild!.id)
-        ?.deny.has(PermissionFlagsBits.SendMessages)
-    ) {
+    if (channel.permissionOverwrites.cache.get(interaction.guild!.id)?.deny.has(PermissionFlagsBits.SendMessages)) {
       errorEmbed.setDescription("This channel is already locked.")
       return interaction.reply({
         embeds: [errorEmbed],

@@ -3,9 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin"
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts")
 
-const rawApiUrl =
-  (typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL) ||
-  "http://localhost:4000"
+const rawApiUrl = (typeof Bun !== "undefined" ? Bun.env.ELYSIA_URL : process.env.ELYSIA_URL) || "http://localhost:4000"
 const apiUrl = rawApiUrl.replace(/\$\{ELYSIA_PORT\}|\$ELYSIA_PORT/g, "4000")
 
 const nextConfig: NextConfig = {
@@ -29,16 +27,7 @@ const nextConfig: NextConfig = {
       "@NamelessLiberty/tesseract",
     ],
   },
-  transpilePackages: [
-    "@workspace/ui",
-    "@NamelessLiberty/akaromi",
-    "@NamelessLiberty/borealis",
-    "@NamelessLiberty/eleuthia",
-    "@NamelessLiberty/iris",
-    "@NamelessLiberty/kiroshi",
-    "@NamelessLiberty/reliquary",
-    "@NamelessLiberty/tesseract",
-  ],
+  transpilePackages: ["@workspace/ui", "@NamelessLiberty/akaromi", "@NamelessLiberty/borealis", "@NamelessLiberty/eleuthia", "@NamelessLiberty/iris", "@NamelessLiberty/kiroshi", "@NamelessLiberty/reliquary", "@NamelessLiberty/tesseract"],
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 180, // 6 months (180 days)

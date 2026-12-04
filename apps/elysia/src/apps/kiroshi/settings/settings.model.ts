@@ -74,8 +74,7 @@ export const KiroshiSettingsModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -85,7 +84,5 @@ export const KiroshiSettingsModel = {
 } as const
 
 export type KiroshiSettingsModel = {
-  [k in keyof typeof KiroshiSettingsModel]: UnwrapSchema<
-    (typeof KiroshiSettingsModel)[k]
-  >
+  [k in keyof typeof KiroshiSettingsModel]: UnwrapSchema<(typeof KiroshiSettingsModel)[k]>
 }

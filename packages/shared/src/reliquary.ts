@@ -5,14 +5,7 @@
 export const RELIQUARY_MAX_SIDEBAR_DEPTH = 5
 export const RELIQUARY_LOCK_TTL_MS = 2 * 60 * 1000
 
-export const RELIQUARY_CATEGORIES = [
-  "API_DOCS",
-  "WIKI",
-  "GUIDES",
-  "TUTORIALS",
-  "REFERENCE",
-  "OTHER",
-] as const
+export const RELIQUARY_CATEGORIES = ["API_DOCS", "WIKI", "GUIDES", "TUTORIALS", "REFERENCE", "OTHER"] as const
 
 export type ReliquaryCategory = (typeof RELIQUARY_CATEGORIES)[number]
 
@@ -47,18 +40,12 @@ function getSubtreeDepth(node: ReliquarySidebarNode): number {
  * Validates that a sidebar tree does not exceed maxDepth levels (1-indexed),
  * has valid node ids/labels, and contains no duplicate node ids or pageIds.
  */
-export function validateSidebarTreeDepth(
-  nodes: readonly ReliquarySidebarNode[],
-  maxDepth = RELIQUARY_MAX_SIDEBAR_DEPTH
-): SidebarValidationResult {
+export function validateSidebarTreeDepth(nodes: readonly ReliquarySidebarNode[], maxDepth = RELIQUARY_MAX_SIDEBAR_DEPTH): SidebarValidationResult {
   const seenNodeIds = new Set<string>()
   const seenPageIds = new Set<string>()
   let maxDepthFound = 0
 
-  function visit(
-    items: readonly ReliquarySidebarNode[],
-    depth: number
-  ): string | null {
+  function visit(items: readonly ReliquarySidebarNode[], depth: number): string | null {
     for (const node of items) {
       if (depth > maxDepthFound) maxDepthFound = depth
       if (depth > maxDepth) {
@@ -91,17 +78,13 @@ export function validateSidebarTreeDepth(
   }
 
   const error = visit(nodes, 1)
-  return error
-    ? { valid: false, reason: error, maxDepthFound }
-    : { valid: true, maxDepthFound }
+  return error ? { valid: false, reason: error, maxDepthFound } : { valid: true, maxDepthFound }
 }
 
 /**
  * Returns a pre-order list of unique linked pageIds from a sidebar tree.
  */
-export function extractPageIdsFromSidebarTree(
-  nodes: readonly ReliquarySidebarNode[]
-): string[] {
+export function extractPageIdsFromSidebarTree(nodes: readonly ReliquarySidebarNode[]): string[] {
   const ordered: string[] = []
   const seen = new Set<string>()
 
@@ -121,17 +104,12 @@ export function extractPageIdsFromSidebarTree(
   return ordered
 }
 
-function removeMatchingNodes(
-  nodes: readonly ReliquarySidebarNode[],
-  predicate: (node: ReliquarySidebarNode) => boolean
-): { nodes: ReliquarySidebarNode[]; removed: boolean } {
+function removeMatchingNodes(nodes: readonly ReliquarySidebarNode[], predicate: (node: ReliquarySidebarNode) => boolean): { nodes: ReliquarySidebarNode[]; removed: boolean } {
   let removed = false
   const next: ReliquarySidebarNode[] = []
 
   for (const node of nodes) {
-    const childResult = node.children?.length
-      ? removeMatchingNodes(node.children, predicate)
-      : { nodes: undefined, removed: false }
+    const childResult = node.children?.length ? removeMatchingNodes(node.children, predicate) : { nodes: undefined, removed: false }
 
     if (childResult.removed) removed = true
 
@@ -144,11 +122,7 @@ function removeMatchingNodes(
       continue
     }
 
-    next.push(
-      childResult.nodes !== undefined
-        ? { ...node, children: childResult.nodes }
-        : { ...node }
-    )
+    next.push(childResult.nodes !== undefined ? { ...node, children: childResult.nodes } : { ...node })
   }
 
   return { nodes: next, removed }
@@ -157,20 +131,14 @@ function removeMatchingNodes(
 /**
  * Removes any node linked to targetPageId and promotes its children up one level.
  */
-export function removePageFromSidebarTree(
-  nodes: readonly ReliquarySidebarNode[],
-  targetPageId: string
-): { nodes: ReliquarySidebarNode[]; removed: boolean } {
+export function removePageFromSidebarTree(nodes: readonly ReliquarySidebarNode[], targetPageId: string): { nodes: ReliquarySidebarNode[]; removed: boolean } {
   return removeMatchingNodes(nodes, (node) => node.pageId === targetPageId)
 }
 
 /**
  * Removes targetNodeId and promotes its children up one level.
  */
-export function removeNodeFromSidebarTree(
-  nodes: readonly ReliquarySidebarNode[],
-  targetNodeId: string
-): { nodes: ReliquarySidebarNode[]; removed: boolean } {
+export function removeNodeFromSidebarTree(nodes: readonly ReliquarySidebarNode[], targetNodeId: string): { nodes: ReliquarySidebarNode[]; removed: boolean } {
   return removeMatchingNodes(nodes, (node) => node.id === targetNodeId)
 }
 
@@ -188,11 +156,7 @@ export function updateNodeInSidebarTree(
     if (base !== node) updated = true
 
     if (base.children && base.children.length > 0) {
-      const childRes = updateNodeInSidebarTree(
-        base.children,
-        predicate,
-        updater
-      )
+      const childRes = updateNodeInSidebarTree(base.children, predicate, updater)
       if (childRes.updated) {
         updated = true
         return { ...base, children: childRes.nodes }
@@ -230,10 +194,7 @@ export function appendPageToSidebarTree(
   let added = false
   let reason: string | undefined
 
-  function visit(
-    items: readonly ReliquarySidebarNode[],
-    depth: number
-  ): ReliquarySidebarNode[] {
+  function visit(items: readonly ReliquarySidebarNode[], depth: number): ReliquarySidebarNode[] {
     return items.map((node) => {
       if (node.id === parentNodeId) {
         if (depth + newNodeDepth > maxDepth) {

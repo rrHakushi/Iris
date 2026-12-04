@@ -1,23 +1,12 @@
 "use client"
 
 import React, { useState } from "react"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconLock,
-  IconEye,
-  IconEyeOff,
-  IconAlertCircle,
-} from "@tabler/icons-react"
+import { IconLock, IconEye, IconEyeOff, IconAlertCircle } from "@tabler/icons-react"
 import { useEncryption } from "@/context/encryption-context"
 import { toast } from "sonner"
 
@@ -26,10 +15,7 @@ export interface UnlockVaultDialogProps {
   onClose: () => void
 }
 
-export function UnlockVaultDialog({
-  isOpen,
-  onClose,
-}: UnlockVaultDialogProps): React.JSX.Element {
+export function UnlockVaultDialog({ isOpen, onClose }: UnlockVaultDialogProps): React.JSX.Element {
   const { unlockVault, isLoading } = useEncryption()
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -54,9 +40,7 @@ export function UnlockVaultDialog({
         setError(res.error || "Incorrect account password. Please try again.")
       }
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Failed to unlock encryption vault"
-      )
+      setError(err instanceof Error ? err.message : "Failed to unlock encryption vault")
     } finally {
       setSubmitting(false)
     }
@@ -72,11 +56,7 @@ export function UnlockVaultDialog({
   }
 
   return (
-    <Dialog
-      isOpen={isOpen}
-      onOpenChange={handleOpenChange}
-      className="sm:max-w-md"
-    >
+    <Dialog isOpen={isOpen} onOpenChange={handleOpenChange} className="sm:max-w-md">
       <form onSubmit={handleSubmit} className="space-y-4">
         <DialogHeader>
           <div className="flex items-center gap-2.5 text-foreground">
@@ -84,13 +64,8 @@ export function UnlockVaultDialog({
               <IconLock className="size-4.5" />
             </div>
             <div>
-              <DialogTitle className="text-base font-bold">
-                Unlock Encryption Vault
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                Enter your account password to decrypt your zero-knowledge
-                encryption keys.
-              </DialogDescription>
+              <DialogTitle className="text-base font-bold">Unlock Encryption Vault</DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">Enter your account password to decrypt your zero-knowledge encryption keys.</DialogDescription>
             </div>
           </div>
         </DialogHeader>
@@ -129,32 +104,16 @@ export function UnlockVaultDialog({
               className="absolute inset-y-0 end-0 flex cursor-pointer items-center pe-3 text-muted-foreground transition-colors hover:text-foreground"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? (
-                <IconEyeOff className="size-4" />
-              ) : (
-                <IconEye className="size-4" />
-              )}
+              {showPassword ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
             </button>
           </div>
         </Field>
 
         <DialogFooter className="gap-2 pt-1 sm:space-x-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onPress={() => handleOpenChange(false)}
-            isDisabled={submitting || isLoading}
-            className="h-9 rounded-xl text-xs"
-          >
+          <Button type="button" variant="outline" size="sm" onPress={() => handleOpenChange(false)} isDisabled={submitting || isLoading} className="h-9 rounded-xl text-xs">
             Cancel
           </Button>
-          <Button
-            type="submit"
-            size="sm"
-            isDisabled={submitting || isLoading || !password.trim()}
-            className="h-9 gap-1.5 rounded-xl text-xs font-semibold"
-          >
+          <Button type="submit" size="sm" isDisabled={submitting || isLoading || !password.trim()} className="h-9 gap-1.5 rounded-xl text-xs font-semibold">
             {submitting || isLoading ? <Spinner className="size-3.5" /> : null}
             Unlock Vault
           </Button>

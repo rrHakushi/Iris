@@ -20,22 +20,8 @@ function DialogTrigger({ ...props }: DialogTriggerPrimitiveProps) {
   return <DialogTriggerPrimitive data-slot="dialog-trigger" {...props} />
 }
 
-function DialogClose({
-  className,
-  variant = "outline",
-  size = "default",
-  ...props
-}: React.ComponentProps<typeof Button>) {
-  return (
-    <Button
-      slot="close"
-      data-slot="dialog-close"
-      variant={variant}
-      size={size}
-      className={cn(className)}
-      {...props}
-    />
-  )
+function DialogClose({ className, variant = "outline", size = "default", ...props }: React.ComponentProps<typeof Button>) {
+  return <Button slot="close" data-slot="dialog-close" variant={variant} size={size} className={cn(className)} {...props} />
 }
 
 function DialogOverlay({
@@ -49,10 +35,7 @@ function DialogOverlay({
   return (
     <ModalOverlayPrimitive
       data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 isolate z-50 bg-black/30 duration-100 data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 supports-backdrop-filter:backdrop-blur-sm",
-        className
-      )}
+      className={cn("fixed inset-0 isolate z-50 bg-black/30 duration-100 data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 supports-backdrop-filter:backdrop-blur-sm", className)}
       {...props}
     >
       {children}
@@ -81,17 +64,10 @@ function Dialog({
           className
         )}
       >
-        <DialogPrimitive
-          data-slot="dialog"
-          className="[display:inherit] [gap:inherit] outline-none"
-        >
+        <DialogPrimitive data-slot="dialog" className="[display:inherit] [gap:inherit] outline-none">
           {children}
           {showCloseButton && (
-            <DialogClose
-              variant="ghost"
-              className="absolute end-4 top-4 bg-secondary"
-              size="icon-sm"
-            >
+            <DialogClose variant="ghost" className="absolute end-4 top-4 bg-secondary" size="icon-sm">
               <IconX />
               <span className="sr-only">Close</span>
             </DialogClose>
@@ -103,13 +79,7 @@ function Dialog({
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="dialog-header"
-      className={cn("flex flex-col gap-1.5", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="dialog-header" className={cn("flex flex-col gap-1.5", className)} {...props} />
 }
 
 function DialogFooter({
@@ -121,62 +91,19 @@ function DialogFooter({
   showCloseButton?: boolean
 }) {
   return (
-    <div
-      data-slot="dialog-footer"
-      className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-        className
-      )}
-      {...props}
-    >
+    <div data-slot="dialog-footer" className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props}>
       {children}
       {showCloseButton && <DialogClose variant="outline">Close</DialogClose>}
     </div>
   )
 }
 
-function DialogTitle({
-  className,
-  ...props
-}: Omit<React.ComponentProps<typeof Heading>, "slot">) {
-  return (
-    <Heading
-      slot="title"
-      data-slot="dialog-title"
-      className={cn(
-        "font-heading text-base leading-none font-medium",
-        className
-      )}
-      {...props}
-    />
-  )
+function DialogTitle({ className, ...props }: Omit<React.ComponentProps<typeof Heading>, "slot">) {
+  return <Heading slot="title" data-slot="dialog-title" className={cn("font-heading text-base leading-none font-medium", className)} {...props} />
 }
 
-function DialogDescription({
-  className,
-  ...props
-}: Omit<React.ComponentProps<"div">, "slot">) {
-  return (
-    <div
-      data-slot="dialog-description"
-      className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-        className
-      )}
-      {...props}
-    />
-  )
+function DialogDescription({ className, ...props }: Omit<React.ComponentProps<"div">, "slot">) {
+  return <div data-slot="dialog-description" className={cn("text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground", className)} {...props} />
 }
 
-export {
-  type DialogPrimitiveProps,
-  type DialogTriggerPrimitiveProps,
-  Dialog,
-  DialogClose,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogTitle,
-  DialogTrigger,
-}
+export { type DialogPrimitiveProps, type DialogTriggerPrimitiveProps, Dialog, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogTitle, DialogTrigger }

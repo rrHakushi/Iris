@@ -11,8 +11,7 @@ export interface CalendarQuery {
   onlyInLists?: boolean | string
 }
 
-export type CalendarMediaType =
-  "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music"
+export type CalendarMediaType = "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music"
 
 export interface CalendarItem {
   id: string
@@ -69,12 +68,7 @@ interface CalendarFetchCtx {
 }
 
 export class BorealisCalendarServ extends BaseService {
-  private static resolveReleaseDate(
-    releaseDate: Date | string | null | undefined,
-    year?: number | null,
-    month?: number | null,
-    day?: number | null
-  ): Date | null {
+  private static resolveReleaseDate(releaseDate: Date | string | null | undefined, year?: number | null, month?: number | null, day?: number | null): Date | null {
     if (releaseDate) return toDate(releaseDate)
     if (!year) return null
     return new Date(Date.UTC(year, (month || 1) - 1, day || 1))
@@ -84,10 +78,7 @@ export class BorealisCalendarServ extends BaseService {
     return d !== null && d >= start && d <= end
   }
 
-  private static async fetchUserListIds(
-    currentUserId: string | undefined,
-    isRequested: (t: CalendarMediaType) => boolean
-  ): Promise<Record<CalendarMediaType, Set<number>>> {
+  private static async fetchUserListIds(currentUserId: string | undefined, isRequested: (t: CalendarMediaType) => boolean): Promise<Record<CalendarMediaType, Set<number>>> {
     if (!currentUserId) {
       return {
         anime: new Set(),
@@ -146,29 +137,14 @@ export class BorealisCalendarServ extends BaseService {
     return { anime, manga, game, book, movie, tv, music }
   }
 
-  private static async fetchAnimeItems(
-    ctx: CalendarFetchCtx
-  ): Promise<CalendarItem[]> {
+  private static async fetchAnimeItems(ctx: CalendarFetchCtx): Promise<CalendarItem[]> {
     if (ctx.onlyInLists && ctx.userIds.size === 0) return []
-    let q = prisma.orm.public.AnimeAiringSchedule.where((s) =>
-      and(s.airingAt.gte(ctx.validStart), s.airingAt.lte(ctx.validEnd))
-    )
+    let q = prisma.orm.public.AnimeAiringSchedule.where((s) => and(s.airingAt.gte(ctx.validStart), s.airingAt.lte(ctx.validEnd)))
     if (ctx.onlyInLists && ctx.currentUserId) {
       q = q.where((s) => s.animeId.in(Array.from(ctx.userIds)))
     }
     const schedules = await q
-      .include("anime", (a) =>
-        a.select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "format",
-          "status"
-        )
-      )
+      .include("anime", (a) => a.select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status"))
       .orderBy((s) => s.airingAt.asc())
       .limit(BOREALIS_LIMITS.CALENDAR_ITEMS)
       .all()
@@ -193,51 +169,21 @@ export class BorealisCalendarServ extends BaseService {
       }))
   }
 
-  private static async fetchMangaItems(
-    ctx: CalendarFetchCtx
-  ): Promise<CalendarItem[]> {
+  private static async fetchMangaItems(ctx: CalendarFetchCtx): Promise<CalendarItem[]> {
     if (ctx.onlyInLists && ctx.userIds.size === 0) return []
-    let q = prisma.orm.public.Manga.where((m) =>
-      or(
-        and(
-          m.startDateYear.gte(ctx.startYear),
-          m.startDateYear.lte(ctx.endYear)
-        ),
-        and(m.endDateYear.gte(ctx.startYear), m.endDateYear.lte(ctx.endYear))
-      )
-    )
+    let q = prisma.orm.public.Manga.where((m) => or(and(m.startDateYear.gte(ctx.startYear), m.startDateYear.lte(ctx.endYear)), and(m.endDateYear.gte(ctx.startYear), m.endDateYear.lte(ctx.endYear))))
     if (ctx.onlyInLists && ctx.currentUserId) {
       q = q.where((m) => m.id.in(Array.from(ctx.userIds)))
     }
     const list = await q
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "titleNative",
-        "coverImage",
-        "bannerImage",
-        "format",
-        "status",
-        "startDateYear",
-        "startDateMonth",
-        "startDateDay",
-        "endDateYear",
-        "endDateMonth",
-        "endDateDay"
-      )
+      .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "startDateYear", "startDateMonth", "startDateDay", "endDateYear", "endDateMonth", "endDateDay")
       .limit(BOREALIS_LIMITS.CALENDAR_ITEMS)
       .all()
 
     const items: CalendarItem[] = []
     for (const manga of list) {
       const inUserList = ctx.userIds.has(manga.id)
-      const startD = this.resolveReleaseDate(
-        null,
-        manga.startDateYear,
-        manga.startDateMonth,
-        manga.startDateDay
-      )
+      const startD = this.resolveReleaseDate(null, manga.startDateYear, manga.startDateMonth, manga.startDateDay)
       if (this.isInRange(startD, ctx.validStart, ctx.validEnd)) {
         items.push({
           id: `manga-start-${manga.id}`,
@@ -256,12 +202,7 @@ export class BorealisCalendarServ extends BaseService {
           inUserList,
         })
       }
-      const endD = this.resolveReleaseDate(
-        null,
-        manga.endDateYear,
-        manga.endDateMonth,
-        manga.endDateDay
-      )
+      const endD = this.resolveReleaseDate(null, manga.endDateYear, manga.endDateMonth, manga.endDateDay)
       if (this.isInRange(endD, ctx.validStart, ctx.validEnd)) {
         items.push({
           id: `manga-end-${manga.id}`,
@@ -284,48 +225,20 @@ export class BorealisCalendarServ extends BaseService {
     return items
   }
 
-  private static async fetchGameItems(
-    ctx: CalendarFetchCtx
-  ): Promise<CalendarItem[]> {
+  private static async fetchGameItems(ctx: CalendarFetchCtx): Promise<CalendarItem[]> {
     if (ctx.onlyInLists && ctx.userIds.size === 0) return []
-    let q = prisma.orm.public.Game.where((g) =>
-      or(
-        and(g.releaseDate.gte(ctx.validStart), g.releaseDate.lte(ctx.validEnd)),
-        and(
-          g.releaseDateYear.gte(ctx.startYear),
-          g.releaseDateYear.lte(ctx.endYear)
-        )
-      )
-    )
+    let q = prisma.orm.public.Game.where((g) => or(and(g.releaseDate.gte(ctx.validStart), g.releaseDate.lte(ctx.validEnd)), and(g.releaseDateYear.gte(ctx.startYear), g.releaseDateYear.lte(ctx.endYear))))
     if (ctx.onlyInLists && ctx.currentUserId) {
       q = q.where((g) => g.id.in(Array.from(ctx.userIds)))
     }
     const list = await q
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "titleNative",
-        "coverImage",
-        "bannerImage",
-        "releaseDate",
-        "releaseDateYear",
-        "releaseDateMonth",
-        "releaseDateDay",
-        "platforms",
-        "status"
-      )
+      .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "releaseDate", "releaseDateYear", "releaseDateMonth", "releaseDateDay", "platforms", "status")
       .limit(BOREALIS_LIMITS.CALENDAR_ITEMS)
       .all()
 
     const items: CalendarItem[] = []
     for (const game of list) {
-      const rDate = this.resolveReleaseDate(
-        game.releaseDate,
-        game.releaseDateYear,
-        game.releaseDateMonth,
-        game.releaseDateDay
-      )
+      const rDate = this.resolveReleaseDate(game.releaseDate, game.releaseDateYear, game.releaseDateMonth, game.releaseDateDay)
       if (!this.isInRange(rDate, ctx.validStart, ctx.validEnd)) continue
       const platforms = game.platforms as string[] | null
       items.push({
@@ -338,10 +251,7 @@ export class BorealisCalendarServ extends BaseService {
         coverImage: game.coverImage,
         bannerImage: game.bannerImage,
         releaseDate: rDate.toISOString(),
-        detail:
-          platforms && platforms.length > 0
-            ? platforms.slice(0, 2).join(", ")
-            : "Game Launch",
+        detail: platforms && platforms.length > 0 ? platforms.slice(0, 2).join(", ") : "Game Launch",
         status: game.status,
         inUserList: ctx.userIds.has(game.id),
       })
@@ -349,48 +259,20 @@ export class BorealisCalendarServ extends BaseService {
     return items
   }
 
-  private static async fetchBookItems(
-    ctx: CalendarFetchCtx
-  ): Promise<CalendarItem[]> {
+  private static async fetchBookItems(ctx: CalendarFetchCtx): Promise<CalendarItem[]> {
     if (ctx.onlyInLists && ctx.userIds.size === 0) return []
-    let q = prisma.orm.public.Book.where((b) =>
-      or(
-        and(b.releaseDate.gte(ctx.validStart), b.releaseDate.lte(ctx.validEnd)),
-        and(
-          b.releaseDateYear.gte(ctx.startYear),
-          b.releaseDateYear.lte(ctx.endYear)
-        )
-      )
-    )
+    let q = prisma.orm.public.Book.where((b) => or(and(b.releaseDate.gte(ctx.validStart), b.releaseDate.lte(ctx.validEnd)), and(b.releaseDateYear.gte(ctx.startYear), b.releaseDateYear.lte(ctx.endYear))))
     if (ctx.onlyInLists && ctx.currentUserId) {
       q = q.where((b) => b.id.in(Array.from(ctx.userIds)))
     }
     const list = await q
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage",
-        "releaseDate",
-        "releaseDateYear",
-        "releaseDateMonth",
-        "releaseDateDay",
-        "authors",
-        "series",
-        "format"
-      )
+      .select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "releaseDate", "releaseDateYear", "releaseDateMonth", "releaseDateDay", "authors", "series", "format")
       .limit(BOREALIS_LIMITS.CALENDAR_ITEMS)
       .all()
 
     const items: CalendarItem[] = []
     for (const book of list) {
-      const rDate = this.resolveReleaseDate(
-        book.releaseDate,
-        book.releaseDateYear,
-        book.releaseDateMonth,
-        book.releaseDateDay
-      )
+      const rDate = this.resolveReleaseDate(book.releaseDate, book.releaseDateYear, book.releaseDateMonth, book.releaseDateDay)
       if (!this.isInRange(rDate, ctx.validStart, ctx.validEnd)) continue
       const authors = book.authors as string[] | null
       items.push({
@@ -402,10 +284,7 @@ export class BorealisCalendarServ extends BaseService {
         coverImage: book.coverImage,
         bannerImage: book.bannerImage,
         releaseDate: rDate.toISOString(),
-        detail:
-          authors && authors.length > 0
-            ? authors[0]
-            : book.series || "Book Release",
+        detail: authors && authors.length > 0 ? authors[0] : book.series || "Book Release",
         format: book.format,
         inUserList: ctx.userIds.has(book.id),
       })
@@ -413,44 +292,17 @@ export class BorealisCalendarServ extends BaseService {
     return items
   }
 
-  private static async fetchMovieItems(
-    ctx: CalendarFetchCtx
-  ): Promise<CalendarItem[]> {
+  private static async fetchMovieItems(ctx: CalendarFetchCtx): Promise<CalendarItem[]> {
     if (ctx.onlyInLists && ctx.userIds.size === 0) return []
-    let q = prisma.orm.public.Movie.where((m) =>
-      and(
-        m.releaseDateYear.gte(ctx.startYear),
-        m.releaseDateYear.lte(ctx.endYear)
-      )
-    )
+    let q = prisma.orm.public.Movie.where((m) => and(m.releaseDateYear.gte(ctx.startYear), m.releaseDateYear.lte(ctx.endYear)))
     if (ctx.onlyInLists && ctx.currentUserId) {
       q = q.where((m) => m.id.in(Array.from(ctx.userIds)))
     }
-    const list = await q
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "titleNative",
-        "coverImage",
-        "bannerImage",
-        "releaseDateYear",
-        "releaseDateMonth",
-        "releaseDateDay",
-        "runtime",
-        "status"
-      )
-      .limit(BOREALIS_LIMITS.CALENDAR_ITEMS)
-      .all()
+    const list = await q.select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "releaseDateYear", "releaseDateMonth", "releaseDateDay", "runtime", "status").limit(BOREALIS_LIMITS.CALENDAR_ITEMS).all()
 
     const items: CalendarItem[] = []
     for (const movie of list) {
-      const rDate = this.resolveReleaseDate(
-        null,
-        movie.releaseDateYear,
-        movie.releaseDateMonth,
-        movie.releaseDateDay
-      )
+      const rDate = this.resolveReleaseDate(null, movie.releaseDateYear, movie.releaseDateMonth, movie.releaseDateDay)
       if (!this.isInRange(rDate, ctx.validStart, ctx.validEnd)) continue
       items.push({
         id: `movie-${movie.id}`,
@@ -470,28 +322,14 @@ export class BorealisCalendarServ extends BaseService {
     return items
   }
 
-  private static async fetchTvItems(
-    ctx: CalendarFetchCtx
-  ): Promise<CalendarItem[]> {
+  private static async fetchTvItems(ctx: CalendarFetchCtx): Promise<CalendarItem[]> {
     if (ctx.onlyInLists && ctx.userIds.size === 0) return []
-    let q = prisma.orm.public.TvEpisode.where((e) =>
-      and(e.airDate.gte(ctx.validStart), e.airDate.lte(ctx.validEnd))
-    )
+    let q = prisma.orm.public.TvEpisode.where((e) => and(e.airDate.gte(ctx.validStart), e.airDate.lte(ctx.validEnd)))
     if (ctx.onlyInLists && ctx.currentUserId) {
       q = q.where((e) => e.tvId.in(Array.from(ctx.userIds)))
     }
     const episodes = await q
-      .include("tv", (t) =>
-        t.select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "titleNative",
-          "coverImage",
-          "bannerImage",
-          "status"
-        )
-      )
+      .include("tv", (t) => t.select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status"))
       .include("season", (s) => s.select("seasonNumber", "titlePrimary"))
       .orderBy((e) => e.airDate.asc())
       .limit(BOREALIS_LIMITS.CALENDAR_ITEMS)
@@ -522,47 +360,17 @@ export class BorealisCalendarServ extends BaseService {
     return items
   }
 
-  private static async fetchMusicItems(
-    ctx: CalendarFetchCtx
-  ): Promise<CalendarItem[]> {
+  private static async fetchMusicItems(ctx: CalendarFetchCtx): Promise<CalendarItem[]> {
     if (ctx.onlyInLists && ctx.userIds.size === 0) return []
-    let q = prisma.orm.public.Music.where((m) =>
-      or(
-        and(m.releaseDate.gte(ctx.validStart), m.releaseDate.lte(ctx.validEnd)),
-        and(
-          m.releaseDateYear.gte(ctx.startYear),
-          m.releaseDateYear.lte(ctx.endYear)
-        )
-      )
-    )
+    let q = prisma.orm.public.Music.where((m) => or(and(m.releaseDate.gte(ctx.validStart), m.releaseDate.lte(ctx.validEnd)), and(m.releaseDateYear.gte(ctx.startYear), m.releaseDateYear.lte(ctx.endYear))))
     if (ctx.onlyInLists && ctx.currentUserId) {
       q = q.where((m) => m.id.in(Array.from(ctx.userIds)))
     }
-    const list = await q
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "releaseDate",
-        "releaseDateYear",
-        "releaseDateMonth",
-        "releaseDateDay",
-        "type",
-        "artistName",
-        "recordType"
-      )
-      .limit(BOREALIS_LIMITS.CALENDAR_ITEMS)
-      .all()
+    const list = await q.select("id", "titlePrimary", "titleSecondary", "coverImage", "releaseDate", "releaseDateYear", "releaseDateMonth", "releaseDateDay", "type", "artistName", "recordType").limit(BOREALIS_LIMITS.CALENDAR_ITEMS).all()
 
     const items: CalendarItem[] = []
     for (const music of list) {
-      const rDate = this.resolveReleaseDate(
-        music.releaseDate,
-        music.releaseDateYear,
-        music.releaseDateMonth,
-        music.releaseDateDay
-      )
+      const rDate = this.resolveReleaseDate(music.releaseDate, music.releaseDateYear, music.releaseDateMonth, music.releaseDateDay)
       if (!this.isInRange(rDate, ctx.validStart, ctx.validEnd)) continue
       const typeLabel = music.type === "ALBUM" ? "Album" : "Track"
       items.push({
@@ -573,9 +381,7 @@ export class BorealisCalendarServ extends BaseService {
         titleSecondary: music.titleSecondary,
         coverImage: music.coverImage,
         releaseDate: rDate.toISOString(),
-        detail: music.artistName
-          ? `${music.artistName} • ${typeLabel}`
-          : typeLabel,
+        detail: music.artistName ? `${music.artistName} • ${typeLabel}` : typeLabel,
         format: music.recordType || typeLabel,
         inUserList: ctx.userIds.has(music.id),
       })
@@ -583,13 +389,7 @@ export class BorealisCalendarServ extends BaseService {
     return items
   }
 
-  private static async buildCalendar(
-    validStart: Date,
-    validEnd: Date,
-    isRequested: (t: CalendarMediaType) => boolean,
-    onlyInLists: boolean,
-    currentUserId?: string
-  ): Promise<CalendarResponse> {
+  private static async buildCalendar(validStart: Date, validEnd: Date, isRequested: (t: CalendarMediaType) => boolean, onlyInLists: boolean, currentUserId?: string): Promise<CalendarResponse> {
     const startYear = validStart.getUTCFullYear()
     const endYear = validEnd.getUTCFullYear()
     const userLists = await this.fetchUserListIds(currentUserId, isRequested)
@@ -613,12 +413,7 @@ export class BorealisCalendarServ extends BaseService {
       isRequested("music") ? this.fetchMusicItems(makeCtx("music")) : [],
     ])
 
-    const calendarItems = batches
-      .flat()
-      .sort(
-        (a, b) =>
-          new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime()
-      )
+    const calendarItems = batches.flat().sort((a, b) => new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime())
 
     const counts: Record<string, number> = {
       anime: 0,
@@ -645,41 +440,19 @@ export class BorealisCalendarServ extends BaseService {
     }
   }
 
-  public static async getCalendar(
-    query: CalendarQuery,
-    currentUserId?: string
-  ): Promise<CalendarResponse> {
+  public static async getCalendar(query: CalendarQuery, currentUserId?: string): Promise<CalendarResponse> {
     const now = new Date()
-    const defaultStart = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0, 0)
-    )
-    const defaultEnd = new Date(
-      Date.UTC(
-        now.getUTCFullYear(),
-        now.getUTCMonth() + 1,
-        0,
-        BOREALIS_END_OF_DAY.HOUR,
-        BOREALIS_END_OF_DAY.MINUTE,
-        BOREALIS_END_OF_DAY.SECOND,
-        BOREALIS_END_OF_DAY.MS
-      )
-    )
+    const defaultStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0, 0))
+    const defaultEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, BOREALIS_END_OF_DAY.HOUR, BOREALIS_END_OF_DAY.MINUTE, BOREALIS_END_OF_DAY.SECOND, BOREALIS_END_OF_DAY.MS))
 
     const startDate = query.start ? new Date(query.start) : defaultStart
     const endDate = query.end ? new Date(query.end) : defaultEnd
 
-    const validStart = Number.isNaN(startDate.getTime())
-      ? defaultStart
-      : startDate
+    const validStart = Number.isNaN(startDate.getTime()) ? defaultStart : startDate
     const validEnd = Number.isNaN(endDate.getTime()) ? defaultEnd : endDate
 
     if (query.end && /^\d{4}-\d{2}-\d{2}$/.test(query.end.trim())) {
-      validEnd.setUTCHours(
-        BOREALIS_END_OF_DAY.HOUR,
-        BOREALIS_END_OF_DAY.MINUTE,
-        BOREALIS_END_OF_DAY.SECOND,
-        BOREALIS_END_OF_DAY.MS
-      )
+      validEnd.setUTCHours(BOREALIS_END_OF_DAY.HOUR, BOREALIS_END_OF_DAY.MINUTE, BOREALIS_END_OF_DAY.SECOND, BOREALIS_END_OF_DAY.MS)
     }
 
     let requestedTypes: Set<CalendarMediaType> | null = null
@@ -693,31 +466,14 @@ export class BorealisCalendarServ extends BaseService {
       }
     }
 
-    const isRequested = (type: CalendarMediaType) =>
-      !requestedTypes || requestedTypes.has(type)
+    const isRequested = (type: CalendarMediaType) => !requestedTypes || requestedTypes.has(type)
 
-    const onlyInLists =
-      query.onlyInLists === true || query.onlyInLists === "true"
+    const onlyInLists = query.onlyInLists === true || query.onlyInLists === "true"
 
-    const typesKey = requestedTypes
-      ? Array.from(requestedTypes).sort().join(",")
-      : "all"
+    const typesKey = requestedTypes ? Array.from(requestedTypes).sort().join(",") : "all"
     const cacheKey =
-      onlyInLists && currentUserId
-        ? `borealis:calendar:u:${currentUserId}:${validStart.toISOString()}:${validEnd.toISOString()}:${typesKey}`
-        : `borealis:calendar:public:${validStart.toISOString()}:${validEnd.toISOString()}:${typesKey}`
+      onlyInLists && currentUserId ? `borealis:calendar:u:${currentUserId}:${validStart.toISOString()}:${validEnd.toISOString()}:${typesKey}` : `borealis:calendar:public:${validStart.toISOString()}:${validEnd.toISOString()}:${typesKey}`
 
-    return await cache.getOrSet(
-      cacheKey,
-      () =>
-        this.buildCalendar(
-          validStart,
-          validEnd,
-          isRequested,
-          onlyInLists,
-          currentUserId
-        ),
-      CACHE_TTL.ONE_DAY_SECONDS
-    )
+    return await cache.getOrSet(cacheKey, () => this.buildCalendar(validStart, validEnd, isRequested, onlyInLists, currentUserId), CACHE_TTL.ONE_DAY_SECONDS)
   }
 }

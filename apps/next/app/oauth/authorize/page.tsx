@@ -6,20 +6,7 @@ import { useSession } from "@/context/session-context"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  IconShieldCheck,
-  IconAlertCircle,
-  IconExternalLink,
-  IconCheck,
-  IconX,
-  IconUser,
-  IconMail,
-  IconList,
-  IconEdit,
-  IconFlame,
-  IconRefresh,
-  IconLock,
-} from "@tabler/icons-react"
+import { IconShieldCheck, IconAlertCircle, IconExternalLink, IconCheck, IconX, IconUser, IconMail, IconList, IconEdit, IconFlame, IconRefresh, IconLock } from "@tabler/icons-react"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 
@@ -82,9 +69,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
   useEffect(() => {
     if (authStatus === "unauthenticated") {
       const fullUrl = window.location.href
-      router.push(
-        `/eleuthia/auth/login?callbackUrl=${encodeURIComponent(fullUrl)}`
-      )
+      router.push(`/eleuthia/auth/login?callbackUrl=${encodeURIComponent(fullUrl)}`)
     }
   }, [authStatus, router])
 
@@ -109,13 +94,8 @@ function OAuthAuthorizeContent(): React.JSX.Element {
       })
 
       if (res.error) {
-        const errData = res.error.value as
-          { error_description?: string; message?: string } | undefined
-        setErrorMessage(
-          errData?.error_description ||
-            errData?.message ||
-            "Invalid authorization request."
-        )
+        const errData = res.error.value as { error_description?: string; message?: string } | undefined
+        setErrorMessage(errData?.error_description || errData?.message || "Invalid authorization request.")
         setIsLoading(false)
         return
       }
@@ -123,19 +103,15 @@ function OAuthAuthorizeContent(): React.JSX.Element {
       const data = res.data
       if (data?.success && data.client) {
         setClientData(data.client)
-        const mappedScopes: ScopeItem[] = (data.requestedScopes || []).map(
-          (s: string) => ({
-            scope: s,
-            name: s,
-            description: `Access to ${s}`,
-          })
-        )
+        const mappedScopes: ScopeItem[] = (data.requestedScopes || []).map((s: string) => ({
+          scope: s,
+          name: s,
+          description: `Access to ${s}`,
+        }))
         setScopeDetails(mappedScopes)
       }
     } catch (err: any) {
-      setErrorMessage(
-        err.message || "Failed to validate authorization request."
-      )
+      setErrorMessage(err.message || "Failed to validate authorization request.")
     } finally {
       setIsLoading(false)
     }
@@ -166,12 +142,8 @@ function OAuthAuthorizeContent(): React.JSX.Element {
       )
 
       if (res.error) {
-        const errData = res.error.value as
-          { error_description?: string; message?: string } | undefined
-        const msg =
-          errData?.error_description ||
-          errData?.message ||
-          "Failed to authorize application."
+        const errData = res.error.value as { error_description?: string; message?: string } | undefined
+        const msg = errData?.error_description || errData?.message || "Failed to authorize application."
         toast.error(msg)
         setIsSubmitting(false)
         return
@@ -206,9 +178,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center p-4">
         <Spinner className="size-8 text-primary" />
-        <p className="mt-4 text-sm text-muted-foreground">
-          Validating authorization request...
-        </p>
+        <p className="mt-4 text-sm text-muted-foreground">Validating authorization request...</p>
       </div>
     )
   }
@@ -220,12 +190,8 @@ function OAuthAuthorizeContent(): React.JSX.Element {
           <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <IconAlertCircle className="size-6" />
           </div>
-          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-            Authorization Error
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {errorMessage}
-          </p>
+          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">Authorization Error</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{errorMessage}</p>
           <div className="mt-6 flex justify-center">
             <Button variant="outline" onClick={() => router.push("/")}>
               Return to IRIS
@@ -244,26 +210,15 @@ function OAuthAuthorizeContent(): React.JSX.Element {
           <div className="mx-auto mb-3 flex size-14 items-center justify-center overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             {clientData?.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={clientData.logoUrl}
-                alt={clientData.name}
-                className="size-full object-cover"
-              />
+              <img src={clientData.logoUrl} alt={clientData.name} className="size-full object-cover" />
             ) : (
               <IconShieldCheck className="size-7 text-primary" />
             )}
           </div>
-          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">
-            {clientData?.name}
-          </h1>
+          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">{clientData?.name}</h1>
           <div className="mt-1 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
             {clientData?.websiteUrl ? (
-              <a
-                href={clientData.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-              >
+              <a href={clientData.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition-colors hover:text-foreground">
                 <span>{new URL(clientData.websiteUrl).hostname}</span>
                 <IconExternalLink className="size-3" />
               </a>
@@ -271,10 +226,7 @@ function OAuthAuthorizeContent(): React.JSX.Element {
               <span>wants to connect with your IRIS account</span>
             )}
             {clientData?.isTrusted && (
-              <Badge
-                variant="secondary"
-                className="h-4 px-1.5 py-0 text-[10px]"
-              >
+              <Badge variant="secondary" className="h-4 px-1.5 py-0 text-[10px]">
                 Verified
               </Badge>
             )}
@@ -284,67 +236,39 @@ function OAuthAuthorizeContent(): React.JSX.Element {
         {/* User Account Info */}
         <div className="flex items-center justify-between border-b border-border/70 bg-muted/20 px-6 py-3 text-xs">
           <span className="text-muted-foreground">Authorizing as:</span>
-          <span className="font-medium text-foreground">
-            @{authSession?.user?.username || "user"}
-          </span>
+          <span className="font-medium text-foreground">@{authSession?.user?.username || "user"}</span>
         </div>
 
         {/* Scope Permissions List */}
         <div className="px-6 py-5">
-          <p className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Requested Permissions
-          </p>
+          <p className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Requested Permissions</p>
           <div className="space-y-3">
             {scopeDetails.map((s) => (
-              <div
-                key={s.scope}
-                className="flex items-start gap-3 rounded-xl border border-border/60 bg-muted/10 p-3 transition-colors hover:bg-muted/20"
-              >
+              <div key={s.scope} className="flex items-start gap-3 rounded-xl border border-border/60 bg-muted/10 p-3 transition-colors hover:bg-muted/20">
                 <div className="mt-0.5 shrink-0">{getScopeIcon(s.scope)}</div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-foreground">
-                      {s.name}
-                    </span>
-                    {s.isDangerous && (
-                      <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                        Write
-                      </span>
-                    )}
+                    <span className="text-sm font-medium text-foreground">{s.name}</span>
+                    {s.isDangerous && <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">Write</span>}
                   </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                    {s.description}
-                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{s.description}</p>
                 </div>
               </div>
             ))}
           </div>
 
           <div className="mt-5 rounded-xl border border-border/40 bg-muted/20 p-3 text-[11px] leading-relaxed text-muted-foreground">
-            By clicking <strong className="text-foreground">Authorize</strong>,
-            you allow this application to access the resources listed above. You
-            can revoke access at any time in your IRIS Account Settings.
+            By clicking <strong className="text-foreground">Authorize</strong>, you allow this application to access the resources listed above. You can revoke access at any time in your IRIS Account Settings.
           </div>
         </div>
 
         {/* Actions Footer */}
         <div className="flex items-center justify-end gap-3 border-t border-border bg-muted/30 px-6 py-4">
-          <Button
-            type="button"
-            variant="outline"
-            isDisabled={isSubmitting}
-            onClick={handleCancel}
-            className="h-9 px-4"
-          >
+          <Button type="button" variant="outline" isDisabled={isSubmitting} onClick={handleCancel} className="h-9 px-4">
             <IconX className="me-1.5 size-4" />
             Cancel
           </Button>
-          <Button
-            type="button"
-            isDisabled={isSubmitting}
-            onClick={handleAuthorize}
-            className="h-9 bg-primary px-5 text-primary-foreground hover:bg-primary/90"
-          >
+          <Button type="button" isDisabled={isSubmitting} onClick={handleAuthorize} className="h-9 bg-primary px-5 text-primary-foreground hover:bg-primary/90">
             {isSubmitting ? (
               <>
                 <Spinner className="me-2 size-4" />

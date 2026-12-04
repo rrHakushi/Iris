@@ -16,9 +16,7 @@ export function AuthCard({ children, className, ...props }: AuthCardProps) {
       <Card className="overflow-hidden rounded-3xl border-border/70 bg-card/95 p-0 shadow-2xl backdrop-blur-xl md:min-h-[640px]">
         <CardContent className="grid p-0 md:min-h-[640px] md:grid-cols-[1.05fr_0.95fr]">
           {/* Start Column: Form & Flow */}
-          <div className="flex flex-col justify-center gap-6 p-6 sm:p-8 md:p-10 lg:p-12">
-            {children}
-          </div>
+          <div className="flex flex-col justify-center gap-6 p-6 sm:p-8 md:p-10 lg:p-12">{children}</div>
 
           {/* End Column: Lazy-loaded Reactive Hero Stage (desktop only) */}
           <AuthHeroImage />

@@ -1,9 +1,5 @@
 import { describe, expect, it, beforeEach } from "bun:test"
-import {
-  evaluateRecordFreshness,
-  isRecordHydrated,
-  normalizeToStartOfDay,
-} from "../../src/apps/borealis/_shared/freshness"
+import { evaluateRecordFreshness, isRecordHydrated, normalizeToStartOfDay } from "../../src/apps/borealis/_shared/freshness"
 import { MediaQueueManager } from "../../src/apps/borealis/sync/media.queue"
 import { MediaPreviewSyncer } from "../../src/apps/borealis/sync/media-preview.syncer"
 import { prisma } from "@NamelessLiberty/db"
@@ -29,9 +25,7 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
       expect(isRecordHydrated("MANGA", { alUpdatedAt: null })).toBe(false)
       expect(isRecordHydrated("TV", { tvdbUpdatedAt: null })).toBe(false)
       expect(isRecordHydrated("MOVIE", { tvdbUpdatedAt: null })).toBe(false)
-      expect(isRecordHydrated("BOOK", { googleBooksUpdatedAt: null })).toBe(
-        false
-      )
+      expect(isRecordHydrated("BOOK", { googleBooksUpdatedAt: null })).toBe(false)
       expect(isRecordHydrated("GAME", { igdbUpdatedAt: null })).toBe(false)
       expect(isRecordHydrated("MUSIC", { deezerUpdatedAt: null })).toBe(false)
     })
@@ -41,9 +35,7 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
       expect(isRecordHydrated("MANGA", { alUpdatedAt: 1720000000 })).toBe(true)
       expect(isRecordHydrated("TV", { tvdbUpdatedAt: 123456 })).toBe(true)
       expect(isRecordHydrated("MOVIE", { tvdbUpdatedAt: 123456 })).toBe(true)
-      expect(isRecordHydrated("BOOK", { googleBooksUpdatedAt: 123456 })).toBe(
-        true
-      )
+      expect(isRecordHydrated("BOOK", { googleBooksUpdatedAt: 123456 })).toBe(true)
       expect(isRecordHydrated("GAME", { igdbUpdatedAt: 123456 })).toBe(true)
       expect(isRecordHydrated("MUSIC", { deezerUpdatedAt: 123456 })).toBe(true)
     })
@@ -71,11 +63,7 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
         status: "FINISHED",
         alUpdatedAt: 1721890000,
       }
-      const evalResult = evaluateRecordFreshness(
-        "ANIME",
-        recentFinished,
-        fixedNow
-      )
+      const evalResult = evaluateRecordFreshness("ANIME", recentFinished, fixedNow)
       expect(evalResult.isFresh).toBe(true)
       expect(evalResult.statusGroup).toBe("three-months")
       expect(evalResult.reason).toContain("fresh until 2026-10-25")
@@ -88,11 +76,7 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
         status: "FINISHED",
         alUpdatedAt: 1720940000,
       }
-      const evalResult = evaluateRecordFreshness(
-        "ANIME",
-        exactlyThreeMonths,
-        fixedNow
-      )
+      const evalResult = evaluateRecordFreshness("ANIME", exactlyThreeMonths, fixedNow)
       expect(evalResult.isFresh).toBe(false)
       expect(evalResult.statusGroup).toBe("three-months")
       expect(evalResult.reason).toContain("reached 3-month threshold")
@@ -140,24 +124,14 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
         status: "RELEASING",
         alUpdatedAt: 1728260000,
       }
-      const evalResult = evaluateRecordFreshness(
-        "ANIME",
-        sevenDaysAgo,
-        fixedNow
-      )
+      const evalResult = evaluateRecordFreshness("ANIME", sevenDaysAgo, fixedNow)
       expect(evalResult.isFresh).toBe(false)
       expect(evalResult.statusGroup).toBe("one-week")
       expect(evalResult.reason).toContain("reached 1-week threshold")
     })
 
     it("1-Week Group applies to UNKNOWN, UPCOMING, and IN_PRODUCTION", () => {
-      for (const st of [
-        "UNKNOWN",
-        "UPCOMING",
-        "IN_PRODUCTION",
-        "NOT_YET_RELEASED",
-        "HIATUS",
-      ]) {
+      for (const st of ["UNKNOWN", "UPCOMING", "IN_PRODUCTION", "NOT_YET_RELEASED", "HIATUS"]) {
         const item = {
           updatedAt: new Date("2026-10-11T00:00:00.000Z"), // 3 days ago
           status: st,
@@ -171,27 +145,23 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
   })
 
   describe("Integration with MediaQueueManager & Previews", () => {
-    let mockAnimeDb: Record<
-      string,
-      string | number | boolean | Date | null | object
-    > | null = null
+    let mockAnimeDb: Record<string, string | number | boolean | Date | null | object> | null = null
     let enqueuedJobs: Array<{ name: string; data: object; opts: object }> = []
 
     beforeEach(() => {
       enqueuedJobs = []
-      ;(MediaQueueManager as unknown as { getQueue: () => object }).getQueue =
-        () => ({
-          add: async (name: string, data: object, opts: object) => {
-            const job = {
-              id: opts?.jobId || `job-${Date.now()}`,
-              name,
-              data,
-              opts,
-            }
-            enqueuedJobs.push(job)
-            return job
-          },
-        })
+      ;(MediaQueueManager as unknown as { getQueue: () => object }).getQueue = () => ({
+        add: async (name: string, data: object, opts: object) => {
+          const job = {
+            id: opts?.jobId || `job-${Date.now()}`,
+            name,
+            data,
+            opts,
+          }
+          enqueuedJobs.push(job)
+          return job
+        },
+      })
     })
 
     it("MediaQueueManager skips queueing when local entity is already fresh", async () => {
@@ -203,17 +173,7 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
         alUpdatedAt: 1720000000,
       }
 
-      ;(
-        prisma as unknown as Record<
-          string,
-          Record<
-            string,
-            (
-              ...args: never[]
-            ) => Promise<object | null | number> | object | void
-          >
-        >
-      ).anime!.findUnique = async ({ where }) => {
+      ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.findUnique = async ({ where }) => {
         if (where.id === 501) return mockAnimeDb
         return null
       }
@@ -236,17 +196,7 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
         alUpdatedAt: 1720000000,
       }
 
-      ;(
-        prisma as unknown as Record<
-          string,
-          Record<
-            string,
-            (
-              ...args: never[]
-            ) => Promise<object | null | number> | object | void
-          >
-        >
-      ).anime!.findUnique = async ({ where }) => {
+      ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.findUnique = async ({ where }) => {
         if (where.id === 501) return mockAnimeDb
         return null
       }
@@ -262,17 +212,7 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
     })
 
     it("MediaPreviewSyncer returns queuedForFetch: false for fresh existing stubs", async () => {
-      ;(
-        prisma as unknown as Record<
-          string,
-          Record<
-            string,
-            (
-              ...args: never[]
-            ) => Promise<object | null | number> | object | void
-          >
-        >
-      ).anime!.findUnique = async ({ where }) => {
+      ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.findUnique = async ({ where }) => {
         if (where.anilistId === 206949) {
           return {
             id: 603,
@@ -303,17 +243,7 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
     })
 
     it("MediaPreviewSyncer returns queuedForFetch: true for stale or unhydrated existing stubs", async () => {
-      ;(
-        prisma as unknown as Record<
-          string,
-          Record<
-            string,
-            (
-              ...args: never[]
-            ) => Promise<object | null | number> | object | void
-          >
-        >
-      ).anime!.findUnique = async ({ where }) => {
+      ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).anime!.findUnique = async ({ where }) => {
         if (where.anilistId === 206949) {
           return {
             id: 603,
@@ -360,9 +290,7 @@ describe("Borealis: Smart Freshness Evaluation & Calendar Checks", () => {
       expect(enqueuedJobs[0].data.mediaType).toBe("ANIME")
       expect(enqueuedJobs[0].data.mediaId).toBe(701)
       expect(enqueuedJobs[0].data.externalId).toBe(154587)
-      expect(enqueuedJobs[0].opts.jobId).toBe(
-        `media-update-ANIME-701-${new Date().toISOString().slice(0, 10)}`
-      )
+      expect(enqueuedJobs[0].opts.jobId).toBe(`media-update-ANIME-701-${new Date().toISOString().slice(0, 10)}`)
     })
 
     it("queueIfStale skips when record is fresh or externalId is missing", async () => {

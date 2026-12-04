@@ -20,10 +20,7 @@ function normalizeLinkHref(href: string): {
   let cleanHref = href.trim()
 
   // Detect localhost or same-origin URLs
-  if (
-    cleanHref.includes("localhost:3000") ||
-    cleanHref.includes("127.0.0.1:3000")
-  ) {
+  if (cleanHref.includes("localhost:3000") || cleanHref.includes("127.0.0.1:3000")) {
     try {
       const u = new URL(cleanHref)
       cleanHref = u.pathname + u.search + u.hash
@@ -33,20 +30,11 @@ function normalizeLinkHref(href: string): {
   }
 
   // Rewrite legacy or shortcut internal paths to canonical Borealis list paths
-  if (
-    cleanHref.startsWith("/borealis/media/") ||
-    cleanHref.startsWith("/IRIS-list/media/")
-  ) {
-    cleanHref = cleanHref.replace(
-      /^\/(?:borealis|IRIS-list)\/media\//,
-      "/borealis/"
-    )
+  if (cleanHref.startsWith("/borealis/media/") || cleanHref.startsWith("/IRIS-list/media/")) {
+    cleanHref = cleanHref.replace(/^\/(?:borealis|IRIS-list)\/media\//, "/borealis/")
   } else if (cleanHref.startsWith("/character/")) {
     cleanHref = cleanHref.replace("/character/", "/borealis/characters/")
-  } else if (
-    cleanHref.startsWith("/staff/") ||
-    cleanHref.startsWith("/people/")
-  ) {
+  } else if (cleanHref.startsWith("/staff/") || cleanHref.startsWith("/people/")) {
     cleanHref = cleanHref.replace(/^\/(?:staff|people)\//, "/borealis/people/")
   } else if (cleanHref.startsWith("/IRIS-list/")) {
     cleanHref = cleanHref.replace("/IRIS-list/", "/borealis/")
@@ -71,12 +59,7 @@ function SpoilerSpan({ children }: { children: React.ReactNode }) {
         }
       }}
       title={revealed ? "Click to hide spoiler" : "Click to reveal spoiler"}
-      className={cn(
-        "py-0.2 inline-block cursor-pointer rounded px-1.5 text-xs font-medium transition-all",
-        revealed
-          ? "bg-muted/80 text-foreground"
-          : "bg-muted text-transparent blur-[5px] select-none hover:blur-[2px]"
-      )}
+      className={cn("py-0.2 inline-block cursor-pointer rounded px-1.5 text-xs font-medium transition-all", revealed ? "bg-muted/80 text-foreground" : "bg-muted text-transparent blur-[5px] select-none hover:blur-[2px]")}
     >
       {children}
     </span>
@@ -92,8 +75,7 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
   // 5. Strikethrough: ~~text~~
   // 6. Inline code: `text`
   // 7. Raw URLs: https?://...
-  const tokenRegex =
-    /(~![^]*?!~|\[[^\]]+\]\([^)]+\)|(?:\*\*|__)[^]*?(?:\*\*|__)|(?:(?<=\s|^)(?:\*|_)[^*\n_]+?(?:\*|_)(?=\s|$|[.,!?;]))|~~[^]*?~~|`[^`]+`|https?:\/\/[^\s<]+[^<.,:;"')\]\s])/g
+  const tokenRegex = /(~![^]*?!~|\[[^\]]+\]\([^)]+\)|(?:\*\*|__)[^]*?(?:\*\*|__)|(?:(?<=\s|^)(?:\*|_)[^*\n_]+?(?:\*|_)(?=\s|$|[.,!?;]))|~~[^]*?~~|`[^`]+`|https?:\/\/[^\s<]+[^<.,:;"')\]\s])/g
 
   const parts = text.split(tokenRegex)
   const result: React.ReactNode[] = []
@@ -105,11 +87,7 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
     // 1. Spoiler: ~! ... !~
     if (part.startsWith("~!") && part.endsWith("!~")) {
       const inner = part.slice(2, -2)
-      result.push(
-        <SpoilerSpan key={key}>
-          {parseInlineTokens(inner, `${key}-sp`)}
-        </SpoilerSpan>
-      )
+      result.push(<SpoilerSpan key={key}>{parseInlineTokens(inner, `${key}-sp`)}</SpoilerSpan>)
       return
     }
 
@@ -122,28 +100,15 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
 
       if (isInternal) {
         result.push(
-          <Link
-            key={key}
-            href={href}
-            className="font-medium text-primary outline-none hover:underline focus-visible:underline"
-          >
+          <Link key={key} href={href} className="font-medium text-primary outline-none hover:underline focus-visible:underline">
             {linkText}
           </Link>
         )
       } else {
         result.push(
-          <a
-            key={key}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
-          >
+          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline">
             <span>{linkText}</span>
-            <IconExternalLink
-              className="inline size-3 shrink-0 opacity-70"
-              aria-hidden="true"
-            />
+            <IconExternalLink className="inline size-3 shrink-0 opacity-70" aria-hidden="true" />
           </a>
         )
       }
@@ -151,10 +116,7 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
     }
 
     // 3. Bold: **...** or __...__
-    if (
-      (part.startsWith("**") && part.endsWith("**") && part.length >= 4) ||
-      (part.startsWith("__") && part.endsWith("__") && part.length >= 4)
-    ) {
+    if ((part.startsWith("**") && part.endsWith("**") && part.length >= 4) || (part.startsWith("__") && part.endsWith("__") && part.length >= 4)) {
       const inner = part.slice(2, -2)
       result.push(
         <strong key={key} className="font-semibold text-foreground">
@@ -165,10 +127,7 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
     }
 
     // 4. Italic: *...* or _..._
-    if (
-      (part.startsWith("*") && part.endsWith("*") && part.length >= 2) ||
-      (part.startsWith("_") && part.endsWith("_") && part.length >= 2)
-    ) {
+    if ((part.startsWith("*") && part.endsWith("*") && part.length >= 2) || (part.startsWith("_") && part.endsWith("_") && part.length >= 2)) {
       const inner = part.slice(1, -1)
       result.push(
         <em key={key} className="italic">
@@ -193,10 +152,7 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
     if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
       const inner = part.slice(1, -1)
       result.push(
-        <code
-          key={key}
-          className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
-        >
+        <code key={key} className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
           {inner}
         </code>
       )
@@ -208,28 +164,15 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
       const { href, isInternal } = normalizeLinkHref(part)
       if (isInternal) {
         result.push(
-          <Link
-            key={key}
-            href={href}
-            className="font-medium break-all text-primary outline-none hover:underline focus-visible:underline"
-          >
+          <Link key={key} href={href} className="font-medium break-all text-primary outline-none hover:underline focus-visible:underline">
             {part}
           </Link>
         )
       } else {
         result.push(
-          <a
-            key={key}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 font-medium break-all text-primary hover:underline"
-          >
+          <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium break-all text-primary hover:underline">
             <span>{part}</span>
-            <IconExternalLink
-              className="inline size-3 shrink-0 opacity-70"
-              aria-hidden="true"
-            />
+            <IconExternalLink className="inline size-3 shrink-0 opacity-70" aria-hidden="true" />
           </a>
         )
       }
@@ -251,13 +194,7 @@ function parseInlineTokens(text: string, keyPrefix: string): React.ReactNode[] {
   return result
 }
 
-export function FormattedDescription({
-  text,
-  collapsedCharLimit = 500,
-  expandable = true,
-  className,
-  fallbackText = "No biography available.",
-}: FormattedDescriptionProps) {
+export function FormattedDescription({ text, collapsedCharLimit = 500, expandable = true, className, fallbackText = "No biography available." }: FormattedDescriptionProps) {
   const [isExpanded, setIsExpanded] = useState(false)
 
   // Normalize line breaks & HTML br tags from raw sources
@@ -283,10 +220,7 @@ export function FormattedDescription({
   const paragraphs = useMemo(() => {
     if (!sanitizedText) return []
 
-    const textToRender =
-      !isExpanded && expandable && isLong
-        ? sanitizedText.slice(0, collapsedCharLimit).trim() + "…"
-        : sanitizedText
+    const textToRender = !isExpanded && expandable && isLong ? sanitizedText.slice(0, collapsedCharLimit).trim() + "…" : sanitizedText
 
     return textToRender
       .split(/\n\s*\n+/)
@@ -295,18 +229,11 @@ export function FormattedDescription({
   }, [sanitizedText, isExpanded, expandable, isLong, collapsedCharLimit])
 
   if (!sanitizedText) {
-    return (
-      <p className="text-sm text-muted-foreground italic">{fallbackText}</p>
-    )
+    return <p className="text-sm text-muted-foreground italic">{fallbackText}</p>
   }
 
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-3 text-sm leading-relaxed text-foreground/90 select-text",
-        className
-      )}
-    >
+    <div className={cn("flex flex-col gap-3 text-sm leading-relaxed text-foreground/90 select-text", className)}>
       {paragraphs.map((para, idx) => (
         <p key={idx} className="leading-relaxed">
           {parseInlineTokens(para, `p-${idx}`)}

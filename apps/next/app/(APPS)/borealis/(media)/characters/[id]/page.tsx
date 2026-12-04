@@ -27,8 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     }
 
-    const name =
-      charData.namePrimary || charData.nameNative || `Character #${numericId}`
+    const name = charData.namePrimary || charData.nameNative || `Character #${numericId}`
     return buildBorealisDetailMetadata({
       title: `Borealis | Characters > ${name}`,
       description: charData.description
@@ -54,16 +53,13 @@ export default async function CharacterDetailPage({ params }: Props) {
     notFound()
   }
 
-  const { data, error } = await elysia.borealis
-    .characters({ id: numericId })
-    .get()
+  const { data, error } = await elysia.borealis.characters({ id: numericId }).get()
 
   if (error || !data) {
     notFound()
   }
 
-  const character: CharacterDetails = ((data as any)?.character ??
-    data) as CharacterDetails
+  const character: CharacterDetails = ((data as any)?.character ?? data) as CharacterDetails
 
   return <CharacterDetailView character={character} />
 }

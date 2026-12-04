@@ -165,12 +165,7 @@ const mockOther = [
 ]
 
 function setupPrismaMock() {
-  const tableMap: Array<
-    [
-      string,
-      Array<Record<string, string | number | boolean | Date | object | null>>,
-    ]
-  > = [
+  const tableMap: Array<[string, Array<Record<string, string | number | boolean | Date | object | null>>]> = [
     ['FROM "Anime"', mockAnime],
     ['FROM "Manga"', mockManga],
     ['FROM "Movie"', mockMovies],
@@ -184,15 +179,7 @@ function setupPrismaMock() {
     ['FROM "Other"', mockOther],
   ]
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).raw = {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).raw = {
     sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({
       returnsRow: () => ({
         build: () => ({ sql: strings.join(" "), values }),
@@ -200,10 +187,7 @@ function setupPrismaMock() {
     }),
   }
 
-  ;(prisma as unknown as Record<string, unknown>).query = async (plan: {
-    sql: string
-    values: unknown[]
-  }) => {
+  ;(prisma as unknown as Record<string, unknown>).query = async (plan: { sql: string; values: unknown[] }) => {
     for (const [marker, items] of tableMap) {
       if (plan.sql.includes(marker)) {
         return items.map((item) => ({ ...item, _score: 1 }))
@@ -245,21 +229,15 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search fails (422) when query q is missing or empty", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search"))
     expect(res.status).toBe(422)
 
-    const emptyRes = await app.handle(
-      new Request("http://localhost/borealis/search?q=")
-    )
+    const emptyRes = await app.handle(new Request("http://localhost/borealis/search?q="))
     expect(emptyRes.status).toBe(422)
   })
 
   it("GET /borealis/search defaults to media category and returns combined results", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search?q=ring")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=ring"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean
@@ -276,9 +254,7 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search searches anime category", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search?q=frieren&category=anime")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=frieren&category=anime"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean
@@ -295,9 +271,7 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search searches manga category", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search?q=chainsaw&category=manga")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=chainsaw&category=manga"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean
@@ -313,9 +287,7 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search searches movies category", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search?q=spirited&category=movies")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=spirited&category=movies"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean
@@ -330,9 +302,7 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search searches tv category", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search?q=breaking&category=tv")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=breaking&category=tv"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean
@@ -347,9 +317,7 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search searches music category", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search?q=hikaru&category=music")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=hikaru&category=music"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean
@@ -364,9 +332,7 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search searches books category", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search?q=dune&category=books")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=dune&category=books"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean
@@ -381,11 +347,7 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search searches characters category", async () => {
-    const res = await app.handle(
-      new Request(
-        "http://localhost/borealis/search?q=frieren&category=characters"
-      )
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=frieren&category=characters"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean
@@ -400,9 +362,7 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search searches people category", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search?q=miyazaki&category=people")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=miyazaki&category=people"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean
@@ -417,9 +377,7 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search searches studios category", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search?q=ghibli&category=studios")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=ghibli&category=studios"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean
@@ -433,9 +391,7 @@ describe("Comprehensive Borealis Media Search Test Suite", () => {
   })
 
   it("GET /borealis/search searches other category", async () => {
-    const res = await app.handle(
-      new Request("http://localhost/borealis/search?q=rust&category=other")
-    )
+    const res = await app.handle(new Request("http://localhost/borealis/search?q=rust&category=other"))
     expect(res.status).toBe(200)
     const data = (await res.json()) as {
       success?: boolean

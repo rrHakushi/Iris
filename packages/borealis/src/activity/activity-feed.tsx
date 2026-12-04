@@ -17,9 +17,7 @@ export interface ActivityFeedProps {
   fetchPage: (page: number, limit: number) => Promise<ActivityFeedFetchResult>
   resetKey?: string | number
   limit?: number
-  renderComposer?: (
-    prependItem: (item: ActivityItem) => void
-  ) => React.ReactNode
+  renderComposer?: (prependItem: (item: ActivityItem) => void) => React.ReactNode
   emptyTitle?: string
   emptyDescription?: string
   showRetentionNote?: boolean
@@ -64,9 +62,7 @@ export function ActivityFeed({
         const result = await fetchPage(targetPage, limit)
         if (epoch !== requestEpochRef.current) return
 
-        const incoming = Array.isArray(result?.activities)
-          ? result.activities
-          : []
+        const incoming = Array.isArray(result?.activities) ? result.activities : []
 
         setItems((prev) => {
           if (!append) return incoming
@@ -75,10 +71,7 @@ export function ActivityFeed({
         })
 
         setPage(targetPage)
-        const nextHasMore =
-          typeof result?.pagination?.hasMore === "boolean"
-            ? result.pagination.hasMore
-            : incoming.length >= limit
+        const nextHasMore = typeof result?.pagination?.hasMore === "boolean" ? result.pagination.hasMore : incoming.length >= limit
         setHasMore(nextHasMore)
         setError(null)
       } catch (err: any) {
@@ -122,10 +115,7 @@ export function ActivityFeed({
   }, [hasMore, loading, loadingMore, error, page, loadPage])
 
   const prependItem = useCallback((item: ActivityItem) => {
-    setItems((prev) => [
-      item,
-      ...prev.filter((existing) => existing.id !== item.id),
-    ])
+    setItems((prev) => [item, ...prev.filter((existing) => existing.id !== item.id)])
   }, [])
 
   const handleDeleted = useCallback((id: string) => {
@@ -133,9 +123,7 @@ export function ActivityFeed({
   }, [])
 
   const handleUpdated = useCallback((updated: ActivityItem) => {
-    setItems((prev) =>
-      prev.map((item) => (item.id === updated.id ? updated : item))
-    )
+    setItems((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
   }, [])
 
   return (
@@ -151,13 +139,7 @@ export function ActivityFeed({
       ) : error && items.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/60 bg-card/30 px-4 py-12 text-center">
           <p className="text-sm text-muted-foreground">{error}</p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onPress={() => void loadPage(1, false)}
-            className="gap-1.5"
-          >
+          <Button type="button" variant="outline" size="sm" onPress={() => void loadPage(1, false)} className="gap-1.5">
             <IconRefresh className="size-3.5" />
             <span>Retry</span>
           </Button>
@@ -165,53 +147,31 @@ export function ActivityFeed({
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-card/20 px-4 py-14 text-center">
           <IconActivity className="size-8 text-muted-foreground/45" />
-          <h4 className="font-heading text-sm font-semibold text-foreground">
-            {emptyTitle}
-          </h4>
-          <p className="max-w-sm text-xs text-muted-foreground">
-            {emptyDescription}
-          </p>
+          <h4 className="font-heading text-sm font-semibold text-foreground">{emptyTitle}</h4>
+          <p className="max-w-sm text-xs text-muted-foreground">{emptyDescription}</p>
         </div>
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
-            <ActivityCard
-              key={item.id}
-              item={item}
-              onDeleted={handleDeleted}
-              onUpdated={handleUpdated}
-            />
+            <ActivityCard key={item.id} item={item} onDeleted={handleDeleted} onUpdated={handleUpdated} />
           ))}
 
           {hasMore && (
-            <div
-              ref={sentinelRef}
-              className="flex items-center justify-center py-4"
-            >
+            <div ref={sentinelRef} className="flex items-center justify-center py-4">
               {loadingMore ? (
                 <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
                   <IconLoader2 className="size-4 animate-spin" />
                   <span>Loading older activity...</span>
                 </div>
               ) : (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onPress={() => void loadPage(page + 1, true)}
-                  className="text-xs text-muted-foreground"
-                >
+                <Button type="button" variant="ghost" size="sm" onPress={() => void loadPage(page + 1, true)} className="text-xs text-muted-foreground">
                   Load more activity
                 </Button>
               )}
             </div>
           )}
 
-          {!hasMore && showRetentionNote && (
-            <p className="pt-2 text-center text-[11px] text-muted-foreground/70">
-              Showing activity from the past 30 days
-            </p>
-          )}
+          {!hasMore && showRetentionNote && <p className="pt-2 text-center text-[11px] text-muted-foreground/70">Showing activity from the past 30 days</p>}
         </div>
       )}
     </div>

@@ -16,8 +16,7 @@ export const borealisFullUpdate = new Elysia({
     {
       detail: {
         summary: "Get live full media update progress (Admin only)",
-        description:
-          "Returns the current status, per-media-type progress, current item, and recent logs for the sequential full media update.",
+        description: "Returns the current status, per-media-type progress, current item, and recent logs for the sequential full media update.",
         tags: ["Borealis - Admin"],
       },
       response: {
@@ -43,8 +42,7 @@ export const borealisFullUpdate = new Elysia({
       body: BorealisFullUpdateModel.startBody,
       detail: {
         summary: "Start sequential full media update (Admin only)",
-        description:
-          "Starts an in-process sequential metadata update across books, games, tv, movies, manga, and anime.",
+        description: "Starts an in-process sequential metadata update across books, games, tv, movies, manga, and anime.",
         tags: ["Borealis - Admin"],
       },
       response: {
@@ -57,10 +55,7 @@ export const borealisFullUpdate = new Elysia({
         throw new Forbidden("Administrator permission required")
       }
 
-      const result = BorealisFullUpdateServ.start(
-        user.username || user.id,
-        body?.only && body.only.length > 0 ? { only: body.only } : undefined
-      )
+      const result = BorealisFullUpdateServ.start(user.username || user.id, body?.only && body.only.length > 0 ? { only: body.only } : undefined)
 
       return {
         success: true,
@@ -75,8 +70,7 @@ export const borealisFullUpdate = new Elysia({
     {
       detail: {
         summary: "Cancel active full media update (Admin only)",
-        description:
-          "Requests a graceful stop of the active full media update after the current item finishes.",
+        description: "Requests a graceful stop of the active full media update after the current item finishes.",
         tags: ["Borealis - Admin"],
       },
       response: {

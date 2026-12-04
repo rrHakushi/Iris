@@ -2,10 +2,7 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { elysia } from "@/lib/elysia"
 import { buildBorealisDetailMetadata } from "@/lib/borealis-metadata"
-import {
-  MediaDetailView,
-  toNormalizedMediaOverview,
-} from "@NamelessLiberty/borealis"
+import { MediaDetailView, toNormalizedMediaOverview } from "@NamelessLiberty/borealis"
 
 type Props = {
   params: Promise<{ id: string }>
@@ -22,9 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   try {
-    const { data } = await (elysia.borealis as any)
-      .other({ otherId: numericId })
-      .get()
+    const { data } = await (elysia.borealis as any).other({ otherId: numericId }).get()
     const item = (data as any)?.media ?? data
     if (!item) {
       return {
@@ -32,13 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     }
 
-    const title =
-      item.titlePrimary || item.titleSecondary || `Other #${numericId}`
+    const title = item.titlePrimary || item.titleSecondary || `Other #${numericId}`
     return buildBorealisDetailMetadata({
       title: `Borealis | Other > ${title}`,
-      description: item.description
-        ? item.description.slice(0, 160).replace(/<[^>]*>/g, "")
-        : `${title} details on Borealis`,
+      description: item.description ? item.description.slice(0, 160).replace(/<[^>]*>/g, "") : `${title} details on Borealis`,
       image: item.coverImage,
     })
   } catch {
@@ -65,10 +57,5 @@ export default async function OtherDetailPage({ params, searchParams }: Props) {
 
   const raw = (res.data as any)?.media ?? res.data
 
-  return (
-    <MediaDetailView
-      media={toNormalizedMediaOverview("other", raw)}
-      isQueuedFetch={isQueued}
-    />
-  )
+  return <MediaDetailView media={toNormalizedMediaOverview("other", raw)} isQueuedFetch={isQueued} />
 }

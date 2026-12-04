@@ -51,9 +51,7 @@ export const BorealisPlaylistsModel = {
 
   // --- GET /borealis/playlists (Get user custom playlists) ---
   listPlaylistsQuery: t.Object({
-    page: t.Optional(
-      t.Numeric({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Numeric({
         default: 20,
@@ -66,14 +64,12 @@ export const BorealisPlaylistsModel = {
     isPrivate: t.Optional(t.Boolean({ description: "Filter by privacy flag" })),
     mediaType: t.Optional(
       t.String({
-        description:
-          "With mediaId: flag playlists that contain this media (containsMedia)",
+        description: "With mediaId: flag playlists that contain this media (containsMedia)",
       })
     ),
     mediaId: t.Optional(
       t.Numeric({
-        description:
-          "With mediaType: flag playlists that contain this media (containsMedia)",
+        description: "With mediaType: flag playlists that contain this media (containsMedia)",
       })
     ),
   }),
@@ -117,18 +113,10 @@ export const BorealisPlaylistsModel = {
       maxLength: 100,
       description: "Playlist title",
     }),
-    description: t.Optional(
-      t.Nullable(t.String({ description: "Optional playlist description" }))
-    ),
-    isPrivate: t.Optional(
-      t.Boolean({ default: false, description: "Whether playlist is private" })
-    ),
-    coverImage: t.Optional(
-      t.Nullable(t.String({ description: "Cover image URL" }))
-    ),
-    order: t.Optional(
-      t.Number({ default: 0, description: "Sort order position" })
-    ),
+    description: t.Optional(t.Nullable(t.String({ description: "Optional playlist description" }))),
+    isPrivate: t.Optional(t.Boolean({ default: false, description: "Whether playlist is private" })),
+    coverImage: t.Optional(t.Nullable(t.String({ description: "Cover image URL" }))),
+    order: t.Optional(t.Number({ default: 0, description: "Sort order position" })),
   }),
 
   createPlaylistResponse: t.Object({
@@ -184,9 +172,7 @@ export const BorealisPlaylistsModel = {
 
   // --- GET /borealis/playlists/:playlistId/entries (Get playlist entries) ---
   getEntriesQuery: t.Object({
-    page: t.Optional(
-      t.Numeric({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Numeric({
         default: 40,
@@ -197,19 +183,12 @@ export const BorealisPlaylistsModel = {
     ),
     mediaType: t.Optional(
       t.String({
-        description:
-          "Filter by mediaType (ANIME, MANGA, MOVIE, TV, GAME, BOOK, MUSIC)",
+        description: "Filter by mediaType (ANIME, MANGA, MOVIE, TV, GAME, BOOK, MUSIC)",
       })
     ),
-    q: t.Optional(
-      t.String({ description: "Search entries by title or custom notes" })
-    ),
-    sortBy: t.Optional(
-      t.String({ description: "Sort field (order, addedAt, title)" })
-    ),
-    order: t.Optional(
-      t.Union([t.Literal("asc"), t.Literal("desc")], { default: "asc" })
-    ),
+    q: t.Optional(t.String({ description: "Search entries by title or custom notes" })),
+    sortBy: t.Optional(t.String({ description: "Sort field (order, addedAt, title)" })),
+    order: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")], { default: "asc" })),
   }),
 
   getEntriesResponse: t.Object({
@@ -232,9 +211,7 @@ export const BorealisPlaylistsModel = {
           mediaType: t.String({ description: "Media type enum" }),
           mediaId: t.Number({ description: "Media ID" }),
           order: t.Number({ description: "Entry sort order" }),
-          customNotes: t.Nullable(
-            t.String({ description: "User custom notes" })
-          ),
+          customNotes: t.Nullable(t.String({ description: "User custom notes" })),
           addedAt: t.String({ description: "Addition ISO timestamp" }),
         }),
         media: t.Optional(t.Nullable(t.Any({ description: "Media details" }))),
@@ -294,9 +271,7 @@ export const BorealisPlaylistsModel = {
 
   addCollaboratorBody: t.Object({
     username: t.String({ minLength: 1, maxLength: 100 }),
-    role: t.Optional(
-      t.Union([t.Literal("EDITOR"), t.Literal("VIEWER")], { default: "EDITOR" })
-    ),
+    role: t.Optional(t.Union([t.Literal("EDITOR"), t.Literal("VIEWER")], { default: "EDITOR" })),
   }),
 
   addCollaboratorResponse: t.Object({
@@ -383,21 +358,14 @@ export const BorealisPlaylistsModel = {
   // --- POST /borealis/playlists/:playlistId/entries (Add entry to playlist) ---
   addEntryBody: t.Object({
     mediaType: t.String({
-      description:
-        "Media type (ANIME, MANGA, MOVIE, TV, GAME, BOOK, MUSIC, MUSIC_ALBUM, MUSIC_TRACK, OTHER)",
+      description: "Media type (ANIME, MANGA, MOVIE, TV, GAME, BOOK, MUSIC, MUSIC_ALBUM, MUSIC_TRACK, OTHER)",
     }),
     mediaId: t.Number({
       minimum: 1,
       description: "Media catalog ID",
     }),
-    order: t.Optional(
-      t.Number({ description: "Optional explicit order index" })
-    ),
-    customNotes: t.Optional(
-      t.Nullable(
-        t.String({ description: "Personal notes for this playlist item" })
-      )
-    ),
+    order: t.Optional(t.Number({ description: "Optional explicit order index" })),
+    customNotes: t.Optional(t.Nullable(t.String({ description: "Personal notes for this playlist item" }))),
   }),
 
   addEntryResponse: t.Object({
@@ -420,9 +388,7 @@ export const BorealisPlaylistsModel = {
     mediaType: t.Optional(t.String({ description: "Media type enum" })),
     mediaId: t.Optional(t.Number({ minimum: 1, description: "Media ID" })),
     order: t.Optional(t.Number({ description: "Updated order position" })),
-    customNotes: t.Optional(
-      t.Nullable(t.String({ description: "Updated custom notes" }))
-    ),
+    customNotes: t.Optional(t.Nullable(t.String({ description: "Updated custom notes" }))),
     reorder: t.Optional(
       t.Array(
         t.Object({
@@ -541,8 +507,7 @@ export const BorealisPlaylistsModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -552,7 +517,5 @@ export const BorealisPlaylistsModel = {
 } as const
 
 export type BorealisPlaylistsModel = {
-  [k in keyof typeof BorealisPlaylistsModel]: UnwrapSchema<
-    (typeof BorealisPlaylistsModel)[k]
-  >
+  [k in keyof typeof BorealisPlaylistsModel]: UnwrapSchema<(typeof BorealisPlaylistsModel)[k]>
 }

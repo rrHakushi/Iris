@@ -4,57 +4,19 @@ import React, { useState, useEffect, useCallback, useRef } from "react"
 import Image from "next/image"
 import { useSession } from "@/context/session-context"
 import { toast } from "sonner"
-import {
-  IconCornerDownRight,
-  IconTrash,
-  IconPencil,
-  IconAlertTriangle,
-  IconEye,
-  IconEyeOff,
-  IconCrown,
-  IconSend,
-  IconCheck,
-  IconLoader2,
-  IconMessages,
-  IconLock,
-  IconClock,
-} from "@tabler/icons-react"
+import { IconCornerDownRight, IconTrash, IconPencil, IconAlertTriangle, IconEye, IconEyeOff, IconCrown, IconSend, IconCheck, IconLoader2, IconMessages, IconLock, IconClock } from "@tabler/icons-react"
 import { elysia } from "@/lib/elysia"
 import { resolveUserId } from "@/lib/user-profile"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@workspace/ui/components/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { Switch } from "@workspace/ui/components/switch"
 import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose,
-} from "@workspace/ui/components/dialog"
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@workspace/ui/components/pagination"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@workspace/ui/components/dialog"
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@workspace/ui/components/pagination"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  getDisplayNameStyleCss,
-  getDisplayNameEffectClasses,
-  type UserProfileCustomization,
-  type DisplayNameStyle,
-} from "@NamelessLiberty/shared"
+import { getDisplayNameStyleCss, getDisplayNameEffectClasses, type UserProfileCustomization, type DisplayNameStyle } from "@NamelessLiberty/shared"
 import { UserProfilePopover } from "@/components/navigation/settings-tabs/account/profile/profile-preview-card"
 import type { MediaListType } from "./types"
 
@@ -106,13 +68,7 @@ export interface ListCommentsTabProps {
 function isValidFrameUrl(url?: string | null): url is string {
   if (!url || typeof url !== "string") return false
   const trimmed = url.trim()
-  return (
-    trimmed !== "" &&
-    trimmed !== "none" &&
-    (trimmed.startsWith("/") ||
-      trimmed.startsWith("http") ||
-      trimmed.startsWith("data:"))
-  )
+  return trimmed !== "" && trimmed !== "none" && (trimmed.startsWith("/") || trimmed.startsWith("http") || trimmed.startsWith("data:"))
 }
 
 function formatCommentDate(dateStr: string | Date): {
@@ -146,10 +102,7 @@ function formatCommentDate(dateStr: string | Date): {
   }
 }
 
-function getPaginationPages(
-  currentPage: number,
-  totalPages: number
-): (number | "ellipsis")[] {
+function getPaginationPages(currentPage: number, totalPages: number): (number | "ellipsis")[] {
   if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, i) => i + 1)
   }
@@ -159,37 +112,15 @@ function getPaginationPages(
   }
 
   if (currentPage >= totalPages - 3) {
-    return [
-      1,
-      "ellipsis",
-      totalPages - 4,
-      totalPages - 3,
-      totalPages - 2,
-      totalPages - 1,
-      totalPages,
-    ]
+    return [1, "ellipsis", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages]
   }
 
-  return [
-    1,
-    "ellipsis",
-    currentPage - 1,
-    currentPage,
-    currentPage + 1,
-    "ellipsis",
-    totalPages,
-  ]
+  return [1, "ellipsis", currentPage - 1, currentPage, currentPage + 1, "ellipsis", totalPages]
 }
 
-export function ListCommentsTab({
-  username,
-  userId,
-  mediaType,
-  isOwner,
-}: ListCommentsTabProps): React.JSX.Element {
+export function ListCommentsTab({ username, userId, mediaType, isOwner }: ListCommentsTabProps): React.JSX.Element {
   const { data: session, status } = useSession()
-  const isAuthenticated =
-    status === "authenticated" && Boolean(session?.user?.id)
+  const isAuthenticated = status === "authenticated" && Boolean(session?.user?.id)
 
   const [comments, setComments] = useState<ListCommentItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -213,21 +144,18 @@ export function ListCommentsTab({
   const paginationPages = getPaginationPages(currentPage, totalPages)
 
   // Navigate to a page and update URL search parameters
-  const navigateToPage = useCallback(
-    (newPage: number, replace: boolean = false) => {
-      setCurrentPage(newPage)
-      if (typeof window !== "undefined") {
-        const url = new URL(window.location.href)
-        url.searchParams.set("page", String(newPage))
-        if (replace) {
-          window.history.replaceState({}, "", url.toString())
-        } else {
-          window.history.pushState({}, "", url.toString())
-        }
+  const navigateToPage = useCallback((newPage: number, replace: boolean = false) => {
+    setCurrentPage(newPage)
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href)
+      url.searchParams.set("page", String(newPage))
+      if (replace) {
+        window.history.replaceState({}, "", url.toString())
+      } else {
+        window.history.pushState({}, "", url.toString())
       }
-    },
-    []
-  )
+    }
+  }, [])
 
   // Ensure ?page= is persisted in the URL
   useEffect(() => {
@@ -260,9 +188,7 @@ export function ListCommentsTab({
   const [isSubmittingComment, setIsSubmittingComment] = useState(false)
 
   // Revealing Spoilers State
-  const [revealedSpoilers, setRevealedSpoilers] = useState<Set<string>>(
-    new Set()
-  )
+  const [revealedSpoilers, setRevealedSpoilers] = useState<Set<string>>(new Set())
 
   // Inline Reply Form (Owner only)
   const [replyingToId, setReplyingToId] = useState<string | null>(null)
@@ -275,12 +201,10 @@ export function ListCommentsTab({
   const [isSavingEditReply, setIsSavingEditReply] = useState(false)
 
   // Delete Modals State
-  const [deleteCommentTarget, setDeleteCommentTarget] =
-    useState<ListCommentItem | null>(null)
+  const [deleteCommentTarget, setDeleteCommentTarget] = useState<ListCommentItem | null>(null)
   const [isDeletingComment, setIsDeletingComment] = useState(false)
 
-  const [deleteReplyTarget, setDeleteReplyTarget] =
-    useState<CommentReply | null>(null)
+  const [deleteReplyTarget, setDeleteReplyTarget] = useState<CommentReply | null>(null)
   const [isDeletingReply, setIsDeletingReply] = useState(false)
 
   const getTargetUserId = useCallback(async () => {
@@ -306,11 +230,7 @@ export function ListCommentsTab({
             },
           })
 
-        if (
-          !res.error &&
-          res.data?.success &&
-          Array.isArray(res.data.comments)
-        ) {
+        if (!res.error && res.data?.success && Array.isArray(res.data.comments)) {
           setComments(res.data.comments as any)
           const pagination = res.data.pagination
           if (pagination) {
@@ -368,13 +288,10 @@ export function ListCommentsTab({
 
     setRateLimitSeconds(seconds)
 
-    toast.error(
-      `Rate limit reached: Please wait ${seconds}s before commenting again.`,
-      {
-        id: rateLimitToastId,
-        duration: 4000,
-      }
-    )
+    toast.error(`Rate limit reached: Please wait ${seconds}s before commenting again.`, {
+      id: rateLimitToastId,
+      duration: 4000,
+    })
 
     let remaining = seconds
     rateLimitTimerRef.current = setInterval(() => {
@@ -414,13 +331,10 @@ export function ListCommentsTab({
     }
 
     if (rateLimitSeconds !== null && rateLimitSeconds > 0) {
-      toast.error(
-        `Rate limit active: Please wait ${rateLimitSeconds}s before commenting again.`,
-        {
-          id: rateLimitToastId,
-          duration: 3000,
-        }
-      )
+      toast.error(`Rate limit active: Please wait ${rateLimitSeconds}s before commenting again.`, {
+        id: rateLimitToastId,
+        duration: 3000,
+      })
       return
     }
 
@@ -429,12 +343,10 @@ export function ListCommentsTab({
       const targetId = await getTargetUserId()
       if (!targetId) return
 
-      const res = await elysia.eleuthia.comments
-        .lists({ userId: targetId })({ mediaType })
-        .post({
-          content: commentText.trim(),
-          isSpoiler,
-        })
+      const res = await elysia.eleuthia.comments.lists({ userId: targetId })({ mediaType }).post({
+        content: commentText.trim(),
+        isSpoiler,
+      })
 
       const isRateLimited = res.status === 429
 
@@ -454,22 +366,12 @@ export function ListCommentsTab({
           navigateToPage(1, true)
         }
       } else {
-        const rawErr =
-          res.error && typeof res.error === "object" && "value" in res.error
-            ? (res.error as { value: { message?: string } | string }).value
-            : null
-        const errMessage =
-          typeof rawErr === "string"
-            ? rawErr
-            : rawErr?.message || "Failed to post comment."
+        const rawErr = res.error && typeof res.error === "object" && "value" in res.error ? (res.error as { value: { message?: string } | string }).value : null
+        const errMessage = typeof rawErr === "string" ? rawErr : rawErr?.message || "Failed to post comment."
         toast.error(errMessage)
       }
     } catch (err) {
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : "An unexpected error occurred while posting your comment."
-      )
+      toast.error(err instanceof Error ? err.message : "An unexpected error occurred while posting your comment.")
     } finally {
       setIsSubmittingComment(false)
     }
@@ -487,23 +389,13 @@ export function ListCommentsTab({
 
       const createdReply = res.data?.reply || (res.data as any)?.data
       if (!res.error && res.data?.success && createdReply) {
-        setComments((prev) =>
-          prev.map((c) =>
-            c.id === commentId ? { ...c, reply: createdReply as any } : c
-          )
-        )
+        setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, reply: createdReply as any } : c)))
         setReplyingToId(null)
         setReplyText("")
         toast.success("Reply posted successfully.")
       } else {
-        const rawErr =
-          res.error && typeof res.error === "object" && "value" in res.error
-            ? (res.error as { value: { message?: string } | string }).value
-            : null
-        const errMessage =
-          typeof rawErr === "string"
-            ? rawErr
-            : rawErr?.message || "Failed to post reply."
+        const rawErr = res.error && typeof res.error === "object" && "value" in res.error ? (res.error as { value: { message?: string } | string }).value : null
+        const errMessage = typeof rawErr === "string" ? rawErr : rawErr?.message || "Failed to post reply."
         toast.error(errMessage)
       }
     } catch {
@@ -519,32 +411,19 @@ export function ListCommentsTab({
 
     setIsSavingEditReply(true)
     try {
-      const res = await elysia.eleuthia
-        .comments({ commentId })
-        .reply({ replyId: editingReplyId! })
-        .patch({
-          content: editReplyText.trim(),
-        })
+      const res = await elysia.eleuthia.comments({ commentId }).reply({ replyId: editingReplyId! }).patch({
+        content: editReplyText.trim(),
+      })
 
       const updatedReply = res.data?.reply || (res.data as any)?.data
       if (!res.error && res.data?.success && updatedReply) {
-        setComments((prev) =>
-          prev.map((c) =>
-            c.id === commentId ? { ...c, reply: updatedReply as any } : c
-          )
-        )
+        setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, reply: updatedReply as any } : c)))
         setEditingReplyId(null)
         setEditReplyText("")
         toast.success("Reply updated successfully.")
       } else {
-        const rawErr =
-          res.error && typeof res.error === "object" && "value" in res.error
-            ? (res.error as { value: { message?: string } | string }).value
-            : null
-        const errMessage =
-          typeof rawErr === "string"
-            ? rawErr
-            : rawErr?.message || "Failed to update reply."
+        const rawErr = res.error && typeof res.error === "object" && "value" in res.error ? (res.error as { value: { message?: string } | string }).value : null
+        const errMessage = typeof rawErr === "string" ? rawErr : rawErr?.message || "Failed to update reply."
         toast.error(errMessage)
       }
     } catch {
@@ -560,28 +439,15 @@ export function ListCommentsTab({
 
     setIsDeletingReply(true)
     try {
-      const res = await elysia.eleuthia
-        .comments({ commentId: deleteReplyTarget.commentId })
-        .reply({ replyId: deleteReplyTarget.id })
-        .delete()
+      const res = await elysia.eleuthia.comments({ commentId: deleteReplyTarget.commentId }).reply({ replyId: deleteReplyTarget.id }).delete()
 
       if (!res.error) {
-        setComments((prev) =>
-          prev.map((c) =>
-            c.id === deleteReplyTarget.commentId ? { ...c, reply: null } : c
-          )
-        )
+        setComments((prev) => prev.map((c) => (c.id === deleteReplyTarget.commentId ? { ...c, reply: null } : c)))
         toast.success("Reply deleted.")
         setDeleteReplyTarget(null)
       } else {
-        const rawErr =
-          res.error && typeof res.error === "object" && "value" in res.error
-            ? (res.error as { value: { message?: string } | string }).value
-            : null
-        const errMessage =
-          typeof rawErr === "string"
-            ? rawErr
-            : rawErr?.message || "Failed to delete reply."
+        const rawErr = res.error && typeof res.error === "object" && "value" in res.error ? (res.error as { value: { message?: string } | string }).value : null
+        const errMessage = typeof rawErr === "string" ? rawErr : rawErr?.message || "Failed to delete reply."
         toast.error(errMessage)
       }
     } catch {
@@ -597,9 +463,7 @@ export function ListCommentsTab({
 
     setIsDeletingComment(true)
     try {
-      const res = await elysia.eleuthia
-        .comments({ commentId: deleteCommentTarget.id })
-        .delete()
+      const res = await elysia.eleuthia.comments({ commentId: deleteCommentTarget.id }).delete()
 
       if (!res.error) {
         toast.success("Comment and any replies deleted.")
@@ -611,14 +475,8 @@ export function ListCommentsTab({
           fetchComments(currentPage)
         }
       } else {
-        const rawErr =
-          res.error && typeof res.error === "object" && "value" in res.error
-            ? (res.error as { value: { message?: string } | string }).value
-            : null
-        const errMessage =
-          typeof rawErr === "string"
-            ? rawErr
-            : rawErr?.message || "Failed to delete comment."
+        const rawErr = res.error && typeof res.error === "object" && "value" in res.error ? (res.error as { value: { message?: string } | string }).value : null
+        const errMessage = typeof rawErr === "string" ? rawErr : rawErr?.message || "Failed to delete comment."
         toast.error(errMessage)
       }
     } catch {
@@ -647,39 +505,15 @@ export function ListCommentsTab({
             <div className="border-frost/40 flex flex-wrap items-center justify-between gap-2 border-t pt-2">
               {/* Spoiler Toggle */}
               <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors select-none hover:text-foreground">
-                <Switch
-                  isSelected={isSpoiler}
-                  onChange={setIsSpoiler}
-                  isDisabled={isSubmittingComment}
-                />
+                <Switch isSelected={isSpoiler} onChange={setIsSpoiler} isDisabled={isSubmittingComment} />
                 <div className="flex items-center gap-1">
-                  {isSpoiler ? (
-                    <IconEyeOff className="size-3.5 text-destructive" />
-                  ) : (
-                    <IconEye className="size-3.5" />
-                  )}
-                  <span
-                    className={cn(
-                      isSpoiler && "font-semibold text-destructive"
-                    )}
-                  >
-                    Mark as spoiler
-                  </span>
+                  {isSpoiler ? <IconEyeOff className="size-3.5 text-destructive" /> : <IconEye className="size-3.5" />}
+                  <span className={cn(isSpoiler && "font-semibold text-destructive")}>Mark as spoiler</span>
                 </div>
               </label>
 
               {/* Submit Button */}
-              <Button
-                type="submit"
-                variant="default"
-                size="sm"
-                disabled={
-                  isSubmittingComment ||
-                  !commentText.trim() ||
-                  Boolean(rateLimitSeconds)
-                }
-                className="h-7 gap-1.5 rounded-xl px-3 text-xs shadow-xs"
-              >
+              <Button type="submit" variant="default" size="sm" disabled={isSubmittingComment || !commentText.trim() || Boolean(rateLimitSeconds)} className="h-7 gap-1.5 rounded-xl px-3 text-xs shadow-xs">
                 {isSubmittingComment ? (
                   <>
                     <IconLoader2 className="size-3.5 animate-spin" />
@@ -702,9 +536,7 @@ export function ListCommentsTab({
         ) : (
           <div className="flex items-center justify-center gap-2 py-2 text-center">
             <IconLock className="size-3.5 text-muted-foreground" />
-            <p className="text-xs text-muted-foreground">
-              Sign in to join the discussion on {username}&apos;s list.
-            </p>
+            <p className="text-xs text-muted-foreground">Sign in to join the discussion on {username}&apos;s list.</p>
           </div>
         )}
       </div>
@@ -730,12 +562,9 @@ export function ListCommentsTab({
           <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <IconMessages className="size-4.5" />
           </div>
-          <h3 className="font-heading text-sm font-semibold text-foreground">
-            No comments yet
-          </h3>
+          <h3 className="font-heading text-sm font-semibold text-foreground">No comments yet</h3>
           <p className="max-w-xs text-xs text-muted-foreground">
-            Be the first to share your thoughts on {username}&apos;s {mediaType}{" "}
-            list.
+            Be the first to share your thoughts on {username}&apos;s {mediaType} list.
           </p>
         </div>
       ) : (
@@ -743,23 +572,13 @@ export function ListCommentsTab({
           {comments.map((comment) => {
             const isRevealed = revealedSpoilers.has(comment.id)
             const commentDate = formatCommentDate(comment.createdAt)
-            const authorStyle = getDisplayNameStyleCss(
-              comment.author.displayNameStyle ?? undefined
-            )
-            const authorEffect = getDisplayNameEffectClasses(
-              comment.author.displayNameStyle?.effect ?? undefined
-            )
+            const authorStyle = getDisplayNameStyleCss(comment.author.displayNameStyle ?? undefined)
+            const authorEffect = getDisplayNameEffectClasses(comment.author.displayNameStyle?.effect ?? undefined)
 
-            const authorHasDisplayName = Boolean(
-              comment.author.displayName &&
-              comment.author.displayName.trim() !== ""
-            )
-            const authorNameToDisplay = authorHasDisplayName
-              ? comment.author.displayName!
-              : comment.author.username
+            const authorHasDisplayName = Boolean(comment.author.displayName && comment.author.displayName.trim() !== "")
+            const authorNameToDisplay = authorHasDisplayName ? comment.author.displayName! : comment.author.username
 
-            const isAuthorListOwner =
-              comment.author.username.toLowerCase() === username.toLowerCase()
+            const isAuthorListOwner = comment.author.username.toLowerCase() === username.toLowerCase()
 
             const authorProfile: UserProfileCustomization = {
               displayName: comment.author.displayName || "",
@@ -781,13 +600,8 @@ export function ListCommentsTab({
             }
 
             const reply = comment.reply
-            const replyHasDisplayName = Boolean(
-              reply?.author.displayName &&
-              reply.author.displayName.trim() !== ""
-            )
-            const replyAuthorNameToDisplay = replyHasDisplayName
-              ? reply!.author.displayName!
-              : reply?.author.username || ""
+            const replyHasDisplayName = Boolean(reply?.author.displayName && reply.author.displayName.trim() !== "")
+            const replyAuthorNameToDisplay = replyHasDisplayName ? reply!.author.displayName! : reply?.author.username || ""
 
             const replyAuthorProfile: UserProfileCustomization | null = reply
               ? {
@@ -797,13 +611,7 @@ export function ListCommentsTab({
                     effect: "solid",
                     color: "currentColor",
                     color2: "#8b5cf6",
-                    colors: [
-                      "#a855f7",
-                      "#3b82f6",
-                      "#10b981",
-                      "#f59e0b",
-                      "#ef4444",
-                    ],
+                    colors: ["#a855f7", "#3b82f6", "#10b981", "#f59e0b", "#ef4444"],
                   },
                   pronouns: reply.author.pronouns || "",
                   statusText: reply.author.statusText || "",
@@ -817,10 +625,7 @@ export function ListCommentsTab({
               : null
 
             return (
-              <div
-                key={comment.id}
-                className="hover:bg-frost/40 p-3.5 transition-colors sm:p-4"
-              >
+              <div key={comment.id} className="hover:bg-frost/40 p-3.5 transition-colors sm:p-4">
                 <div className="flex items-start gap-3">
                   {/* Avatar with Profile Popover */}
                   <UserProfilePopover
@@ -832,26 +637,12 @@ export function ListCommentsTab({
                     className="group relative flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105 focus:outline-hidden"
                   >
                     <Avatar className="size-8 border border-border/80 bg-background shadow-xs sm:size-9">
-                      {comment.author.avatarUrl ? (
-                        <AvatarImage
-                          src={comment.author.avatarUrl}
-                          alt={authorNameToDisplay}
-                        />
-                      ) : null}
-                      <AvatarFallback className="bg-primary/15 text-xs font-black text-primary uppercase">
-                        {authorNameToDisplay.charAt(0).toUpperCase()}
-                      </AvatarFallback>
+                      {comment.author.avatarUrl ? <AvatarImage src={comment.author.avatarUrl} alt={authorNameToDisplay} /> : null}
+                      <AvatarFallback className="bg-primary/15 text-xs font-black text-primary uppercase">{authorNameToDisplay.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     {isValidFrameUrl(comment.author.avatarFrame) && (
                       <div className="pointer-events-none absolute -inset-1.5 z-10 size-11 select-none">
-                        <Image
-                          src={comment.author.avatarFrame}
-                          alt="Avatar Frame"
-                          fill
-                          sizes="44px"
-                          unoptimized
-                          className="object-contain"
-                        />
+                        <Image src={comment.author.avatarFrame} alt="Avatar Frame" fill sizes="44px" unoptimized className="object-contain" />
                       </div>
                     )}
                   </UserProfilePopover>
@@ -867,34 +658,23 @@ export function ListCommentsTab({
                           userId={comment.authorId}
                           isOwner={isAuthorListOwner}
                           placement="right top"
-                          className={cn(
-                            "cursor-pointer text-start text-xs font-semibold tracking-tight transition-all hover:underline focus:outline-hidden sm:text-sm",
-                            authorEffect
-                          )}
+                          className={cn("cursor-pointer text-start text-xs font-semibold tracking-tight transition-all hover:underline focus:outline-hidden sm:text-sm", authorEffect)}
                           style={authorStyle}
                         >
                           {authorNameToDisplay}
                         </UserProfilePopover>
 
                         {comment.isSpoiler && (
-                          <Badge
-                            variant="destructive"
-                            className="h-4 px-1.5 text-[10px] font-semibold"
-                          >
+                          <Badge variant="destructive" className="h-4 px-1.5 text-[10px] font-semibold">
                             Spoiler
                           </Badge>
                         )}
 
                         <TooltipTrigger delay={300}>
-                          <Button
-                            variant="ghost"
-                            className="h-auto cursor-default border-0 bg-transparent p-0 text-start text-[11px] text-muted-foreground outline-none hover:bg-transparent hover:underline focus-visible:underline"
-                          >
+                          <Button variant="ghost" className="h-auto cursor-default border-0 bg-transparent p-0 text-start text-[11px] text-muted-foreground outline-none hover:bg-transparent hover:underline focus-visible:underline">
                             {commentDate.relative}
                           </Button>
-                          <Tooltip className="rounded-xl px-2.5 py-1 text-xs">
-                            {commentDate.full}
-                          </Tooltip>
+                          <Tooltip className="rounded-xl px-2.5 py-1 text-xs">{commentDate.full}</Tooltip>
                         </TooltipTrigger>
                       </div>
 
@@ -919,17 +699,10 @@ export function ListCommentsTab({
 
                           {/* Delete Comment Button */}
                           <TooltipTrigger delay={300}>
-                            <Button
-                              variant="ghost"
-                              size="icon-xs"
-                              onClick={() => setDeleteCommentTarget(comment)}
-                              className="size-6 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                            >
+                            <Button variant="ghost" size="icon-xs" onClick={() => setDeleteCommentTarget(comment)} className="size-6 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
                               <IconTrash className="size-3" />
                             </Button>
-                            <Tooltip className="rounded-xl text-xs">
-                              Delete comment
-                            </Tooltip>
+                            <Tooltip className="rounded-xl text-xs">Delete comment</Tooltip>
                           </TooltipTrigger>
                         </div>
                       )}
@@ -946,21 +719,13 @@ export function ListCommentsTab({
                           <IconAlertTriangle className="size-3.5 shrink-0" />
                           <span>This comment contains spoilers</span>
                         </div>
-                        <span className="text-[11px] text-muted-foreground underline underline-offset-2 group-hover:text-foreground">
-                          Reveal
-                        </span>
+                        <span className="text-[11px] text-muted-foreground underline underline-offset-2 group-hover:text-foreground">Reveal</span>
                       </button>
                     ) : (
                       <div className="space-y-1">
-                        <p className="text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground sm:text-sm">
-                          {comment.content}
-                        </p>
+                        <p className="text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground sm:text-sm">{comment.content}</p>
                         {comment.isSpoiler && isRevealed && (
-                          <button
-                            type="button"
-                            onClick={() => toggleSpoiler(comment.id)}
-                            className="text-[11px] font-medium text-muted-foreground hover:text-foreground hover:underline"
-                          >
+                          <button type="button" onClick={() => toggleSpoiler(comment.id)} className="text-[11px] font-medium text-muted-foreground hover:text-foreground hover:underline">
                             Hide spoiler
                           </button>
                         )}
@@ -993,13 +758,7 @@ export function ListCommentsTab({
                           >
                             Cancel
                           </Button>
-                          <Button
-                            variant="default"
-                            size="sm"
-                            onClick={() => handlePostReply(comment.id)}
-                            disabled={isSubmittingReply || !replyText.trim()}
-                            className="h-6 gap-1 rounded-xl px-2.5 text-xs shadow-xs"
-                          >
+                          <Button variant="default" size="sm" onClick={() => handlePostReply(comment.id)} disabled={isSubmittingReply || !replyText.trim()} className="h-6 gap-1 rounded-xl px-2.5 text-xs shadow-xs">
                             {isSubmittingReply ? (
                               <>
                                 <IconLoader2 className="size-3 animate-spin" />
@@ -1029,26 +788,12 @@ export function ListCommentsTab({
                           className="group relative flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105 focus:outline-hidden"
                         >
                           <Avatar className="size-7 border border-primary/40 bg-background shadow-xs">
-                            {reply.author.avatarUrl ? (
-                              <AvatarImage
-                                src={reply.author.avatarUrl}
-                                alt={replyAuthorNameToDisplay}
-                              />
-                            ) : null}
-                            <AvatarFallback className="bg-primary/15 text-[10px] font-black text-primary uppercase">
-                              {replyAuthorNameToDisplay.charAt(0).toUpperCase()}
-                            </AvatarFallback>
+                            {reply.author.avatarUrl ? <AvatarImage src={reply.author.avatarUrl} alt={replyAuthorNameToDisplay} /> : null}
+                            <AvatarFallback className="bg-primary/15 text-[10px] font-black text-primary uppercase">{replyAuthorNameToDisplay.charAt(0).toUpperCase()}</AvatarFallback>
                           </Avatar>
                           {isValidFrameUrl(reply.author.avatarFrame) && (
                             <div className="pointer-events-none absolute -inset-1 z-10 size-9 select-none">
-                              <Image
-                                src={reply.author.avatarFrame}
-                                alt="Avatar Frame"
-                                fill
-                                sizes="36px"
-                                unoptimized
-                                className="object-contain"
-                              />
+                              <Image src={reply.author.avatarFrame} alt="Avatar Frame" fill sizes="36px" unoptimized className="object-contain" />
                             </div>
                           )}
                         </UserProfilePopover>
@@ -1063,38 +808,22 @@ export function ListCommentsTab({
                                 userId={reply.authorId}
                                 isOwner={true}
                                 placement="right top"
-                                className={cn(
-                                  "cursor-pointer text-start text-xs font-semibold text-foreground hover:underline focus:outline-hidden",
-                                  getDisplayNameEffectClasses(
-                                    reply.author.displayNameStyle?.effect ??
-                                      undefined
-                                  )
-                                )}
-                                style={getDisplayNameStyleCss(
-                                  reply.author.displayNameStyle ?? undefined
-                                )}
+                                className={cn("cursor-pointer text-start text-xs font-semibold text-foreground hover:underline focus:outline-hidden", getDisplayNameEffectClasses(reply.author.displayNameStyle?.effect ?? undefined))}
+                                style={getDisplayNameStyleCss(reply.author.displayNameStyle ?? undefined)}
                               >
                                 {replyAuthorNameToDisplay}
                               </UserProfilePopover>
 
-                              <Badge
-                                variant="outline"
-                                className="h-3.5 gap-0.5 border-primary/40 bg-primary/10 px-1 text-[9px] font-bold text-primary"
-                              >
+                              <Badge variant="outline" className="h-3.5 gap-0.5 border-primary/40 bg-primary/10 px-1 text-[9px] font-bold text-primary">
                                 <IconCrown className="size-2.5" />
                                 <span>Owner</span>
                               </Badge>
 
                               <TooltipTrigger delay={300}>
-                                <Button
-                                  variant="ghost"
-                                  className="h-auto cursor-default border-0 bg-transparent p-0 text-start text-[10px] text-muted-foreground outline-none hover:bg-transparent hover:underline focus-visible:underline"
-                                >
+                                <Button variant="ghost" className="h-auto cursor-default border-0 bg-transparent p-0 text-start text-[10px] text-muted-foreground outline-none hover:bg-transparent hover:underline focus-visible:underline">
                                   {formatCommentDate(reply.createdAt).relative}
                                 </Button>
-                                <Tooltip className="rounded-xl px-2 py-0.5 text-xs">
-                                  {formatCommentDate(reply.createdAt).full}
-                                </Tooltip>
+                                <Tooltip className="rounded-xl px-2 py-0.5 text-xs">{formatCommentDate(reply.createdAt).full}</Tooltip>
                               </TooltipTrigger>
                             </div>
 
@@ -1113,23 +842,14 @@ export function ListCommentsTab({
                                   >
                                     <IconPencil className="size-2.5" />
                                   </Button>
-                                  <Tooltip className="rounded-xl text-xs">
-                                    Edit reply
-                                  </Tooltip>
+                                  <Tooltip className="rounded-xl text-xs">Edit reply</Tooltip>
                                 </TooltipTrigger>
 
                                 <TooltipTrigger delay={300}>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    onClick={() => setDeleteReplyTarget(reply)}
-                                    className="size-5 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                                  >
+                                  <Button variant="ghost" size="icon-xs" onClick={() => setDeleteReplyTarget(reply)} className="size-5 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
                                     <IconTrash className="size-2.5" />
                                   </Button>
-                                  <Tooltip className="rounded-xl text-xs">
-                                    Delete reply
-                                  </Tooltip>
+                                  <Tooltip className="rounded-xl text-xs">Delete reply</Tooltip>
                                 </TooltipTrigger>
                               </div>
                             )}
@@ -1140,9 +860,7 @@ export function ListCommentsTab({
                             <div className="space-y-1.5 pt-0.5">
                               <Textarea
                                 value={editReplyText}
-                                onChange={(e) =>
-                                  setEditReplyText(e.target.value)
-                                }
+                                onChange={(e) => setEditReplyText(e.target.value)}
                                 rows={2}
                                 className="min-h-[38px] w-full resize-none border-0 bg-transparent p-1 text-xs shadow-none focus-visible:ring-0"
                                 disabled={isSavingEditReply}
@@ -1162,17 +880,7 @@ export function ListCommentsTab({
                                 >
                                   Cancel
                                 </Button>
-                                <Button
-                                  variant="default"
-                                  size="sm"
-                                  onClick={() =>
-                                    handleSaveEditReply(comment.id)
-                                  }
-                                  disabled={
-                                    isSavingEditReply || !editReplyText.trim()
-                                  }
-                                  className="h-6 gap-1 rounded-xl px-2.5 text-xs shadow-xs"
-                                >
+                                <Button variant="default" size="sm" onClick={() => handleSaveEditReply(comment.id)} disabled={isSavingEditReply || !editReplyText.trim()} className="h-6 gap-1 rounded-xl px-2.5 text-xs shadow-xs">
                                   {isSavingEditReply ? (
                                     <>
                                       <IconLoader2 className="size-3 animate-spin" />
@@ -1188,9 +896,7 @@ export function ListCommentsTab({
                               </div>
                             </div>
                           ) : (
-                            <p className="text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground sm:text-sm">
-                              {reply.content}
-                            </p>
+                            <p className="text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground sm:text-sm">{reply.content}</p>
                           )}
                         </div>
                       </div>
@@ -1209,15 +915,9 @@ export function ListCommentsTab({
           <p className="text-xs text-muted-foreground">
             Showing{" "}
             <span className="font-medium text-foreground">
-              {(currentPage - 1) * COMMENTS_PER_PAGE + 1}–
-              {Math.min(
-                (currentPage - 1) * COMMENTS_PER_PAGE + comments.length,
-                totalComments
-              )}
+              {(currentPage - 1) * COMMENTS_PER_PAGE + 1}–{Math.min((currentPage - 1) * COMMENTS_PER_PAGE + comments.length, totalComments)}
             </span>{" "}
-            of{" "}
-            <span className="font-medium text-foreground">{totalComments}</span>{" "}
-            comments
+            of <span className="font-medium text-foreground">{totalComments}</span> comments
           </p>
 
           <Pagination className="mx-0 w-auto">
@@ -1225,11 +925,7 @@ export function ListCommentsTab({
               <PaginationItem>
                 <PaginationPrevious
                   isDisabled={currentPage <= 1 || isLoading}
-                  className={cn(
-                    "cursor-pointer",
-                    (currentPage <= 1 || isLoading) &&
-                      "pointer-events-none opacity-40"
-                  )}
+                  className={cn("cursor-pointer", (currentPage <= 1 || isLoading) && "pointer-events-none opacity-40")}
                   onPress={() => {
                     if (currentPage > 1 && !isLoading) {
                       navigateToPage(currentPage - 1)
@@ -1239,20 +935,14 @@ export function ListCommentsTab({
               </PaginationItem>
 
               {paginationPages.map((page, idx) => (
-                <PaginationItem
-                  key={page === "ellipsis" ? `ellipsis-${idx}` : page}
-                >
+                <PaginationItem key={page === "ellipsis" ? `ellipsis-${idx}` : page}>
                   {page === "ellipsis" ? (
                     <PaginationEllipsis />
                   ) : (
                     <PaginationLink
                       isActive={page === currentPage}
                       isDisabled={isLoading}
-                      className={cn(
-                        "cursor-pointer",
-                        page === currentPage &&
-                          "border-primary/40 font-semibold text-primary"
-                      )}
+                      className={cn("cursor-pointer", page === currentPage && "border-primary/40 font-semibold text-primary")}
                       onPress={() => {
                         if (!isLoading && page !== currentPage) {
                           navigateToPage(page)
@@ -1268,11 +958,7 @@ export function ListCommentsTab({
               <PaginationItem>
                 <PaginationNext
                   isDisabled={currentPage >= totalPages || isLoading}
-                  className={cn(
-                    "cursor-pointer",
-                    (currentPage >= totalPages || isLoading) &&
-                      "pointer-events-none opacity-40"
-                  )}
+                  className={cn("cursor-pointer", (currentPage >= totalPages || isLoading) && "pointer-events-none opacity-40")}
                   onPress={() => {
                     if (currentPage < totalPages && !isLoading) {
                       navigateToPage(currentPage + 1)
@@ -1298,29 +984,14 @@ export function ListCommentsTab({
             Delete Comment
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Are you sure you want to delete this comment? Deleting the comment
-            will also permanently remove any owner replies attached to it, and a
-            notification will be sent to the commentator informing them their
-            comment was removed.
+            Are you sure you want to delete this comment? Deleting the comment will also permanently remove any owner replies attached to it, and a notification will be sent to the commentator informing them their comment was removed.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex justify-end gap-2 pt-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setDeleteCommentTarget(null)}
-            disabled={isDeletingComment}
-            className="rounded-2xl text-xs"
-          >
+          <Button variant="outline" size="sm" onClick={() => setDeleteCommentTarget(null)} disabled={isDeletingComment} className="rounded-2xl text-xs">
             Cancel
           </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={handleConfirmDeleteComment}
-            disabled={isDeletingComment}
-            className="rounded-2xl text-xs shadow-xs"
-          >
+          <Button variant="destructive" size="sm" onClick={handleConfirmDeleteComment} disabled={isDeletingComment} className="rounded-2xl text-xs shadow-xs">
             {isDeletingComment ? (
               <>
                 <IconLoader2 className="size-3.5 animate-spin" />
@@ -1345,28 +1016,13 @@ export function ListCommentsTab({
             <IconTrash className="size-4" />
             Delete Reply
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Are you sure you want to delete your reply? You will be able to post
-            a new reply to this comment afterward.
-          </DialogDescription>
+          <DialogDescription className="text-xs text-muted-foreground">Are you sure you want to delete your reply? You will be able to post a new reply to this comment afterward.</DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex justify-end gap-2 pt-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setDeleteReplyTarget(null)}
-            disabled={isDeletingReply}
-            className="rounded-2xl text-xs"
-          >
+          <Button variant="outline" size="sm" onClick={() => setDeleteReplyTarget(null)} disabled={isDeletingReply} className="rounded-2xl text-xs">
             Cancel
           </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={handleConfirmDeleteReply}
-            disabled={isDeletingReply}
-            className="rounded-2xl text-xs shadow-xs"
-          >
+          <Button variant="destructive" size="sm" onClick={handleConfirmDeleteReply} disabled={isDeletingReply} className="rounded-2xl text-xs shadow-xs">
             {isDeletingReply ? (
               <>
                 <IconLoader2 className="size-3.5 animate-spin" />

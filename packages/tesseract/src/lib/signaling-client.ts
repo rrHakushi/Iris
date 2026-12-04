@@ -1,7 +1,4 @@
-import type {
-  TesseractClientSignal,
-  TesseractServerEvent,
-} from "@NamelessLiberty/shared"
+import type { TesseractClientSignal, TesseractServerEvent } from "@NamelessLiberty/shared"
 
 export interface SignalingConnectOptions {
   deviceId?: string
@@ -12,10 +9,7 @@ export interface SignalingConnectOptions {
   browser: string
   requireShelfApproval?: boolean
   onEvent: (event: TesseractServerEvent) => void
-  onTransportState?: (
-    state: "connecting" | "connected" | "disconnected",
-    mode: "ws" | "sse"
-  ) => void
+  onTransportState?: (state: "connecting" | "connected" | "disconnected", mode: "ws" | "sse") => void
 }
 
 export class TesseractSignalingClient {
@@ -40,11 +34,7 @@ export class TesseractSignalingClient {
     this.connectWebSocket()
   }
 
-  public updateOptions(
-    patch: Partial<
-      Pick<SignalingConnectOptions, "alias" | "requireShelfApproval">
-    >
-  ) {
+  public updateOptions(patch: Partial<Pick<SignalingConnectOptions, "alias" | "requireShelfApproval">>) {
     if (patch.alias !== undefined) this.options.alias = patch.alias
     if (patch.requireShelfApproval !== undefined) {
       this.options.requireShelfApproval = patch.requireShelfApproval
@@ -236,12 +226,7 @@ export class TesseractSignalingClient {
       return
     }
 
-    if (
-      this.peerId &&
-      this.sseSecret &&
-      typeof navigator !== "undefined" &&
-      typeof navigator.sendBeacon === "function"
-    ) {
+    if (this.peerId && this.sseSecret && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
       const blob = new Blob(
         [
           JSON.stringify({

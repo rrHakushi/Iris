@@ -1,10 +1,12 @@
+import { API_URLS, IS_PROD } from "../../constants"
+
 /**
  * Canonical domain, origin, and cookie configuration derived strictly from `NEXT_PUBLIC_URL`.
  *
  * Eliminates redundant environment variables (RP_ID, COOKIE_DOMAIN, NEXTAUTH_URL).
  */
 export function getDomainConfig() {
-  const urlStr = Bun.env.NEXT_PUBLIC_URL
+  const urlStr = API_URLS.next
   if (!urlStr) {
     throw new Error("NEXT_PUBLIC_URL environment variable is required")
   }
@@ -23,13 +25,10 @@ export function getDomainConfig() {
   let cookieDomain: string | undefined = undefined
   if (!isLocalhost) {
     const parts = hostname.split(".")
-    cookieDomain =
-      parts.length >= 2
-        ? `.${parts.slice(parts.length - 2).join(".")}`
-        : `.${hostname}`
+    cookieDomain = parts.length >= 2 ? `.${parts.slice(parts.length - 2).join(".")}` : `.${hostname}`
   }
 
-  const isSecure = Bun.env.BUN_ENV === "production" && !isLocalhost
+  const isSecure = IS_PROD && !isLocalhost
 
   return {
     url: urlStr,

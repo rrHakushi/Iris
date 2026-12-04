@@ -52,19 +52,15 @@ export const DOCK_GROUP_ICON_OPTIONS: DockGroupIconOption[] = [
   { id: "user", label: "User", icon: IconUser },
 ]
 
-export const DOCK_GROUP_ICONS_MAP: Record<string, TablerIcon> =
-  DOCK_GROUP_ICON_OPTIONS.reduce(
-    (acc, opt) => {
-      acc[opt.id] = opt.icon
-      return acc
-    },
-    {} as Record<string, TablerIcon>
-  )
+export const DOCK_GROUP_ICONS_MAP: Record<string, TablerIcon> = DOCK_GROUP_ICON_OPTIONS.reduce(
+  (acc, opt) => {
+    acc[opt.id] = opt.icon
+    return acc
+  },
+  {} as Record<string, TablerIcon>
+)
 
-export function renderDockGroupIcon(
-  iconId?: string | null,
-  className = "size-5"
-): React.JSX.Element {
+export function renderDockGroupIcon(iconId?: string | null, className = "size-5"): React.JSX.Element {
   const IconComp = (iconId && DOCK_GROUP_ICONS_MAP[iconId]) || IconFolder
   return <IconComp className={className} />
 }

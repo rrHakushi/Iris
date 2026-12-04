@@ -2,25 +2,9 @@
 
 import * as React from "react"
 import { IconAlertTriangle, IconCheck, IconCode } from "@tabler/icons-react"
-import {
-  CodeBlock,
-  CodeBlockActions,
-  CodeBlockContent,
-  CodeBlockCopyButton,
-  CodeBlockFooter,
-  CodeBlockHeader,
-  CodeBlockLine,
-  CodeBlockTitle,
-} from "@workspace/ui/components/code-block"
+import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockFooter, CodeBlockHeader, CodeBlockLine, CodeBlockTitle } from "@workspace/ui/components/code-block"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  ALGO_LANGUAGE_CONFIGS,
-  checkAlgoSyntax,
-  getAlgoLanguageConfig,
-  highlightAlgoLine,
-  type AlgoLanguageId,
-  type AlgoTokenKind,
-} from "./languages"
+import { ALGO_LANGUAGE_CONFIGS, checkAlgoSyntax, getAlgoLanguageConfig, highlightAlgoLine, type AlgoLanguageId, type AlgoTokenKind } from "./languages"
 
 const TOKEN_CLASSES: Record<AlgoTokenKind, string> = {
   keyword: "text-violet-600 dark:text-violet-400 font-medium",
@@ -34,13 +18,7 @@ const TOKEN_CLASSES: Record<AlgoTokenKind, string> = {
   plain: "text-foreground",
 }
 
-function HighlightedLines({
-  code,
-  language,
-}: {
-  code: string
-  language?: string
-}) {
+function HighlightedLines({ code, language }: { code: string; language?: string }) {
   const lines = (code || "").split("\n")
   return (
     <>
@@ -70,18 +48,9 @@ export interface AlgoCodeViewProps {
   size?: "default" | "sm"
 }
 
-export function AlgoCodeView({
-  code,
-  language = "typescript",
-  title,
-  showDiagnostics = false,
-  size = "sm",
-}: AlgoCodeViewProps) {
+export function AlgoCodeView({ code, language = "typescript", title, showDiagnostics = false, size = "sm" }: AlgoCodeViewProps) {
   const cfg = getAlgoLanguageConfig(language)
-  const diagnostics = React.useMemo(
-    () => (showDiagnostics ? checkAlgoSyntax(code, cfg.id) : []),
-    [code, cfg.id, showDiagnostics]
-  )
+  const diagnostics = React.useMemo(() => (showDiagnostics ? checkAlgoSyntax(code, cfg.id) : []), [code, cfg.id, showDiagnostics])
   const hasError = diagnostics.some((d) => d.severity === "error")
 
   return (
@@ -126,20 +95,9 @@ export interface AlgoCodeInputProps {
   onLanguageChange?: (language: AlgoLanguageId) => void
 }
 
-export function AlgoCodeInput({
-  label = "Code",
-  value,
-  language = "typescript",
-  placeholder = "// Enter code...",
-  minRows = 3,
-  onChange,
-  onLanguageChange,
-}: AlgoCodeInputProps) {
+export function AlgoCodeInput({ label = "Code", value, language = "typescript", placeholder = "// Enter code...", minRows = 3, onChange, onLanguageChange }: AlgoCodeInputProps) {
   const cfg = getAlgoLanguageConfig(language)
-  const diagnostics = React.useMemo(
-    () => checkAlgoSyntax(value, cfg.id),
-    [value, cfg.id]
-  )
+  const diagnostics = React.useMemo(() => checkAlgoSyntax(value, cfg.id), [value, cfg.id])
   const hasError = diagnostics.some((d) => d.severity === "error")
   const hasWarning = diagnostics.some((d) => d.severity === "warning")
 
@@ -166,8 +124,7 @@ export function AlgoCodeInput({
               {hasError || hasWarning ? (
                 <>
                   <IconAlertTriangle className="me-1 size-3" />
-                  {diagnostics.length}{" "}
-                  {diagnostics.length === 1 ? "issue" : "issues"}
+                  {diagnostics.length} {diagnostics.length === 1 ? "issue" : "issues"}
                 </>
               ) : (
                 <>
@@ -183,9 +140,7 @@ export function AlgoCodeInput({
           {onLanguageChange && (
             <select
               value={cfg.id}
-              onChange={(e) =>
-                onLanguageChange(e.target.value as AlgoLanguageId)
-              }
+              onChange={(e) => onLanguageChange(e.target.value as AlgoLanguageId)}
               aria-label="Code language"
               className="h-6 rounded-md border border-border bg-background px-1.5 font-mono text-[11px] text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
             >
@@ -200,15 +155,8 @@ export function AlgoCodeInput({
         </CodeBlockActions>
       </CodeBlockHeader>
 
-      <div
-        className="relative w-full overflow-hidden"
-        style={{ minHeight: `${minHeightPx}px` }}
-      >
-        <CodeBlockContent
-          lineNumbers
-          wrap
-          className="pointer-events-none overflow-hidden px-3 pt-2 pb-3 text-xs leading-5 opacity-95 select-none group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-2"
-        >
+      <div className="relative w-full overflow-hidden" style={{ minHeight: `${minHeightPx}px` }}>
+        <CodeBlockContent lineNumbers wrap className="pointer-events-none overflow-hidden px-3 pt-2 pb-3 text-xs leading-5 opacity-95 select-none group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-2">
           <HighlightedLines code={value || " "} language={cfg.id} />
         </CodeBlockContent>
 
@@ -227,14 +175,7 @@ export function AlgoCodeInput({
       {diagnostics.length > 0 && (
         <CodeBlockFooter className="flex-col items-start gap-1 border-t border-border/50 pt-2 text-[11px]">
           {diagnostics.map((d, idx) => (
-            <div
-              key={idx}
-              className={
-                d.severity === "error"
-                  ? "flex items-center gap-1.5 font-mono text-destructive"
-                  : "flex items-center gap-1.5 font-mono text-amber-600 dark:text-amber-300"
-              }
-            >
+            <div key={idx} className={d.severity === "error" ? "flex items-center gap-1.5 font-mono text-destructive" : "flex items-center gap-1.5 font-mono text-amber-600 dark:text-amber-300"}>
               <IconAlertTriangle className="size-3 shrink-0" />
               <span>
                 L{d.line}:{d.column} — {d.message}

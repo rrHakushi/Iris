@@ -1,11 +1,5 @@
 import { ServarrBaseAdapter, buildServarrQuery } from "./servarr.base.js"
-import type {
-  ConnectionCredentials,
-  ConnectionProvider,
-  LibraryItem,
-  MediaSearchResult,
-  SearchOptions,
-} from "../../types/index.js"
+import type { ConnectionCredentials, ConnectionProvider, LibraryItem, MediaSearchResult, SearchOptions } from "../../types/index.js"
 
 export interface SonarrSeries {
   id?: number
@@ -30,27 +24,16 @@ export class SonarrAdapter extends ServarrBaseAdapter {
   readonly iconUrl = "/icons/connections/sonarr.svg"
   readonly defaultHostUrl = "http://localhost:8989"
 
-  async searchMedia(
-    query: string,
-    credentials?: ConnectionCredentials,
-    _options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
+  async searchMedia(query: string, credentials?: ConnectionCredentials, _options?: SearchOptions): Promise<MediaSearchResult[]> {
     if (!credentials) {
       return []
     }
 
-    const seriesList = await this.servarrFetch<SonarrSeries[]>(
-      `series/lookup?term=${encodeURIComponent(query)}`,
-      credentials
-    )
+    const seriesList = await this.servarrFetch<SonarrSeries[]>(`series/lookup?term=${encodeURIComponent(query)}`, credentials)
 
     return (seriesList || []).map((s) => {
-      const poster = s.images?.find(
-        (img) => img.coverType === "poster"
-      )?.remoteUrl
-      const fanart = s.images?.find(
-        (img) => img.coverType === "fanart"
-      )?.remoteUrl
+      const poster = s.images?.find((img) => img.coverType === "poster")?.remoteUrl
+      const fanart = s.images?.find((img) => img.coverType === "fanart")?.remoteUrl
 
       return {
         id: String(s.tvdbId || s.id || s.title),
@@ -72,10 +55,7 @@ export class SonarrAdapter extends ServarrBaseAdapter {
   }
 
   async getLibrary(credentials: ConnectionCredentials): Promise<LibraryItem[]> {
-    const seriesList = await this.servarrFetch<SonarrSeries[]>(
-      "series",
-      credentials
-    )
+    const seriesList = await this.servarrFetch<SonarrSeries[]>("series", credentials)
     return (seriesList || []).map((s) => ({
       id: String(s.id || s.tvdbId),
       externalId: String(s.tvdbId || s.id),
@@ -92,10 +72,7 @@ export class SonarrAdapter extends ServarrBaseAdapter {
     return await this.servarrFetch<SonarrSeries[]>("series", credentials)
   }
 
-  async addSeries(
-    credentials: ConnectionCredentials,
-    series: SonarrSeries
-  ): Promise<SonarrSeries> {
+  async addSeries(credentials: ConnectionCredentials, series: SonarrSeries): Promise<SonarrSeries> {
     return await this.servarrFetch<SonarrSeries>("series", credentials, {
       method: "POST",
       body: JSON.stringify({
@@ -120,14 +97,10 @@ export class SonarrAdapter extends ServarrBaseAdapter {
       rootFolderPath?: string
     }
   ): Promise<SonarrSeries[]> {
-    return await this.servarrFetch<SonarrSeries[]>(
-      "series/editor",
-      credentials,
-      {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      }
-    )
+    return await this.servarrFetch<SonarrSeries[]>("series/editor", credentials, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    })
   }
 
   async bulkDeleteSeries(
@@ -149,77 +122,37 @@ export class SonarrAdapter extends ServarrBaseAdapter {
     })
   }
 
-  async getEpisodeFiles(
-    credentials: ConnectionCredentials,
-    seriesId: number
-  ): Promise<any[]> {
-    return await this.servarrFetch<any[]>(
-      `episodefile?seriesId=${seriesId}`,
-      credentials
-    )
+  async getEpisodeFiles(credentials: ConnectionCredentials, seriesId: number): Promise<any[]> {
+    return await this.servarrFetch<any[]>(`episodefile?seriesId=${seriesId}`, credentials)
   }
 
-  async deleteEpisodeFile(
-    credentials: ConnectionCredentials,
-    fileId: number
-  ): Promise<unknown> {
+  async deleteEpisodeFile(credentials: ConnectionCredentials, fileId: number): Promise<unknown> {
     return await this.servarrFetch(`episodefile/${fileId}`, credentials, {
       method: "DELETE",
     })
   }
 
-  async getEpisodes(
-    credentials: ConnectionCredentials,
-    seriesId: number
-  ): Promise<any[]> {
-    return await this.servarrFetch<any[]>(
-      `episode?seriesId=${seriesId}`,
-      credentials
-    )
+  async getEpisodes(credentials: ConnectionCredentials, seriesId: number): Promise<any[]> {
+    return await this.servarrFetch<any[]>(`episode?seriesId=${seriesId}`, credentials)
   }
 
-  async getSeriesById(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<SonarrSeries> {
+  async getSeriesById(credentials: ConnectionCredentials, id: number): Promise<SonarrSeries> {
     return await this.servarrFetch<SonarrSeries>(`series/${id}`, credentials)
   }
 
-  async updateSeries(
-    credentials: ConnectionCredentials,
-    series: Partial<SonarrSeries> & { id: number }
-  ): Promise<SonarrSeries> {
-    return await this.servarrFetch<SonarrSeries>(
-      `series/${series.id}`,
-      credentials,
-      {
-        method: "PUT",
-        body: JSON.stringify(series),
-      }
-    )
+  async updateSeries(credentials: ConnectionCredentials, series: Partial<SonarrSeries> & { id: number }): Promise<SonarrSeries> {
+    return await this.servarrFetch<SonarrSeries>(`series/${series.id}`, credentials, {
+      method: "PUT",
+      body: JSON.stringify(series),
+    })
   }
 
-  async deleteSeries(
-    credentials: ConnectionCredentials,
-    id: number,
-    deleteFiles: boolean = false,
-    addImportListExclusion: boolean = false
-  ): Promise<unknown> {
-    return await this.servarrFetch(
-      `series/${id}?deleteFiles=${deleteFiles}&addImportListExclusion=${addImportListExclusion}`,
-      credentials,
-      { method: "DELETE" }
-    )
+  async deleteSeries(credentials: ConnectionCredentials, id: number, deleteFiles: boolean = false, addImportListExclusion: boolean = false): Promise<unknown> {
+    return await this.servarrFetch(`series/${id}?deleteFiles=${deleteFiles}&addImportListExclusion=${addImportListExclusion}`, credentials, { method: "DELETE" })
   }
 
-  async lookupSeries(
-    credentials: ConnectionCredentials,
-    term: string
-  ): Promise<SonarrSeries[]> {
-    return await this.servarrFetch<SonarrSeries[]>(
-      `series/lookup?term=${encodeURIComponent(term)}`,
-      credentials
-    )
+  async lookupSeries(credentials: ConnectionCredentials, term: string): Promise<SonarrSeries[]> {
+    return await this.servarrFetch<SonarrSeries[]>(`series/lookup?term=${encodeURIComponent(term)}`, credentials)
   }
 
   async getWantedMissing(
@@ -237,14 +170,10 @@ export class SonarrAdapter extends ServarrBaseAdapter {
     if (params.pageSize) query.set("pageSize", String(params.pageSize))
     if (params.sortKey) query.set("sortKey", params.sortKey)
     if (params.sortDirection) query.set("sortDirection", params.sortDirection)
-    if (params.monitored !== undefined)
-      query.set("monitored", String(params.monitored))
+    if (params.monitored !== undefined) query.set("monitored", String(params.monitored))
 
     const qs = query.toString()
-    return await this.servarrFetch(
-      `wanted/missing${qs ? `?${qs}` : ""}`,
-      credentials
-    )
+    return await this.servarrFetch(`wanted/missing${qs ? `?${qs}` : ""}`, credentials)
   }
 
   async getWantedCutoff(
@@ -262,31 +191,20 @@ export class SonarrAdapter extends ServarrBaseAdapter {
     if (params.pageSize) query.set("pageSize", String(params.pageSize))
     if (params.sortKey) query.set("sortKey", params.sortKey)
     if (params.sortDirection) query.set("sortDirection", params.sortDirection)
-    if (params.monitored !== undefined)
-      query.set("monitored", String(params.monitored))
+    if (params.monitored !== undefined) query.set("monitored", String(params.monitored))
 
     const qs = query.toString()
-    return await this.servarrFetch(
-      `wanted/cutoff${qs ? `?${qs}` : ""}`,
-      credentials
-    )
+    return await this.servarrFetch(`wanted/cutoff${qs ? `?${qs}` : ""}`, credentials)
   }
 
-  async updateEpisode(
-    credentials: ConnectionCredentials,
-    episode: { id: number; [key: string]: unknown }
-  ): Promise<any> {
+  async updateEpisode(credentials: ConnectionCredentials, episode: { id: number; [key: string]: unknown }): Promise<any> {
     return await this.servarrFetch(`episode/${episode.id}`, credentials, {
       method: "PUT",
       body: JSON.stringify(episode),
     })
   }
 
-  async setEpisodeMonitoring(
-    credentials: ConnectionCredentials,
-    episodeIds: number[],
-    monitored: boolean
-  ): Promise<any> {
+  async setEpisodeMonitoring(credentials: ConnectionCredentials, episodeIds: number[], monitored: boolean): Promise<any> {
     return await this.servarrFetch("episode/monitor", credentials, {
       method: "PUT",
       body: JSON.stringify({ episodeIds, monitored }),
@@ -302,21 +220,11 @@ export class SonarrAdapter extends ServarrBaseAdapter {
     return normalized === "host" ? "general" : normalized
   }
 
-  async getConfigSection(
-    credentials: ConnectionCredentials,
-    section: string
-  ): Promise<any> {
-    return await this.servarrFetch(
-      `settings/${this.mapSettingsSection(section)}`,
-      credentials
-    )
+  async getConfigSection(credentials: ConnectionCredentials, section: string): Promise<any> {
+    return await this.servarrFetch(`settings/${this.mapSettingsSection(section)}`, credentials)
   }
 
-  async updateConfigSection(
-    credentials: ConnectionCredentials,
-    section: string,
-    body: Record<string, unknown>
-  ): Promise<any> {
+  async updateConfigSection(credentials: ConnectionCredentials, section: string, body: Record<string, unknown>): Promise<any> {
     const mapped = this.mapSettingsSection(section)
     const id = body.id ? `/${body.id}` : ""
     return await this.servarrFetch(`settings/${mapped}${id}`, credentials, {
@@ -329,159 +237,94 @@ export class SonarrAdapter extends ServarrBaseAdapter {
     return await this.servarrFetch("settings/naming/examples", credentials)
   }
 
-  async getQualityDefinitions(
-    credentials: ConnectionCredentials
-  ): Promise<any[]> {
+  async getQualityDefinitions(credentials: ConnectionCredentials): Promise<any[]> {
     return await this.servarrFetch<any[]>("qualitydefinition", credentials)
   }
 
-  async updateQualityDefinition(
-    credentials: ConnectionCredentials,
-    id: number,
-    body: Record<string, unknown>
-  ): Promise<any> {
+  async updateQualityDefinition(credentials: ConnectionCredentials, id: number, body: Record<string, unknown>): Promise<any> {
     return await this.servarrFetch(`qualitydefinition/${id}`, credentials, {
       method: "PUT",
       body: JSON.stringify(body),
     })
   }
 
-  async bulkUpdateQualityDefinitions(
-    credentials: ConnectionCredentials,
-    definitions: Array<Record<string, unknown>>
-  ): Promise<any[]> {
+  async bulkUpdateQualityDefinitions(credentials: ConnectionCredentials, definitions: Array<Record<string, unknown>>): Promise<any[]> {
     return await this.servarrFetch<any[]>("qualitydefinition", credentials, {
       method: "PUT",
       body: JSON.stringify(definitions),
     })
   }
 
-  async importSeries(
-    credentials: ConnectionCredentials,
-    series: Array<Record<string, unknown>>
-  ): Promise<any[]> {
+  async importSeries(credentials: ConnectionCredentials, series: Array<Record<string, unknown>>): Promise<any[]> {
     return await this.servarrFetch<any[]>("series/import", credentials, {
       method: "POST",
       body: JSON.stringify(series),
     })
   }
 
-  async getSeriesFolder(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<any> {
+  async getSeriesFolder(credentials: ConnectionCredentials, id: number): Promise<any> {
     return await this.servarrFetch(`series/${id}/folder`, credentials)
   }
 
-  async updateSeriesSeason(
-    credentials: ConnectionCredentials,
-    seriesId: number,
-    body: Record<string, unknown>
-  ): Promise<any> {
+  async updateSeriesSeason(credentials: ConnectionCredentials, seriesId: number, body: Record<string, unknown>): Promise<any> {
     return await this.servarrFetch(`series/${seriesId}/season`, credentials, {
       method: "PUT",
       body: JSON.stringify(body),
     })
   }
 
-  async runSeasonPass(
-    credentials: ConnectionCredentials,
-    body: Record<string, unknown>
-  ): Promise<void> {
+  async runSeasonPass(credentials: ConnectionCredentials, body: Record<string, unknown>): Promise<void> {
     await this.servarrFetch("seasonpass", credentials, {
       method: "POST",
       body: JSON.stringify(body),
     })
   }
 
-  async getEpisodeById(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<any> {
+  async getEpisodeById(credentials: ConnectionCredentials, id: number): Promise<any> {
     return await this.servarrFetch(`episode/${id}`, credentials)
   }
 
-  async updateEpisodeFile(
-    credentials: ConnectionCredentials,
-    id: number,
-    body: Record<string, unknown>
-  ): Promise<any> {
+  async updateEpisodeFile(credentials: ConnectionCredentials, id: number, body: Record<string, unknown>): Promise<any> {
     return await this.servarrFetch(`episodefile/${id}`, credentials, {
       method: "PUT",
       body: JSON.stringify(body),
     })
   }
 
-  async bulkUpdateEpisodeFiles(
-    credentials: ConnectionCredentials,
-    episodeFiles: Array<Record<string, unknown>>
-  ): Promise<any[]> {
+  async bulkUpdateEpisodeFiles(credentials: ConnectionCredentials, episodeFiles: Array<Record<string, unknown>>): Promise<any[]> {
     return await this.servarrFetch<any[]>("episodefile/bulk", credentials, {
       method: "PUT",
       body: JSON.stringify(episodeFiles),
     })
   }
 
-  async bulkDeleteEpisodeFiles(
-    credentials: ConnectionCredentials,
-    episodeFileIds: number[]
-  ): Promise<void> {
+  async bulkDeleteEpisodeFiles(credentials: ConnectionCredentials, episodeFileIds: number[]): Promise<void> {
     await this.servarrFetch("episodefile/bulk", credentials, {
       method: "DELETE",
       body: JSON.stringify({ episodeFileIds }),
     })
   }
 
-  async getRenameBulkPreview(
-    credentials: ConnectionCredentials,
-    seriesIds: number[]
-  ): Promise<any[]> {
-    return await this.servarrFetch<any[]>(
-      `rename/bulk${buildServarrQuery({ seriesIds })}`,
-      credentials
-    )
+  async getRenameBulkPreview(credentials: ConnectionCredentials, seriesIds: number[]): Promise<any[]> {
+    return await this.servarrFetch<any[]>(`rename/bulk${buildServarrQuery({ seriesIds })}`, credentials)
   }
 
-  async getSeriesHistory(
-    credentials: ConnectionCredentials,
-    seriesId: number,
-    seasonNumber?: number,
-    eventType?: number | string
-  ): Promise<any[]> {
+  async getSeriesHistory(credentials: ConnectionCredentials, seriesId: number, seasonNumber?: number, eventType?: number | string): Promise<any[]> {
     if (seasonNumber !== undefined) {
-      return await this.servarrFetch<any[]>(
-        `history/season${buildServarrQuery({ seriesId, seasonNumber, eventType })}`,
-        credentials
-      )
+      return await this.servarrFetch<any[]>(`history/season${buildServarrQuery({ seriesId, seasonNumber, eventType })}`, credentials)
     }
-    return await this.servarrFetch<any[]>(
-      `history/series${buildServarrQuery({ seriesId, eventType })}`,
-      credentials
-    )
+    return await this.servarrFetch<any[]>(`history/series${buildServarrQuery({ seriesId, eventType })}`, credentials)
   }
 
-  async getEpisodeHistory(
-    credentials: ConnectionCredentials,
-    episodeId: number,
-    eventType?: number | string
-  ): Promise<any[]> {
-    return await this.servarrFetch<any[]>(
-      `history/episode${buildServarrQuery({ episodeId, eventType })}`,
-      credentials
-    )
+  async getEpisodeHistory(credentials: ConnectionCredentials, episodeId: number, eventType?: number | string): Promise<any[]> {
+    return await this.servarrFetch<any[]>(`history/episode${buildServarrQuery({ episodeId, eventType })}`, credentials)
   }
 
-  async getWantedMissingById(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<any> {
+  async getWantedMissingById(credentials: ConnectionCredentials, id: number): Promise<any> {
     return await this.servarrFetch(`wanted/missing/${id}`, credentials)
   }
 
-  async getWantedCutoffById(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<any> {
+  async getWantedCutoffById(credentials: ConnectionCredentials, id: number): Promise<any> {
     return await this.servarrFetch(`wanted/cutoff/${id}`, credentials)
   }
 
@@ -493,54 +336,34 @@ export class SonarrAdapter extends ServarrBaseAdapter {
     return await this.servarrFetch<any[]>("importlistexclusion", credentials)
   }
 
-  async createExclusion(
-    credentials: ConnectionCredentials,
-    body: Record<string, unknown>
-  ): Promise<any> {
+  async createExclusion(credentials: ConnectionCredentials, body: Record<string, unknown>): Promise<any> {
     return await this.servarrFetch("importlistexclusion", credentials, {
       method: "POST",
       body: JSON.stringify(body),
     })
   }
 
-  async updateExclusion(
-    credentials: ConnectionCredentials,
-    id: number,
-    body: Record<string, unknown>
-  ): Promise<any> {
+  async updateExclusion(credentials: ConnectionCredentials, id: number, body: Record<string, unknown>): Promise<any> {
     return await this.servarrFetch(`importlistexclusion/${id}`, credentials, {
       method: "PUT",
       body: JSON.stringify(body),
     })
   }
 
-  async deleteExclusion(
-    credentials: ConnectionCredentials,
-    id: number
-  ): Promise<void> {
+  async deleteExclusion(credentials: ConnectionCredentials, id: number): Promise<void> {
     await this.servarrFetch(`importlistexclusion/${id}`, credentials, {
       method: "DELETE",
     })
   }
 
-  async bulkDeleteExclusions(
-    credentials: ConnectionCredentials,
-    ids: number[]
-  ): Promise<void> {
+  async bulkDeleteExclusions(credentials: ConnectionCredentials, ids: number[]): Promise<void> {
     await this.servarrFetch("importlistexclusion/bulk", credentials, {
       method: "DELETE",
       body: JSON.stringify({ ids }),
     })
   }
 
-  async getMediaCover(
-    credentials: ConnectionCredentials,
-    seriesId: number,
-    filename: string
-  ): Promise<Response> {
-    return await this.servarrFetchRaw(
-      `mediacover/${seriesId}/${encodeURIComponent(filename)}`,
-      credentials
-    )
+  async getMediaCover(credentials: ConnectionCredentials, seriesId: number, filename: string): Promise<Response> {
+    return await this.servarrFetchRaw(`mediacover/${seriesId}/${encodeURIComponent(filename)}`, credentials)
   }
 }

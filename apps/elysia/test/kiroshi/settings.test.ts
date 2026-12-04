@@ -36,27 +36,11 @@ function setupPrismaMock() {
     },
   ]
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.update = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found")
     if (data.settings !== undefined) {
@@ -114,9 +98,7 @@ describe("Comprehensive Kiroshi Search Settings Test Suite", () => {
 
   describe("GET /kiroshi/settings", () => {
     it("fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/kiroshi/settings", { method: "GET" })
-      )
+      const res = await app.handle(new Request("http://localhost/kiroshi/settings", { method: "GET" }))
       expect(res.status).toBe(401)
     })
 

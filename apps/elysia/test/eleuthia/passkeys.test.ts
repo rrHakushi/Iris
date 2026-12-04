@@ -37,8 +37,7 @@ mock.module("@simplewebauthn/server", () => ({
 }))
 
 // Import controller after module mock is set up
-const { eleuthiaPasskeys } =
-  await import("../../src/apps/eleuthia/passkeys/passkeys.ctrl")
+const { eleuthiaPasskeys } = await import("../../src/apps/eleuthia/passkeys/passkeys.ctrl")
 
 // -----------------------------------------------------------------------------
 // In-Memory Database Mock for Passkeys and Users
@@ -94,15 +93,7 @@ function setupPrismaMock() {
 
   mockPasskeys = []
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where, include }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where, include }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) return null
     if (include?.passkeys) {
@@ -114,57 +105,25 @@ function setupPrismaMock() {
     return { ...user }
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.update = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found")
     if (data.backupCodes !== undefined) user.backupCodes = data.backupCodes
     return { ...user }
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passkey!.count = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passkey!.count = async ({ where }) => {
     return mockPasskeys.filter((pk) => pk.userId === where.userId).length
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passkey!.findMany = async ({ where, skip = 0, take = 10 }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passkey!.findMany = async ({ where, skip = 0, take = 10 }) => {
     return mockPasskeys
       .filter((pk) => pk.userId === where.userId)
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .slice(skip, skip + take)
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passkey!.findFirst = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passkey!.findFirst = async ({ where }) => {
     return (
       mockPasskeys.find((pk) => {
         if (where.id && pk.id !== where.id) return false
@@ -174,15 +133,7 @@ function setupPrismaMock() {
     )
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passkey!.create = async ({ data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passkey!.create = async ({ data }) => {
     const newPk: MockPasskey = {
       id: data.id,
       publicKey: data.publicKey,
@@ -196,15 +147,7 @@ function setupPrismaMock() {
     return newPk
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).passkey!.delete = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).passkey!.delete = async ({ where }) => {
     const idx = mockPasskeys.findIndex((pk) => pk.id === where.id)
     if (idx === -1) throw new Error("Passkey not found")
     const [deleted] = mockPasskeys.splice(idx, 1)
@@ -317,13 +260,10 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
 
       // Page 2: 5 items
       const res2 = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys?page=2&limit=10",
-          {
-            method: "GET",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys?page=2&limit=10", {
+          method: "GET",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res2.status).toBe(200)
       const data2 = await res2.json()
@@ -376,12 +316,9 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
 
     it("fails (422) on invalid pagination query parameters", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys?page=0",
-          {
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys?page=0", {
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(422)
     })
@@ -446,9 +383,7 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.excludeCredentials).toBeDefined()
-      expect(
-        data.excludeCredentials.some((c) => c.id === "existing-cred-id-abc")
-      ).toBe(true)
+      expect(data.excludeCredentials.some((c) => c.id === "existing-cred-id-abc")).toBe(true)
     })
   })
 
@@ -458,33 +393,27 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
   describe("POST /eleuthia/auth/twofactor/passkeys/verify", () => {
     it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/verify",
-          {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              passkeyResponse: { id: "x", rawId: "x", response: {} },
-            }),
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/verify", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            passkeyResponse: { id: "x", rawId: "x", response: {} },
+          }),
+        })
       )
       expect(res.status).toBe(401)
     })
 
     it("fails (422) on malformed request body", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
-            },
-            body: JSON.stringify({ name: "Incomplete" }),
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({ name: "Incomplete" }),
+        })
       )
       expect(res.status).toBe(422)
     })
@@ -494,24 +423,21 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
       await cache.del("auth:passkey-reg:user-alice-123")
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({
+            passkeyResponse: {
+              id: "cred-123",
+              rawId: "cred-123",
+              response: { attestationObject: "x", clientDataJSON: "y" },
             },
-            body: JSON.stringify({
-              passkeyResponse: {
-                id: "cred-123",
-                rawId: "cred-123",
-                response: { attestationObject: "x", clientDataJSON: "y" },
-              },
-              name: "My New Key",
-            }),
-          }
-        )
+            name: "My New Key",
+          }),
+        })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
@@ -521,28 +447,23 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
 
     it("fails (400) when WebAuthn verification fails or throws error", async () => {
       await cache.set("auth:passkey-reg:user-alice-123", "saved-challenge", 300)
-      mockVerifyResult = new Error(
-        "Attestation verification failed: signature invalid"
-      )
+      mockVerifyResult = new Error("Attestation verification failed: signature invalid")
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({
+            passkeyResponse: {
+              id: "cred-123",
+              rawId: "cred-123",
+              response: { attestationObject: "x", clientDataJSON: "y" },
             },
-            body: JSON.stringify({
-              passkeyResponse: {
-                id: "cred-123",
-                rawId: "cred-123",
-                response: { attestationObject: "x", clientDataJSON: "y" },
-              },
-            }),
-          }
-        )
+          }),
+        })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
@@ -555,23 +476,20 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
       mockVerifyResult = { verified: false }
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({
+            passkeyResponse: {
+              id: "cred-123",
+              rawId: "cred-123",
+              response: { attestationObject: "x", clientDataJSON: "y" },
             },
-            body: JSON.stringify({
-              passkeyResponse: {
-                id: "cred-123",
-                rawId: "cred-123",
-                response: { attestationObject: "x", clientDataJSON: "y" },
-              },
-            }),
-          }
-        )
+          }),
+        })
       )
       expect(res.status).toBe(400)
       const data = await res.json()
@@ -579,11 +497,7 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
     })
 
     it("successfully registers first passkey and issues initial backup codes", async () => {
-      await cache.set(
-        "auth:passkey-reg:user-alice-123",
-        "active-challenge",
-        300
-      )
+      await cache.set("auth:passkey-reg:user-alice-123", "active-challenge", 300)
       mockVerifyResult = {
         verified: true,
         registrationInfo: {
@@ -597,24 +511,21 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
       }
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${aliceToken}`,
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${aliceToken}`,
+          },
+          body: JSON.stringify({
+            passkeyResponse: {
+              id: "cred-alice-touchid",
+              rawId: "cred-alice-touchid",
+              response: { attestationObject: "x", clientDataJSON: "y" },
             },
-            body: JSON.stringify({
-              passkeyResponse: {
-                id: "cred-alice-touchid",
-                rawId: "cred-alice-touchid",
-                response: { attestationObject: "x", clientDataJSON: "y" },
-              },
-              name: "MacBook TouchID",
-            }),
-          }
-        )
+            name: "MacBook TouchID",
+          }),
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -644,11 +555,7 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
       const bobUser = mockUsers.find((u) => u.id === "user-bob-456")!
       bobUser.backupCodes = ["existing-hash-1", "existing-hash-2"]
 
-      await cache.set(
-        "auth:passkey-reg:user-bob-456",
-        "active-challenge-bob",
-        300
-      )
+      await cache.set("auth:passkey-reg:user-bob-456", "active-challenge-bob", 300)
       mockVerifyResult = {
         verified: true,
         registrationInfo: {
@@ -662,24 +569,21 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
       }
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/verify",
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: `Bearer ${bobToken}`,
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/verify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${bobToken}`,
+          },
+          body: JSON.stringify({
+            passkeyResponse: {
+              id: "cred-bob-yubikey",
+              rawId: "cred-bob-yubikey",
+              response: { attestationObject: "x", clientDataJSON: "y" },
             },
-            body: JSON.stringify({
-              passkeyResponse: {
-                id: "cred-bob-yubikey",
-                rawId: "cred-bob-yubikey",
-                response: { attestationObject: "x", clientDataJSON: "y" },
-              },
-              name: "YubiKey 5C",
-            }),
-          }
-        )
+            name: "YubiKey 5C",
+          }),
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -695,25 +599,19 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
   describe("DELETE /eleuthia/auth/twofactor/passkeys/:passkeyId", () => {
     it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/pk-123",
-          {
-            method: "DELETE",
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/pk-123", {
+          method: "DELETE",
+        })
       )
       expect(res.status).toBe(401)
     })
 
     it("fails (404) when passkey does not exist", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/nonexistent-pk",
-          {
-            method: "DELETE",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/nonexistent-pk", {
+          method: "DELETE",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(404)
       const data = await res.json()
@@ -733,13 +631,10 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
 
       // Alice attempts to delete Bob's key
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/pk-bob-private",
-          {
-            method: "DELETE",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/pk-bob-private", {
+          method: "DELETE",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(404)
       expect(mockPasskeys.length).toBe(1) // Still present
@@ -760,13 +655,10 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/pk-alice-only",
-          {
-            method: "DELETE",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/pk-alice-only", {
+          method: "DELETE",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -794,13 +686,10 @@ describe("Comprehensive Eleuthia Passkeys Test Suite", () => {
       })
 
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/twofactor/passkeys/pk-alice-totp-active",
-          {
-            method: "DELETE",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/twofactor/passkeys/pk-alice-totp-active", {
+          method: "DELETE",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       expect(mockPasskeys.length).toBe(0)

@@ -8,21 +8,8 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Tooltip, TooltipTrigger } from "@workspace/ui/components/tooltip"
-import {
-  IconUsers,
-  IconSearch,
-  IconEyeOff,
-  IconArrowRight,
-  IconPencil,
-  IconX,
-  IconUserHeart,
-} from "@tabler/icons-react"
-import {
-  getDisplayNameStyleCss,
-  getDisplayNameEffectClasses,
-  getBadgeById,
-  getProfileCustomization,
-} from "@NamelessLiberty/shared"
+import { IconUsers, IconSearch, IconEyeOff, IconArrowRight, IconPencil, IconX, IconUserHeart } from "@tabler/icons-react"
+import { getDisplayNameStyleCss, getDisplayNameEffectClasses, getBadgeById, getProfileCustomization } from "@NamelessLiberty/shared"
 import { renderBadgeIcon } from "@/components/navigation/settings-tabs/account/profile/badge-showcase-card"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -46,10 +33,7 @@ interface FriendCardItem {
   }
 }
 
-const friendsClientCache = new Map<
-  string,
-  { friends: FriendCardItem[]; timestamp: number }
->()
+const friendsClientCache = new Map<string, { friends: FriendCardItem[]; timestamp: number }>()
 const friendsInFlightRequests = new Map<string, Promise<any>>()
 const FRIENDS_CACHE_TTL_MS = 60 * 1000 // 1 minute
 
@@ -61,20 +45,12 @@ export function invalidateFriendsCache(key?: string) {
   }
 }
 
-export function ProfileFriendsTab({
-  username,
-  userId,
-  isOwner,
-}: ProfileFriendsTabProps): React.JSX.Element {
+export function ProfileFriendsTab({ username, userId, isOwner }: ProfileFriendsTabProps): React.JSX.Element {
   const cacheKey = userId || username
   const cached = friendsClientCache.get(cacheKey)
-  const isFresh = Boolean(
-    cached && Date.now() - cached.timestamp < FRIENDS_CACHE_TTL_MS
-  )
+  const isFresh = Boolean(cached && Date.now() - cached.timestamp < FRIENDS_CACHE_TTL_MS)
 
-  const [friends, setFriends] = useState<FriendCardItem[]>(() =>
-    isFresh && cached ? cached.friends : []
-  )
+  const [friends, setFriends] = useState<FriendCardItem[]>(() => (isFresh && cached ? cached.friends : []))
   const [isLoading, setIsLoading] = useState(!isFresh)
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -93,8 +69,7 @@ export function ProfileFriendsTab({
           try {
             const res = await inFlight
             if (!res.error && res.data?.success) {
-              const rawFriends =
-                (res.data as any).friends || (res.data as any).data || []
+              const rawFriends = (res.data as any).friends || (res.data as any).data || []
               const list: FriendCardItem[] = rawFriends.map((f: any) => ({
                 id: f.friendId || f.id,
                 friendId: f.friendId || f.id,
@@ -121,11 +96,7 @@ export function ProfileFriendsTab({
       setIsLoading(true)
 
       const promise = (async () => {
-        return userId
-          ? await elysia.eleuthia
-              .users({ userId })
-              .friends.get({ query: { limit: 50 } })
-          : await elysia.eleuthia.friends.get({ query: { limit: 50 } })
+        return userId ? await elysia.eleuthia.users({ userId }).friends.get({ query: { limit: 50 } }) : await elysia.eleuthia.friends.get({ query: { limit: 50 } })
       })().finally(() => {
         friendsInFlightRequests.delete(cacheKey)
       })
@@ -136,8 +107,7 @@ export function ProfileFriendsTab({
         const res = await promise
 
         if (!res.error && res.data?.success) {
-          const rawFriends =
-            (res.data as any).friends || (res.data as any).data || []
+          const rawFriends = (res.data as any).friends || (res.data as any).data || []
           const list: FriendCardItem[] = rawFriends.map((f: any) => ({
             id: f.friendId || f.id,
             friendId: f.friendId || f.id,
@@ -175,13 +145,7 @@ export function ProfileFriendsTab({
   const filteredFriends = useMemo(() => {
     if (!searchQuery.trim()) return friends
     const q = searchQuery.toLowerCase()
-    return friends.filter(
-      (f) =>
-        f.user.username.toLowerCase().includes(q) ||
-        (f.nickname && f.nickname.toLowerCase().includes(q)) ||
-        (f.user.customization?.displayName &&
-          String(f.user.customization.displayName).toLowerCase().includes(q))
-    )
+    return friends.filter((f) => f.user.username.toLowerCase().includes(q) || (f.nickname && f.nickname.toLowerCase().includes(q)) || (f.user.customization?.displayName && String(f.user.customization.displayName).toLowerCase().includes(q)))
   }, [friends, searchQuery])
 
   return (
@@ -190,13 +154,8 @@ export function ProfileFriendsTab({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <IconUsers className="size-5 text-primary" />
-          <h3 className="font-heading text-lg font-bold text-foreground">
-            {isOwner ? "My Friends" : `@${username}'s Friends`}
-          </h3>
-          <Badge
-            variant="outline"
-            className="h-5 rounded-full border-border/70 bg-muted/40 px-2 text-[10px] font-bold"
-          >
+          <h3 className="font-heading text-lg font-bold text-foreground">{isOwner ? "My Friends" : `@${username}'s Friends`}</h3>
+          <Badge variant="outline" className="h-5 rounded-full border-border/70 bg-muted/40 px-2 text-[10px] font-bold">
             {friends.length}
           </Badge>
         </div>
@@ -205,20 +164,9 @@ export function ProfileFriendsTab({
         {friends.length > 0 && (
           <div className="relative w-full sm:w-64">
             <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="text"
-              aria-label="Search friends"
-              placeholder="Search friends..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8.5 rounded-xl bg-background/80 ps-8 text-xs"
-            />
+            <Input type="text" aria-label="Search friends" placeholder="Search friends..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8.5 rounded-xl bg-background/80 ps-8 text-xs" />
             {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
+              <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                 <IconX className="size-3.5" />
               </button>
             )}
@@ -230,22 +178,13 @@ export function ProfileFriendsTab({
       {isLoading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
-            <div
-              key={i}
-              className="h-44 animate-pulse rounded-2xl border border-border/40 bg-card/40"
-            />
+            <div key={i} className="h-44 animate-pulse rounded-2xl border border-border/40 bg-card/40" />
           ))}
         </div>
       ) : filteredFriends.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-card/20 py-16 text-center">
           <IconUserHeart className="size-10 text-muted-foreground/40" />
-          <h4 className="font-heading text-sm font-bold text-foreground">
-            {searchQuery
-              ? "No friends match your search"
-              : isOwner
-                ? "You haven't added any friends yet"
-                : `@${username} has no public friends`}
-          </h4>
+          <h4 className="font-heading text-sm font-bold text-foreground">{searchQuery ? "No friends match your search" : isOwner ? "You haven't added any friends yet" : `@${username} has no public friends`}</h4>
           <p className="max-w-sm text-xs text-muted-foreground">
             {searchQuery
               ? "Try searching with a different username or display name."
@@ -261,9 +200,7 @@ export function ProfileFriendsTab({
             const nameToShow = profile.displayName || f.user.username
             const initial = nameToShow.charAt(0).toUpperCase()
             const nameStyle = getDisplayNameStyleCss(profile.displayNameStyle)
-            const nameEffect = getDisplayNameEffectClasses(
-              profile.displayNameStyle?.effect
-            )
+            const nameEffect = getDisplayNameEffectClasses(profile.displayNameStyle?.effect)
 
             const accentColor = profile.accentColor
             const cardAccentStyles = accentColor
@@ -274,32 +211,15 @@ export function ProfileFriendsTab({
               : undefined
 
             return (
-              <div
-                key={f.id}
-                style={cardAccentStyles}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/60 shadow-xs transition-all hover:border-primary/40 hover:bg-card hover:shadow-md"
-              >
+              <div key={f.id} style={cardAccentStyles} className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/60 shadow-xs transition-all hover:border-primary/40 hover:bg-card hover:shadow-md">
                 {/* Banner */}
                 <div
                   className="relative h-20 w-full overflow-hidden bg-muted/40"
                   style={{
-                    background: profile.bannerUrl
-                      ? undefined
-                      : accentColor
-                        ? `linear-gradient(135deg, ${accentColor}30 0%, var(--card) 100%)`
-                        : undefined,
+                    background: profile.bannerUrl ? undefined : accentColor ? `linear-gradient(135deg, ${accentColor}30 0%, var(--card) 100%)` : undefined,
                   }}
                 >
-                  {profile.bannerUrl && (
-                    <Image
-                      src={profile.bannerUrl}
-                      alt="Banner"
-                      fill
-                      sizes="320px"
-                      unoptimized
-                      className="object-cover opacity-80 transition-transform duration-300 group-hover:scale-105"
-                    />
-                  )}
+                  {profile.bannerUrl && <Image src={profile.bannerUrl} alt="Banner" fill sizes="320px" unoptimized className="object-cover opacity-80 transition-transform duration-300 group-hover:scale-105" />}
                   <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
 
                   {/* Private badge if isOwner */}
@@ -323,18 +243,9 @@ export function ProfileFriendsTab({
                     <div className="relative size-14 shrink-0">
                       <div className="relative size-full overflow-hidden rounded-full border-2 border-background bg-card shadow-md">
                         {profile.avatarUrl ? (
-                          <Image
-                            src={profile.avatarUrl}
-                            alt={nameToShow}
-                            fill
-                            sizes="56px"
-                            unoptimized
-                            className="size-full object-cover"
-                          />
+                          <Image src={profile.avatarUrl} alt={nameToShow} fill sizes="56px" unoptimized className="size-full object-cover" />
                         ) : (
-                          <div className="flex size-full items-center justify-center bg-primary/15 font-heading text-sm font-black text-primary uppercase select-none">
-                            {initial}
-                          </div>
+                          <div className="flex size-full items-center justify-center bg-primary/15 font-heading text-sm font-black text-primary uppercase select-none">{initial}</div>
                         )}
                       </div>
                       {profile.avatarFrame && (
@@ -347,22 +258,12 @@ export function ProfileFriendsTab({
                             left: "-15%",
                           }}
                         >
-                          <Image
-                            src={profile.avatarFrame}
-                            alt="Avatar Frame"
-                            fill
-                            sizes="72px"
-                            unoptimized
-                            className="size-full object-contain"
-                          />
+                          <Image src={profile.avatarFrame} alt="Avatar Frame" fill sizes="72px" unoptimized className="size-full object-contain" />
                         </div>
                       )}
                     </div>
 
-                    <Link
-                      href={`/eleuthia/users/${f.user.id}`}
-                      className="mb-1 flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                    >
+                    <Link href={`/eleuthia/users/${f.user.id}`} className="mb-1 flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
                       <span>Profile</span>
                       <IconArrowRight className="size-3" />
                     </Link>
@@ -371,20 +272,11 @@ export function ProfileFriendsTab({
                   {/* Name + Username */}
                   <div className="mt-2 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <h4
-                        className={cn(
-                          "max-w-[170px] truncate font-heading text-sm font-bold",
-                          nameEffect
-                        )}
-                        style={nameStyle}
-                      >
+                      <h4 className={cn("max-w-[170px] truncate font-heading text-sm font-bold", nameEffect)} style={nameStyle}>
                         {nameToShow}
                       </h4>
                       {profile.pronouns && (
-                        <Badge
-                          variant="secondary"
-                          className="h-4 px-1 py-0 text-[9px] font-medium"
-                        >
+                        <Badge variant="secondary" className="h-4 px-1 py-0 text-[9px] font-medium">
                           {profile.pronouns}
                         </Badge>
                       )}
@@ -396,53 +288,43 @@ export function ProfileFriendsTab({
 
                     {isOwner && f.nickname && (
                       <div className="flex items-center gap-1 pt-0.5">
-                        <Badge
-                          variant="outline"
-                          className="h-4.5 gap-1 border-primary/30 bg-primary/10 px-1.5 text-[10px] font-semibold text-primary"
-                        >
+                        <Badge variant="outline" className="h-4.5 gap-1 border-primary/30 bg-primary/10 px-1.5 text-[10px] font-semibold text-primary">
                           <IconPencil className="size-2.5" />
                           <span>{f.nickname}</span>
                         </Badge>
                       </div>
                     )}
 
-                    {profile.statusText && (
-                      <p className="line-clamp-1 pt-1 text-[11px] text-muted-foreground italic">
-                        &ldquo;{profile.statusText}&rdquo;
-                      </p>
-                    )}
+                    {profile.statusText && <p className="line-clamp-1 pt-1 text-[11px] text-muted-foreground italic">&ldquo;{profile.statusText}&rdquo;</p>}
                   </div>
 
                   {/* Badges Strip */}
-                  {profile.showcaseBadgeIds &&
-                    profile.showcaseBadgeIds.length > 0 && (
-                      <div className="mt-auto flex items-center gap-1 pt-3">
-                        {profile.showcaseBadgeIds.slice(0, 5).map((id) => {
-                          const badge = getBadgeById(id)
-                          if (!badge) return null
-                          return (
-                            <TooltipTrigger key={badge.id} delay={150}>
-                              <button
-                                type="button"
-                                tabIndex={0}
-                                aria-label={badge.name}
-                                className="flex size-5.5 cursor-help items-center justify-center rounded-lg border bg-card/80 p-0.5"
-                                style={{
-                                  borderColor: `${badge.color}50`,
-                                  backgroundColor: `${badge.color}15`,
-                                  color: badge.color,
-                                }}
-                              >
-                                {renderBadgeIcon(badge.icon, "size-3")}
-                              </button>
-                              <Tooltip className="rounded-lg border border-border/60 bg-popover px-2 py-1 text-[10px] shadow-md">
-                                {badge.name}
-                              </Tooltip>
-                            </TooltipTrigger>
-                          )
-                        })}
-                      </div>
-                    )}
+                  {profile.showcaseBadgeIds && profile.showcaseBadgeIds.length > 0 && (
+                    <div className="mt-auto flex items-center gap-1 pt-3">
+                      {profile.showcaseBadgeIds.slice(0, 5).map((id) => {
+                        const badge = getBadgeById(id)
+                        if (!badge) return null
+                        return (
+                          <TooltipTrigger key={badge.id} delay={150}>
+                            <button
+                              type="button"
+                              tabIndex={0}
+                              aria-label={badge.name}
+                              className="flex size-5.5 cursor-help items-center justify-center rounded-lg border bg-card/80 p-0.5"
+                              style={{
+                                borderColor: `${badge.color}50`,
+                                backgroundColor: `${badge.color}15`,
+                                color: badge.color,
+                              }}
+                            >
+                              {renderBadgeIcon(badge.icon, "size-3")}
+                            </button>
+                            <Tooltip className="rounded-lg border border-border/60 bg-popover px-2 py-1 text-[10px] shadow-md">{badge.name}</Tooltip>
+                          </TooltipTrigger>
+                        )
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             )

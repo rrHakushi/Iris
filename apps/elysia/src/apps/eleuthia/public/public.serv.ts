@@ -52,12 +52,7 @@ export class PublicAssetsServ extends BaseService {
     }
 
     // Step 2: Reject directory traversal, null bytes, or rooted paths.
-    if (
-      decoded.includes("..") ||
-      decoded.includes("\0") ||
-      decoded.startsWith("/") ||
-      decoded.startsWith("\\")
-    ) {
+    if (decoded.includes("..") || decoded.includes("\0") || decoded.startsWith("/") || decoded.startsWith("\\")) {
       throw new BadRequest("Invalid asset path: directory traversal prohibited")
     }
 
@@ -76,18 +71,14 @@ export class PublicAssetsServ extends BaseService {
       throw new NotFound(`File Not Found: ${sanitizedKey}`)
     }
 
-    const stream = asset.body?.transformToWebStream
-      ? asset.body.transformToWebStream()
-      : (asset.body as BodyInit)
+    const stream = asset.body?.transformToWebStream ? asset.body.transformToWebStream() : (asset.body as BodyInit)
 
     return new Response(stream, {
       status: HTTP_STATUS.OK,
       headers: {
         "Content-Type": asset.contentType || this.getContentType(sanitizedKey),
         "Cache-Control": "public, max-age=31536000, immutable",
-        ...(asset.contentLength
-          ? { "Content-Length": String(asset.contentLength) }
-          : {}),
+        ...(asset.contentLength ? { "Content-Length": String(asset.contentLength) } : {}),
       },
     })
   }

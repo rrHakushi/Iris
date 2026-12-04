@@ -14,10 +14,7 @@ afterEach(() => {
   globalThis.fetch = originalFetch
 })
 
-function mockJsonFetch(
-  captured: Array<{ url: string; init?: RequestInit }>,
-  payload: unknown = []
-) {
+function mockJsonFetch(captured: Array<{ url: string; init?: RequestInit }>, payload: unknown = []) {
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     captured.push({ url: String(input), init })
     return new Response(JSON.stringify(payload), {

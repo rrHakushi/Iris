@@ -10,38 +10,15 @@ semi = false
 singleQuote = false
 tabWidth = 2
 trailingComma = "es5"
-printWidth = 80
-ignorePatterns = [
-  "dist/",
-  "node_modules/",
-  ".next/",
-  ".turbo/",
-  "coverage/",
-  "pnpm-lock.yaml",
-  ".pnpm-store/",
-  "releases/",
-  "Docs/",
-  "apps/elysia-old/",
-  ".agents/",
-  ".vscode/",
-]
+printWidth = 240
+ignorePatterns = ["dist/", "node_modules/", ".next/", ".turbo/", "coverage/", "pnpm-lock.yaml", ".pnpm-store/", "releases/", "Docs/", "apps/elysia-old/", ".agents/", ".vscode/"]
 
 [fmt.sortTailwindcss]
 stylesheet = "packages/ui/src/styles/globals.css"
 functions = ["cn", "cva"]
 
 [lint]
-ignorePatterns = [
-  "dist/**",
-  ".next/**",
-  "**/.turbo/**",
-  "**/coverage/**",
-  "Docs/**",
-  "releases/**",
-  "apps/elysia-old/**",
-  ".agents/**",
-  ".vscode/**",
-]
+ignorePatterns = ["dist/**", ".next/**", "**/.turbo/**", "**/coverage/**", "Docs/**", "releases/**", "apps/elysia-old/**", ".agents/**", ".vscode/**"]
 
 [lint.rules]
 # Core ESLint rules
@@ -57,10 +34,7 @@ ignorePatterns = [
 "grouped-accessor-pairs" = "error"
 "logical-assignment-operators" = "error"
 "max-classes-per-file" = ["warn", 1]
-"max-lines-per-function" = [
-  "warn",
-  { max = 100, skipBlankLines = true, skipComments = true },
-]
+"max-lines-per-function" = ["warn", { max = 100, skipBlankLines = true, skipComments = true }]
 "new-cap" = ["error", { capIsNewExceptionPattern = "^t\\." }]
 "no-alert" = "error"
 "no-array-constructor" = "error"
@@ -75,10 +49,7 @@ ignorePatterns = [
 "no-invalid-regexp" = "error"
 "no-invalid-this" = "error"
 "no-lone-blocks" = "error"
-"no-magic-numbers" = [
-  "warn",
-  { ignore = [-1, 0, 1, 2], ignoreArrayIndexes = true },
-]
+"no-magic-numbers" = ["warn", { ignore = [-1, 0, 1, 2], ignoreArrayIndexes = true }]
 "no-multi-assign" = "error"
 "no-multi-str" = "error"
 "no-var" = "error"
@@ -86,10 +57,7 @@ ignorePatterns = [
 
 # TypeScript rules
 "@typescript-eslint/no-explicit-any" = "error"
-"@typescript-eslint/no-unused-vars" = [
-  "error",
-  { argsIgnorePattern = "^_", varsIgnorePattern = "^_" },
-]
+"@typescript-eslint/no-unused-vars" = ["error", { argsIgnorePattern = "^_", varsIgnorePattern = "^_" }]
 
 # React & JSX Accessibility rules
 "jsx-a11y/alt-text" = "error"

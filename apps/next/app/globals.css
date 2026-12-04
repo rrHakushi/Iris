@@ -89,42 +89,24 @@ html.tauri-mobile body {
 
 html:is(.tauri-shell, .tauri-mobile) [data-slot="sidebar-container"] {
   top: var(--tauri-top-inset) !important;
-  height: calc(
-    100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset)
-  ) !important;
+  height: calc(100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset)) !important;
 }
 
-html:is(.tauri-shell, .tauri-mobile)
-  [data-slot="sheet-content"]:is(
-    [data-side="left"],
-    [data-side="right"],
-    [data-side="top"]
-  ) {
+html:is(.tauri-shell, .tauri-mobile) [data-slot="sheet-content"]:is([data-side="left"], [data-side="right"], [data-side="top"]) {
   top: var(--tauri-top-inset) !important;
-  height: calc(
-    100% - var(--tauri-top-inset) - var(--tauri-bottom-inset)
-  ) !important;
+  height: calc(100% - var(--tauri-top-inset) - var(--tauri-bottom-inset)) !important;
 }
 
-html:is(.tauri-shell, .tauri-mobile)
-  [data-slot="sheet-content"][data-side="bottom"] {
+html:is(.tauri-shell, .tauri-mobile) [data-slot="sheet-content"][data-side="bottom"] {
   bottom: var(--tauri-bottom-inset) !important;
-  max-height: calc(
-    100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset)
-  ) !important;
+  max-height: calc(100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset)) !important;
 }
 
-html:is(.tauri-shell, .tauri-mobile)
-  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
-  max-height: calc(
-    100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset) - 2rem
-  ) !important;
+html:is(.tauri-shell, .tauri-mobile) :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  max-height: calc(100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset) - 2rem) !important;
 }
 
-html:is(.tauri-shell, .tauri-mobile)
-  :is([data-slot="drawer-content"], [data-slot="drawer-popup"]) {
-  max-height: calc(
-    100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset)
-  ) !important;
+html:is(.tauri-shell, .tauri-mobile) :is([data-slot="drawer-content"], [data-slot="drawer-popup"]) {
+  max-height: calc(100svh - var(--tauri-top-inset) - var(--tauri-bottom-inset)) !important;
   padding-bottom: var(--tauri-bottom-inset);
 }

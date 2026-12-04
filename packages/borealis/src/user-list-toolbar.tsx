@@ -1,40 +1,17 @@
 "use client"
 
 import React from "react"
-import {
-  IconSearch,
-  IconX,
-  IconSortAscending,
-  IconSortDescending,
-  IconChevronDown,
-  IconLoader2,
-  IconFilter,
-} from "@tabler/icons-react"
+import { IconSearch, IconX, IconSortAscending, IconSortDescending, IconChevronDown, IconLoader2, IconFilter } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  DropdownMenu,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
-import {
-  type UserListFilterState,
-  DEFAULT_USER_LIST_FILTER_STATE,
-  countActiveFilters,
-} from "./user-list-filter-sheet"
+import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
+import { type UserListFilterState, DEFAULT_USER_LIST_FILTER_STATE, countActiveFilters } from "./user-list-filter-sheet"
 
 export type ListViewTab = "list" | "comments" | "stats" | "activity"
-export type SortByOption =
-  | "updatedAt"
-  | "score"
-  | "title"
-  | "progress"
-  | "addedAt"
-  | "createdAt"
-  | "priority"
+export type SortByOption = "updatedAt" | "score" | "title" | "progress" | "addedAt" | "createdAt" | "priority"
 export type SortOrderOption = "asc" | "desc"
 
 export interface UserListToolbarProps {
@@ -83,12 +60,9 @@ export function UserListToolbar({
 }: UserListToolbarProps): React.JSX.Element {
   const activeFilterCount = countActiveFilters(filters)
 
-  const currentSortLabel =
-    SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Last Updated"
+  const currentSortLabel = SORT_OPTIONS.find((s) => s.value === sortBy)?.label || "Last Updated"
 
-  const handleClearSingleFilter = (
-    remover: (prev: UserListFilterState) => UserListFilterState
-  ) => {
+  const handleClearSingleFilter = (remover: (prev: UserListFilterState) => UserListFilterState) => {
     onFiltersChange(remover(filters))
   }
 
@@ -97,12 +71,7 @@ export function UserListToolbar({
   }
 
   return (
-    <div
-      className={cn(
-        "border-frost bg-frost/70 flex flex-col gap-2.5 rounded-2xl border p-2.5 text-zinc-100 shadow-xl backdrop-blur-2xl transition-all",
-        className
-      )}
-    >
+    <div className={cn("border-frost bg-frost/70 flex flex-col gap-2.5 rounded-2xl border p-2.5 text-zinc-100 shadow-xl backdrop-blur-2xl transition-all", className)}>
       {/* 1. Main Controls Row */}
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
         {/* Left: Search input */}
@@ -120,13 +89,7 @@ export function UserListToolbar({
             className="border-frost h-8.5 w-full rounded-2xl border bg-zinc-900/60 ps-9 pe-8 text-xs text-zinc-100 backdrop-blur-md placeholder:text-zinc-500 focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
           />
           {searchQuery && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onPress={() => onSearchChange("")}
-              aria-label="Clear search"
-              className="absolute end-2 top-1/2 z-10 size-5.5 -translate-y-1/2 rounded-full text-zinc-400 hover:text-white"
-            >
+            <Button variant="ghost" size="icon-xs" onPress={() => onSearchChange("")} aria-label="Clear search" className="absolute end-2 top-1/2 z-10 size-5.5 -translate-y-1/2 rounded-full text-zinc-400 hover:text-white">
               <IconX className="size-3.5" />
             </Button>
           )}
@@ -137,15 +100,8 @@ export function UserListToolbar({
           {action}
 
           {/* View Switcher: List | Comments | Stats | Activity */}
-          <Tabs
-            selectedKey={activeTab}
-            onSelectionChange={(key) => onTabChange(String(key) as ListViewTab)}
-            className="shrink-0 gap-0"
-          >
-            <TabsList
-              aria-label="View Switcher"
-              className="border-frost bg-frost/80 h-8 gap-0.5 rounded-full border p-0.5 backdrop-blur-md"
-            >
+          <Tabs selectedKey={activeTab} onSelectionChange={(key) => onTabChange(String(key) as ListViewTab)} className="shrink-0 gap-0">
+            <TabsList aria-label="View Switcher" className="border-frost bg-frost/80 h-8 gap-0.5 rounded-full border p-0.5 backdrop-blur-md">
               <TabsTrigger
                 id="list"
                 className="rounded-full px-3 py-1 text-xs font-semibold tracking-wider text-zinc-400 uppercase transition-all hover:text-zinc-100 data-selected:bg-zinc-800/90 data-selected:text-white data-selected:shadow-xs"
@@ -175,37 +131,24 @@ export function UserListToolbar({
 
           {/* Sort Dropdown */}
           <DropdownMenuTrigger>
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-frost bg-frost/80 h-8 gap-1.5 rounded-2xl px-3 text-xs text-zinc-200 backdrop-blur-md hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
-            >
-              <span className="font-mono text-[11px] text-zinc-400 uppercase">
-                Sort:
-              </span>
+            <Button variant="outline" size="sm" className="border-frost bg-frost/80 h-8 gap-1.5 rounded-2xl px-3 text-xs text-zinc-200 backdrop-blur-md hover:border-zinc-500 hover:bg-zinc-800 hover:text-white">
+              <span className="font-mono text-[11px] text-zinc-400 uppercase">Sort:</span>
               <span>{currentSortLabel}</span>
               <IconChevronDown className="size-3.5 shrink-0 opacity-60" />
             </Button>
 
-            <DropdownMenu
-              placement="bottom end"
-              className="border-frost bg-frost/95 z-50 w-44 animate-none! rounded-2xl border p-1 text-zinc-100 shadow-2xl backdrop-blur-2xl"
-            >
+            <DropdownMenu placement="bottom end" className="border-frost bg-frost/95 z-50 w-44 animate-none! rounded-2xl border p-1 text-zinc-100 shadow-2xl backdrop-blur-2xl">
               {SORT_OPTIONS.map((opt) => (
                 <DropdownMenuItem
                   key={opt.value}
                   onAction={() => onSortByChange(opt.value)}
                   className={cn(
                     "flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs select-none",
-                    opt.value === sortBy
-                      ? "bg-zinc-800/90 font-semibold text-white"
-                      : "text-zinc-300 hover:bg-zinc-800/60 hover:text-white"
+                    opt.value === sortBy ? "bg-zinc-800/90 font-semibold text-white" : "text-zinc-300 hover:bg-zinc-800/60 hover:text-white"
                   )}
                 >
                   <span>{opt.label}</span>
-                  {opt.value === sortBy && (
-                    <span className="size-1.5 rounded-full bg-white" />
-                  )}
+                  {opt.value === sortBy && <span className="size-1.5 rounded-full bg-white" />}
                 </DropdownMenuItem>
               ))}
             </DropdownMenu>
@@ -215,19 +158,11 @@ export function UserListToolbar({
           <Button
             variant="outline"
             size="icon-sm"
-            onPress={() =>
-              onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")
-            }
-            aria-label={
-              sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"
-            }
+            onPress={() => onSortOrderChange(sortOrder === "asc" ? "desc" : "asc")}
+            aria-label={sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"}
             className="border-frost bg-frost/80 size-8 rounded-2xl border text-zinc-300 backdrop-blur-md hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
           >
-            {sortOrder === "asc" ? (
-              <IconSortAscending className="size-4" />
-            ) : (
-              <IconSortDescending className="size-4" />
-            )}
+            {sortOrder === "asc" ? <IconSortAscending className="size-4" /> : <IconSortDescending className="size-4" />}
           </Button>
 
           {/* "Filters" Sheet Trigger Button */}
@@ -237,18 +172,12 @@ export function UserListToolbar({
             onPress={onOpenFilterSheet}
             className={cn(
               "h-8 gap-1.5 rounded-2xl px-3.5 text-xs font-semibold shadow-xs backdrop-blur-md transition-all",
-              activeFilterCount > 0
-                ? "bg-primary text-primary-foreground shadow-primary/25"
-                : "border-frost bg-frost/80 text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
+              activeFilterCount > 0 ? "bg-primary text-primary-foreground shadow-primary/25" : "border-frost bg-frost/80 text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
             )}
           >
             <IconFilter className="size-3.5" />
             <span>Filters</span>
-            {activeFilterCount > 0 && (
-              <span className="py-0.2 rounded-full bg-black/25 px-1.5 font-mono text-[10px] text-white">
-                {activeFilterCount}
-              </span>
-            )}
+            {activeFilterCount > 0 && <span className="py-0.2 rounded-full bg-black/25 px-1.5 font-mono text-[10px] text-white">{activeFilterCount}</span>}
           </Button>
         </div>
       </div>
@@ -256,17 +185,11 @@ export function UserListToolbar({
       {/* 2. Active Filter Chips Row (renders only when filters are active) */}
       {activeFilterCount > 0 && (
         <div className="border-frost/40 flex flex-wrap items-center gap-1.5 border-t pt-2 text-xs">
-          <span className="ps-0.5 font-mono text-[11px] text-muted-foreground uppercase">
-            Active:
-          </span>
+          <span className="ps-0.5 font-mono text-[11px] text-muted-foreground uppercase">Active:</span>
 
           {/* Status chips */}
           {filters.statuses.map((st) => (
-            <Badge
-              key={st}
-              variant="secondary"
-              className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
+            <Badge key={st} variant="secondary" className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md">
               <span>{st.toLowerCase().replace(/_/g, " ")}</span>
               <button
                 type="button"
@@ -285,11 +208,7 @@ export function UserListToolbar({
 
           {/* Priority chips */}
           {filters.priorities.map((pr) => (
-            <Badge
-              key={pr}
-              variant="secondary"
-              className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
+            <Badge key={pr} variant="secondary" className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md">
               <span>Priority: {pr}</span>
               <button
                 type="button"
@@ -308,18 +227,9 @@ export function UserListToolbar({
 
           {/* Privacy chip */}
           {filters.privacy !== "all" && (
-            <Badge
-              variant="secondary"
-              className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
+            <Badge variant="secondary" className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md">
               <span>{filters.privacy}</span>
-              <button
-                type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({ ...p, privacy: "all" }))
-                }
-                className="rounded-full p-0.5 text-zinc-400 hover:bg-white/10 hover:text-white"
-              >
+              <button type="button" onClick={() => handleClearSingleFilter((p) => ({ ...p, privacy: "all" }))} className="rounded-full p-0.5 text-zinc-400 hover:bg-white/10 hover:text-white">
                 <IconX className="size-3" />
               </button>
             </Badge>
@@ -327,20 +237,9 @@ export function UserListToolbar({
 
           {/* Notes chip */}
           {filters.notes !== "all" && (
-            <Badge
-              variant="secondary"
-              className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
-              <span>
-                {filters.notes === "withNotes" ? "Has notes" : "No notes"}
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({ ...p, notes: "all" }))
-                }
-                className="rounded-full p-0.5 text-zinc-400 hover:bg-white/10 hover:text-white"
-              >
+            <Badge variant="secondary" className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md">
+              <span>{filters.notes === "withNotes" ? "Has notes" : "No notes"}</span>
+              <button type="button" onClick={() => handleClearSingleFilter((p) => ({ ...p, notes: "all" }))} className="rounded-full p-0.5 text-zinc-400 hover:bg-white/10 hover:text-white">
                 <IconX className="size-3" />
               </button>
             </Badge>
@@ -348,18 +247,9 @@ export function UserListToolbar({
 
           {/* Adult chip */}
           {filters.adult !== "all" && (
-            <Badge
-              variant="secondary"
-              className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
+            <Badge variant="secondary" className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md">
               <span>{filters.adult.toUpperCase()}</span>
-              <button
-                type="button"
-                onClick={() =>
-                  handleClearSingleFilter((p) => ({ ...p, adult: "all" }))
-                }
-                className="rounded-full p-0.5 text-zinc-400 hover:bg-white/10 hover:text-white"
-              >
+              <button type="button" onClick={() => handleClearSingleFilter((p) => ({ ...p, adult: "all" }))} className="rounded-full p-0.5 text-zinc-400 hover:bg-white/10 hover:text-white">
                 <IconX className="size-3" />
               </button>
             </Badge>
@@ -367,11 +257,7 @@ export function UserListToolbar({
 
           {/* Formats chips */}
           {filters.formats.map((fmt) => (
-            <Badge
-              key={fmt}
-              variant="secondary"
-              className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
+            <Badge key={fmt} variant="secondary" className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md">
               <span>{fmt}</span>
               <button
                 type="button"
@@ -390,11 +276,7 @@ export function UserListToolbar({
 
           {/* Genres chips */}
           {filters.genres.map((g) => (
-            <Badge
-              key={g}
-              variant="secondary"
-              className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
+            <Badge key={g} variant="secondary" className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md">
               <span>{g}</span>
               <button
                 type="button"
@@ -413,10 +295,7 @@ export function UserListToolbar({
 
           {/* Progress range chip */}
           {(filters.progressMin !== null || filters.progressMax !== null) && (
-            <Badge
-              variant="secondary"
-              className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
-            >
+            <Badge variant="secondary" className="border-frost bg-frost/80 gap-1 rounded-xl border py-0.5 ps-2 pe-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md">
               <span>
                 Prog: {filters.progressMin ?? 0} - {filters.progressMax ?? "∞"}
               </span>
@@ -437,12 +316,7 @@ export function UserListToolbar({
           )}
 
           {/* Clear all link */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={handleClearAllFilters}
-            className="h-6 cursor-pointer px-1.5 text-[11px] text-zinc-400 underline hover:text-white"
-          >
+          <Button variant="ghost" size="sm" onPress={handleClearAllFilters} className="h-6 cursor-pointer px-1.5 text-[11px] text-zinc-400 underline hover:text-white">
             Clear all
           </Button>
         </div>

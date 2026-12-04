@@ -23,15 +23,7 @@ let originalOrm: typeof prisma.orm | null = null
 
 function setupPrismaMock() {
   if (!originalOrm) {
-    originalOrm = (
-      prisma as unknown as Record<
-        string,
-        Record<
-          string,
-          (...args: never[]) => Promise<object | null | number> | object | void
-        >
-      >
-    ).orm
+    originalOrm = (prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).orm
   }
   mockUsers = [
     {
@@ -54,8 +46,7 @@ function setupPrismaMock() {
     public: {
       User: {
         select: () => ({
-          first: async (where) =>
-            mockUsers.find((u) => u.id === where?.id) ?? null,
+          first: async (where) => mockUsers.find((u) => u.id === where?.id) ?? null,
         }),
         where: (where) => ({
           first: async () => mockUsers.find((u) => u.id === where?.id) ?? null,
@@ -92,17 +83,7 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
 
   afterEach(() => {
     if (originalOrm) {
-      ;(
-        prisma as unknown as Record<
-          string,
-          Record<
-            string,
-            (
-              ...args: never[]
-            ) => Promise<object | null | number> | object | void
-          >
-        >
-      ).orm = originalOrm
+      ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).orm = originalOrm
     }
   })
 
@@ -126,14 +107,10 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
       expect(data.expiresIn).toBe(300)
 
       // Verify records cached
-      const cachedToken = await cache.get<string>(
-        `auth:quickconnect:code:${data.code}`
-      )
+      const cachedToken = await cache.get<string>(`auth:quickconnect:code:${data.code}`)
       expect(cachedToken).toBe(data.sessionToken)
 
-      const session = await cache.get<{ userId: string }>(
-        `auth:quickconnect:session:${data.sessionToken}`
-      )
+      const session = await cache.get<{ userId: string }>(`auth:quickconnect:session:${data.sessionToken}`)
       expect(session).toBeDefined()
       expect(session.status).toBe("pending")
       expect(session.deviceName).toBe("Living Room TV")
@@ -159,12 +136,9 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
   describe("GET /eleuthia/auth/qc/status", () => {
     it('returns status "expired" when session does not exist or expired', async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/qc/status?sessionToken=nonexistent000000000000000000000000000000000000000000000000000000",
-          {
-            method: "GET",
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/qc/status?sessionToken=nonexistent000000000000000000000000000000000000000000000000000000", {
+          method: "GET",
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -184,12 +158,9 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
 
       // 2. Check status
       const res = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/auth/qc/status?sessionToken=${sessionToken}`,
-          {
-            method: "GET",
-          }
-        )
+        new Request(`http://localhost/eleuthia/auth/qc/status?sessionToken=${sessionToken}`, {
+          method: "GET",
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -200,12 +171,9 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
 
     it("fails (422) when sessionToken query param is too short (< 10 chars)", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/auth/qc/status?sessionToken=short",
-          {
-            method: "GET",
-          }
-        )
+        new Request("http://localhost/eleuthia/auth/qc/status?sessionToken=short", {
+          method: "GET",
+        })
       )
       expect(res.status).toBe(422)
     })
@@ -276,11 +244,7 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
       const { code, sessionToken } = await genRes.json()
 
       // 2. Client device polls status -> pending
-      const poll1 = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/auth/qc/status?sessionToken=${sessionToken}`
-        )
-      )
+      const poll1 = await app.handle(new Request(`http://localhost/eleuthia/auth/qc/status?sessionToken=${sessionToken}`))
       expect((await poll1.json()).status).toBe("pending")
 
       // 3. User on mobile device approves the code
@@ -298,11 +262,7 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
       expect((await approveRes.json()).success).toBe(true)
 
       // 4. Client device polls status -> approved + signed JWT
-      const poll2 = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/auth/qc/status?sessionToken=${sessionToken}`
-        )
-      )
+      const poll2 = await app.handle(new Request(`http://localhost/eleuthia/auth/qc/status?sessionToken=${sessionToken}`))
       expect(poll2.status).toBe(200)
       const approvedData = await poll2.json()
       expect(approvedData.status).toBe("approved")
@@ -356,11 +316,7 @@ describe("Comprehensive Eleuthia Quick Connect (QC) Test Suite", () => {
       expect(approveRes.status).toBe(200)
 
       // Polling reflects approval
-      const poll = await app.handle(
-        new Request(
-          `http://localhost/eleuthia/auth/qc/status?sessionToken=${sessionToken}`
-        )
-      )
+      const poll = await app.handle(new Request(`http://localhost/eleuthia/auth/qc/status?sessionToken=${sessionToken}`))
       const data = await poll.json()
       expect(data.status).toBe("approved")
       expect(data.user.id).toBe("user-alice-123")

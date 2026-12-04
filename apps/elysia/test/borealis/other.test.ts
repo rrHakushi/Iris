@@ -57,16 +57,8 @@ describe("Borealis Other & Custom Item System", () => {
       .use(borealisOther)
       .use(borealisLists)
 
-    const ensureUser = async (u: {
-      id: string
-      username: string
-      email: string
-      passwordHash: string
-      permissions: number[]
-    }) => {
-      const existing = await prisma.orm.public.User.where({ id: u.id })
-        .select("id")
-        .first()
+    const ensureUser = async (u: { id: string; username: string; email: string; passwordHash: string; permissions: number[] }) => {
+      const existing = await prisma.orm.public.User.where({ id: u.id }).select("id").first()
       if (!existing) {
         await prisma.orm.public.User.create(u)
       }
@@ -238,17 +230,14 @@ describe("Borealis Other & Custom Item System", () => {
 
     // 3. Bob increments
     const incRes = await app.handle(
-      new Request(
-        `http://localhost/borealis/lists/other/${createdItem.id}/increment`,
-        {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${bobToken}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({ count: 2 }),
-        }
-      )
+      new Request(`http://localhost/borealis/lists/other/${createdItem.id}/increment`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${bobToken}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ count: 2 }),
+      })
     )
     expect(incRes.status).toBe(200)
     const incData = (await incRes.json()) as {
@@ -368,9 +357,7 @@ describe("Borealis Other & Custom Item System", () => {
       error?: string
     }
     expect(forkData.success).toBe(true)
-    expect(forkData.media.creatorId).toBe(
-      "00000000-0000-0000-0000-000000000002"
-    )
+    expect(forkData.media.creatorId).toBe("00000000-0000-0000-0000-000000000002")
     expect(forkData.media.titlePrimary).toContain("Original Recipe Guide")
     expect(forkData.media.isPublished).toBe(false)
   })
@@ -504,14 +491,11 @@ describe("Borealis Other & Custom Item System", () => {
 
     // 4. Test GET /borealis/lists/other/filters returns user list facets
     const filtersRes = await app.handle(
-      new Request(
-        "http://localhost/borealis/lists/other/filters?userId=00000000-0000-0000-0000-000000000001",
-        {
-          headers: {
-            authorization: `Bearer ${aliceToken}`,
-          },
-        }
-      )
+      new Request("http://localhost/borealis/lists/other/filters?userId=00000000-0000-0000-0000-000000000001", {
+        headers: {
+          authorization: `Bearer ${aliceToken}`,
+        },
+      })
     )
     expect(filtersRes.status).toBe(200)
     const filtersData = (await filtersRes.json()) as {
@@ -526,25 +510,16 @@ describe("Borealis Other & Custom Item System", () => {
       error?: string
     }
     expect(filtersData.success).toBe(true)
-    expect(filtersData.formats).toEqual(
-      expect.arrayContaining([expect.objectContaining({ value: "workout" })])
-    )
-    expect(filtersData.statuses).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ value: "IN_PROGRESS" }),
-      ])
-    )
+    expect(filtersData.formats).toEqual(expect.arrayContaining([expect.objectContaining({ value: "workout" })]))
+    expect(filtersData.statuses).toEqual(expect.arrayContaining([expect.objectContaining({ value: "IN_PROGRESS" })]))
 
     // 5. Test GET /borealis/lists/other with format query filtering
     const listFilteredRes = await app.handle(
-      new Request(
-        "http://localhost/borealis/lists/other?format=workout&userId=00000000-0000-0000-0000-000000000001",
-        {
-          headers: {
-            authorization: `Bearer ${aliceToken}`,
-          },
-        }
-      )
+      new Request("http://localhost/borealis/lists/other?format=workout&userId=00000000-0000-0000-0000-000000000001", {
+        headers: {
+          authorization: `Bearer ${aliceToken}`,
+        },
+      })
     )
     expect(listFilteredRes.status).toBe(200)
     const listFilteredData = (await listFilteredRes.json()) as {
@@ -566,14 +541,11 @@ describe("Borealis Other & Custom Item System", () => {
 
     // 6. Test GET /borealis/lists/other with non-matching format returns empty
     const emptyListRes = await app.handle(
-      new Request(
-        "http://localhost/borealis/lists/other?format=nonexistent&userId=00000000-0000-0000-0000-000000000001",
-        {
-          headers: {
-            authorization: `Bearer ${aliceToken}`,
-          },
-        }
-      )
+      new Request("http://localhost/borealis/lists/other?format=nonexistent&userId=00000000-0000-0000-0000-000000000001", {
+        headers: {
+          authorization: `Bearer ${aliceToken}`,
+        },
+      })
     )
     expect(emptyListRes.status).toBe(200)
     const emptyListData = (await emptyListRes.json()) as {
@@ -614,15 +586,9 @@ describe("Borealis Other & Custom Item System", () => {
             { label: "Difficulty", value: "Hardcore", type: "text" },
             { label: "Stacks", value: ["TS", "Bun"], type: "badges" },
           ],
-          episodes: [
-            { episodeNumber: 1, seasonNumber: 1, name: "Pilot", runtime: 24 },
-          ],
-          tracks: [
-            { trackNumber: 1, titlePrimary: "Opening Theme", duration: 90 },
-          ],
-          progressFields: [
-            { key: "ep", label: "Episodes", unit: "eps", max: 12 },
-          ],
+          episodes: [{ episodeNumber: 1, seasonNumber: 1, name: "Pilot", runtime: 24 }],
+          tracks: [{ trackNumber: 1, titlePrimary: "Opening Theme", duration: 90 }],
+          progressFields: [{ key: "ep", label: "Episodes", unit: "eps", max: 12 }],
           incrementFieldKey: "ep",
         }),
       })
@@ -653,9 +619,7 @@ describe("Borealis Other & Custom Item System", () => {
     expect(animeFilters.genres.map((g) => g.value)).not.toContain(uniqueGenre)
 
     // Other catalog filters expose RELEASING and the new genre
-    const otherFiltersRes = await app.handle(
-      new Request("http://localhost/borealis/other/filters")
-    )
+    const otherFiltersRes = await app.handle(new Request("http://localhost/borealis/other/filters"))
     expect(otherFiltersRes.status).toBe(200)
     const otherFilters = (await otherFiltersRes.json()) as {
       success?: boolean
@@ -690,14 +654,11 @@ describe("Borealis Other & Custom Item System", () => {
     expect(listRes.status).toBe(200)
 
     const statsRes = await app.handle(
-      new Request(
-        "http://localhost/borealis/lists/other/stats?userId=00000000-0000-0000-0000-000000000001",
-        {
-          headers: {
-            authorization: `Bearer ${aliceToken}`,
-          },
-        }
-      )
+      new Request("http://localhost/borealis/lists/other/stats?userId=00000000-0000-0000-0000-000000000001", {
+        headers: {
+          authorization: `Bearer ${aliceToken}`,
+        },
+      })
     )
     expect(statsRes.status).toBe(200)
     const statsJson = (await statsRes.json()) as {

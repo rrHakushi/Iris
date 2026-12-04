@@ -1,8 +1,4 @@
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -24,13 +20,9 @@ export class BangumiAdapter extends BaseConnectionAdapter {
   readonly category: ConnectionCategory = "TRACKING"
   readonly authType: ConnectionAuthType = "OAUTH2"
   readonly iconUrl = "/icons/connections/bangumi.svg"
-  readonly requiredEnvVars = [
-    "BANGUMI_CLIENT_ID",
-    "BANGUMI_CLIENT_SECRET",
-  ] as const
+  readonly requiredEnvVars = ["BANGUMI_CLIENT_ID", "BANGUMI_CLIENT_SECRET"] as const
 
-  private static readonly USER_AGENT =
-    "IRIS/1.0 (https://github.com/rrHakushi/IRIS)"
+  private static readonly USER_AGENT = "IRIS/1.0 (https://github.com/rrHakushi/IRIS)"
 
   readonly capabilities: ProviderCapability = {
     authType: "OAUTH2",
@@ -46,19 +38,13 @@ export class BangumiAdapter extends BaseConnectionAdapter {
 
   private getClientId(): string {
     const id = Bun.env.BANGUMI_CLIENT_ID
-    if (!id)
-      throw new Error(
-        "Missing required environment variable: BANGUMI_CLIENT_ID"
-      )
+    if (!id) throw new Error("Missing required environment variable: BANGUMI_CLIENT_ID")
     return id
   }
 
   private getClientSecret(): string {
     const secret = Bun.env.BANGUMI_CLIENT_SECRET
-    if (!secret)
-      throw new Error(
-        "Missing required environment variable: BANGUMI_CLIENT_SECRET"
-      )
+    if (!secret) throw new Error("Missing required environment variable: BANGUMI_CLIENT_SECRET")
     return secret
   }
 
@@ -77,10 +63,7 @@ export class BangumiAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    code: string,
-    redirectUri: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, redirectUri: string): Promise<OAuthTokens> {
     const clientId = this.getClientId()
     const clientSecret = this.getClientSecret()
 
@@ -151,15 +134,10 @@ export class BangumiAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const token = credentials.accessToken || credentials.apiKey
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing access token or API token for Bangumi",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token or API token for Bangumi", this.provider)
     }
 
     const data = await this.fetchJson<{
@@ -200,24 +178,14 @@ export class BangumiAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async searchMedia(
-    query: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
+  async searchMedia(query: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult[]> {
     const cleanQuery = query.trim()
     if (!cleanQuery) return []
 
     // 1. Check for explicit Bangumi ID prefixes or URLs (e.g., "id:253", "bgm:253", "bangumi:253", "#253", or "https://bgm.tv/subject/253")
-    const explicitIdMatch = cleanQuery.match(
-      /^(?:id:|bgm:|bangumi:|#|https?:\/\/(?:www\.)?(?:bgm|bangumi|chii)\.(?:tv|in)\/subject\/)(\d+)/i
-    )
+    const explicitIdMatch = cleanQuery.match(/^(?:id:|bgm:|bangumi:|#|https?:\/\/(?:www\.)?(?:bgm|bangumi|chii)\.(?:tv|in)\/subject\/)(\d+)/i)
     if (explicitIdMatch && explicitIdMatch[1]) {
-      const item = await this.getMediaById(
-        explicitIdMatch[1],
-        credentials,
-        options
-      )
+      const item = await this.getMediaById(explicitIdMatch[1], credentials, options)
       return item ? [item] : []
     }
 
@@ -226,12 +194,7 @@ export class BangumiAdapter extends BaseConnectionAdapter {
     const token = credentials?.accessToken || credentials?.apiKey
 
     // Bangumi subject type: 1 = Book, 2 = Anime, 3 = Music, 4 = Game, 6 = Real
-    const typeFilter =
-      options?.type === "MANGA" || options?.type === "BOOK"
-        ? [1]
-        : options?.type === "GAME"
-          ? [4]
-          : [2]
+    const typeFilter = options?.type === "MANGA" || options?.type === "BOOK" ? [1] : options?.type === "GAME" ? [4] : [2]
 
     const limit = options?.perPage || 20
     const offset = ((options?.page || 1) - 1) * limit
@@ -286,10 +249,7 @@ export class BangumiAdapter extends BaseConnectionAdapter {
         data = await executeSearch(token)
       } catch (err: unknown) {
         // If token expired or is unauthorized, retry search without auth header as endpoint is public
-        if (
-          token &&
-          (err instanceof ConnectionAuthError || String(err).includes("401"))
-        ) {
+        if (token && (err instanceof ConnectionAuthError || String(err).includes("401"))) {
           data = await executeSearch(undefined)
         } else {
           throw err
@@ -314,23 +274,16 @@ export class BangumiAdapter extends BaseConnectionAdapter {
         episodes: sub.eps,
         volumes: sub.volumes,
         averageScore: sub.score ? Math.round(sub.score * 10) : undefined,
-        releaseYear: sub.date
-          ? parseInt(sub.date.substring(0, 4), 10)
-          : undefined,
+        releaseYear: sub.date ? parseInt(sub.date.substring(0, 4), 10) : undefined,
         url: `https://bgm.tv/subject/${sub.id}`,
       }))
     }
 
     if (isPlainNumeric) {
-      const [idResult, textResults] = await Promise.all([
-        this.getMediaById(cleanQuery, credentials, options).catch(() => null),
-        fetchTextSearch().catch(() => [] as MediaSearchResult[]),
-      ])
+      const [idResult, textResults] = await Promise.all([this.getMediaById(cleanQuery, credentials, options).catch(() => null), fetchTextSearch().catch(() => [] as MediaSearchResult[])])
 
       if (idResult) {
-        const deduped = textResults.filter(
-          (r) => r.externalId !== idResult.externalId
-        )
+        const deduped = textResults.filter((r) => r.externalId !== idResult.externalId)
         return [idResult, ...deduped]
       }
       return textResults
@@ -339,18 +292,11 @@ export class BangumiAdapter extends BaseConnectionAdapter {
     return fetchTextSearch()
   }
 
-  async getMediaById(
-    externalId: string,
-    credentials?: ConnectionCredentials,
-    _options?: SearchOptions
-  ): Promise<MediaSearchResult | null> {
+  async getMediaById(externalId: string, credentials?: ConnectionCredentials, _options?: SearchOptions): Promise<MediaSearchResult | null> {
     const cleanId = externalId
       .trim()
       .replace(/^(?:id:|bgm:|bangumi:|#)/i, "")
-      .replace(
-        /^https?:\/\/(?:www\.)?(?:bgm|bangumi|chii)\.(?:tv|in)\/subject\/(\d+).*$/i,
-        "$1"
-      )
+      .replace(/^https?:\/\/(?:www\.)?(?:bgm|bangumi|chii)\.(?:tv|in)\/subject\/(\d+).*$/i, "$1")
       .trim()
 
     if (!cleanId || !/^\d+$/.test(cleanId)) return null
@@ -390,10 +336,7 @@ export class BangumiAdapter extends BaseConnectionAdapter {
       try {
         sub = await fetchSubject(token)
       } catch (err: unknown) {
-        if (
-          token &&
-          (err instanceof ConnectionAuthError || String(err).includes("401"))
-        ) {
+        if (token && (err instanceof ConnectionAuthError || String(err).includes("401"))) {
           sub = await fetchSubject(undefined)
         } else {
           throw err
@@ -420,9 +363,7 @@ export class BangumiAdapter extends BaseConnectionAdapter {
         episodes: sub.eps,
         volumes: sub.volumes,
         averageScore: sub.score ? Math.round(sub.score * 10) : undefined,
-        releaseYear: sub.date
-          ? parseInt(sub.date.substring(0, 4), 10)
-          : undefined,
+        releaseYear: sub.date ? parseInt(sub.date.substring(0, 4), 10) : undefined,
         url: `https://bgm.tv/subject/${sub.id}`,
       }
     } catch {
@@ -430,10 +371,7 @@ export class BangumiAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getLibrary(
-    credentials: ConnectionCredentials,
-    _options?: { type?: string }
-  ): Promise<LibraryItem[]> {
+  async getLibrary(credentials: ConnectionCredentials, _options?: { type?: string }): Promise<LibraryItem[]> {
     const profile = await this.getProfile(credentials)
     const token = credentials.accessToken || credentials.apiKey
 
@@ -453,15 +391,12 @@ export class BangumiAdapter extends BaseConnectionAdapter {
           eps: number
         }
       }>
-    }>(
-      `https://api.bgm.tv/v0/users/${profile.username}/collections?limit=100`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "User-Agent": BangumiAdapter.USER_AGENT,
-        },
-      }
-    )
+    }>(`https://api.bgm.tv/v0/users/${profile.username}/collections?limit=100`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "User-Agent": BangumiAdapter.USER_AGENT,
+      },
+    })
 
     const statusMap: Record<number, LibraryItem["status"]> = {
       1: "PLANNED",
@@ -475,16 +410,8 @@ export class BangumiAdapter extends BaseConnectionAdapter {
       id: String(entry.subject_id),
       externalId: String(entry.subject_id),
       provider: "BANGUMI",
-      mediaType:
-        entry.subject_type === 1
-          ? "MANGA"
-          : entry.subject_type === 4
-            ? "GAME"
-            : "ANIME",
-      title:
-        entry.subject?.name_cn ||
-        entry.subject?.name ||
-        `Subject ${entry.subject_id}`,
+      mediaType: entry.subject_type === 1 ? "MANGA" : entry.subject_type === 4 ? "GAME" : "ANIME",
+      title: entry.subject?.name_cn || entry.subject?.name || `Subject ${entry.subject_id}`,
       status: statusMap[entry.type] || "IN_PROGRESS",
       score: entry.rate ? entry.rate * 10 : null,
       progress: entry.ep_status,
@@ -495,23 +422,14 @@ export class BangumiAdapter extends BaseConnectionAdapter {
     }))
   }
 
-  async updateMediaEntry(
-    credentials: ConnectionCredentials,
-    payload: UpdateMediaPayload
-  ): Promise<boolean> {
+  async updateMediaEntry(credentials: ConnectionCredentials, payload: UpdateMediaPayload): Promise<boolean> {
     if (!credentials.accessToken) {
-      throw new ConnectionAuthError(
-        "Missing access token for Bangumi update",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for Bangumi update", this.provider)
     }
 
     const providerId = Number(payload.mediaId)
     if (Number.isNaN(providerId) || providerId <= 0) {
-      throw new ConnectionError(
-        `Invalid Bangumi media ID: ${payload.mediaId}`,
-        this.provider
-      )
+      throw new ConnectionError(`Invalid Bangumi media ID: ${payload.mediaId}`, this.provider)
     }
 
     // 1: wish, 2: collect, 3: do, 4: on_hold, 5: dropped
@@ -554,11 +472,7 @@ export class BangumiAdapter extends BaseConnectionAdapter {
     const body: Record<string, unknown> = {
       type: bangumiType,
     }
-    if (
-      payload.score !== undefined &&
-      payload.score !== null &&
-      payload.score > 0
-    ) {
+    if (payload.score !== undefined && payload.score !== null && payload.score > 0) {
       body.rate = Math.min(10, Math.max(1, Math.round(Number(payload.score))))
     }
     // In Bangumi collection API, ep_status and vol_status are STRICTLY only allowed for books/manga.
@@ -567,10 +481,7 @@ export class BangumiAdapter extends BaseConnectionAdapter {
       if (payload.progress !== undefined && payload.progress !== null) {
         body.ep_status = Number(payload.progress)
       }
-      if (
-        payload.extra?.volumes !== undefined &&
-        payload.extra.volumes !== null
-      ) {
+      if (payload.extra?.volumes !== undefined && payload.extra.volumes !== null) {
         body.vol_status = Number(payload.extra.volumes)
       }
     }
@@ -579,9 +490,22 @@ export class BangumiAdapter extends BaseConnectionAdapter {
     }
 
     try {
-      await this.fetchJson(
-        `https://api.bgm.tv/v0/users/-/collections/${providerId}`,
-        {
+      await this.fetchJson(`https://api.bgm.tv/v0/users/-/collections/${providerId}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${credentials.accessToken}`,
+          "Content-Type": "application/json",
+          "User-Agent": BangumiAdapter.USER_AGENT,
+        },
+        body: JSON.stringify(body),
+      })
+    } catch (err: unknown) {
+      const errStr = String(err)
+      if (errStr.includes("non-book subject") || errStr.includes("vol_status") || errStr.includes("ep_status")) {
+        // Fallback retry: strip vol_status and ep_status if subject type mismatch on Bangumi
+        delete body.vol_status
+        delete body.ep_status
+        await this.fetchJson(`https://api.bgm.tv/v0/users/-/collections/${providerId}`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${credentials.accessToken}`,
@@ -589,78 +513,42 @@ export class BangumiAdapter extends BaseConnectionAdapter {
             "User-Agent": BangumiAdapter.USER_AGENT,
           },
           body: JSON.stringify(body),
-        }
-      )
-    } catch (err: unknown) {
-      const errStr = String(err)
-      if (
-        errStr.includes("non-book subject") ||
-        errStr.includes("vol_status") ||
-        errStr.includes("ep_status")
-      ) {
-        // Fallback retry: strip vol_status and ep_status if subject type mismatch on Bangumi
-        delete body.vol_status
-        delete body.ep_status
-        await this.fetchJson(
-          `https://api.bgm.tv/v0/users/-/collections/${providerId}`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${credentials.accessToken}`,
-              "Content-Type": "application/json",
-              "User-Agent": BangumiAdapter.USER_AGENT,
-            },
-            body: JSON.stringify(body),
-          }
-        )
+        })
       } else {
         throw err
       }
     }
 
     // For Anime episode progress, Bangumi requires episode collection update via PATCH /v0/users/-/collections/{subject_id}/episodes
-    if (
-      normMediaType === "ANIME" &&
-      payload.progress !== undefined &&
-      payload.progress !== null &&
-      Number(payload.progress) > 0
-    ) {
+    if (normMediaType === "ANIME" && payload.progress !== undefined && payload.progress !== null && Number(payload.progress) > 0) {
       try {
         const targetProgress = Number(payload.progress)
         const offset = Math.max(0, Math.floor((targetProgress - 1) / 100) * 100)
         const epData = await this.fetchJson<{
           total: number
           data: Array<{ id: number; sort: number; type: number }>
-        }>(
-          `https://api.bgm.tv/v0/episodes?subject_id=${providerId}&type=0&limit=100&offset=${offset}`,
-          {
-            headers: {
-              "User-Agent": BangumiAdapter.USER_AGENT,
-            },
-          }
-        )
+        }>(`https://api.bgm.tv/v0/episodes?subject_id=${providerId}&type=0&limit=100&offset=${offset}`, {
+          headers: {
+            "User-Agent": BangumiAdapter.USER_AGENT,
+          },
+        })
 
         // Filter standard episodes (type === 0) up to target progress
-        const targetEpIds = (epData.data || [])
-          .filter((ep) => ep.sort <= targetProgress && ep.type === 0)
-          .map((ep) => ep.id)
+        const targetEpIds = (epData.data || []).filter((ep) => ep.sort <= targetProgress && ep.type === 0).map((ep) => ep.id)
 
         if (targetEpIds.length > 0) {
-          await this.fetchJson(
-            `https://api.bgm.tv/v0/users/-/collections/${providerId}/episodes`,
-            {
-              method: "PATCH",
-              headers: {
-                Authorization: `Bearer ${credentials.accessToken}`,
-                "Content-Type": "application/json",
-                "User-Agent": BangumiAdapter.USER_AGENT,
-              },
-              body: JSON.stringify({
-                episode_id: targetEpIds,
-                type: 2, // 2: Watched
-              }),
-            }
-          )
+          await this.fetchJson(`https://api.bgm.tv/v0/users/-/collections/${providerId}/episodes`, {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${credentials.accessToken}`,
+              "Content-Type": "application/json",
+              "User-Agent": BangumiAdapter.USER_AGENT,
+            },
+            body: JSON.stringify({
+              episode_id: targetEpIds,
+              type: 2, // 2: Watched
+            }),
+          })
         }
       } catch {
         // Episode progress sync on Bangumi is best-effort and non-fatal

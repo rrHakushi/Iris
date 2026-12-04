@@ -1,19 +1,6 @@
-import type {
-  ConnectionAuthType,
-  ConnectionCategory,
-  ConnectionCredentials,
-  ConnectionProvider,
-  ConnectionUserProfile,
-  OAuthTokens,
-} from "./auth.js"
+import type { ConnectionAuthType, ConnectionCategory, ConnectionCredentials, ConnectionProvider, ConnectionUserProfile, OAuthTokens } from "./auth.js"
 import type { GameItem, GamingProfile } from "./gaming.js"
-import type {
-  LibraryItem,
-  MediaSearchResult,
-  MediaType,
-  ScrobblePayload,
-  UpdateMediaPayload,
-} from "./media.js"
+import type { LibraryItem, MediaSearchResult, MediaType, ScrobblePayload, UpdateMediaPayload } from "./media.js"
 
 export interface AuthUrlResult {
   url: string
@@ -76,12 +63,7 @@ export interface ConnectionProviderAdapter {
   /**
    * Exchanges an authorization code for tokens.
    */
-  exchangeAuthCode(
-    code: string,
-    redirectUri: string,
-    codeVerifier?: string,
-    options?: { hostUrl?: string; [key: string]: unknown }
-  ): Promise<OAuthTokens>
+  exchangeAuthCode(code: string, redirectUri: string, codeVerifier?: string, options?: { hostUrl?: string; [key: string]: unknown }): Promise<OAuthTokens>
 
   /**
    * Refreshes expired access tokens using the refresh token.
@@ -106,36 +88,22 @@ export interface ConnectionProviderAdapter {
   /**
    * Searches media across the provider using user credentials.
    */
-  searchMedia?(
-    query: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]>
+  searchMedia?(query: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult[]>
 
   /**
    * Fetches media details by external ID directly from provider adapter if supported.
    */
-  getMediaById?(
-    externalId: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult | null>
+  getMediaById?(externalId: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult | null>
 
   /**
    * Fetches the user's watchlist or library items.
    */
-  getLibrary?(
-    credentials: ConnectionCredentials,
-    options?: { type?: MediaType }
-  ): Promise<LibraryItem[]>
+  getLibrary?(credentials: ConnectionCredentials, options?: { type?: MediaType }): Promise<LibraryItem[]>
 
   /**
    * Synchronizes playback progress or scrobbles media.
    */
-  scrobble?(
-    credentials: ConnectionCredentials,
-    payload: ScrobblePayload
-  ): Promise<boolean>
+  scrobble?(credentials: ConnectionCredentials, payload: ScrobblePayload): Promise<boolean>
 
   /**
    * Fetches owned games for gaming providers.
@@ -145,10 +113,7 @@ export interface ConnectionProviderAdapter {
   /**
    * Updates media status, progress, score, etc. on the provider's platform.
    */
-  updateMediaEntry?(
-    credentials: ConnectionCredentials,
-    payload: UpdateMediaPayload
-  ): Promise<boolean>
+  updateMediaEntry?(credentials: ConnectionCredentials, payload: UpdateMediaPayload): Promise<boolean>
 
   /**
    * Fetches gaming profile.

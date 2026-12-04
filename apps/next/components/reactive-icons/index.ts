@@ -10,10 +10,4 @@ export { SagittariusIcon } from "./sagittarius"
 export { CapricornIcon } from "./capricorn"
 export { AquariusIcon } from "./aquarius"
 export { PiscesIcon } from "./pisces"
-export {
-  ReactiveIcon,
-  type ColorOptions,
-  type ImageFilterPreset,
-  type ReactiveIconProps,
-  type ReactiveIconVariantProps,
-} from "./reactive-icon"
+export { ReactiveIcon, type ColorOptions, type ImageFilterPreset, type ReactiveIconProps, type ReactiveIconVariantProps } from "./reactive-icon"

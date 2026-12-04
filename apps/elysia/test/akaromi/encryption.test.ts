@@ -51,15 +51,7 @@ function setupPrismaMock() {
   ]
 
   // Mock User findUnique
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 }
@@ -135,12 +127,8 @@ describe("Comprehensive Akaromi Encryption Test Suite", () => {
       const data = await res.json()
       expect(data.success).toBe(true)
       expect(data.userId).toBe(ALICE_ID)
-      expect(data.publicKey).toBe(
-        "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA"
-      )
-      expect(data.encryptedPrivateKey).toBe(
-        "a1b2c3d4e5f6:0123456789ab:abcdef123456:7890abcdef"
-      )
+      expect(data.publicKey).toBe("MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA")
+      expect(data.encryptedPrivateKey).toBe("a1b2c3d4e5f6:0123456789ab:abcdef123456:7890abcdef")
       expect(data.salt).toBe("a1b2c3d4e5f6") // Extracted from encryptedPrivateKey
       expect(data.hasEncryptionKeys).toBe(true)
     })
@@ -179,11 +167,7 @@ describe("Comprehensive Akaromi Encryption Test Suite", () => {
     })
 
     it("throws NotFound (404) in service when user ID is not found in database", async () => {
-      await expect(
-        AkaromiEncryptionServ.getEncryptionKeys(
-          "00000000-0000-0000-0000-999999999999"
-        )
-      ).rejects.toThrow(NotFound)
+      await expect(AkaromiEncryptionServ.getEncryptionKeys("00000000-0000-0000-0000-999999999999")).rejects.toThrow(NotFound)
     })
   })
 })

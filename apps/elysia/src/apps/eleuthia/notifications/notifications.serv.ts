@@ -2,15 +2,10 @@ import { CRYPTO } from "../../../constants"
 import { ELEUTHIA_NOTIFICATIONS, ELEUTHIA_LIMITS } from "../constants"
 import crypto from "node:crypto"
 import { prisma, countOf, toDate } from "@NamelessLiberty/db"
-import type {
-  NotificationType,
-  NotificationPriority,
-  NotificationActionStatus,
-} from "@NamelessLiberty/db"
+import type { NotificationType, NotificationPriority, NotificationActionStatus } from "@NamelessLiberty/db"
 import { BaseService } from "../../../core/base/base.serv"
 import { NotFound } from "../../../core/errors/http-errors"
 import { wsHub } from "../../../core/ws/ws.serv"
-
 
 export interface ActionInputDefinition {
   id: string
@@ -70,9 +65,7 @@ export interface SendNotificationParams {
   priority?: NotificationPriority
   content: NotificationContent
   actionHandler?: string
-  actionPayload?: Parameters<
-    typeof prisma.orm.public.Notification.create
-  >[0]["actionPayload"]
+  actionPayload?: Parameters<typeof prisma.orm.public.Notification.create>[0]["actionPayload"]
   expiresAt?: Date | null
 }
 
@@ -94,10 +87,7 @@ export class EleuthiaNotificationsServ extends BaseService {
   /**
    * Encrypts arbitrary notification content using standard RSA-OAEP (2048-bit) and AES-256-GCM.
    */
-  public static encryptNotificationPayload(
-    content: NotificationContent | Record<string, unknown>,
-    recipientPublicKeyPem?: string | null
-  ): EncryptedNotificationPayload {
+  public static encryptNotificationPayload(content: NotificationContent | Record<string, unknown>, recipientPublicKeyPem?: string | null): EncryptedNotificationPayload {
     let targetPublicKey = recipientPublicKeyPem?.trim()
     if (!targetPublicKey || !targetPublicKey.includes("BEGIN")) {
       const { publicKey } = crypto.generateKeyPairSync("rsa", {
@@ -112,10 +102,7 @@ export class EleuthiaNotificationsServ extends BaseService {
     const iv = crypto.randomBytes(CRYPTO.AES_GCM_IV_BYTES)
     const cipher = crypto.createCipheriv("aes-256-gcm", aesKey, iv)
     const plaintext = JSON.stringify(content)
-    const encrypted = Buffer.concat([
-      cipher.update(plaintext, "utf8"),
-      cipher.final(),
-    ])
+    const encrypted = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()])
     const authTag = cipher.getAuthTag()
 
     const encryptedData = `${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted.toString("hex")}`
@@ -156,16 +143,10 @@ export class EleuthiaNotificationsServ extends BaseService {
   /**
    * Decrypts an encrypted notification payload using an RSA-OAEP private key.
    */
-  public static decryptNotificationPayload(
-    encryptedKeyBase64: string,
-    encryptedData: string,
-    privateKeyPem: string
-  ): NotificationContent {
+  public static decryptNotificationPayload(encryptedKeyBase64: string, encryptedData: string, privateKeyPem: string): NotificationContent {
     const parts = encryptedData.split(":")
     if (parts.length !== CRYPTO.CIPHER_V2_PARTS) {
-      throw new Error(
-        "Invalid encrypted notification format (expected iv:authTag:cipher)"
-      )
+      throw new Error("Invalid encrypted notification format (expected iv:authTag:cipher)")
     }
 
     const [ivHex, authTagHex, cipherHex] = parts
@@ -186,10 +167,7 @@ export class EleuthiaNotificationsServ extends BaseService {
     // 2. Symmetric AES-256-GCM Decryption
     const decipher = crypto.createDecipheriv("aes-256-gcm", aesKey, iv)
     decipher.setAuthTag(authTag)
-    const decrypted = Buffer.concat([
-      decipher.update(cipherBytes),
-      decipher.final(),
-    ])
+    const decrypted = Buffer.concat([decipher.update(cipherBytes), decipher.final()])
 
     return JSON.parse(decrypted.toString("utf8"))
   }
@@ -205,14 +183,10 @@ export class EleuthiaNotificationsServ extends BaseService {
     priority?: NotificationPriority
     content: NotificationContent
     actionHandler?: string
-    actionPayload?: Parameters<
-      typeof prisma.orm.public.Notification.create
-    >[0]["actionPayload"]
+    actionPayload?: Parameters<typeof prisma.orm.public.Notification.create>[0]["actionPayload"]
     expiresAt?: Date | null
   }) {
-    const user = await prisma.orm.public.User.where({ id: params.userId })
-      .select("id", "publicKey")
-      .first()
+    const user = await prisma.orm.public.User.where({ id: params.userId }).select("id", "publicKey").first()
 
     const userPublicKey = user?.publicKey?.trim()
     if (!userPublicKey || !userPublicKey.includes("BEGIN")) {
@@ -221,10 +195,7 @@ export class EleuthiaNotificationsServ extends BaseService {
       throw new Error(msg)
     }
 
-    const { encryptedKey, encryptedData } = this.encryptNotificationPayload(
-      params.content,
-      userPublicKey
-    )
+    const { encryptedKey, encryptedData } = this.encryptNotificationPayload(params.content, userPublicKey)
 
     const notification = await prisma.orm.public.Notification.create({
       userId: params.userId,
@@ -252,9 +223,7 @@ export class EleuthiaNotificationsServ extends BaseService {
     try {
       wsHub.sendToUser(params.userId, "notification:new", { notification })
     } catch (err) {
-      console.warn(
-        `Failed to dispatch real-time notification over WebSocket: ${err}`
-      )
+      console.warn(`Failed to dispatch real-time notification over WebSocket: ${err}`)
     }
 
     return notification
@@ -263,27 +232,15 @@ export class EleuthiaNotificationsServ extends BaseService {
   /**
    * Get notifications for authenticated user (10 per page default).
    */
-  public static async listNotifications(
-    userId: string,
-    query?: ListNotificationsQuery
-  ) {
+  public static async listNotifications(userId: string, query?: ListNotificationsQuery) {
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     let notifQuery = prisma.orm.public.Notification.where({ userId })
 
     if (query?.isRead !== undefined) {
-      const isReadVal =
-        typeof query.isRead === "string"
-          ? query.isRead === "true"
-          : Boolean(query.isRead)
+      const isReadVal = typeof query.isRead === "string" ? query.isRead === "true" : Boolean(query.isRead)
       notifQuery = notifQuery.where({ isRead: isReadVal })
     }
     if (query?.app) {
@@ -351,23 +308,15 @@ export class EleuthiaNotificationsServ extends BaseService {
   /**
    * Delete all notifications for authenticated user.
    */
-  public static async deleteAllNotifications(
-    userId: string,
-    query?: { onlyRead?: boolean | string }
-  ) {
+  public static async deleteAllNotifications(userId: string, query?: { onlyRead?: boolean | string }) {
     let delQuery = prisma.orm.public.Notification.where({ userId })
-    const onlyRead =
-      typeof query?.onlyRead === "string"
-        ? query.onlyRead === "true"
-        : Boolean(query?.onlyRead)
+    const onlyRead = typeof query?.onlyRead === "string" ? query.onlyRead === "true" : Boolean(query?.onlyRead)
     if (onlyRead) {
       delQuery = delQuery.where({ isRead: true })
     }
 
     const deletedCount = await delQuery.deleteAndCount()
-    const unreadCount = await countOf(
-      prisma.orm.public.Notification.where({ userId, isRead: false })
-    )
+    const unreadCount = await countOf(prisma.orm.public.Notification.where({ userId, isRead: false }))
 
     try {
       wsHub.sendToUser(userId, "notification:bulk-delete", { deletedCount })
@@ -387,11 +336,7 @@ export class EleuthiaNotificationsServ extends BaseService {
    * Get single notification details strictly by notification ID.
    * If secretKey is provided, optionally decrypts and returns content.
    */
-  public static async getNotification(
-    userId: string,
-    notificationId: string,
-    secretKey?: Uint8Array
-  ) {
+  public static async getNotification(userId: string, notificationId: string, secretKey?: Uint8Array) {
     const notification = await prisma.orm.public.Notification.where({
       id: notificationId.trim(),
     }).first()
@@ -403,13 +348,7 @@ export class EleuthiaNotificationsServ extends BaseService {
     let decryptedContent: NotificationContent | undefined
     if (secretKey) {
       try {
-        decryptedContent = this.decryptNotificationPayload(
-          notification.encryptedKey,
-          notification.encryptedData,
-          typeof secretKey === "string"
-            ? secretKey
-            : Buffer.from(secretKey).toString("utf8")
-        )
+        decryptedContent = this.decryptNotificationPayload(notification.encryptedKey, notification.encryptedData, typeof secretKey === "string" ? secretKey : Buffer.from(secretKey).toString("utf8"))
       } catch (err) {
         console.warn(`Failed to decrypt notification ${notification.id}: ${err}`)
       }
@@ -425,17 +364,13 @@ export class EleuthiaNotificationsServ extends BaseService {
         type: notification.type,
         priority: notification.priority,
         isRead: notification.isRead,
-        readAt: notification.readAt
-          ? toDate(notification.readAt).toISOString()
-          : null,
+        readAt: notification.readAt ? toDate(notification.readAt).toISOString() : null,
         actionStatus: notification.actionStatus,
         actionPayload: notification.actionPayload,
         actionHandler: notification.actionHandler,
         encryptedKey: notification.encryptedKey,
         encryptedData: notification.encryptedData,
-        expiresAt: notification.expiresAt
-          ? toDate(notification.expiresAt).toISOString()
-          : null,
+        expiresAt: notification.expiresAt ? toDate(notification.expiresAt).toISOString() : null,
         createdAt: toDate(notification.createdAt).toISOString(),
         updatedAt: toDate(notification.updatedAt).toISOString(),
         ...(decryptedContent ? { content: decryptedContent } : {}),
@@ -446,10 +381,7 @@ export class EleuthiaNotificationsServ extends BaseService {
   /**
    * Delete single notification strictly by notification ID.
    */
-  public static async deleteNotification(
-    userId: string,
-    notificationId: string
-  ) {
+  public static async deleteNotification(userId: string, notificationId: string) {
     const notification = await prisma.orm.public.Notification.where({
       id: notificationId.trim(),
     }).first()
@@ -460,9 +392,7 @@ export class EleuthiaNotificationsServ extends BaseService {
 
     await prisma.orm.public.Notification.where({ id: notification.id }).delete()
 
-    const unreadCount = await countOf(
-      prisma.orm.public.Notification.where({ userId, isRead: false })
-    )
+    const unreadCount = await countOf(prisma.orm.public.Notification.where({ userId, isRead: false }))
 
     try {
       wsHub.sendToUser(userId, "notification:delete", { id: notification.id })
@@ -486,9 +416,7 @@ export class EleuthiaNotificationsServ extends BaseService {
     notificationId: string,
     body: {
       action: string
-      payload?: Parameters<
-        typeof prisma.orm.public.Notification.create
-      >[0]["actionPayload"]
+      payload?: Parameters<typeof prisma.orm.public.Notification.create>[0]["actionPayload"]
     }
   ) {
     const notification = await prisma.orm.public.Notification.where({
@@ -511,8 +439,7 @@ export class EleuthiaNotificationsServ extends BaseService {
       id: notification.id,
     }).update({
       actionStatus,
-      actionPayload:
-        body.payload !== undefined ? body.payload : notification.actionPayload,
+      actionPayload: body.payload !== undefined ? body.payload : notification.actionPayload,
       isRead: true,
       readAt: notification.readAt ? toDate(notification.readAt) : new Date(),
     })
@@ -521,30 +448,16 @@ export class EleuthiaNotificationsServ extends BaseService {
       throw new NotFound("Notification not found")
     }
 
-    const unreadCount = await countOf(
-      prisma.orm.public.Notification.where({ userId, isRead: false })
-    )
+    const unreadCount = await countOf(prisma.orm.public.Notification.where({ userId, isRead: false }))
 
-    if (
-      actionStatus === "CONFIRMED" &&
-      notification.actionHandler === "borealis.other.fork"
-    ) {
-      const otherId = (
-        notification.actionPayload as { otherId?: string } | null
-      )?.otherId
+    if (actionStatus === "CONFIRMED" && notification.actionHandler === "borealis.other.fork") {
+      const otherId = (notification.actionPayload as { otherId?: string } | null)?.otherId
       if (otherId) {
         try {
-          const userRecord = await prisma.orm.public.User.where({ id: userId })
-            .select("permissions")
-            .first()
-          const { hasPermission, IRISFlags } =
-            await import("@NamelessLiberty/permissions")
-          const isAdmin = hasPermission(
-            userRecord?.permissions ? [...userRecord.permissions] : null,
-            IRISFlags.ADMINISTRATOR
-          )
-          const { BorealisOtherServ } =
-            await import("../../borealis/other/other.serv")
+          const userRecord = await prisma.orm.public.User.where({ id: userId }).select("permissions").first()
+          const { hasPermission, IRISFlags } = await import("@NamelessLiberty/permissions")
+          const isAdmin = hasPermission(userRecord?.permissions ? [...userRecord.permissions] : null, IRISFlags.ADMINISTRATOR)
+          const { BorealisOtherServ } = await import("../../borealis/other/other.serv")
           await BorealisOtherServ.forkItem(userId, Number(otherId), isAdmin)
         } catch (forkErr) {
           console.warn(`Failed to fork item on notification action: ${forkErr}`)
@@ -576,10 +489,7 @@ export class EleuthiaNotificationsServ extends BaseService {
   /**
    * Mark single notification as read strictly by notification ID.
    */
-  public static async markNotificationRead(
-    userId: string,
-    notificationId: string
-  ) {
+  public static async markNotificationRead(userId: string, notificationId: string) {
     const notification = await prisma.orm.public.Notification.where({
       id: notificationId.trim(),
     }).first()
@@ -601,9 +511,7 @@ export class EleuthiaNotificationsServ extends BaseService {
       readAtDate = updated?.readAt ? toDate(updated.readAt) : now
     }
 
-    const unreadCount = await countOf(
-      prisma.orm.public.Notification.where({ userId, isRead: false })
-    )
+    const unreadCount = await countOf(prisma.orm.public.Notification.where({ userId, isRead: false }))
 
     try {
       wsHub.sendToUser(userId, "notification:update", {
@@ -682,8 +590,7 @@ export class EleuthiaNotificationsServ extends BaseService {
   public static delete = EleuthiaNotificationsServ.deleteNotification
   public static deleteAll = EleuthiaNotificationsServ.deleteAllNotifications
   public static markAsRead = EleuthiaNotificationsServ.markNotificationRead
-  public static executeAction =
-    EleuthiaNotificationsServ.executeNotificationAction
+  public static executeAction = EleuthiaNotificationsServ.executeNotificationAction
 }
 
 /** Convenience alias */
@@ -692,11 +599,9 @@ export const notificationService = {
   send: EleuthiaNotificationsServ.createNotification,
   createNotification: EleuthiaNotificationsServ.createNotification,
   encrypt: EleuthiaNotificationsServ.encryptNotificationPayload,
-  encryptNotificationPayload:
-    EleuthiaNotificationsServ.encryptNotificationPayload,
+  encryptNotificationPayload: EleuthiaNotificationsServ.encryptNotificationPayload,
   decrypt: EleuthiaNotificationsServ.decryptNotificationPayload,
-  decryptNotificationPayload:
-    EleuthiaNotificationsServ.decryptNotificationPayload,
+  decryptNotificationPayload: EleuthiaNotificationsServ.decryptNotificationPayload,
   list: EleuthiaNotificationsServ.listNotifications,
   listNotifications: EleuthiaNotificationsServ.listNotifications,
   get: EleuthiaNotificationsServ.getNotification,
@@ -709,8 +614,7 @@ export const notificationService = {
   markNotificationRead: EleuthiaNotificationsServ.markNotificationRead,
   markAllRead: EleuthiaNotificationsServ.markAllRead,
   executeAction: EleuthiaNotificationsServ.executeNotificationAction,
-  executeNotificationAction:
-    EleuthiaNotificationsServ.executeNotificationAction,
+  executeNotificationAction: EleuthiaNotificationsServ.executeNotificationAction,
   countUnread: EleuthiaNotificationsServ.countUnread,
   onSend: EleuthiaNotificationsServ.onSend,
 }

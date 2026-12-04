@@ -14,22 +14,14 @@ export class UserCancelledSaveError extends Error {
 }
 
 export function supportsSaveFilePicker(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof (window as any).showSaveFilePicker === "function"
-  )
+  return typeof window !== "undefined" && typeof (window as any).showSaveFilePicker === "function"
 }
 
 export function supportsDirectoryPicker(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof (window as any).showDirectoryPicker === "function"
-  )
+  return typeof window !== "undefined" && typeof (window as any).showDirectoryPicker === "function"
 }
 
-export async function pickSaveFileHandle(
-  suggestedName: string
-): Promise<FileSystemFileHandle | null> {
+export async function pickSaveFileHandle(suggestedName: string): Promise<FileSystemFileHandle | null> {
   if (!supportsSaveFilePicker()) return null
   try {
     return await (window as any).showSaveFilePicker({
@@ -72,11 +64,7 @@ function triggerBrowserBlobDownload(blob: Blob, filename: string) {
   }, 15_000)
 }
 
-export async function createSingleFileSink(options: {
-  filename: string
-  mimeType?: string
-  preselectedHandle?: FileSystemFileHandle | null
-}): Promise<BinaryByteSink> {
+export async function createSingleFileSink(options: { filename: string; mimeType?: string; preselectedHandle?: FileSystemFileHandle | null }): Promise<BinaryByteSink> {
   if (options.preselectedHandle) {
     const writable = await options.preselectedHandle.createWritable()
     return {
@@ -93,16 +81,10 @@ export async function createSingleFileSink(options: {
   }
 
   // Tier 2: Origin Private File System (OPFS) so large downloads stay off JS heap
-  if (
-    typeof navigator !== "undefined" &&
-    typeof navigator.storage?.getDirectory === "function"
-  ) {
+  if (typeof navigator !== "undefined" && typeof navigator.storage?.getDirectory === "function") {
     try {
       const root = await navigator.storage.getDirectory()
-      const idPart =
-        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-          ? crypto.randomUUID()
-          : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`
+      const idPart = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`
       const tempName = `tesseract-${idPart}`
       const tempHandle = await root.getFileHandle(tempName, { create: true })
       const writable = await tempHandle.createWritable()
@@ -113,9 +95,7 @@ export async function createSingleFileSink(options: {
         async close() {
           await writable.close()
           const file = await tempHandle.getFile()
-          const typedBlob = options.mimeType
-            ? file.slice(0, file.size, options.mimeType)
-            : file
+          const typedBlob = options.mimeType ? file.slice(0, file.size, options.mimeType) : file
           triggerBrowserBlobDownload(typedBlob, options.filename)
           setTimeout(() => {
             root.removeEntry(tempName).catch(() => {})
@@ -160,10 +140,7 @@ export interface MultiFileReceiverSink {
   abort(): Promise<void>
 }
 
-export async function createStreamingZipSink(options: {
-  zipFilename: string
-  preselectedHandle?: FileSystemFileHandle | null
-}): Promise<MultiFileReceiverSink> {
+export async function createStreamingZipSink(options: { zipFilename: string; preselectedHandle?: FileSystemFileHandle | null }): Promise<MultiFileReceiverSink> {
   const byteSink = await createSingleFileSink({
     filename: options.zipFilename,
     mimeType: "application/zip",
@@ -222,9 +199,7 @@ export async function createStreamingZipSink(options: {
   }
 }
 
-export async function createDirectoryWriterSink(
-  rootDirHandle: FileSystemDirectoryHandle
-): Promise<MultiFileReceiverSink> {
+export async function createDirectoryWriterSink(rootDirHandle: FileSystemDirectoryHandle): Promise<MultiFileReceiverSink> {
   let activeWritable: FileSystemWritableFileStream | null = null
 
   const resolveNestedFile = async (relativePath: string) => {

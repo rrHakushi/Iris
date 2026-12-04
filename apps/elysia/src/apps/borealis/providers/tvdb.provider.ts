@@ -1,16 +1,14 @@
 import { BOREALIS_LIMITS, TIME, BOREALIS_PROVIDERS } from "../constants"
-import { HTTP_STATUS } from "../../../constants"
+import { API_URLS, HTTP_STATUS } from "../../../constants"
 import { BaseMediaProvider } from "../_shared/base-provider"
-
 
 export function normalizeTvdbImageUrl(url?: string | null): string | null {
   if (!url) return null
   const trimmed = url.trim()
   if (!trimmed) return null
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://"))
-    return trimmed
-  if (trimmed.startsWith("/")) return `https://artworks.thetvdb.com${trimmed}`
-  return `https://artworks.thetvdb.com/${trimmed}`
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed
+  if (trimmed.startsWith("/")) return `${API_URLS.tvdbArtworks}${trimmed}`
+  return `${API_URLS.tvdbArtworks}/${trimmed}`
 }
 
 export interface TvdbCharacter {
@@ -116,10 +114,7 @@ export interface TvdbSeriesPayload {
     saturday?: boolean
   }
   airsTime?: string
-  tags?: Array<
-    | string
-    | { name?: string; tag?: string; tagName?: string; helpText?: string }
-  >
+  tags?: Array<string | { name?: string; tag?: string; tagName?: string; helpText?: string }>
   engTranslation?: {
     name?: string
     overview?: string
@@ -173,10 +168,7 @@ export interface TvdbMoviePayload {
   nameTranslations?: string[]
   overviewTranslations?: string[]
   aliases?: Array<{ language?: string; name?: string } | string>
-  tags?: Array<
-    | string
-    | { name?: string; tag?: string; tagName?: string; helpText?: string }
-  >
+  tags?: Array<string | { name?: string; tag?: string; tagName?: string; helpText?: string }>
   engTranslation?: {
     name?: string
     overview?: string
@@ -189,7 +181,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
   constructor() {
     super("TheTVDB")
   }
-  private readonly baseUrl = "https://api4.thetvdb.com/v4"
+  private readonly baseUrl = API_URLS.tvdb
   private token: string | null = null
   private tokenExpiresAt = 0
   private lastRequestTime = 0
@@ -198,9 +190,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
   private getApiKey(): string {
     const key = Bun.env.TVDB_API_KEY
     if (!key) {
-      throw new Error(
-        "[TheTVDBProvider] Missing required environment variable: TVDB_API_KEY"
-      )
+      throw new Error("[TheTVDBProvider] Missing required environment variable: TVDB_API_KEY")
     }
     return key
   }
@@ -234,9 +224,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
 
     if (!res.ok) {
       const errText = await res.text().catch(() => "")
-      throw new Error(
-        `[TheTVDBProvider] Login failed HTTP ${res.status}: ${errText}`
-      )
+      throw new Error(`[TheTVDBProvider] Login failed HTTP ${res.status}: ${errText}`)
     }
 
     const json = (await res.json()) as { data?: { token?: string } }
@@ -245,8 +233,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
     }
 
     this.token = json.data.token
-    this.tokenExpiresAt =
-      now + BOREALIS_PROVIDERS.TVDB_TOKEN_TTL_DAYS * TIME.MS_PER_DAY // 28 days
+    this.tokenExpiresAt = now + BOREALIS_PROVIDERS.TVDB_TOKEN_TTL_DAYS * TIME.MS_PER_DAY // 28 days
     return this.token
   }
 
@@ -254,9 +241,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
     await this.waitForRateLimit()
     const token = await this.getValidToken()
 
-    const url = endpoint.startsWith("http")
-      ? endpoint
-      : `${this.baseUrl}${endpoint}`
+    const url = endpoint.startsWith("http") ? endpoint : `${this.baseUrl}${endpoint}`
     const res = await fetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -266,9 +251,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
 
     if (!res.ok) {
       if (res.status === HTTP_STATUS.NOT_FOUND) return null
-      throw new Error(
-        `[TheTVDBProvider] Request to ${endpoint} failed HTTP ${res.status}`
-      )
+      throw new Error(`[TheTVDBProvider] Request to ${endpoint} failed HTTP ${res.status}`)
     }
 
     const json = (await res.json()) as { data?: T }
@@ -278,25 +261,17 @@ export class TheTVDBProvider extends BaseMediaProvider {
   /**
    * Searches TVDB specifically for TV Series and returns search preview items.
    */
-  async searchTvSeries(
-    query: string,
-    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
-  ): Promise<TvdbSearchItem[]> {
+  async searchTvSeries(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<TvdbSearchItem[]> {
     const clean = query.trim()
     if (!clean) return []
 
     try {
-      const maxLimit = Math.min(
-        Math.max(limit, 1),
-        BOREALIS_LIMITS.PROVIDER_SEARCH_MAX
-      )
+      const maxLimit = Math.min(Math.max(limit, 1), BOREALIS_LIMITS.PROVIDER_SEARCH_MAX)
       const url = `/search?query=${encodeURIComponent(clean)}&type=series&limit=${maxLimit}`
       const results = await this.fetchJson<TvdbSearchItem[]>(url)
       return Array.isArray(results) ? results : []
     } catch (err) {
-      console.error(
-        `searchTvSeries failed: ${err instanceof Error ? err.message : String(err)}`
-      )
+      console.error(`searchTvSeries failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
@@ -304,25 +279,17 @@ export class TheTVDBProvider extends BaseMediaProvider {
   /**
    * Searches TVDB specifically for Movies and returns search preview items.
    */
-  async searchMovies(
-    query: string,
-    limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT
-  ): Promise<TvdbSearchItem[]> {
+  async searchMovies(query: string, limit: number = BOREALIS_LIMITS.PROVIDER_SEARCH_DEFAULT): Promise<TvdbSearchItem[]> {
     const clean = query.trim()
     if (!clean) return []
 
     try {
-      const maxLimit = Math.min(
-        Math.max(limit, 1),
-        BOREALIS_LIMITS.PROVIDER_SEARCH_MAX
-      )
+      const maxLimit = Math.min(Math.max(limit, 1), BOREALIS_LIMITS.PROVIDER_SEARCH_MAX)
       const url = `/search?query=${encodeURIComponent(clean)}&type=movie&limit=${maxLimit}`
       const results = await this.fetchJson<TvdbSearchItem[]>(url)
       return Array.isArray(results) ? results : []
     } catch (err) {
-      console.error(
-        `searchMovies failed: ${err instanceof Error ? err.message : String(err)}`
-      )
+      console.error(`searchMovies failed: ${err instanceof Error ? err.message : String(err)}`)
       return []
     }
   }
@@ -380,9 +347,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
    */
   async fetchTvCharacters(tvdbId: number): Promise<TvdbCharacter[]> {
     try {
-      const chars = await this.fetchJson<TvdbCharacter[]>(
-        `/series/${tvdbId}/characters`
-      )
+      const chars = await this.fetchJson<TvdbCharacter[]>(`/series/${tvdbId}/characters`)
       return Array.isArray(chars) ? chars : []
     } catch {
       return []
@@ -392,10 +357,7 @@ export class TheTVDBProvider extends BaseMediaProvider {
   /**
    * Fetches all episodes across all seasons for a TV series (paginated).
    */
-  async fetchTvEpisodes(
-    tvdbId: number,
-    language: string = "eng"
-  ): Promise<TvdbEpisode[]> {
+  async fetchTvEpisodes(tvdbId: number, language: string = "eng"): Promise<TvdbEpisode[]> {
     const allEpisodes: TvdbEpisode[] = []
     let page = 0
     let hasMore = true
@@ -438,18 +400,9 @@ export class TheTVDBProvider extends BaseMediaProvider {
    * Fetches full details for a TV Series.
    */
   async fetchTvSeries(tvdbId: number): Promise<TvdbSeriesPayload | null> {
-    const series = await this.fetchJson<TvdbSeriesPayload>(
-      `/series/${tvdbId}/extended`
-    )
-    if (
-      series &&
-      (series.originalLanguage?.toLowerCase() !== "eng" ||
-        series.nameTranslations?.includes("eng") ||
-        series.overviewTranslations?.includes("eng"))
-    ) {
-      const eng = await this.fetchTvSeriesTranslation(tvdbId, "eng").catch(
-        () => null
-      )
+    const series = await this.fetchJson<TvdbSeriesPayload>(`/series/${tvdbId}/extended`)
+    if (series && (series.originalLanguage?.toLowerCase() !== "eng" || series.nameTranslations?.includes("eng") || series.overviewTranslations?.includes("eng"))) {
+      const eng = await this.fetchTvSeriesTranslation(tvdbId, "eng").catch(() => null)
       if (eng) {
         series.engTranslation = eng
       }
@@ -461,18 +414,9 @@ export class TheTVDBProvider extends BaseMediaProvider {
    * Fetches full details for a Movie.
    */
   async fetchMovie(tvdbId: number): Promise<TvdbMoviePayload | null> {
-    const movie = await this.fetchJson<TvdbMoviePayload>(
-      `/movies/${tvdbId}/extended`
-    )
-    if (
-      movie &&
-      (movie.originalLanguage?.toLowerCase() !== "eng" ||
-        movie.nameTranslations?.includes("eng") ||
-        movie.overviewTranslations?.includes("eng"))
-    ) {
-      const eng = await this.fetchMovieTranslation(tvdbId, "eng").catch(
-        () => null
-      )
+    const movie = await this.fetchJson<TvdbMoviePayload>(`/movies/${tvdbId}/extended`)
+    if (movie && (movie.originalLanguage?.toLowerCase() !== "eng" || movie.nameTranslations?.includes("eng") || movie.overviewTranslations?.includes("eng"))) {
+      const eng = await this.fetchMovieTranslation(tvdbId, "eng").catch(() => null)
       if (eng) {
         movie.engTranslation = eng
       }

@@ -1,8 +1,5 @@
 import { prisma, toDate } from "@NamelessLiberty/db"
-import {
-  decryptConnectionData,
-  encryptConnectionData,
-} from "@NamelessLiberty/connections"
+import { decryptConnectionData, encryptConnectionData } from "@NamelessLiberty/connections"
 import { KIROSHI, MATH, PAGINATION, TIME } from "../constants"
 import { BaseService } from "../../../core/base/base.serv"
 import { NotFound } from "../../../core/errors/http-errors"
@@ -29,16 +26,13 @@ export class KiroshiHistoryServ extends BaseService {
     const dbUser = await prisma.orm.public.User.select("settings").first({
       id: userId,
     })
-    const userSettings =
-      (dbUser?.settings as { search?: { historyEnabled?: boolean } }) || {}
+    const userSettings = (dbUser?.settings as { search?: { historyEnabled?: boolean } }) || {}
     const historyEnabled = userSettings?.search?.historyEnabled !== false
     if (!historyEnabled) {
       return { success: true, id: "" }
     }
 
-    const encryptedQuery = data.query
-      ? encryptConnectionData(data.query, userId)
-      : null
+    const encryptedQuery = data.query ? encryptConnectionData(data.query, userId) : null
 
     const record = await prisma.orm.public.SearchHistory.create({
       userId,
@@ -51,9 +45,7 @@ export class KiroshiHistoryServ extends BaseService {
     })
 
     // Retention cleanup in background
-    const thirtyDaysAgo = new Date(
-      Date.now() - TIME.DAYS_PER_MONTH * TIME.MS_PER_DAY
-    )
+    const thirtyDaysAgo = new Date(Date.now() - TIME.DAYS_PER_MONTH * TIME.MS_PER_DAY)
     prisma.orm.public.SearchHistory.where({ userId })
       .where((s) => s.createdAt.lt(thirtyDaysAgo))
       .deleteAll()
@@ -80,25 +72,12 @@ export class KiroshiHistoryServ extends BaseService {
       category?: string
     }
   ) {
-    const limit = Math.min(
-      PAGINATION.MAX_LIMIT,
-      Math.max(
-        1,
-        parseInt(
-          options?.limit || String(KIROSHI.HISTORY_DEFAULT_LIMIT),
-          MATH.DECIMAL_RADIX
-        ) || KIROSHI.HISTORY_DEFAULT_LIMIT
-      )
-    )
-    const thirtyDaysAgo = new Date(
-      Date.now() - TIME.DAYS_PER_MONTH * TIME.MS_PER_DAY
-    )
+    const limit = Math.min(PAGINATION.MAX_LIMIT, Math.max(1, parseInt(options?.limit || String(KIROSHI.HISTORY_DEFAULT_LIMIT), MATH.DECIMAL_RADIX) || KIROSHI.HISTORY_DEFAULT_LIMIT))
+    const thirtyDaysAgo = new Date(Date.now() - TIME.DAYS_PER_MONTH * TIME.MS_PER_DAY)
     const typeFilter = options?.type
     const categoryFilter = options?.category
 
-    let query = prisma.orm.public.SearchHistory.where({ userId }).where((s) =>
-      s.createdAt.gte(thirtyDaysAgo)
-    )
+    let query = prisma.orm.public.SearchHistory.where({ userId }).where((s) => s.createdAt.gte(thirtyDaysAgo))
     if (typeFilter && typeFilter !== "all") {
       query = query.where({ type: typeFilter })
     }
@@ -131,10 +110,7 @@ export class KiroshiHistoryServ extends BaseService {
           let plainQuery = ""
           if (rec.encryptedQuery) {
             try {
-              plainQuery = decryptConnectionData<string>(
-                rec.encryptedQuery,
-                userId
-              )
+              plainQuery = decryptConnectionData<string>(rec.encryptedQuery, userId)
             } catch {
               // ignore query decryption failure
             }
@@ -154,10 +130,7 @@ export class KiroshiHistoryServ extends BaseService {
         } else {
           // 'query' type
           if (!rec.encryptedQuery) continue
-          const plainQuery = decryptConnectionData<string>(
-            rec.encryptedQuery,
-            userId
-          )
+          const plainQuery = decryptConnectionData<string>(rec.encryptedQuery, userId)
           const normalized = plainQuery.trim().toLowerCase()
           if (!seenQueries.has(normalized)) {
             seenQueries.add(normalized)

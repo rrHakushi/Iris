@@ -1,22 +1,14 @@
 "use client"
 
 import React, { useState } from "react"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@workspace/ui/components/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
 import { IconSettings } from "@tabler/icons-react"
 import type { ServarrApp } from "./servarr-client"
 import { ServarrSettingsMedia } from "./settings/servarr-settings-media"
 import { ServarrSettingsProfiles } from "./settings/servarr-settings-profiles"
 import { ServarrSettingsFormats } from "./settings/servarr-settings-formats"
 import { ServarrSettingsProviders } from "./settings/servarr-settings-providers"
-import {
-  ServarrSettingsConfigForm,
-  ServarrSettingsTags,
-} from "./settings/servarr-settings-general"
+import { ServarrSettingsConfigForm, ServarrSettingsTags } from "./settings/servarr-settings-general"
 
 export interface ServarrSettingsShellProps {
   app: ServarrApp
@@ -26,10 +18,7 @@ export interface ServarrSettingsShellProps {
 /**
  * Complete 1:1 Settings Console (excluding Connect/Notifications and Advanced Mode toggle).
  */
-export function ServarrSettingsShell({
-  app,
-  compact = false,
-}: ServarrSettingsShellProps) {
+export function ServarrSettingsShell({ app, compact = false }: ServarrSettingsShellProps) {
   const [tab, setTab] = useState("media")
 
   return (
@@ -38,13 +27,8 @@ export function ServarrSettingsShell({
         <div className="flex items-center gap-2.5 text-start">
           <IconSettings className="size-6 text-zinc-300" />
           <div>
-            <h1 className="text-xl font-bold text-zinc-100">
-              {app === "radarr" ? "Radarr Settings" : "Sonarr v5 Settings"}
-            </h1>
-            <p className="text-xs text-zinc-400">
-              Media management, profiles, custom formats, indexers, download
-              clients, import lists & instance settings
-            </p>
+            <h1 className="text-xl font-bold text-zinc-100">{app === "radarr" ? "Radarr Settings" : "Sonarr v5 Settings"}</h1>
+            <p className="text-xs text-zinc-400">Media management, profiles, custom formats, indexers, download clients, import lists & instance settings</p>
           </div>
         </div>
       )}
@@ -88,18 +72,10 @@ export function ServarrSettingsShell({
           <ServarrSettingsTags app={app} />
         </TabsContent>
         <TabsContent id="general" className="mt-4">
-          <ServarrSettingsConfigForm
-            app={app}
-            section="general"
-            title="General Host & Security Settings"
-          />
+          <ServarrSettingsConfigForm app={app} section="general" title="General Host & Security Settings" />
         </TabsContent>
         <TabsContent id="ui" className="mt-4">
-          <ServarrSettingsConfigForm
-            app={app}
-            section="ui"
-            title="UI Preferences"
-          />
+          <ServarrSettingsConfigForm app={app} section="ui" title="UI Preferences" />
         </TabsContent>
       </Tabs>
     </div>

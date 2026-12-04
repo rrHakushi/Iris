@@ -1,9 +1,4 @@
-import {
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  Role,
-  PermissionFlagsBits,
-} from "discord.js"
+import { ChatInputCommandInteraction, EmbedBuilder, Role, PermissionFlagsBits } from "discord.js"
 import { SubCommand } from "../../../structures/SubCommand"
 import { client } from "../../../index"
 
@@ -53,16 +48,7 @@ View detailed information about a role.
       })
 
     // Key Permissions
-    const keyPermissions = [
-      "Administrator",
-      "ManageGuild",
-      "ManageRoles",
-      "ManageChannels",
-      "KickMembers",
-      "BanMembers",
-      "ManageMessages",
-      "MentionEveryone",
-    ]
+    const keyPermissions = ["Administrator", "ManageGuild", "ManageRoles", "ManageChannels", "KickMembers", "BanMembers", "ManageMessages", "MentionEveryone"]
 
     const perms = role.permissions.toArray()
     const notablePerms = perms.filter((p) => keyPermissions.includes(p))

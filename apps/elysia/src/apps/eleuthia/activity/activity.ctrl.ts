@@ -21,8 +21,7 @@ export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaActivityModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaActivityModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaActivityModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaActivityModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaActivityModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -45,8 +44,7 @@ export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaActivityModel.unauthorizedError,
         [HTTP_STATUS.FORBIDDEN]: EleuthiaActivityModel.forbiddenError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaActivityModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaActivityModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaActivityModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
@@ -69,16 +67,11 @@ export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
         [HTTP_STATUS.OK]: EleuthiaActivityModel.repliesResponse,
         [HTTP_STATUS.FORBIDDEN]: EleuthiaActivityModel.forbiddenError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaActivityModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaActivityModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaActivityModel.validationError,
       },
     },
     async ({ params, query, session: userSession }) => {
-      return await ActivityServ.getReplies(
-        params.id,
-        query,
-        userSession.getUser()
-      )
+      return await ActivityServ.getReplies(params.id, query, userSession.getUser())
     }
   )
 
@@ -98,18 +91,12 @@ export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaActivityModel.unauthorizedError,
         [HTTP_STATUS.FORBIDDEN]: EleuthiaActivityModel.forbiddenError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaActivityModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaActivityModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaActivityModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ActivityServ.createReply(
-        user.id,
-        user.permissions,
-        params.id,
-        body
-      )
+      return await ActivityServ.createReply(user.id, user.permissions, params.id, body)
     }
   )
 
@@ -127,18 +114,12 @@ export const eleuthiaActivity = new Elysia({ prefix: "/eleuthia/activity" })
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaActivityModel.unauthorizedError,
         [HTTP_STATUS.FORBIDDEN]: EleuthiaActivityModel.forbiddenError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaActivityModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaActivityModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaActivityModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await ActivityServ.deleteReply(
-        user.id,
-        user.permissions,
-        params.id,
-        params.replyId
-      )
+      return await ActivityServ.deleteReply(user.id, user.permissions, params.id, params.replyId)
     }
   )
 

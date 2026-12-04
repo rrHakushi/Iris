@@ -4,10 +4,7 @@ import type { MusicDetails, SimilarMediaItem } from "@NamelessLiberty/elysia"
 import { elysia } from "@/lib/elysia"
 import { buildBorealisDetailMetadata } from "@/lib/borealis-metadata"
 import { MediaDetailView } from "@NamelessLiberty/borealis"
-import type {
-  NormalizedMediaData,
-  SimilarMediaCardItem,
-} from "@NamelessLiberty/borealis"
+import type { NormalizedMediaData, SimilarMediaCardItem } from "@NamelessLiberty/borealis"
 
 type Props = {
   params: Promise<{ id: string }>
@@ -32,16 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     }
 
-    const title =
-      albumData.titlePrimary ||
-      albumData.titleSecondary ||
-      `Album #${numericId}`
+    const title = albumData.titlePrimary || albumData.titleSecondary || `Album #${numericId}`
     const artist = albumData.artist ? ` by ${albumData.artist}` : ""
     return buildBorealisDetailMetadata({
       title: `Borealis | Music > Albums > ${title}${artist}`,
-      description: albumData.description
-        ? albumData.description.slice(0, 160).replace(/<[^>]*>/g, "")
-        : `${title}${artist} album details on Borealis`,
+      description: albumData.description ? albumData.description.slice(0, 160).replace(/<[^>]*>/g, "") : `${title}${artist} album details on Borealis`,
       image: albumData.coverImage,
     })
   } catch {
@@ -62,12 +54,7 @@ export default async function AlbumDetailPage({ params, searchParams }: Props) {
   }
 
   // Parallel fetch album details and similar albums via Elysia client without waterfalls
-  const [albumRes, similarRes] = await Promise.all([
-    elysia.borealis.music({ id: numericId }).get(),
-    elysia.borealis
-      .music({ id: numericId })
-      .similar.get({ query: { limit: 50 } }),
-  ])
+  const [albumRes, similarRes] = await Promise.all([elysia.borealis.music({ id: numericId }).get(), elysia.borealis.music({ id: numericId }).similar.get({ query: { limit: 50 } })])
 
   const album = (albumRes.data as any)?.media ?? (albumRes.data as any)
   if (albumRes.error || !album) {
@@ -112,19 +99,9 @@ export default async function AlbumDetailPage({ params, searchParams }: Props) {
     favorites: album.favorites,
     popularity: album.popularity,
     deezerId: album.deezerId,
-    artist:
-      typeof album.artist === "object" && album.artist !== null
-        ? album.artist.namePrimary
-        : album.artistName ||
-          (typeof album.artist === "string" ? album.artist : null),
+    artist: typeof album.artist === "object" && album.artist !== null ? album.artist.namePrimary : album.artistName || (typeof album.artist === "string" ? album.artist : null),
     artists: album.artists,
-    artistPersonId:
-      album.artist?.id ||
-      (album.staff || []).find(
-        (s: any) => s.role === "ARTIST" || s.role === "VOCALIST"
-      )?.person.id ||
-      album.staff?.[0]?.person.id ||
-      null,
+    artistPersonId: album.artist?.id || (album.staff || []).find((s: any) => s.role === "ARTIST" || s.role === "VOCALIST")?.person.id || album.staff?.[0]?.person.id || null,
     album: album.titlePrimary,
     albumId: album.id,
     albumType: album.albumType,
@@ -137,12 +114,7 @@ export default async function AlbumDetailPage({ params, searchParams }: Props) {
       titlePrimary: t.titlePrimary,
       duration: t.duration ?? null,
       artistName: t.artistName ?? null,
-      artistPersonId:
-        (album.staff || []).find(
-          (s: any) => s.role === "ARTIST" || s.role === "VOCALIST"
-        )?.person.id ||
-        album.staff?.[0]?.person.id ||
-        null,
+      artistPersonId: (album.staff || []).find((s: any) => s.role === "ARTIST" || s.role === "VOCALIST")?.person.id || album.staff?.[0]?.person.id || null,
       audioPreviewUrl: t.audioPreviewUrl ?? null,
     })),
     spotifyId: album.spotifyId,
@@ -157,11 +129,7 @@ export default async function AlbumDetailPage({ params, searchParams }: Props) {
     updatedAt: album.updatedAt,
   }
 
-  const rawSimilar = !similarRes.error
-    ? Array.isArray(similarRes.data)
-      ? similarRes.data
-      : ((similarRes.data as any)?.items ?? [])
-    : []
+  const rawSimilar = !similarRes.error ? (Array.isArray(similarRes.data) ? similarRes.data : ((similarRes.data as any)?.items ?? [])) : []
 
   const similarList: SimilarMediaCardItem[] = rawSimilar.map((item: any) => ({
     id: item.id,
@@ -179,11 +147,5 @@ export default async function AlbumDetailPage({ params, searchParams }: Props) {
     genres: item.genres ?? [],
   }))
 
-  return (
-    <MediaDetailView
-      media={normalized}
-      similarList={similarList}
-      isQueuedFetch={isQueued}
-    />
-  )
+  return <MediaDetailView media={normalized} similarList={similarList} isQueuedFetch={isQueued} />
 }

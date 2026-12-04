@@ -11,18 +11,13 @@ export interface NormalizeServarrCardOptions {
   preferBanner?: boolean
 }
 
-function pickImageUrl(
-  item: any,
-  coverType: "poster" | "fanart" | "banner"
-): string | null {
+function pickImageUrl(item: any, coverType: "poster" | "fanart" | "banner"): string | null {
   if (coverType === "poster" && item?.posterUrl) return item.posterUrl
   if (coverType === "fanart" && item?.fanartUrl) return item.fanartUrl
   if (coverType === "banner" && item?.bannerUrl) return item.bannerUrl
 
   if (Array.isArray(item?.images)) {
-    const match = item.images.find(
-      (img: any) => img?.coverType?.toLowerCase() === coverType
-    )
+    const match = item.images.find((img: any) => img?.coverType?.toLowerCase() === coverType)
     if (match?.url) return match.url
     if (match?.remoteUrl) return match.remoteUrl
   }
@@ -34,13 +29,9 @@ function pickImageUrl(
  * (`MovieResource`, `SeriesResource`, `CollectionResource`, Discover items)
  * into `BorealisNormalizedData` for `BorealisCard` / `BorealisCardExpanded`.
  */
-export function normalizeServarrBorealisData(
-  item: any,
-  options: NormalizeServarrCardOptions
-): BorealisNormalizedData {
+export function normalizeServarrBorealisData(item: any, options: NormalizeServarrCardOptions): BorealisNormalizedData {
   const { app, kind, preferBanner = false } = options
-  const id =
-    item?.id ?? item?.tmdbId ?? item?.tvdbId ?? item?.title ?? "unknown"
+  const id = item?.id ?? item?.tmdbId ?? item?.tvdbId ?? item?.title ?? "unknown"
 
   const poster = pickImageUrl(item, "poster")
   const fanart = pickImageUrl(item, "fanart")
@@ -51,11 +42,7 @@ export function normalizeServarrBorealisData(
   const isDiscover = kind === "discover"
   const isSeries = kind === "series"
 
-  const defaultHref =
-    options.href ??
-    (isCollection || isDiscover
-      ? `/borealis/servarr/${app}/${isCollection ? "collections" : "discover"}`
-      : `/borealis/servarr/${app}/${id}`)
+  const defaultHref = options.href ?? (isCollection || isDiscover ? `/borealis/servarr/${app}/${isCollection ? "collections" : "discover"}` : `/borealis/servarr/${app}/${id}`)
 
   const badges: BorealisBadge[] = []
   if (item?.monitored !== undefined) {
@@ -65,21 +52,13 @@ export function normalizeServarrBorealisData(
     })
   }
 
-  const profileLabel =
-    options.qualityProfileName ||
-    item?.qualityProfile ||
-    item?.qualityProfileName
+  const profileLabel = options.qualityProfileName || item?.qualityProfile || item?.qualityProfileName
   if (profileLabel) {
     badges.push({ label: profileLabel, variant: "outline" })
   }
 
-  const epTotal =
-    item?.episodeCount ??
-    item?.statistics?.episodeCount ??
-    item?.statistics?.totalEpisodeCount ??
-    0
-  const epFiles =
-    item?.episodeFileCount ?? item?.statistics?.episodeFileCount ?? 0
+  const epTotal = item?.episodeCount ?? item?.statistics?.episodeCount ?? item?.statistics?.totalEpisodeCount ?? 0
+  const epFiles = item?.episodeFileCount ?? item?.statistics?.episodeFileCount ?? 0
 
   let progress: BorealisNormalizedData["progress"] = undefined
   if (isSeries && epTotal > 0) {
@@ -125,11 +104,7 @@ export function normalizeServarrBorealisData(
     subtextParts.push(String(item.status))
   }
 
-  const ratingValue =
-    item?.ratings?.tmdb?.value ??
-    item?.ratings?.imdb?.value ??
-    item?.ratings?.value ??
-    null
+  const ratingValue = item?.ratings?.tmdb?.value ?? item?.ratings?.imdb?.value ?? item?.ratings?.value ?? null
 
   return {
     id,
@@ -149,17 +124,11 @@ export function normalizeServarrBorealisData(
       genres: Array.isArray(item?.genres) ? item.genres : undefined,
       score: typeof ratingValue === "number" ? ratingValue : undefined,
       year: item?.year || undefined,
-      format: isSeries
-        ? item?.seriesType?.toUpperCase()
-        : item?.minimumAvailability || undefined,
+      format: isSeries ? item?.seriesType?.toUpperCase() : item?.minimumAvailability || undefined,
       status: item?.status || undefined,
       episodes: isSeries ? epTotal || undefined : undefined,
       duration: item?.runtime ? `${item.runtime}m` : undefined,
-      studios: item?.network
-        ? [item.network]
-        : item?.studio
-          ? [item.studio]
-          : undefined,
+      studios: item?.network ? [item.network] : item?.studio ? [item.studio] : undefined,
     },
     raw: item,
   }

@@ -5,8 +5,7 @@
   "use strict"
 
   const ext = typeof browser !== "undefined" ? browser : chrome
-  const storage =
-    typeof IrisStorage !== "undefined" ? IrisStorage : ext.storage.local
+  const storage = typeof IrisStorage !== "undefined" ? IrisStorage : ext.storage.local
   const domParser = new DOMParser()
 
   // Step 1: DOM Template Rendering & HTML Sanitization
@@ -21,12 +20,7 @@
 
   function escapeHtml(str) {
     if (!str) return ""
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;")
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
   }
 
   // Step 2: Ephemeral Popup Toast Notifications

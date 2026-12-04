@@ -52,11 +52,7 @@ function parseAspectRatio(resolution?: string | null): number | undefined {
   return undefined
 }
 
-export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({
-  results,
-  query,
-  className,
-}: KiroshiImagesGridProps): React.JSX.Element {
+export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({ results, query, className }: KiroshiImagesGridProps): React.JSX.Element {
   const [selectedImage, setSelectedImage] = useState<SearchResult | null>(null)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const columnCount = useColumnCount()
@@ -74,10 +70,7 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({
   }
 
   // Filter results that have valid image URLs
-  const validImages = useMemo(
-    () => results.filter((res) => Boolean(res.img_src || res.thumbnail)),
-    [results]
-  )
+  const validImages = useMemo(() => results.filter((res) => Boolean(res.img_src || res.thumbnail)), [results])
 
   // Distribute items deterministically into fixed column stacks to prevent layout shift on infinite scroll
   const columns = useMemo(() => {
@@ -107,10 +100,7 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({
                   onClick={() => handleOpenLightbox(res)}
                   className="group relative block w-full shrink-0 cursor-pointer overflow-hidden rounded-xl border border-border/40 bg-card text-start transition-all duration-200 hover:border-primary/50 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                 >
-                  <div
-                    className="relative w-full overflow-hidden bg-muted/30"
-                    style={ratio ? { aspectRatio: String(ratio) } : undefined}
-                  >
+                  <div className="relative w-full overflow-hidden bg-muted/30" style={ratio ? { aspectRatio: String(ratio) } : undefined}>
                     <img
                       src={imgUrl}
                       alt={res.title}
@@ -125,9 +115,7 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({
 
                   {/* Hover overlay hint */}
                   <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/75 via-black/10 to-transparent p-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                    <span className="line-clamp-1 text-[11px] font-medium text-white drop-shadow-xs">
-                      {res.title}
-                    </span>
+                    <span className="line-clamp-1 text-[11px] font-medium text-white drop-shadow-xs">{res.title}</span>
                   </div>
                 </button>
               )
@@ -136,11 +124,7 @@ export const KiroshiImagesGrid = memo(function KiroshiImagesGrid({
         ))}
       </div>
 
-      <KiroshiImageLightbox
-        item={selectedImage}
-        open={lightboxOpen}
-        onOpenChange={setLightboxOpen}
-      />
+      <KiroshiImageLightbox item={selectedImage} open={lightboxOpen} onOpenChange={setLightboxOpen} />
     </>
   )
 })

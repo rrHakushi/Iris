@@ -1,34 +1,8 @@
 import type { TesseractDeviceType } from "./types"
 
-const ADJECTIVES = [
-  "Amber",
-  "Azure",
-  "Cobalt",
-  "Crimson",
-  "Emerald",
-  "Lime",
-  "Lunar",
-  "Obsidian",
-  "Prism",
-  "Quartz",
-  "Solar",
-  "Velvet",
-]
+const ADJECTIVES = ["Amber", "Azure", "Cobalt", "Crimson", "Emerald", "Lime", "Lunar", "Obsidian", "Prism", "Quartz", "Solar", "Velvet"]
 
-const NOUNS = [
-  "Badger",
-  "Comet",
-  "Falcon",
-  "Fox",
-  "Hawk",
-  "Lynx",
-  "Orbit",
-  "Otter",
-  "Puffin",
-  "Raven",
-  "Spark",
-  "Wolf",
-]
+const NOUNS = ["Badger", "Comet", "Falcon", "Fox", "Hawk", "Lynx", "Orbit", "Otter", "Puffin", "Raven", "Spark", "Wolf"]
 
 export function detectDeviceMetadata(): {
   deviceType: TesseractDeviceType
@@ -50,10 +24,7 @@ export function detectDeviceMetadata(): {
 
   let os = "Desktop"
   if (/iphone/.test(lower)) os = "iPhone"
-  else if (
-    /ipad/.test(lower) ||
-    (/macintosh/.test(lower) && navigator.maxTouchPoints > 1)
-  ) {
+  else if (/ipad/.test(lower) || (/macintosh/.test(lower) && navigator.maxTouchPoints > 1)) {
     os = "iPad"
   } else if (/android/.test(lower)) os = "Android"
   else if (/windows/.test(lower)) os = "Windows"
@@ -89,10 +60,7 @@ export function detectDeviceMetadata(): {
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B"
   const units = ["B", "KB", "MB", "GB", "TB"]
-  const exp = Math.min(
-    Math.floor(Math.log(bytes) / Math.log(1024)),
-    units.length - 1
-  )
+  const exp = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
   const val = bytes / 1024 ** exp
   return `${val >= 100 || exp === 0 ? val.toFixed(0) : val.toFixed(1)} ${units[exp]}`
 }
@@ -154,9 +122,7 @@ export interface DroppedFolderSpec {
   files: Array<{ relativePath: string; file: File }>
 }
 
-async function readAllDirectoryEntries(
-  reader: FileSystemDirectoryReader
-): Promise<FileSystemEntry[]> {
+async function readAllDirectoryEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
   const entries: FileSystemEntry[] = []
   while (true) {
     const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => {
@@ -168,11 +134,7 @@ async function readAllDirectoryEntries(
   return entries
 }
 
-async function traverseDirectoryEntry(
-  dirEntry: FileSystemDirectoryEntry,
-  prefix: string,
-  out: Array<{ relativePath: string; file: File }>
-): Promise<void> {
+async function traverseDirectoryEntry(dirEntry: FileSystemDirectoryEntry, prefix: string, out: Array<{ relativePath: string; file: File }>): Promise<void> {
   const reader = dirEntry.createReader()
   const entries = await readAllDirectoryEntries(reader)
 
@@ -187,18 +149,12 @@ async function traverseDirectoryEntry(
         file,
       })
     } else if (entry.isDirectory) {
-      await traverseDirectoryEntry(
-        entry as FileSystemDirectoryEntry,
-        `${prefix}/${entry.name}`,
-        out
-      )
+      await traverseDirectoryEntry(entry as FileSystemDirectoryEntry, `${prefix}/${entry.name}`, out)
     }
   }
 }
 
-export async function extractDroppedDataTransfer(
-  dataTransfer: DataTransfer
-): Promise<{
+export async function extractDroppedDataTransfer(dataTransfer: DataTransfer): Promise<{
   files: File[]
   folders: DroppedFolderSpec[]
   text: string | null
@@ -207,11 +163,7 @@ export async function extractDroppedDataTransfer(
   const files: File[] = []
   const folders: DroppedFolderSpec[] = []
 
-  const hasWebkitEntries = items.some(
-    (item) =>
-      item.kind === "file" &&
-      typeof (item as any).webkitGetAsEntry === "function"
-  )
+  const hasWebkitEntries = items.some((item) => item.kind === "file" && typeof (item as any).webkitGetAsEntry === "function")
 
   if (hasWebkitEntries) {
     const entryList = items
@@ -227,11 +179,7 @@ export async function extractDroppedDataTransfer(
         files.push(file)
       } else if (entry.isDirectory) {
         const collected: Array<{ relativePath: string; file: File }> = []
-        await traverseDirectoryEntry(
-          entry as FileSystemDirectoryEntry,
-          entry.name,
-          collected
-        )
+        await traverseDirectoryEntry(entry as FileSystemDirectoryEntry, entry.name, collected)
         folders.push({
           name: entry.name,
           files: collected,
@@ -255,9 +203,7 @@ export async function extractDroppedDataTransfer(
   return { files, folders, text }
 }
 
-export function groupDirectoryInputFiles(
-  fileList: FileList
-): DroppedFolderSpec[] {
+export function groupDirectoryInputFiles(fileList: FileList): DroppedFolderSpec[] {
   const byRoot = new Map<string, Array<{ relativePath: string; file: File }>>()
 
   for (const file of Array.from(fileList)) {

@@ -14,15 +14,13 @@ export const eleuthiaComments = new Elysia({ prefix: "/eleuthia/comments" })
       params: EleuthiaCommentsModel.userParam,
       query: EleuthiaCommentsModel.listCommentsQuery,
       detail: {
-        summary:
-          "Get comments on user profile strictly by user ID (10 per page default)",
+        summary: "Get comments on user profile strictly by user ID (10 per page default)",
         tags: ["Eleuthia Comments"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaCommentsModel.listCommentsResponse,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaCommentsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaCommentsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaCommentsModel.validationError,
       },
     },
     async ({ params, query }) => {
@@ -45,17 +43,12 @@ export const eleuthiaComments = new Elysia({ prefix: "/eleuthia/comments" })
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaCommentsModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaCommentsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaCommentsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaCommentsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaCommentsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaCommentsServ.createProfileComment(
-        user.id,
-        params.userId,
-        body
-      )
+      return await EleuthiaCommentsServ.createProfileComment(user.id, params.userId, body)
     }
   )
 
@@ -66,24 +59,18 @@ export const eleuthiaComments = new Elysia({ prefix: "/eleuthia/comments" })
       params: EleuthiaCommentsModel.listUserParam,
       query: EleuthiaCommentsModel.listCommentsQuery,
       detail: {
-        summary:
-          "Get comments on user media list strictly by user ID and media domain (10 per page default)",
+        summary: "Get comments on user media list strictly by user ID and media domain (10 per page default)",
         tags: ["Eleuthia Comments"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaCommentsModel.listCommentsResponse,
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaCommentsModel.badRequestError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaCommentsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaCommentsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaCommentsModel.validationError,
       },
     },
     async ({ params, query }) => {
-      return await EleuthiaCommentsServ.getListComments(
-        params.userId,
-        params.mediaType,
-        query
-      )
+      return await EleuthiaCommentsServ.getListComments(params.userId, params.mediaType, query)
     }
   )
 
@@ -94,8 +81,7 @@ export const eleuthiaComments = new Elysia({ prefix: "/eleuthia/comments" })
       params: EleuthiaCommentsModel.listUserParam,
       body: EleuthiaCommentsModel.createCommentBody,
       detail: {
-        summary:
-          "Post comment on user media list strictly by target user ID and media domain",
+        summary: "Post comment on user media list strictly by target user ID and media domain",
         tags: ["Eleuthia Comments"],
       },
       response: {
@@ -103,18 +89,12 @@ export const eleuthiaComments = new Elysia({ prefix: "/eleuthia/comments" })
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaCommentsModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaCommentsModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaCommentsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaCommentsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaCommentsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaCommentsServ.createListComment(
-        user.id,
-        params.userId,
-        params.mediaType,
-        body
-      )
+      return await EleuthiaCommentsServ.createListComment(user.id, params.userId, params.mediaType, body)
     }
   )
 
@@ -132,17 +112,12 @@ export const eleuthiaComments = new Elysia({ prefix: "/eleuthia/comments" })
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaCommentsModel.unauthorizedError,
         [HTTP_STATUS.FORBIDDEN]: EleuthiaCommentsModel.forbiddenError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaCommentsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaCommentsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaCommentsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaCommentsServ.deleteReply(
-        user,
-        params.commentId,
-        params.replyId
-      )
+      return await EleuthiaCommentsServ.deleteReply(user, params.commentId, params.replyId)
     }
   )
 
@@ -162,18 +137,12 @@ export const eleuthiaComments = new Elysia({ prefix: "/eleuthia/comments" })
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaCommentsModel.unauthorizedError,
         [HTTP_STATUS.FORBIDDEN]: EleuthiaCommentsModel.forbiddenError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaCommentsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaCommentsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaCommentsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaCommentsServ.updateReply(
-        user,
-        params.commentId,
-        params.replyId,
-        body
-      )
+      return await EleuthiaCommentsServ.updateReply(user, params.commentId, params.replyId, body)
     }
   )
 
@@ -193,17 +162,12 @@ export const eleuthiaComments = new Elysia({ prefix: "/eleuthia/comments" })
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaCommentsModel.unauthorizedError,
         [HTTP_STATUS.FORBIDDEN]: EleuthiaCommentsModel.forbiddenError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaCommentsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaCommentsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaCommentsModel.validationError,
       },
     },
     async ({ params, body, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaCommentsServ.createReply(
-        user.id,
-        params.commentId,
-        body
-      )
+      return await EleuthiaCommentsServ.createReply(user.id, params.commentId, body)
     }
   )
 
@@ -221,8 +185,7 @@ export const eleuthiaComments = new Elysia({ prefix: "/eleuthia/comments" })
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaCommentsModel.unauthorizedError,
         [HTTP_STATUS.FORBIDDEN]: EleuthiaCommentsModel.forbiddenError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaCommentsModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaCommentsModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaCommentsModel.validationError,
       },
     },
     async ({ params, session: userSession }) => {

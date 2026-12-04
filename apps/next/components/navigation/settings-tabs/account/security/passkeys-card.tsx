@@ -6,13 +6,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconFingerprint,
-  IconPlus,
-  IconTrash,
-  IconKey,
-  IconAlertTriangle,
-} from "@tabler/icons-react"
+import { IconFingerprint, IconPlus, IconTrash, IconKey, IconAlertTriangle } from "@tabler/icons-react"
 import { startRegistration } from "@simplewebauthn/browser"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
@@ -70,8 +64,7 @@ export function PasskeysCard(): React.JSX.Element {
       // 1. Get registration options from server
       const optionsRes = await elysia.eleuthia.auth.twofactor.passkeys.post()
       if (optionsRes.error || !optionsRes.data) {
-        const errorData = optionsRes.error?.value as
-          { message?: string } | undefined
+        const errorData = optionsRes.error?.value as { message?: string } | undefined
         const msg = errorData?.message || t("failedInitiatePasskey")
         throw new Error(msg)
       }
@@ -82,15 +75,13 @@ export function PasskeysCard(): React.JSX.Element {
       })
 
       // 3. Verify registration response on server
-      const verifyRes =
-        await elysia.eleuthia.auth.twofactor.passkeys.verify.post({
-          passkeyResponse: attResp as any,
-          name: passkeyName.trim() || undefined,
-        })
+      const verifyRes = await elysia.eleuthia.auth.twofactor.passkeys.verify.post({
+        passkeyResponse: attResp as any,
+        name: passkeyName.trim() || undefined,
+      })
 
       if (verifyRes.error) {
-        const errorData = verifyRes.error?.value as
-          { message?: string } | undefined
+        const errorData = verifyRes.error?.value as { message?: string } | undefined
         const msg = errorData?.message || t("passkeyVerificationFailed")
         throw new Error(msg)
       }
@@ -101,10 +92,7 @@ export function PasskeysCard(): React.JSX.Element {
       await fetchPasskeys()
     } catch (err: any) {
       console.error("[Passkeys] Registration error:", err)
-      if (
-        err.name === "NotAllowedError" ||
-        err.message?.includes("NotAllowedError")
-      ) {
+      if (err.name === "NotAllowedError" || err.message?.includes("NotAllowedError")) {
         toast.info(t("passkeyCancelled"))
       } else {
         const msg = err.message || t("failedRegisterPasskey")
@@ -122,18 +110,14 @@ export function PasskeysCard(): React.JSX.Element {
     setError(null)
 
     try {
-      const res = await elysia.eleuthia.auth.twofactor
-        .passkeys({ passkeyId: id })
-        .delete()
+      const res = await elysia.eleuthia.auth.twofactor.passkeys({ passkeyId: id }).delete()
       if (res.error) {
         const errorData = res.error?.value as { message?: string } | undefined
         const msg = errorData?.message || t("failedDeletePasskey")
         throw new Error(msg)
       }
 
-      toast.success(
-        t("passkeyRemoved", { name: name || t("defaultPasskeyName") })
-      )
+      toast.success(t("passkeyRemoved", { name: name || t("defaultPasskeyName") }))
       setPasskeys((prev) => prev.filter((p) => p.id !== id))
     } catch (err: any) {
       console.error("[Passkeys] Delete error:", err)
@@ -151,14 +135,9 @@ export function PasskeysCard(): React.JSX.Element {
             <IconFingerprint className="size-4" />
           </div>
           <div className="flex min-w-0 items-center gap-2">
-            <h4 className="truncate text-sm font-semibold text-foreground">
-              {t("passkeys")}
-            </h4>
+            <h4 className="truncate text-sm font-semibold text-foreground">{t("passkeys")}</h4>
             {passkeys.length > 0 && (
-              <Badge
-                variant="secondary"
-                className="h-4.5 shrink-0 px-1.5 text-[10px] font-semibold"
-              >
+              <Badge variant="secondary" className="h-4.5 shrink-0 px-1.5 text-[10px] font-semibold">
                 {passkeys.length}
               </Badge>
             )}
@@ -166,13 +145,7 @@ export function PasskeysCard(): React.JSX.Element {
         </div>
 
         {!showAddInput && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onPress={() => setShowAddInput(true)}
-            className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold"
-          >
+          <Button type="button" variant="outline" size="sm" onPress={() => setShowAddInput(true)} className="h-8 shrink-0 gap-1.5 rounded-xl text-xs font-semibold">
             <IconPlus className="size-3.5" />
             <span>{t("addPasskey")}</span>
           </Button>
@@ -188,14 +161,9 @@ export function PasskeysCard(): React.JSX.Element {
 
       {/* Add Passkey Inline Form */}
       {showAddInput && (
-        <form
-          onSubmit={handleRegisterPasskey}
-          className="animate-in space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5 duration-150 fade-in-50"
-        >
+        <form onSubmit={handleRegisterPasskey} className="animate-in space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5 duration-150 fade-in-50">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-foreground">
-              {t("registerNewPasskey")}
-            </span>
+            <span className="text-xs font-semibold text-foreground">{t("registerNewPasskey")}</span>
             <button
               type="button"
               onClick={() => {
@@ -209,31 +177,13 @@ export function PasskeysCard(): React.JSX.Element {
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Input
-              type="text"
-              value={passkeyName}
-              onChange={(e) => setPasskeyName(e.target.value)}
-              placeholder={t("passkeyNicknamePlaceholder")}
-              className="h-9 flex-1 rounded-xl bg-background text-xs"
-              autoFocus
-            />
-            <Button
-              type="submit"
-              size="sm"
-              isDisabled={isRegistering}
-              className="h-9 shrink-0 gap-1.5 rounded-xl px-4 text-xs font-semibold"
-            >
-              {isRegistering ? (
-                <Spinner className="size-3.5" />
-              ) : (
-                <IconFingerprint className="size-3.5" />
-              )}
+            <Input type="text" value={passkeyName} onChange={(e) => setPasskeyName(e.target.value)} placeholder={t("passkeyNicknamePlaceholder")} className="h-9 flex-1 rounded-xl bg-background text-xs" autoFocus />
+            <Button type="submit" size="sm" isDisabled={isRegistering} className="h-9 shrink-0 gap-1.5 rounded-xl px-4 text-xs font-semibold">
+              {isRegistering ? <Spinner className="size-3.5" /> : <IconFingerprint className="size-3.5" />}
               <span>{isRegistering ? t("prompting") : t("register")}</span>
             </Button>
           </div>
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            {t("passkeyPromptDesc")}
-          </p>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">{t("passkeyPromptDesc")}</p>
         </form>
       )}
 
@@ -250,40 +200,26 @@ export function PasskeysCard(): React.JSX.Element {
               <IconKey className="size-5" />
             </div>
             <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-foreground">
-                {t("noPasskeysRegistered")}
-              </p>
-              <p className="max-w-xs text-[11px] text-muted-foreground">
-                {t("noPasskeysDesc")}
-              </p>
+              <p className="text-xs font-semibold text-foreground">{t("noPasskeysRegistered")}</p>
+              <p className="max-w-xs text-[11px] text-muted-foreground">{t("noPasskeysDesc")}</p>
             </div>
           </div>
         ) : (
           <div className="divide-y divide-border/40 overflow-hidden rounded-xl border border-border/60 bg-background/60 shadow-2xs">
             {passkeys.map((pk) => {
-              const formattedDate = new Date(pk.createdAt).toLocaleDateString(
-                undefined,
-                { year: "numeric", month: "short", day: "numeric" }
-              )
+              const formattedDate = new Date(pk.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
               const isDeleting = deletingId === pk.id
               const displayName = pk.name || t("defaultPasskeyName")
 
               return (
-                <div
-                  key={pk.id}
-                  className="flex items-center justify-between gap-3 p-3 transition-colors hover:bg-muted/30 sm:p-3.5"
-                >
+                <div key={pk.id} className="flex items-center justify-between gap-3 p-3 transition-colors hover:bg-muted/30 sm:p-3.5">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
                       <IconKey className="size-4" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <span className="block truncate text-xs font-semibold text-foreground">
-                        {displayName}
-                      </span>
-                      <p className="text-[11px] text-muted-foreground">
-                        {t("addedOn", { date: formattedDate })}
-                      </p>
+                      <span className="block truncate text-xs font-semibold text-foreground">{displayName}</span>
+                      <p className="text-[11px] text-muted-foreground">{t("addedOn", { date: formattedDate })}</p>
                     </div>
                   </div>
 
@@ -296,11 +232,7 @@ export function PasskeysCard(): React.JSX.Element {
                     className="size-7 shrink-0 cursor-pointer rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                     aria-label={t("deletePasskeyAria", { name: displayName })}
                   >
-                    {isDeleting ? (
-                      <Spinner className="size-3.5" />
-                    ) : (
-                      <IconTrash className="size-3.5" />
-                    )}
+                    {isDeleting ? <Spinner className="size-3.5" /> : <IconTrash className="size-3.5" />}
                   </Button>
                 </div>
               )

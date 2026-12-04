@@ -4,8 +4,7 @@
 ;(function (global) {
   "use strict"
 
-  const { safeSetTemplate, escapeHtml, showToast, ext, storage } =
-    global.AkaromiUtils
+  const { safeSetTemplate, escapeHtml, showToast, ext, storage } = global.AkaromiUtils
   const state = global.AkaromiState
 
   // DOM Elements
@@ -34,18 +33,12 @@
   const editUsername = document.getElementById("edit-username")
 
   const editPassword = document.getElementById("edit-password")
-  const btnToggleEditPassEye = document.getElementById(
-    "btn-toggle-edit-pass-eye"
-  )
+  const btnToggleEditPassEye = document.getElementById("btn-toggle-edit-pass-eye")
   const btnEditRegenPass = document.getElementById("btn-edit-regen-pass")
-  const editPassStrengthText = document.getElementById(
-    "edit-pass-strength-text"
-  )
+  const editPassStrengthText = document.getElementById("edit-pass-strength-text")
   const editTotpSecret = document.getElementById("edit-totp-secret")
   const btnScanQr = document.getElementById("btn-scan-qr")
-  const wrapEditTotpInactive = document.getElementById(
-    "wrap-edit-totp-inactive"
-  )
+  const wrapEditTotpInactive = document.getElementById("wrap-edit-totp-inactive")
   const wrapEditTotpActive = document.getElementById("wrap-edit-totp-active")
   const btnEnableTotp = document.getElementById("btn-enable-totp")
   const btnRemoveTotpSecret = document.getElementById("btn-remove-totp-secret")
@@ -58,11 +51,9 @@
 
   function updatePasskeyPosition(hasTotpParam = null) {
     if (!cardEditPasskey) return
-    const isTotpActive =
-      wrapEditTotpActive && wrapEditTotpActive.style.display !== "none"
+    const isTotpActive = wrapEditTotpActive && wrapEditTotpActive.style.display !== "none"
     const hasTotpVal = Boolean(editTotpSecret && editTotpSecret.value.trim())
-    const hasTotp =
-      hasTotpParam !== null ? Boolean(hasTotpParam) : isTotpActive || hasTotpVal
+    const hasTotp = hasTotpParam !== null ? Boolean(hasTotpParam) : isTotpActive || hasTotpVal
 
     if (hasTotp) {
       wrapEditTotpSection?.after(cardEditPasskey)
@@ -72,29 +63,19 @@
   }
 
   function setTotpActiveState(active) {
-    if (wrapEditTotpInactive)
-      wrapEditTotpInactive.style.display = active ? "none" : "flex"
-    if (wrapEditTotpActive)
-      wrapEditTotpActive.style.display = active ? "flex" : "none"
+    if (wrapEditTotpInactive) wrapEditTotpInactive.style.display = active ? "none" : "flex"
+    if (wrapEditTotpActive) wrapEditTotpActive.style.display = active ? "flex" : "none"
     updatePasskeyPosition(active)
   }
 
   async function getCurrentTabUrl() {
-    if (
-      state.currentTab?.url &&
-      !state.currentTab.url.startsWith("about:") &&
-      !state.currentTab.url.startsWith("moz-extension:")
-    ) {
+    if (state.currentTab?.url && !state.currentTab.url.startsWith("about:") && !state.currentTab.url.startsWith("moz-extension:")) {
       return state.currentTab.url
     }
     try {
       const tabs = await ext.tabs.query({ active: true, currentWindow: true })
       const activeUrl = tabs?.[0]?.url
-      if (
-        activeUrl &&
-        !activeUrl.startsWith("about:") &&
-        !activeUrl.startsWith("moz-extension:")
-      ) {
+      if (activeUrl && !activeUrl.startsWith("about:") && !activeUrl.startsWith("moz-extension:")) {
         state.currentTab = tabs[0]
         return activeUrl
       }
@@ -105,12 +86,8 @@
   const editWebsitesList = document.getElementById("edit-websites-list")
   const btnAddWebsiteRow = document.getElementById("btn-add-website-row")
 
-  const editAdditionalPasswordsList = document.getElementById(
-    "edit-additional-passwords-list"
-  )
-  const btnAddAdditionalPasswordRow = document.getElementById(
-    "btn-add-additional-password-row"
-  )
+  const editAdditionalPasswordsList = document.getElementById("edit-additional-passwords-list")
+  const btnAddAdditionalPasswordRow = document.getElementById("btn-add-additional-password-row")
 
   const customFieldsList = document.getElementById("custom-fields-list")
   const btnAddCustomField = document.getElementById("btn-add-custom-field")
@@ -147,8 +124,7 @@
       identity: "New Identity",
       other: "New Item",
     }
-    if (editModalHeading)
-      editModalHeading.textContent = typeTitles[type] || "New Item"
+    if (editModalHeading) editModalHeading.textContent = typeTitles[type] || "New Item"
     if (formEditCipher) formEditCipher.reset()
     if (editModalError) editModalError.style.display = "none"
 
@@ -213,8 +189,7 @@
     const data = cipher.data || {}
     if (editTitle) editTitle.value = cipher.title || ""
 
-    const subType =
-      data.itemType || (cipher.type === "SSH_KEY" ? "ssh" : "login")
+    const subType = data.itemType || (cipher.type === "SSH_KEY" ? "ssh" : "login")
     setEditItemType(subType)
 
     if (subType === "login") {
@@ -227,10 +202,8 @@
       } else {
         if (wrapEmailOrUsername) wrapEmailOrUsername.style.display = "flex"
         if (wrapSplitFields) wrapSplitFields.style.display = "none"
-        if (btnAddUsernameField)
-          btnAddUsernameField.style.display = "inline-flex"
-        if (editEmailOrUsername)
-          editEmailOrUsername.value = data.email || data.username || ""
+        if (btnAddUsernameField) btnAddUsernameField.style.display = "inline-flex"
+        if (editEmailOrUsername) editEmailOrUsername.value = data.email || data.username || ""
       }
 
       if (editPassword) {
@@ -253,8 +226,7 @@
         if (uris.length > 0) {
           uris.forEach((u) => {
             const uriVal = typeof u === "string" ? u : u.uri || ""
-            const matchVal =
-              typeof u === "object" && u && u.match !== undefined ? u.match : 0
+            const matchVal = typeof u === "object" && u && u.match !== undefined ? u.match : 0
             addWebsiteRowToEdit(uriVal, matchVal)
           })
         } else {
@@ -277,9 +249,7 @@
       if (passkeyData && cardEditPasskey) {
         cardEditPasskey.style.display = "flex"
         if (editPasskeyRpInfo) {
-          editPasskeyRpInfo.textContent = passkeyData.rpId
-            ? `Passkey for ${passkeyData.rpId}`
-            : "WebAuthn passkey registered"
+          editPasskeyRpInfo.textContent = passkeyData.rpId ? `Passkey for ${passkeyData.rpId}` : "WebAuthn passkey registered"
         }
         updatePasskeyPosition(hasTotp)
       } else if (cardEditPasskey) {
@@ -315,11 +285,7 @@
         const customFields = data.customFields || []
         if (customFields.length > 0) {
           customFields.forEach((cf) => {
-            addCustomFieldRow(
-              cf.name || "",
-              cf.value || "",
-              Boolean(cf.isHidden)
-            )
+            addCustomFieldRow(cf.name || "", cf.value || "", Boolean(cf.isHidden))
           })
         } else {
           addCustomFieldRow("", "", false)
@@ -341,18 +307,12 @@
   function setEditItemType(type) {
     state.currentEditType = type
 
-    if (groupFieldsLogin)
-      groupFieldsLogin.style.display = type === "login" ? "flex" : "none"
-    if (groupFieldsNote)
-      groupFieldsNote.style.display = type === "note" ? "block" : "none"
-    if (groupFieldsCard)
-      groupFieldsCard.style.display = type === "card" ? "block" : "none"
-    if (groupFieldsSsh)
-      groupFieldsSsh.style.display = type === "ssh" ? "block" : "none"
-    if (groupFieldsIdentity)
-      groupFieldsIdentity.style.display = type === "identity" ? "block" : "none"
-    if (groupFieldsOther)
-      groupFieldsOther.style.display = type === "other" ? "block" : "none"
+    if (groupFieldsLogin) groupFieldsLogin.style.display = type === "login" ? "flex" : "none"
+    if (groupFieldsNote) groupFieldsNote.style.display = type === "note" ? "block" : "none"
+    if (groupFieldsCard) groupFieldsCard.style.display = type === "card" ? "block" : "none"
+    if (groupFieldsSsh) groupFieldsSsh.style.display = type === "ssh" ? "block" : "none"
+    if (groupFieldsIdentity) groupFieldsIdentity.style.display = type === "identity" ? "block" : "none"
+    if (groupFieldsOther) groupFieldsOther.style.display = type === "other" ? "block" : "none"
 
     queueSaveEditDraft()
   }
@@ -391,10 +351,7 @@
     row.className = "website-input-row"
 
     let normMatch = 0
-    if (
-      typeof IrisMatching !== "undefined" &&
-      IrisMatching.normalizeMatchStrategy
-    ) {
+    if (typeof IrisMatching !== "undefined" && IrisMatching.normalizeMatchStrategy) {
       normMatch = IrisMatching.normalizeMatchStrategy(match)
     } else {
       const parsed = parseInt(match, 10)
@@ -424,20 +381,14 @@
       row.remove()
       queueSaveEditDraft()
     })
-    row
-      .querySelector(".input-website-url")
-      ?.addEventListener("input", queueSaveEditDraft)
-    row
-      .querySelector(".select-website-match")
-      ?.addEventListener("change", queueSaveEditDraft)
+    row.querySelector(".input-website-url")?.addEventListener("input", queueSaveEditDraft)
+    row.querySelector(".select-website-match")?.addEventListener("change", queueSaveEditDraft)
     editWebsitesList.appendChild(row)
   }
 
   btnAddWebsiteRow?.addEventListener("click", async () => {
     let urlToFill = await getCurrentTabUrl()
-    const existingUrls = Array.from(
-      document.querySelectorAll(".input-website-url")
-    ).map((inp) => inp.value.trim())
+    const existingUrls = Array.from(document.querySelectorAll(".input-website-url")).map((inp) => inp.value.trim())
     if (existingUrls.includes(urlToFill)) {
       urlToFill = ""
     }
@@ -653,38 +604,20 @@
             await ext.scripting
               .insertCSS({
                 target: { tabId },
-                files: [
-                  "content/badge.css",
-                  "content/menu.css",
-                  "content/content.css",
-                ],
+                files: ["content/badge.css", "content/menu.css", "content/content.css"],
               })
               .catch(() => {})
             await ext.scripting
               .executeScript({
                 target: { tabId },
-                files: [
-                  "lib/icons.js",
-                  "lib/totp.js",
-                  "content/detection.js",
-                  "content/badge.js",
-                  "content/fill.js",
-                  "content/menu.js",
-                  "content/content.js",
-                ],
+                files: ["lib/icons.js", "lib/totp.js", "content/detection.js", "content/badge.js", "content/fill.js", "content/menu.js", "content/content.js"],
               })
               .catch(() => {})
           }
         }
 
-        await ext.runtime
-          .sendMessage({ action: "BEGIN_QR_CAPTURE", payload: { tabId } })
-          .catch(() => {})
-        await ext.tabs.sendMessage(
-          tabId,
-          { action: "START_QR_CAPTURE" },
-          { frameId: 0 }
-        )
+        await ext.runtime.sendMessage({ action: "BEGIN_QR_CAPTURE", payload: { tabId } }).catch(() => {})
+        await ext.tabs.sendMessage(tabId, { action: "START_QR_CAPTURE" }, { frameId: 0 })
         setTimeout(() => {
           try {
             window.close()
@@ -778,34 +711,22 @@
         })
 
         const additionalPasswords = []
-        document
-          .querySelectorAll(".additional-pass-row-item")
-          .forEach((row) => {
-            const n = row.querySelector(".pass-row-name")?.value.trim()
-            const v = row.querySelector(".pass-row-value")?.value || ""
-            if (n || v) {
-              additionalPasswords.push({
-                id: crypto.randomUUID
-                  ? crypto.randomUUID()
-                  : Array.from(
-                      crypto.getRandomValues(new Uint8Array(16)),
-                      (b) => b.toString(16).padStart(2, "0")
-                    ).join(""),
-                name: n || "Password",
-                value: v,
-              })
-            }
-          })
+        document.querySelectorAll(".additional-pass-row-item").forEach((row) => {
+          const n = row.querySelector(".pass-row-name")?.value.trim()
+          const v = row.querySelector(".pass-row-value")?.value || ""
+          if (n || v) {
+            additionalPasswords.push({
+              id: crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""),
+              name: n || "Password",
+              value: v,
+            })
+          }
+        })
 
-        const isTotpActive =
-          wrapEditTotpActive && wrapEditTotpActive.style.display !== "none"
-        const totpSecret = isTotpActive
-          ? editTotpSecret?.value.trim().replace(/\s+/g, "") || ""
-          : ""
+        const isTotpActive = wrapEditTotpActive && wrapEditTotpActive.style.display !== "none"
+        const totpSecret = isTotpActive ? editTotpSecret?.value.trim().replace(/\s+/g, "") || "" : ""
 
-        const existingCipher = state.editingCipherId
-          ? state.allCiphers.find((c) => c.id === state.editingCipherId)
-          : null
+        const existingCipher = state.editingCipherId ? state.allCiphers.find((c) => c.id === state.editingCipherId) : null
         const existingPasskey = existingCipher?.data?.passkey
 
         dataPayload = {
@@ -874,9 +795,7 @@
         }
       }
 
-      const existingItem = state.editingCipherId
-        ? state.allCiphers.find((c) => c.id === state.editingCipherId)
-        : null
+      const existingItem = state.editingCipherId ? state.allCiphers.find((c) => c.id === state.editingCipherId) : null
 
       const payload = {
         title,
@@ -1022,12 +941,8 @@
       const editDraft = data?.akaromi_edit_draft
       if (editDraft?.isOpen && editDraft.data) {
         const d = editDraft.data
-        state.editingCipherId =
-          editDraft.mode === "edit" ? editDraft.editingCipherId : null
-        if (editModalHeading)
-          editModalHeading.textContent = state.editingCipherId
-            ? "Edit Item"
-            : "New Item"
+        state.editingCipherId = editDraft.mode === "edit" ? editDraft.editingCipherId : null
+        if (editModalHeading) editModalHeading.textContent = state.editingCipherId ? "Edit Item" : "New Item"
         if (formEditCipher) formEditCipher.reset()
         if (editModalError) editModalError.style.display = "none"
 
@@ -1044,19 +959,15 @@
         } else {
           if (wrapEmailOrUsername) wrapEmailOrUsername.style.display = "flex"
           if (wrapSplitFields) wrapSplitFields.style.display = "none"
-          if (btnAddUsernameField)
-            btnAddUsernameField.style.display = "inline-flex"
-          if (editEmailOrUsername)
-            editEmailOrUsername.value =
-              d.emailOrUsername || d.email || d.username || ""
+          if (btnAddUsernameField) btnAddUsernameField.style.display = "inline-flex"
+          if (editEmailOrUsername) editEmailOrUsername.value = d.emailOrUsername || d.email || d.username || ""
         }
 
         if (editPassword) {
           editPassword.value = d.password || ""
           evaluatePasswordStrength(d.password || "")
         }
-        const hasTotp =
-          Boolean(d.totpSecret && d.totpSecret.trim()) || Boolean(d.totpActive)
+        const hasTotp = Boolean(d.totpSecret && d.totpSecret.trim()) || Boolean(d.totpActive)
         if (editTotpSecret) {
           editTotpSecret.value = d.totpSecret || ""
           editTotpSecret.type = "password"
@@ -1065,14 +976,10 @@
 
         if (editWebsitesList) {
           editWebsitesList.replaceChildren()
-          const uris =
-            d.websites && d.websites.length > 0
-              ? d.websites
-              : [{ uri: "", match: 0 }]
+          const uris = d.websites && d.websites.length > 0 ? d.websites : [{ uri: "", match: 0 }]
           uris.forEach((u) => {
             const uriVal = typeof u === "string" ? u : u.uri || ""
-            const matchVal =
-              typeof u === "object" && u && u.match !== undefined ? u.match : 0
+            const matchVal = typeof u === "object" && u && u.match !== undefined ? u.match : 0
             addWebsiteRowToEdit(uriVal, matchVal)
           })
         }
@@ -1090,11 +997,7 @@
           const customFields = d.customFields || []
           if (customFields.length > 0) {
             customFields.forEach((cf) => {
-              addCustomFieldRow(
-                cf.name || "",
-                cf.value || "",
-                Boolean(cf.isHidden)
-              )
+              addCustomFieldRow(cf.name || "", cf.value || "", Boolean(cf.isHidden))
             })
           } else if (d.type === "other") {
             addCustomFieldRow("", "", false)
@@ -1102,44 +1005,27 @@
         }
 
         if (editGeneralNotes) editGeneralNotes.value = d.notes || ""
-        if (editNoteBody && d.noteBody !== undefined)
-          editNoteBody.value = d.noteBody
-        if (editCardHolder && d.cardHolder !== undefined)
-          editCardHolder.value = d.cardHolder
-        if (editCardNumber && d.cardNumber !== undefined)
-          editCardNumber.value = d.cardNumber
-        if (editCardExp && d.cardExp !== undefined)
-          editCardExp.value = d.cardExp
-        if (editCardCvv && d.cardCvv !== undefined)
-          editCardCvv.value = d.cardCvv
-        if (editCardPin && d.cardPin !== undefined)
-          editCardPin.value = d.cardPin
-        if (editSshKeytype && d.sshKeytype !== undefined)
-          editSshKeytype.value = d.sshKeytype
-        if (editSshPublickey && d.sshPublickey !== undefined)
-          editSshPublickey.value = d.sshPublickey
-        if (editSshPrivatekey && d.sshPrivatekey !== undefined)
-          editSshPrivatekey.value = d.sshPrivatekey
-        if (editSshPassphrase && d.sshPassphrase !== undefined)
-          editSshPassphrase.value = d.sshPassphrase
-        if (editIdFullname && d.idFullname !== undefined)
-          editIdFullname.value = d.idFullname
-        if (editIdEmail && d.idEmail !== undefined)
-          editIdEmail.value = d.idEmail
-        if (editIdPhone && d.idPhone !== undefined)
-          editIdPhone.value = d.idPhone
-        if (editIdAddress && d.idAddress !== undefined)
-          editIdAddress.value = d.idAddress
-        if (editIdCompany && d.idCompany !== undefined)
-          editIdCompany.value = d.idCompany
+        if (editNoteBody && d.noteBody !== undefined) editNoteBody.value = d.noteBody
+        if (editCardHolder && d.cardHolder !== undefined) editCardHolder.value = d.cardHolder
+        if (editCardNumber && d.cardNumber !== undefined) editCardNumber.value = d.cardNumber
+        if (editCardExp && d.cardExp !== undefined) editCardExp.value = d.cardExp
+        if (editCardCvv && d.cardCvv !== undefined) editCardCvv.value = d.cardCvv
+        if (editCardPin && d.cardPin !== undefined) editCardPin.value = d.cardPin
+        if (editSshKeytype && d.sshKeytype !== undefined) editSshKeytype.value = d.sshKeytype
+        if (editSshPublickey && d.sshPublickey !== undefined) editSshPublickey.value = d.sshPublickey
+        if (editSshPrivatekey && d.sshPrivatekey !== undefined) editSshPrivatekey.value = d.sshPrivatekey
+        if (editSshPassphrase && d.sshPassphrase !== undefined) editSshPassphrase.value = d.sshPassphrase
+        if (editIdFullname && d.idFullname !== undefined) editIdFullname.value = d.idFullname
+        if (editIdEmail && d.idEmail !== undefined) editIdEmail.value = d.idEmail
+        if (editIdPhone && d.idPhone !== undefined) editIdPhone.value = d.idPhone
+        if (editIdAddress && d.idAddress !== undefined) editIdAddress.value = d.idAddress
+        if (editIdCompany && d.idCompany !== undefined) editIdCompany.value = d.idCompany
 
         if (modalEditCipher) modalEditCipher.style.display = "flex"
       }
 
       // Check for pending scanned 2FA QR code from ephemeral background/session store
-      const pendingRes = await ext.runtime
-        .sendMessage({ action: "GET_PENDING_SCANNED_TOTP" })
-        .catch(() => null)
+      const pendingRes = await ext.runtime.sendMessage({ action: "GET_PENDING_SCANNED_TOTP" }).catch(() => null)
       if (pendingRes?.pendingScannedTotp?.secret) {
         const secret = pendingRes.pendingScannedTotp.secret
         if (editTotpSecret) {
@@ -1170,8 +1056,7 @@
     if (editCardPin) editCardPin.value = ""
     if (editSshPrivatekey) editSshPrivatekey.value = ""
     if (editSshPassphrase) editSshPassphrase.value = ""
-    if (editAdditionalPasswordsList)
-      editAdditionalPasswordsList.replaceChildren()
+    if (editAdditionalPasswordsList) editAdditionalPasswordsList.replaceChildren()
     if (customFieldsList) customFieldsList.replaceChildren()
   }
 

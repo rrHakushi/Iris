@@ -9,10 +9,7 @@ export abstract class KiroshiSettingsServ {
     return await kiroshiSettingsServ.getSettings(userId)
   }
 
-  static async updateSettings(
-    userId: string,
-    body: { historyEnabled: boolean }
-  ) {
+  static async updateSettings(userId: string, body: { historyEnabled: boolean }) {
     return await kiroshiSettingsServ.updateSettings(userId, body)
   }
 }

@@ -1,33 +1,12 @@
-import {
-  MATH,
-  BOREALIS_MATH,
-  BOREALIS_LIST_STATS,
-  BOREALIS_END_OF_DAY,
-  BOREALIS_LIMITS,
-  BOREALIS_PROVIDERS,
-  BOREALIS_TIME,
-  TIME,
-} from "../constants"
-import {
-  prisma,
-  countOf,
-  and,
-  or,
-  normalizeListStatus,
-} from "@NamelessLiberty/db"
+import { MATH, BOREALIS_MATH, BOREALIS_LIST_STATS, BOREALIS_END_OF_DAY, BOREALIS_LIMITS, BOREALIS_PROVIDERS, BOREALIS_TIME, TIME } from "../constants"
+import { prisma, countOf, and, or, normalizeListStatus } from "@NamelessLiberty/db"
 import type { MediaType, ListStatus } from "@NamelessLiberty/db"
 import { BaseBorealisListService } from "./_base/base-list.serv"
 import { NotFound, BadRequest } from "../../../core/errors/http-errors"
 import { hashPassword } from "../../../core/utils/auth-crypto"
 import { ConnectionSyncQueueManager } from "../../eleuthia/connections/connection-sync.queue"
-import {
-  ActivityServ,
-  normalizeDisplayScore,
-} from "../../eleuthia/activity/activity.serv"
-import type {
-  ActivityDiffChange,
-  MediaListAction,
-} from "../../eleuthia/activity/activity.serv"
+import { ActivityServ, normalizeDisplayScore } from "../../eleuthia/activity/activity.serv"
+import type { ActivityDiffChange, MediaListAction } from "../../eleuthia/activity/activity.serv"
 import { EleuthiaUsersServ } from "../../eleuthia/users/users.serv"
 import { MediaStatsServ } from "../_shared/media-stats.serv"
 import { mediaStatsService } from "./user-stats.serv"
@@ -36,14 +15,8 @@ function isReleasingMediaStatus(mediaStatus?: string | null): boolean {
   return String(mediaStatus ?? "").toUpperCase() === "RELEASING"
 }
 
-function assertNotCompletingReleasing(
-  mediaStatus?: string | null,
-  targetStatus?: string | null
-): void {
-  if (
-    isReleasingMediaStatus(mediaStatus) &&
-    String(targetStatus ?? "").toUpperCase() === "COMPLETED"
-  ) {
+function assertNotCompletingReleasing(mediaStatus?: string | null, targetStatus?: string | null): void {
+  if (isReleasingMediaStatus(mediaStatus) && String(targetStatus ?? "").toUpperCase() === "COMPLETED") {
     throw new BadRequest("Cannot mark releasing media as completed")
   }
 }
@@ -72,23 +45,13 @@ export interface ListQuery {
   month?: string | number
 }
 
-type JsonFieldInput = Parameters<
-  typeof prisma.orm.public.AnimeList.create
->[0]["connections"]
+type JsonFieldInput = Parameters<typeof prisma.orm.public.AnimeList.create>[0]["connections"]
 
-type ListPriorityInput = Parameters<
-  typeof prisma.orm.public.AnimeList.create
->[0]["priority"]
+type ListPriorityInput = Parameters<typeof prisma.orm.public.AnimeList.create>[0]["priority"]
 
-function asConnectionRecord(
-  val: JsonFieldInput | null | undefined
-): Parameters<
-  typeof ConnectionSyncQueueManager.enqueueSyncJobs
->[0]["connections"] {
+function asConnectionRecord(val: JsonFieldInput | null | undefined): Parameters<typeof ConnectionSyncQueueManager.enqueueSyncJobs>[0]["connections"] {
   if (val && typeof val === "object" && !Array.isArray(val)) {
-    return val as Parameters<
-      typeof ConnectionSyncQueueManager.enqueueSyncJobs
-    >[0]["connections"]
+    return val as Parameters<typeof ConnectionSyncQueueManager.enqueueSyncJobs>[0]["connections"]
   }
   return null
 }
@@ -183,10 +146,8 @@ interface FilterableMedia {
   genres?: FilterableGenre[] | null
   companies?: FilterableCompanyItem[] | null
   studios?: FilterableCompanyItem[] | null
-  publishers?:
-    FilterableCompanyItem[] | object | string | number | boolean | null
-  developers?:
-    FilterableCompanyItem[] | object | string | number | boolean | null
+  publishers?: FilterableCompanyItem[] | object | string | number | boolean | null
+  developers?: FilterableCompanyItem[] | object | string | number | boolean | null
   networks?: FilterableCompanyItem[] | null
 }
 
@@ -278,40 +239,14 @@ function formatEntry<T extends FormattableListEntry>(entry: T) {
   return {
     ...entry,
     priority: entry.priority || "LOW",
-    startedAt: entry.startedAt
-      ? entry.startedAt instanceof Date
-        ? entry.startedAt.toISOString()
-        : String(entry.startedAt)
-      : null,
-    completedAt: entry.completedAt
-      ? entry.completedAt instanceof Date
-        ? entry.completedAt.toISOString()
-        : String(entry.completedAt)
-      : null,
-    createdAt: entry.createdAt
-      ? entry.createdAt instanceof Date
-        ? entry.createdAt.toISOString()
-        : String(entry.createdAt)
-      : new Date().toISOString(),
-    updatedAt: entry.updatedAt
-      ? entry.updatedAt instanceof Date
-        ? entry.updatedAt.toISOString()
-        : String(entry.updatedAt)
-      : new Date().toISOString(),
+    startedAt: entry.startedAt ? (entry.startedAt instanceof Date ? entry.startedAt.toISOString() : String(entry.startedAt)) : null,
+    completedAt: entry.completedAt ? (entry.completedAt instanceof Date ? entry.completedAt.toISOString() : String(entry.completedAt)) : null,
+    createdAt: entry.createdAt ? (entry.createdAt instanceof Date ? entry.createdAt.toISOString() : String(entry.createdAt)) : new Date().toISOString(),
+    updatedAt: entry.updatedAt ? (entry.updatedAt instanceof Date ? entry.updatedAt.toISOString() : String(entry.updatedAt)) : new Date().toISOString(),
   }
 }
 
-const LIST_MODEL_BY_MEDIA_TYPE: Record<
-  "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER",
-  | "AnimeList"
-  | "MangaList"
-  | "MovieList"
-  | "TvList"
-  | "GameList"
-  | "BookList"
-  | "MusicList"
-  | "OtherList"
-> = {
+const LIST_MODEL_BY_MEDIA_TYPE: Record<"ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER", "AnimeList" | "MangaList" | "MovieList" | "TvList" | "GameList" | "BookList" | "MusicList" | "OtherList"> = {
   ANIME: "AnimeList",
   MANGA: "MangaList",
   MOVIE: "MovieList",
@@ -322,44 +257,15 @@ const LIST_MODEL_BY_MEDIA_TYPE: Record<
   OTHER: "OtherList",
 }
 
-function resolveProgressMetrics(
-  mediaType:
-    "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER",
-  existing?: ListActivitySnapshot | null,
-  inc: ListActivitySnapshot = {}
-) {
-  const oldProgress =
-    mediaType === "BOOK"
-      ? (existing?.progressChapters ?? 0)
-      : mediaType === "MANGA"
-        ? (existing?.chaptersProgress ?? 0)
-        : (existing?.progress ?? 0)
-  const currentProgress =
-    inc.progress !== undefined
-      ? Number(inc.progress)
-      : inc.chaptersProgress !== undefined
-        ? Number(inc.chaptersProgress)
-        : inc.progressChapters !== undefined
-          ? Number(inc.progressChapters)
-          : oldProgress
+function resolveProgressMetrics(mediaType: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER", existing?: ListActivitySnapshot | null, inc: ListActivitySnapshot = {}) {
+  const oldProgress = mediaType === "BOOK" ? (existing?.progressChapters ?? 0) : mediaType === "MANGA" ? (existing?.chaptersProgress ?? 0) : (existing?.progress ?? 0)
+  const currentProgress = inc.progress !== undefined ? Number(inc.progress) : inc.chaptersProgress !== undefined ? Number(inc.chaptersProgress) : inc.progressChapters !== undefined ? Number(inc.progressChapters) : oldProgress
   const oldVolumes = existing?.volumesProgress ?? existing?.progressVolumes ?? 0
-  const currentVolumes =
-    inc.volumesProgress !== undefined
-      ? Number(inc.volumesProgress)
-      : inc.progressVolumes !== undefined
-        ? Number(inc.progressVolumes)
-        : oldVolumes
+  const currentVolumes = inc.volumesProgress !== undefined ? Number(inc.volumesProgress) : inc.progressVolumes !== undefined ? Number(inc.progressVolumes) : oldVolumes
   const oldPages = existing?.progressPages ?? 0
-  const currentPages =
-    inc.progressPages !== undefined ? Number(inc.progressPages) : oldPages
-  const oldRewatched =
-    existing?.rewatched ??
-    existing?.reread ??
-    existing?.replayed ??
-    existing?.playCount ??
-    0
-  const currentRewatched =
-    inc.rewatched ?? inc.reread ?? inc.replayed ?? inc.playCount ?? oldRewatched
+  const currentPages = inc.progressPages !== undefined ? Number(inc.progressPages) : oldPages
+  const oldRewatched = existing?.rewatched ?? existing?.reread ?? existing?.replayed ?? existing?.playCount ?? 0
+  const currentRewatched = inc.rewatched ?? inc.reread ?? inc.replayed ?? inc.playCount ?? oldRewatched
   return {
     oldProgress,
     currentProgress,
@@ -372,32 +278,18 @@ function resolveProgressMetrics(
   }
 }
 
-function collectListUpdateChanges(
-  inc: ListActivitySnapshot,
-  existing: ListActivitySnapshot,
-  m: ReturnType<typeof resolveProgressMetrics>,
-  currentStatus: string | null | undefined,
-  currentScore: number | null | undefined
-) {
+function collectListUpdateChanges(inc: ListActivitySnapshot, existing: ListActivitySnapshot, m: ReturnType<typeof resolveProgressMetrics>, currentStatus: string | null | undefined, currentScore: number | null | undefined) {
   const statusChanged = Boolean(inc.status && inc.status !== existing.status)
-  const mainProgressChanged =
-    (inc.progress !== undefined ||
-      inc.chaptersProgress !== undefined ||
-      inc.progressChapters !== undefined) &&
-    m.currentProgress !== m.oldProgress
-  const volumesChanged =
-    (inc.volumesProgress !== undefined || inc.progressVolumes !== undefined) &&
-    m.currentVolumes !== m.oldVolumes
-  const pagesChanged =
-    inc.progressPages !== undefined && m.currentPages !== m.oldPages
+  const mainProgressChanged = (inc.progress !== undefined || inc.chaptersProgress !== undefined || inc.progressChapters !== undefined) && m.currentProgress !== m.oldProgress
+  const volumesChanged = (inc.volumesProgress !== undefined || inc.progressVolumes !== undefined) && m.currentVolumes !== m.oldVolumes
+  const pagesChanged = inc.progressPages !== undefined && m.currentPages !== m.oldPages
   const normNewScore = normalizeDisplayScore(currentScore)
   const normOldScore = normalizeDisplayScore(existing.score)
   const scoreChanged = inc.score !== undefined && normNewScore !== normOldScore
   const rewatchedChanged = Boolean(m.currentRewatched > m.oldRewatched)
 
   const changes: ActivityDiffChange[] = []
-  if (statusChanged)
-    changes.push({ field: "status", from: existing.status, to: currentStatus })
+  if (statusChanged) changes.push({ field: "status", from: existing.status, to: currentStatus })
   if (mainProgressChanged)
     changes.push({
       field: "progress",
@@ -416,8 +308,7 @@ function collectListUpdateChanges(
       from: m.oldPages,
       to: m.currentPages,
     })
-  if (scoreChanged)
-    changes.push({ field: "score", from: normOldScore, to: normNewScore })
+  if (scoreChanged) changes.push({ field: "score", from: normOldScore, to: normNewScore })
   if (rewatchedChanged)
     changes.push({
       field: "rewatched",
@@ -429,20 +320,17 @@ function collectListUpdateChanges(
   if (statusChanged && currentStatus === "COMPLETED") action = "COMPLETED"
   else if (rewatchedChanged) action = "REWATCH_STARTED"
   else if (statusChanged) action = "STATUS_CHANGED"
-  else if (mainProgressChanged || volumesChanged || pagesChanged)
-    action = "PROGRESS_CHANGED"
+  else if (mainProgressChanged || volumesChanged || pagesChanged) action = "PROGRESS_CHANGED"
 
   return { changes, action, mainProgressChanged, pagesChanged }
 }
 
 function emitAddedListActivity(p: {
   userId: string
-  mediaType:
-    "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
+  mediaType: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
   base: {
     userId: string
-    mediaType:
-      "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
+    mediaType: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
     mediaId: number
     title: string
     coverImage: string | null
@@ -461,43 +349,26 @@ function emitAddedListActivity(p: {
   isPrivate: boolean
   listModel: (typeof LIST_MODEL_BY_MEDIA_TYPE)[keyof typeof LIST_MODEL_BY_MEDIA_TYPE]
 }) {
-  const {
-    userId,
-    mediaType,
-    base,
-    totals,
-    m,
-    currentStatus,
-    currentScore,
-    isPrivate,
-    listModel,
-  } = p
+  const { userId, mediaType, base, totals, m, currentStatus, currentScore, isPrivate, listModel } = p
   const initialChanges: ActivityDiffChange[] = []
-  if (currentStatus)
-    initialChanges.push({ field: "status", from: null, to: currentStatus })
-  if (m.currentProgress > 0)
-    initialChanges.push({ field: "progress", from: 0, to: m.currentProgress })
+  if (currentStatus) initialChanges.push({ field: "status", from: null, to: currentStatus })
+  if (m.currentProgress > 0) initialChanges.push({ field: "progress", from: 0, to: m.currentProgress })
   if (m.currentVolumes > 0)
     initialChanges.push({
       field: "progressVolumes",
       from: 0,
       to: m.currentVolumes,
     })
-  if (m.currentPages > 0)
-    initialChanges.push({ field: "progressPages", from: 0, to: m.currentPages })
+  if (m.currentPages > 0) initialChanges.push({ field: "progressPages", from: 0, to: m.currentPages })
   const normalizedScore = normalizeDisplayScore(currentScore)
-  if (normalizedScore !== null)
-    initialChanges.push({ field: "score", from: null, to: normalizedScore })
+  if (normalizedScore !== null) initialChanges.push({ field: "score", from: null, to: normalizedScore })
 
   ActivityServ.recordMediaListActivity({
     ...base,
     ...totals,
     action: "ADDED",
     status: currentStatus,
-    progress:
-      mediaType === "BOOK" && m.currentProgress === 0 && m.currentPages > 0
-        ? m.currentPages
-        : m.currentProgress,
+    progress: mediaType === "BOOK" && m.currentProgress === 0 && m.currentPages > 0 ? m.currentPages : m.currentProgress,
     progressVolumes: m.currentVolumes,
     progressPages: m.currentPages,
     score: currentScore,
@@ -511,8 +382,7 @@ function emitAddedListActivity(p: {
 
 function buildListActivityBase(
   userId: string,
-  mediaType:
-    "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER",
+  mediaType: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER",
   mediaId: number,
   media?: {
     titlePrimary?: string | null
@@ -528,11 +398,7 @@ function buildListActivityBase(
     userId,
     mediaType,
     mediaId,
-    title:
-      media?.titlePrimary ||
-      media?.titleSecondary ||
-      media?.titleNative ||
-      `${mediaType} #${mediaId}`,
+    title: media?.titlePrimary || media?.titleSecondary || media?.titleNative || `${mediaType} #${mediaId}`,
     coverImage: media?.coverImage || null,
     bannerImage: media?.bannerImage || null,
     format: media?.format || null,
@@ -540,22 +406,13 @@ function buildListActivityBase(
   }
 }
 
-function emitRemovedListActivity(
-  base: ReturnType<typeof buildListActivityBase>,
-  mediaType:
-    "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER",
-  existing?: ListActivitySnapshot | null
-) {
+function emitRemovedListActivity(base: ReturnType<typeof buildListActivityBase>, mediaType: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER", existing?: ListActivitySnapshot | null) {
   ActivityServ.recordMediaListActivity({
     ...base,
     action: "REMOVED",
     status: existing?.status || null,
-    progress:
-      mediaType === "BOOK"
-        ? (existing?.progressChapters ?? null)
-        : (existing?.progress ?? existing?.chaptersProgress ?? null),
-    progressVolumes:
-      existing?.volumesProgress ?? existing?.progressVolumes ?? null,
+    progress: mediaType === "BOOK" ? (existing?.progressChapters ?? null) : (existing?.progress ?? existing?.chaptersProgress ?? null),
+    progressVolumes: existing?.volumesProgress ?? existing?.progressVolumes ?? null,
     progressPages: existing?.progressPages ?? null,
     score: existing?.score ?? null,
     isPrivate: existing?.private ?? false,
@@ -564,8 +421,7 @@ function emitRemovedListActivity(
 
 function emitListActivity(params: {
   userId: string
-  mediaType:
-    "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
+  mediaType: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
   mediaId: number
   existing?: ListActivitySnapshot | null
   incoming?: ListActivitySnapshot | null
@@ -584,8 +440,7 @@ function emitListActivity(params: {
   } | null
   isDeleted?: boolean
 }) {
-  const { userId, mediaType, mediaId, existing, incoming, media, isDeleted } =
-    params
+  const { userId, mediaType, mediaId, existing, incoming, media, isDeleted } = params
   const base = buildListActivityBase(userId, mediaType, mediaId, media)
   if (isDeleted) {
     emitRemovedListActivity(base, mediaType, existing)
@@ -595,14 +450,8 @@ function emitListActivity(params: {
   const inc = incoming || {}
   const m = resolveProgressMetrics(mediaType, existing, inc)
   const currentStatus = inc.status ?? (existing ? existing.status : "PLANNED")
-  const currentScore =
-    inc.score !== undefined ? inc.score : existing ? existing.score : null
-  const isPrivate =
-    inc.private !== undefined
-      ? Boolean(inc.private)
-      : existing
-        ? Boolean(existing.private)
-        : false
+  const currentScore = inc.score !== undefined ? inc.score : existing ? existing.score : null
+  const isPrivate = inc.private !== undefined ? Boolean(inc.private) : existing ? Boolean(existing.private) : false
   const listModel = LIST_MODEL_BY_MEDIA_TYPE[mediaType]
   const totals = {
     totalUnits: media?.episodeCount ?? media?.chapterCount ?? null,
@@ -625,8 +474,7 @@ function emitListActivity(params: {
     return
   }
 
-  const { changes, action, mainProgressChanged, pagesChanged } =
-    collectListUpdateChanges(inc, existing, m, currentStatus, currentScore)
+  const { changes, action, mainProgressChanged, pagesChanged } = collectListUpdateChanges(inc, existing, m, currentStatus, currentScore)
   if (changes.length === 0) return
 
   ActivityServ.recordMediaListActivity({
@@ -634,19 +482,13 @@ function emitListActivity(params: {
     ...totals,
     action,
     status: currentStatus,
-    progress:
-      mediaType === "BOOK" && m.currentProgress === 0 && m.currentPages > 0
-        ? m.currentPages
-        : m.currentProgress,
+    progress: mediaType === "BOOK" && m.currentProgress === 0 && m.currentPages > 0 ? m.currentPages : m.currentProgress,
     progressVolumes: m.currentVolumes,
     progressPages: m.currentPages,
     score: currentScore,
     rewatched: m.currentRewatched,
     prevStatus: existing.status,
-    prevProgress:
-      mediaType === "BOOK" && !mainProgressChanged && pagesChanged
-        ? m.oldPages
-        : m.oldProgress,
+    prevProgress: mediaType === "BOOK" && !mainProgressChanged && pagesChanged ? m.oldPages : m.oldProgress,
     prevProgressVolumes: m.oldVolumes,
     prevProgressPages: m.oldPages,
     prevScore: existing.score,
@@ -657,9 +499,7 @@ function emitListActivity(params: {
   })
 }
 
-function computeStats<
-  T extends { status?: string | null; score?: number | null },
->(items: T[], progressField: keyof T) {
+function computeStats<T extends { status?: string | null; score?: number | null }>(items: T[], progressField: keyof T) {
   const total = items.length
   const statusCounts: Record<string, number> = {}
   let totalScore = 0
@@ -678,24 +518,18 @@ function computeStats<
     if (item.score !== null && item.score !== undefined && item.score > 0) {
       totalScore += item.score
       scoredCount++
-      const rounded = Math.min(
-        MATH.SCORE_SCALE_MAX,
-        Math.max(BOREALIS_MATH.SCORE_MIN, Math.round(item.score))
-      )
+      const rounded = Math.min(MATH.SCORE_SCALE_MAX, Math.max(BOREALIS_MATH.SCORE_MIN, Math.round(item.score)))
       scoreBuckets[rounded] = (scoreBuckets[rounded] || 0) + 1
     }
     const prog = item[progressField] ?? 0
     totalProgress += Number(prog) || 0
   }
 
-  const meanScore =
-    scoredCount > 0 ? Number((totalScore / scoredCount).toFixed(2)) : 0
-  const scoreDistribution = Object.entries(scoreBuckets).map(
-    ([score, count]) => ({
-      score: Number(score),
-      count,
-    })
-  )
+  const meanScore = scoredCount > 0 ? Number((totalScore / scoredCount).toFixed(2)) : 0
+  const scoreDistribution = Object.entries(scoreBuckets).map(([score, count]) => ({
+    score: Number(score),
+    count,
+  }))
 
   return {
     total,
@@ -706,17 +540,12 @@ function computeStats<
   }
 }
 
-function accumulateFilterConnections(
-  connections: FilterableListItem["connections"],
-  connectionCounts: Record<string, number>
-) {
+function accumulateFilterConnections(connections: FilterableListItem["connections"], connectionCounts: Record<string, number>) {
   if (!connections || typeof connections !== "object") return
   if (Array.isArray(connections)) {
     for (const c of connections) {
-      const provider =
-        typeof c === "string" ? c : c?.provider || c?.name || c?.source
-      if (provider)
-        connectionCounts[provider] = (connectionCounts[provider] || 0) + 1
+      const provider = typeof c === "string" ? c : c?.provider || c?.name || c?.source
+      if (provider) connectionCounts[provider] = (connectionCounts[provider] || 0) + 1
     }
     return
   }
@@ -726,8 +555,7 @@ function accumulateFilterConnections(
 }
 
 function accumulateFilterMedia(
-  media: NonNullable<FilterableListItem[keyof FilterableListItem]> &
-    Record<string, unknown>,
+  media: NonNullable<FilterableListItem[keyof FilterableListItem]> & Record<string, unknown>,
   yearKey: string,
   acc: {
     formatCounts: Record<string, number>
@@ -747,11 +575,7 @@ function accumulateFilterMedia(
     const st = String(media.status)
     acc.mediaStatusCounts[st] = (acc.mediaStatusCounts[st] || 0) + 1
   }
-  const yr =
-    media[yearKey] ??
-    media.startDateYear ??
-    media.releaseDateYear ??
-    media.firstAiredYear
+  const yr = media[yearKey] ?? media.startDateYear ?? media.releaseDateYear ?? media.firstAiredYear
   if (yr) acc.yearCounts[Number(yr)] = (acc.yearCounts[Number(yr)] || 0) + 1
   if (Array.isArray(media.genres)) {
     for (const g of media.genres) {
@@ -760,27 +584,15 @@ function accumulateFilterMedia(
     }
   }
   const season = (media.seasonSeason || media.season) as string | undefined
-  if (season && season !== "UNKNOWN")
-    acc.seasonCounts[season] = (acc.seasonCounts[season] || 0) + 1
-  const country = (media.countryOfOrigin ||
-    media.country ||
-    media.originCountry) as string | undefined
-  if (country)
-    acc.countryCounts[country] = (acc.countryCounts[country] || 0) + 1
+  if (season && season !== "UNKNOWN") acc.seasonCounts[season] = (acc.seasonCounts[season] || 0) + 1
+  const country = (media.countryOfOrigin || media.country || media.originCountry) as string | undefined
+  if (country) acc.countryCounts[country] = (acc.countryCounts[country] || 0) + 1
   if (media.isAdult || media.adult) acc.nsfwCount++
   else acc.sfwCount++
-  const companies =
-    media.studios ||
-    media.publishers ||
-    media.developers ||
-    media.companies ||
-    media.networks
+  const companies = media.studios || media.publishers || media.developers || media.companies || media.networks
   if (Array.isArray(companies)) {
     for (const c of companies) {
-      const name =
-        typeof c === "string"
-          ? c
-          : c?.name || c?.studio?.name || c?.publisher?.name
+      const name = typeof c === "string" ? c : c?.name || c?.studio?.name || c?.publisher?.name
       if (name) acc.companyCounts[name] = (acc.companyCounts[name] || 0) + 1
     }
   }
@@ -790,12 +602,7 @@ function toCountList(map: Record<string, number>) {
   return Object.entries(map).map(([value, count]) => ({ value, count }))
 }
 
-function computeFilters(
-  items: FilterableListItem[],
-  mediaKey:
-    "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music" | "other",
-  yearKey: string = "startDateYear"
-) {
+function computeFilters(items: FilterableListItem[], mediaKey: "anime" | "manga" | "movie" | "tv" | "game" | "book" | "music" | "other", yearKey: string = "startDateYear") {
   const statusCounts: Record<string, number> = {}
   const priorityCounts: Record<string, number> = {
     LOW: 0,
@@ -821,8 +628,7 @@ function computeFilters(
   let withoutNotesCount = 0
 
   for (const item of items) {
-    if (item.status)
-      statusCounts[item.status] = (statusCounts[item.status] || 0) + 1
+    if (item.status) statusCounts[item.status] = (statusCounts[item.status] || 0) + 1
     const prio = (item.priority || "LOW").toUpperCase()
     priorityCounts[prio] = (priorityCounts[prio] || 0) + 1
     if (item.private) privateCount++
@@ -831,8 +637,7 @@ function computeFilters(
     else withoutNotesCount++
     accumulateFilterConnections(item.connections, connectionCounts)
     const media = item[mediaKey]
-    if (media)
-      accumulateFilterMedia(media as Record<string, unknown>, yearKey, mediaAcc)
+    if (media) accumulateFilterMedia(media as Record<string, unknown>, yearKey, mediaAcc)
   }
 
   return {
@@ -857,13 +662,7 @@ function computeFilters(
 
 function parseListQueryContext(query?: ListQuery) {
   const page = Math.max(1, Number(query?.page ?? 1))
-  const limit = Math.max(
-    1,
-    Math.min(
-      BOREALIS_LIST_STATS.MAX_PAGE_LIMIT,
-      Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)
-    )
-  )
+  const limit = Math.max(1, Math.min(BOREALIS_LIST_STATS.MAX_PAGE_LIMIT, Number(query?.limit ?? BOREALIS_LIMITS.GRID_LIST)))
   const skip = (page - 1) * limit
   const order: "asc" | "desc" = query?.order === "asc" ? "asc" : "desc"
   const qPattern = query?.q ? `%${query.q.trim()}%` : null
@@ -915,32 +714,13 @@ function buildListPagination(page: number, limit: number, total: number) {
   }
 }
 
-function parseEntryDates(body: {
-  startedAt?: string | Date | null
-  completedAt?: string | Date | null
-}) {
-  const startedAt =
-    body.startedAt !== undefined
-      ? body.startedAt
-        ? new Date(body.startedAt)
-        : null
-      : undefined
-  const completedAt =
-    body.completedAt !== undefined
-      ? body.completedAt
-        ? new Date(body.completedAt)
-        : null
-      : undefined
+function parseEntryDates(body: { startedAt?: string | Date | null; completedAt?: string | Date | null }) {
+  const startedAt = body.startedAt !== undefined ? (body.startedAt ? new Date(body.startedAt) : null) : undefined
+  const completedAt = body.completedAt !== undefined ? (body.completedAt ? new Date(body.completedAt) : null) : undefined
   return { startedAt, completedAt }
 }
 
-function advanceProgressState(
-  currentProgress: number,
-  count: number,
-  maxCount: number | null | undefined,
-  mediaStatus: string | null | undefined,
-  existingCompletedAt: Date | null | undefined
-) {
+function advanceProgressState(currentProgress: number, count: number, maxCount: number | null | undefined, mediaStatus: string | null | undefined, existingCompletedAt: Date | null | undefined) {
   let progress = currentProgress + count
   let status: ListStatus = "IN_PROGRESS"
   let completedAt: Date | null = null
@@ -956,8 +736,7 @@ function advanceProgressState(
 
 function enqueueListConnectionSync(params: {
   userId: string
-  mediaType:
-    "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
+  mediaType: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
   mediaId: number
   mediaTitle: string
   entry: {
@@ -981,9 +760,7 @@ function enqueueListConnectionSync(params: {
     mediaType: params.mediaType,
     mediaId: params.mediaId,
     mediaTitle: params.mediaTitle,
-    entry: params.entry as Parameters<
-      typeof ConnectionSyncQueueManager.enqueueSyncJobs
-    >[0]["entry"],
+    entry: params.entry as Parameters<typeof ConnectionSyncQueueManager.enqueueSyncJobs>[0]["entry"],
     connections: asConnectionRecord(c),
   }).catch((err) => {
     console.warn("Background operation failed:", err)
@@ -991,16 +768,7 @@ function enqueueListConnectionSync(params: {
 }
 
 function _applyListMediaFilters(
-  whereMedia: Record<
-    string,
-    | object
-    | string
-    | number
-    | boolean
-    | Date
-    | null
-    | Array<{ startDate: { gte: Date; lte: Date } }>
-  > = {},
+  whereMedia: Record<string, object | string | number | boolean | Date | null | Array<{ startDate: { gte: Date; lte: Date } }>> = {},
   query?: ListQuery,
   options: {
     yearKey?: string
@@ -1019,9 +787,7 @@ function _applyListMediaFilters(
       .split(",")
       .map((f) => f.trim())
       .filter(Boolean)
-    const formats = options.formatTransform
-      ? rawFormats.map(options.formatTransform)
-      : rawFormats.map((f) => f.toUpperCase())
+    const formats = options.formatTransform ? rawFormats.map(options.formatTransform) : rawFormats.map((f) => f.toUpperCase())
     if (formats.length > 0) {
       result[formatField] = { in: formats }
     }
@@ -1057,15 +823,7 @@ function _applyListMediaFilters(
         result.OR = years.map((y) => ({
           startDate: {
             gte: new Date(y, 0, 1),
-            lte: new Date(
-              y,
-              BOREALIS_LIST_STATS.DECEMBER_INDEX,
-              BOREALIS_LIST_STATS.END_OF_MONTH_DAY,
-              BOREALIS_END_OF_DAY.HOUR,
-              BOREALIS_END_OF_DAY.MINUTE,
-              BOREALIS_END_OF_DAY.SECOND,
-              BOREALIS_END_OF_DAY.MS
-            ),
+            lte: new Date(y, BOREALIS_LIST_STATS.DECEMBER_INDEX, BOREALIS_LIST_STATS.END_OF_MONTH_DAY, BOREALIS_END_OF_DAY.HOUR, BOREALIS_END_OF_DAY.MINUTE, BOREALIS_END_OF_DAY.SECOND, BOREALIS_END_OF_DAY.MS),
           },
         }))
       } else {
@@ -1092,14 +850,7 @@ interface ImportItemContext {
   counts: { imported: number; updated: number; skipped: number }
 }
 
-function formatListItemsWithGenres<
-  K extends string,
-  M extends
-    | { genres?: Array<{ genre?: { id: number; name: string } | null }> }
-    | null
-    | undefined,
-  T extends Record<K, M>,
->(entries: T[], mediaKey: K) {
+function formatListItemsWithGenres<K extends string, M extends { genres?: Array<{ genre?: { id: number; name: string } | null }> } | null | undefined, T extends Record<K, M>>(entries: T[], mediaKey: K) {
   return entries.map((e) => {
     const media = e[mediaKey]
     const entryData = { ...e }
@@ -1109,9 +860,7 @@ function formatListItemsWithGenres<
       media: media
         ? {
             ...media,
-            genres: (media.genres || [])
-              .filter((g) => Boolean(g.genre))
-              .map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
+            genres: (media.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
           }
         : null,
     }
@@ -1120,8 +869,7 @@ function formatListItemsWithGenres<
 
 async function finalizeListMutation(params: {
   userId: string
-  mediaType:
-    "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
+  mediaType: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "OTHER"
   mediaId: number
   mediaTitle: string
   existing?: ListActivitySnapshot | null
@@ -1172,32 +920,16 @@ export class BorealisListsServ extends BaseBorealisListService {
       q = q.where({ status: query.status.trim().toUpperCase() as ListStatus })
     }
     if (qPattern) {
-      q = q.where((al) =>
-        al.anime.some((a) =>
-          or(a.titlePrimary.ilike(qPattern), a.titleSecondary.ilike(qPattern))
-        )
-      )
+      q = q.where((al) => al.anime.some((a) => or(a.titlePrimary.ilike(qPattern), a.titleSecondary.ilike(qPattern))))
     }
     if (formats.length > 0) {
-      q = q.where((al) =>
-        al.anime.some((a) =>
-          a.format.in(formats as Parameters<typeof a.format.in>[0])
-        )
-      )
+      q = q.where((al) => al.anime.some((a) => a.format.in(formats as Parameters<typeof a.format.in>[0])))
     }
     if (mediaStatuses.length > 0) {
-      q = q.where((al) =>
-        al.anime.some((a) =>
-          a.status.in(mediaStatuses as Parameters<typeof a.status.in>[0])
-        )
-      )
+      q = q.where((al) => al.anime.some((a) => a.status.in(mediaStatuses as Parameters<typeof a.status.in>[0])))
     }
     if (genres.length > 0) {
-      q = q.where((al) =>
-        al.anime.some((a) =>
-          a.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))
-        )
-      )
+      q = q.where((al) => al.anime.some((a) => a.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))))
     }
     if (years.length > 0) {
       q = q.where((al) => al.anime.some((a) => a.startDateYear.in(years)))
@@ -1205,44 +937,22 @@ export class BorealisListsServ extends BaseBorealisListService {
 
     let itemsQ = q
     if (query?.sortBy === "title") {
-      itemsQ = itemsQ.orderBy((al) =>
-        order === "asc"
-          ? al.anime.titlePrimary.asc()
-          : al.anime.titlePrimary.desc()
-      )
+      itemsQ = itemsQ.orderBy((al) => (order === "asc" ? al.anime.titlePrimary.asc() : al.anime.titlePrimary.desc()))
     } else if (query?.sortBy === "score") {
-      itemsQ = itemsQ.orderBy((al) =>
-        order === "asc" ? al.score.asc() : al.score.desc()
-      )
+      itemsQ = itemsQ.orderBy((al) => (order === "asc" ? al.score.asc() : al.score.desc()))
     } else if (query?.sortBy === "progress") {
-      itemsQ = itemsQ.orderBy((al) =>
-        order === "asc" ? al.progress.asc() : al.progress.desc()
-      )
+      itemsQ = itemsQ.orderBy((al) => (order === "asc" ? al.progress.asc() : al.progress.desc()))
     } else if (query?.sortBy === "createdAt") {
-      itemsQ = itemsQ.orderBy((al) =>
-        order === "asc" ? al.createdAt.asc() : al.createdAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((al) => (order === "asc" ? al.createdAt.asc() : al.createdAt.desc()))
     } else {
-      itemsQ = itemsQ.orderBy((al) =>
-        order === "asc" ? al.updatedAt.asc() : al.updatedAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((al) => (order === "asc" ? al.updatedAt.asc() : al.updatedAt.desc()))
     }
 
     return { q, itemsQ }
   }
 
   public static async getAnimeList(userId: string, query?: ListQuery) {
-    const {
-      page,
-      limit,
-      skip,
-      order,
-      qPattern,
-      formats,
-      mediaStatuses,
-      genres,
-      years,
-    } = parseListQueryContext(query)
+    const { page, limit, skip, order, qPattern, formats, mediaStatuses, genres, years } = parseListQueryContext(query)
 
     const { q, itemsQ } = this.buildAnimeListQueries(userId, query, {
       order,
@@ -1259,23 +969,8 @@ export class BorealisListsServ extends BaseBorealisListService {
         .limit(limit)
         .include("anime", (a) =>
           a
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "format",
-              "status",
-              "episodeCount",
-              "averageScore",
-              "startDateYear",
-              "description"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "episodeCount", "averageScore", "startDateYear", "description")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
         )
         .all(),
     ])
@@ -1291,23 +986,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     const entry = await prisma.orm.public.AnimeList.where({ userId, animeId })
       .include("anime", (a) =>
         a
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "format",
-            "status",
-            "episodeCount",
-            "averageScore",
-            "startDateYear",
-            "description"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "episodeCount", "averageScore", "startDateYear", "description")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .first()
 
@@ -1323,9 +1003,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     const formattedMedia = anime
       ? {
           ...anime,
-          genres: (anime.genres || [])
-            .filter((g) => Boolean(g.genre))
-            .map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
+          genres: (anime.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
         }
       : null
     return {
@@ -1336,23 +1014,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async loadAnimeEntryContext(
-    userId: string,
-    animeId: number,
-    requestedStatus?: string
-  ) {
-    const anime = await prisma.orm.public.Anime.where({ id: animeId })
-      .select(
-        "id",
-        "episodeCount",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage",
-        "format"
-      )
-      .first()
+  private static async loadAnimeEntryContext(userId: string, animeId: number, requestedStatus?: string) {
+    const anime = await prisma.orm.public.Anime.where({ id: animeId }).select("id", "episodeCount", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format").first()
     if (!anime) {
       throw new NotFound(`Anime with ID ${animeId} does not exist`)
     }
@@ -1367,23 +1030,10 @@ export class BorealisListsServ extends BaseBorealisListService {
     return { anime, existing }
   }
 
-  public static async upsertAnimeEntry(
-    userId: string,
-    animeId: number,
-    body: UpsertListEntryBody
-  ) {
-    const { anime, existing } = await this.loadAnimeEntryContext(
-      userId,
-      animeId,
-      body?.status
-    )
-    let progress =
-      body.progress !== undefined ? Number(body.progress) : undefined
-    if (
-      progress !== undefined &&
-      anime.episodeCount &&
-      anime.episodeCount > 0
-    ) {
+  public static async upsertAnimeEntry(userId: string, animeId: number, body: UpsertListEntryBody) {
+    const { anime, existing } = await this.loadAnimeEntryContext(userId, animeId, body?.status)
+    let progress = body.progress !== undefined ? Number(body.progress) : undefined
+    if (progress !== undefined && anime.episodeCount && anime.episodeCount > 0) {
       progress = Math.min(progress, anime.episodeCount)
     }
 
@@ -1395,24 +1045,16 @@ export class BorealisListsServ extends BaseBorealisListService {
       ...(progress !== undefined ? { progress } : {}),
       ...(body.score !== undefined ? { score: body.score } : {}),
       ...(body.notes !== undefined ? { notes: body.notes } : {}),
-      ...(body.rewatched !== undefined
-        ? { rewatched: Number(body.rewatched) }
-        : {}),
+      ...(body.rewatched !== undefined ? { rewatched: Number(body.rewatched) } : {}),
       ...(body.private !== undefined ? { private: Boolean(body.private) } : {}),
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(completedAt !== undefined ? { completedAt } : {}),
-      ...(body.rewatchHistory !== undefined
-        ? { rewatchHistory: body.rewatchHistory }
-        : {}),
-      ...(body.connections !== undefined
-        ? { connections: body.connections }
-        : {}),
+      ...(body.rewatchHistory !== undefined ? { rewatchHistory: body.rewatchHistory } : {}),
+      ...(body.connections !== undefined ? { connections: body.connections } : {}),
     }
 
     const entry = existing
-      ? await prisma.orm.public.AnimeList.where({ id: existing.id }).update(
-          updateData
-        )
+      ? await prisma.orm.public.AnimeList.where({ id: existing.id }).update(updateData)
       : await prisma.orm.public.AnimeList.create({
           userId,
           animeId,
@@ -1469,16 +1111,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       throw new NotFound(`Anime with ID ${animeId} is not in user list`)
     }
 
-    const anime = await prisma.orm.public.Anime.where({ id: animeId })
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage",
-        "format"
-      )
-      .first()
+    const anime = await prisma.orm.public.Anime.where({ id: animeId }).select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format").first()
 
     await prisma.orm.public.AnimeList.where({ id: existing.id }).delete()
 
@@ -1511,18 +1144,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       connections?: JsonFieldInput
     } | null
   ) {
-    const anime = await prisma.orm.public.Anime.where({ id: animeId })
-      .select(
-        "id",
-        "episodeCount",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage",
-        "format"
-      )
-      .first()
+    const anime = await prisma.orm.public.Anime.where({ id: animeId }).select("id", "episodeCount", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format").first()
     if (!anime) {
       throw new NotFound(`Anime with ID ${animeId} does not exist`)
     }
@@ -1535,28 +1157,14 @@ export class BorealisListsServ extends BaseBorealisListService {
     }).first()
 
     const count = Math.max(1, body?.count ?? 1)
-    const {
-      progress: newProgress,
-      status: newStatus,
-      completedAt,
-    } = advanceProgressState(
-      existing?.progress ?? 0,
-      count,
-      anime.episodeCount,
-      anime.status,
-      existing?.completedAt
-    )
+    const { progress: newProgress, status: newStatus, completedAt } = advanceProgressState(existing?.progress ?? 0, count, anime.episodeCount, anime.status, existing?.completedAt)
     const entry = existing
       ? await prisma.orm.public.AnimeList.where({ id: existing.id }).update({
           status: newStatus as ListStatus,
           progress: newProgress,
           completedAt,
-          ...(existing?.status === "PLANNED" || !existing?.startedAt
-            ? { startedAt: existing?.startedAt ?? new Date() }
-            : {}),
-          ...(body?.connections !== undefined
-            ? { connections: body?.connections }
-            : {}),
+          ...(existing?.status === "PLANNED" || !existing?.startedAt ? { startedAt: existing?.startedAt ?? new Date() } : {}),
+          ...(body?.connections !== undefined ? { connections: body?.connections } : {}),
         })
       : await prisma.orm.public.AnimeList.create({
           userId,
@@ -1607,18 +1215,12 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async getAnimeStats(
-    userId: string,
-    query?: ListQuery,
-    isOwner: boolean = true
-  ) {
+  public static async getAnimeStats(userId: string, query?: ListQuery, isOwner: boolean = true) {
     let q = prisma.orm.public.AnimeList.where({ userId })
     if (!isOwner) {
       q = q.where({ private: false })
     }
-    const items = await q
-      .select("status", "progress", "score", "rewatched")
-      .all()
+    const items = await q.select("status", "progress", "score", "rewatched").all()
     const data = await mediaStatsService.getAnimeStats(userId, isOwner, {
       year: query?.year ? Number(query.year) : undefined,
       quarter: query?.quarter ? Number(query.quarter) : undefined,
@@ -1634,20 +1236,7 @@ export class BorealisListsServ extends BaseBorealisListService {
   public static async getAnimeFilters(userId: string) {
     const rawItems = await prisma.orm.public.AnimeList.where({ userId })
       .select("status", "priority", "private", "notes", "connections")
-      .include("anime", (a) =>
-        a
-          .select(
-            "format",
-            "status",
-            "startDateYear",
-            "seasonSeason",
-            "countryOfOrigin",
-            "isAdult"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-      )
+      .include("anime", (a) => a.select("format", "status", "startDateYear", "seasonSeason", "countryOfOrigin", "isAdult").include("genres", (g) => g.include("genre", (ge) => ge.select("name"))))
       .all()
     const items = rawItems.map((item) => ({
       status: item.status,
@@ -1658,9 +1247,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       anime: item.anime
         ? {
             ...item.anime,
-            genres: (item.anime.genres || [])
-              .filter((g) => Boolean(g.genre))
-              .map((g) => ({ name: g.genre!.name })),
+            genres: (item.anime.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ name: g.genre!.name })),
           }
         : null,
     }))
@@ -1692,32 +1279,16 @@ export class BorealisListsServ extends BaseBorealisListService {
       q = q.where({ status: query.status.trim().toUpperCase() as ListStatus })
     }
     if (qPattern) {
-      q = q.where((ml) =>
-        ml.manga.some((m) =>
-          or(m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern))
-        )
-      )
+      q = q.where((ml) => ml.manga.some((m) => or(m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern))))
     }
     if (formats.length > 0) {
-      q = q.where((ml) =>
-        ml.manga.some((m) =>
-          m.format.in(formats as Parameters<typeof m.format.in>[0])
-        )
-      )
+      q = q.where((ml) => ml.manga.some((m) => m.format.in(formats as Parameters<typeof m.format.in>[0])))
     }
     if (mediaStatuses.length > 0) {
-      q = q.where((ml) =>
-        ml.manga.some((m) =>
-          m.status.in(mediaStatuses as Parameters<typeof m.status.in>[0])
-        )
-      )
+      q = q.where((ml) => ml.manga.some((m) => m.status.in(mediaStatuses as Parameters<typeof m.status.in>[0])))
     }
     if (genres.length > 0) {
-      q = q.where((ml) =>
-        ml.manga.some((m) =>
-          m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))
-        )
-      )
+      q = q.where((ml) => ml.manga.some((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))))
     }
     if (years.length > 0) {
       q = q.where((ml) => ml.manga.some((m) => m.startDateYear.in(years)))
@@ -1725,44 +1296,22 @@ export class BorealisListsServ extends BaseBorealisListService {
 
     let itemsQ = q
     if (query?.sortBy === "title") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc"
-          ? ml.manga.titlePrimary.asc()
-          : ml.manga.titlePrimary.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.manga.titlePrimary.asc() : ml.manga.titlePrimary.desc()))
     } else if (query?.sortBy === "score") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.score.asc() : ml.score.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.score.asc() : ml.score.desc()))
     } else if (query?.sortBy === "progress") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.chaptersProgress.asc() : ml.chaptersProgress.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.chaptersProgress.asc() : ml.chaptersProgress.desc()))
     } else if (query?.sortBy === "createdAt") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.createdAt.asc() : ml.createdAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.createdAt.asc() : ml.createdAt.desc()))
     } else {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.updatedAt.asc() : ml.updatedAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.updatedAt.asc() : ml.updatedAt.desc()))
     }
 
     return { q, itemsQ }
   }
 
   public static async getMangaList(userId: string, query?: ListQuery) {
-    const {
-      page,
-      limit,
-      skip,
-      order,
-      qPattern,
-      formats,
-      mediaStatuses,
-      genres,
-      years,
-    } = parseListQueryContext(query)
+    const { page, limit, skip, order, qPattern, formats, mediaStatuses, genres, years } = parseListQueryContext(query)
 
     const { q, itemsQ } = this.buildMangaListQueries(userId, query, {
       order,
@@ -1779,24 +1328,8 @@ export class BorealisListsServ extends BaseBorealisListService {
         .limit(limit)
         .include("manga", (m) =>
           m
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "format",
-              "status",
-              "chapterCount",
-              "volumeCount",
-              "averageScore",
-              "startDateYear",
-              "description"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "chapterCount", "volumeCount", "averageScore", "startDateYear", "description")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
         )
         .all(),
     ])
@@ -1812,24 +1345,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     const entry = await prisma.orm.public.MangaList.where({ userId, mangaId })
       .include("manga", (m) =>
         m
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "format",
-            "status",
-            "chapterCount",
-            "volumeCount",
-            "averageScore",
-            "startDateYear",
-            "description"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "chapterCount", "volumeCount", "averageScore", "startDateYear", "description")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .first()
 
@@ -1845,9 +1362,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     const formattedMedia = manga
       ? {
           ...manga,
-          genres: (manga.genres || [])
-            .filter((g) => Boolean(g.genre))
-            .map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
+          genres: (manga.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
         }
       : null
     return {
@@ -1858,24 +1373,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async loadMangaEntryContext(
-    userId: string,
-    mangaId: number,
-    requestedStatus?: string
-  ) {
-    const manga = await prisma.orm.public.Manga.where({ id: mangaId })
-      .select(
-        "id",
-        "chapterCount",
-        "volumeCount",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage",
-        "format"
-      )
-      .first()
+  private static async loadMangaEntryContext(userId: string, mangaId: number, requestedStatus?: string) {
+    const manga = await prisma.orm.public.Manga.where({ id: mangaId }).select("id", "chapterCount", "volumeCount", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format").first()
     if (!manga) {
       throw new NotFound(`Manga with ID ${mangaId} does not exist`)
     }
@@ -1890,32 +1389,14 @@ export class BorealisListsServ extends BaseBorealisListService {
     return { manga, existing }
   }
 
-  public static async upsertMangaEntry(
-    userId: string,
-    mangaId: number,
-    body: UpsertListEntryBody
-  ) {
-    const { manga, existing } = await this.loadMangaEntryContext(
-      userId,
-      mangaId,
-      body?.status
-    )
-    let chaptersProgress =
-      body.chaptersProgress !== undefined
-        ? Number(body.chaptersProgress)
-        : undefined
-    if (
-      chaptersProgress !== undefined &&
-      manga.chapterCount &&
-      manga.chapterCount > 0
-    ) {
+  public static async upsertMangaEntry(userId: string, mangaId: number, body: UpsertListEntryBody) {
+    const { manga, existing } = await this.loadMangaEntryContext(userId, mangaId, body?.status)
+    let chaptersProgress = body.chaptersProgress !== undefined ? Number(body.chaptersProgress) : undefined
+    if (chaptersProgress !== undefined && manga.chapterCount && manga.chapterCount > 0) {
       chaptersProgress = Math.min(chaptersProgress, manga.chapterCount)
     }
 
-    const volumesProgress =
-      body.volumesProgress !== undefined
-        ? Number(body.volumesProgress)
-        : undefined
+    const volumesProgress = body.volumesProgress !== undefined ? Number(body.volumesProgress) : undefined
     const { startedAt, completedAt } = parseEntryDates(body)
 
     const updateData = {
@@ -1929,18 +1410,12 @@ export class BorealisListsServ extends BaseBorealisListService {
       ...(body.private !== undefined ? { private: Boolean(body.private) } : {}),
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(completedAt !== undefined ? { completedAt } : {}),
-      ...(body.rereadHistory !== undefined
-        ? { rereadHistory: body.rereadHistory }
-        : {}),
-      ...(body.connections !== undefined
-        ? { connections: body.connections }
-        : {}),
+      ...(body.rereadHistory !== undefined ? { rereadHistory: body.rereadHistory } : {}),
+      ...(body.connections !== undefined ? { connections: body.connections } : {}),
     }
 
     const entry = existing
-      ? await prisma.orm.public.MangaList.where({ id: existing.id }).update(
-          updateData
-        )
+      ? await prisma.orm.public.MangaList.where({ id: existing.id }).update(updateData)
       : await prisma.orm.public.MangaList.create({
           userId,
           mangaId,
@@ -1998,16 +1473,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       throw new NotFound(`Manga with ID ${mangaId} is not in user list`)
     }
 
-    const manga = await prisma.orm.public.Manga.where({ id: mangaId })
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage",
-        "format"
-      )
-      .first()
+    const manga = await prisma.orm.public.Manga.where({ id: mangaId }).select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format").first()
 
     await prisma.orm.public.MangaList.where({ id: existing.id }).delete()
 
@@ -2031,24 +1497,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async loadIncrementMangaContext(
-    userId: string,
-    mangaId: number,
-    requestedStatus?: string
-  ) {
-    const manga = await prisma.orm.public.Manga.where({ id: mangaId })
-      .select(
-        "id",
-        "chapterCount",
-        "volumeCount",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage",
-        "format"
-      )
-      .first()
+  private static async loadIncrementMangaContext(userId: string, mangaId: number, requestedStatus?: string) {
+    const manga = await prisma.orm.public.Manga.where({ id: mangaId }).select("id", "chapterCount", "volumeCount", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format").first()
     if (!manga) {
       throw new NotFound(`Manga with ID ${mangaId} does not exist`)
     }
@@ -2065,34 +1515,21 @@ export class BorealisListsServ extends BaseBorealisListService {
   private static async saveIncrementedMangaEntry(p: {
     userId: string
     mangaId: number
-    existing: Awaited<
-      ReturnType<typeof BorealisListsServ.loadIncrementMangaContext>
-    >["existing"]
+    existing: Awaited<ReturnType<typeof BorealisListsServ.loadIncrementMangaContext>>["existing"]
     newStatus: ListStatus
     chaptersProgress: number
     volumesProgress: number
     completedAt: Date | null
     connections?: JsonFieldInput
   }) {
-    const {
-      userId,
-      mangaId,
-      existing,
-      newStatus,
-      chaptersProgress,
-      volumesProgress,
-      completedAt,
-      connections,
-    } = p
+    const { userId, mangaId, existing, newStatus, chaptersProgress, volumesProgress, completedAt, connections } = p
     const entry = existing
       ? await prisma.orm.public.MangaList.where({ id: existing.id }).update({
           status: newStatus as ListStatus,
           chaptersProgress,
           volumesProgress,
           completedAt,
-          ...(existing?.status === "PLANNED" || !existing?.startedAt
-            ? { startedAt: existing?.startedAt ?? new Date() }
-            : {}),
+          ...(existing?.status === "PLANNED" || !existing?.startedAt ? { startedAt: existing?.startedAt ?? new Date() } : {}),
           ...(connections !== undefined ? { connections } : {}),
         })
       : await prisma.orm.public.MangaList.create({
@@ -2121,11 +1558,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       connections?: JsonFieldInput
     } | null
   ) {
-    const { manga, existing } = await this.loadIncrementMangaContext(
-      userId,
-      mangaId,
-      body?.status
-    )
+    const { manga, existing } = await this.loadIncrementMangaContext(userId, mangaId, body?.status)
 
     const count = Math.max(1, body?.count ?? 1)
     const type = body?.type ?? "chapter"
@@ -2134,24 +1567,12 @@ export class BorealisListsServ extends BaseBorealisListService {
     let newStatus: ListStatus
     let completedAt: Date | null
     if (type === "volume") {
-      const next = advanceProgressState(
-        volumesProgress,
-        count,
-        manga.volumeCount,
-        manga.status,
-        existing?.completedAt
-      )
+      const next = advanceProgressState(volumesProgress, count, manga.volumeCount, manga.status, existing?.completedAt)
       volumesProgress = next.progress
       newStatus = next.status
       completedAt = next.completedAt
     } else {
-      const next = advanceProgressState(
-        chaptersProgress,
-        count,
-        manga.chapterCount,
-        manga.status,
-        existing?.completedAt
-      )
+      const next = advanceProgressState(chaptersProgress, count, manga.chapterCount, manga.status, existing?.completedAt)
       chaptersProgress = next.progress
       newStatus = next.status
       completedAt = next.completedAt
@@ -2202,24 +1623,12 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async getMangaStats(
-    userId: string,
-    query?: ListQuery,
-    isOwner: boolean = true
-  ) {
+  public static async getMangaStats(userId: string, query?: ListQuery, isOwner: boolean = true) {
     let q = prisma.orm.public.MangaList.where({ userId })
     if (!isOwner) {
       q = q.where({ private: false })
     }
-    const items = await q
-      .select(
-        "status",
-        "chaptersProgress",
-        "volumesProgress",
-        "score",
-        "reread"
-      )
-      .all()
+    const items = await q.select("status", "chaptersProgress", "volumesProgress", "score", "reread").all()
     const data = await mediaStatsService.getMangaStats(userId, isOwner, {
       year: query?.year ? Number(query.year) : undefined,
       quarter: query?.quarter ? Number(query.quarter) : undefined,
@@ -2235,19 +1644,7 @@ export class BorealisListsServ extends BaseBorealisListService {
   public static async getMangaFilters(userId: string) {
     const rawItems = await prisma.orm.public.MangaList.where({ userId })
       .select("status", "priority", "private", "notes", "connections")
-      .include("manga", (m) =>
-        m
-          .select(
-            "format",
-            "status",
-            "startDateYear",
-            "countryOfOrigin",
-            "isAdult"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-      )
+      .include("manga", (m) => m.select("format", "status", "startDateYear", "countryOfOrigin", "isAdult").include("genres", (g) => g.include("genre", (ge) => ge.select("name"))))
       .all()
     const items = rawItems.map((item) => ({
       status: item.status,
@@ -2258,9 +1655,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       manga: item.manga
         ? {
             ...item.manga,
-            genres: (item.manga.genres || [])
-              .filter((g) => Boolean(g.genre))
-              .map((g) => ({ name: g.genre!.name })),
+            genres: (item.manga.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ name: g.genre!.name })),
           }
         : null,
     }))
@@ -2275,33 +1670,20 @@ export class BorealisListsServ extends BaseBorealisListService {
   // ===========================================================================
 
   public static async getMovieList(userId: string, query?: ListQuery) {
-    const { page, limit, skip, order, qPattern, mediaStatuses, genres, years } =
-      parseListQueryContext(query)
+    const { page, limit, skip, order, qPattern, mediaStatuses, genres, years } = parseListQueryContext(query)
 
     let q = prisma.orm.public.MovieList.where({ userId })
     if (query?.status) {
       q = q.where({ status: query.status.trim().toUpperCase() as ListStatus })
     }
     if (qPattern) {
-      q = q.where((ml) =>
-        ml.movie.some((m) =>
-          or(m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern))
-        )
-      )
+      q = q.where((ml) => ml.movie.some((m) => or(m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern))))
     }
     if (mediaStatuses.length > 0) {
-      q = q.where((ml) =>
-        ml.movie.some((m) =>
-          m.status.in(mediaStatuses as Parameters<typeof m.status.in>[0])
-        )
-      )
+      q = q.where((ml) => ml.movie.some((m) => m.status.in(mediaStatuses as Parameters<typeof m.status.in>[0])))
     }
     if (genres.length > 0) {
-      q = q.where((ml) =>
-        ml.movie.some((m) =>
-          m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))
-        )
-      )
+      q = q.where((ml) => ml.movie.some((m) => m.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))))
     }
     if (years.length > 0) {
       q = q.where((ml) => ml.movie.some((m) => m.releaseDateYear.in(years)))
@@ -2309,23 +1691,13 @@ export class BorealisListsServ extends BaseBorealisListService {
 
     let itemsQ = q
     if (query?.sortBy === "title") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc"
-          ? ml.movie.titlePrimary.asc()
-          : ml.movie.titlePrimary.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.movie.titlePrimary.asc() : ml.movie.titlePrimary.desc()))
     } else if (query?.sortBy === "score") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.score.asc() : ml.score.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.score.asc() : ml.score.desc()))
     } else if (query?.sortBy === "createdAt") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.createdAt.asc() : ml.createdAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.createdAt.asc() : ml.createdAt.desc()))
     } else {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.updatedAt.asc() : ml.updatedAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.updatedAt.asc() : ml.updatedAt.desc()))
     }
 
     const [total, entries] = await Promise.all([
@@ -2334,22 +1706,7 @@ export class BorealisListsServ extends BaseBorealisListService {
         .offset(skip)
         .limit(limit)
         .include("movie", (m) =>
-          m
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "status",
-              "runtime",
-              "averageScore",
-              "releaseDateYear"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+          m.select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "runtime", "averageScore", "releaseDateYear").include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
         )
         .all(),
     ])
@@ -2361,9 +1718,7 @@ export class BorealisListsServ extends BaseBorealisListService {
         const formattedMedia = movie
           ? {
               ...movie,
-              genres: (movie.genres || [])
-                .filter((g) => Boolean(g.genre))
-                .map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
+              genres: (movie.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
             }
           : null
         return {
@@ -2378,22 +1733,7 @@ export class BorealisListsServ extends BaseBorealisListService {
   public static async getMovieEntry(userId: string, movieId: number) {
     const entry = await prisma.orm.public.MovieList.where({ userId, movieId })
       .include("movie", (m) =>
-        m
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "status",
-            "runtime",
-            "averageScore",
-            "releaseDateYear"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
+        m.select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "runtime", "averageScore", "releaseDateYear").include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
       )
       .first()
 
@@ -2409,9 +1749,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     const formattedMedia = movie
       ? {
           ...movie,
-          genres: (movie.genres || [])
-            .filter((g) => Boolean(g.genre))
-            .map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
+          genres: (movie.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
         }
       : null
     return {
@@ -2422,21 +1760,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async upsertMovieEntry(
-    userId: string,
-    movieId: number,
-    body: UpsertListEntryBody
-  ) {
-    const movie = await prisma.orm.public.Movie.where({ id: movieId })
-      .select(
-        "id",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage"
-      )
-      .first()
+  public static async upsertMovieEntry(userId: string, movieId: number, body: UpsertListEntryBody) {
+    const movie = await prisma.orm.public.Movie.where({ id: movieId }).select("id", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage").first()
     if (!movie) {
       throw new NotFound(`Movie with ID ${movieId} does not exist`)
     }
@@ -2455,24 +1780,16 @@ export class BorealisListsServ extends BaseBorealisListService {
       ...(body.priority ? { priority: body.priority } : {}),
       ...(body.score !== undefined ? { score: body.score } : {}),
       ...(body.notes !== undefined ? { notes: body.notes } : {}),
-      ...(body.rewatched !== undefined
-        ? { rewatched: Number(body.rewatched) }
-        : {}),
+      ...(body.rewatched !== undefined ? { rewatched: Number(body.rewatched) } : {}),
       ...(body.private !== undefined ? { private: Boolean(body.private) } : {}),
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(completedAt !== undefined ? { completedAt } : {}),
-      ...(body.rewatchHistory !== undefined
-        ? { rewatchHistory: body.rewatchHistory }
-        : {}),
-      ...(body.connections !== undefined
-        ? { connections: body.connections }
-        : {}),
+      ...(body.rewatchHistory !== undefined ? { rewatchHistory: body.rewatchHistory } : {}),
+      ...(body.connections !== undefined ? { connections: body.connections } : {}),
     }
 
     const entry = existing
-      ? await prisma.orm.public.MovieList.where({ id: existing.id }).update(
-          updateData
-        )
+      ? await prisma.orm.public.MovieList.where({ id: existing.id }).update(updateData)
       : await prisma.orm.public.MovieList.create({
           userId,
           movieId,
@@ -2528,15 +1845,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       throw new NotFound(`Movie with ID ${movieId} is not in user list`)
     }
 
-    const movie = await prisma.orm.public.Movie.where({ id: movieId })
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage"
-      )
-      .first()
+    const movie = await prisma.orm.public.Movie.where({ id: movieId }).select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage").first()
 
     await prisma.orm.public.MovieList.where({ id: existing.id }).delete()
 
@@ -2560,21 +1869,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async incrementMovie(
-    userId: string,
-    movieId: number,
-    body?: { count?: number; connections?: JsonFieldInput } | null
-  ) {
-    const movie = await prisma.orm.public.Movie.where({ id: movieId })
-      .select(
-        "id",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage"
-      )
-      .first()
+  public static async incrementMovie(userId: string, movieId: number, body?: { count?: number; connections?: JsonFieldInput } | null) {
+    const movie = await prisma.orm.public.Movie.where({ id: movieId }).select("id", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage").first()
     if (!movie) {
       throw new NotFound(`Movie with ID ${movieId} does not exist`)
     }
@@ -2594,9 +1890,7 @@ export class BorealisListsServ extends BaseBorealisListService {
           status: "COMPLETED",
           rewatched: newRewatched,
           completedAt: existing?.completedAt ?? new Date(),
-          ...(body?.connections !== undefined
-            ? { connections: body?.connections }
-            : {}),
+          ...(body?.connections !== undefined ? { connections: body?.connections } : {}),
         })
       : await prisma.orm.public.MovieList.create({
           userId,
@@ -2646,11 +1940,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async getMovieStats(
-    userId: string,
-    query?: ListQuery,
-    isOwner: boolean = true
-  ) {
+  public static async getMovieStats(userId: string, query?: ListQuery, isOwner: boolean = true) {
     let q = prisma.orm.public.MovieList.where({ userId })
     if (!isOwner) {
       q = q.where({ private: false })
@@ -2671,13 +1961,7 @@ export class BorealisListsServ extends BaseBorealisListService {
   public static async getMovieFilters(userId: string) {
     const rawItems = await prisma.orm.public.MovieList.where({ userId })
       .select("status", "priority", "private", "notes", "connections")
-      .include("movie", (m) =>
-        m
-          .select("status", "releaseDateYear", "countryOfOrigin", "isAdult")
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-      )
+      .include("movie", (m) => m.select("status", "releaseDateYear", "countryOfOrigin", "isAdult").include("genres", (g) => g.include("genre", (ge) => ge.select("name"))))
       .all()
     const items = rawItems.map((item) => ({
       status: item.status,
@@ -2688,9 +1972,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       movie: item.movie
         ? {
             ...item.movie,
-            genres: (item.movie.genres || [])
-              .filter((g) => Boolean(g.genre))
-              .map((g) => ({ name: g.genre!.name })),
+            genres: (item.movie.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ name: g.genre!.name })),
           }
         : null,
     }))
@@ -2705,33 +1987,20 @@ export class BorealisListsServ extends BaseBorealisListService {
   // ===========================================================================
 
   public static async getTvList(userId: string, query?: ListQuery) {
-    const { page, limit, skip, order, qPattern, mediaStatuses, genres, years } =
-      parseListQueryContext(query)
+    const { page, limit, skip, order, qPattern, mediaStatuses, genres, years } = parseListQueryContext(query)
 
     let q = prisma.orm.public.TvList.where({ userId })
     if (query?.status) {
       q = q.where({ status: query.status.trim().toUpperCase() as ListStatus })
     }
     if (qPattern) {
-      q = q.where((tl) =>
-        tl.tv.some((t) =>
-          or(t.titlePrimary.ilike(qPattern), t.titleSecondary.ilike(qPattern))
-        )
-      )
+      q = q.where((tl) => tl.tv.some((t) => or(t.titlePrimary.ilike(qPattern), t.titleSecondary.ilike(qPattern))))
     }
     if (mediaStatuses.length > 0) {
-      q = q.where((tl) =>
-        tl.tv.some((t) =>
-          t.status.in(mediaStatuses as Parameters<typeof t.status.in>[0])
-        )
-      )
+      q = q.where((tl) => tl.tv.some((t) => t.status.in(mediaStatuses as Parameters<typeof t.status.in>[0])))
     }
     if (genres.length > 0) {
-      q = q.where((tl) =>
-        tl.tv.some((t) =>
-          t.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))
-        )
-      )
+      q = q.where((tl) => tl.tv.some((t) => t.genres.some((g) => g.genre.some((ge) => ge.name.in(genres)))))
     }
     if (years.length > 0) {
       q = q.where((tl) => tl.tv.some((t) => t.firstAiredYear.in(years)))
@@ -2739,25 +2008,15 @@ export class BorealisListsServ extends BaseBorealisListService {
 
     let itemsQ = q
     if (query?.sortBy === "title") {
-      itemsQ = itemsQ.orderBy((tl) =>
-        order === "asc" ? tl.tv.titlePrimary.asc() : tl.tv.titlePrimary.desc()
-      )
+      itemsQ = itemsQ.orderBy((tl) => (order === "asc" ? tl.tv.titlePrimary.asc() : tl.tv.titlePrimary.desc()))
     } else if (query?.sortBy === "score") {
-      itemsQ = itemsQ.orderBy((tl) =>
-        order === "asc" ? tl.score.asc() : tl.score.desc()
-      )
+      itemsQ = itemsQ.orderBy((tl) => (order === "asc" ? tl.score.asc() : tl.score.desc()))
     } else if (query?.sortBy === "progress") {
-      itemsQ = itemsQ.orderBy((tl) =>
-        order === "asc" ? tl.progress.asc() : tl.progress.desc()
-      )
+      itemsQ = itemsQ.orderBy((tl) => (order === "asc" ? tl.progress.asc() : tl.progress.desc()))
     } else if (query?.sortBy === "createdAt") {
-      itemsQ = itemsQ.orderBy((tl) =>
-        order === "asc" ? tl.createdAt.asc() : tl.createdAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((tl) => (order === "asc" ? tl.createdAt.asc() : tl.createdAt.desc()))
     } else {
-      itemsQ = itemsQ.orderBy((tl) =>
-        order === "asc" ? tl.updatedAt.asc() : tl.updatedAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((tl) => (order === "asc" ? tl.updatedAt.asc() : tl.updatedAt.desc()))
     }
 
     const [total, entries] = await Promise.all([
@@ -2767,33 +2026,9 @@ export class BorealisListsServ extends BaseBorealisListService {
         .limit(limit)
         .include("tv", (t) =>
           t
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "status",
-              "episodeCount",
-              "seasonCount",
-              "averageScore",
-              "firstAiredYear"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
-            .include("seasons", (s) =>
-              s
-                .select(
-                  "id",
-                  "seasonNumber",
-                  "titlePrimary",
-                  "titleSecondary",
-                  "episodeCount"
-                )
-                .orderBy((sn) => sn.seasonNumber.asc())
-            )
+            .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "episodeCount", "seasonCount", "averageScore", "firstAiredYear")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
+            .include("seasons", (s) => s.select("id", "seasonNumber", "titlePrimary", "titleSecondary", "episodeCount").orderBy((sn) => sn.seasonNumber.asc()))
         )
         .all(),
     ])
@@ -2809,33 +2044,9 @@ export class BorealisListsServ extends BaseBorealisListService {
     const entry = await prisma.orm.public.TvList.where({ userId, tvId })
       .include("tv", (t) =>
         t
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "status",
-            "episodeCount",
-            "seasonCount",
-            "averageScore",
-            "firstAiredYear"
-          )
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("id", "name"))
-          )
-          .include("seasons", (s) =>
-            s
-              .select(
-                "id",
-                "seasonNumber",
-                "titlePrimary",
-                "titleSecondary",
-                "episodeCount"
-              )
-              .orderBy((sn) => sn.seasonNumber.asc())
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "episodeCount", "seasonCount", "averageScore", "firstAiredYear")
+          .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
+          .include("seasons", (s) => s.select("id", "seasonNumber", "titlePrimary", "titleSecondary", "episodeCount").orderBy((sn) => sn.seasonNumber.asc()))
       )
       .first()
 
@@ -2851,9 +2062,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     const formattedMedia = tv
       ? {
           ...tv,
-          genres: (tv.genres || [])
-            .filter((g) => Boolean(g.genre))
-            .map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
+          genres: (tv.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
         }
       : null
     return {
@@ -2864,22 +2073,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async loadTvEntryContext(
-    userId: string,
-    tvId: number,
-    requestedStatus?: string
-  ) {
-    const tv = await prisma.orm.public.Tv.where({ id: tvId })
-      .select(
-        "id",
-        "episodeCount",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage"
-      )
-      .first()
+  private static async loadTvEntryContext(userId: string, tvId: number, requestedStatus?: string) {
+    const tv = await prisma.orm.public.Tv.where({ id: tvId }).select("id", "episodeCount", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage").first()
     if (!tv) {
       throw new NotFound(`TV series with ID ${tvId} does not exist`)
     }
@@ -2894,18 +2089,9 @@ export class BorealisListsServ extends BaseBorealisListService {
     return { tv, existing }
   }
 
-  public static async upsertTvEntry(
-    userId: string,
-    tvId: number,
-    body: UpsertListEntryBody
-  ) {
-    const { tv, existing } = await this.loadTvEntryContext(
-      userId,
-      tvId,
-      body?.status
-    )
-    let progress =
-      body.progress !== undefined ? Number(body.progress) : undefined
+  public static async upsertTvEntry(userId: string, tvId: number, body: UpsertListEntryBody) {
+    const { tv, existing } = await this.loadTvEntryContext(userId, tvId, body?.status)
+    let progress = body.progress !== undefined ? Number(body.progress) : undefined
     if (progress !== undefined && tv.episodeCount && tv.episodeCount > 0) {
       progress = Math.min(progress, tv.episodeCount)
     }
@@ -2918,24 +2104,16 @@ export class BorealisListsServ extends BaseBorealisListService {
       ...(progress !== undefined ? { progress } : {}),
       ...(body.score !== undefined ? { score: body.score } : {}),
       ...(body.notes !== undefined ? { notes: body.notes } : {}),
-      ...(body.rewatched !== undefined
-        ? { rewatched: Number(body.rewatched) }
-        : {}),
+      ...(body.rewatched !== undefined ? { rewatched: Number(body.rewatched) } : {}),
       ...(body.private !== undefined ? { private: Boolean(body.private) } : {}),
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(completedAt !== undefined ? { completedAt } : {}),
-      ...(body.rewatchHistory !== undefined
-        ? { rewatchHistory: body.rewatchHistory }
-        : {}),
-      ...(body.connections !== undefined
-        ? { connections: body.connections }
-        : {}),
+      ...(body.rewatchHistory !== undefined ? { rewatchHistory: body.rewatchHistory } : {}),
+      ...(body.connections !== undefined ? { connections: body.connections } : {}),
     }
 
     const entry = existing
-      ? await prisma.orm.public.TvList.where({ id: existing.id }).update(
-          updateData
-        )
+      ? await prisma.orm.public.TvList.where({ id: existing.id }).update(updateData)
       : await prisma.orm.public.TvList.create({
           userId,
           tvId,
@@ -2971,10 +2149,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       userId,
       mediaType: "TV",
       mediaId: tvId,
-      mediaTitle:
-        tv.titlePrimary ||
-        (tv as { titleSecondary?: string | null }).titleSecondary ||
-        "TV",
+      mediaTitle: tv.titlePrimary || (tv as { titleSecondary?: string | null }).titleSecondary || "TV",
       entry: {
         status: entry.status,
         progress: entry.progress,
@@ -3003,15 +2178,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       throw new NotFound(`TV show with ID ${tvId} is not in user list`)
     }
 
-    const tv = await prisma.orm.public.Tv.where({ id: tvId })
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage"
-      )
-      .first()
+    const tv = await prisma.orm.public.Tv.where({ id: tvId }).select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage").first()
 
     await prisma.orm.public.TvList.where({ id: existing.id }).delete()
 
@@ -3044,17 +2211,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       connections?: JsonFieldInput
     } | null
   ) {
-    const tv = await prisma.orm.public.Tv.where({ id: tvId })
-      .select(
-        "id",
-        "episodeCount",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage"
-      )
-      .first()
+    const tv = await prisma.orm.public.Tv.where({ id: tvId }).select("id", "episodeCount", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage").first()
     if (!tv) {
       throw new NotFound(`TV series with ID ${tvId} does not exist`)
     }
@@ -3067,28 +2224,14 @@ export class BorealisListsServ extends BaseBorealisListService {
     }).first()
 
     const count = Math.max(1, body?.count ?? 1)
-    const {
-      progress: newProgress,
-      status: newStatus,
-      completedAt,
-    } = advanceProgressState(
-      existing?.progress ?? 0,
-      count,
-      tv.episodeCount,
-      tv.status,
-      existing?.completedAt
-    )
+    const { progress: newProgress, status: newStatus, completedAt } = advanceProgressState(existing?.progress ?? 0, count, tv.episodeCount, tv.status, existing?.completedAt)
     const entry = existing
       ? await prisma.orm.public.TvList.where({ id: existing.id }).update({
           status: newStatus as ListStatus,
           progress: newProgress,
           completedAt,
-          ...(existing?.status === "PLANNED" || !existing?.startedAt
-            ? { startedAt: existing?.startedAt ?? new Date() }
-            : {}),
-          ...(body?.connections !== undefined
-            ? { connections: body?.connections }
-            : {}),
+          ...(existing?.status === "PLANNED" || !existing?.startedAt ? { startedAt: existing?.startedAt ?? new Date() } : {}),
+          ...(body?.connections !== undefined ? { connections: body?.connections } : {}),
         })
       : await prisma.orm.public.TvList.create({
           userId,
@@ -3119,10 +2262,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       userId,
       mediaType: "TV",
       mediaId: tvId,
-      mediaTitle:
-        tv.titlePrimary ||
-        (tv as { titleSecondary?: string | null }).titleSecondary ||
-        "TV",
+      mediaTitle: tv.titlePrimary || (tv as { titleSecondary?: string | null }).titleSecondary || "TV",
       entry: {
         status: entry.status,
         progress: entry.progress,
@@ -3142,18 +2282,12 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async getTvStats(
-    userId: string,
-    query?: ListQuery,
-    isOwner: boolean = true
-  ) {
+  public static async getTvStats(userId: string, query?: ListQuery, isOwner: boolean = true) {
     let q = prisma.orm.public.TvList.where({ userId })
     if (!isOwner) {
       q = q.where({ private: false })
     }
-    const items = await q
-      .select("status", "progress", "score", "rewatched")
-      .all()
+    const items = await q.select("status", "progress", "score", "rewatched").all()
     const data = await mediaStatsService.getTvStats(userId, isOwner, {
       year: query?.year ? Number(query.year) : undefined,
       quarter: query?.quarter ? Number(query.quarter) : undefined,
@@ -3169,13 +2303,7 @@ export class BorealisListsServ extends BaseBorealisListService {
   public static async getTvFilters(userId: string) {
     const rawItems = await prisma.orm.public.TvList.where({ userId })
       .select("status", "priority", "private", "notes", "connections")
-      .include("tv", (t) =>
-        t
-          .select("status", "firstAiredYear", "countryOfOrigin", "isAdult")
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-      )
+      .include("tv", (t) => t.select("status", "firstAiredYear", "countryOfOrigin", "isAdult").include("genres", (g) => g.include("genre", (ge) => ge.select("name"))))
       .all()
     const items = rawItems.map((item) => ({
       status: item.status,
@@ -3186,9 +2314,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       tv: item.tv
         ? {
             ...item.tv,
-            genres: (item.tv.genres || [])
-              .filter((g) => Boolean(g.genre))
-              .map((g) => ({ name: g.genre!.name })),
+            genres: (item.tv.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ name: g.genre!.name })),
           }
         : null,
     }))
@@ -3203,37 +2329,20 @@ export class BorealisListsServ extends BaseBorealisListService {
   // ===========================================================================
 
   public static async getGameList(userId: string, query?: ListQuery) {
-    const { page, limit, skip, order, qPattern, mediaStatuses, genres, years } =
-      parseListQueryContext(query)
+    const { page, limit, skip, order, qPattern, mediaStatuses, genres, years } = parseListQueryContext(query)
 
     let q = prisma.orm.public.GameList.where({ userId })
     if (query?.status) {
       q = q.where({ status: query.status.trim().toUpperCase() as ListStatus })
     }
     if (qPattern) {
-      q = q.where((gl) =>
-        gl.game.some((g) =>
-          or(
-            g.titlePrimary.ilike(qPattern),
-            g.titleSecondary.ilike(qPattern),
-            g.titleNative.ilike(qPattern)
-          )
-        )
-      )
+      q = q.where((gl) => gl.game.some((g) => or(g.titlePrimary.ilike(qPattern), g.titleSecondary.ilike(qPattern), g.titleNative.ilike(qPattern))))
     }
     if (mediaStatuses.length > 0) {
-      q = q.where((gl) =>
-        gl.game.some((g) =>
-          g.status.in(mediaStatuses as Parameters<typeof g.status.in>[0])
-        )
-      )
+      q = q.where((gl) => gl.game.some((g) => g.status.in(mediaStatuses as Parameters<typeof g.status.in>[0])))
     }
     if (genres.length > 0) {
-      q = q.where((gl) =>
-        gl.game.some((g) =>
-          g.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres)))
-        )
-      )
+      q = q.where((gl) => gl.game.some((g) => g.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres)))))
     }
     if (years.length > 0) {
       q = q.where((gl) => gl.game.some((g) => g.releaseDateYear.in(years)))
@@ -3241,27 +2350,15 @@ export class BorealisListsServ extends BaseBorealisListService {
 
     let itemsQ = q
     if (query?.sortBy === "title") {
-      itemsQ = itemsQ.orderBy((gl) =>
-        order === "asc"
-          ? gl.game.titlePrimary.asc()
-          : gl.game.titlePrimary.desc()
-      )
+      itemsQ = itemsQ.orderBy((gl) => (order === "asc" ? gl.game.titlePrimary.asc() : gl.game.titlePrimary.desc()))
     } else if (query?.sortBy === "score") {
-      itemsQ = itemsQ.orderBy((gl) =>
-        order === "asc" ? gl.score.asc() : gl.score.desc()
-      )
+      itemsQ = itemsQ.orderBy((gl) => (order === "asc" ? gl.score.asc() : gl.score.desc()))
     } else if (query?.sortBy === "progress") {
-      itemsQ = itemsQ.orderBy((gl) =>
-        order === "asc" ? gl.progress.asc() : gl.progress.desc()
-      )
+      itemsQ = itemsQ.orderBy((gl) => (order === "asc" ? gl.progress.asc() : gl.progress.desc()))
     } else if (query?.sortBy === "createdAt") {
-      itemsQ = itemsQ.orderBy((gl) =>
-        order === "asc" ? gl.createdAt.asc() : gl.createdAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((gl) => (order === "asc" ? gl.createdAt.asc() : gl.createdAt.desc()))
     } else {
-      itemsQ = itemsQ.orderBy((gl) =>
-        order === "asc" ? gl.updatedAt.asc() : gl.updatedAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((gl) => (order === "asc" ? gl.updatedAt.asc() : gl.updatedAt.desc()))
     }
 
     const [total, entries] = await Promise.all([
@@ -3271,23 +2368,8 @@ export class BorealisListsServ extends BaseBorealisListService {
         .limit(limit)
         .include("game", (g) =>
           g
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "status",
-              "platforms",
-              "developers",
-              "publishers",
-              "averageScore",
-              "releaseDateYear"
-            )
-            .include("genres", (ge) =>
-              ge.include("genre", (gn) => gn.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "platforms", "developers", "publishers", "averageScore", "releaseDateYear")
+            .include("genres", (ge) => ge.include("genre", (gn) => gn.select("id", "name")))
         )
         .all(),
     ])
@@ -3303,23 +2385,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     const entry = await prisma.orm.public.GameList.where({ userId, gameId })
       .include("game", (g) =>
         g
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "bannerImage",
-            "status",
-            "platforms",
-            "developers",
-            "publishers",
-            "averageScore",
-            "releaseDateYear"
-          )
-          .include("genres", (ge) =>
-            ge.include("genre", (gn) => gn.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "platforms", "developers", "publishers", "averageScore", "releaseDateYear")
+          .include("genres", (ge) => ge.include("genre", (gn) => gn.select("id", "name")))
       )
       .first()
 
@@ -3335,9 +2402,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     const formattedMedia = game
       ? {
           ...game,
-          genres: (game.genres || [])
-            .filter((g) => Boolean(g.genre))
-            .map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
+          genres: (game.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
         }
       : null
     return {
@@ -3348,21 +2413,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async upsertGameEntry(
-    userId: string,
-    gameId: number,
-    body: UpsertListEntryBody
-  ) {
-    const game = await prisma.orm.public.Game.where({ id: gameId })
-      .select(
-        "id",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage"
-      )
-      .first()
+  public static async upsertGameEntry(userId: string, gameId: number, body: UpsertListEntryBody) {
+    const game = await prisma.orm.public.Game.where({ id: gameId }).select("id", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage").first()
     if (!game) {
       throw new NotFound(`Game with ID ${gameId} does not exist`)
     }
@@ -3374,8 +2426,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       gameId,
     }).first()
 
-    const progress =
-      body.progress !== undefined ? Number(body.progress) : undefined
+    const progress = body.progress !== undefined ? Number(body.progress) : undefined
     const { startedAt, completedAt } = parseEntryDates(body)
 
     const updateData = {
@@ -3384,24 +2435,16 @@ export class BorealisListsServ extends BaseBorealisListService {
       ...(progress !== undefined ? { progress } : {}),
       ...(body.score !== undefined ? { score: body.score } : {}),
       ...(body.notes !== undefined ? { notes: body.notes } : {}),
-      ...(body.replayed !== undefined
-        ? { replayed: Number(body.replayed) }
-        : {}),
+      ...(body.replayed !== undefined ? { replayed: Number(body.replayed) } : {}),
       ...(body.private !== undefined ? { private: Boolean(body.private) } : {}),
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(completedAt !== undefined ? { completedAt } : {}),
-      ...(body.replayHistory !== undefined
-        ? { replayHistory: body.replayHistory }
-        : {}),
-      ...(body.connections !== undefined
-        ? { connections: body.connections }
-        : {}),
+      ...(body.replayHistory !== undefined ? { replayHistory: body.replayHistory } : {}),
+      ...(body.connections !== undefined ? { connections: body.connections } : {}),
     }
 
     const entry = existing
-      ? await prisma.orm.public.GameList.where({ id: existing.id }).update(
-          updateData
-        )
+      ? await prisma.orm.public.GameList.where({ id: existing.id }).update(updateData)
       : await prisma.orm.public.GameList.create({
           userId,
           gameId,
@@ -3458,15 +2501,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       throw new NotFound(`Game with ID ${gameId} is not in user list`)
     }
 
-    const game = await prisma.orm.public.Game.where({ id: gameId })
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage"
-      )
-      .first()
+    const game = await prisma.orm.public.Game.where({ id: gameId }).select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage").first()
 
     await prisma.orm.public.GameList.where({ id: existing.id }).delete()
 
@@ -3499,15 +2534,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       connections?: JsonFieldInput
     } | null
   ) {
-    const game = await prisma.orm.public.Game.where({ id: gameId })
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage"
-      )
-      .first()
+    const game = await prisma.orm.public.Game.where({ id: gameId }).select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage").first()
     if (!game) {
       throw new NotFound(`Game with ID ${gameId} does not exist`)
     }
@@ -3530,12 +2557,8 @@ export class BorealisListsServ extends BaseBorealisListService {
       ? await prisma.orm.public.GameList.where({ id: existing.id }).update({
           status: newStatus as ListStatus,
           progress: newProgress,
-          ...(existing?.status === "PLANNED" || !existing?.startedAt
-            ? { startedAt: existing?.startedAt ?? new Date() }
-            : {}),
-          ...(body?.connections !== undefined
-            ? { connections: body?.connections }
-            : {}),
+          ...(existing?.status === "PLANNED" || !existing?.startedAt ? { startedAt: existing?.startedAt ?? new Date() } : {}),
+          ...(body?.connections !== undefined ? { connections: body?.connections } : {}),
         })
       : await prisma.orm.public.GameList.create({
           userId,
@@ -3585,18 +2608,12 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async getGameStats(
-    userId: string,
-    query?: ListQuery,
-    isOwner: boolean = true
-  ) {
+  public static async getGameStats(userId: string, query?: ListQuery, isOwner: boolean = true) {
     let q = prisma.orm.public.GameList.where({ userId })
     if (!isOwner) {
       q = q.where({ private: false })
     }
-    const items = await q
-      .select("status", "progress", "score", "replayed")
-      .all()
+    const items = await q.select("status", "progress", "score", "replayed").all()
     const data = await mediaStatsService.getGameStats(userId, isOwner, {
       year: query?.year ? Number(query.year) : undefined,
       quarter: query?.quarter ? Number(query.quarter) : undefined,
@@ -3612,19 +2629,7 @@ export class BorealisListsServ extends BaseBorealisListService {
   public static async getGameFilters(userId: string) {
     const rawItems = await prisma.orm.public.GameList.where({ userId })
       .select("status", "priority", "private", "notes", "connections")
-      .include("game", (g) =>
-        g
-          .select(
-            "status",
-            "releaseDateYear",
-            "isAdult",
-            "developers",
-            "publishers"
-          )
-          .include("genres", (ge) =>
-            ge.include("genre", (gn) => gn.select("name"))
-          )
-      )
+      .include("game", (g) => g.select("status", "releaseDateYear", "isAdult", "developers", "publishers").include("genres", (ge) => ge.include("genre", (gn) => gn.select("name"))))
       .all()
     const items = rawItems.map((item) => ({
       status: item.status,
@@ -3635,9 +2640,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       game: item.game
         ? {
             ...item.game,
-            genres: (item.game.genres || [])
-              .filter((g) => Boolean(g.genre))
-              .map((g) => ({ name: g.genre!.name })),
+            genres: (item.game.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ name: g.genre!.name })),
           }
         : null,
     }))
@@ -3669,36 +2672,20 @@ export class BorealisListsServ extends BaseBorealisListService {
       q = q.where({ status: query.status.trim().toUpperCase() as ListStatus })
     }
     if (qPattern) {
-      q = q.where((bl) =>
-        bl.book.some((b) =>
-          or(b.titlePrimary.ilike(qPattern), b.titleSecondary.ilike(qPattern))
-        )
-      )
+      q = q.where((bl) => bl.book.some((b) => or(b.titlePrimary.ilike(qPattern), b.titleSecondary.ilike(qPattern))))
     }
     if (formats.length > 0) {
       const bookFormats = (query?.format || query?.mediaFormat || "")
         .split(",")
         .map((f) => f.trim())
         .filter(Boolean)
-      q = q.where((bl) =>
-        bl.book.some((b) =>
-          b.format.in(bookFormats as Parameters<typeof b.format.in>[0])
-        )
-      )
+      q = q.where((bl) => bl.book.some((b) => b.format.in(bookFormats as Parameters<typeof b.format.in>[0])))
     }
     if (mediaStatuses.length > 0) {
-      q = q.where((bl) =>
-        bl.book.some((b) =>
-          b.status.in(mediaStatuses as Parameters<typeof b.status.in>[0])
-        )
-      )
+      q = q.where((bl) => bl.book.some((b) => b.status.in(mediaStatuses as Parameters<typeof b.status.in>[0])))
     }
     if (genres.length > 0) {
-      q = q.where((bl) =>
-        bl.book.some((b) =>
-          b.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres)))
-        )
-      )
+      q = q.where((bl) => bl.book.some((b) => b.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres)))))
     }
     if (years.length > 0) {
       q = q.where((bl) => bl.book.some((b) => b.releaseDateYear.in(years)))
@@ -3706,44 +2693,22 @@ export class BorealisListsServ extends BaseBorealisListService {
 
     let itemsQ = q
     if (query?.sortBy === "title") {
-      itemsQ = itemsQ.orderBy((bl) =>
-        order === "asc"
-          ? bl.book.titlePrimary.asc()
-          : bl.book.titlePrimary.desc()
-      )
+      itemsQ = itemsQ.orderBy((bl) => (order === "asc" ? bl.book.titlePrimary.asc() : bl.book.titlePrimary.desc()))
     } else if (query?.sortBy === "score") {
-      itemsQ = itemsQ.orderBy((bl) =>
-        order === "asc" ? bl.score.asc() : bl.score.desc()
-      )
+      itemsQ = itemsQ.orderBy((bl) => (order === "asc" ? bl.score.asc() : bl.score.desc()))
     } else if (query?.sortBy === "progress") {
-      itemsQ = itemsQ.orderBy((bl) =>
-        order === "asc" ? bl.progressChapters.asc() : bl.progressChapters.desc()
-      )
+      itemsQ = itemsQ.orderBy((bl) => (order === "asc" ? bl.progressChapters.asc() : bl.progressChapters.desc()))
     } else if (query?.sortBy === "createdAt") {
-      itemsQ = itemsQ.orderBy((bl) =>
-        order === "asc" ? bl.createdAt.asc() : bl.createdAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((bl) => (order === "asc" ? bl.createdAt.asc() : bl.createdAt.desc()))
     } else {
-      itemsQ = itemsQ.orderBy((bl) =>
-        order === "asc" ? bl.updatedAt.asc() : bl.updatedAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((bl) => (order === "asc" ? bl.updatedAt.asc() : bl.updatedAt.desc()))
     }
 
     return { q, itemsQ }
   }
 
   public static async getBookList(userId: string, query?: ListQuery) {
-    const {
-      page,
-      limit,
-      skip,
-      order,
-      qPattern,
-      formats,
-      mediaStatuses,
-      genres,
-      years,
-    } = parseListQueryContext(query)
+    const { page, limit, skip, order, qPattern, formats, mediaStatuses, genres, years } = parseListQueryContext(query)
 
     const { q, itemsQ } = this.buildBookListQueries(userId, query, {
       order,
@@ -3760,25 +2725,8 @@ export class BorealisListsServ extends BaseBorealisListService {
         .limit(limit)
         .include("book", (b) =>
           b
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "subtitle",
-              "coverImage",
-              "bannerImage",
-              "format",
-              "status",
-              "pageCount",
-              "chapterCount",
-              "volumeCount",
-              "authors",
-              "averageScore",
-              "releaseDateYear"
-            )
-            .include("genres", (ge) =>
-              ge.include("genre", (gn) => gn.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "subtitle", "coverImage", "bannerImage", "format", "status", "pageCount", "chapterCount", "volumeCount", "authors", "averageScore", "releaseDateYear")
+            .include("genres", (ge) => ge.include("genre", (gn) => gn.select("id", "name")))
         )
         .all(),
     ])
@@ -3794,25 +2742,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     const entry = await prisma.orm.public.BookList.where({ userId, bookId })
       .include("book", (b) =>
         b
-          .select(
-            "id",
-            "titlePrimary",
-            "titleSecondary",
-            "subtitle",
-            "coverImage",
-            "bannerImage",
-            "format",
-            "status",
-            "pageCount",
-            "chapterCount",
-            "volumeCount",
-            "authors",
-            "averageScore",
-            "releaseDateYear"
-          )
-          .include("genres", (ge) =>
-            ge.include("genre", (gn) => gn.select("id", "name"))
-          )
+          .select("id", "titlePrimary", "titleSecondary", "subtitle", "coverImage", "bannerImage", "format", "status", "pageCount", "chapterCount", "volumeCount", "authors", "averageScore", "releaseDateYear")
+          .include("genres", (ge) => ge.include("genre", (gn) => gn.select("id", "name")))
       )
       .first()
 
@@ -3828,9 +2759,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     const formattedMedia = book
       ? {
           ...book,
-          genres: (book.genres || [])
-            .filter((g) => Boolean(g.genre))
-            .map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
+          genres: (book.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
         }
       : null
     return {
@@ -3854,41 +2783,18 @@ export class BorealisListsServ extends BaseBorealisListService {
       volumeCount: number | null
     }
   ) {
-    let progressPages =
-      body.progressPages !== undefined ? Number(body.progressPages) : undefined
+    let progressPages = body.progressPages !== undefined ? Number(body.progressPages) : undefined
     if (progressPages !== undefined && book.pageCount && book.pageCount > 0) {
       progressPages = Math.min(progressPages, book.pageCount)
     }
 
-    const progressChapters =
-      body.progressChapters !== undefined
-        ? Number(body.progressChapters)
-        : undefined
-    const progressVolumes =
-      body.progressVolumes !== undefined
-        ? Number(body.progressVolumes)
-        : undefined
+    const progressChapters = body.progressChapters !== undefined ? Number(body.progressChapters) : undefined
+    const progressVolumes = body.progressVolumes !== undefined ? Number(body.progressVolumes) : undefined
     return { progressPages, progressChapters, progressVolumes }
   }
 
-  private static async loadBookEntryContext(
-    userId: string,
-    bookId: number,
-    requestedStatus?: string
-  ) {
-    const book = await prisma.orm.public.Book.where({ id: bookId })
-      .select(
-        "id",
-        "pageCount",
-        "chapterCount",
-        "volumeCount",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage"
-      )
-      .first()
+  private static async loadBookEntryContext(userId: string, bookId: number, requestedStatus?: string) {
+    const book = await prisma.orm.public.Book.where({ id: bookId }).select("id", "pageCount", "chapterCount", "volumeCount", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage").first()
     if (!book) {
       throw new NotFound(`Book with ID ${bookId} does not exist`)
     }
@@ -3903,18 +2809,9 @@ export class BorealisListsServ extends BaseBorealisListService {
     return { book, existing }
   }
 
-  public static async upsertBookEntry(
-    userId: string,
-    bookId: number,
-    body: UpsertListEntryBody
-  ) {
-    const { book, existing } = await this.loadBookEntryContext(
-      userId,
-      bookId,
-      body?.status
-    )
-    const { progressPages, progressChapters, progressVolumes } =
-      this.clampBookProgress(body, book)
+  public static async upsertBookEntry(userId: string, bookId: number, body: UpsertListEntryBody) {
+    const { book, existing } = await this.loadBookEntryContext(userId, bookId, body?.status)
+    const { progressPages, progressChapters, progressVolumes } = this.clampBookProgress(body, book)
     const { startedAt, completedAt } = parseEntryDates(body)
 
     const updateData = {
@@ -3929,18 +2826,12 @@ export class BorealisListsServ extends BaseBorealisListService {
       ...(body.private !== undefined ? { private: Boolean(body.private) } : {}),
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(completedAt !== undefined ? { completedAt } : {}),
-      ...(body.rereadHistory !== undefined
-        ? { rereadHistory: body.rereadHistory }
-        : {}),
-      ...(body.connections !== undefined
-        ? { connections: body.connections }
-        : {}),
+      ...(body.rereadHistory !== undefined ? { rereadHistory: body.rereadHistory } : {}),
+      ...(body.connections !== undefined ? { connections: body.connections } : {}),
     }
 
     const entry = existing
-      ? await prisma.orm.public.BookList.where({ id: existing.id }).update(
-          updateData
-        )
+      ? await prisma.orm.public.BookList.where({ id: existing.id }).update(updateData)
       : await prisma.orm.public.BookList.create({
           userId,
           bookId,
@@ -3973,11 +2864,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       media: book,
       entry: {
         status: entry.status,
-        progress:
-          entry.progressChapters ||
-          entry.progressPages ||
-          entry.progressVolumes ||
-          0,
+        progress: entry.progressChapters || entry.progressPages || entry.progressVolumes || 0,
         score: entry.score,
         notes: entry.notes,
         rewatched: entry.reread,
@@ -4003,16 +2890,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       throw new NotFound(`Book with ID ${bookId} is not in user list`)
     }
 
-    const book = await prisma.orm.public.Book.where({ id: bookId })
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage",
-        "format"
-      )
-      .first()
+    const book = await prisma.orm.public.Book.where({ id: bookId }).select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format").first()
 
     await prisma.orm.public.BookList.where({ id: existing.id }).delete()
 
@@ -4033,25 +2911,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async loadIncrementBookContext(
-    userId: string,
-    bookId: number,
-    requestedStatus?: string
-  ) {
-    const book = await prisma.orm.public.Book.where({ id: bookId })
-      .select(
-        "id",
-        "pageCount",
-        "chapterCount",
-        "volumeCount",
-        "status",
-        "titlePrimary",
-        "titleSecondary",
-        "coverImage",
-        "bannerImage",
-        "format"
-      )
-      .first()
+  private static async loadIncrementBookContext(userId: string, bookId: number, requestedStatus?: string) {
+    const book = await prisma.orm.public.Book.where({ id: bookId }).select("id", "pageCount", "chapterCount", "volumeCount", "status", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format").first()
     if (!book) throw new NotFound(`Book with ID ${bookId} does not exist`)
     assertNotCompletingReleasing(book.status, requestedStatus)
 
@@ -4065,12 +2926,8 @@ export class BorealisListsServ extends BaseBorealisListService {
   private static resolveIncrementedBookProgress(p: {
     type: "page" | "chapter" | "volume"
     count: number
-    book: Awaited<
-      ReturnType<typeof BorealisListsServ.loadIncrementBookContext>
-    >["book"]
-    existing: Awaited<
-      ReturnType<typeof BorealisListsServ.loadIncrementBookContext>
-    >["existing"]
+    book: Awaited<ReturnType<typeof BorealisListsServ.loadIncrementBookContext>>["book"]
+    existing: Awaited<ReturnType<typeof BorealisListsServ.loadIncrementBookContext>>["existing"]
   }) {
     const { type, count, book, existing } = p
     let progressPages = existing?.progressPages ?? 0
@@ -4080,35 +2937,17 @@ export class BorealisListsServ extends BaseBorealisListService {
     let completedAt: Date | null
 
     if (type === "chapter") {
-      const next = advanceProgressState(
-        progressChapters,
-        count,
-        book.chapterCount,
-        book.status,
-        existing?.completedAt
-      )
+      const next = advanceProgressState(progressChapters, count, book.chapterCount, book.status, existing?.completedAt)
       progressChapters = next.progress
       newStatus = next.status
       completedAt = next.completedAt
     } else if (type === "volume") {
-      const next = advanceProgressState(
-        progressVolumes,
-        count,
-        book.volumeCount,
-        book.status,
-        existing?.completedAt
-      )
+      const next = advanceProgressState(progressVolumes, count, book.volumeCount, book.status, existing?.completedAt)
       progressVolumes = next.progress
       newStatus = next.status
       completedAt = next.completedAt
     } else {
-      const next = advanceProgressState(
-        progressPages,
-        count,
-        book.pageCount,
-        book.status,
-        existing?.completedAt
-      )
+      const next = advanceProgressState(progressPages, count, book.pageCount, book.status, existing?.completedAt)
       progressPages = next.progress
       newStatus = next.status
       completedAt = next.completedAt
@@ -4132,20 +2971,10 @@ export class BorealisListsServ extends BaseBorealisListService {
       connections?: JsonFieldInput
     } | null
   ) {
-    const { book, existing } = await this.loadIncrementBookContext(
-      userId,
-      bookId,
-      body?.status
-    )
+    const { book, existing } = await this.loadIncrementBookContext(userId, bookId, body?.status)
     const count = Math.max(1, body?.count ?? 1)
     const type = body?.type ?? "chapter"
-    const {
-      progressPages,
-      progressChapters,
-      progressVolumes,
-      newStatus,
-      completedAt,
-    } = this.resolveIncrementedBookProgress({ type, count, book, existing })
+    const { progressPages, progressChapters, progressVolumes, newStatus, completedAt } = this.resolveIncrementedBookProgress({ type, count, book, existing })
 
     const entry = existing
       ? await prisma.orm.public.BookList.where({ id: existing.id }).update({
@@ -4154,12 +2983,8 @@ export class BorealisListsServ extends BaseBorealisListService {
           progressChapters,
           progressVolumes,
           completedAt,
-          ...(existing?.status === "PLANNED" || !existing?.startedAt
-            ? { startedAt: existing?.startedAt ?? new Date() }
-            : {}),
-          ...(body?.connections !== undefined
-            ? { connections: body.connections }
-            : {}),
+          ...(existing?.status === "PLANNED" || !existing?.startedAt ? { startedAt: existing?.startedAt ?? new Date() } : {}),
+          ...(body?.connections !== undefined ? { connections: body.connections } : {}),
         })
       : await prisma.orm.public.BookList.create({
           userId,
@@ -4204,8 +3029,7 @@ export class BorealisListsServ extends BaseBorealisListService {
         startedAt: entry.startedAt,
         completedAt: entry.completedAt,
       },
-      connections:
-        body?.connections ?? entry.connections ?? existing?.connections,
+      connections: body?.connections ?? entry.connections ?? existing?.connections,
     })
 
     return {
@@ -4215,25 +3039,12 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async getBookStats(
-    userId: string,
-    query?: ListQuery,
-    isOwner: boolean = true
-  ) {
+  public static async getBookStats(userId: string, query?: ListQuery, isOwner: boolean = true) {
     let q = prisma.orm.public.BookList.where({ userId })
     if (!isOwner) {
       q = q.where({ private: false })
     }
-    const items = await q
-      .select(
-        "status",
-        "progressPages",
-        "progressChapters",
-        "progressVolumes",
-        "score",
-        "reread"
-      )
-      .all()
+    const items = await q.select("status", "progressPages", "progressChapters", "progressVolumes", "score", "reread").all()
     const data = await mediaStatsService.getBookStats(userId, isOwner, {
       year: query?.year ? Number(query.year) : undefined,
       quarter: query?.quarter ? Number(query.quarter) : undefined,
@@ -4249,20 +3060,7 @@ export class BorealisListsServ extends BaseBorealisListService {
   public static async getBookFilters(userId: string) {
     const rawItems = await prisma.orm.public.BookList.where({ userId })
       .select("status", "priority", "private", "notes", "connections")
-      .include("book", (b) =>
-        b
-          .select(
-            "format",
-            "status",
-            "releaseDateYear",
-            "countryOfOrigin",
-            "isAdult",
-            "publishers"
-          )
-          .include("genres", (ge) =>
-            ge.include("genre", (gn) => gn.select("name"))
-          )
-      )
+      .include("book", (b) => b.select("format", "status", "releaseDateYear", "countryOfOrigin", "isAdult", "publishers").include("genres", (ge) => ge.include("genre", (gn) => gn.select("name"))))
       .all()
     const items = rawItems.map((item) => ({
       status: item.status,
@@ -4273,9 +3071,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       book: item.book
         ? {
             ...item.book,
-            genres: (item.book.genres || [])
-              .filter((g) => Boolean(g.genre))
-              .map((g) => ({ name: g.genre!.name })),
+            genres: (item.book.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ name: g.genre!.name })),
           }
         : null,
     }))
@@ -4307,36 +3103,16 @@ export class BorealisListsServ extends BaseBorealisListService {
       q = q.where({ status: query.status.trim().toUpperCase() as ListStatus })
     }
     if (qPattern) {
-      q = q.where((ml) =>
-        ml.music.some((m) =>
-          or(
-            m.titlePrimary.ilike(qPattern),
-            m.titleSecondary.ilike(qPattern),
-            m.artistName.ilike(qPattern)
-          )
-        )
-      )
+      q = q.where((ml) => ml.music.some((m) => or(m.titlePrimary.ilike(qPattern), m.titleSecondary.ilike(qPattern), m.artistName.ilike(qPattern))))
     }
     if (formats.length > 0) {
-      q = q.where((ml) =>
-        ml.music.some((m) =>
-          m.type.in(formats as Parameters<typeof m.type.in>[0])
-        )
-      )
+      q = q.where((ml) => ml.music.some((m) => m.type.in(formats as Parameters<typeof m.type.in>[0])))
     }
     if (mediaStatuses.length > 0) {
-      q = q.where((ml) =>
-        ml.music.some((m) =>
-          m.status.in(mediaStatuses as Parameters<typeof m.status.in>[0])
-        )
-      )
+      q = q.where((ml) => ml.music.some((m) => m.status.in(mediaStatuses as Parameters<typeof m.status.in>[0])))
     }
     if (genres.length > 0) {
-      q = q.where((ml) =>
-        ml.music.some((m) =>
-          m.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres)))
-        )
-      )
+      q = q.where((ml) => ml.music.some((m) => m.genres.some((ge) => ge.genre.some((gn) => gn.name.in(genres)))))
     }
     if (years.length > 0) {
       q = q.where((ml) => ml.music.some((m) => m.releaseDateYear.in(years)))
@@ -4344,44 +3120,22 @@ export class BorealisListsServ extends BaseBorealisListService {
 
     let itemsQ = q
     if (query?.sortBy === "title") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc"
-          ? ml.music.titlePrimary.asc()
-          : ml.music.titlePrimary.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.music.titlePrimary.asc() : ml.music.titlePrimary.desc()))
     } else if (query?.sortBy === "score") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.score.asc() : ml.score.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.score.asc() : ml.score.desc()))
     } else if (query?.sortBy === "progress" || query?.sortBy === "playCount") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.playCount.asc() : ml.playCount.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.playCount.asc() : ml.playCount.desc()))
     } else if (query?.sortBy === "createdAt") {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.createdAt.asc() : ml.createdAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.createdAt.asc() : ml.createdAt.desc()))
     } else {
-      itemsQ = itemsQ.orderBy((ml) =>
-        order === "asc" ? ml.updatedAt.asc() : ml.updatedAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((ml) => (order === "asc" ? ml.updatedAt.asc() : ml.updatedAt.desc()))
     }
 
     return { q, itemsQ }
   }
 
   public static async getMusicList(userId: string, query?: ListQuery) {
-    const {
-      page,
-      limit,
-      skip,
-      order,
-      qPattern,
-      formats,
-      mediaStatuses,
-      genres,
-      years,
-    } = parseListQueryContext(query)
+    const { page, limit, skip, order, qPattern, formats, mediaStatuses, genres, years } = parseListQueryContext(query)
 
     const { q, itemsQ } = this.buildMusicListQueries(userId, query, {
       order,
@@ -4398,22 +3152,8 @@ export class BorealisListsServ extends BaseBorealisListService {
         .limit(limit)
         .include("music", (m) =>
           m
-            .select(
-              "id",
-              "type",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "duration",
-              "artistName",
-              "recordType",
-              "status",
-              "releaseDateYear"
-            )
-            .include("genres", (ge) =>
-              ge.include("genre", (gn) => gn.select("id", "name"))
-            )
+            .select("id", "type", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "duration", "artistName", "recordType", "status", "releaseDateYear")
+            .include("genres", (ge) => ge.include("genre", (gn) => gn.select("id", "name")))
         )
         .all(),
     ])
@@ -4429,22 +3169,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     const entry = await prisma.orm.public.MusicList.where({ userId, musicId })
       .include("music", (m) =>
         m
-          .select(
-            "id",
-            "type",
-            "titlePrimary",
-            "titleSecondary",
-            "titleNative",
-            "coverImage",
-            "duration",
-            "artistName",
-            "recordType",
-            "status",
-            "releaseDateYear"
-          )
-          .include("genres", (ge) =>
-            ge.include("genre", (gn) => gn.select("id", "name"))
-          )
+          .select("id", "type", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "duration", "artistName", "recordType", "status", "releaseDateYear")
+          .include("genres", (ge) => ge.include("genre", (gn) => gn.select("id", "name")))
       )
       .first()
 
@@ -4460,9 +3186,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     const formattedMedia = music
       ? {
           ...music,
-          genres: (music.genres || [])
-            .filter((g) => Boolean(g.genre))
-            .map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
+          genres: (music.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ id: g.genre!.id, name: g.genre!.name })),
         }
       : null
     return {
@@ -4473,21 +3197,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async upsertMusicEntry(
-    userId: string,
-    musicId: number,
-    body: UpsertListEntryBody
-  ) {
-    const music = await prisma.orm.public.Music.where({ id: musicId })
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "titleNative",
-        "coverImage",
-        "type"
-      )
-      .first()
+  public static async upsertMusicEntry(userId: string, musicId: number, body: UpsertListEntryBody) {
+    const music = await prisma.orm.public.Music.where({ id: musicId }).select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "type").first()
     if (!music) {
       throw new NotFound(`Music with ID ${musicId} does not exist`)
     }
@@ -4503,22 +3214,16 @@ export class BorealisListsServ extends BaseBorealisListService {
       ...(body.status ? { status: body.status } : {}),
       ...(body.priority ? { priority: body.priority } : {}),
       ...(body.score !== undefined ? { score: body.score } : {}),
-      ...(body.playCount !== undefined
-        ? { playCount: Number(body.playCount) }
-        : {}),
+      ...(body.playCount !== undefined ? { playCount: Number(body.playCount) } : {}),
       ...(body.notes !== undefined ? { notes: body.notes } : {}),
       ...(body.private !== undefined ? { private: Boolean(body.private) } : {}),
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(completedAt !== undefined ? { completedAt } : {}),
-      ...(body.connections !== undefined
-        ? { connections: body.connections }
-        : {}),
+      ...(body.connections !== undefined ? { connections: body.connections } : {}),
     }
 
     const entry = existing
-      ? await prisma.orm.public.MusicList.where({ id: existing.id }).update(
-          updateData
-        )
+      ? await prisma.orm.public.MusicList.where({ id: existing.id }).update(updateData)
       : await prisma.orm.public.MusicList.create({
           userId,
           musicId,
@@ -4546,8 +3251,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       existing: existing ? { ...existing, progress: existing.playCount } : null,
       incoming: {
         ...body,
-        progress:
-          body.playCount !== undefined ? Number(body.playCount) : undefined,
+        progress: body.playCount !== undefined ? Number(body.playCount) : undefined,
       },
       media: {
         titlePrimary: music.titlePrimary,
@@ -4590,16 +3294,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       throw new NotFound(`Music with ID ${musicId} is not in user list`)
     }
 
-    const music = await prisma.orm.public.Music.where({ id: musicId })
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "titleNative",
-        "coverImage",
-        "type"
-      )
-      .first()
+    const music = await prisma.orm.public.Music.where({ id: musicId }).select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "type").first()
 
     await prisma.orm.public.MusicList.where({ id: existing.id }).delete()
 
@@ -4626,21 +3321,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async incrementMusic(
-    userId: string,
-    musicId: number,
-    body?: { count?: number; connections?: JsonFieldInput } | null
-  ) {
-    const music = await prisma.orm.public.Music.where({ id: musicId })
-      .select(
-        "id",
-        "titlePrimary",
-        "titleSecondary",
-        "titleNative",
-        "coverImage",
-        "type"
-      )
-      .first()
+  public static async incrementMusic(userId: string, musicId: number, body?: { count?: number; connections?: JsonFieldInput } | null) {
+    const music = await prisma.orm.public.Music.where({ id: musicId }).select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "type").first()
     if (!music) {
       throw new NotFound(`Music with ID ${musicId} does not exist`)
     }
@@ -4661,12 +3343,8 @@ export class BorealisListsServ extends BaseBorealisListService {
       ? await prisma.orm.public.MusicList.where({ id: existing.id }).update({
           status: newStatus as ListStatus,
           playCount: newPlayCount,
-          ...(existing?.status === "PLANNED" || !existing?.startedAt
-            ? { startedAt: existing?.startedAt ?? new Date() }
-            : {}),
-          ...(body?.connections !== undefined
-            ? { connections: body?.connections }
-            : {}),
+          ...(existing?.status === "PLANNED" || !existing?.startedAt ? { startedAt: existing?.startedAt ?? new Date() } : {}),
+          ...(body?.connections !== undefined ? { connections: body?.connections } : {}),
         })
       : await prisma.orm.public.MusicList.create({
           userId,
@@ -4724,11 +3402,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async getMusicStats(
-    userId: string,
-    query?: ListQuery,
-    isOwner: boolean = true
-  ) {
+  public static async getMusicStats(userId: string, query?: ListQuery, isOwner: boolean = true) {
     let q = prisma.orm.public.MusicList.where({ userId })
     if (!isOwner) {
       q = q.where({ private: false })
@@ -4749,13 +3423,7 @@ export class BorealisListsServ extends BaseBorealisListService {
   public static async getMusicFilters(userId: string) {
     const rawItems = await prisma.orm.public.MusicList.where({ userId })
       .select("status", "priority", "private", "notes", "connections")
-      .include("music", (m) =>
-        m
-          .select("type", "releaseDateYear", "label", "explicitLyrics")
-          .include("genres", (ge) =>
-            ge.include("genre", (gn) => gn.select("name"))
-          )
-      )
+      .include("music", (m) => m.select("type", "releaseDateYear", "label", "explicitLyrics").include("genres", (ge) => ge.include("genre", (gn) => gn.select("name"))))
       .all()
     const items = rawItems.map((item) => ({
       status: item.status,
@@ -4768,9 +3436,7 @@ export class BorealisListsServ extends BaseBorealisListService {
             ...item.music,
             isAdult: item.music.explicitLyrics,
             companies: item.music.label ? [item.music.label] : [],
-            genres: (item.music.genres || [])
-              .filter((g) => Boolean(g.genre))
-              .map((g) => ({ name: g.genre!.name })),
+            genres: (item.music.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ name: g.genre!.name })),
           }
         : null,
     }))
@@ -4793,17 +3459,7 @@ export class BorealisListsServ extends BaseBorealisListService {
   ) {
     const items = entries.map((e) => {
       const incKey = e.other?.incrementFieldKey
-      const prog =
-        incKey &&
-        (e.progressValues as Record<string, number> | null | undefined)?.[
-          incKey
-        ] !== undefined
-          ? Number(
-              (e.progressValues as Record<string, number> | null | undefined)?.[
-                incKey
-              ]
-            )
-          : 0
+      const prog = incKey && (e.progressValues as Record<string, number> | null | undefined)?.[incKey] !== undefined ? Number((e.progressValues as Record<string, number> | null | undefined)?.[incKey]) : 0
       return {
         entry: {
           ...e,
@@ -4838,11 +3494,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
     if (formats.length > 0) {
       const otherFormats = formats.map((f) => f.toLowerCase())
-      q = q.where((ol) =>
-        ol.other.some((o) =>
-          o.format.in(otherFormats as Parameters<typeof o.format.in>[0])
-        )
-      )
+      q = q.where((ol) => ol.other.some((o) => o.format.in(otherFormats as Parameters<typeof o.format.in>[0])))
     }
     if (years.length > 0) {
       q = q.where((ol) =>
@@ -4851,17 +3503,7 @@ export class BorealisListsServ extends BaseBorealisListService {
             ...years.map((y) =>
               and(
                 o.startDate.gte(new Date(y, 0, 1)),
-                o.startDate.lte(
-                  new Date(
-                    y,
-                    BOREALIS_LIST_STATS.DECEMBER_INDEX,
-                    BOREALIS_LIST_STATS.END_OF_MONTH_DAY,
-                    BOREALIS_END_OF_DAY.HOUR,
-                    BOREALIS_END_OF_DAY.MINUTE,
-                    BOREALIS_END_OF_DAY.SECOND,
-                    BOREALIS_END_OF_DAY.MS
-                  )
-                )
+                o.startDate.lte(new Date(y, BOREALIS_LIST_STATS.DECEMBER_INDEX, BOREALIS_LIST_STATS.END_OF_MONTH_DAY, BOREALIS_END_OF_DAY.HOUR, BOREALIS_END_OF_DAY.MINUTE, BOREALIS_END_OF_DAY.SECOND, BOREALIS_END_OF_DAY.MS))
               )
             )
           )
@@ -4873,40 +3515,20 @@ export class BorealisListsServ extends BaseBorealisListService {
     const sortField = query?.sortBy ?? "updatedAt"
     const sortOrder = query?.order ?? "desc"
     if (sortField === "score") {
-      itemsQ = itemsQ.orderBy((ol) =>
-        sortOrder === "asc" ? ol.score.asc() : ol.score.desc()
-      )
+      itemsQ = itemsQ.orderBy((ol) => (sortOrder === "asc" ? ol.score.asc() : ol.score.desc()))
     } else if (sortField === "createdAt") {
-      itemsQ = itemsQ.orderBy((ol) =>
-        sortOrder === "asc" ? ol.createdAt.asc() : ol.createdAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((ol) => (sortOrder === "asc" ? ol.createdAt.asc() : ol.createdAt.desc()))
     } else if (sortField === "title") {
-      itemsQ = itemsQ.orderBy((ol) =>
-        sortOrder === "asc"
-          ? ol.other.titlePrimary.asc()
-          : ol.other.titlePrimary.desc()
-      )
+      itemsQ = itemsQ.orderBy((ol) => (sortOrder === "asc" ? ol.other.titlePrimary.asc() : ol.other.titlePrimary.desc()))
     } else {
-      itemsQ = itemsQ.orderBy((ol) =>
-        sortOrder === "asc" ? ol.updatedAt.asc() : ol.updatedAt.desc()
-      )
+      itemsQ = itemsQ.orderBy((ol) => (sortOrder === "asc" ? ol.updatedAt.asc() : ol.updatedAt.desc()))
     }
 
     return { q, itemsQ }
   }
 
   public static async getOtherList(userId: string, query?: ListQuery) {
-    const {
-      page,
-      limit,
-      skip,
-      order,
-      qPattern,
-      formats,
-      mediaStatuses,
-      genres,
-      years,
-    } = parseListQueryContext(query)
+    const { page, limit, skip, order, qPattern, formats, mediaStatuses, genres, years } = parseListQueryContext(query)
 
     const { q, itemsQ } = this.buildOtherListQueries(userId, query, {
       order,
@@ -4963,37 +3585,12 @@ export class BorealisListsServ extends BaseBorealisListService {
       userId,
       otherId,
     })
-      .include("other", (o) =>
-        o.select(
-          "id",
-          "creatorId",
-          "titlePrimary",
-          "titleSecondary",
-          "coverImage",
-          "bannerImage",
-          "format",
-          "status",
-          "isPublished",
-          "progressFields",
-          "incrementFieldKey"
-        )
-      )
+      .include("other", (o) => o.select("id", "creatorId", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format", "status", "isPublished", "progressFields", "incrementFieldKey"))
       .first()
 
     if (existing) {
       const incKey = existing.other?.incrementFieldKey
-      const prog =
-        incKey &&
-        (
-          existing.progressValues as Record<string, number> | null | undefined
-        )?.[incKey] !== undefined
-          ? Number(
-              (
-                existing.progressValues as
-                  Record<string, number> | null | undefined
-              )?.[incKey]
-            )
-          : 0
+      const prog = incKey && (existing.progressValues as Record<string, number> | null | undefined)?.[incKey] !== undefined ? Number((existing.progressValues as Record<string, number> | null | undefined)?.[incKey]) : 0
       return {
         success: true,
         inList: true,
@@ -5025,11 +3622,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       completedAt?: Date | null
     } | null
   ) {
-    let progressValues: Record<string, number> =
-      (body?.progressValues !== undefined
-        ? (body.progressValues as Record<string, number>)
-        : (existing?.progressValues as
-            Record<string, number> | null | undefined)) || {}
+    let progressValues: Record<string, number> = (body?.progressValues !== undefined ? (body.progressValues as Record<string, number>) : (existing?.progressValues as Record<string, number> | null | undefined)) || {}
 
     if (body?.progress !== undefined) {
       progressValues = {
@@ -5038,41 +3631,20 @@ export class BorealisListsServ extends BaseBorealisListService {
       }
     }
 
-    const startedAt =
-      body?.startedAt !== undefined
-        ? body.startedAt
-          ? new Date(body.startedAt)
-          : null
-        : status === "IN_PROGRESS" && !existing?.startedAt
-          ? new Date()
-          : (existing?.startedAt ?? null)
+    const startedAt = body?.startedAt !== undefined ? (body.startedAt ? new Date(body.startedAt) : null) : status === "IN_PROGRESS" && !existing?.startedAt ? new Date() : (existing?.startedAt ?? null)
 
-    const completedAt =
-      body?.completedAt !== undefined
-        ? body.completedAt
-          ? new Date(body.completedAt)
-          : null
-        : status === "COMPLETED" && !existing?.completedAt
-          ? new Date()
-          : (existing?.completedAt ?? null)
+    const completedAt = body?.completedAt !== undefined ? (body.completedAt ? new Date(body.completedAt) : null) : status === "COMPLETED" && !existing?.completedAt ? new Date() : (existing?.completedAt ?? null)
 
     return { progressValues, startedAt, completedAt }
   }
 
-  private static async loadUpsertOtherEntryContext(
-    userId: string,
-    otherId: number,
-    requestedStatus?: string
-  ) {
+  private static async loadUpsertOtherEntryContext(userId: string, otherId: number, requestedStatus?: string) {
     const item = await prisma.orm.public.Other.where({ id: otherId }).first()
     if (!item) {
       throw new NotFound(`Custom item with ID ${otherId} does not exist`)
     }
 
-    assertNotCompletingReleasing(
-      (item as { status?: string | null }).status,
-      requestedStatus
-    )
+    assertNotCompletingReleasing((item as { status?: string | null }).status, requestedStatus)
 
     const existing = await prisma.orm.public.OtherList.where({
       userId,
@@ -5084,25 +3656,14 @@ export class BorealisListsServ extends BaseBorealisListService {
   private static async saveOtherListEntry(p: {
     userId: string
     otherId: number
-    existing: Awaited<
-      ReturnType<typeof BorealisListsServ.loadUpsertOtherEntryContext>
-    >["existing"]
+    existing: Awaited<ReturnType<typeof BorealisListsServ.loadUpsertOtherEntryContext>>["existing"]
     body: UpsertListEntryBody
     status: ListStatus
     progressValues: Record<string, number>
     startedAt: Date | null
     completedAt: Date | null
   }) {
-    const {
-      userId,
-      otherId,
-      existing,
-      body,
-      status,
-      progressValues,
-      startedAt,
-      completedAt,
-    } = p
+    const { userId, otherId, existing, body, status, progressValues, startedAt, completedAt } = p
     const entry = existing
       ? await prisma.orm.public.OtherList.where({ id: existing.id }).update({
           status,
@@ -5110,14 +3671,9 @@ export class BorealisListsServ extends BaseBorealisListService {
           progressValues,
           score: body?.score !== undefined ? body.score : undefined,
           notes: body?.notes !== undefined ? body.notes : undefined,
-          private:
-            body?.private !== undefined ? Boolean(body.private) : undefined,
-          ...(body?.rewatched !== undefined
-            ? { rewatched: body.rewatched }
-            : {}),
-          ...(body?.rewatchHistory !== undefined
-            ? { rewatchHistory: body.rewatchHistory }
-            : {}),
+          private: body?.private !== undefined ? Boolean(body.private) : undefined,
+          ...(body?.rewatched !== undefined ? { rewatched: body.rewatched } : {}),
+          ...(body?.rewatchHistory !== undefined ? { rewatchHistory: body.rewatchHistory } : {}),
           startedAt,
           completedAt,
         })
@@ -5142,22 +3698,13 @@ export class BorealisListsServ extends BaseBorealisListService {
     return entry
   }
 
-  public static async upsertOtherEntry(
-    userId: string,
-    otherId: number,
-    body: UpsertListEntryBody
-  ) {
-    const { item, existing } = await this.loadUpsertOtherEntryContext(
-      userId,
-      otherId,
-      body?.status
-    )
+  public static async upsertOtherEntry(userId: string, otherId: number, body: UpsertListEntryBody) {
+    const { item, existing } = await this.loadUpsertOtherEntryContext(userId, otherId, body?.status)
 
     const status = body?.status ?? existing?.status ?? "PLANNED"
     const incKey = item.incrementFieldKey || "progress"
 
-    const { progressValues, startedAt, completedAt } =
-      this.resolveOtherEntryDatesAndProgress(body, status, incKey, existing)
+    const { progressValues, startedAt, completedAt } = this.resolveOtherEntryDatesAndProgress(body, status, incKey, existing)
     const entry = await this.saveOtherListEntry({
       userId,
       otherId,
@@ -5171,10 +3718,7 @@ export class BorealisListsServ extends BaseBorealisListService {
 
     await MediaStatsServ.recalculateMediaStats("OTHER", otherId)
 
-    const prog =
-      (entry.progressValues as Record<string, number> | null | undefined)?.[
-        incKey
-      ] ?? 0
+    const prog = (entry.progressValues as Record<string, number> | null | undefined)?.[incKey] ?? 0
     const incFieldSpec = (
       (item.progressFields as Array<{
         key?: string
@@ -5191,19 +3735,14 @@ export class BorealisListsServ extends BaseBorealisListService {
       existing: existing
         ? {
             ...existing,
-            progress:
-              (
-                existing.progressValues as
-                  Record<string, number> | null | undefined
-              )?.[incKey] ?? 0,
+            progress: (existing.progressValues as Record<string, number> | null | undefined)?.[incKey] ?? 0,
           }
         : null,
       incoming: {
         status,
         progress: prog,
         score: body?.score !== undefined ? body.score : undefined,
-        private:
-          body?.private !== undefined ? Boolean(body.private) : undefined,
+        private: body?.private !== undefined ? Boolean(body.private) : undefined,
       },
       media: {
         titlePrimary: item.titlePrimary,
@@ -5230,18 +3769,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       userId,
       otherId,
     })
-      .include("other", (o) =>
-        o.select(
-          "id",
-          "titlePrimary",
-          "titleSecondary",
-          "coverImage",
-          "bannerImage",
-          "format",
-          "progressFields",
-          "incrementFieldKey"
-        )
-      )
+      .include("other", (o) => o.select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format", "progressFields", "incrementFieldKey"))
       .first()
 
     await prisma.orm.public.OtherList.where({ userId, otherId }).deleteAll()
@@ -5256,11 +3784,7 @@ export class BorealisListsServ extends BaseBorealisListService {
         mediaId: otherId,
         existing: {
           ...existing,
-          progress:
-            (
-              existing.progressValues as
-                Record<string, number> | null | undefined
-            )?.[incKey] ?? 0,
+          progress: (existing.progressValues as Record<string, number> | null | undefined)?.[incKey] ?? 0,
         },
         media: {
           titlePrimary: existing.other?.titlePrimary,
@@ -5279,20 +3803,13 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async loadIncrementOtherContext(
-    userId: string,
-    otherId: number,
-    requestedStatus?: string
-  ) {
+  private static async loadIncrementOtherContext(userId: string, otherId: number, requestedStatus?: string) {
     const item = await prisma.orm.public.Other.where({ id: otherId }).first()
     if (!item) {
       throw new NotFound(`Custom item with ID ${otherId} does not exist`)
     }
 
-    assertNotCompletingReleasing(
-      (item as { status?: string | null }).status,
-      requestedStatus
-    )
+    assertNotCompletingReleasing((item as { status?: string | null }).status, requestedStatus)
 
     const existing = await prisma.orm.public.OtherList.where({
       userId,
@@ -5301,16 +3818,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     return { item, existing }
   }
 
-  public static async incrementOther(
-    userId: string,
-    otherId: number,
-    body?: { count?: number; status?: string } | null
-  ) {
-    const { item, existing } = await this.loadIncrementOtherContext(
-      userId,
-      otherId,
-      body?.status
-    )
+  public static async incrementOther(userId: string, otherId: number, body?: { count?: number; status?: string } | null) {
+    const { item, existing } = await this.loadIncrementOtherContext(userId, otherId, body?.status)
 
     const incKey =
       item.incrementFieldKey ||
@@ -5334,29 +3843,15 @@ export class BorealisListsServ extends BaseBorealisListService {
     const maxVal = fieldSpec?.max ?? null
 
     const count = Math.max(1, body?.count ?? 1)
-    const existingProgValues =
-      (existing?.progressValues as Record<string, number> | null | undefined) ||
-      {}
-    const {
-      progress: newVal,
-      status: newStatus,
-      completedAt,
-    } = advanceProgressState(
-      existingProgValues[incKey] ?? 0,
-      count,
-      maxVal,
-      item.status,
-      existing?.completedAt
-    )
+    const existingProgValues = (existing?.progressValues as Record<string, number> | null | undefined) || {}
+    const { progress: newVal, status: newStatus, completedAt } = advanceProgressState(existingProgValues[incKey] ?? 0, count, maxVal, item.status, existing?.completedAt)
     const updatedProgValues = { ...existingProgValues, [incKey]: newVal }
     const entry = existing
       ? await prisma.orm.public.OtherList.where({ id: existing.id }).update({
           status: newStatus,
           progressValues: updatedProgValues,
           completedAt,
-          ...(existing?.status === "PLANNED" || !existing?.startedAt
-            ? { startedAt: existing?.startedAt ?? new Date() }
-            : {}),
+          ...(existing?.status === "PLANNED" || !existing?.startedAt ? { startedAt: existing?.startedAt ?? new Date() } : {}),
         })
       : await prisma.orm.public.OtherList.create({
           userId,
@@ -5407,18 +3902,12 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async getOtherStats(
-    userId: string,
-    query?: ListQuery,
-    isOwner: boolean = true
-  ) {
+  public static async getOtherStats(userId: string, query?: ListQuery, isOwner: boolean = true) {
     let q = prisma.orm.public.OtherList.where({ userId })
     if (!isOwner) {
       q = q.where({ private: false })
     }
-    const items = await q
-      .select("status", "progressValues", "score", "rewatched")
-      .all()
+    const items = await q.select("status", "progressValues", "score", "rewatched").all()
     const data = await mediaStatsService.getOtherStats(userId, isOwner, {
       year: query?.year ? Number(query.year) : undefined,
       quarter: query?.quarter ? Number(query.quarter) : undefined,
@@ -5434,13 +3923,7 @@ export class BorealisListsServ extends BaseBorealisListService {
   public static async getOtherFilters(userId: string) {
     const entries = await prisma.orm.public.OtherList.where({ userId })
       .select("status", "priority", "private", "notes")
-      .include("other", (o) =>
-        o
-          .select("startDate", "startDateYear", "format", "status")
-          .include("genres", (g) =>
-            g.include("genre", (ge) => ge.select("name"))
-          )
-      )
+      .include("other", (o) => o.select("startDate", "startDateYear", "format", "status").include("genres", (g) => g.include("genre", (ge) => ge.select("name"))))
       .all()
 
     const statusCounts: Record<string, number> = {}
@@ -5475,11 +3958,7 @@ export class BorealisListsServ extends BaseBorealisListService {
         const fmt = item.other.format.trim().toLowerCase()
         formatCounts[fmt] = (formatCounts[fmt] || 0) + 1
       }
-      const yr =
-        item.other?.startDateYear ??
-        (item.other?.startDate
-          ? new Date(item.other.startDate).getFullYear()
-          : NaN)
+      const yr = item.other?.startDateYear ?? (item.other?.startDate ? new Date(item.other.startDate).getFullYear() : NaN)
       if (!isNaN(yr)) {
         yearCounts[yr] = (yearCounts[yr] || 0) + 1
       }
@@ -5531,17 +4010,7 @@ export class BorealisListsServ extends BaseBorealisListService {
 
   private static async exportAnimeDomain(userId: string): Promise<object[]> {
     const items = await prisma.orm.public.AnimeList.where({ userId })
-      .include("anime", (a) =>
-        a.select(
-          "anilistId",
-          "malId",
-          "aniDBId",
-          "tvDBId",
-          "bangumiId",
-          "kitsuId",
-          "titlePrimary"
-        )
-      )
+      .include("anime", (a) => a.select("anilistId", "malId", "aniDBId", "tvDBId", "bangumiId", "kitsuId", "titlePrimary"))
       .orderBy((al) => al.updatedAt.desc())
       .all()
     return items.map((item) => ({
@@ -5569,16 +4038,7 @@ export class BorealisListsServ extends BaseBorealisListService {
 
   private static async exportMangaDomain(userId: string): Promise<object[]> {
     const items = await prisma.orm.public.MangaList.where({ userId })
-      .include("manga", (m) =>
-        m.select(
-          "anilistId",
-          "malId",
-          "mangaUpdatesId",
-          "bangumiId",
-          "kitsuId",
-          "titlePrimary"
-        )
-      )
+      .include("manga", (m) => m.select("anilistId", "malId", "mangaUpdatesId", "bangumiId", "kitsuId", "titlePrimary"))
       .orderBy((ml) => ml.updatedAt.desc())
       .all()
     return items.map((item) => ({
@@ -5604,22 +4064,10 @@ export class BorealisListsServ extends BaseBorealisListService {
     }))
   }
 
-  private static async exportTvOrMovieDomain(
-    userId: string,
-    type: "tv" | "movie"
-  ): Promise<object[]> {
+  private static async exportTvOrMovieDomain(userId: string, type: "tv" | "movie"): Promise<object[]> {
     if (type === "tv") {
       const items = await prisma.orm.public.TvList.where({ userId })
-        .include("tv", (t) =>
-          t.select(
-            "tvDBId",
-            "tmdbId",
-            "imdbId",
-            "simklId",
-            "tvmazeId",
-            "titlePrimary"
-          )
-        )
+        .include("tv", (t) => t.select("tvDBId", "tmdbId", "imdbId", "simklId", "tvmazeId", "titlePrimary"))
         .orderBy((tl) => tl.updatedAt.desc())
         .all()
       return items.map((item) => ({
@@ -5644,9 +4092,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       }))
     }
     const items = await prisma.orm.public.MovieList.where({ userId })
-      .include("movie", (m) =>
-        m.select("tvDBId", "tmdbId", "imdbId", "simklId", "titlePrimary")
-      )
+      .include("movie", (m) => m.select("tvDBId", "tmdbId", "imdbId", "simklId", "titlePrimary"))
       .orderBy((ml) => ml.updatedAt.desc())
       .all()
     return items.map((item) => ({
@@ -5670,21 +4116,14 @@ export class BorealisListsServ extends BaseBorealisListService {
     }))
   }
 
-  private static async fetchExportedDomain(
-    userId: string,
-    type: string
-  ): Promise<object[]> {
+  private static async fetchExportedDomain(userId: string, type: string): Promise<object[]> {
     if (type === "anime") return await this.exportAnimeDomain(userId)
     if (type === "manga") return await this.exportMangaDomain(userId)
-    if (type === "tv" || type === "movie")
-      return await this.exportTvOrMovieDomain(userId, type)
+    if (type === "tv" || type === "movie") return await this.exportTvOrMovieDomain(userId, type)
     return []
   }
 
-  private static async exportGameOrBookDomain(
-    userId: string,
-    type: "game" | "book"
-  ): Promise<object[]> {
+  private static async exportGameOrBookDomain(userId: string, type: "game" | "book"): Promise<object[]> {
     if (type === "game") {
       const items = await prisma.orm.public.GameList.where({ userId })
         .include("game")
@@ -5739,12 +4178,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     }))
   }
 
-  private static async fetchExportedSecondaryDomain(
-    userId: string,
-    type: string
-  ): Promise<object[]> {
-    if (type === "game" || type === "book")
-      return await this.exportGameOrBookDomain(userId, type)
+  private static async fetchExportedSecondaryDomain(userId: string, type: string): Promise<object[]> {
+    if (type === "game" || type === "book") return await this.exportGameOrBookDomain(userId, type)
     if (type === "music") {
       const items = await prisma.orm.public.MusicList.where({ userId })
         .include("music")
@@ -5792,13 +4227,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     return []
   }
 
-  public static async exportUserLists(
-    userId: string,
-    query?: { format?: string; types?: string }
-  ) {
-    const user = await prisma.orm.public.User.where({ id: userId })
-      .select("username")
-      .first()
+  public static async exportUserLists(userId: string, query?: { format?: string; types?: string }) {
+    const user = await prisma.orm.public.User.where({ id: userId }).select("username").first()
     if (!user) throw new NotFound("User not found")
 
     const requestedTypes = query?.types
@@ -5806,16 +4236,7 @@ export class BorealisListsServ extends BaseBorealisListService {
           .split(",")
           .map((s) => s.trim().toLowerCase())
           .filter(Boolean)
-      : [
-          "anime",
-          "manga",
-          "tv",
-          "movie",
-          "game",
-          "book",
-          "music",
-          "custom_lists",
-        ]
+      : ["anime", "manga", "tv", "movie", "game", "book", "music", "custom_lists"]
 
     const lists: Record<string, object[]> = {}
     for (const type of ["anime", "manga", "tv", "movie"]) {
@@ -5828,14 +4249,8 @@ export class BorealisListsServ extends BaseBorealisListService {
         lists[type] = await this.fetchExportedSecondaryDomain(userId, type)
       }
     }
-    if (
-      requestedTypes.includes("custom_lists") ||
-      requestedTypes.includes("customlists")
-    ) {
-      lists.customLists = await this.fetchExportedSecondaryDomain(
-        userId,
-        "custom_lists"
-      )
+    if (requestedTypes.includes("custom_lists") || requestedTypes.includes("customlists")) {
+      lists.customLists = await this.fetchExportedSecondaryDomain(userId, "custom_lists")
     }
 
     return {
@@ -5848,20 +4263,12 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static collectImportItems(
-    body: ImportUserListsBody
-  ): ImportListItem[] {
-    const items: ImportListItem[] = Array.isArray(body?.items)
-      ? [...body.items]
-      : []
+  private static collectImportItems(body: ImportUserListsBody): ImportListItem[] {
+    const items: ImportListItem[] = Array.isArray(body?.items) ? [...body.items] : []
     if (!body?.lists || typeof body.lists !== "object") return items
     const lists = body.lists
-    const pushTyped = (
-      arr: ImportListItem[] | undefined,
-      mediaType: string
-    ) => {
-      if (Array.isArray(arr))
-        items.push(...arr.map((x) => ({ ...x, mediaType })))
+    const pushTyped = (arr: ImportListItem[] | undefined, mediaType: string) => {
+      if (Array.isArray(arr)) items.push(...arr.map((x) => ({ ...x, mediaType })))
     }
     pushTyped(lists.anime, "anime")
     pushTyped(lists.manga, "manga")
@@ -5882,36 +4289,15 @@ export class BorealisListsServ extends BaseBorealisListService {
     if (s > MATH.SCORE_SCALE_MAX) s = s / MATH.SCORE_SCALE_MAX
     if (s < 0) s = 0
     if (s > MATH.SCORE_SCALE_MAX) s = MATH.SCORE_SCALE_MAX
-    return (
-      Math.round(s * BOREALIS_MATH.ONE_DECIMAL_FACTOR) /
-      BOREALIS_MATH.ONE_DECIMAL_FACTOR
-    )
+    return Math.round(s * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
   }
 
-  private static async importAnimeImportItem(
-    ctx: ImportItemContext
-  ): Promise<void> {
-    const {
-      userId,
-      item,
-      title,
-      status,
-      score,
-      notes,
-      isPrivate,
-      startedAt,
-      completedAt,
-    } = ctx
+  private static async importAnimeImportItem(ctx: ImportItemContext): Promise<void> {
+    const { userId, item, title, status, score, notes, isPrivate, startedAt, completedAt } = ctx
 
-    const anilistId = item.externalIds?.anilistId
-      ? Number(item.externalIds.anilistId)
-      : null
-    const malId = item.externalIds?.malId
-      ? Number(item.externalIds.malId)
-      : null
-    const tvDBId = item.externalIds?.tvDBId
-      ? Number(item.externalIds.tvDBId)
-      : null
+    const anilistId = item.externalIds?.anilistId ? Number(item.externalIds.anilistId) : null
+    const malId = item.externalIds?.malId ? Number(item.externalIds.malId) : null
+    const tvDBId = item.externalIds?.tvDBId ? Number(item.externalIds.tvDBId) : null
     let anime = await prisma.orm.public.Anime.where((a) => {
       const conds = [a.titlePrimary.ilike(title)]
       if (anilistId) conds.unshift(a.anilistId.eq(anilistId))
@@ -5978,30 +4364,12 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async importMangaImportItem(
-    ctx: ImportItemContext
-  ): Promise<void> {
-    const {
-      userId,
-      item,
-      title,
-      status,
-      score,
-      notes,
-      isPrivate,
-      startedAt,
-      completedAt,
-    } = ctx
+  private static async importMangaImportItem(ctx: ImportItemContext): Promise<void> {
+    const { userId, item, title, status, score, notes, isPrivate, startedAt, completedAt } = ctx
 
-    const anilistId = item.externalIds?.anilistId
-      ? Number(item.externalIds.anilistId)
-      : null
-    const malId = item.externalIds?.malId
-      ? Number(item.externalIds.malId)
-      : null
-    const mangaUpdatesId = item.externalIds?.mangaUpdatesId
-      ? String(item.externalIds.mangaUpdatesId)
-      : null
+    const anilistId = item.externalIds?.anilistId ? Number(item.externalIds.anilistId) : null
+    const malId = item.externalIds?.malId ? Number(item.externalIds.malId) : null
+    const mangaUpdatesId = item.externalIds?.mangaUpdatesId ? String(item.externalIds.mangaUpdatesId) : null
     let manga = await prisma.orm.public.Manga.where((m) => {
       const conds = [m.titlePrimary.ilike(title)]
       if (anilistId) conds.unshift(m.anilistId.eq(anilistId))
@@ -6035,8 +4403,7 @@ export class BorealisListsServ extends BaseBorealisListService {
           id: existing.id,
         }).update({
           status,
-          chaptersProgress:
-            item.progress ?? item.progressChapters ?? existing.chaptersProgress,
+          chaptersProgress: item.progress ?? item.progressChapters ?? existing.chaptersProgress,
           volumesProgress: item.progressVolumes ?? existing.volumesProgress,
           score: score ?? existing.score,
           notes: notes ?? existing.notes,
@@ -6069,27 +4436,11 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async importMovieImportItem(
-    ctx: ImportItemContext
-  ): Promise<void> {
-    const {
-      userId,
-      item,
-      title,
-      status,
-      score,
-      notes,
-      isPrivate,
-      startedAt,
-      completedAt,
-    } = ctx
+  private static async importMovieImportItem(ctx: ImportItemContext): Promise<void> {
+    const { userId, item, title, status, score, notes, isPrivate, startedAt, completedAt } = ctx
 
-    const tmdbId = item.externalIds?.tmdbId
-      ? Number(item.externalIds.tmdbId)
-      : null
-    const imdbId = item.externalIds?.imdbId
-      ? String(item.externalIds.imdbId)
-      : null
+    const tmdbId = item.externalIds?.tmdbId ? Number(item.externalIds.tmdbId) : null
+    const imdbId = item.externalIds?.imdbId ? String(item.externalIds.imdbId) : null
     let movie = await prisma.orm.public.Movie.where((m) => {
       const conds = [m.titlePrimary.ilike(title)]
       if (tmdbId) conds.unshift(m.tmdbId.eq(tmdbId))
@@ -6149,27 +4500,11 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async importTvImportItem(
-    ctx: ImportItemContext
-  ): Promise<void> {
-    const {
-      userId,
-      item,
-      title,
-      status,
-      score,
-      notes,
-      isPrivate,
-      startedAt,
-      completedAt,
-    } = ctx
+  private static async importTvImportItem(ctx: ImportItemContext): Promise<void> {
+    const { userId, item, title, status, score, notes, isPrivate, startedAt, completedAt } = ctx
 
-    const tmdbId = item.externalIds?.tmdbId
-      ? Number(item.externalIds.tmdbId)
-      : null
-    const tvDBId = item.externalIds?.tvDBId
-      ? Number(item.externalIds.tvDBId)
-      : null
+    const tmdbId = item.externalIds?.tmdbId ? Number(item.externalIds.tmdbId) : null
+    const tvDBId = item.externalIds?.tvDBId ? Number(item.externalIds.tvDBId) : null
     let tv = await prisma.orm.public.Tv.where((t) => {
       const conds = [t.titlePrimary.ilike(title)]
       if (tmdbId) conds.unshift(t.tmdbId.eq(tmdbId))
@@ -6226,27 +4561,11 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async importGameImportItem(
-    ctx: ImportItemContext
-  ): Promise<void> {
-    const {
-      userId,
-      item,
-      title,
-      status,
-      score,
-      notes,
-      isPrivate,
-      startedAt,
-      completedAt,
-    } = ctx
+  private static async importGameImportItem(ctx: ImportItemContext): Promise<void> {
+    const { userId, item, title, status, score, notes, isPrivate, startedAt, completedAt } = ctx
 
-    const igdbId = item.externalIds?.igdbId
-      ? Number(item.externalIds.igdbId)
-      : null
-    const steamAppId = item.externalIds?.steamAppId
-      ? Number(item.externalIds.steamAppId)
-      : null
+    const igdbId = item.externalIds?.igdbId ? Number(item.externalIds.igdbId) : null
+    const steamAppId = item.externalIds?.steamAppId ? Number(item.externalIds.steamAppId) : null
     let game = await prisma.orm.public.Game.where((g) => {
       const conds = [g.titlePrimary.ilike(title)]
       if (igdbId) conds.unshift(g.igdbId.eq(igdbId))
@@ -6309,27 +4628,11 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async importBookImportItem(
-    ctx: ImportItemContext
-  ): Promise<void> {
-    const {
-      userId,
-      item,
-      title,
-      status,
-      score,
-      notes,
-      isPrivate,
-      startedAt,
-      completedAt,
-    } = ctx
+  private static async importBookImportItem(ctx: ImportItemContext): Promise<void> {
+    const { userId, item, title, status, score, notes, isPrivate, startedAt, completedAt } = ctx
 
-    const googleBookId = item.externalIds?.googleBookId
-      ? String(item.externalIds.googleBookId)
-      : null
-    const isbn13 = item.externalIds?.isbn13
-      ? String(item.externalIds.isbn13)
-      : null
+    const googleBookId = item.externalIds?.googleBookId ? String(item.externalIds.googleBookId) : null
+    const isbn13 = item.externalIds?.isbn13 ? String(item.externalIds.isbn13) : null
     let book = await prisma.orm.public.Book.where((b) => {
       const conds = [b.titlePrimary.ilike(title)]
       if (googleBookId) conds.unshift(b.googleBookId.eq(googleBookId))
@@ -6389,24 +4692,10 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async importMusicImportItem(
-    ctx: ImportItemContext
-  ): Promise<void> {
-    const {
-      userId,
-      item,
-      title,
-      status,
-      score,
-      notes,
-      isPrivate,
-      startedAt,
-      completedAt,
-    } = ctx
+  private static async importMusicImportItem(ctx: ImportItemContext): Promise<void> {
+    const { userId, item, title, status, score, notes, isPrivate, startedAt, completedAt } = ctx
 
-    const deezerId = item.externalIds?.deezerId
-      ? String(item.externalIds.deezerId)
-      : null
+    const deezerId = item.externalIds?.deezerId ? String(item.externalIds.deezerId) : null
     let music = await prisma.orm.public.Music.where((m) => {
       const conds = [m.titlePrimary.ilike(title)]
       if (deezerId) conds.unshift(m.deezerId.eq(deezerId))
@@ -6465,9 +4754,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static async importCustomListImportItem(
-    ctx: ImportItemContext
-  ): Promise<void> {
+  private static async importCustomListImportItem(ctx: ImportItemContext): Promise<void> {
     const { userId, item, title, isPrivate } = ctx
 
     const listName = item.customListName || item.name || title
@@ -6486,10 +4773,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     ctx.counts.imported++
   }
 
-  private static async dispatchImportItem(
-    ctx: ImportItemContext,
-    mediaType: string
-  ): Promise<void> {
+  private static async dispatchImportItem(ctx: ImportItemContext, mediaType: string): Promise<void> {
     switch (mediaType) {
       case "anime":
         return await this.importAnimeImportItem(ctx)
@@ -6512,10 +4796,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async importUserLists(
-    userId: string,
-    body: ImportUserListsBody
-  ) {
+  public static async importUserLists(userId: string, body: ImportUserListsBody) {
     const items = this.collectImportItems(body)
     const skipExisting = Boolean(body?.skipExisting)
     const touchedMedia = new Map<string, { type: string; id: number }>()
@@ -6549,40 +4830,19 @@ export class BorealisListsServ extends BaseBorealisListService {
       try {
         await MediaStatsServ.recalculateMediaStats(item.type, item.id)
       } catch (err) {
-        console.error(
-          `Failed to recalculate stats for ${item.type} #${item.id}:`,
-          err instanceof Error ? err.message : err
-        )
+        console.error(`Failed to recalculate stats for ${item.type} #${item.id}:`, err instanceof Error ? err.message : err)
       }
     }
 
-    if (
-      !body?.suppressSummaryActivity &&
-      counts.imported + counts.updated > 0
-    ) {
-      const touchedTypes = Array.from(
-        new Set(Array.from(touchedMedia.values()).map((t) => t.type))
-      )
+    if (!body?.suppressSummaryActivity && counts.imported + counts.updated > 0) {
+      const touchedTypes = Array.from(new Set(Array.from(touchedMedia.values()).map((t) => t.type)))
       ActivityServ.recordImportOrSyncSummaryActivity({
         userId,
         source: "BULK_IMPORT",
         importedCount: counts.imported,
         updatedCount: counts.updated,
         mediaTypes: touchedTypes,
-        mediaType:
-          touchedTypes.length === 1 &&
-          [
-            "ANIME",
-            "MANGA",
-            "MOVIE",
-            "TV",
-            "GAME",
-            "BOOK",
-            "MUSIC",
-            "OTHER",
-          ].includes(touchedTypes[0]!)
-            ? (touchedTypes[0] as MediaType)
-            : null,
+        mediaType: touchedTypes.length === 1 && ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "MUSIC", "OTHER"].includes(touchedTypes[0]!) ? (touchedTypes[0] as MediaType) : null,
         isPrivate: false,
       })
       EleuthiaUsersServ.evaluateBadgesNonBlocking(userId)
@@ -6605,8 +4865,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
 
     // Step 1: Validate external URL against private/loopback/link-local SSRF targets.
-    const validatedUrl =
-      await BorealisListsServ.validateRemoteImportUrl(targetUrl)
+    const validatedUrl = await BorealisListsServ.validateRemoteImportUrl(targetUrl)
 
     try {
       // Step 2: Fetch remote export with timeout and redirect disabled to prevent SSRF bypasses.
@@ -6640,27 +4899,14 @@ export class BorealisListsServ extends BaseBorealisListService {
       }
     } catch (err) {
       if (err instanceof BadRequest) throw err
-      throw new BadRequest(
-        (err instanceof Error ? err.message : String(err)) ||
-          "Network error fetching remote export"
-      )
+      throw new BadRequest((err instanceof Error ? err.message : String(err)) || "Network error fetching remote export")
     }
   }
 
-  private static buildStatsDateRange(query?: {
-    year?: number
-    quarter?: number
-    month?: number
-  }) {
-    const isPeriodFiltered = Boolean(
-      query?.year || query?.quarter || query?.month
-    )
+  private static buildStatsDateRange(query?: { year?: number; quarter?: number; month?: number }) {
+    const isPeriodFiltered = Boolean(query?.year || query?.quarter || query?.month)
     const currentYear = new Date().getUTCFullYear()
-    const filterYear = query?.year
-      ? Number(query.year)
-      : isPeriodFiltered
-        ? currentYear
-        : undefined
+    const filterYear = query?.year ? Number(query.year) : isPeriodFiltered ? currentYear : undefined
     const filterQuarter = query?.quarter ? Number(query.quarter) : undefined
     const filterMonth = query?.month ? Number(query.month) : undefined
 
@@ -6673,9 +4919,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       } else if (filterQuarter) {
         const startM = (filterQuarter - 1) * BOREALIS_TIME.MONTHS_PER_QUARTER
         startDate = new Date(Date.UTC(filterYear, startM, 1))
-        endDate = new Date(
-          Date.UTC(filterYear, startM + BOREALIS_TIME.MONTHS_PER_QUARTER, 1)
-        )
+        endDate = new Date(Date.UTC(filterYear, startM + BOREALIS_TIME.MONTHS_PER_QUARTER, 1))
       } else {
         startDate = new Date(Date.UTC(filterYear, 0, 1))
         endDate = new Date(Date.UTC(filterYear + 1, 0, 1))
@@ -6691,14 +4935,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static normalizeStatsGenres<
-    K extends string,
-    M extends
-      | { genres?: Array<{ genre?: { name: string } | null }> }
-      | null
-      | undefined,
-    T extends Record<K, M>,
-  >(items: T[], mediaKey: K) {
+  private static normalizeStatsGenres<K extends string, M extends { genres?: Array<{ genre?: { name: string } | null }> } | null | undefined, T extends Record<K, M>>(items: T[], mediaKey: K) {
     return items.map((item) => {
       const media = item[mediaKey]
       if (!media) return item
@@ -6706,97 +4943,42 @@ export class BorealisListsServ extends BaseBorealisListService {
         ...item,
         [mediaKey]: {
           ...media,
-          genres: (media.genres || [])
-            .filter((g) => Boolean(g.genre))
-            .map((g) => ({ name: g.genre!.name })),
+          genres: (media.genres || []).filter((g) => Boolean(g.genre)).map((g) => ({ name: g.genre!.name })),
         },
       }
     })
   }
 
   private static async fetchAllUserListsForStats(userId: string) {
-    const [animeRaw, mangaRaw, tvRaw, movieRaw, gameRaw, bookRaw, musicRaw] =
-      await Promise.all([
-        prisma.orm.public.AnimeList.where({ userId })
-          .include("anime", (a) =>
-            a
-              .select("averageScore")
-              .include("genres", (ge) =>
-                ge.include("genre", (gn) => gn.select("name"))
-              )
-          )
-          .all(),
-        prisma.orm.public.MangaList.where({ userId })
-          .include("manga", (m) =>
-            m
-              .select("averageScore")
-              .include("genres", (ge) =>
-                ge.include("genre", (gn) => gn.select("name"))
-              )
-          )
-          .all(),
-        prisma.orm.public.TvList.where({ userId })
-          .include("tv", (t) =>
-            t
-              .select("averageScore")
-              .include("genres", (ge) =>
-                ge.include("genre", (gn) => gn.select("name"))
-              )
-          )
-          .all(),
-        prisma.orm.public.MovieList.where({ userId })
-          .include("movie", (m) =>
-            m
-              .select("runtime", "averageScore")
-              .include("genres", (ge) =>
-                ge.include("genre", (gn) => gn.select("name"))
-              )
-          )
-          .all(),
-        prisma.orm.public.GameList.where({ userId })
-          .include("game", (g) =>
-            g
-              .select("averageScore")
-              .include("genres", (ge) =>
-                ge.include("genre", (gn) => gn.select("name"))
-              )
-          )
-          .all(),
-        prisma.orm.public.BookList.where({ userId })
-          .include("book", (b) =>
-            b
-              .select("averageScore")
-              .include("genres", (ge) =>
-                ge.include("genre", (gn) => gn.select("name"))
-              )
-          )
-          .all(),
-        prisma.orm.public.MusicList.where({ userId })
-          .include("music", (m) =>
-            m
-              .select("duration")
-              .include("genres", (ge) =>
-                ge.include("genre", (gn) => gn.select("name"))
-              )
-          )
-          .all(),
-      ])
+    const [animeRaw, mangaRaw, tvRaw, movieRaw, gameRaw, bookRaw, musicRaw] = await Promise.all([
+      prisma.orm.public.AnimeList.where({ userId })
+        .include("anime", (a) => a.select("averageScore").include("genres", (ge) => ge.include("genre", (gn) => gn.select("name"))))
+        .all(),
+      prisma.orm.public.MangaList.where({ userId })
+        .include("manga", (m) => m.select("averageScore").include("genres", (ge) => ge.include("genre", (gn) => gn.select("name"))))
+        .all(),
+      prisma.orm.public.TvList.where({ userId })
+        .include("tv", (t) => t.select("averageScore").include("genres", (ge) => ge.include("genre", (gn) => gn.select("name"))))
+        .all(),
+      prisma.orm.public.MovieList.where({ userId })
+        .include("movie", (m) => m.select("runtime", "averageScore").include("genres", (ge) => ge.include("genre", (gn) => gn.select("name"))))
+        .all(),
+      prisma.orm.public.GameList.where({ userId })
+        .include("game", (g) => g.select("averageScore").include("genres", (ge) => ge.include("genre", (gn) => gn.select("name"))))
+        .all(),
+      prisma.orm.public.BookList.where({ userId })
+        .include("book", (b) => b.select("averageScore").include("genres", (ge) => ge.include("genre", (gn) => gn.select("name"))))
+        .all(),
+      prisma.orm.public.MusicList.where({ userId })
+        .include("music", (m) => m.select("duration").include("genres", (ge) => ge.include("genre", (gn) => gn.select("name"))))
+        .all(),
+    ])
 
     return { animeRaw, mangaRaw, tvRaw, movieRaw, gameRaw, bookRaw, musicRaw }
   }
 
-  private static async fetchGlobalStatsLists(
-    userId: string,
-    query?: { year?: number; quarter?: number; month?: number }
-  ) {
-    const {
-      isPeriodFiltered,
-      filterYear,
-      filterQuarter,
-      filterMonth,
-      startDate,
-      endDate,
-    } = this.buildStatsDateRange(query)
+  private static async fetchGlobalStatsLists(userId: string, query?: { year?: number; quarter?: number; month?: number }) {
+    const { isPeriodFiltered, filterYear, filterQuarter, filterMonth, startDate, endDate } = this.buildStatsDateRange(query)
     const inRange = (d: Date | null) => {
       if (!startDate && !endDate) return true
       if (!d) return false
@@ -6806,8 +4988,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       return true
     }
 
-    const { animeRaw, mangaRaw, tvRaw, movieRaw, gameRaw, bookRaw, musicRaw } =
-      await this.fetchAllUserListsForStats(userId)
+    const { animeRaw, mangaRaw, tvRaw, movieRaw, gameRaw, bookRaw, musicRaw } = await this.fetchAllUserListsForStats(userId)
     const filterEntries = <
       T extends {
         completedAt?: Date | null
@@ -6816,12 +4997,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       },
     >(
       arr: T[]
-    ) =>
-      isPeriodFiltered
-        ? arr.filter((e) =>
-            inRange(e.completedAt ?? e.startedAt ?? e.createdAt ?? null)
-          )
-        : arr
+    ) => (isPeriodFiltered ? arr.filter((e) => inRange(e.completedAt ?? e.startedAt ?? e.createdAt ?? null)) : arr)
 
     return {
       isPeriodFiltered,
@@ -6838,9 +5014,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static computeDomainMinutes(
-    data: Awaited<ReturnType<typeof BorealisListsServ.fetchGlobalStatsLists>>
-  ) {
+  private static computeDomainMinutes(data: Awaited<ReturnType<typeof BorealisListsServ.fetchGlobalStatsLists>>) {
     let completedTitles = 0
     let planningCount = 0
     const track = (st?: string | null) => {
@@ -6849,14 +5023,12 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
     let animeMinutes = 0
     for (const e of data.fAnime) {
-      animeMinutes +=
-        (e.progress ?? 0) * BOREALIS_TIME.DEFAULT_ANIME_EPISODE_MINUTES
+      animeMinutes += (e.progress ?? 0) * BOREALIS_TIME.DEFAULT_ANIME_EPISODE_MINUTES
       track(e.status)
     }
     let mangaMinutes = 0
     for (const e of data.fManga) {
-      mangaMinutes +=
-        (e.chaptersProgress ?? 0) * BOREALIS_LIST_STATS.MANGA_CHAPTER_MINUTES
+      mangaMinutes += (e.chaptersProgress ?? 0) * BOREALIS_LIST_STATS.MANGA_CHAPTER_MINUTES
       track(e.status)
     }
     let tvMinutes = 0
@@ -6866,9 +5038,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
     let movieMinutes = 0
     for (const e of data.fMovie) {
-      movieMinutes +=
-        (e.status === "COMPLETED" ? 1 : 0) *
-        (e.movie?.runtime ?? BOREALIS_LIST_STATS.MOVIE_RUNTIME_MINUTES)
+      movieMinutes += (e.status === "COMPLETED" ? 1 : 0) * (e.movie?.runtime ?? BOREALIS_LIST_STATS.MOVIE_RUNTIME_MINUTES)
       track(e.status)
     }
     let gameMinutes = 0
@@ -6878,27 +5048,16 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
     let bookMinutes = 0
     for (const e of data.fBook) {
-      bookMinutes +=
-        (e.progressPages ?? 0) * BOREALIS_LIST_STATS.BOOK_PAGE_MINUTES
+      bookMinutes += (e.progressPages ?? 0) * BOREALIS_LIST_STATS.BOOK_PAGE_MINUTES
       track(e.status)
     }
     let musicMinutes = 0
     for (const e of data.fMusic) {
-      const dur = e.music?.duration
-        ? e.music.duration / TIME.SECONDS_PER_MINUTE
-        : BOREALIS_LIST_STATS.MUSIC_DEFAULT_MINUTES
+      const dur = e.music?.duration ? e.music.duration / TIME.SECONDS_PER_MINUTE : BOREALIS_LIST_STATS.MUSIC_DEFAULT_MINUTES
       musicMinutes += (e.playCount ?? 0) * dur
       track(e.status)
     }
-    const totalTimeMinutes = Math.round(
-      animeMinutes +
-        mangaMinutes +
-        tvMinutes +
-        movieMinutes +
-        gameMinutes +
-        bookMinutes +
-        musicMinutes
-    )
+    const totalTimeMinutes = Math.round(animeMinutes + mangaMinutes + tvMinutes + movieMinutes + gameMinutes + bookMinutes + musicMinutes)
     return {
       completedTitles,
       planningCount,
@@ -6925,15 +5084,9 @@ export class BorealisListsServ extends BaseBorealisListService {
     maps: {
       statusCounts: Record<string, number>
       scoreBuckets: Record<number, number>
-      genreMap: Record<
-        string,
-        { count: number; scoreSum: number; scoredCount: number }
-      >
+      genreMap: Record<string, { count: number; scoreSum: number; scoredCount: number }>
       yearActivityMap: Record<number, number>
-      monthlyActivityMap: Record<
-        string,
-        { year: number; month: number; count: number }
-      >
+      monthlyActivityMap: Record<string, { year: number; month: number; count: number }>
       scoresList: number[]
     },
     onScored: (sc: number) => void,
@@ -6947,10 +5100,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       if (typeof sc === "number" && sc > 0) {
         onScored(sc)
         maps.scoresList.push(sc)
-        const bucket = Math.min(
-          BOREALIS_LIST_STATS.MAX_SCORE,
-          Math.max(1, Math.round(sc))
-        )
+        const bucket = Math.min(BOREALIS_LIST_STATS.MAX_SCORE, Math.max(1, Math.round(sc)))
         maps.scoreBuckets[bucket] = (maps.scoreBuckets[bucket] ?? 0) + 1
       } else {
         onUnrated()
@@ -6964,18 +5114,10 @@ export class BorealisListsServ extends BaseBorealisListService {
           maps.yearActivityMap[yr] = (maps.yearActivityMap[yr] ?? 0) + 1
           const key = `${yr}-${String(mo).padStart(2, "0")}`
           const prev = maps.monthlyActivityMap[key]
-          maps.monthlyActivityMap[key] = prev
-            ? { ...prev, count: prev.count + 1 }
-            : { year: yr, month: mo, count: 1 }
+          maps.monthlyActivityMap[key] = prev ? { ...prev, count: prev.count + 1 } : { year: yr, month: mo, count: 1 }
         }
       }
-      const media = (e.anime ??
-        e.manga ??
-        e.tv ??
-        e.movie ??
-        e.game ??
-        e.book ??
-        e.music) as
+      const media = (e.anime ?? e.manga ?? e.tv ?? e.movie ?? e.game ?? e.book ?? e.music) as
         | {
             genres?: Array<{
               name?: string | null
@@ -7029,15 +5171,9 @@ export class BorealisListsServ extends BaseBorealisListService {
       9: 0,
       10: 0,
     }
-    const genreMap: Record<
-      string,
-      { count: number; scoreSum: number; scoredCount: number }
-    > = {}
+    const genreMap: Record<string, { count: number; scoreSum: number; scoredCount: number }> = {}
     const yearActivityMap: Record<number, number> = {}
-    const monthlyActivityMap: Record<
-      string,
-      { year: number; month: number; count: number }
-    > = {}
+    const monthlyActivityMap: Record<string, { year: number; month: number; count: number }> = {}
 
     this.tallyGlobalEntryDetails(
       allEntries,
@@ -7070,61 +5206,17 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  private static accumulateGlobalStatsEntries(
-    data: Awaited<ReturnType<typeof BorealisListsServ.fetchGlobalStatsLists>>
-  ) {
-    const allEntries = [
-      ...data.fAnime,
-      ...data.fManga,
-      ...data.fTv,
-      ...data.fMovie,
-      ...data.fGame,
-      ...data.fBook,
-      ...data.fMusic,
-    ]
+  private static accumulateGlobalStatsEntries(data: Awaited<ReturnType<typeof BorealisListsServ.fetchGlobalStatsLists>>) {
+    const allEntries = [...data.fAnime, ...data.fManga, ...data.fTv, ...data.fMovie, ...data.fGame, ...data.fBook, ...data.fMusic]
     const totalTitles = allEntries.length
     const mins = this.computeDomainMinutes(data)
-    const daysConsumed =
-      Math.round(
-        (mins.totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) *
-          BOREALIS_MATH.ONE_DECIMAL_FACTOR
-      ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
-    const daysPlanned =
-      Math.round(
-        ((mins.planningCount * BOREALIS_LIST_STATS.PLANNED_ITEM_MINUTES) /
-          BOREALIS_TIME.MINUTES_PER_DAY) *
-          BOREALIS_MATH.ONE_DECIMAL_FACTOR
-      ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
+    const daysConsumed = Math.round((mins.totalTimeMinutes / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
+    const daysPlanned = Math.round(((mins.planningCount * BOREALIS_LIST_STATS.PLANNED_ITEM_MINUTES) / BOREALIS_TIME.MINUTES_PER_DAY) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
 
-    const {
-      totalScoreSum,
-      scoredCount,
-      unratedCount,
-      scoresList,
-      statusCounts,
-      scoreBuckets,
-      genreMap,
-      yearActivityMap,
-      monthlyActivityMap,
-    } = this.tallyGlobalEntryStats(allEntries)
-    const meanScore =
-      scoredCount > 0
-        ? Math.round(
-            (totalScoreSum / scoredCount) * BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
-        : 0
-    const variance =
-      scoredCount > 1
-        ? scoresList.reduce(
-            (acc, val) => acc + Math.pow(val - meanScore, 2),
-            0
-          ) / scoredCount
-        : 0
-    const standardDeviation =
-      scoredCount > 1
-        ? Math.round(Math.sqrt(variance) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) /
-          BOREALIS_MATH.ONE_DECIMAL_FACTOR
-        : 0
+    const { totalScoreSum, scoredCount, unratedCount, scoresList, statusCounts, scoreBuckets, genreMap, yearActivityMap, monthlyActivityMap } = this.tallyGlobalEntryStats(allEntries)
+    const meanScore = scoredCount > 0 ? Math.round((totalScoreSum / scoredCount) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : 0
+    const variance = scoredCount > 1 ? scoresList.reduce((acc, val) => acc + Math.pow(val - meanScore, 2), 0) / scoredCount : 0
+    const standardDeviation = scoredCount > 1 ? Math.round(Math.sqrt(variance) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : 0
 
     return {
       totalTitles,
@@ -7172,17 +5264,8 @@ export class BorealisListsServ extends BaseBorealisListService {
     return mediaMinutesMap.map((m) => ({
       mediaType: m.mediaType,
       count: m.count,
-      hours:
-        Math.round(
-          (m.mins / TIME.MINUTES_PER_HOUR) * BOREALIS_MATH.ONE_DECIMAL_FACTOR
-        ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
-      percentage:
-        p.totalTitles > 0
-          ? Math.round(
-              (m.count / p.totalTitles) *
-                BOREALIS_LIST_STATS.PERCENT_SCALE_FACTOR
-            ) / BOREALIS_LIST_STATS.PERCENT_ROUND_DIVISOR
-          : 0,
+      hours: Math.round((m.mins / TIME.MINUTES_PER_HOUR) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+      percentage: p.totalTitles > 0 ? Math.round((m.count / p.totalTitles) * BOREALIS_LIST_STATS.PERCENT_SCALE_FACTOR) / BOREALIS_LIST_STATS.PERCENT_ROUND_DIVISOR : 0,
     }))
   }
 
@@ -7194,41 +5277,18 @@ export class BorealisListsServ extends BaseBorealisListService {
       scoreBuckets: Record<number, number>
       unratedCount: number
       yearActivityMap: Record<number, number>
-      monthlyActivityMap: Record<
-        string,
-        { year: number; month: number; count: number }
-      >
-      genreMap: Record<
-        string,
-        { count: number; scoreSum: number; scoredCount: number }
-      >
+      monthlyActivityMap: Record<string, { year: number; month: number; count: number }>
+      genreMap: Record<string, { count: number; scoreSum: number; scoredCount: number }>
     }
   ) {
-    const {
-      totalTitles,
-      totalTimeMinutes,
-      meanScore,
-      statusCounts,
-      scoreBuckets,
-      unratedCount,
-      yearActivityMap,
-      monthlyActivityMap,
-      genreMap,
-    } = p
+    const { totalTitles, totalTimeMinutes, meanScore, statusCounts, scoreBuckets, unratedCount, yearActivityMap, monthlyActivityMap, genreMap } = p
     const mediaBreakdown = this.formatGlobalMediaBreakdown(p)
 
-    const statusDistribution = Object.entries(statusCounts).map(
-      ([name, count]) => ({
-        name,
-        count,
-        percentage:
-          totalTitles > 0
-            ? Math.round(
-                (count / totalTitles) * BOREALIS_LIST_STATS.PERCENT_SCALE_FACTOR
-              ) / BOREALIS_LIST_STATS.PERCENT_ROUND_DIVISOR
-            : 0,
-      })
-    )
+    const statusDistribution = Object.entries(statusCounts).map(([name, count]) => ({
+      name,
+      count,
+      percentage: totalTitles > 0 ? Math.round((count / totalTitles) * BOREALIS_LIST_STATS.PERCENT_SCALE_FACTOR) / BOREALIS_LIST_STATS.PERCENT_ROUND_DIVISOR : 0,
+    }))
 
     const scoreDistribution = {
       scores: Object.entries(scoreBuckets).map(([score, count]) => ({
@@ -7238,30 +5298,18 @@ export class BorealisListsServ extends BaseBorealisListService {
       unratedCount,
     }
 
-    const activityYearGraph = Object.entries(yearActivityMap).map(
-      ([year, titles]) => ({
-        year: Number(year),
-        titles,
-        meanScore,
-        hours:
-          Math.round(
-            (totalTimeMinutes / TIME.MINUTES_PER_HOUR) *
-              BOREALIS_MATH.ONE_DECIMAL_FACTOR
-          ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
-      })
-    )
+    const activityYearGraph = Object.entries(yearActivityMap).map(([year, titles]) => ({
+      year: Number(year),
+      titles,
+      meanScore,
+      hours: Math.round((totalTimeMinutes / TIME.MINUTES_PER_HOUR) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR,
+    }))
 
     const topGenres = Object.entries(genreMap)
       .map(([genre, data]) => ({
         genre,
         count: data.count,
-        meanScore:
-          data.scoredCount > 0
-            ? Math.round(
-                (data.scoreSum / data.scoredCount) *
-                  BOREALIS_MATH.ONE_DECIMAL_FACTOR
-              ) / BOREALIS_MATH.ONE_DECIMAL_FACTOR
-            : 0,
+        meanScore: data.scoredCount > 0 ? Math.round((data.scoreSum / data.scoredCount) * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : 0,
         hours: 0,
       }))
       .sort((a, b) => b.count - a.count)
@@ -7282,10 +5330,7 @@ export class BorealisListsServ extends BaseBorealisListService {
     }
   }
 
-  public static async getGlobalListStats(
-    userId: string,
-    query?: { year?: number; quarter?: number; month?: number }
-  ) {
+  public static async getGlobalListStats(userId: string, query?: { year?: number; quarter?: number; month?: number }) {
     const data = await this.fetchGlobalStatsLists(userId, query)
     const acc = this.accumulateGlobalStatsEntries(data)
     const distributions = this.formatGlobalStatsDistributions({
@@ -7347,10 +5392,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       expiresInHours?: number | null
     }
   ) {
-    if (
-      !params.password ||
-      params.password.length < BOREALIS_LIST_STATS.MIN_SHARE_PASSWORD_LENGTH
-    ) {
+    if (!params.password || params.password.length < BOREALIS_LIST_STATS.MIN_SHARE_PASSWORD_LENGTH) {
       throw new BadRequest("Export password must be at least 4 characters")
     }
 
@@ -7362,9 +5404,7 @@ export class BorealisListsServ extends BaseBorealisListService {
 
     let expiresAt: Date | null = null
     if (params.expiresInHours && params.expiresInHours > 0) {
-      expiresAt = new Date(
-        Date.now() + params.expiresInHours * TIME.MS_PER_HOUR
-      )
+      expiresAt = new Date(Date.now() + params.expiresInHours * TIME.MS_PER_HOUR)
     }
 
     const share = await prisma.orm.public.ListExportShare.create({
@@ -7403,17 +5443,8 @@ export class BorealisListsServ extends BaseBorealisListService {
   /**
    * Get all watching / in-progress media across all 7 lists at once (excludes music).
    */
-  public static async getAllWatchingMedia(
-    userId: string,
-    limit: number = BOREALIS_LIMITS.DEFAULT_LIST
-  ) {
-    const lim = Math.max(
-      1,
-      Math.min(
-        BOREALIS_LIST_STATS.MAX_PAGE_LIMIT,
-        Number(limit ?? BOREALIS_LIMITS.DEFAULT_LIST)
-      )
-    )
+  public static async getAllWatchingMedia(userId: string, limit: number = BOREALIS_LIMITS.DEFAULT_LIST) {
+    const lim = Math.max(1, Math.min(BOREALIS_LIST_STATS.MAX_PAGE_LIMIT, Number(limit ?? BOREALIS_LIMITS.DEFAULT_LIST)))
     const q = {
       status: "IN_PROGRESS",
       limit: lim,
@@ -7421,16 +5452,15 @@ export class BorealisListsServ extends BaseBorealisListService {
       order: "desc" as const,
     }
 
-    const [animeRes, tvRes, movieRes, mangaRes, gameRes, bookRes, otherRes] =
-      await Promise.all([
-        this.getAnimeList(userId, q),
-        this.getTvList(userId, q),
-        this.getMovieList(userId, q),
-        this.getMangaList(userId, q),
-        this.getGameList(userId, q),
-        this.getBookList(userId, q),
-        this.getOtherList(userId, q),
-      ])
+    const [animeRes, tvRes, movieRes, mangaRes, gameRes, bookRes, otherRes] = await Promise.all([
+      this.getAnimeList(userId, q),
+      this.getTvList(userId, q),
+      this.getMovieList(userId, q),
+      this.getMangaList(userId, q),
+      this.getGameList(userId, q),
+      this.getBookList(userId, q),
+      this.getOtherList(userId, q),
+    ])
 
     const counts = {
       anime: animeRes.pagination.total,
@@ -7440,14 +5470,7 @@ export class BorealisListsServ extends BaseBorealisListService {
       game: gameRes.pagination.total,
       book: bookRes.pagination.total,
       other: otherRes.pagination.total,
-      total:
-        animeRes.pagination.total +
-        tvRes.pagination.total +
-        movieRes.pagination.total +
-        mangaRes.pagination.total +
-        gameRes.pagination.total +
-        bookRes.pagination.total +
-        otherRes.pagination.total,
+      total: animeRes.pagination.total + tvRes.pagination.total + movieRes.pagination.total + mangaRes.pagination.total + gameRes.pagination.total + bookRes.pagination.total + otherRes.pagination.total,
     }
 
     return {

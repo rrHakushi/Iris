@@ -1,25 +1,12 @@
 export type PassCipherType = "LOGIN" | "SSH_KEY"
-export type AkaromiSubtype =
-  "login" | "note" | "card" | "ssh" | "identity" | "other"
+export type AkaromiSubtype = "login" | "note" | "card" | "ssh" | "identity" | "other"
 
 export type PassRepromptType = "NONE" | "REQUIRE_MASTER_PASSWORD"
 export type SshAlgorithm = "ED25519" | "RSA_2048" | "RSA_4096"
 
-export type PassSortOption =
-  | "title_asc"
-  | "title_desc"
-  | "updated"
-  | "created_desc"
-  | "created_asc"
-  | "recent_used"
+export type PassSortOption = "title_asc" | "title_desc" | "updated" | "created_desc" | "created_asc" | "recent_used"
 
-export type BitwardenUriMatch =
-  | "BASE_DOMAIN"
-  | "HOST"
-  | "STARTS_WITH"
-  | "EXACT"
-  | "REGULAR_EXPRESSION"
-  | "NEVER"
+export type BitwardenUriMatch = "BASE_DOMAIN" | "HOST" | "STARTS_WITH" | "EXACT" | "REGULAR_EXPRESSION" | "NEVER"
 
 export interface LoginUri {
   uri: string
@@ -120,13 +107,7 @@ export interface DecryptedOtherData {
   notes?: string
 }
 
-export type DecryptedCipherData =
-  | DecryptedLoginData
-  | DecryptedNoteData
-  | DecryptedCardData
-  | DecryptedSshKeyData
-  | DecryptedIdentityData
-  | DecryptedOtherData
+export type DecryptedCipherData = DecryptedLoginData | DecryptedNoteData | DecryptedCardData | DecryptedSshKeyData | DecryptedIdentityData | DecryptedOtherData
 
 export interface DecryptedCipher {
   id: string

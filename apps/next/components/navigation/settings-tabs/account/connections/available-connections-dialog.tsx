@@ -1,22 +1,11 @@
 "use client"
 
 import React, { useState, useMemo } from "react"
-import {
-  Dialog,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  IconSearch,
-  IconPlus,
-  IconCheck,
-  IconExternalLink,
-  IconSparkles,
-} from "@tabler/icons-react"
+import { IconSearch, IconPlus, IconCheck, IconExternalLink, IconSparkles } from "@tabler/icons-react"
 import type { ProviderMetadata } from "./types"
 import { ProviderIcon } from "./icons"
 
@@ -28,36 +17,19 @@ interface AvailableConnectionsDialogProps {
   onConnectProvider: (provider: ProviderMetadata) => void
 }
 
-export function AvailableConnectionsDialog({
-  open,
-  onOpenChange,
-  providers,
-  connectedProviderKeys,
-  onConnectProvider,
-}: AvailableConnectionsDialogProps): React.JSX.Element | null {
+export function AvailableConnectionsDialog({ open, onOpenChange, providers, connectedProviderKeys, onConnectProvider }: AvailableConnectionsDialogProps): React.JSX.Element | null {
   const [searchQuery, setSearchQuery] = useState("")
 
-  const normalizedConnected = useMemo(
-    () => new Set(connectedProviderKeys.map((k) => k.toUpperCase())),
-    [connectedProviderKeys]
-  )
+  const normalizedConnected = useMemo(() => new Set(connectedProviderKeys.map((k) => k.toUpperCase())), [connectedProviderKeys])
 
   const availableProviders = useMemo(() => {
-    return providers.filter(
-      (p) =>
-        p.isConfigured && !normalizedConnected.has(p.provider.toUpperCase())
-    )
+    return providers.filter((p) => p.isConfigured && !normalizedConnected.has(p.provider.toUpperCase()))
   }, [providers, normalizedConnected])
 
   const filteredProviders = useMemo(() => {
     const q = searchQuery.toLowerCase().trim()
     if (!q) return availableProviders
-    return availableProviders.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)
-    )
+    return availableProviders.filter((p) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
   }, [availableProviders, searchQuery])
 
   return (
@@ -69,13 +41,8 @@ export function AvailableConnectionsDialog({
               <IconSparkles className="size-4" />
             </div>
             <div>
-              <DialogTitle className="text-base font-bold">
-                Connect a Service
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                Link external tracking, gaming, or media platforms to your
-                account.
-              </DialogDescription>
+              <DialogTitle className="text-base font-bold">Connect a Service</DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">Link external tracking, gaming, or media platforms to your account.</DialogDescription>
             </div>
           </div>
         </DialogHeader>
@@ -83,13 +50,7 @@ export function AvailableConnectionsDialog({
         {/* Search Bar */}
         <div className="relative mb-3">
           <IconSearch className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="text"
-            placeholder="Search available integrations..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-9 rounded-xl pl-9 text-xs"
-          />
+          <Input type="text" placeholder="Search available integrations..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-9 rounded-xl pl-9 text-xs" />
         </div>
 
         {/* Minimal Catalog Single-Column List */}
@@ -99,19 +60,12 @@ export function AvailableConnectionsDialog({
               <div className="flex size-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
                 <IconCheck className="size-5" />
               </div>
-              <h4 className="text-xs font-semibold text-foreground">
-                All Available Services Connected
-              </h4>
-              <p className="max-w-xs text-[11px] text-muted-foreground">
-                You have connected all configured third-party services. Check
-                your active list to manage them.
-              </p>
+              <h4 className="text-xs font-semibold text-foreground">All Available Services Connected</h4>
+              <p className="max-w-xs text-[11px] text-muted-foreground">You have connected all configured third-party services. Check your active list to manage them.</p>
             </div>
           ) : filteredProviders.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border/60 bg-muted/10 p-8 text-center">
-              <p className="text-xs text-muted-foreground">
-                No services found matching &ldquo;{searchQuery}&rdquo;.
-              </p>
+              <p className="text-xs text-muted-foreground">No services found matching &ldquo;{searchQuery}&rdquo;.</p>
             </div>
           ) : (
             filteredProviders.map((provider) => (
@@ -121,38 +75,21 @@ export function AvailableConnectionsDialog({
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-muted/30 p-2 shadow-2xs transition-transform duration-200 group-hover:scale-105">
-                    <ProviderIcon
-                      provider={provider.provider}
-                      iconUrl={provider.iconUrl}
-                      className="size-6"
-                    />
+                    <ProviderIcon provider={provider.provider} iconUrl={provider.iconUrl} className="size-6" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <h4 className="truncate text-xs font-bold text-foreground">
-                        {provider.name}
-                      </h4>
-                      <Badge
-                        variant="secondary"
-                        className="h-4 rounded-md px-1.5 text-[9px] font-semibold text-muted-foreground capitalize"
-                      >
+                      <h4 className="truncate text-xs font-bold text-foreground">{provider.name}</h4>
+                      <Badge variant="secondary" className="h-4 rounded-md px-1.5 text-[9px] font-semibold text-muted-foreground capitalize">
                         {provider.category.toLowerCase()}
                       </Badge>
                       {provider.websiteUrl && (
-                        <a
-                          href={provider.websiteUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-muted-foreground/60 transition-colors hover:text-muted-foreground"
-                          title="Visit website"
-                        >
+                        <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="text-muted-foreground/60 transition-colors hover:text-muted-foreground" title="Visit website">
                           <IconExternalLink className="size-3" />
                         </a>
                       )}
                     </div>
-                    <p className="line-clamp-1 text-[11px] text-muted-foreground">
-                      {provider.description}
-                    </p>
+                    <p className="line-clamp-1 text-[11px] text-muted-foreground">{provider.description}</p>
                   </div>
                 </div>
 

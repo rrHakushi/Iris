@@ -59,11 +59,7 @@ export class Command {
     this.logger = createLogger(this.name)
   }
 
-  public async autoComplete(
-    interaction: Discord.AutocompleteInteraction
-  ): Promise<any> {}
+  public async autoComplete(interaction: Discord.AutocompleteInteraction): Promise<any> {}
 
-  public async slashCommandExecute(
-    interaction: Discord.ChatInputCommandInteraction
-  ): Promise<any> {}
+  public async slashCommandExecute(interaction: Discord.ChatInputCommandInteraction): Promise<any> {}
 }

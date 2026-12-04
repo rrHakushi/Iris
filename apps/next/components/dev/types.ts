@@ -45,8 +45,6 @@ export interface DiagnosticItem {
   value?: string
 }
 
-export type DevToolCorner =
-  "bottom-end" | "bottom-start" | "top-end" | "top-start"
+export type DevToolCorner = "bottom-end" | "bottom-start" | "top-end" | "top-start"
 
-export type SocialPlatformId =
-  "discord" | "twitter" | "google" | "slack" | "facebook" | "telegram"
+export type SocialPlatformId = "discord" | "twitter" | "google" | "slack" | "facebook" | "telegram"

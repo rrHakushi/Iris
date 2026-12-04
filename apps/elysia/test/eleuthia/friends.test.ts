@@ -124,47 +124,22 @@ function setupPrismaMock() {
   mockMusicList = []
 
   // Mock User
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock Friends
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friend!.count = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friend!.count = async ({ where }) => {
     return mockFriends.filter((f) => {
       if (where.userId && f.userId !== where.userId) return false
       return true
     }).length
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friend!.findMany = async ({ where, skip = 0, take = 10 }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friend!.findMany = async ({ where, skip = 0, take = 10 }) => {
     const list = mockFriends.filter((f) => {
       if (where.userId && f.userId !== where.userId) return false
-      if (where.friendId?.in && !where.friendId.in.includes(f.friendId))
-        return false
+      if (where.friendId?.in && !where.friendId.in.includes(f.friendId)) return false
       return true
     })
 
@@ -189,15 +164,7 @@ function setupPrismaMock() {
     })
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friend!.findFirst = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friend!.findFirst = async ({ where }) => {
     return (
       mockFriends.find((f) => {
         if (where.userId && f.userId !== where.userId) return false
@@ -219,19 +186,9 @@ function setupPrismaMock() {
     )
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friend!.upsert = async ({ where, create: _create }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friend!.upsert = async ({ where, create: _create }) => {
     const { userId, friendId } = where.userId_friendId
-    let existing = mockFriends.find(
-      (f) => f.userId === userId && f.friendId === friendId
-    )
+    let existing = mockFriends.find((f) => f.userId === userId && f.friendId === friendId)
     if (!existing) {
       existing = {
         id: `friend-${Date.now()}-${Math.random()}`,
@@ -247,21 +204,11 @@ function setupPrismaMock() {
     return existing
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friend!.deleteMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friend!.deleteMany = async ({ where }) => {
     let count = 0
     if (where.OR) {
       mockFriends = mockFriends.filter((f) => {
-        const matches = where.OR.some(
-          (cond) => cond.userId === f.userId && cond.friendId === f.friendId
-        )
+        const matches = where.OR.some((cond) => cond.userId === f.userId && cond.friendId === f.friendId)
         if (matches) count++
         return !matches
       })
@@ -270,50 +217,26 @@ function setupPrismaMock() {
   }
 
   // Mock Friend Requests
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friendRequest!.count = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friendRequest!.count = async ({ where }) => {
     return mockFriendRequests.filter((r) => {
       if (where.status && r.status !== where.status) return false
       if (where.senderId && r.senderId !== where.senderId) return false
       if (where.receiverId && r.receiverId !== where.receiverId) return false
       if (where.OR) {
-        const matches = where.OR.some(
-          (cond) =>
-            (cond.senderId && r.senderId === cond.senderId) ||
-            (cond.receiverId && r.receiverId === cond.receiverId)
-        )
+        const matches = where.OR.some((cond) => (cond.senderId && r.senderId === cond.senderId) || (cond.receiverId && r.receiverId === cond.receiverId))
         if (!matches) return false
       }
       return true
     }).length
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friendRequest!.findMany = async ({ where, skip = 0, take = 10 }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friendRequest!.findMany = async ({ where, skip = 0, take = 10 }) => {
     const list = mockFriendRequests.filter((r) => {
       if (where.status && r.status !== where.status) return false
       if (where.senderId && r.senderId !== where.senderId) return false
       if (where.receiverId && r.receiverId !== where.receiverId) return false
       if (where.OR) {
-        const matches = where.OR.some(
-          (cond) =>
-            (cond.senderId && r.senderId === cond.senderId) ||
-            (cond.receiverId && r.receiverId === cond.receiverId)
-        )
+        const matches = where.OR.some((cond) => (cond.senderId && r.senderId === cond.senderId) || (cond.receiverId && r.receiverId === cond.receiverId))
         if (!matches) return false
       }
       return true
@@ -340,27 +263,11 @@ function setupPrismaMock() {
     })
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friendRequest!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friendRequest!.findUnique = async ({ where }) => {
     return mockFriendRequests.find((r) => r.id === where.id) ?? null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friendRequest!.findFirst = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friendRequest!.findFirst = async ({ where }) => {
     return (
       mockFriendRequests.find((r) => {
         if (where.senderId && r.senderId !== where.senderId) return false
@@ -371,15 +278,7 @@ function setupPrismaMock() {
     )
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friendRequest!.create = async ({ data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friendRequest!.create = async ({ data }) => {
     const req: MockFriendRequest = {
       id: `req-${Date.now()}-${Math.random()}`,
       senderId: data.senderId,
@@ -393,15 +292,7 @@ function setupPrismaMock() {
     return req
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).friendRequest!.delete = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).friendRequest!.delete = async ({ where }) => {
     const idx = mockFriendRequests.findIndex((r) => r.id === where.id)
     if (idx === -1) throw new Error("Request not found")
     const [deleted] = mockFriendRequests.splice(idx, 1)
@@ -409,37 +300,14 @@ function setupPrismaMock() {
   }
 
   // Mock User Blocks
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).userBlock!.findFirst = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).userBlock!.findFirst = async ({ where }) => {
     if (where.OR) {
-      return (
-        mockUserBlocks.find((b) =>
-          where.OR.some(
-            (cond) =>
-              cond.blockerId === b.blockerId && cond.blockedId === b.blockedId
-          )
-        ) ?? null
-      )
+      return mockUserBlocks.find((b) => where.OR.some((cond) => cond.blockerId === b.blockerId && cond.blockedId === b.blockedId)) ?? null
     }
     return null
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).userBlock!.findMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).userBlock!.findMany = async ({ where }) => {
     return mockUserBlocks
       .filter((b) => !where?.blockerId || b.blockerId === where.blockerId)
       .map((b) => {
@@ -464,137 +332,43 @@ function setupPrismaMock() {
   }
 
   // Mock Media List Queries
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).animeList!.findMany = async ({ where }) => {
-    return mockAnimeList
-      .filter(
-        (e) => where.userId.in.includes(e.userId) && e.mediaId === where.animeId
-      )
-      .map((e) => ({ ...e, animeId: e.mediaId }))
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).animeList!.findMany = async ({ where }) => {
+    return mockAnimeList.filter((e) => where.userId.in.includes(e.userId) && e.mediaId === where.animeId).map((e) => ({ ...e, animeId: e.mediaId }))
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mangaList!.findMany = async ({ where }) => {
-    return mockMangaList
-      .filter(
-        (e) => where.userId.in.includes(e.userId) && e.mediaId === where.mangaId
-      )
-      .map((e) => ({ ...e, mangaId: e.mediaId }))
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mangaList!.findMany = async ({ where }) => {
+    return mockMangaList.filter((e) => where.userId.in.includes(e.userId) && e.mediaId === where.mangaId).map((e) => ({ ...e, mangaId: e.mediaId }))
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).movieList!.findMany = async ({ where }) => {
-    return mockMovieList
-      .filter(
-        (e) => where.userId.in.includes(e.userId) && e.mediaId === where.movieId
-      )
-      .map((e) => ({ ...e, movieId: e.mediaId }))
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).movieList!.findMany = async ({ where }) => {
+    return mockMovieList.filter((e) => where.userId.in.includes(e.userId) && e.mediaId === where.movieId).map((e) => ({ ...e, movieId: e.mediaId }))
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).tvList!.findMany = async ({ where }) => {
-    return mockTvList
-      .filter(
-        (e) => where.userId.in.includes(e.userId) && e.mediaId === where.tvId
-      )
-      .map((e) => ({ ...e, tvId: e.mediaId }))
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).tvList!.findMany = async ({ where }) => {
+    return mockTvList.filter((e) => where.userId.in.includes(e.userId) && e.mediaId === where.tvId).map((e) => ({ ...e, tvId: e.mediaId }))
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).gameList!.findMany = async ({ where }) => {
-    return mockGameList
-      .filter(
-        (e) => where.userId.in.includes(e.userId) && e.mediaId === where.gameId
-      )
-      .map((e) => ({ ...e, gameId: e.mediaId }))
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).gameList!.findMany = async ({ where }) => {
+    return mockGameList.filter((e) => where.userId.in.includes(e.userId) && e.mediaId === where.gameId).map((e) => ({ ...e, gameId: e.mediaId }))
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).bookList!.findMany = async ({ where }) => {
-    return mockBookList
-      .filter(
-        (e) => where.userId.in.includes(e.userId) && e.mediaId === where.bookId
-      )
-      .map((e) => ({ ...e, bookId: e.mediaId }))
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).bookList!.findMany = async ({ where }) => {
+    return mockBookList.filter((e) => where.userId.in.includes(e.userId) && e.mediaId === where.bookId).map((e) => ({ ...e, bookId: e.mediaId }))
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).musicList!.findMany = async ({ where }) => {
-    return mockMusicList
-      .filter(
-        (e) => where.userId.in.includes(e.userId) && e.mediaId === where.musicId
-      )
-      .map((e) => ({ ...e, musicId: e.mediaId }))
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).musicList!.findMany = async ({ where }) => {
+    return mockMusicList.filter((e) => where.userId.in.includes(e.userId) && e.mediaId === where.musicId).map((e) => ({ ...e, musicId: e.mediaId }))
   }
 
   // Mock Activity Log
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).activityLog!.create = async ({ data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).activityLog!.create = async ({ data }) => {
     return { id: "act-new", ...data }
   }
 
   // Mock $transaction
   ;(
     prisma as unknown as {
-      $transaction: (
-        ops: Array<Promise<object | null | undefined>>
-      ) => Promise<Array<object | null | undefined>>
+      $transaction: (ops: Array<Promise<object | null | undefined>>) => Promise<Array<object | null | undefined>>
     }
   ).$transaction = async (ops) => {
     return await Promise.all(ops)
@@ -651,9 +425,7 @@ describe("Comprehensive Eleuthia Friends & Social Graph Test Suite", () => {
   // ===========================================================================
   describe("GET /eleuthia/friends", () => {
     it("fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/friends")
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/friends"))
       expect(res.status).toBe(401)
       const data = await res.json()
       expect(data.code).toBe("unauthorized")
@@ -808,9 +580,7 @@ describe("Comprehensive Eleuthia Friends & Social Graph Test Suite", () => {
     })
 
     it("fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/friends/requests")
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/friends/requests"))
       expect(res.status).toBe(401)
     })
 
@@ -831,12 +601,9 @@ describe("Comprehensive Eleuthia Friends & Social Graph Test Suite", () => {
 
     it("lists outgoing friend requests with ?type=outgoing", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/friends/requests?type=outgoing",
-          {
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/friends/requests?type=outgoing", {
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -1057,12 +824,9 @@ describe("Comprehensive Eleuthia Friends & Social Graph Test Suite", () => {
 
     it("fails (401) when unauthenticated", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/friends/requests/req-accept-me/accept",
-          {
-            method: "POST",
-          }
-        )
+        new Request("http://localhost/eleuthia/friends/requests/req-accept-me/accept", {
+          method: "POST",
+        })
       )
       expect(res.status).toBe(401)
     })
@@ -1070,13 +834,10 @@ describe("Comprehensive Eleuthia Friends & Social Graph Test Suite", () => {
     it("fails (404) when request ID does not exist or receiver does not match", async () => {
       // Bob trying to accept a request sent to Alice
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/friends/requests/req-accept-me/accept",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${bobToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/friends/requests/req-accept-me/accept", {
+          method: "POST",
+          headers: { authorization: `Bearer ${bobToken}` },
+        })
       )
       expect(res.status).toBe(404)
       const data = await res.json()
@@ -1085,13 +846,10 @@ describe("Comprehensive Eleuthia Friends & Social Graph Test Suite", () => {
 
     it("successfully accepts friend request and creates bilateral friendship", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/friends/requests/req-accept-me/accept",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/friends/requests/req-accept-me/accept", {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -1104,13 +862,10 @@ describe("Comprehensive Eleuthia Friends & Social Graph Test Suite", () => {
 
     it("successfully declines friend request", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/friends/requests/req-accept-me/decline",
-          {
-            method: "POST",
-            headers: { authorization: `Bearer ${aliceToken}` },
-          }
-        )
+        new Request("http://localhost/eleuthia/friends/requests/req-accept-me/decline", {
+          method: "POST",
+          headers: { authorization: `Bearer ${aliceToken}` },
+        })
       )
       expect(res.status).toBe(200)
       const data = await res.json()
@@ -1150,9 +905,7 @@ describe("Comprehensive Eleuthia Friends & Social Graph Test Suite", () => {
     })
 
     it("fails (401) when unauthenticated", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/eleuthia/friends/media/anime/101")
-      )
+      const res = await app.handle(new Request("http://localhost/eleuthia/friends/media/anime/101"))
       expect(res.status).toBe(401)
     })
 

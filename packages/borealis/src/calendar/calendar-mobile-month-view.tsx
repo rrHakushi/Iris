@@ -1,24 +1,13 @@
 "use client"
 
 import React, { useState, useMemo, useEffect } from "react"
-import {
-  IconCalendar,
-  IconCalendarEvent,
-  IconChevronLeft,
-  IconChevronRight,
-} from "@tabler/icons-react"
+import { IconCalendar, IconCalendarEvent, IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 import { CalendarItemCard } from "./calendar-item-card"
 import type { CalendarItem } from "./calendar-types"
-import {
-  getMonthGridDays,
-  getItemDateKey,
-  toDateKey,
-  isSameDay,
-  getMediaTypeColor,
-} from "./calendar-utils"
+import { getMonthGridDays, getItemDateKey, toDateKey, isSameDay, getMediaTypeColor } from "./calendar-utils"
 
 interface CalendarMobileMonthViewProps {
   currentDate: Date
@@ -29,31 +18,20 @@ interface CalendarMobileMonthViewProps {
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
-export function CalendarMobileMonthView({
-  currentDate,
-  items,
-  titlePreference,
-  onSelectDay,
-}: CalendarMobileMonthViewProps) {
+export function CalendarMobileMonthView({ currentDate, items, titlePreference, onSelectDay }: CalendarMobileMonthViewProps) {
   const today = useMemo(() => new Date(), [])
   const days = useMemo(() => getMonthGridDays(currentDate), [currentDate])
 
   // Initialize selectedDate to today if today is in the current month; otherwise day 1 of current month
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
-    const isCurrentMonthNow =
-      today.getFullYear() === currentDate.getFullYear() &&
-      today.getMonth() === currentDate.getMonth()
-    return isCurrentMonthNow
-      ? today
-      : new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)
+    const isCurrentMonthNow = today.getFullYear() === currentDate.getFullYear() && today.getMonth() === currentDate.getMonth()
+    return isCurrentMonthNow ? today : new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)
   })
 
   // When currentDate changes (e.g. from header month arrows), sync selectedDate to that month
   useEffect(() => {
     setSelectedDate((prev) => {
-      const isCurrentMonthNow =
-        today.getFullYear() === currentDate.getFullYear() &&
-        today.getMonth() === currentDate.getMonth()
+      const isCurrentMonthNow = today.getFullYear() === currentDate.getFullYear() && today.getMonth() === currentDate.getMonth()
 
       if (isCurrentMonthNow) return today
 
@@ -80,15 +58,9 @@ export function CalendarMobileMonthView({
 
   const selectedDateKey = useMemo(() => toDateKey(selectedDate), [selectedDate])
 
-  const selectedDayItems = useMemo(
-    () => itemsByDate.get(selectedDateKey) || [],
-    [itemsByDate, selectedDateKey]
-  )
+  const selectedDayItems = useMemo(() => itemsByDate.get(selectedDateKey) || [], [itemsByDate, selectedDateKey])
 
-  const isSelectedToday = useMemo(
-    () => isSameDay(selectedDate, today),
-    [selectedDate, today]
-  )
+  const isSelectedToday = useMemo(() => isSameDay(selectedDate, today), [selectedDate, today])
 
   const selectedFormattedDate = useMemo(() => {
     return selectedDate.toLocaleDateString(undefined, {
@@ -139,9 +111,7 @@ export function CalendarMobileMonthView({
             const hasReleases = dayItems.length > 0
 
             // Unique media types on this day for colored indicator dots
-            const uniqueTypes = Array.from(
-              new Set(dayItems.map((it) => it.mediaType))
-            ).slice(0, 3)
+            const uniqueTypes = Array.from(new Set(dayItems.map((it) => it.mediaType))).slice(0, 3)
 
             return (
               <button
@@ -161,25 +131,16 @@ export function CalendarMobileMonthView({
                 aria-label={`${day.date.toDateString()}${hasReleases ? `, ${dayItems.length} releases` : ""}`}
               >
                 {/* Day Number */}
-                <span className="text-xs leading-none">
-                  {day.date.getDate()}
-                </span>
+                <span className="text-xs leading-none">{day.date.getDate()}</span>
 
                 {/* Media Indicator Dots / Count */}
                 <div className="mt-1 flex h-1.5 items-center justify-center gap-0.5">
                   {isSelected
-                    ? hasReleases && (
-                        <span className="size-1 rounded-full bg-primary-foreground" />
-                      )
+                    ? hasReleases && <span className="size-1 rounded-full bg-primary-foreground" />
                     : hasReleases
                       ? uniqueTypes.map((type) => {
                           const color = getMediaTypeColor(type)
-                          return (
-                            <span
-                              key={type}
-                              className={cn("size-1 rounded-full", color.dot)}
-                            />
-                          )
+                          return <span key={type} className={cn("size-1 rounded-full", color.dot)} />
                         })
                       : null}
                 </div>
@@ -194,50 +155,24 @@ export function CalendarMobileMonthView({
         {/* Day Schedule Header */}
         <div className="flex items-center justify-between rounded-2xl border border-border/40 bg-card px-3.5 py-2.5 shadow-2xs">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-foreground">
-              {isSelectedToday ? "Today" : selectedFormattedDate}
-            </h3>
-            {isSelectedToday && (
-              <span className="text-xs font-normal text-muted-foreground">
-                ({selectedFormattedDate})
-              </span>
-            )}
-            <Badge
-              variant={selectedDayItems.length > 0 ? "default" : "secondary"}
-              className="h-5 px-1.5 font-mono text-[10px]"
-            >
+            <h3 className="text-sm font-bold text-foreground">{isSelectedToday ? "Today" : selectedFormattedDate}</h3>
+            {isSelectedToday && <span className="text-xs font-normal text-muted-foreground">({selectedFormattedDate})</span>}
+            <Badge variant={selectedDayItems.length > 0 ? "default" : "secondary"} className="h-5 px-1.5 font-mono text-[10px]">
               {selectedDayItems.length}
             </Badge>
           </div>
 
           <div className="flex items-center gap-1">
             {!isSelectedToday && (
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={handleJumpToToday}
-                className="h-7 gap-1 rounded-xl px-2 text-[11px] font-medium text-primary hover:bg-primary/10 hover:text-primary"
-              >
+              <Button variant="ghost" size="xs" onClick={handleJumpToToday} className="h-7 gap-1 rounded-xl px-2 text-[11px] font-medium text-primary hover:bg-primary/10 hover:text-primary">
                 <IconCalendar className="size-3" />
                 Today
               </Button>
             )}
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={handlePrevDay}
-              className="size-7 rounded-xl"
-              aria-label="Previous day"
-            >
+            <Button variant="outline" size="icon" onClick={handlePrevDay} className="size-7 rounded-xl" aria-label="Previous day">
               <IconChevronLeft className="size-3.5" />
             </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={handleNextDay}
-              className="size-7 rounded-xl"
-              aria-label="Next day"
-            >
+            <Button variant="outline" size="icon" onClick={handleNextDay} className="size-7 rounded-xl" aria-label="Next day">
               <IconChevronRight className="size-3.5" />
             </Button>
           </div>
@@ -247,12 +182,7 @@ export function CalendarMobileMonthView({
         {selectedDayItems.length > 0 ? (
           <div className="flex flex-col gap-2">
             {selectedDayItems.map((item) => (
-              <CalendarItemCard
-                key={item.id}
-                item={item}
-                variant="agenda"
-                titlePreference={titlePreference}
-              />
+              <CalendarItemCard key={item.id} item={item} variant="agenda" titlePreference={titlePreference} />
             ))}
           </div>
         ) : (
@@ -261,13 +191,8 @@ export function CalendarMobileMonthView({
               <IconCalendarEvent className="size-5" />
             </div>
             <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-foreground">
-                No releases on this day
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                Select a highlighted date with indicator dots above to view its
-                releases.
-              </p>
+              <p className="text-xs font-semibold text-foreground">No releases on this day</p>
+              <p className="text-[11px] text-muted-foreground">Select a highlighted date with indicator dots above to view its releases.</p>
             </div>
           </div>
         )}

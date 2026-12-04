@@ -23,14 +23,8 @@ async function decryptCachedVault(vaultKey) {
   const decryptedList = []
   for (const c of rawCiphers) {
     try {
-      const title = await IrisCrypto.decryptVaultData(
-        c.encryptedTitle,
-        vaultKey
-      )
-      const data = await IrisCrypto.decryptVaultObject(
-        c.encryptedData,
-        vaultKey
-      )
+      const title = await IrisCrypto.decryptVaultData(c.encryptedTitle, vaultKey)
+      const data = await IrisCrypto.decryptVaultObject(c.encryptedData, vaultKey)
       decryptedList.push({
         id: c.id,
         type: c.type,
@@ -97,14 +91,8 @@ async function syncVault(options = {}) {
     const decryptedList = []
     for (const c of rawCiphers) {
       try {
-        const title = await IrisCrypto.decryptVaultData(
-          c.encryptedTitle,
-          inMemoryVaultKey
-        )
-        const data = await IrisCrypto.decryptVaultObject(
-          c.encryptedData,
-          inMemoryVaultKey
-        )
+        const title = await IrisCrypto.decryptVaultData(c.encryptedTitle, inMemoryVaultKey)
+        const data = await IrisCrypto.decryptVaultObject(c.encryptedData, inMemoryVaultKey)
         decryptedList.push({
           id: c.id,
           type: c.type,
@@ -140,14 +128,8 @@ async function syncVault(options = {}) {
         const decryptedList = []
         for (const c of rawCiphers) {
           try {
-            const title = await IrisCrypto.decryptVaultData(
-              c.encryptedTitle,
-              inMemoryVaultKey
-            )
-            const data = await IrisCrypto.decryptVaultObject(
-              c.encryptedData,
-              inMemoryVaultKey
-            )
+            const title = await IrisCrypto.decryptVaultData(c.encryptedTitle, inMemoryVaultKey)
+            const data = await IrisCrypto.decryptVaultObject(c.encryptedData, inMemoryVaultKey)
             decryptedList.push({
               id: c.id,
               type: c.type,
@@ -174,18 +156,13 @@ async function syncVault(options = {}) {
 async function unlockWithPassword(password) {
   const encData = await IrisApi.fetchEncryptionKeys()
   if (!encData?.publicKey || !encData?.encryptedPrivateKey) {
-    throw new Error(
-      "No encryption keys configured on this account yet. Please unlock or set up your vault on the web first."
-    )
+    throw new Error("No encryption keys configured on this account yet. Please unlock or set up your vault on the web first.")
   }
 
   // 1. Decrypt post-quantum master private key using password (scrypt + AES-256-GCM)
   let secretKeyBytes
   try {
-    secretKeyBytes = IrisCrypto.decryptPrivateKey(
-      encData.encryptedPrivateKey,
-      password
-    )
+    secretKeyBytes = IrisCrypto.decryptPrivateKey(encData.encryptedPrivateKey, password)
   } catch (err) {
     console.error("[Akaromi] Key decryption failed:", err)
     throw new Error("Incorrect account password")

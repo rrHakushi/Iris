@@ -2,29 +2,10 @@
 
 import React from "react"
 import Link from "next/link"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@workspace/ui/components/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@workspace/ui/components/card"
 import { Badge } from "@workspace/ui/components/badge"
 import Image from "next/image"
-import {
-  IconInfoCircle,
-  IconLink,
-  IconExternalLink,
-  IconUser,
-  IconSparkles,
-  IconQuote,
-  IconDeviceTv,
-  IconBook,
-  IconMovie,
-  IconDeviceGamepad,
-  IconHeadphones,
-  IconBuildingCommunity,
-} from "@tabler/icons-react"
+import { IconInfoCircle, IconLink, IconExternalLink, IconUser, IconSparkles, IconQuote, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad, IconHeadphones, IconBuildingCommunity } from "@tabler/icons-react"
 import { UserProfileComments } from "../user-profile-comments"
 import { ProviderIcon } from "@/components/navigation/settings-tabs/account/connections/icons"
 import { MarkdownRenderer } from "@/components/markdown"
@@ -37,10 +18,7 @@ export interface OverviewTabProps {
   isOwner: boolean
 }
 
-const SPOTLIGHT_CATEGORIES: Record<
-  string,
-  { label: string; icon: React.ComponentType<{ className?: string }> }
-> = {
+const SPOTLIGHT_CATEGORIES: Record<string, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
   ANIME: { label: "Anime", icon: IconDeviceTv },
   MANGA: { label: "Manga", icon: IconBook },
   MOVIE: { label: "Movie", icon: IconMovie },
@@ -54,19 +32,10 @@ const SPOTLIGHT_CATEGORIES: Record<
   CUSTOM: { label: "Spotlight", icon: IconSparkles },
 }
 
-export function OverviewTab({
-  username,
-  profile,
-  connections = [],
-  isOwner,
-}: OverviewTabProps): React.JSX.Element {
+export function OverviewTab({ username, profile, connections = [], isOwner }: OverviewTabProps): React.JSX.Element {
   const spotlight = profile.pinnedSpotlight
-  const hasSpotlight = Boolean(
-    spotlight && (spotlight.title || spotlight.customNote)
-  )
-  const categoryConfig = spotlight?.mediaType
-    ? SPOTLIGHT_CATEGORIES[spotlight.mediaType.toUpperCase()]
-    : null
+  const hasSpotlight = Boolean(spotlight && (spotlight.title || spotlight.customNote))
+  const categoryConfig = spotlight?.mediaType ? SPOTLIGHT_CATEGORIES[spotlight.mediaType.toUpperCase()] : null
   const CategoryIcon = categoryConfig?.icon || IconSparkles
 
   return (
@@ -84,15 +53,9 @@ export function OverviewTab({
 
           <CardContent>
             {profile.bio ? (
-              <MarkdownRenderer
-                content={profile.bio}
-                size="xs"
-                className="text-foreground"
-              />
+              <MarkdownRenderer content={profile.bio} size="xs" className="text-foreground" />
             ) : (
-              <div className="rounded-xl border border-dashed border-border/60 py-8 text-center text-xs text-muted-foreground">
-                @{username} has not written a bio yet.
-              </div>
+              <div className="rounded-xl border border-dashed border-border/60 py-8 text-center text-xs text-muted-foreground">@{username} has not written a bio yet.</div>
             )}
           </CardContent>
         </Card>
@@ -113,29 +76,14 @@ export function OverviewTab({
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                 {spotlight.imageUrl && (
                   <div className="relative aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-xl border border-border/50 bg-muted/40 shadow-sm sm:w-28">
-                    <Image
-                      src={spotlight.imageUrl}
-                      alt={spotlight.title || "Spotlight artwork"}
-                      fill
-                      sizes="(max-width: 640px) 96px, 112px"
-                      className="object-cover transition-transform duration-300 hover:scale-105"
-                      unoptimized
-                    />
+                    <Image src={spotlight.imageUrl} alt={spotlight.title || "Spotlight artwork"} fill sizes="(max-width: 640px) 96px, 112px" className="object-cover transition-transform duration-300 hover:scale-105" unoptimized />
                   </div>
                 )}
 
                 <div className="flex min-w-0 flex-1 flex-col justify-between space-y-2.5">
                   <div className="space-y-1">
-                    {spotlight.title && (
-                      <h4 className="truncate text-base font-bold text-foreground sm:text-lg">
-                        {spotlight.title}
-                      </h4>
-                    )}
-                    {spotlight.subtitle && (
-                      <p className="truncate text-xs font-medium text-muted-foreground">
-                        {spotlight.subtitle}
-                      </p>
-                    )}
+                    {spotlight.title && <h4 className="truncate text-base font-bold text-foreground sm:text-lg">{spotlight.title}</h4>}
+                    {spotlight.subtitle && <p className="truncate text-xs font-medium text-muted-foreground">{spotlight.subtitle}</p>}
                   </div>
 
                   {spotlight.customNote && (
@@ -175,11 +123,7 @@ export function OverviewTab({
         )}
 
         {/* 3. Comments (4 per page with pagination) under Bio and Spotlight */}
-        <UserProfileComments
-          username={username}
-          isOwner={isOwner}
-          pageSize={4}
-        />
+        <UserProfileComments username={username} isOwner={isOwner} pageSize={4} />
       </div>
 
       {/* Right Column (4 cols): Connections next to Bio */}
@@ -194,35 +138,20 @@ export function OverviewTab({
 
           <CardContent className="space-y-2.5">
             {connections.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border/60 py-6 text-center text-xs text-muted-foreground">
-                No connected services.
-              </div>
+              <div className="rounded-xl border border-dashed border-border/60 py-6 text-center text-xs text-muted-foreground">No connected services.</div>
             ) : (
               connections.map((conn) => (
-                <div
-                  key={conn.id}
-                  className="flex items-center justify-between rounded-xl border border-border/50 bg-muted/30 p-2.5 shadow-2xs"
-                >
+                <div key={conn.id} className="flex items-center justify-between rounded-xl border border-border/50 bg-muted/30 p-2.5 shadow-2xs">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-card p-1 shadow-2xs">
-                      <ProviderIcon
-                        provider={conn.provider}
-                        iconUrl={conn.iconUrl}
-                        className="size-5"
-                      />
+                      <ProviderIcon provider={conn.provider} iconUrl={conn.iconUrl} className="size-5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="truncate text-xs font-bold text-foreground capitalize">
-                          {conn.provider.toLowerCase()}
-                        </span>
-                        <Badge className="h-3.5 border-emerald-500/30 bg-emerald-500/10 px-1 text-[8px] font-bold text-emerald-400">
-                          Linked
-                        </Badge>
+                        <span className="truncate text-xs font-bold text-foreground capitalize">{conn.provider.toLowerCase()}</span>
+                        <Badge className="h-3.5 border-emerald-500/30 bg-emerald-500/10 px-1 text-[8px] font-bold text-emerald-400">Linked</Badge>
                       </div>
-                      <span className="block truncate text-[10px] text-muted-foreground">
-                        {conn.displayName || "Account"}
-                      </span>
+                      <span className="block truncate text-[10px] text-muted-foreground">{conn.displayName || "Account"}</span>
                     </div>
                   </div>
 

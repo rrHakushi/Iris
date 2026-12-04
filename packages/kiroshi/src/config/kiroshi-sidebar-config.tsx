@@ -2,21 +2,10 @@
 
 import React, { useMemo } from "react"
 import type { SidebarConfig } from "@/types/sidebar-config"
-import {
-  IconSearch,
-  IconHistory,
-  IconSparkles,
-  IconWorld,
-  IconPhoto,
-  IconNews,
-  IconVideo,
-} from "@tabler/icons-react"
+import { IconSearch, IconHistory, IconSparkles, IconWorld, IconPhoto, IconNews, IconVideo } from "@tabler/icons-react"
 import type { Session } from "@/context/session-context"
 
-export function getKiroshiSidebarConfig(
-  session: Session | null,
-  t?: (key: string) => string
-): SidebarConfig {
+export function getKiroshiSidebarConfig(session: Session | null, t?: (key: string) => string): SidebarConfig {
   const tr = (key: string, fallback: string) => {
     if (!t) return fallback
     try {
@@ -130,9 +119,7 @@ export function getKiroshiSidebarConfig(
   ]
 }
 
-export function useKiroshiSidebarConfig(
-  session: Session | null
-): SidebarConfig {
+export function useKiroshiSidebarConfig(session: Session | null): SidebarConfig {
   return useMemo(() => getKiroshiSidebarConfig(session), [session])
 }
 

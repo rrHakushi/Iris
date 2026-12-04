@@ -18,8 +18,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get anime catalog",
-        description:
-          "Retrieves paginated anime catalog with cursor or page, supporting comprehensive multi-field filtering.",
+        description: "Retrieves paginated anime catalog with cursor or page, supporting comprehensive multi-field filtering.",
         tags: ["Borealis - Anime"],
       },
     },
@@ -36,8 +35,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get anime catalog filters",
-        description:
-          "Returns available filter facets and value counts for anime catalog.",
+        description: "Returns available filter facets and value counts for anime catalog.",
         tags: ["Borealis - Anime"],
       },
     },
@@ -57,8 +55,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Get anime overview",
-        description:
-          "Retrieves complete metadata overview for an anime item by ID.",
+        description: "Retrieves complete metadata overview for an anime item by ID.",
         tags: ["Borealis - Anime"],
       },
     },
@@ -79,8 +76,7 @@ const routes1 = new Elysia()
       },
       detail: {
         summary: "Refresh anime metadata",
-        description:
-          "Enqueues background metadata refresh from external sources.",
+        description: "Enqueues background metadata refresh from external sources.",
         tags: ["Borealis - Anime"],
       },
     },
@@ -105,8 +101,7 @@ const routes2 = new Elysia()
       },
       detail: {
         summary: "Get similar anime",
-        description:
-          "Retrieves algorithmic similarity recommendations (default 24 items).",
+        description: "Retrieves algorithmic similarity recommendations (default 24 items).",
         tags: ["Borealis - Anime"],
       },
     },
@@ -126,8 +121,7 @@ const routes2 = new Elysia()
       },
       detail: {
         summary: "Get anime relations",
-        description:
-          "Retrieves cross-media relations and franchise connections.",
+        description: "Retrieves cross-media relations and franchise connections.",
         tags: ["Borealis - Anime"],
       },
     },
@@ -230,8 +224,7 @@ const routes3 = new Elysia()
       },
       detail: {
         summary: "Get anime statistics",
-        description:
-          "Retrieves score distribution, status counts, and aggregate metrics.",
+        description: "Retrieves score distribution, status counts, and aggregate metrics.",
         tags: ["Borealis - Anime"],
       },
     },
@@ -251,8 +244,7 @@ const routes3 = new Elysia()
       },
       detail: {
         summary: "Get friends tracking anime",
-        description:
-          "Retrieves friends tracking status and standardized primary/secondary progress.",
+        description: "Retrieves friends tracking status and standardized primary/secondary progress.",
         tags: ["Borealis - Anime"],
       },
     },
@@ -277,8 +269,7 @@ const routes4 = new Elysia()
       },
       detail: {
         summary: "Get public people tracking anime",
-        description:
-          "Retrieves paginated public user list entries for this anime item.",
+        description: "Retrieves paginated public user list entries for this anime item.",
         tags: ["Borealis - Anime"],
       },
     },
@@ -307,10 +298,6 @@ const routes4 = new Elysia()
     }
   )
 
-export const borealisAnime = new Elysia({ prefix: "/borealis/anime" })
-  .use(routes1)
-  .use(routes2)
-  .use(routes3)
-  .use(routes4)
+export const borealisAnime = new Elysia({ prefix: "/borealis/anime" }).use(routes1).use(routes2).use(routes3).use(routes4)
 
 export default borealisAnime

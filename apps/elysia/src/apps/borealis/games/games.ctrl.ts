@@ -19,8 +19,7 @@ const coreRoutes = new Elysia()
       },
       detail: {
         summary: "Get game catalog",
-        description:
-          "Retrieves paginated game catalog with cursor or page, supporting comprehensive multi-field filtering.",
+        description: "Retrieves paginated game catalog with cursor or page, supporting comprehensive multi-field filtering.",
         tags: ["Borealis - Games"],
       },
     },
@@ -37,8 +36,7 @@ const coreRoutes = new Elysia()
       },
       detail: {
         summary: "Get game catalog filters",
-        description:
-          "Returns available filter facets and value counts for game catalog.",
+        description: "Returns available filter facets and value counts for game catalog.",
         tags: ["Borealis - Games"],
       },
     },
@@ -79,8 +77,7 @@ const coreRoutes = new Elysia()
       },
       detail: {
         summary: "Refresh game metadata",
-        description:
-          "Enqueues background metadata refresh from external sources.",
+        description: "Enqueues background metadata refresh from external sources.",
         tags: ["Borealis - Games"],
       },
     },
@@ -102,8 +99,7 @@ const coreRoutes = new Elysia()
       },
       detail: {
         summary: "Get similar games",
-        description:
-          "Retrieves algorithmic similarity recommendations (default 24 items).",
+        description: "Retrieves algorithmic similarity recommendations (default 24 items).",
         tags: ["Borealis - Games"],
       },
     },
@@ -146,8 +142,7 @@ const metaRoutes = new Elysia()
       },
       detail: {
         summary: "Get game staff",
-        description:
-          "Retrieves developer, publisher, and design staff credits.",
+        description: "Retrieves developer, publisher, and design staff credits.",
         tags: ["Borealis - Games"],
       },
     },
@@ -187,8 +182,7 @@ const metaRoutes = new Elysia()
       },
       detail: {
         summary: "Get game statistics",
-        description:
-          "Retrieves score distribution, status counts, and aggregate metrics.",
+        description: "Retrieves score distribution, status counts, and aggregate metrics.",
         tags: ["Borealis - Games"],
       },
     },
@@ -211,8 +205,7 @@ const communityRoutes = new Elysia()
       },
       detail: {
         summary: "Get friends tracking game",
-        description:
-          "Retrieves friends tracking status and standardized primary progress (hours/completion).",
+        description: "Retrieves friends tracking status and standardized primary progress (hours/completion).",
         tags: ["Borealis - Games"],
       },
     },
@@ -234,8 +227,7 @@ const communityRoutes = new Elysia()
       },
       detail: {
         summary: "Get public people tracking game",
-        description:
-          "Retrieves paginated public user list entries for this game item.",
+        description: "Retrieves paginated public user list entries for this game item.",
         tags: ["Borealis - Games"],
       },
     },
@@ -264,9 +256,6 @@ const communityRoutes = new Elysia()
     }
   )
 
-export const borealisGames = new Elysia({ prefix: "/borealis/games" })
-  .use(coreRoutes)
-  .use(metaRoutes)
-  .use(communityRoutes)
+export const borealisGames = new Elysia({ prefix: "/borealis/games" }).use(coreRoutes).use(metaRoutes).use(communityRoutes)
 
 export default borealisGames

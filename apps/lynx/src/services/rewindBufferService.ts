@@ -66,29 +66,16 @@ class RewindBufferService {
       isSolo: boolean
     }
   >()
-  private activePresenceSessions = new Map<
-    string,
-    { status: string; changedAt: Date }
-  >()
-  private activeGameSessions = new Map<
-    string,
-    { gameName: string; startedAt: Date }
-  >()
-  private activeSpotifySessions = new Map<
-    string,
-    { track: string; artist: string; startedAt: Date }
-  >()
+  private activePresenceSessions = new Map<string, { status: string; changedAt: Date }>()
+  private activeGameSessions = new Map<string, { gameName: string; startedAt: Date }>()
+  private activeSpotifySessions = new Map<string, { track: string; artist: string; startedAt: Date }>()
 
   public isTrackingDisabled(): boolean {
     const val = process.env.LYNX_DISABLE_TRACKING
     return val === "true" || val === "1"
   }
 
-  private getOrCreateDelta(
-    guildId: string,
-    userId: string,
-    year: number = new Date().getFullYear()
-  ): UserStatDelta {
+  private getOrCreateDelta(guildId: string, userId: string, year: number = new Date().getFullYear()): UserStatDelta {
     const key = `${guildId}:${userId}:${year}`
     let delta = this.buffer.get(key)
     if (!delta) {
@@ -172,8 +159,7 @@ class RewindBufferService {
     delta.messagesSent += 1
     delta.totalCharCount += BigInt(params.content.length)
 
-    if (params.attachmentsCount)
-      delta.attachmentsSent += params.attachmentsCount
+    if (params.attachmentsCount) delta.attachmentsSent += params.attachmentsCount
     if (params.mediaCount) delta.mediaCount += params.mediaCount
     if (params.stickersCount) delta.stickersSent += params.stickersCount
     if (params.gifsCount) delta.gifsSent += params.gifsCount
@@ -182,8 +168,7 @@ class RewindBufferService {
     const words = params.content.trim().split(/\s+/).filter(Boolean).length
     delta.totalWordCount += BigInt(words)
 
-    delta.activeChannelCounts[params.channelId] =
-      (delta.activeChannelCounts[params.channelId] || 0) + 1
+    delta.activeChannelCounts[params.channelId] = (delta.activeChannelCounts[params.channelId] || 0) + 1
     delta.hourlyCounts[hour] = (delta.hourlyCounts[hour] || 0) + 1
     delta.dailyCounts[day] = (delta.dailyCounts[day] || 0) + 1
     delta.mentionsSent += params.mentionsCount
@@ -217,12 +202,7 @@ class RewindBufferService {
     delta.messagesDeleted += 1
   }
 
-  public recordReaction(
-    guildId: string,
-    reactorUserId: string,
-    authorUserId?: string,
-    emoji?: string
-  ) {
+  public recordReaction(guildId: string, reactorUserId: string, authorUserId?: string, emoji?: string) {
     if (this.isTrackingDisabled()) return
     const now = new Date()
     const year = now.getFullYear()
@@ -230,42 +210,31 @@ class RewindBufferService {
     this.recordActiveDate(reactorDelta, now)
     reactorDelta.reactionsAdded += 1
     if (emoji) {
-      reactorDelta.reactionEmojiCounts[emoji] =
-        (reactorDelta.reactionEmojiCounts[emoji] || 0) + 1
+      reactorDelta.reactionEmojiCounts[emoji] = (reactorDelta.reactionEmojiCounts[emoji] || 0) + 1
     }
 
     if (authorUserId && authorUserId !== reactorUserId) {
       const authorDelta = this.getOrCreateDelta(guildId, authorUserId, year)
       authorDelta.reactionsReceived += 1
       if (emoji) {
-        authorDelta.reactionEmojiReceivedCounts[emoji] =
-          (authorDelta.reactionEmojiReceivedCounts[emoji] || 0) + 1
+        authorDelta.reactionEmojiReceivedCounts[emoji] = (authorDelta.reactionEmojiReceivedCounts[emoji] || 0) + 1
       }
     }
   }
 
-  public recordMentionReceived(
-    guildId: string,
-    mentionedUserId: string,
-    count: number = 1
-  ) {
+  public recordMentionReceived(guildId: string, mentionedUserId: string, count: number = 1) {
     if (this.isTrackingDisabled()) return
     const delta = this.getOrCreateDelta(guildId, mentionedUserId)
     delta.mentionsReceived += count
   }
 
-  public recordCommandUsage(
-    guildId: string,
-    userId: string,
-    commandName: string
-  ) {
+  public recordCommandUsage(guildId: string, userId: string, commandName: string) {
     if (this.isTrackingDisabled()) return
     const now = new Date()
     const delta = this.getOrCreateDelta(guildId, userId, now.getFullYear())
     this.recordActiveDate(delta, now)
     delta.commandsUsed += 1
-    delta.commandCounts[commandName] =
-      (delta.commandCounts[commandName] || 0) + 1
+    delta.commandCounts[commandName] = (delta.commandCounts[commandName] || 0) + 1
   }
 
   public handleVoiceJoin(
@@ -322,16 +291,9 @@ class RewindBufferService {
     }
 
     const now = new Date()
-    const elapsedSeconds = Math.max(
-      0,
-      Math.floor((now.getTime() - session.stateUpdatedAt.getTime()) / 1000)
-    )
+    const elapsedSeconds = Math.max(0, Math.floor((now.getTime() - session.stateUpdatedAt.getTime()) / 1000))
     if (elapsedSeconds > 0) {
-      const delta = this.getOrCreateDelta(
-        guildId,
-        userId,
-        session.stateUpdatedAt.getFullYear()
-      )
+      const delta = this.getOrCreateDelta(guildId, userId, session.stateUpdatedAt.getFullYear())
       if (session.isStreaming) delta.streamingSeconds += elapsedSeconds
       if (session.isCamera) delta.cameraSeconds += elapsedSeconds
       if (session.isMuted) delta.mutedSeconds += elapsedSeconds
@@ -354,16 +316,9 @@ class RewindBufferService {
     if (!session || session.isSolo === isSolo) return
 
     const now = new Date()
-    const elapsedSeconds = Math.max(
-      0,
-      Math.floor((now.getTime() - session.stateUpdatedAt.getTime()) / 1000)
-    )
+    const elapsedSeconds = Math.max(0, Math.floor((now.getTime() - session.stateUpdatedAt.getTime()) / 1000))
     if (elapsedSeconds > 0) {
-      const delta = this.getOrCreateDelta(
-        guildId,
-        userId,
-        session.stateUpdatedAt.getFullYear()
-      )
+      const delta = this.getOrCreateDelta(guildId, userId, session.stateUpdatedAt.getFullYear())
       if (session.isStreaming) delta.streamingSeconds += elapsedSeconds
       if (session.isCamera) delta.cameraSeconds += elapsedSeconds
       if (session.isMuted) delta.mutedSeconds += elapsedSeconds
@@ -375,11 +330,7 @@ class RewindBufferService {
     session.stateUpdatedAt = now
   }
 
-  public handleVoiceLeave(
-    guildId: string,
-    userId: string,
-    otherMembersInVc: string[] = []
-  ) {
+  public handleVoiceLeave(guildId: string, userId: string, otherMembersInVc: string[] = []) {
     if (this.isTrackingDisabled()) return
     const key = `${guildId}:${userId}`
     const session = this.activeVoiceSessions.get(key)
@@ -388,14 +339,8 @@ class RewindBufferService {
     this.activeVoiceSessions.delete(key)
 
     const now = new Date()
-    const durationSeconds = Math.max(
-      0,
-      Math.floor((now.getTime() - session.joinedAt.getTime()) / 1000)
-    )
-    const stateElapsedSeconds = Math.max(
-      0,
-      Math.floor((now.getTime() - session.stateUpdatedAt.getTime()) / 1000)
-    )
+    const durationSeconds = Math.max(0, Math.floor((now.getTime() - session.joinedAt.getTime()) / 1000))
+    const stateElapsedSeconds = Math.max(0, Math.floor((now.getTime() - session.stateUpdatedAt.getTime()) / 1000))
     if (durationSeconds <= 0 && stateElapsedSeconds <= 0) return
 
     const year = session.joinedAt.getFullYear()
@@ -407,13 +352,11 @@ class RewindBufferService {
         delta.longestVcSessionSeconds = durationSeconds
       }
 
-      delta.voiceChannelSeconds[session.channelId] =
-        (delta.voiceChannelSeconds[session.channelId] || 0) + durationSeconds
+      delta.voiceChannelSeconds[session.channelId] = (delta.voiceChannelSeconds[session.channelId] || 0) + durationSeconds
 
       for (const companionId of otherMembersInVc) {
         if (companionId !== userId) {
-          delta.companionSeconds[companionId] =
-            (delta.companionSeconds[companionId] || 0) + durationSeconds
+          delta.companionSeconds[companionId] = (delta.companionSeconds[companionId] || 0) + durationSeconds
         }
       }
     }
@@ -427,27 +370,16 @@ class RewindBufferService {
     }
   }
 
-  public handlePresenceChange(
-    guildId: string,
-    userId: string,
-    newStatus: string
-  ) {
+  public handlePresenceChange(guildId: string, userId: string, newStatus: string) {
     if (this.isTrackingDisabled()) return
     const key = `${guildId}:${userId}`
     const prev = this.activePresenceSessions.get(key)
     const now = new Date()
 
     if (prev) {
-      const durSec = Math.max(
-        0,
-        Math.floor((now.getTime() - prev.changedAt.getTime()) / 1000)
-      )
+      const durSec = Math.max(0, Math.floor((now.getTime() - prev.changedAt.getTime()) / 1000))
       if (durSec > 0) {
-        const delta = this.getOrCreateDelta(
-          guildId,
-          userId,
-          prev.changedAt.getFullYear()
-        )
+        const delta = this.getOrCreateDelta(guildId, userId, prev.changedAt.getFullYear())
         if (prev.status === "online") delta.onlineSeconds += durSec
         else if (prev.status === "idle") delta.idleSeconds += durSec
         else if (prev.status === "dnd") delta.dndSeconds += durSec
@@ -466,54 +398,31 @@ class RewindBufferService {
     delta.invitesCount += 1
   }
 
-  public recordModerationAction(
-    guildId: string,
-    moderatorUserId: string,
-    isClear: boolean = false
-  ) {
+  public recordModerationAction(guildId: string, moderatorUserId: string, isClear: boolean = false) {
     if (this.isTrackingDisabled()) return
     const delta = this.getOrCreateDelta(guildId, moderatorUserId)
     if (isClear) delta.messagesClearedCount += 1
     else delta.moderationActionsCount += 1
   }
 
-  public recordCustomStatus(
-    guildId: string,
-    userId: string,
-    statusText: string
-  ) {
+  public recordCustomStatus(guildId: string, userId: string, statusText: string) {
     if (this.isTrackingDisabled() || !statusText.trim()) return
     const delta = this.getOrCreateDelta(guildId, userId)
-    delta.customStatuses[statusText] =
-      (delta.customStatuses[statusText] || 0) + 1
+    delta.customStatuses[statusText] = (delta.customStatuses[statusText] || 0) + 1
   }
 
-  public recordGameActivity(
-    guildId: string,
-    userId: string,
-    gameName: string,
-    durationSec: number
-  ) {
+  public recordGameActivity(guildId: string, userId: string, gameName: string, durationSec: number) {
     if (this.isTrackingDisabled() || durationSec <= 0) return
     const delta = this.getOrCreateDelta(guildId, userId)
-    delta.gameSeconds[gameName] =
-      (delta.gameSeconds[gameName] || 0) + durationSec
+    delta.gameSeconds[gameName] = (delta.gameSeconds[gameName] || 0) + durationSec
   }
 
-  public recordSpotifyActivity(
-    guildId: string,
-    userId: string,
-    track: string,
-    artist: string,
-    durationSec: number
-  ) {
+  public recordSpotifyActivity(guildId: string, userId: string, track: string, artist: string, durationSec: number) {
     if (this.isTrackingDisabled() || durationSec <= 0) return
     const delta = this.getOrCreateDelta(guildId, userId)
     delta.spotifySeconds += durationSec
-    if (track)
-      delta.spotifyTracks[track] = (delta.spotifyTracks[track] || 0) + 1
-    if (artist)
-      delta.spotifyArtists[artist] = (delta.spotifyArtists[artist] || 0) + 1
+    if (track) delta.spotifyTracks[track] = (delta.spotifyTracks[track] || 0) + 1
+    if (artist) delta.spotifyArtists[artist] = (delta.spotifyArtists[artist] || 0) + 1
   }
 
   public recordBoost(guildId: string, userId: string, boostSec: number) {
@@ -542,53 +451,29 @@ class RewindBufferService {
         }).first()
 
         // Merge maps
-        const mergedHourly: Record<string, number> =
-          existing?.hourlyActivity &&
-          typeof existing.hourlyActivity === "object"
-            ? (existing.hourlyActivity as Record<string, number>)
-            : {}
+        const mergedHourly: Record<string, number> = existing?.hourlyActivity && typeof existing.hourlyActivity === "object" ? (existing.hourlyActivity as Record<string, number>) : {}
         for (const [h, count] of Object.entries(delta.hourlyCounts)) {
           mergedHourly[h] = (mergedHourly[h] || 0) + count
         }
 
-        const mergedDaily: Record<string, number> =
-          existing?.dailyActivity && typeof existing.dailyActivity === "object"
-            ? (existing.dailyActivity as Record<string, number>)
-            : {}
+        const mergedDaily: Record<string, number> = existing?.dailyActivity && typeof existing.dailyActivity === "object" ? (existing.dailyActivity as Record<string, number>) : {}
         for (const [d, count] of Object.entries(delta.dailyCounts)) {
           mergedDaily[d] = (mergedDaily[d] || 0) + count
         }
 
-        const mergedEmojis: Record<string, number> =
-          existing?.topEmojis && typeof existing.topEmojis === "object"
-            ? (existing.topEmojis as Record<string, number>)
-            : {}
+        const mergedEmojis: Record<string, number> = existing?.topEmojis && typeof existing.topEmojis === "object" ? (existing.topEmojis as Record<string, number>) : {}
         for (const [emoji, count] of Object.entries(delta.emojiCounts)) {
           mergedEmojis[emoji] = (mergedEmojis[emoji] || 0) + count
         }
 
-        const mergedReactionEmojis: Record<string, number> =
-          existing?.topReactionEmojis &&
-          typeof existing.topReactionEmojis === "object"
-            ? (existing.topReactionEmojis as Record<string, number>)
-            : {}
-        for (const [emoji, count] of Object.entries(
-          delta.reactionEmojiCounts
-        )) {
-          mergedReactionEmojis[emoji] =
-            (mergedReactionEmojis[emoji] || 0) + count
+        const mergedReactionEmojis: Record<string, number> = existing?.topReactionEmojis && typeof existing.topReactionEmojis === "object" ? (existing.topReactionEmojis as Record<string, number>) : {}
+        for (const [emoji, count] of Object.entries(delta.reactionEmojiCounts)) {
+          mergedReactionEmojis[emoji] = (mergedReactionEmojis[emoji] || 0) + count
         }
 
-        const mergedReactionEmojisReceived: Record<string, number> =
-          existing?.topReactionEmojisReceived &&
-          typeof existing.topReactionEmojisReceived === "object"
-            ? (existing.topReactionEmojisReceived as Record<string, number>)
-            : {}
-        for (const [emoji, count] of Object.entries(
-          delta.reactionEmojiReceivedCounts
-        )) {
-          mergedReactionEmojisReceived[emoji] =
-            (mergedReactionEmojisReceived[emoji] || 0) + count
+        const mergedReactionEmojisReceived: Record<string, number> = existing?.topReactionEmojisReceived && typeof existing.topReactionEmojisReceived === "object" ? (existing.topReactionEmojisReceived as Record<string, number>) : {}
+        for (const [emoji, count] of Object.entries(delta.reactionEmojiReceivedCounts)) {
+          mergedReactionEmojisReceived[emoji] = (mergedReactionEmojisReceived[emoji] || 0) + count
         }
 
         // Calculate active days & streaks
@@ -615,36 +500,22 @@ class RewindBufferService {
           lastActiveDate = dateStr
         }
 
-        const mergedGames: Record<string, number> =
-          existing?.gameActivity && typeof existing.gameActivity === "object"
-            ? (existing.gameActivity as Record<string, number>)
-            : {}
+        const mergedGames: Record<string, number> = existing?.gameActivity && typeof existing.gameActivity === "object" ? (existing.gameActivity as Record<string, number>) : {}
         for (const [g, sec] of Object.entries(delta.gameSeconds)) {
           mergedGames[g] = (mergedGames[g] || 0) + sec
         }
 
-        const mergedSpotifyTracks: Record<string, number> =
-          existing?.spotifyTracks && typeof existing.spotifyTracks === "object"
-            ? (existing.spotifyTracks as Record<string, number>)
-            : {}
+        const mergedSpotifyTracks: Record<string, number> = existing?.spotifyTracks && typeof existing.spotifyTracks === "object" ? (existing.spotifyTracks as Record<string, number>) : {}
         for (const [t, cnt] of Object.entries(delta.spotifyTracks)) {
           mergedSpotifyTracks[t] = (mergedSpotifyTracks[t] || 0) + cnt
         }
 
-        const mergedSpotifyArtists: Record<string, number> =
-          existing?.spotifyArtists &&
-          typeof existing.spotifyArtists === "object"
-            ? (existing.spotifyArtists as Record<string, number>)
-            : {}
+        const mergedSpotifyArtists: Record<string, number> = existing?.spotifyArtists && typeof existing.spotifyArtists === "object" ? (existing.spotifyArtists as Record<string, number>) : {}
         for (const [a, cnt] of Object.entries(delta.spotifyArtists)) {
           mergedSpotifyArtists[a] = (mergedSpotifyArtists[a] || 0) + cnt
         }
 
-        const mergedStatuses: Record<string, number> =
-          existing?.customStatusQuotes &&
-          typeof existing.customStatusQuotes === "object"
-            ? (existing.customStatusQuotes as Record<string, number>)
-            : {}
+        const mergedStatuses: Record<string, number> = existing?.customStatusQuotes && typeof existing.customStatusQuotes === "object" ? (existing.customStatusQuotes as Record<string, number>) : {}
         for (const [st, cnt] of Object.entries(delta.customStatuses)) {
           mergedStatuses[st] = (mergedStatuses[st] || 0) + cnt
         }
@@ -713,9 +584,7 @@ class RewindBufferService {
         let topVoiceChId: string | null = existing?.topVoiceChannelId ?? null
         if (Object.keys(delta.voiceChannelSeconds).length > 0) {
           let maxSec = 0
-          for (const [vChId, sec] of Object.entries(
-            delta.voiceChannelSeconds
-          )) {
+          for (const [vChId, sec] of Object.entries(delta.voiceChannelSeconds)) {
             if (sec > maxSec) {
               maxSec = sec
               topVoiceChId = vChId
@@ -723,13 +592,10 @@ class RewindBufferService {
           }
         }
 
-        let topCompanionId: string | null =
-          existing?.topVcCompanionUserId ?? null
+        let topCompanionId: string | null = existing?.topVcCompanionUserId ?? null
         if (Object.keys(delta.companionSeconds).length > 0) {
           let maxSec = 0
-          for (const [compUser, sec] of Object.entries(
-            delta.companionSeconds
-          )) {
+          for (const [compUser, sec] of Object.entries(delta.companionSeconds)) {
             if (sec > maxSec) {
               maxSec = sec
               topCompanionId = compUser
@@ -737,10 +603,7 @@ class RewindBufferService {
           }
         }
 
-        const longestVc = Math.max(
-          existing?.longestVcSessionSeconds ?? 0,
-          delta.longestVcSessionSeconds
-        )
+        const longestVc = Math.max(existing?.longestVcSessionSeconds ?? 0, delta.longestVcSessionSeconds)
 
         const sharedFields = {
           longestVcSessionSeconds: longestVc,
@@ -777,19 +640,14 @@ class RewindBufferService {
             messagesSent: existing.messagesSent + delta.messagesSent,
             messagesEdited: existing.messagesEdited + delta.messagesEdited,
             messagesDeleted: existing.messagesDeleted + delta.messagesDeleted,
-            totalWordCount:
-              BigInt(existing.totalWordCount) + delta.totalWordCount,
-            totalCharCount:
-              BigInt(existing.totalCharCount) + delta.totalCharCount,
+            totalWordCount: BigInt(existing.totalWordCount) + delta.totalWordCount,
+            totalCharCount: BigInt(existing.totalCharCount) + delta.totalCharCount,
             commandsUsed: existing.commandsUsed + delta.commandsUsed,
-            totalVoiceSeconds:
-              existing.totalVoiceSeconds + delta.totalVoiceSeconds,
+            totalVoiceSeconds: existing.totalVoiceSeconds + delta.totalVoiceSeconds,
             reactionsAdded: existing.reactionsAdded + delta.reactionsAdded,
-            reactionsReceived:
-              existing.reactionsReceived + delta.reactionsReceived,
+            reactionsReceived: existing.reactionsReceived + delta.reactionsReceived,
             mentionsSent: existing.mentionsSent + delta.mentionsSent,
-            mentionsReceived:
-              existing.mentionsReceived + delta.mentionsReceived,
+            mentionsReceived: existing.mentionsReceived + delta.mentionsReceived,
             attachmentsSent: existing.attachmentsSent + delta.attachmentsSent,
             mediaCount: existing.mediaCount + delta.mediaCount,
             stickersSent: existing.stickersSent + delta.stickersSent,
@@ -797,8 +655,7 @@ class RewindBufferService {
             linksShared: existing.linksShared + delta.linksShared,
             vcJoinsCount: existing.vcJoinsCount + delta.vcJoinsCount,
             soloVcSeconds: existing.soloVcSeconds + delta.soloVcSeconds,
-            streamingSeconds:
-              existing.streamingSeconds + delta.streamingSeconds,
+            streamingSeconds: existing.streamingSeconds + delta.streamingSeconds,
             cameraSeconds: existing.cameraSeconds + delta.cameraSeconds,
             mutedSeconds: existing.mutedSeconds + delta.mutedSeconds,
             deafenedSeconds: existing.deafenedSeconds + delta.deafenedSeconds,
@@ -806,10 +663,8 @@ class RewindBufferService {
             idleSeconds: existing.idleSeconds + delta.idleSeconds,
             dndSeconds: existing.dndSeconds + delta.dndSeconds,
             invitesCount: existing.invitesCount + delta.invitesCount,
-            messagesClearedCount:
-              existing.messagesClearedCount + delta.messagesClearedCount,
-            moderationActionsCount:
-              existing.moderationActionsCount + delta.moderationActionsCount,
+            messagesClearedCount: existing.messagesClearedCount + delta.messagesClearedCount,
+            moderationActionsCount: existing.moderationActionsCount + delta.moderationActionsCount,
             spotifySeconds: existing.spotifySeconds + delta.spotifySeconds,
             boostingSeconds: existing.boostingSeconds + delta.boostingSeconds,
           })
@@ -875,10 +730,7 @@ class RewindBufferService {
           }
         }
       } catch (err) {
-        console.error(
-          `[RewindBuffer] Failed to flush stats for key ${key}:`,
-          err
-        )
+        console.error(`[RewindBuffer] Failed to flush stats for key ${key}:`, err)
       }
     }
   }

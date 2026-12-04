@@ -12,9 +12,7 @@ export class CommandHandler extends Handler {
 
   public async loadCommands() {
     const glob = new Bun.Glob("src/commands/**/*.{js,ts}")
-    const files = Array.from(glob.scanSync({ cwd: process.cwd() })).map(
-      (filepath) => path.resolve(filepath)
-    )
+    const files = Array.from(glob.scanSync({ cwd: process.cwd() })).map((filepath) => path.resolve(filepath))
 
     await Promise.all(
       files.map(async (file: string) => {
@@ -24,9 +22,7 @@ export class CommandHandler extends Handler {
         if (isSubCommand) {
           const command: SubCommand = new CommandClass()
           if (!command.name) {
-            this.logger.error(
-              `Subcommand: ${path.basename(file)} does not have a name`
-            )
+            this.logger.error(`Subcommand: ${path.basename(file)} does not have a name`)
             return
           }
 
@@ -38,9 +34,7 @@ export class CommandHandler extends Handler {
         const command: Command = new CommandClass()
 
         if (!command.name) {
-          this.logger.error(
-            `Command: ${path.basename(file)} does not have a name`
-          )
+          this.logger.error(`Command: ${path.basename(file)} does not have a name`)
           return
         }
         // push owner and dev server just to be sure

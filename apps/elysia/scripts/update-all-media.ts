@@ -1,10 +1,6 @@
 import { prisma } from "@NamelessLiberty/db"
-import {
-  executeMediaUpdate,
-  MediaQueueManager,
-} from "../src/apps/borealis/sync/media.queue"
+import { executeMediaUpdate, MediaQueueManager } from "../src/apps/borealis/sync/media.queue"
 import type { MediaType } from "../src/apps/borealis/sync/media.queue"
-
 
 type SyncTargetKey = "books" | "games" | "tv" | "movies" | "manga" | "anime"
 
@@ -12,12 +8,7 @@ interface MediaTargetConfig {
   key: SyncTargetKey
   mediaType: MediaType
   label: string
-  fetchBatch: (
-    cursorId: number,
-    batchSize: number
-  ) => Promise<
-    Array<{ id: number; externalId: number | string | null; title: string }>
-  >
+  fetchBatch: (cursorId: number, batchSize: number) => Promise<Array<{ id: number; externalId: number | string | null; title: string }>>
 }
 
 /**
@@ -158,23 +149,15 @@ let lastProcessedId = 0
 process.on("SIGINT", () => {
   if (stopRequested) process.exit(130)
   stopRequested = true
-  console.warn(
-    `${"🛑 [Interrupt Received]"} Stopping cleanly after current item...`
-  )
+  console.warn(`${"🛑 [Interrupt Received]"} Stopping cleanly after current item...`)
 })
 
 process.on("SIGTERM", () => {
   stopRequested = true
-  console.warn(
-    `${"🛑 [SIGTERM Received]"} Stopping cleanly after current item...`
-  )
+  console.warn(`${"🛑 [SIGTERM Received]"} Stopping cleanly after current item...`)
 })
 
-async function loadAllItems(
-  target: MediaTargetConfig,
-  startAfterId: number,
-  limit: number
-) {
+async function loadAllItems(target: MediaTargetConfig, startAfterId: number, limit: number) {
   const items: Array<{
     id: number
     externalId: number | string | null
@@ -186,10 +169,7 @@ async function loadAllItems(
   while (true) {
     const remaining = limit > 0 ? limit - items.length : batchSize
     if (remaining <= 0) break
-    const batch = await target.fetchBatch(
-      cursorId,
-      Math.min(batchSize, remaining)
-    )
+    const batch = await target.fetchBatch(cursorId, Math.min(batchSize, remaining))
     if (batch.length === 0) break
     items.push(...batch)
     cursorId = batch[batch.length - 1]!.id
@@ -205,8 +185,7 @@ async function main() {
   const delayMs = parseIntArg("--delay", 0)
   const limitPerType = parseIntArg("--limit", 0)
   const startIdArg = parseIntArg("--start-id", 0)
-  const startFromArg = getArgValue("--start-from")?.toLowerCase() as
-    SyncTargetKey | undefined
+  const startFromArg = getArgValue("--start-from")?.toLowerCase() as SyncTargetKey | undefined
   const onlyArg = getArgValue("--only")
 
   let targets = [...MEDIA_TARGETS]
@@ -218,25 +197,16 @@ async function main() {
         .map((s) => s.trim().toLowerCase())
         .filter(Boolean)
     )
-    targets = targets.filter(
-      (t) => allowed.has(t.key) || allowed.has(t.mediaType.toLowerCase())
-    )
+    targets = targets.filter((t) => allowed.has(t.key) || allowed.has(t.mediaType.toLowerCase()))
     if (targets.length === 0) {
-      throw new Error(
-        `No valid media types matched --only=${onlyArg}. Valid keys: ${MEDIA_TARGETS.map((t) => t.key).join(", ")}`
-      )
+      throw new Error(`No valid media types matched --only=${onlyArg}. Valid keys: ${MEDIA_TARGETS.map((t) => t.key).join(", ")}`)
     }
   }
 
   if (startFromArg) {
-    const idx = targets.findIndex(
-      (t) =>
-        t.key === startFromArg || t.mediaType.toLowerCase() === startFromArg
-    )
+    const idx = targets.findIndex((t) => t.key === startFromArg || t.mediaType.toLowerCase() === startFromArg)
     if (idx === -1) {
-      throw new Error(
-        `Unknown --start-from=${startFromArg}. Valid keys: ${targets.map((t) => t.key).join(", ")}`
-      )
+      throw new Error(`Unknown --start-from=${startFromArg}. Valid keys: ${targets.map((t) => t.key).join(", ")}`)
     }
     targets = targets.slice(idx)
   }
@@ -270,9 +240,7 @@ async function main() {
     const startAfterId = tIdx === 0 && startIdArg > 0 ? startIdArg : 0
     const items = await loadAllItems(target, startAfterId, limitPerType)
 
-    console.info(
-      `\n${`═══ [${tIdx + 1}/${targets.length}] ${target.label.toUpperCase()} (${items.length} items) ═══`}`
-    )
+    console.info(`\n${`═══ [${tIdx + 1}/${targets.length}] ${target.label.toUpperCase()} (${items.length} items) ═══`}`)
 
     let synced = 0
     let skipped = 0
@@ -295,48 +263,32 @@ async function main() {
       if (isDryRun) {
         synced++
         if (i < 5 || i === items.length - 1) {
-          console.info(
-            `  ${progressTag} Would ${useQueue ? "enqueue" : "sync"} #${item.id} ("${item.title}", ext=${item.externalId})`
-          )
+          console.info(`  ${progressTag} Would ${useQueue ? "enqueue" : "sync"} #${item.id} ("${item.title}", ext=${item.externalId})`)
         }
         continue
       }
 
       try {
         if (useQueue) {
-          const job = await MediaQueueManager.enqueueMediaUpdate(
-            target.mediaType,
-            item.id,
-            {
-              externalId: item.externalId,
-              priority: 10 + tIdx,
-              depth: 0,
-              maxDepth: 0,
-              triggeredBy: "manual",
-              forceRefresh: true,
-              jobId: `full-update-${target.mediaType}-${item.id}-${runStamp}`,
-            }
-          )
+          const job = await MediaQueueManager.enqueueMediaUpdate(target.mediaType, item.id, {
+            externalId: item.externalId,
+            priority: 10 + tIdx,
+            depth: 0,
+            maxDepth: 0,
+            triggeredBy: "manual",
+            forceRefresh: true,
+            jobId: `full-update-${target.mediaType}-${item.id}-${runStamp}`,
+          })
           if (job) synced++
           else failed++
         } else {
-          console.info(
-            `  ${progressTag} Updating #${item.id} "${item.title}" (ext=${item.externalId})...`
-          )
-          await executeMediaUpdate(
-            target.mediaType,
-            item.id,
-            item.externalId,
-            0,
-            0
-          )
+          console.info(`  ${progressTag} Updating #${item.id} "${item.title}" (ext=${item.externalId})...`)
+          await executeMediaUpdate(target.mediaType, item.id, item.externalId, 0, 0)
           synced++
         }
       } catch (err) {
         failed++
-        console.error(
-          `  ${`❌ ${progressTag}`} Failed #${item.id} "${item.title}": ${err instanceof Error ? err.message : err}`
-        )
+        console.error(`  ${`❌ ${progressTag}`} Failed #${item.id} "${item.title}": ${err instanceof Error ? err.message : err}`)
       }
 
       if (delayMs > 0 && i < items.length - 1 && !stopRequested) {
@@ -355,15 +307,11 @@ async function main() {
       durationMs,
     })
 
-    console.info(
-      `${`✅ [${target.label} Complete]`} total=${items.length}, ${useQueue ? "enqueued" : "synced"}=${synced}, skipped(no extId)=${skipped}, failed=${failed} (${formatDuration(durationMs)})`
-    )
+    console.info(`${`✅ [${target.label} Complete]`} total=${items.length}, ${useQueue ? "enqueued" : "synced"}=${synced}, skipped(no extId)=${skipped}, failed=${failed} (${formatDuration(durationMs)})`)
   }
 
   const totalElapsed = Date.now() - startedAt
-  console.info(
-    `\n${"📊 [Full Media Update Summary]"} (${formatDuration(totalElapsed)})`
-  )
+  console.info(`\n${"📊 [Full Media Update Summary]"} (${formatDuration(totalElapsed)})`)
   for (const row of summary) {
     console.info(
       `  • ${row.label.padEnd(10)} total=${String(row.total).padStart(5)} | ok=${String(row.synced).padStart(5)} | skipped=${String(row.skipped).padStart(4)} | failed=${String(row.failed).padStart(4)} | ${formatDuration(row.durationMs)}`
@@ -371,9 +319,7 @@ async function main() {
   }
 
   if (stopRequested && lastProcessedTarget) {
-    console.warn(
-      `\n${"💡 [Resume Hint]"} To resume from where you stopped, run with: --start-from=${lastProcessedTarget} --start-id=${lastProcessedId}`
-    )
+    console.warn(`\n${"💡 [Resume Hint]"} To resume from where you stopped, run with: --start-from=${lastProcessedTarget} --start-id=${lastProcessedId}`)
   }
 
   if (useQueue) {
@@ -388,8 +334,6 @@ main()
     process.exit(0)
   })
   .catch((err) => {
-    console.error(
-      `Fatal error in update-all-media script: ${err instanceof Error ? err.message : err}`
-    )
+    console.error(`Fatal error in update-all-media script: ${err instanceof Error ? err.message : err}`)
     process.exit(1)
   })

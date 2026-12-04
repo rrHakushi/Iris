@@ -13,14 +13,8 @@ export interface ListActivityTabProps {
   isOwner?: boolean
 }
 
-export function ListActivityTab({
-  username,
-  userId,
-  mediaType,
-}: ListActivityTabProps): React.JSX.Element {
-  const [resolvedUserId, setResolvedUserId] = useState<string | undefined>(
-    userId
-  )
+export function ListActivityTab({ username, userId, mediaType }: ListActivityTabProps): React.JSX.Element {
+  const [resolvedUserId, setResolvedUserId] = useState<string | undefined>(userId)
 
   useEffect(() => {
     setResolvedUserId(userId)
@@ -43,22 +37,15 @@ export function ListActivityTab({
         }
       }
 
-      const { data, error } = await elysia.eleuthia
-        .users({ userId: targetId })
-        .activity({ category: mediaType })
-        .get({
-          query: {
-            page,
-            limit,
-          },
-        })
+      const { data, error } = await elysia.eleuthia.users({ userId: targetId }).activity({ category: mediaType }).get({
+        query: {
+          page,
+          limit,
+        },
+      })
 
       if (error || !data) {
-        throw new Error(
-          (error?.value as any)?.detail ||
-            (error?.value as any)?.message ||
-            "Failed to load list activity"
-        )
+        throw new Error((error?.value as any)?.detail || (error?.value as any)?.message || "Failed to load list activity")
       }
 
       return {

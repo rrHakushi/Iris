@@ -14,8 +14,7 @@ export const tesseractController = new Elysia({ prefix: "/tesseract" })
     "/identity",
     {
       detail: {
-        summary:
-          "Get Tesseract LAN lobby scope and optional authenticated user profile",
+        summary: "Get Tesseract LAN lobby scope and optional authenticated user profile",
         tags: ["Tesseract"],
       },
       response: {
@@ -46,11 +45,7 @@ export const tesseractController = new Elysia({ prefix: "/tesseract" })
         urls: string | string[]
         username?: string
         credential?: string
-      }> = [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" },
-        { urls: "stun:stun.cloudflare.com:3478" },
-      ]
+      }> = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }]
       const turnUrls = Bun.env.TESSERACT_TURN_URLS?.split(",")
         .map((u) => u.trim())
         .filter(Boolean)
@@ -182,8 +177,7 @@ export const tesseractController = new Elysia({ prefix: "/tesseract" })
     {
       body: TesseractModel.signalBody,
       detail: {
-        summary:
-          "Send a Tesseract signaling frame when using SSE fallback transport",
+        summary: "Send a Tesseract signaling frame when using SSE fallback transport",
         tags: ["Tesseract"],
       },
       response: {
@@ -193,10 +187,7 @@ export const tesseractController = new Elysia({ prefix: "/tesseract" })
       },
     },
     async ({ body }) => {
-      const allowed = await tesseractServ.verifySseSignalAccess(
-        body.peerId,
-        body.sseSecret
-      )
+      const allowed = await tesseractServ.verifySseSignalAccess(body.peerId, body.sseSecret)
       if (!allowed) {
         throw new Unauthorized("Invalid Tesseract peer credentials")
       }

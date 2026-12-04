@@ -46,18 +46,9 @@ export abstract class BaseBorealisMediaService extends BaseService {
   /**
    * Resolves catalog pagination parameters supporting both cursor and page/limit modes.
    */
-  protected resolveCatalogPagination(
-    query?: { cursor?: number; page?: number; limit?: number },
-    defaultLimit = BOREALIS_LIMITS.DEFAULT_LIST,
-    maxLimit = PAGINATION.MAX_LIMIT
-  ) {
+  protected resolveCatalogPagination(query?: { cursor?: number; page?: number; limit?: number }, defaultLimit = BOREALIS_LIMITS.DEFAULT_LIST, maxLimit = PAGINATION.MAX_LIMIT) {
     // Step 1: Normalize page and clamp limit
-    const { page, limit } = this.clampPagination(
-      query?.page,
-      query?.limit,
-      defaultLimit,
-      maxLimit
-    )
+    const { page, limit } = this.clampPagination(query?.page, query?.limit, defaultLimit, maxLimit)
     // Step 2: Disable offset skip when cursor pagination is active
     const skip = query?.cursor ? 0 : (page - 1) * limit
     return { page, limit, skip }
@@ -66,16 +57,9 @@ export abstract class BaseBorealisMediaService extends BaseService {
   /**
    * Builds standardized catalog pagination metadata from queried items.
    */
-  protected buildPaginationMeta<T extends { id: number }>(
-    items: T[],
-    total: number,
-    page: number,
-    limit: number,
-    hasCursor?: boolean
-  ): PaginationMeta {
+  protected buildPaginationMeta<T extends { id: number }>(items: T[], total: number, page: number, limit: number, hasCursor?: boolean): PaginationMeta {
     const totalPages = Math.max(1, Math.ceil(total / limit))
-    const nextCursor =
-      items.length === limit ? (items[items.length - 1]?.id ?? null) : null
+    const nextCursor = items.length === limit ? (items[items.length - 1]?.id ?? null) : null
     return {
       page,
       limit,
@@ -90,15 +74,11 @@ export abstract class BaseBorealisMediaService extends BaseService {
   /**
    * Resolves accepted friend user IDs for the authenticated caller.
    */
-  protected async getAcceptedFriendIds(
-    userId?: string | null
-  ): Promise<string[]> {
+  protected async getAcceptedFriendIds(userId?: string | null): Promise<string[]> {
     if (!userId) return []
 
     // Step 1: Query friendships in either direction
-    const friendships = await prisma.orm.public.Friend.where((f) =>
-      or(f.userId.eq(userId), f.friendId.eq(userId))
-    )
+    const friendships = await prisma.orm.public.Friend.where((f) => or(f.userId.eq(userId), f.friendId.eq(userId)))
       .select("userId", "friendId")
       .all()
 
@@ -109,17 +89,9 @@ export abstract class BaseBorealisMediaService extends BaseService {
   /**
    * Formats a minimal public user header (id, username, displayName, avatarUrl).
    */
-  protected formatPublicUserSummary(user: {
-    id: string
-    username: string
-    customization?: unknown
-  }) {
+  protected formatPublicUserSummary(user: { id: string; username: string; customization?: unknown }) {
     const profile = getProfileCustomization(user.customization)
-    const displayName =
-      typeof profile.displayName === "string" &&
-      profile.displayName.trim().length > 0
-        ? profile.displayName.trim()
-        : null
+    const displayName = typeof profile.displayName === "string" && profile.displayName.trim().length > 0 ? profile.displayName.trim() : null
 
     return {
       id: user.id,

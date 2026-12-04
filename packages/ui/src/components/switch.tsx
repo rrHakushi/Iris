@@ -1,11 +1,7 @@
 "use client"
 
 import { cn } from "cn"
-import {
-  composeRenderProps,
-  Switch as SwitchPrimitive,
-  type SwitchProps as SwitchPrimitiveProps,
-} from "react-aria-components"
+import { composeRenderProps, Switch as SwitchPrimitive, type SwitchProps as SwitchPrimitiveProps } from "react-aria-components"
 
 function Switch({
   className,

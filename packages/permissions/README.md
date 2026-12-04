@@ -74,10 +74,7 @@ console.log(bitfield.raw) // []
 ```typescript
 import { Controller, Get, UseGuards } from "@nestjs/common"
 import { IRISFlags } from "@NamelessLiberty/permissions"
-import {
-  RequirePermissions,
-  PermissionsGuard,
-} from "@NamelessLiberty/permissions/nestjs"
+import { RequirePermissions, PermissionsGuard } from "@NamelessLiberty/permissions/nestjs"
 
 @Controller("admin")
 @UseGuards(PermissionsGuard)

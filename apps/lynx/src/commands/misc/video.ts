@@ -1,9 +1,4 @@
-import {
-  ApplicationCommandOptionType,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  Guild,
-} from "discord.js"
+import { ApplicationCommandOptionType, ChatInputCommandInteraction, EmbedBuilder, Guild } from "discord.js"
 import fs from "fs"
 import path from "path"
 import ytdlp from "yt-dlp-exec"
@@ -78,8 +73,7 @@ interface CobaltErrorResponse {
   }
 }
 
-type CobaltResponse =
-  CobaltSuccessResponse | CobaltPickerResponse | CobaltErrorResponse
+type CobaltResponse = CobaltSuccessResponse | CobaltPickerResponse | CobaltErrorResponse
 
 interface PlatformInfo {
   name: string
@@ -108,11 +102,7 @@ function isValidHttpUrl(urlStr: string | undefined | null): boolean {
   }
 }
 
-function safeTruncate(
-  text: string | undefined | null,
-  maxLength: number,
-  fallback = ""
-): string {
+function safeTruncate(text: string | undefined | null, maxLength: number, fallback = ""): string {
   if (!text) return fallback
   const str = String(text).trim()
   if (!str) return fallback
@@ -144,12 +134,7 @@ function isYouTubeUrl(url: string): boolean {
   try {
     const parsed = new URL(url)
     const host = parsed.hostname.toLowerCase()
-    return (
-      host === "youtube.com" ||
-      host.endsWith(".youtube.com") ||
-      host === "youtu.be" ||
-      host.endsWith(".youtu.be")
-    )
+    return host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be" || host.endsWith(".youtu.be")
   } catch {
     return false
   }
@@ -206,8 +191,7 @@ async function normalizeUrl(url: string): Promise<string> {
         method: "HEAD",
         redirect: "follow",
         headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         },
       })
 
@@ -216,8 +200,7 @@ async function normalizeUrl(url: string): Promise<string> {
           method: "GET",
           redirect: "follow",
           headers: {
-            "User-Agent":
-              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
           },
         })
       }
@@ -250,12 +233,7 @@ interface TikwmResponse {
   }
 }
 
-async function tryTikwm(
-  url: string,
-  limit: number,
-  folder: string,
-  interactionId: string
-): Promise<{ info: YtdlpInfo; files: string[] } | null> {
+async function tryTikwm(url: string, limit: number, folder: string, interactionId: string): Promise<{ info: YtdlpInfo; files: string[] } | null> {
   try {
     const apiURL = `https://www.tikwm.com/api/?url=${encodeURIComponent(url)}`
     const res = await globalThis.fetch(apiURL)
@@ -292,8 +270,7 @@ async function tryTikwm(
         try {
           const imgRes = await globalThis.fetch(imgUrl, {
             headers: {
-              "User-Agent":
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
             },
           })
           if (imgRes.ok) {
@@ -324,8 +301,7 @@ async function tryTikwm(
       try {
         const videoRes = await globalThis.fetch(data.play, {
           headers: {
-            "User-Agent":
-              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
           },
         })
         if (videoRes.ok) {
@@ -353,17 +329,8 @@ async function tryTikwm(
   return null
 }
 
-async function tryCobalt(
-  url: string,
-  limit: number,
-  folder: string,
-  interactionId: string
-): Promise<{ files: string[] } | null> {
-  const apis: string[] = [
-    "https://apicobalt.mgytr.top",
-    "https://api.cobalt.blackcat.sweeux.org",
-    "https://api.cobalt.liubquanti.click",
-  ]
+async function tryCobalt(url: string, limit: number, folder: string, interactionId: string): Promise<{ files: string[] } | null> {
+  const apis: string[] = ["https://apicobalt.mgytr.top", "https://api.cobalt.blackcat.sweeux.org", "https://api.cobalt.liubquanti.click"]
 
   for (const api of apis) {
     try {
@@ -389,19 +356,13 @@ async function tryCobalt(
       const files: string[] = []
       let accumulatedSize = 0
 
-      if (
-        data.status === "tunnel" ||
-        data.status === "redirect" ||
-        data.status === "stream"
-      ) {
+      if (data.status === "tunnel" || data.status === "redirect" || data.status === "stream") {
         const mediaUrl = data.url
         if (!mediaUrl) continue
 
         const uniqueId = `${Date.now()}_${interactionId}_cobalt_single`
         const filename = data.filename || ""
-        const ext = filename.includes(".")
-          ? filename.substring(filename.lastIndexOf("."))
-          : ".jpg"
+        const ext = filename.includes(".") ? filename.substring(filename.lastIndexOf(".")) : ".jpg"
         const outputFileName = `media_${uniqueId}${ext}`
         const outputPath = path.join(folder, outputFileName)
 
@@ -419,10 +380,7 @@ async function tryCobalt(
             }
           }
         } catch (err: unknown) {
-          console.error(
-            `Failed to download single media from Cobalt API ${api}:`,
-            err
-          )
+          console.error(`Failed to download single media from Cobalt API ${api}:`, err)
         }
       } else if (data.status === "picker") {
         const pickerItems = data.picker || []
@@ -436,12 +394,7 @@ async function tryCobalt(
           if (remainingLimit <= 0) break
 
           const uniqueId = `${Date.now()}_${interactionId}_cobalt_picker_${idx}`
-          const ext =
-            item.type === "video"
-              ? ".mp4"
-              : item.type === "gif"
-                ? ".gif"
-                : ".jpg"
+          const ext = item.type === "video" ? ".mp4" : item.type === "gif" ? ".gif" : ".jpg"
           const outputFileName = `media_${uniqueId}${ext}`
           const outputPath = path.join(folder, outputFileName)
 
@@ -459,10 +412,7 @@ async function tryCobalt(
               }
             }
           } catch (err: unknown) {
-            console.error(
-              `Failed to download picker item ${idx} from Cobalt API ${api}:`,
-              err
-            )
+            console.error(`Failed to download picker item ${idx} from Cobalt API ${api}:`, err)
           }
         }
 
@@ -478,10 +428,7 @@ async function tryCobalt(
   return null
 }
 
-function estimateFormatSize(
-  format: YtdlpFormat,
-  duration: number | undefined
-): number | null {
+function estimateFormatSize(format: YtdlpFormat, duration: number | undefined): number | null {
   if (format.filesize) return format.filesize
   if (format.filesize_approx) return format.filesize_approx
   if (duration && format.tbr) {
@@ -499,10 +446,7 @@ function estimateVideoSize(info: YtdlpInfo): number | null {
   return null
 }
 
-function getChosenFormatSize(
-  item: YtdlpInfo,
-  formatId: string | null
-): number | null {
+function getChosenFormatSize(item: YtdlpInfo, formatId: string | null): number | null {
   if (!formatId) {
     return estimateVideoSize(item)
   }
@@ -539,15 +483,11 @@ function getChosenFormatSize(
   return format ? estimateFormatSize(format, duration) : null
 }
 
-async function getUrlSize(
-  url: string,
-  platformReferer?: string
-): Promise<number | null> {
+async function getUrlSize(url: string, platformReferer?: string): Promise<number | null> {
   try {
     const headers: Record<string, string> = {
       Range: "bytes=0-0",
-      "User-Agent":
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     }
     if (platformReferer) {
       headers["Referer"] = platformReferer
@@ -595,17 +535,11 @@ function selectFormat(info: YtdlpInfo, limit: number): string | null {
     return size !== null ? size : 0
   }
 
-  const combined = formats.filter(
-    (f) => f.vcodec && f.vcodec !== "none" && f.acodec && f.acodec !== "none"
-  )
+  const combined = formats.filter((f) => f.vcodec && f.vcodec !== "none" && f.acodec && f.acodec !== "none")
 
-  const videoOnly = formats.filter(
-    (f) => f.vcodec && f.vcodec !== "none" && (!f.acodec || f.acodec === "none")
-  )
+  const videoOnly = formats.filter((f) => f.vcodec && f.vcodec !== "none" && (!f.acodec || f.acodec === "none"))
 
-  const audioOnly = formats.filter(
-    (f) => (!f.vcodec || f.vcodec === "none") && f.acodec && f.acodec !== "none"
-  )
+  const audioOnly = formats.filter((f) => (!f.vcodec || f.vcodec === "none") && f.acodec && f.acodec !== "none")
 
   if (combined.length > 0) {
     combined.sort((a, b) => {
@@ -697,9 +631,7 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
     })
   }
 
-  public async slashCommandExecute(
-    interaction: ChatInputCommandInteraction
-  ): Promise<void> {
+  public async slashCommandExecute(interaction: ChatInputCommandInteraction): Promise<void> {
     const rawUrl = interaction.options.getString("url")!
     const showInfo = interaction.options.getBoolean("info") ?? true
     await interaction.deferReply()
@@ -712,9 +644,7 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
       fs.mkdirSync(folder, { recursive: true })
     } catch (dirErr: unknown) {
       this.logger.error(`Failed to create storage directory: ${dirErr}`)
-      await interaction.editReply(
-        "Could not create download directory. Check bot permissions."
-      )
+      await interaction.editReply("Could not create download directory. Check bot permissions.")
       return
     }
 
@@ -727,18 +657,10 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
         const { info: tikwmInfo, files: tikwmFiles } = tikwmResult
         const displayInfo = tikwmInfo
         const rawTitle = displayInfo.title || "Social Media Video"
-        const descriptionText = displayInfo.description
-          ? safeTruncate(displayInfo.description, 500)
-          : "No description provided."
-        const title = safeTruncate(
-          `${platform.icon} ${rawTitle}`,
-          256,
-          `${platform.icon} Social Media Video`
-        )
+        const descriptionText = displayInfo.description ? safeTruncate(displayInfo.description, 500) : "No description provided."
+        const title = safeTruncate(`${platform.icon} ${rawTitle}`, 256, `${platform.icon} Social Media Video`)
 
-        const embed = new EmbedBuilder()
-          .setColor(platform.color)
-          .setTitle(title)
+        const embed = new EmbedBuilder().setColor(platform.color).setTitle(title)
 
         if (isValidHttpUrl(url)) {
           embed.setURL(url)
@@ -746,15 +668,10 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
 
         const userAvatar = interaction.user.displayAvatarURL()
         embed
-          .setDescription(
-            `${descriptionText}\n\n🔗 [Original Video Link](${url})`
-          )
+          .setDescription(`${descriptionText}\n\n🔗 [Original Video Link](${url})`)
           .setTimestamp()
           .setFooter({
-            text: safeTruncate(
-              `Requested by ${interaction.user.username} • via ${platform.name}`,
-              2048
-            ),
+            text: safeTruncate(`Requested by ${interaction.user.username} • via ${platform.name}`, 2048),
             iconURL: isValidHttpUrl(userAvatar) ? userAvatar : undefined,
           })
 
@@ -790,21 +707,15 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
             files: attachments,
           })
         } catch (sendErr: unknown) {
-          this.logger.error(
-            `Failed to send response message via TikWM path: ${sendErr}`
-          )
-          await interaction.editReply(
-            "Failed to send the downloaded video to the channel."
-          )
+          this.logger.error(`Failed to send response message via TikWM path: ${sendErr}`)
+          await interaction.editReply("Failed to send the downloaded video to the channel.")
         } finally {
           for (const filePath of tikwmFiles) {
             if (fs.existsSync(filePath)) {
               try {
                 fs.unlinkSync(filePath)
               } catch (cleanupErr: unknown) {
-                this.logger.error(
-                  `Failed to delete temporary TikWM file ${filePath}: ${cleanupErr}`
-                )
+                this.logger.error(`Failed to delete temporary TikWM file ${filePath}: ${cleanupErr}`)
               }
             }
           }
@@ -827,9 +738,7 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
       this.logger.error(`Failed to fetch video info: ${err}`)
 
       if (isInstagramUrl(url)) {
-        this.logger.log(
-          "yt-dlp failed for Instagram, trying Cobalt API fallback..."
-        )
+        this.logger.log("yt-dlp failed for Instagram, trying Cobalt API fallback...")
         const cobaltResult = await tryCobalt(url, limit, folder, interaction.id)
         if (cobaltResult && cobaltResult.files.length > 0) {
           isInstagramCobaltFallback = true
@@ -839,24 +748,17 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
             const title = safeTruncate(`${platform.icon} Instagram Post`, 256)
             const userAvatar = interaction.user.displayAvatarURL()
 
-            const embed = new EmbedBuilder()
-              .setColor(platform.color)
-              .setTitle(title)
+            const embed = new EmbedBuilder().setColor(platform.color).setTitle(title)
 
             if (isValidHttpUrl(url)) {
               embed.setURL(url)
             }
 
             embed
-              .setDescription(
-                `🔗 [Original Post Link](${url})\n\n⚠️ Instagram image/carousel posts cannot be attached directly because download scrapers are currently unavailable.`
-              )
+              .setDescription(`🔗 [Original Post Link](${url})\n\n⚠️ Instagram image/carousel posts cannot be attached directly because download scrapers are currently unavailable.`)
               .setTimestamp()
               .setFooter({
-                text: safeTruncate(
-                  `Requested by ${interaction.user.username} • via ${platform.name}`,
-                  2048
-                ),
+                text: safeTruncate(`Requested by ${interaction.user.username} • via ${platform.name}`, 2048),
                 iconURL: isValidHttpUrl(userAvatar) ? userAvatar : undefined,
               })
 
@@ -866,15 +768,11 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
             return
           }
 
-          await interaction.editReply(
-            "Failed to fetch video information. Please verify the URL is correct and public."
-          )
+          await interaction.editReply("Failed to fetch video information. Please verify the URL is correct and public.")
           return
         }
       } else {
-        await interaction.editReply(
-          "Failed to fetch video information. Please verify the URL is correct and public."
-        )
+        await interaction.editReply("Failed to fetch video information. Please verify the URL is correct and public.")
         return
       }
     }
@@ -893,20 +791,14 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
         .setDescription(`🔗 [Original Post Link](${url})`)
         .setTimestamp()
         .setFooter({
-          text: safeTruncate(
-            `Requested by ${interaction.user.username} • via ${platform.name}`,
-            2048
-          ),
+          text: safeTruncate(`Requested by ${interaction.user.username} • via ${platform.name}`, 2048),
           iconURL: isValidHttpUrl(userAvatar) ? userAvatar : undefined,
         })
 
       try {
         const attachments = instagramCobaltFiles.map((filePath, index) => {
           const ext = path.extname(filePath)
-          const namePrefix =
-            filePath.includes("image_") || filePath.includes("media_")
-              ? "media"
-              : "video"
+          const namePrefix = filePath.includes("image_") || filePath.includes("media_") ? "media" : "video"
           return {
             attachment: filePath,
             name: `${namePrefix}_${index}${ext}`,
@@ -918,21 +810,15 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
           files: attachments,
         })
       } catch (sendErr: unknown) {
-        this.logger.error(
-          `Failed to send response message via Instagram Cobalt fallback: ${sendErr}`
-        )
-        await interaction.editReply(
-          "Failed to send the downloaded media to the channel."
-        )
+        this.logger.error(`Failed to send response message via Instagram Cobalt fallback: ${sendErr}`)
+        await interaction.editReply("Failed to send the downloaded media to the channel.")
       } finally {
         for (const filePath of instagramCobaltFiles) {
           if (fs.existsSync(filePath)) {
             try {
               fs.unlinkSync(filePath)
             } catch (cleanupErr: unknown) {
-              this.logger.error(
-                `Failed to delete temporary Cobalt file ${filePath}: ${cleanupErr}`
-              )
+              this.logger.error(`Failed to delete temporary Cobalt file ${filePath}: ${cleanupErr}`)
             }
           }
         }
@@ -941,27 +827,18 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
     }
 
     if (!rawInfo) {
-      await interaction.editReply(
-        "No video details found for the provided URL."
-      )
+      await interaction.editReply("No video details found for the provided URL.")
       return
     }
 
     const info = rawInfo as YtdlpInfo
-    const items =
-      info.entries && info.entries.length > 0 ? info.entries : [info]
+    const items = info.entries && info.entries.length > 0 ? info.entries : [info]
     const downloadedFiles: string[] = []
     let accumulatedSize = 0
     let sizeExceeded = false
     let maxEstimatedSize = 0
 
-    const downloadMedia = async (
-      mediaUrl: string,
-      outputPath: string,
-      currentLimit: number,
-      formatId: string | null,
-      playlistIndex?: number
-    ): Promise<void> => {
+    const downloadMedia = async (mediaUrl: string, outputPath: string, currentLimit: number, formatId: string | null, playlistIndex?: number): Promise<void> => {
       const options: Record<string, unknown> = {
         output: outputPath,
         noWarnings: true,
@@ -991,19 +868,14 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
       }
 
       // Check if this item is a photo post (no video codec available)
-      const isPhoto =
-        item.vcodec === "none" ||
-        (!item.vcodec && item.formats?.every((f) => f.vcodec === "none"))
+      const isPhoto = item.vcodec === "none" || (!item.vcodec && item.formats?.every((f) => f.vcodec === "none"))
 
       if (isPhoto) {
         const imageUrls: string[] = []
         const thumbnails = item.thumbnails || []
         for (const t of thumbnails) {
           if (t.url && !imageUrls.includes(t.url)) {
-            if (
-              t.url.includes("photomode-image") ||
-              t.url.includes("photomode")
-            ) {
+            if (t.url.includes("photomode-image") || t.url.includes("photomode")) {
               imageUrls.push(t.url)
             }
           }
@@ -1036,26 +908,18 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
             try {
               const res = await globalThis.fetch(imgUrl, {
                 headers: {
-                  "User-Agent":
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
                 },
               })
               if (res.ok) {
                 const arrayBuffer = await res.arrayBuffer()
-                fs.writeFileSync(
-                  outputPath,
-                  globalThis.Buffer.from(arrayBuffer)
-                )
+                fs.writeFileSync(outputPath, globalThis.Buffer.from(arrayBuffer))
                 downloadSuccess = true
               } else {
-                this.logger.error(
-                  `Failed to download image ${imgIdx} (HTTP ${res.status})`
-                )
+                this.logger.error(`Failed to download image ${imgIdx} (HTTP ${res.status})`)
               }
             } catch (err: unknown) {
-              this.logger.error(
-                `Failed to download slideshow image ${imgIdx} for item ${i}: ${err}`
-              )
+              this.logger.error(`Failed to download slideshow image ${imgIdx} for item ${i}: ${err}`)
             }
 
             if (downloadSuccess && fs.existsSync(outputPath)) {
@@ -1067,9 +931,7 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
                 try {
                   fs.unlinkSync(outputPath)
                 } catch (cleanupErr: unknown) {
-                  this.logger.error(
-                    `Failed to clean up image file over limit: ${cleanupErr}`
-                  )
+                  this.logger.error(`Failed to clean up image file over limit: ${cleanupErr}`)
                 }
               }
             }
@@ -1093,12 +955,9 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
       }
 
       // Check the size of the chosen format before starting download
-      const chosenSize =
-        getChosenFormatSize(item, selectedFormatId) || estimatedSize
+      const chosenSize = getChosenFormatSize(item, selectedFormatId) || estimatedSize
       if (chosenSize && chosenSize > remainingLimit) {
-        this.logger.log(
-          `Estimated size (${(chosenSize / (1024 * 1024)).toFixed(1)} MB) exceeds remaining limit (${(remainingLimit / (1024 * 1024)).toFixed(1)} MB). Skipping download.`
-        )
+        this.logger.log(`Estimated size (${(chosenSize / (1024 * 1024)).toFixed(1)} MB) exceeds remaining limit (${(remainingLimit / (1024 * 1024)).toFixed(1)} MB). Skipping download.`)
         sizeExceeded = true
         if (chosenSize > maxEstimatedSize) {
           maxEstimatedSize = chosenSize
@@ -1111,33 +970,15 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
 
       let downloadSuccess = false
       try {
-        await downloadMedia(
-          downloadUrl,
-          outputPath,
-          remainingLimit,
-          selectedFormatId,
-          playlistIndex
-        )
+        await downloadMedia(downloadUrl, outputPath, remainingLimit, selectedFormatId, playlistIndex)
         downloadSuccess = true
       } catch (err: unknown) {
         const errStr = String(err)
-        if (
-          selectedFormatId !== "worst" &&
-          (errStr.includes("max-filesize") ||
-            errStr.includes("File is larger than"))
-        ) {
-          this.logger.log(
-            `Exceeded size limit for format ${selectedFormatId || "best"}. Retrying with worst quality...`
-          )
+        if (selectedFormatId !== "worst" && (errStr.includes("max-filesize") || errStr.includes("File is larger than"))) {
+          this.logger.log(`Exceeded size limit for format ${selectedFormatId || "best"}. Retrying with worst quality...`)
           try {
             cleanTemporaryFile(outputPath)
-            await downloadMedia(
-              downloadUrl,
-              outputPath,
-              remainingLimit,
-              "worst",
-              playlistIndex
-            )
+            await downloadMedia(downloadUrl, outputPath, remainingLimit, "worst", playlistIndex)
             downloadSuccess = true
           } catch (retryErr: unknown) {
             this.logger.error(`Retry with worst quality failed: ${retryErr}`)
@@ -1162,9 +1003,7 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
 
     if (downloadedFiles.length === 0) {
       if (isInstagramUrl(url)) {
-        this.logger.log(
-          "yt-dlp failed to download Instagram video. Trying Cobalt API as fallback..."
-        )
+        this.logger.log("yt-dlp failed to download Instagram video. Trying Cobalt API as fallback...")
         const cobaltResult = await tryCobalt(url, limit, folder, interaction.id)
         if (cobaltResult && cobaltResult.files.length > 0) {
           isInstagramCobaltFallback = true
@@ -1174,13 +1013,9 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
 
       if (!isInstagramCobaltFallback) {
         if (sizeExceeded && maxEstimatedSize > 0) {
-          await interaction.editReply(
-            `Failed to download video. The video size (estimated **${(maxEstimatedSize / (1024 * 1024)).toFixed(1)} MB**) exceeds the server's upload limit of **${(limit / (1024 * 1024)).toFixed(1)} MB**.`
-          )
+          await interaction.editReply(`Failed to download video. The video size (estimated **${(maxEstimatedSize / (1024 * 1024)).toFixed(1)} MB**) exceeds the server's upload limit of **${(limit / (1024 * 1024)).toFixed(1)} MB**.`)
         } else {
-          await interaction.editReply(
-            `Failed to download video. The video size exceeds the server's upload limit of **${(limit / (1024 * 1024)).toFixed(1)} MB**.`
-          )
+          await interaction.editReply(`Failed to download video. The video size exceeds the server's upload limit of **${(limit / (1024 * 1024)).toFixed(1)} MB**.`)
         }
         return
       }
@@ -1188,14 +1023,8 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
 
     const displayInfo = items[0] || info
     const rawTitle = displayInfo.title || "Social Media Video"
-    const descriptionText = displayInfo.description
-      ? safeTruncate(displayInfo.description, 500)
-      : "No description provided."
-    const title = safeTruncate(
-      `${platform.icon} ${rawTitle}`,
-      256,
-      `${platform.icon} Social Media Video`
-    )
+    const descriptionText = displayInfo.description ? safeTruncate(displayInfo.description, 500) : "No description provided."
+    const title = safeTruncate(`${platform.icon} ${rawTitle}`, 256, `${platform.icon} Social Media Video`)
 
     const embed = new EmbedBuilder().setColor(platform.color).setTitle(title)
 
@@ -1208,10 +1037,7 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
       .setDescription(`${descriptionText}\n\n🔗 [Original Video Link](${url})`)
       .setTimestamp()
       .setFooter({
-        text: safeTruncate(
-          `Requested by ${interaction.user.username} • via ${platform.name}`,
-          2048
-        ),
+        text: safeTruncate(`Requested by ${interaction.user.username} • via ${platform.name}`, 2048),
         iconURL: isValidHttpUrl(userAvatar) ? userAvatar : undefined,
       })
 
@@ -1233,15 +1059,10 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
     )
 
     try {
-      const filesToSend = isInstagramCobaltFallback
-        ? instagramCobaltFiles
-        : downloadedFiles
+      const filesToSend = isInstagramCobaltFallback ? instagramCobaltFiles : downloadedFiles
       const attachments = filesToSend.map((filePath, index) => {
         const ext = path.extname(filePath)
-        const namePrefix =
-          filePath.includes("image_") || filePath.includes("media_")
-            ? "media"
-            : "video"
+        const namePrefix = filePath.includes("image_") || filePath.includes("media_") ? "media" : "video"
         return {
           attachment: filePath,
           name: `${namePrefix}_${index}${ext}`,
@@ -1254,13 +1075,9 @@ Download and send videos from TikTok, Instagram, and YouTube Shorts.
       })
     } catch (sendErr: unknown) {
       this.logger.error(`Failed to send response message: ${sendErr}`)
-      await interaction.editReply(
-        "Failed to send the downloaded video to the channel."
-      )
+      await interaction.editReply("Failed to send the downloaded video to the channel.")
     } finally {
-      const filesToCleanup = isInstagramCobaltFallback
-        ? instagramCobaltFiles
-        : downloadedFiles
+      const filesToCleanup = isInstagramCobaltFallback ? instagramCobaltFiles : downloadedFiles
       for (const filePath of filesToCleanup) {
         cleanTemporaryFile(filePath)
       }

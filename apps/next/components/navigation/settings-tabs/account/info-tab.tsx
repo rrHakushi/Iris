@@ -3,30 +3,14 @@
 import React, { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
 import { useUser } from "@/context/user-context"
-import {
-  type UserProfileCustomization,
-  DEFAULT_PROFILE_CUSTOMIZATION,
-} from "@NamelessLiberty/shared"
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "@workspace/ui/components/card"
+import { type UserProfileCustomization, DEFAULT_PROFILE_CUSTOMIZATION } from "@NamelessLiberty/shared"
+import { Card, CardHeader, CardTitle, CardContent } from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Badge } from "@workspace/ui/components/badge"
 import { Switch } from "@workspace/ui/components/switch"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconInfoCircle,
-  IconCake,
-  IconMapPin,
-  IconClock,
-  IconWorld,
-  IconCheck,
-  IconRotate2,
-} from "@tabler/icons-react"
+import { IconInfoCircle, IconCake, IconMapPin, IconClock, IconWorld, IconCheck, IconRotate2 } from "@tabler/icons-react"
 import { toast } from "sonner"
 
 export interface InfoTabProps {
@@ -58,9 +42,7 @@ function getAllCountries(): CountryOption[] {
         try {
           const name = regionNames.of(code)
           if (name && name !== code && !/^[A-Z]{2}$/.test(name)) {
-            const flag = String.fromCodePoint(
-              ...[...code].map((c) => 127397 + c.charCodeAt(0))
-            )
+            const flag = String.fromCodePoint(...[...code].map((c) => 127397 + c.charCodeAt(0)))
             list.push({
               code,
               name,
@@ -132,17 +114,13 @@ function getAllTimezones(): TimezoneOption[] {
   }
 }
 
-export function InfoSettingsTab({
-  setFooterContent,
-}: InfoTabProps): React.JSX.Element {
+export function InfoSettingsTab({ setFooterContent }: InfoTabProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.info")
   const { user, updateProfile, isLoading } = useUser()
   const initialProfile = user?.profile || DEFAULT_PROFILE_CUSTOMIZATION
 
-  const [draftProfile, setDraftProfile] =
-    useState<UserProfileCustomization>(initialProfile)
-  const [savedProfile, setSavedProfile] =
-    useState<UserProfileCustomization>(initialProfile)
+  const [draftProfile, setDraftProfile] = useState<UserProfileCustomization>(initialProfile)
+  const [savedProfile, setSavedProfile] = useState<UserProfileCustomization>(initialProfile)
   const [isSaving, setIsSaving] = useState(false)
 
   // Dynamic countries and timezones
@@ -167,11 +145,7 @@ export function InfoSettingsTab({
       const possibleCountry = parts.slice(1).join(", ").trim()
       const possibleRegion = parts[0] || ""
 
-      const found = allCountries.find(
-        (c) =>
-          c.name.toLowerCase() === possibleCountry.toLowerCase() ||
-          c.label.toLowerCase() === possibleCountry.toLowerCase()
-      )
+      const found = allCountries.find((c) => c.name.toLowerCase() === possibleCountry.toLowerCase() || c.label.toLowerCase() === possibleCountry.toLowerCase())
       if (found) {
         setSelectedCountry(found.name)
         setRegionInput(possibleRegion)
@@ -180,11 +154,7 @@ export function InfoSettingsTab({
         setRegionInput(raw)
       }
     } else {
-      const found = allCountries.find(
-        (c) =>
-          c.name.toLowerCase() === raw.toLowerCase() ||
-          c.label.toLowerCase() === raw.toLowerCase()
-      )
+      const found = allCountries.find((c) => c.name.toLowerCase() === raw.toLowerCase() || c.label.toLowerCase() === raw.toLowerCase())
       if (found) {
         setSelectedCountry(found.name)
         setRegionInput("")
@@ -285,36 +255,19 @@ export function InfoSettingsTab({
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-2">
           {isDirty && (
-            <Badge
-              variant="outline"
-              className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400"
-            >
+            <Badge variant="outline" className="animate-pulse border-amber-500/40 bg-amber-500/10 text-xs text-amber-400">
               Unsaved changes
             </Badge>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            isDisabled={!isDirty || isSaving}
-            onPress={handleReset}
-            className="cursor-pointer rounded-xl text-xs"
-          >
+          <Button type="button" variant="ghost" size="sm" isDisabled={!isDirty || isSaving} onPress={handleReset} className="cursor-pointer rounded-xl text-xs">
             <IconRotate2 data-icon="inline-start" className="size-3.5" />
             Reset
           </Button>
 
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            isDisabled={!isDirty || isSaving}
-            onPress={handleSave}
-            className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs"
-          >
+          <Button type="button" variant="default" size="sm" isDisabled={!isDirty || isSaving} onPress={handleSave} className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs">
             {isSaving ? (
               <>
                 <Spinner className="size-3.5" />
@@ -445,12 +398,7 @@ export function InfoSettingsTab({
                   <IconClock className="size-3.5 text-indigo-400" />
                   <span>Timezone</span>
                 </label>
-                <button
-                  type="button"
-                  disabled={isLoading || isSaving}
-                  onClick={handleDetectTimezone}
-                  className="cursor-pointer text-[11px] font-medium text-primary hover:underline"
-                >
+                <button type="button" disabled={isLoading || isSaving} onClick={handleDetectTimezone} className="cursor-pointer text-[11px] font-medium text-primary hover:underline">
                   Auto-detect
                 </button>
               </div>
@@ -462,11 +410,7 @@ export function InfoSettingsTab({
                   value={draftProfile.timezone || ""}
                   onChange={(e) => {
                     const rawVal = e.target.value
-                    const matched = allTimezones.find(
-                      (tz) =>
-                        tz.id.toLowerCase() === rawVal.toLowerCase() ||
-                        tz.label.toLowerCase() === rawVal.toLowerCase()
-                    )
+                    const matched = allTimezones.find((tz) => tz.id.toLowerCase() === rawVal.toLowerCase() || tz.label.toLowerCase() === rawVal.toLowerCase())
                     const cleanTz = matched ? matched.id : rawVal
                     setDraftProfile((prev) => ({
                       ...prev,

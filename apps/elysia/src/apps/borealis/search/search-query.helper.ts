@@ -20,16 +20,10 @@ type RowSpec = Record<string, string>
  * with explicit column codecs, returning typed rows in a single round-trip.
  */
 function runRaw<T extends Record<string, unknown>>(rowSpec: RowSpec) {
-  return async (
-    strings: TemplateStringsArray,
-    ...values: unknown[]
-  ): Promise<T[]> => {
+  return async (strings: TemplateStringsArray, ...values: unknown[]): Promise<T[]> => {
     const p = prisma as unknown as {
       raw: {
-        sql: (
-          s: TemplateStringsArray,
-          ...v: unknown[]
-        ) => { returnsRow: (spec: RowSpec) => { build: () => unknown } }
+        sql: (s: TemplateStringsArray, ...v: unknown[]) => { returnsRow: (spec: RowSpec) => { build: () => unknown } }
       }
       query: (plan: unknown) => Promise<unknown>
     }
@@ -245,11 +239,7 @@ const OTHER_ROW_SPEC: RowSpec = {
   _score: "pg/float8@1",
 }
 
-export async function searchAnimeRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchAnimeRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(ANIME_ROW_SPEC)`
     WITH q AS (
@@ -323,11 +313,7 @@ export async function searchAnimeRaw(
   )
 }
 
-export async function searchMangaRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchMangaRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(MANGA_ROW_SPEC)`
     WITH q AS (
@@ -392,11 +378,7 @@ export async function searchMangaRaw(
   )
 }
 
-export async function searchMovieRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchMovieRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(MOVIE_ROW_SPEC)`
     WITH q AS (
@@ -468,11 +450,7 @@ export async function searchMovieRaw(
   )
 }
 
-export async function searchTvRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchTvRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(TV_ROW_SPEC)`
     WITH q AS (
@@ -535,11 +513,7 @@ export async function searchTvRaw(
   )
 }
 
-export async function searchGameRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchGameRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(GAME_ROW_SPEC)`
     WITH q AS (
@@ -614,11 +588,7 @@ export async function searchGameRaw(
   )
 }
 
-export async function searchMusicRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchMusicRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(MUSIC_ROW_SPEC)`
     WITH q AS (
@@ -678,11 +648,7 @@ export async function searchMusicRaw(
   )
 }
 
-export async function searchBookRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchBookRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(BOOK_ROW_SPEC)`
     WITH q AS (
@@ -744,11 +710,7 @@ export async function searchBookRaw(
   )
 }
 
-export async function searchCharacterRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchCharacterRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(CHARACTER_ROW_SPEC)`
     WITH q AS (
@@ -793,11 +755,7 @@ export async function searchCharacterRaw(
   )
 }
 
-export async function searchPersonRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchPersonRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(PERSON_ROW_SPEC)`
     WITH q AS (
@@ -842,19 +800,13 @@ export async function searchPersonRaw(
     rows.map(({ _score, ...rest }) => ({
       ...rest,
       id: Number(rest.id),
-      primaryOccupations: Array.isArray(rest.primaryOccupations)
-        ? [...rest.primaryOccupations]
-        : [],
+      primaryOccupations: Array.isArray(rest.primaryOccupations) ? [...rest.primaryOccupations] : [],
     })),
     limit
   )
 }
 
-export async function searchStudioRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchStudioRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(STUDIO_ROW_SPEC)`
     WITH q AS (
@@ -888,11 +840,7 @@ export async function searchStudioRaw(
   )
 }
 
-export async function searchOtherRaw(
-  cleanQuery: string,
-  limit: number,
-  skip: number
-): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
+export async function searchOtherRaw(cleanQuery: string, limit: number, skip: number): Promise<PaginatedRawResult<Record<string, unknown> & { id: number }>> {
   const fetchLimit = limit + 1
   const rows = await runRaw(OTHER_ROW_SPEC)`
     WITH q AS (

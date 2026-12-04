@@ -12,11 +12,7 @@ class TestService extends BaseService {
     return this.clampPagination(page, limit, 20, 50)
   }
 
-  testAssertOwner(
-    ownerId: string,
-    callerId: string,
-    permissions?: number[] | null
-  ) {
+  testAssertOwner(ownerId: string, callerId: string, permissions?: number[] | null) {
     return this.assertOwnerOrAdmin(ownerId, callerId, permissions, "cipher")
   }
 }
@@ -50,21 +46,13 @@ describe("BaseService & BaseBorealisMediaService Inheritance", () => {
 
   it("enforces ownership or administrator permission", () => {
     expect(() => svc.testAssertOwner("u1", "u1", [])).not.toThrow()
-    expect(() =>
-      svc.testAssertOwner("u1", "u2", [Number(IRISFlags.ADMINISTRATOR)])
-    ).not.toThrow()
+    expect(() => svc.testAssertOwner("u1", "u2", [Number(IRISFlags.ADMINISTRATOR)])).not.toThrow()
     expect(() => svc.testAssertOwner("u1", "u2", [])).toThrow()
   })
 
   it("parses CSV filters and builds pagination metadata", () => {
-    expect(mediaSvc.testCsv(" Action , Drama , , Sci-Fi ")).toEqual([
-      "Action",
-      "Drama",
-      "Sci-Fi",
-    ])
-    expect(mediaSvc.testNums("2020, 2021, abc, 2022")).toEqual([
-      2020, 2021, 2022,
-    ])
+    expect(mediaSvc.testCsv(" Action , Drama , , Sci-Fi ")).toEqual(["Action", "Drama", "Sci-Fi"])
+    expect(mediaSvc.testNums("2020, 2021, abc, 2022")).toEqual([2020, 2021, 2022])
     expect(mediaSvc.testMeta()).toEqual({
       page: 1,
       limit: 2,

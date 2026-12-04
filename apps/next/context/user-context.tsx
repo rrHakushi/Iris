@@ -1,14 +1,6 @@
 "use client"
 
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react"
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from "react"
 import { useSession } from "@/context/session-context"
 import { elysia } from "@/lib/elysia"
 
@@ -56,19 +48,10 @@ interface UserContextValue {
   isLoading: boolean
   error: string | null
   refetchUser: () => Promise<FullUser | null>
-  updateUser: (data: {
-    customization?: Record<string, unknown>
-    settings?: Record<string, unknown>
-  }) => Promise<FullUser | null>
-  updateProfile: (
-    patch: Partial<UserProfileCustomization>
-  ) => Promise<FullUser | null>
-  updateDock: (
-    patch: Partial<UserDockCustomization>
-  ) => Promise<FullUser | null>
-  updateSidebar: (
-    patch: Partial<UserSidebarCustomization>
-  ) => Promise<FullUser | null>
+  updateUser: (data: { customization?: Record<string, unknown>; settings?: Record<string, unknown> }) => Promise<FullUser | null>
+  updateProfile: (patch: Partial<UserProfileCustomization>) => Promise<FullUser | null>
+  updateDock: (patch: Partial<UserDockCustomization>) => Promise<FullUser | null>
+  updateSidebar: (patch: Partial<UserSidebarCustomization>) => Promise<FullUser | null>
   updateBookmarks: (bookmarks: UserBookmark[]) => Promise<FullUser | null>
 }
 
@@ -109,9 +92,7 @@ function buildFullUser(userData: any): FullUser {
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const { status, rawUser } = useSession()
   const [user, setUser] = useState<FullUser | null>(cachedUser)
-  const [isLoading, setIsLoading] = useState<boolean>(
-    !cachedUser && status === "authenticated"
-  )
+  const [isLoading, setIsLoading] = useState<boolean>(!cachedUser && status === "authenticated")
   const [error, setError] = useState<string | null>(null)
   const userRef = useRef<FullUser | null>(user)
   userRef.current = user
@@ -145,9 +126,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
           })
 
           if (apiError || !data?.user) {
-            throw new Error(
-              (apiError as any)?.value?.message || "Failed to fetch user"
-            )
+            throw new Error((apiError as any)?.value?.message || "Failed to fetch user")
           }
 
           const fullUser = buildFullUser(data.user)
@@ -186,43 +165,29 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
   }, [status, rawUser, fetchUser])
 
-  const updateUser = useCallback(
-    async (data: {
-      customization?: Record<string, unknown>
-      settings?: Record<string, unknown>
-    }): Promise<FullUser | null> => {
-      try {
-        const { data: resData, error: updateErr } =
-          await elysia.eleuthia.users.me.patch(data as any, {
-            fetch: { credentials: "include" },
-          })
+  const updateUser = useCallback(async (data: { customization?: Record<string, unknown>; settings?: Record<string, unknown> }): Promise<FullUser | null> => {
+    try {
+      const { data: resData, error: updateErr } = await elysia.eleuthia.users.me.patch(data as any, {
+        fetch: { credentials: "include" },
+      })
 
-        if (updateErr || !resData?.user) {
-          throw new Error(
-            (updateErr as any)?.value?.message || "Failed to update user"
-          )
-        }
-
-        const updatedFullUser = buildFullUser(resData.user)
-        cachedUser = updatedFullUser
-        setUser(updatedFullUser)
-        return updatedFullUser
-      } catch (err: unknown) {
-        console.error("Failed to update user:", err)
+      if (updateErr || !resData?.user) {
+        throw new Error((updateErr as any)?.value?.message || "Failed to update user")
       }
-      return null
-    },
-    []
-  )
+
+      const updatedFullUser = buildFullUser(resData.user)
+      cachedUser = updatedFullUser
+      setUser(updatedFullUser)
+      return updatedFullUser
+    } catch (err: unknown) {
+      console.error("Failed to update user:", err)
+    }
+    return null
+  }, [])
 
   const updateProfile = useCallback(
-    async (
-      patch: Partial<UserProfileCustomization>
-    ): Promise<FullUser | null> => {
-      const updatedCustomization = setProfileCustomization(
-        userRef.current?.customization,
-        patch
-      )
+    async (patch: Partial<UserProfileCustomization>): Promise<FullUser | null> => {
+      const updatedCustomization = setProfileCustomization(userRef.current?.customization, patch)
       return updateUser({ customization: updatedCustomization })
     },
     [updateUser]
@@ -230,23 +195,15 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   const updateDock = useCallback(
     async (patch: Partial<UserDockCustomization>): Promise<FullUser | null> => {
-      const updatedCustomization = setDockCustomization(
-        userRef.current?.customization,
-        patch
-      )
+      const updatedCustomization = setDockCustomization(userRef.current?.customization, patch)
       return updateUser({ customization: updatedCustomization })
     },
     [updateUser]
   )
 
   const updateSidebar = useCallback(
-    async (
-      patch: Partial<UserSidebarCustomization>
-    ): Promise<FullUser | null> => {
-      const updatedCustomization = setSidebarCustomization(
-        userRef.current?.customization,
-        patch
-      )
+    async (patch: Partial<UserSidebarCustomization>): Promise<FullUser | null> => {
+      const updatedCustomization = setSidebarCustomization(userRef.current?.customization, patch)
       return updateUser({ customization: updatedCustomization })
     },
     [updateUser]
@@ -254,10 +211,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   const updateBookmarks = useCallback(
     async (bookmarks: UserBookmark[]): Promise<FullUser | null> => {
-      const updatedCustomization = setBookmarksCustomization(
-        userRef.current?.customization,
-        bookmarks
-      )
+      const updatedCustomization = setBookmarksCustomization(userRef.current?.customization, bookmarks)
       return updateUser({ customization: updatedCustomization })
     },
     [updateUser]
@@ -277,22 +231,10 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       updateSidebar,
       updateBookmarks,
     }),
-    [
-      user,
-      isLoading,
-      error,
-      refetchUser,
-      updateUser,
-      updateProfile,
-      updateDock,
-      updateSidebar,
-      updateBookmarks,
-    ]
+    [user, isLoading, error, refetchUser, updateUser, updateProfile, updateDock, updateSidebar, updateBookmarks]
   )
 
-  return (
-    <UserContext.Provider value={contextValue}>{children}</UserContext.Provider>
-  )
+  return <UserContext.Provider value={contextValue}>{children}</UserContext.Provider>
 }
 
 export function useUser() {

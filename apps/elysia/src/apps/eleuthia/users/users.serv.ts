@@ -1,58 +1,28 @@
 import { BYTE_SIZE } from "../../../constants"
 import { prisma, and, or, countOf, toDate } from "@NamelessLiberty/db"
 import type { ActivityType, FavoriteType, MediaType } from "@NamelessLiberty/db"
-import {
-  getBadgeById,
-  getProfileCustomization,
-  setProfileCustomization,
-} from "@NamelessLiberty/shared"
+import { getBadgeById, getProfileCustomization, setProfileCustomization } from "@NamelessLiberty/shared"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
 import { BaseService } from "../../../core/base/base.serv"
-import {
-  BadRequest,
-  Forbidden,
-  NotFound,
-} from "../../../core/errors/http-errors"
-import {
-  uploadPublicAsset,
-  deletePublicAsset,
-  extractS3Key,
-} from "../../../core/utils/s3"
+import { BadRequest, Forbidden, NotFound } from "../../../core/errors/http-errors"
+import { uploadPublicAsset, deletePublicAsset, extractS3Key } from "../../../core/utils/s3"
 import { ActivityServ } from "../activity/activity.serv"
-import {
-  CUSTOM_LIST_BADGE_IDS,
-  CUSTOM_LIST_MILESTONES,
-  IMAGE_MAGIC,
-  MEDIA_BADGE_MAP,
-  MEDIA_MILESTONES,
-  ELEUTHIA_LIMITS,
-} from "../constants"
+import { CUSTOM_LIST_BADGE_IDS, CUSTOM_LIST_MILESTONES, IMAGE_MAGIC, MEDIA_BADGE_MAP, MEDIA_MILESTONES, ELEUTHIA_LIMITS } from "../constants"
 
 function matchesImageMagicBytes(buffer: Buffer, mimeType: string): boolean {
   if (buffer.length < IMAGE_MAGIC.MIN_HEADER_BYTES) return false
   if (mimeType === "image/jpeg") {
-    return (
-      buffer[0] === IMAGE_MAGIC.JPEG_BYTE_0 &&
-      buffer[1] === IMAGE_MAGIC.JPEG_BYTE_1 &&
-      buffer[2] === IMAGE_MAGIC.JPEG_BYTE_2
-    )
+    return buffer[0] === IMAGE_MAGIC.JPEG_BYTE_0 && buffer[1] === IMAGE_MAGIC.JPEG_BYTE_1 && buffer[2] === IMAGE_MAGIC.JPEG_BYTE_2
   }
   if (mimeType === "image/png") {
     return IMAGE_MAGIC.PNG_BYTES.every((byte, idx) => buffer[idx] === byte)
   }
   if (mimeType === "image/gif") {
-    const header = buffer
-      .subarray(0, IMAGE_MAGIC.GIF_HEADER_BYTES)
-      .toString("ascii")
+    const header = buffer.subarray(0, IMAGE_MAGIC.GIF_HEADER_BYTES).toString("ascii")
     return header === "GIF87a" || header === "GIF89a"
   }
   if (mimeType === "image/webp") {
-    return (
-      buffer.subarray(0, IMAGE_MAGIC.RIFF_BYTES).toString("ascii") === "RIFF" &&
-      buffer
-        .subarray(IMAGE_MAGIC.WEBP_OFFSET_START, IMAGE_MAGIC.WEBP_OFFSET_END)
-        .toString("ascii") === "WEBP"
-    )
+    return buffer.subarray(0, IMAGE_MAGIC.RIFF_BYTES).toString("ascii") === "RIFF" && buffer.subarray(IMAGE_MAGIC.WEBP_OFFSET_START, IMAGE_MAGIC.WEBP_OFFSET_END).toString("ascii") === "WEBP"
   }
   return false
 }
@@ -61,36 +31,9 @@ function matchesImageMagicBytes(buffer: Buffer, mimeType: string): boolean {
  * Activity category groupings
  */
 const ACTIVITY_CATEGORIES: Record<string, ActivityType[]> = {
-  media: [
-    "LIST_ITEM_ADDED",
-    "LIST_STATUS_UPDATED",
-    "LIST_PROGRESS_UPDATED",
-    "LIST_SCORE_UPDATED",
-    "LIST_COMPLETED",
-    "LIST_REWATCH_STARTED",
-    "LIST_ITEM_REMOVED",
-    "WATCHLIST_CREATED",
-    "CUSTOM_LIST_CREATED",
-  ],
-  lists: [
-    "LIST_ITEM_ADDED",
-    "LIST_STATUS_UPDATED",
-    "LIST_PROGRESS_UPDATED",
-    "LIST_SCORE_UPDATED",
-    "LIST_COMPLETED",
-    "LIST_REWATCH_STARTED",
-    "LIST_ITEM_REMOVED",
-    "WATCHLIST_CREATED",
-    "CUSTOM_LIST_CREATED",
-  ],
-  social: [
-    "REVIEW_POSTED",
-    "REVIEW_VOTED",
-    "RECOMMENDATION_POSTED",
-    "FRIEND_ADDED",
-    "FAVORITE_ADDED",
-    "FAVORITE_REMOVED",
-  ],
+  media: ["LIST_ITEM_ADDED", "LIST_STATUS_UPDATED", "LIST_PROGRESS_UPDATED", "LIST_SCORE_UPDATED", "LIST_COMPLETED", "LIST_REWATCH_STARTED", "LIST_ITEM_REMOVED", "WATCHLIST_CREATED", "CUSTOM_LIST_CREATED"],
+  lists: ["LIST_ITEM_ADDED", "LIST_STATUS_UPDATED", "LIST_PROGRESS_UPDATED", "LIST_SCORE_UPDATED", "LIST_COMPLETED", "LIST_REWATCH_STARTED", "LIST_ITEM_REMOVED", "WATCHLIST_CREATED", "CUSTOM_LIST_CREATED"],
+  social: ["REVIEW_POSTED", "REVIEW_VOTED", "RECOMMENDATION_POSTED", "FRIEND_ADDED", "FAVORITE_ADDED", "FAVORITE_REMOVED"],
   posts: ["STATUS_POST", "USER_MILESTONE"],
   status: ["STATUS_POST", "USER_MILESTONE"],
 }
@@ -157,26 +100,10 @@ function formatEntry<
   if (!entry) return null
   return {
     ...entry,
-    startedAt: entry.startedAt
-      ? entry.startedAt instanceof Date
-        ? entry.startedAt.toISOString()
-        : String(entry.startedAt)
-      : null,
-    completedAt: entry.completedAt
-      ? entry.completedAt instanceof Date
-        ? entry.completedAt.toISOString()
-        : String(entry.completedAt)
-      : null,
-    createdAt: entry.createdAt
-      ? entry.createdAt instanceof Date
-        ? entry.createdAt.toISOString()
-        : String(entry.createdAt)
-      : new Date().toISOString(),
-    updatedAt: entry.updatedAt
-      ? entry.updatedAt instanceof Date
-        ? entry.updatedAt.toISOString()
-        : String(entry.updatedAt)
-      : new Date().toISOString(),
+    startedAt: entry.startedAt ? (entry.startedAt instanceof Date ? entry.startedAt.toISOString() : String(entry.startedAt)) : null,
+    completedAt: entry.completedAt ? (entry.completedAt instanceof Date ? entry.completedAt.toISOString() : String(entry.completedAt)) : null,
+    createdAt: entry.createdAt ? (entry.createdAt instanceof Date ? entry.createdAt.toISOString() : String(entry.createdAt)) : new Date().toISOString(),
+    updatedAt: entry.updatedAt ? (entry.updatedAt instanceof Date ? entry.updatedAt.toISOString() : String(entry.updatedAt)) : new Date().toISOString(),
   }
 }
 
@@ -235,9 +162,7 @@ export class EleuthiaUsersServ extends BaseService {
       throw new NotFound("User not found")
     }
 
-    const user = await prisma.orm.public.User.where((u) =>
-      u.username.ilike(trimmed)
-    ).first()
+    const user = await prisma.orm.public.User.where((u) => u.username.ilike(trimmed)).first()
 
     if (!user) {
       throw new NotFound(`User "${trimmed}" not found`)
@@ -249,19 +174,9 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Search / list public users with pagination (10 per page default).
    */
-  public static async listUsers(query?: {
-    q?: string
-    page?: number
-    limit?: number
-  }) {
+  public static async listUsers(query?: { q?: string; page?: number; limit?: number }) {
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     const searchTerm = query?.q?.trim()
@@ -314,10 +229,7 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Get user public profile info by ID or username.
    */
-  public static async getUserProfile(
-    identifier: string,
-    viewerUserId?: string
-  ) {
+  public static async getUserProfile(identifier: string, viewerUserId?: string) {
     const target = await this.resolveUser(identifier)
     const isOwner = viewerUserId === target.id
 
@@ -328,26 +240,13 @@ export class EleuthiaUsersServ extends BaseService {
         userId: target.id,
         status: "CONNECTED",
       })
-        .select(
-          "id",
-          "provider",
-          "displayName",
-          "avatarUrl",
-          "profileUrl",
-          "status",
-          "settings",
-          "createdAt"
-        )
+        .select("id", "provider", "displayName", "avatarUrl", "profileUrl", "status", "settings", "createdAt")
         .orderBy((c) => c.createdAt.desc())
         .all(),
     ])
 
     const connections = rawConnections
-      .filter(
-        (c) =>
-          isOwner ||
-          (c.settings as { isPrivate?: boolean } | null)?.isPrivate !== true
-      )
+      .filter((c) => isOwner || (c.settings as { isPrivate?: boolean } | null)?.isPrivate !== true)
       .map((c) => ({
         id: c.id,
         provider: c.provider,
@@ -390,10 +289,7 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Block a target user.
    */
-  public static async blockUser(
-    currentUserId: string,
-    targetIdentifier: string
-  ) {
+  public static async blockUser(currentUserId: string, targetIdentifier: string) {
     const target = await this.resolveUser(targetIdentifier)
 
     if (target.id === currentUserId) {
@@ -415,18 +311,8 @@ export class EleuthiaUsersServ extends BaseService {
 
     // 2. Sever existing friendship & pending requests
     await Promise.all([
-      prisma.orm.public.Friend.where((f) =>
-        or(
-          and(f.userId.eq(currentUserId), f.friendId.eq(target.id)),
-          and(f.userId.eq(target.id), f.friendId.eq(currentUserId))
-        )
-      ).deleteAll(),
-      prisma.orm.public.FriendRequest.where((r) =>
-        or(
-          and(r.senderId.eq(currentUserId), r.receiverId.eq(target.id)),
-          and(r.senderId.eq(target.id), r.receiverId.eq(currentUserId))
-        )
-      ).deleteAll(),
+      prisma.orm.public.Friend.where((f) => or(and(f.userId.eq(currentUserId), f.friendId.eq(target.id)), and(f.userId.eq(target.id), f.friendId.eq(currentUserId)))).deleteAll(),
+      prisma.orm.public.FriendRequest.where((r) => or(and(r.senderId.eq(currentUserId), r.receiverId.eq(target.id)), and(r.senderId.eq(target.id), r.receiverId.eq(currentUserId)))).deleteAll(),
     ])
 
     return {
@@ -439,10 +325,7 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Unblock a target user.
    */
-  public static async unblockUser(
-    currentUserId: string,
-    targetIdentifier: string
-  ) {
+  public static async unblockUser(currentUserId: string, targetIdentifier: string) {
     const target = await this.resolveUser(targetIdentifier)
 
     await prisma.orm.public.UserBlock.where({
@@ -459,10 +342,7 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Get friendship & relation status between authenticated user and target user.
    */
-  public static async getFriendshipStatus(
-    currentUserId: string,
-    targetIdentifier: string
-  ) {
+  public static async getFriendshipStatus(currentUserId: string, targetIdentifier: string) {
     const target = await this.resolveUser(targetIdentifier)
 
     if (target.id === currentUserId) {
@@ -514,12 +394,7 @@ export class EleuthiaUsersServ extends BaseService {
     }
 
     // Check if friends
-    const friend = await prisma.orm.public.Friend.where((f) =>
-      or(
-        and(f.userId.eq(currentUserId), f.friendId.eq(target.id)),
-        and(f.userId.eq(target.id), f.friendId.eq(currentUserId))
-      )
-    ).first()
+    const friend = await prisma.orm.public.Friend.where((f) => or(and(f.userId.eq(currentUserId), f.friendId.eq(target.id)), and(f.userId.eq(target.id), f.friendId.eq(currentUserId)))).first()
 
     if (friend) {
       return {
@@ -534,23 +409,13 @@ export class EleuthiaUsersServ extends BaseService {
     }
 
     // Check pending friend requests
-    const friendReq = await prisma.orm.public.FriendRequest.where((r) =>
-      and(
-        r.status.eq("PENDING"),
-        or(
-          and(r.senderId.eq(currentUserId), r.receiverId.eq(target.id)),
-          and(r.senderId.eq(target.id), r.receiverId.eq(currentUserId))
-        )
-      )
-    ).first()
+    const friendReq = await prisma.orm.public.FriendRequest.where((r) => and(r.status.eq("PENDING"), or(and(r.senderId.eq(currentUserId), r.receiverId.eq(target.id)), and(r.senderId.eq(target.id), r.receiverId.eq(currentUserId))))).first()
 
     if (friendReq) {
       const isOutgoing = friendReq.senderId === currentUserId
       return {
         success: true,
-        status: isOutgoing
-          ? ("outgoing_request" as const)
-          : ("incoming_request" as const),
+        status: isOutgoing ? ("outgoing_request" as const) : ("incoming_request" as const),
         isFriend: false,
         isBlocked: false,
         isBlockedBy: false,
@@ -620,35 +485,18 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Evaluate and award eligible badges for target user.
    */
-  public static async evaluateBadges(
-    currentUser: { id: string; permissions: number[] },
-    targetIdentifier: string
-  ) {
-    const target =
-      targetIdentifier === "me"
-        ? await this.resolveUser(currentUser.id)
-        : await this.resolveUser(targetIdentifier)
+  public static async evaluateBadges(currentUser: { id: string; permissions: number[] }, targetIdentifier: string) {
+    const target = targetIdentifier === "me" ? await this.resolveUser(currentUser.id) : await this.resolveUser(targetIdentifier)
 
     const isSelf = target.id === currentUser.id
-    const isAdmin = new IRISBitField(currentUser.permissions).has(
-      IRISFlags.ADMINISTRATOR
-    )
+    const isAdmin = new IRISBitField(currentUser.permissions).has(IRISFlags.ADMINISTRATOR)
 
     if (!isSelf && !isAdmin) {
       throw new Forbidden("You cannot evaluate badges for other users")
     }
 
     // 1. Media counts across domains
-    const [
-      animeCount,
-      mangaCount,
-      movieCount,
-      tvCount,
-      gameCount,
-      bookCount,
-      musicCount,
-      customListCount,
-    ] = await Promise.all([
+    const [animeCount, mangaCount, movieCount, tvCount, gameCount, bookCount, musicCount, customListCount] = await Promise.all([
       countOf(prisma.orm.public.AnimeList.where({ userId: target.id })),
       countOf(prisma.orm.public.MangaList.where({ userId: target.id })),
       countOf(prisma.orm.public.MovieList.where({ userId: target.id })),
@@ -667,11 +515,7 @@ export class EleuthiaUsersServ extends BaseService {
       for (let i = 0; i < MEDIA_MILESTONES.length; i++) {
         const threshold = MEDIA_MILESTONES[i]
         const badgeId = badgeIds[i]
-        if (
-          threshold !== undefined &&
-          badgeId !== undefined &&
-          count >= threshold
-        ) {
+        if (threshold !== undefined && badgeId !== undefined && count >= threshold) {
           earnedBadgeIds.add(badgeId)
         }
       }
@@ -689,27 +533,19 @@ export class EleuthiaUsersServ extends BaseService {
     for (let i = 0; i < CUSTOM_LIST_MILESTONES.length; i++) {
       const threshold = CUSTOM_LIST_MILESTONES[i]
       const badgeId = CUSTOM_LIST_BADGE_IDS[i]
-      if (
-        threshold !== undefined &&
-        badgeId !== undefined &&
-        customListCount >= threshold
-      ) {
+      if (threshold !== undefined && badgeId !== undefined && customListCount >= threshold) {
         earnedBadgeIds.add(badgeId)
       }
     }
 
     // Role badge #2 for Admin
-    const targetIsAdmin = new IRISBitField(target.permissions).has(
-      IRISFlags.ADMINISTRATOR
-    )
+    const targetIsAdmin = new IRISBitField(target.permissions).has(IRISFlags.ADMINISTRATOR)
     if (targetIsAdmin) {
       earnedBadgeIds.add(2)
     }
 
     const currentBadgesSet = new Set(target.badges)
-    const newlyAwardedBadgeIds = Array.from(earnedBadgeIds).filter(
-      (id) => !currentBadgesSet.has(id)
-    )
+    const newlyAwardedBadgeIds = Array.from(earnedBadgeIds).filter((id) => !currentBadgesSet.has(id))
 
     let updatedBadges = [...target.badges]
     if (newlyAwardedBadgeIds.length > 0) {
@@ -727,10 +563,7 @@ export class EleuthiaUsersServ extends BaseService {
       newlyAwardedCount: newlyAwardedBadgeIds.length,
       newlyAwardedBadgeIds,
       badges: updatedBadges,
-      message:
-        newlyAwardedBadgeIds.length > 0
-          ? `Successfully unlocked ${newlyAwardedBadgeIds.length} new badge(s)!`
-          : "All badge achievements are up to date.",
+      message: newlyAwardedBadgeIds.length > 0 ? `Successfully unlocked ${newlyAwardedBadgeIds.length} new badge(s)!` : "All badge achievements are up to date.",
     }
   }
 
@@ -739,37 +572,23 @@ export class EleuthiaUsersServ extends BaseService {
    */
   public static evaluateBadgesNonBlocking(userId: string): void {
     setImmediate(() => {
-      this.evaluateBadges({ id: userId, permissions: [] }, userId).catch(
-        (err) => {
-          console.warn("Background badge evaluation failed:", err)
-        }
-      )
+      this.evaluateBadges({ id: userId, permissions: [] }, userId).catch((err) => {
+        console.warn("Background badge evaluation failed:", err)
+      })
     })
   }
 
   /**
    * Get user full activity feed with pagination and privacy gating.
    */
-  public static async getUserActivity(
-    targetIdentifier: string,
-    query?: { page?: number; limit?: number },
-    sessionUser?: { id: string; permissions: number[] } | null
-  ) {
+  public static async getUserActivity(targetIdentifier: string, query?: { page?: number; limit?: number }, sessionUser?: { id: string; permissions: number[] } | null) {
     const target = await this.resolveUser(targetIdentifier)
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     const isOwner = sessionUser?.id === target.id
-    const isAdmin = sessionUser
-      ? new IRISBitField(sessionUser.permissions).has(IRISFlags.ADMINISTRATOR)
-      : false
+    const isAdmin = sessionUser ? new IRISBitField(sessionUser.permissions).has(IRISFlags.ADMINISTRATOR) : false
 
     let activityQuery = prisma.orm.public.ActivityLog.where({
       userId: target.id,
@@ -848,12 +667,7 @@ export class EleuthiaUsersServ extends BaseService {
     "STATUS_POST",
   ]
 
-  public static async getUserActivityByCategory(
-    targetIdentifier: string,
-    category: string,
-    query?: { page?: number; limit?: number; action?: string },
-    sessionUser?: { id: string; permissions: number[] } | null
-  ) {
+  public static async getUserActivityByCategory(targetIdentifier: string, category: string, query?: { page?: number; limit?: number; action?: string }, sessionUser?: { id: string; permissions: number[] } | null) {
     const target = await this.resolveUser(targetIdentifier)
     const normCategory = category.toLowerCase().trim()
 
@@ -872,9 +686,7 @@ export class EleuthiaUsersServ extends BaseService {
       if (this.ALL_ACTIVITY_ENUM_KEYS.includes(upper)) {
         allowedTypes = [upper]
       } else {
-        throw new BadRequest(
-          `Invalid activity category "${category}". Valid categories: anime, manga, movie, tv, game, book, music, other, media, lists, social, posts, status.`
-        )
+        throw new BadRequest(`Invalid activity category "${category}". Valid categories: anime, manga, movie, tv, game, book, music, other, media, lists, social, posts, status.`)
       }
     }
 
@@ -884,29 +696,18 @@ export class EleuthiaUsersServ extends BaseService {
         allowedTypes = ACTION_TYPE_MAP[normAction]
       } else {
         const upperAction = query.action.toUpperCase().trim() as ActivityType
-        if (
-          this.ALL_ACTIVITY_ENUM_KEYS.includes(upperAction) &&
-          (!allowedTypes || allowedTypes.includes(upperAction))
-        ) {
+        if (this.ALL_ACTIVITY_ENUM_KEYS.includes(upperAction) && (!allowedTypes || allowedTypes.includes(upperAction))) {
           allowedTypes = [upperAction]
         }
       }
     }
 
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     const isOwner = sessionUser?.id === target.id
-    const isAdmin = sessionUser
-      ? new IRISBitField(sessionUser.permissions).has(IRISFlags.ADMINISTRATOR)
-      : false
+    const isAdmin = sessionUser ? new IRISBitField(sessionUser.permissions).has(IRISFlags.ADMINISTRATOR) : false
 
     let activityQuery = prisma.orm.public.ActivityLog.where({
       userId: target.id,
@@ -956,11 +757,7 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Delete an activity log item.
    */
-  public static async deleteActivity(
-    currentUserId: string,
-    currentUserPermissions: number[],
-    activityId: string
-  ) {
+  public static async deleteActivity(currentUserId: string, currentUserPermissions: number[], activityId: string) {
     const activity = await prisma.orm.public.ActivityLog.where({
       id: activityId,
     }).first()
@@ -970,14 +767,10 @@ export class EleuthiaUsersServ extends BaseService {
     }
 
     const isAuthor = activity.userId === currentUserId
-    const isAdmin = new IRISBitField(currentUserPermissions).has(
-      IRISFlags.ADMINISTRATOR
-    )
+    const isAdmin = new IRISBitField(currentUserPermissions).has(IRISFlags.ADMINISTRATOR)
 
     if (!isAuthor && !isAdmin) {
-      throw new Forbidden(
-        "You do not have permission to delete this activity item"
-      )
+      throw new Forbidden("You do not have permission to delete this activity item")
     }
 
     await prisma.orm.public.ActivityLog.where({ id: activityId }).delete()
@@ -1003,18 +796,11 @@ export class EleuthiaUsersServ extends BaseService {
   ) {
     if (!rawFavorites.length) return []
 
-    const maps = await this.loadFavoriteEntityAndUserMaps(
-      rawFavorites,
-      targetUserId
-    )
-    return rawFavorites.map((f) =>
-      this.buildEnrichedFavorite(f, targetUserId, maps)
-    )
+    const maps = await this.loadFavoriteEntityAndUserMaps(rawFavorites, targetUserId)
+    return rawFavorites.map((f) => this.buildEnrichedFavorite(f, targetUserId, maps))
   }
 
-  private static groupFavoriteTargetIds(
-    rawFavorites: Array<{ type: FavoriteType; targetId: number }>
-  ) {
+  private static groupFavoriteTargetIds(rawFavorites: Array<{ type: FavoriteType; targetId: number }>) {
     const ids = {
       anime: [] as number[],
       manga: [] as number[],
@@ -1035,8 +821,7 @@ export class EleuthiaUsersServ extends BaseService {
       else if (item.type === "TV") ids.tv.push(item.targetId)
       else if (item.type === "GAME") ids.game.push(item.targetId)
       else if (item.type === "BOOK") ids.book.push(item.targetId)
-      else if (item.type === "MUSIC_ALBUM" || item.type === "MUSIC_TRACK")
-        ids.music.push(item.targetId)
+      else if (item.type === "MUSIC_ALBUM" || item.type === "MUSIC_TRACK") ids.music.push(item.targetId)
       else if (item.type === "OTHER") ids.other.push(item.targetId)
       else if (item.type === "CHARACTER") ids.character.push(item.targetId)
       else if (item.type === "PERSON") ids.person.push(item.targetId)
@@ -1045,92 +830,30 @@ export class EleuthiaUsersServ extends BaseService {
     return ids
   }
 
-  private static async loadFavoriteVisualMediaMaps(
-    ids: ReturnType<typeof EleuthiaUsersServ.groupFavoriteTargetIds>
-  ) {
+  private static async loadFavoriteVisualMediaMaps(ids: ReturnType<typeof EleuthiaUsersServ.groupFavoriteTargetIds>) {
     const [animeList, mangaList, movieList, tvList] = await Promise.all([
       ids.anime.length
         ? prisma.orm.public.Anime.where((m) => m.id.in(ids.anime))
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "format",
-              "status",
-              "episodeCount",
-              "averageScore",
-              "startDateYear",
-              "description"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "episodeCount", "averageScore", "startDateYear", "description")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
             .all()
         : [],
       ids.manga.length
         ? prisma.orm.public.Manga.where((m) => m.id.in(ids.manga))
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "format",
-              "status",
-              "chapterCount",
-              "volumeCount",
-              "averageScore",
-              "startDateYear",
-              "description"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "chapterCount", "volumeCount", "averageScore", "startDateYear", "description")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
             .all()
         : [],
       ids.movie.length
         ? prisma.orm.public.Movie.where((m) => m.id.in(ids.movie))
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "status",
-              "runtime",
-              "averageScore",
-              "releaseDateYear",
-              "description"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "runtime", "averageScore", "releaseDateYear", "description")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
             .all()
         : [],
       ids.tv.length
         ? prisma.orm.public.Tv.where((m) => m.id.in(ids.tv))
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "status",
-              "episodeCount",
-              "seasonCount",
-              "averageScore",
-              "firstAiredYear",
-              "description"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "episodeCount", "seasonCount", "averageScore", "firstAiredYear", "description")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
             .all()
         : [],
     ])
@@ -1142,85 +865,30 @@ export class EleuthiaUsersServ extends BaseService {
     }
   }
 
-  private static async loadFavoriteOtherMediaMaps(
-    ids: ReturnType<typeof EleuthiaUsersServ.groupFavoriteTargetIds>
-  ) {
+  private static async loadFavoriteOtherMediaMaps(ids: ReturnType<typeof EleuthiaUsersServ.groupFavoriteTargetIds>) {
     const [gameList, bookList, musicList, otherList] = await Promise.all([
       ids.game.length
         ? prisma.orm.public.Game.where((m) => m.id.in(ids.game))
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "status",
-              "averageScore",
-              "releaseDateYear",
-              "description"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "status", "averageScore", "releaseDateYear", "description")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
             .all()
         : [],
       ids.book.length
         ? prisma.orm.public.Book.where((m) => m.id.in(ids.book))
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "coverImage",
-              "bannerImage",
-              "format",
-              "status",
-              "pageCount",
-              "averageScore",
-              "releaseDateYear",
-              "description"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "coverImage", "bannerImage", "format", "status", "pageCount", "averageScore", "releaseDateYear", "description")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
             .all()
         : [],
       ids.music.length
         ? prisma.orm.public.Music.where((m) => m.id.in(ids.music))
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "artistName",
-              "coverImage",
-              "type",
-              "duration",
-              "releaseDateYear",
-              "description"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "artistName", "coverImage", "type", "duration", "releaseDateYear", "description")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
             .all()
         : [],
       ids.other.length
         ? prisma.orm.public.Other.where((m) => m.id.in(ids.other))
-            .select(
-              "id",
-              "titlePrimary",
-              "titleSecondary",
-              "titleNative",
-              "coverImage",
-              "bannerImage",
-              "format",
-              "status",
-              "averageScore",
-              "startDateYear",
-              "description"
-            )
-            .include("genres", (g) =>
-              g.include("genre", (ge) => ge.select("id", "name"))
-            )
+            .select("id", "titlePrimary", "titleSecondary", "titleNative", "coverImage", "bannerImage", "format", "status", "averageScore", "startDateYear", "description")
+            .include("genres", (g) => g.include("genre", (ge) => ge.select("id", "name")))
             .all()
         : [],
     ])
@@ -1232,93 +900,30 @@ export class EleuthiaUsersServ extends BaseService {
     }
   }
 
-  private static async loadFavoriteUserListMaps(
-    ids: ReturnType<typeof EleuthiaUsersServ.groupFavoriteTargetIds>,
-    targetUserId: string
-  ) {
-    const [
-      userAnimeEntries,
-      userMangaEntries,
-      userMovieEntries,
-      userTvEntries,
-      userGameEntries,
-      userBookEntries,
-      userOtherEntries,
-    ] = await Promise.all([
-      ids.anime.length
-        ? prisma.orm.public.AnimeList.where((l) =>
-            and(l.userId.eq(targetUserId), l.animeId.in(ids.anime))
-          ).all()
-        : [],
-      ids.manga.length
-        ? prisma.orm.public.MangaList.where((l) =>
-            and(l.userId.eq(targetUserId), l.mangaId.in(ids.manga))
-          ).all()
-        : [],
-      ids.movie.length
-        ? prisma.orm.public.MovieList.where((l) =>
-            and(l.userId.eq(targetUserId), l.movieId.in(ids.movie))
-          ).all()
-        : [],
-      ids.tv.length
-        ? prisma.orm.public.TvList.where((l) =>
-            and(l.userId.eq(targetUserId), l.tvId.in(ids.tv))
-          ).all()
-        : [],
-      ids.game.length
-        ? prisma.orm.public.GameList.where((l) =>
-            and(l.userId.eq(targetUserId), l.gameId.in(ids.game))
-          ).all()
-        : [],
-      ids.book.length
-        ? prisma.orm.public.BookList.where((l) =>
-            and(l.userId.eq(targetUserId), l.bookId.in(ids.book))
-          ).all()
-        : [],
-      ids.other.length
-        ? prisma.orm.public.OtherList.where((l) =>
-            and(l.userId.eq(targetUserId), l.otherId.in(ids.other))
-          ).all()
-        : [],
+  private static async loadFavoriteUserListMaps(ids: ReturnType<typeof EleuthiaUsersServ.groupFavoriteTargetIds>, targetUserId: string) {
+    const [userAnimeEntries, userMangaEntries, userMovieEntries, userTvEntries, userGameEntries, userBookEntries, userOtherEntries] = await Promise.all([
+      ids.anime.length ? prisma.orm.public.AnimeList.where((l) => and(l.userId.eq(targetUserId), l.animeId.in(ids.anime))).all() : [],
+      ids.manga.length ? prisma.orm.public.MangaList.where((l) => and(l.userId.eq(targetUserId), l.mangaId.in(ids.manga))).all() : [],
+      ids.movie.length ? prisma.orm.public.MovieList.where((l) => and(l.userId.eq(targetUserId), l.movieId.in(ids.movie))).all() : [],
+      ids.tv.length ? prisma.orm.public.TvList.where((l) => and(l.userId.eq(targetUserId), l.tvId.in(ids.tv))).all() : [],
+      ids.game.length ? prisma.orm.public.GameList.where((l) => and(l.userId.eq(targetUserId), l.gameId.in(ids.game))).all() : [],
+      ids.book.length ? prisma.orm.public.BookList.where((l) => and(l.userId.eq(targetUserId), l.bookId.in(ids.book))).all() : [],
+      ids.other.length ? prisma.orm.public.OtherList.where((l) => and(l.userId.eq(targetUserId), l.otherId.in(ids.other))).all() : [],
     ])
     return {
-      userAnimeMap: new Map(
-        userAnimeEntries.map((e) => [e.animeId, formatEntry(e)] as const)
-      ),
-      userMangaMap: new Map(
-        userMangaEntries.map((e) => [e.mangaId, formatEntry(e)] as const)
-      ),
-      userMovieMap: new Map(
-        userMovieEntries.map((e) => [e.movieId, formatEntry(e)] as const)
-      ),
-      userTvMap: new Map(
-        userTvEntries.map((e) => [e.tvId, formatEntry(e)] as const)
-      ),
-      userGameMap: new Map(
-        userGameEntries.map((e) => [e.gameId, formatEntry(e)] as const)
-      ),
-      userBookMap: new Map(
-        userBookEntries.map((e) => [e.bookId, formatEntry(e)] as const)
-      ),
-      userOtherMap: new Map(
-        userOtherEntries.map((e) => [e.otherId, formatEntry(e)] as const)
-      ),
+      userAnimeMap: new Map(userAnimeEntries.map((e) => [e.animeId, formatEntry(e)] as const)),
+      userMangaMap: new Map(userMangaEntries.map((e) => [e.mangaId, formatEntry(e)] as const)),
+      userMovieMap: new Map(userMovieEntries.map((e) => [e.movieId, formatEntry(e)] as const)),
+      userTvMap: new Map(userTvEntries.map((e) => [e.tvId, formatEntry(e)] as const)),
+      userGameMap: new Map(userGameEntries.map((e) => [e.gameId, formatEntry(e)] as const)),
+      userBookMap: new Map(userBookEntries.map((e) => [e.bookId, formatEntry(e)] as const)),
+      userOtherMap: new Map(userOtherEntries.map((e) => [e.otherId, formatEntry(e)] as const)),
     }
   }
 
-  private static async loadFavoriteEntityAndUserMaps(
-    rawFavorites: Array<{ type: FavoriteType; targetId: number }>,
-    targetUserId: string
-  ) {
+  private static async loadFavoriteEntityAndUserMaps(rawFavorites: Array<{ type: FavoriteType; targetId: number }>, targetUserId: string) {
     const ids = this.groupFavoriteTargetIds(rawFavorites)
-    const [
-      visualMaps,
-      otherMaps,
-      userMaps,
-      characterList,
-      personList,
-      studioList,
-    ] = await Promise.all([
+    const [visualMaps, otherMaps, userMaps, characterList, personList, studioList] = await Promise.all([
       this.loadFavoriteVisualMediaMaps(ids),
       this.loadFavoriteOtherMediaMaps(ids),
       this.loadFavoriteUserListMaps(ids, targetUserId),
@@ -1357,9 +962,7 @@ export class EleuthiaUsersServ extends BaseService {
       createdAt: Parameters<typeof toDate>[0]
     },
     targetUserId: string,
-    maps: Awaited<
-      ReturnType<typeof EleuthiaUsersServ.loadFavoriteEntityAndUserMaps>
-    >
+    maps: Awaited<ReturnType<typeof EleuthiaUsersServ.loadFavoriteEntityAndUserMaps>>
   ) {
     const { animeMap, mangaMap, userAnimeMap, userMangaMap } = maps
     let title: string
@@ -1387,8 +990,7 @@ export class EleuthiaUsersServ extends BaseService {
         createdAt: toDate(f.createdAt).toISOString(),
         updatedAt: toDate(f.createdAt).toISOString(),
       }
-      title =
-        item?.titlePrimary || item?.titleSecondary || `Anime #${f.targetId}`
+      title = item?.titlePrimary || item?.titleSecondary || `Anime #${f.targetId}`
       subtitle = item?.titleSecondary || item?.titleNative || null
       coverImage = item?.coverImage || null
       link = `/borealis/anime/${f.targetId}`
@@ -1411,18 +1013,15 @@ export class EleuthiaUsersServ extends BaseService {
         createdAt: toDate(f.createdAt).toISOString(),
         updatedAt: toDate(f.createdAt).toISOString(),
       }
-      title =
-        item?.titlePrimary || item?.titleSecondary || `Manga #${f.targetId}`
+      title = item?.titlePrimary || item?.titleSecondary || `Manga #${f.targetId}`
       subtitle = item?.titleSecondary || item?.titleNative || null
       coverImage = item?.coverImage || null
       link = `/borealis/manga/${f.targetId}`
       format = item?.format || "MANGA"
     } else if (f.type === "MOVIE" || f.type === "TV" || f.type === "GAME") {
-      ;({ title, subtitle, coverImage, link, format, userEntry, media } =
-        this.resolveMidFavoriteFields(f, targetUserId, maps))
+      ;({ title, subtitle, coverImage, link, format, userEntry, media } = this.resolveMidFavoriteFields(f, targetUserId, maps))
     } else {
-      ;({ title, subtitle, coverImage, link, format, userEntry, media } =
-        this.resolveSecondaryFavoriteFields(f, targetUserId, maps))
+      ;({ title, subtitle, coverImage, link, format, userEntry, media } = this.resolveSecondaryFavoriteFields(f, targetUserId, maps))
     }
     return {
       id: f.id,
@@ -1445,11 +1044,7 @@ export class EleuthiaUsersServ extends BaseService {
     }
   }
 
-  private static buildEmptyFavoriteEntry(
-    targetUserId: string,
-    extra: Record<string, unknown>,
-    createdAt: Parameters<typeof toDate>[0]
-  ) {
+  private static buildEmptyFavoriteEntry(targetUserId: string, extra: Record<string, unknown>, createdAt: Parameters<typeof toDate>[0]) {
     return {
       id: 0,
       userId: targetUserId,
@@ -1474,12 +1069,9 @@ export class EleuthiaUsersServ extends BaseService {
       createdAt: Parameters<typeof toDate>[0]
     },
     targetUserId: string,
-    maps: Awaited<
-      ReturnType<typeof EleuthiaUsersServ.loadFavoriteEntityAndUserMaps>
-    >
+    maps: Awaited<ReturnType<typeof EleuthiaUsersServ.loadFavoriteEntityAndUserMaps>>
   ) {
-    const { movieMap, tvMap, gameMap, userMovieMap, userTvMap, userGameMap } =
-      maps
+    const { movieMap, tvMap, gameMap, userMovieMap, userTvMap, userGameMap } = maps
     let title: string
     let subtitle: string | null
     let coverImage: string | null
@@ -1491,15 +1083,8 @@ export class EleuthiaUsersServ extends BaseService {
     if (f.type === "MOVIE") {
       const item = movieMap.get(f.targetId)
       media = item ? formatMedia(item) : null
-      userEntry =
-        userMovieMap.get(f.targetId) ||
-        this.buildEmptyFavoriteEntry(
-          targetUserId,
-          { movieId: f.targetId },
-          f.createdAt
-        )
-      title =
-        item?.titlePrimary || item?.titleSecondary || `Movie #${f.targetId}`
+      userEntry = userMovieMap.get(f.targetId) || this.buildEmptyFavoriteEntry(targetUserId, { movieId: f.targetId }, f.createdAt)
+      title = item?.titlePrimary || item?.titleSecondary || `Movie #${f.targetId}`
       subtitle = item?.titleSecondary || item?.titleNative || null
       coverImage = item?.coverImage || null
       link = `/borealis/movies/${f.targetId}`
@@ -1507,15 +1092,8 @@ export class EleuthiaUsersServ extends BaseService {
     } else if (f.type === "TV") {
       const item = tvMap.get(f.targetId)
       media = item ? formatMedia(item) : null
-      userEntry =
-        userTvMap.get(f.targetId) ||
-        this.buildEmptyFavoriteEntry(
-          targetUserId,
-          { tvId: f.targetId },
-          f.createdAt
-        )
-      title =
-        item?.titlePrimary || item?.titleSecondary || `TV Series #${f.targetId}`
+      userEntry = userTvMap.get(f.targetId) || this.buildEmptyFavoriteEntry(targetUserId, { tvId: f.targetId }, f.createdAt)
+      title = item?.titlePrimary || item?.titleSecondary || `TV Series #${f.targetId}`
       subtitle = item?.titleSecondary || item?.titleNative || null
       coverImage = item?.coverImage || null
       link = `/borealis/tv/${f.targetId}`
@@ -1523,15 +1101,8 @@ export class EleuthiaUsersServ extends BaseService {
     } else if (f.type === "GAME") {
       const item = gameMap.get(f.targetId)
       media = item ? formatMedia(item) : null
-      userEntry =
-        userGameMap.get(f.targetId) ||
-        this.buildEmptyFavoriteEntry(
-          targetUserId,
-          { gameId: f.targetId },
-          f.createdAt
-        )
-      title =
-        item?.titlePrimary || item?.titleSecondary || `Game #${f.targetId}`
+      userEntry = userGameMap.get(f.targetId) || this.buildEmptyFavoriteEntry(targetUserId, { gameId: f.targetId }, f.createdAt)
+      title = item?.titlePrimary || item?.titleSecondary || `Game #${f.targetId}`
       subtitle = item?.titleSecondary || null
       coverImage = item?.coverImage || null
       link = `/borealis/games/${f.targetId}`
@@ -1557,20 +1128,9 @@ export class EleuthiaUsersServ extends BaseService {
       createdAt: Parameters<typeof toDate>[0]
     },
     targetUserId: string,
-    maps: Awaited<
-      ReturnType<typeof EleuthiaUsersServ.loadFavoriteEntityAndUserMaps>
-    >
+    maps: Awaited<ReturnType<typeof EleuthiaUsersServ.loadFavoriteEntityAndUserMaps>>
   ) {
-    const {
-      bookMap,
-      musicMap,
-      otherMap,
-      characterMap,
-      personMap,
-      studioMap,
-      userBookMap,
-      userOtherMap,
-    } = maps
+    const { bookMap, musicMap, otherMap, characterMap, personMap, studioMap, userBookMap, userOtherMap } = maps
     let title: string
     let subtitle: string | null = null
     let coverImage: string | null = null
@@ -1582,23 +1142,15 @@ export class EleuthiaUsersServ extends BaseService {
     if (f.type === "BOOK") {
       const item = bookMap.get(f.targetId)
       media = item ? formatMedia(item) : null
-      userEntry =
-        userBookMap.get(f.targetId) ||
-        this.buildEmptyFavoriteEntry(
-          targetUserId,
-          { bookId: f.targetId },
-          f.createdAt
-        )
-      title =
-        item?.titlePrimary || item?.titleSecondary || `Book #${f.targetId}`
+      userEntry = userBookMap.get(f.targetId) || this.buildEmptyFavoriteEntry(targetUserId, { bookId: f.targetId }, f.createdAt)
+      title = item?.titlePrimary || item?.titleSecondary || `Book #${f.targetId}`
       subtitle = item?.titleSecondary || null
       coverImage = item?.coverImage || null
       link = `/borealis/books/${f.targetId}`
       format = "BOOK"
     } else if (f.type === "MUSIC_ALBUM" || f.type === "MUSIC_TRACK") {
       const item = musicMap.get(f.targetId)
-      title =
-        item?.titlePrimary || item?.titleSecondary || `Music #${f.targetId}`
+      title = item?.titlePrimary || item?.titleSecondary || `Music #${f.targetId}`
       subtitle = item?.titleSecondary || null
       coverImage = item?.coverImage || null
       const subPath = item?.type === "ALBUM" ? "albums" : "tracks"
@@ -1629,15 +1181,8 @@ export class EleuthiaUsersServ extends BaseService {
     } else if (f.type === "OTHER") {
       const item = otherMap.get(f.targetId)
       media = item ? formatMedia(item) : null
-      userEntry =
-        userOtherMap.get(f.targetId) ||
-        this.buildEmptyFavoriteEntry(
-          targetUserId,
-          { otherId: f.targetId },
-          f.createdAt
-        )
-      title =
-        item?.titlePrimary || item?.titleSecondary || `Item #${f.targetId}`
+      userEntry = userOtherMap.get(f.targetId) || this.buildEmptyFavoriteEntry(targetUserId, { otherId: f.targetId }, f.createdAt)
+      title = item?.titlePrimary || item?.titleSecondary || `Item #${f.targetId}`
       subtitle = item?.titleSecondary || null
       coverImage = item?.coverImage || null
       link = `/borealis/other/${f.targetId}`
@@ -1652,19 +1197,10 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Get user favorites with pagination.
    */
-  public static async getUserFavorites(
-    targetIdentifier: string,
-    query?: { page?: number; limit?: number }
-  ) {
+  public static async getUserFavorites(targetIdentifier: string, query?: { page?: number; limit?: number }) {
     const target = await this.resolveUser(targetIdentifier)
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     const favQuery = prisma.orm.public.Favorite.where({ userId: target.id })
@@ -1681,10 +1217,7 @@ export class EleuthiaUsersServ extends BaseService {
     const totalPages = Math.max(1, Math.ceil(total / limit))
     const hasMore = page < totalPages
 
-    const favorites = await this.enrichFavoritesWithEntities(
-      rawFavorites,
-      target.id
-    )
+    const favorites = await this.enrichFavoritesWithEntities(rawFavorites, target.id)
 
     return {
       success: true,
@@ -1702,29 +1235,17 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Get user favorites filtered by category.
    */
-  public static async getUserFavoritesByCategory(
-    targetIdentifier: string,
-    category: string,
-    query?: { page?: number; limit?: number }
-  ) {
+  public static async getUserFavoritesByCategory(targetIdentifier: string, category: string, query?: { page?: number; limit?: number }) {
     const target = await this.resolveUser(targetIdentifier)
     const normCategory = category.toLowerCase().trim()
     const targetType = FAVORITE_TYPE_MAP[normCategory]
 
     if (!targetType) {
-      throw new BadRequest(
-        `Invalid favorite category "${category}". Valid categories: anime, manga, movie, tv, game, book, music, other, character, person, studio, user.`
-      )
+      throw new BadRequest(`Invalid favorite category "${category}". Valid categories: anime, manga, movie, tv, game, book, music, other, character, person, studio, user.`)
     }
 
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     const favQuery = prisma.orm.public.Favorite.where({
@@ -1744,10 +1265,7 @@ export class EleuthiaUsersServ extends BaseService {
     const totalPages = Math.max(1, Math.ceil(total / limit))
     const hasMore = page < totalPages
 
-    const favorites = await this.enrichFavoritesWithEntities(
-      rawFavorites,
-      target.id
-    )
+    const favorites = await this.enrichFavoritesWithEntities(rawFavorites, target.id)
 
     return {
       success: true,
@@ -1765,31 +1283,11 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Get all user favorites grouped by category at once (excludes music).
    */
-  public static async getAllUserFavorites(
-    targetIdentifier: string,
-    query?: { limit?: number }
-  ) {
+  public static async getAllUserFavorites(targetIdentifier: string, query?: { limit?: number }) {
     const target = await this.resolveUser(targetIdentifier)
-    const limitPerCategory = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.MAX_CATEGORY_LIMIT,
-        Number(query?.limit ?? ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT)
-      )
-    )
+    const limitPerCategory = Math.max(1, Math.min(ELEUTHIA_LIMITS.MAX_CATEGORY_LIMIT, Number(query?.limit ?? ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT)))
 
-    const allowedTypes: FavoriteType[] = [
-      "ANIME",
-      "MANGA",
-      "MOVIE",
-      "TV",
-      "GAME",
-      "BOOK",
-      "CHARACTER",
-      "PERSON",
-      "STUDIO",
-      "OTHER",
-    ]
+    const allowedTypes: FavoriteType[] = ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "CHARACTER", "PERSON", "STUDIO", "OTHER"]
 
     const rawFavorites = await prisma.orm.public.Favorite.where({
       userId: target.id,
@@ -1798,10 +1296,7 @@ export class EleuthiaUsersServ extends BaseService {
       .orderBy((f) => f.createdAt.desc())
       .all()
 
-    const enriched = await this.enrichFavoritesWithEntities(
-      rawFavorites,
-      target.id
-    )
+    const enriched = await this.enrichFavoritesWithEntities(rawFavorites, target.id)
 
     const categories: Record<string, Array<Record<string, unknown>>> = {
       anime: [],
@@ -1872,21 +1367,11 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Get user public friends with pagination.
    */
-  public static async getUserFriends(
-    targetIdentifier: string,
-    query?: { page?: number; limit?: number },
-    viewerUserId?: string
-  ) {
+  public static async getUserFriends(targetIdentifier: string, query?: { page?: number; limit?: number }, viewerUserId?: string) {
     const target = await this.resolveUser(targetIdentifier)
     const isOwner = viewerUserId === target.id
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     let friendQuery = prisma.orm.public.Friend.where({ userId: target.id })
@@ -1973,31 +1458,21 @@ export class EleuthiaUsersServ extends BaseService {
   /**
    * Update account info, customization, settings, and assets for authenticated user.
    */
-  private static async validateUniqueIdentityUpdates(
-    currentUser: { username: string; email: string },
-    currentUserId: string,
-    body?: { username?: string; email?: string } | null
-  ): Promise<{ username?: string; email?: string }> {
+  private static async validateUniqueIdentityUpdates(currentUser: { username: string; email: string }, currentUserId: string, body?: { username?: string; email?: string } | null): Promise<{ username?: string; email?: string }> {
     const identityUpdates: { username?: string; email?: string } = {}
     if (body?.username) {
       const newUsername = body.username.trim()
       if (newUsername.toLowerCase() !== currentUser.username.toLowerCase()) {
-        const existingUser = await prisma.orm.public.User.where((u) =>
-          and(u.username.ilike(newUsername), u.id.neq(currentUserId))
-        ).first()
-        if (existingUser)
-          throw new BadRequest(`Username "${newUsername}" is already taken`)
+        const existingUser = await prisma.orm.public.User.where((u) => and(u.username.ilike(newUsername), u.id.neq(currentUserId))).first()
+        if (existingUser) throw new BadRequest(`Username "${newUsername}" is already taken`)
         identityUpdates.username = newUsername
       }
     }
     if (body?.email) {
       const newEmail = body.email.trim().toLowerCase()
       if (newEmail !== currentUser.email.toLowerCase()) {
-        const existingEmail = await prisma.orm.public.User.where((u) =>
-          and(u.email.ilike(newEmail), u.id.neq(currentUserId))
-        ).first()
-        if (existingEmail)
-          throw new BadRequest(`Email "${newEmail}" is already in use`)
+        const existingEmail = await prisma.orm.public.User.where((u) => and(u.email.ilike(newEmail), u.id.neq(currentUserId))).first()
+        if (existingEmail) throw new BadRequest(`Email "${newEmail}" is already in use`)
         identityUpdates.email = newEmail
       }
     }
@@ -2030,53 +1505,30 @@ export class EleuthiaUsersServ extends BaseService {
 
     const updates: Record<string, unknown> = {}
 
-    Object.assign(
-      updates,
-      await this.validateUniqueIdentityUpdates(currentUser, currentUserId, body)
-    )
+    Object.assign(updates, await this.validateUniqueIdentityUpdates(currentUser, currentUserId, body))
 
     // Handle customization and assets merging
-    let currentCustomization =
-      body?.customization !== undefined
-        ? body.customization
-        : currentUser.customization
+    let currentCustomization = body?.customization !== undefined ? body.customization : currentUser.customization
 
     if (body?.assets) {
       const patchAssets: Record<string, string | null> = {}
-      if (body.assets.avatarUrl !== undefined)
-        patchAssets.avatarUrl = body.assets.avatarUrl
-      if (body.assets.bannerUrl !== undefined)
-        patchAssets.bannerUrl = body.assets.bannerUrl
-      if (body.assets.bannerOverlayUrl !== undefined)
-        patchAssets.bannerOverlayUrl = body.assets.bannerOverlayUrl
-      if (body.assets.nameplateUrl !== undefined)
-        patchAssets.nameplateUrl = body.assets.nameplateUrl
-      if (body.assets.avatarFrame !== undefined)
-        patchAssets.avatarFrame = body.assets.avatarFrame
+      if (body.assets.avatarUrl !== undefined) patchAssets.avatarUrl = body.assets.avatarUrl
+      if (body.assets.bannerUrl !== undefined) patchAssets.bannerUrl = body.assets.bannerUrl
+      if (body.assets.bannerOverlayUrl !== undefined) patchAssets.bannerOverlayUrl = body.assets.bannerOverlayUrl
+      if (body.assets.nameplateUrl !== undefined) patchAssets.nameplateUrl = body.assets.nameplateUrl
+      if (body.assets.avatarFrame !== undefined) patchAssets.avatarFrame = body.assets.avatarFrame
 
-      currentCustomization = setProfileCustomization(
-        currentCustomization ?? {},
-        patchAssets
-      )
+      currentCustomization = setProfileCustomization(currentCustomization ?? {}, patchAssets)
     }
 
     if (currentCustomization !== undefined) {
-      updates.customization = currentCustomization as Parameters<
-        typeof prisma.orm.public.User.update
-      >[0]["customization"]
+      updates.customization = currentCustomization as Parameters<typeof prisma.orm.public.User.update>[0]["customization"]
     }
 
     // Handle settings merging
     if (body?.settings !== undefined) {
-      const existingSettings =
-        typeof currentUser.settings === "object" &&
-        currentUser.settings !== null
-          ? (currentUser.settings as Record<string, unknown>)
-          : {}
-      const patchSettings =
-        typeof body.settings === "object" && body.settings !== null
-          ? (body.settings as Record<string, unknown>)
-          : {}
+      const existingSettings = typeof currentUser.settings === "object" && currentUser.settings !== null ? (currentUser.settings as Record<string, unknown>) : {}
+      const patchSettings = typeof body.settings === "object" && body.settings !== null ? (body.settings as Record<string, unknown>) : {}
       updates.settings = {
         ...existingSettings,
         ...patchSettings,
@@ -2098,10 +1550,7 @@ export class EleuthiaUsersServ extends BaseService {
         id: updatedUser.id,
         username: updatedUser.username,
         email: updatedUser.email,
-        customization: updatedUser.customization as Record<
-          string,
-          unknown
-        > | null,
+        customization: updatedUser.customization as Record<string, unknown> | null,
         settings: updatedUser.settings as Record<string, unknown> | null,
         permissions: [...updatedUser.permissions],
         badges: [...updatedUser.badges],
@@ -2121,13 +1570,7 @@ export class EleuthiaUsersServ extends BaseService {
     userId: string,
     body: {
       file: File
-      assetType:
-        | "avatar"
-        | "banner"
-        | "bannerOverlay"
-        | "nameplate"
-        | "sidebarBanner"
-        | "avatarFrame"
+      assetType: "avatar" | "banner" | "bannerOverlay" | "nameplate" | "sidebarBanner" | "avatarFrame"
     }
   ) {
     const { file, assetType } = body
@@ -2135,9 +1578,7 @@ export class EleuthiaUsersServ extends BaseService {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"]
 
     if (!allowedTypes.includes(file.type)) {
-      throw new BadRequest(
-        "Unsupported file format. Please upload JPEG, PNG, WebP, or GIF."
-      )
+      throw new BadRequest("Unsupported file format. Please upload JPEG, PNG, WebP, or GIF.")
     }
 
     // Max size: 10MB
@@ -2148,9 +1589,7 @@ export class EleuthiaUsersServ extends BaseService {
 
     // Clean up previous asset of this type
     try {
-      const user = await prisma.orm.public.User.where({ id: userId })
-        .select("customization")
-        .first()
+      const user = await prisma.orm.public.User.where({ id: userId }).select("customization").first()
 
       if (user) {
         const profile = getProfileCustomization(user.customization)
@@ -2158,8 +1597,7 @@ export class EleuthiaUsersServ extends BaseService {
 
         if (assetType === "avatar") oldUrl = profile.avatarUrl
         else if (assetType === "banner") oldUrl = profile.bannerUrl
-        else if (assetType === "bannerOverlay")
-          oldUrl = profile.bannerOverlayUrl
+        else if (assetType === "bannerOverlay") oldUrl = profile.bannerOverlayUrl
         else if (assetType === "nameplate" || assetType === "sidebarBanner") {
           oldUrl = profile.nameplateUrl || profile.sidebarBannerUrl
         } else if (assetType === "avatarFrame") oldUrl = profile.avatarFrame
@@ -2185,9 +1623,7 @@ export class EleuthiaUsersServ extends BaseService {
 
     // Step 1: Verify magic bytes match declared image MIME type to prevent spoofed uploads.
     if (!matchesImageMagicBytes(buffer, file.type)) {
-      throw new BadRequest(
-        "Uploaded file contents do not match the declared image format."
-      )
+      throw new BadRequest("Uploaded file contents do not match the declared image format.")
     }
 
     const { publicUrl } = await uploadPublicAsset({

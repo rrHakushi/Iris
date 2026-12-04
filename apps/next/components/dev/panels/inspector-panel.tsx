@@ -2,16 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react"
 import { createPortal } from "react-dom"
-import {
-  IconBorderAll,
-  IconCheck,
-  IconClick,
-  IconCopy,
-  IconLayoutDashboard,
-  IconPalette,
-  IconTextDirectionLtr,
-  IconTextDirectionRtl,
-} from "@tabler/icons-react"
+import { IconBorderAll, IconCheck, IconClick, IconCopy, IconLayoutDashboard, IconPalette, IconTextDirectionLtr, IconTextDirectionRtl } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -36,19 +27,7 @@ interface InspectedElementInfo {
   }
 }
 
-const THEME_TOKEN_NAMES = [
-  "--background",
-  "--foreground",
-  "--card",
-  "--primary",
-  "--secondary",
-  "--muted",
-  "--accent",
-  "--destructive",
-  "--border",
-  "--ring",
-  "--radius",
-] as const
+const THEME_TOKEN_NAMES = ["--background", "--foreground", "--card", "--primary", "--secondary", "--muted", "--accent", "--destructive", "--border", "--ring", "--radius"] as const
 
 function getTailwindBreakpoint(width: number): string {
   if (width >= 1536) return "2xl"
@@ -122,9 +101,7 @@ export function InspectorPanel() {
   } | null>(null)
   const [inspected, setInspected] = useState<InspectedElementInfo | null>(null)
   const [copiedClasses, setCopiedClasses] = useState(false)
-  const [cssTokens, setCssTokens] = useState<
-    Array<{ name: string; value: string }>
-  >([])
+  const [cssTokens, setCssTokens] = useState<Array<{ name: string; value: string }>>([])
 
   const readTokens = useCallback(() => {
     if (typeof window === "undefined") return
@@ -185,19 +162,13 @@ export function InspectorPanel() {
 
     const handleMove = (e: MouseEvent) => {
       const target = document.elementFromPoint(e.clientX, e.clientY)
-      if (
-        !(target instanceof HTMLElement) ||
-        target.closest("[data-iris-devtools]")
-      ) {
+      if (!(target instanceof HTMLElement) || target.closest("[data-iris-devtools]")) {
         setHoverBox(null)
         return
       }
       const rect = target.getBoundingClientRect()
       const tag = target.tagName.toLowerCase()
-      const cls =
-        typeof target.className === "string" && target.className.trim()
-          ? `.${target.className.trim().split(/\s+/).slice(0, 2).join(".")}`
-          : ""
+      const cls = typeof target.className === "string" && target.className.trim() ? `.${target.className.trim().split(/\s+/).slice(0, 2).join(".")}` : ""
       setHoverBox({
         top: rect.top,
         left: rect.left,
@@ -209,10 +180,7 @@ export function InspectorPanel() {
 
     const handleClick = (e: MouseEvent) => {
       const target = document.elementFromPoint(e.clientX, e.clientY)
-      if (
-        !(target instanceof HTMLElement) ||
-        target.closest("[data-iris-devtools]")
-      ) {
+      if (!(target instanceof HTMLElement) || target.closest("[data-iris-devtools]")) {
         return
       }
       e.preventDefault()
@@ -259,63 +227,36 @@ export function InspectorPanel() {
       {/* Quick Controls */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div className="rounded-lg border border-border/70 bg-muted/20 px-3 py-2">
-          <div className="text-[10px] font-medium text-muted-foreground uppercase">
-            Viewport
-          </div>
+          <div className="text-[10px] font-medium text-muted-foreground uppercase">Viewport</div>
           <div className="mt-0.5 flex items-center gap-1.5 font-mono text-xs font-semibold">
             <span>
               {viewport.width}×{viewport.height}
             </span>
-            <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] text-sky-400">
-              {bp}
-            </span>
+            <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] text-sky-400">{bp}</span>
           </div>
         </div>
 
-        <Button
-          variant={picking ? "default" : "outline"}
-          size="sm"
-          onClick={() => setPicking((v) => !v)}
-          className="h-auto justify-start gap-2 px-3 py-2 font-mono text-xs"
-        >
+        <Button variant={picking ? "default" : "outline"} size="sm" onClick={() => setPicking((v) => !v)} className="h-auto justify-start gap-2 px-3 py-2 font-mono text-xs">
           <IconClick className="size-4 shrink-0" />
           <div className="text-start">
-            <div className="font-semibold">
-              {picking ? "Picking..." : "Pick Element"}
-            </div>
+            <div className="font-semibold">{picking ? "Picking..." : "Pick Element"}</div>
             <div className="text-[10px] opacity-70">Esc to cancel</div>
           </div>
         </Button>
 
-        <Button
-          variant={dir === "rtl" ? "default" : "outline"}
-          size="sm"
-          onClick={toggleDir}
-          className="h-auto justify-start gap-2 px-3 py-2 font-mono text-xs"
-        >
-          {dir === "rtl" ? (
-            <IconTextDirectionRtl className="size-4 shrink-0" />
-          ) : (
-            <IconTextDirectionLtr className="size-4 shrink-0" />
-          )}
+        <Button variant={dir === "rtl" ? "default" : "outline"} size="sm" onClick={toggleDir} className="h-auto justify-start gap-2 px-3 py-2 font-mono text-xs">
+          {dir === "rtl" ? <IconTextDirectionRtl className="size-4 shrink-0" /> : <IconTextDirectionLtr className="size-4 shrink-0" />}
           <div className="text-start">
             <div className="font-semibold">Dir: {dir.toUpperCase()}</div>
             <div className="text-[10px] opacity-70">Toggle RTL/LTR</div>
           </div>
         </Button>
 
-        <Button
-          variant={outlinesOn ? "default" : "outline"}
-          size="sm"
-          onClick={() => setOutlinesOn((v) => !v)}
-          className="h-auto justify-start gap-2 px-3 py-2 font-mono text-xs"
-        >
+        <Button variant={outlinesOn ? "default" : "outline"} size="sm" onClick={() => setOutlinesOn((v) => !v)} className="h-auto justify-start gap-2 px-3 py-2 font-mono text-xs">
           <IconBorderAll className="size-4 shrink-0" />
           <div className="text-start">
             <div className="font-semibold">Outlines</div>
-            <div className="text-[10px] opacity-70">
-              {outlinesOn ? "Visible" : "Hidden"}
-            </div>
+            <div className="text-[10px] opacity-70">{outlinesOn ? "Visible" : "Hidden"}</div>
           </div>
         </Button>
       </div>
@@ -335,33 +276,19 @@ export function InspectorPanel() {
               </span>
             </div>
             {inspected.classes.length > 0 && (
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={handleCopyClasses}
-                className="h-6 gap-1 px-1.5 font-mono text-[10px]"
-              >
-                {copiedClasses ? (
-                  <IconCheck className="size-3 text-emerald-400" />
-                ) : (
-                  <IconCopy className="size-3" />
-                )}
+              <Button variant="ghost" size="xs" onClick={handleCopyClasses} className="h-6 gap-1 px-1.5 font-mono text-[10px]">
+                {copiedClasses ? <IconCheck className="size-3 text-emerald-400" /> : <IconCopy className="size-3" />}
                 <span>Copy classes</span>
               </Button>
             )}
           </div>
 
-          <div className="truncate font-mono text-[10px] text-muted-foreground">
-            {inspected.path}
-          </div>
+          <div className="truncate font-mono text-[10px] text-muted-foreground">{inspected.path}</div>
 
           {inspected.classes.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {inspected.classes.map((cls, idx) => (
-                <span
-                  key={`${cls}-${idx}`}
-                  className="rounded border border-border/60 bg-background/70 px-1.5 py-0.5 font-mono text-[10px] text-foreground"
-                >
+                <span key={`${cls}-${idx}`} className="rounded border border-border/60 bg-background/70 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
                   {cls}
                 </span>
               ))}
@@ -381,8 +308,7 @@ export function InspectorPanel() {
         </div>
       ) : (
         <div className="rounded-lg border border-dashed border-border/70 p-4 text-center font-mono text-xs text-muted-foreground">
-          Click &quot;Pick Element&quot; and click any element on the page to
-          inspect its classes, dimensions, and computed styles.
+          Click &quot;Pick Element&quot; and click any element on the page to inspect its classes, dimensions, and computed styles.
         </div>
       )}
 
@@ -394,21 +320,11 @@ export function InspectorPanel() {
         </div>
         <div className="grid grid-cols-1 gap-1.5 font-mono text-[11px] sm:grid-cols-2">
           {cssTokens.map((t) => (
-            <div
-              key={t.name}
-              className="flex items-center justify-between gap-2 rounded border border-border/50 bg-background/60 px-2 py-1"
-            >
+            <div key={t.name} className="flex items-center justify-between gap-2 rounded border border-border/50 bg-background/60 px-2 py-1">
               <span className="truncate text-muted-foreground">{t.name}</span>
               <span className="flex shrink-0 items-center gap-1.5 text-foreground">
-                {t.name !== "--radius" && (
-                  <span
-                    className="size-3 rounded-xs border border-border"
-                    style={{ backgroundColor: `var(${t.name})` }}
-                  />
-                )}
-                <span className="max-w-[110px] truncate text-[10px]">
-                  {t.value}
-                </span>
+                {t.name !== "--radius" && <span className="size-3 rounded-xs border border-border" style={{ backgroundColor: `var(${t.name})` }} />}
+                <span className="max-w-[110px] truncate text-[10px]">{t.value}</span>
               </span>
             </div>
           ))}
@@ -430,9 +346,7 @@ export function InspectorPanel() {
               height: hoverBox.height,
             }}
           >
-            <div className="absolute start-0 -top-5 rounded bg-sky-500 px-1.5 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap text-black shadow">
-              {hoverBox.label}
-            </div>
+            <div className="absolute start-0 -top-5 rounded bg-sky-500 px-1.5 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap text-black shadow">{hoverBox.label}</div>
           </div>,
           document.body
         )}

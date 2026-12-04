@@ -1,15 +1,4 @@
-export type DisplayNameEffectType =
-  | "solid"
-  | "gradient"
-  | "neon"
-  | "toon"
-  | "pop"
-  | "gummy"
-  | "prism"
-  | "glitch"
-  | "chrome"
-  | "flame"
-  | "celestial"
+export type DisplayNameEffectType = "solid" | "gradient" | "neon" | "toon" | "pop" | "gummy" | "prism" | "glitch" | "chrome" | "flame" | "celestial"
 
 export interface DisplayNameStyle {
   font?: string
@@ -122,9 +111,7 @@ export interface UserCustomization {
   [key: string]: unknown
 }
 
-export function getBookmarksCustomization(
-  customization?: unknown
-): UserBookmark[] {
+export function getBookmarksCustomization(customization?: unknown): UserBookmark[] {
   if (!customization || typeof customization !== "object") {
     return []
   }
@@ -133,14 +120,7 @@ export function getBookmarksCustomization(
     return []
   }
   return bookmarks
-    .filter(
-      (b): b is UserBookmark =>
-        b &&
-        typeof b === "object" &&
-        typeof b.id === "string" &&
-        typeof b.title === "string" &&
-        typeof b.url === "string"
-    )
+    .filter((b): b is UserBookmark => b && typeof b === "object" && typeof b.id === "string" && typeof b.title === "string" && typeof b.url === "string")
     .map((b) => ({
       id: b.id,
       title: b.title,
@@ -152,14 +132,8 @@ export function getBookmarksCustomization(
     }))
 }
 
-export function setBookmarksCustomization(
-  existingCustomization: unknown,
-  bookmarks: UserBookmark[]
-): Record<string, unknown> {
-  const current =
-    existingCustomization && typeof existingCustomization === "object"
-      ? { ...(existingCustomization as Record<string, unknown>) }
-      : {}
+export function setBookmarksCustomization(existingCustomization: unknown, bookmarks: UserBookmark[]): Record<string, unknown> {
+  const current = existingCustomization && typeof existingCustomization === "object" ? { ...(existingCustomization as Record<string, unknown>) } : {}
 
   return {
     ...current,
@@ -210,9 +184,7 @@ export interface UserSidebarCustomization {
   [key: string]: unknown
 }
 
-export function getSidebarCustomization(
-  customization?: unknown
-): UserSidebarCustomization {
+export function getSidebarCustomization(customization?: unknown): UserSidebarCustomization {
   if (!customization || typeof customization !== "object") {
     return { position: "left", apps: {} }
   }
@@ -228,10 +200,7 @@ export function getSidebarCustomization(
   }
 }
 
-export function getAppSidebarCustomization(
-  customization: unknown,
-  appId: string
-): AppSidebarCustomization {
+export function getAppSidebarCustomization(customization: unknown, appId: string): AppSidebarCustomization {
   const sidebar = getSidebarCustomization(customization)
   const appCust = sidebar.apps?.[appId]
   if (!appCust || typeof appCust !== "object") {
@@ -248,44 +217,20 @@ export function getAppSidebarCustomization(
     }
   }
   return {
-    sectionOrder: Array.isArray(appCust.sectionOrder)
-      ? appCust.sectionOrder
-      : [],
-    hiddenSections: Array.isArray(appCust.hiddenSections)
-      ? appCust.hiddenSections
-      : [],
-    itemOrder:
-      appCust.itemOrder && typeof appCust.itemOrder === "object"
-        ? appCust.itemOrder
-        : {},
+    sectionOrder: Array.isArray(appCust.sectionOrder) ? appCust.sectionOrder : [],
+    hiddenSections: Array.isArray(appCust.hiddenSections) ? appCust.hiddenSections : [],
+    itemOrder: appCust.itemOrder && typeof appCust.itemOrder === "object" ? appCust.itemOrder : {},
     hiddenItems: Array.isArray(appCust.hiddenItems) ? appCust.hiddenItems : [],
-    itemOverrides:
-      appCust.itemOverrides && typeof appCust.itemOverrides === "object"
-        ? appCust.itemOverrides
-        : {},
-    childrenOrder:
-      appCust.childrenOrder && typeof appCust.childrenOrder === "object"
-        ? appCust.childrenOrder
-        : {},
-    hiddenChildren: Array.isArray(appCust.hiddenChildren)
-      ? appCust.hiddenChildren
-      : [],
-    customGroups: Array.isArray(appCust.customGroups)
-      ? appCust.customGroups
-      : [],
+    itemOverrides: appCust.itemOverrides && typeof appCust.itemOverrides === "object" ? appCust.itemOverrides : {},
+    childrenOrder: appCust.childrenOrder && typeof appCust.childrenOrder === "object" ? appCust.childrenOrder : {},
+    hiddenChildren: Array.isArray(appCust.hiddenChildren) ? appCust.hiddenChildren : [],
+    customGroups: Array.isArray(appCust.customGroups) ? appCust.customGroups : [],
     customLinks: Array.isArray(appCust.customLinks) ? appCust.customLinks : [],
   }
 }
 
-export function setAppSidebarCustomization(
-  existingCustomization: unknown,
-  appId: string,
-  patch: Partial<AppSidebarCustomization>
-): Record<string, unknown> {
-  const current =
-    existingCustomization && typeof existingCustomization === "object"
-      ? { ...(existingCustomization as Record<string, unknown>) }
-      : {}
+export function setAppSidebarCustomization(existingCustomization: unknown, appId: string, patch: Partial<AppSidebarCustomization>): Record<string, unknown> {
+  const current = existingCustomization && typeof existingCustomization === "object" ? { ...(existingCustomization as Record<string, unknown>) } : {}
 
   const currentSidebar = getSidebarCustomization(current)
   const currentApp = getAppSidebarCustomization(current, appId)
@@ -301,14 +246,8 @@ export function setAppSidebarCustomization(
   return setSidebarCustomization(current, { apps: updatedApps })
 }
 
-export function setSidebarCustomization(
-  existingCustomization: unknown,
-  patch: Partial<UserSidebarCustomization>
-): Record<string, unknown> {
-  const current =
-    existingCustomization && typeof existingCustomization === "object"
-      ? { ...(existingCustomization as Record<string, unknown>) }
-      : {}
+export function setSidebarCustomization(existingCustomization: unknown, patch: Partial<UserSidebarCustomization>): Record<string, unknown> {
+  const current = existingCustomization && typeof existingCustomization === "object" ? { ...(existingCustomization as Record<string, unknown>) } : {}
 
   const currentSidebar = getSidebarCustomization(current)
 
@@ -323,9 +262,7 @@ export function setSidebarCustomization(
   }
 }
 
-export function getMediaPreferences(
-  customization?: unknown
-): UserMediaPreferences {
+export function getMediaPreferences(customization?: unknown): UserMediaPreferences {
   if (!customization || typeof customization !== "object") {
     return { title: "primary" }
   }
@@ -670,15 +607,7 @@ export const PRISM_PRESETS: readonly PrismPreset[] = [
   {
     id: "candy-carousel",
     name: "Candy Carousel",
-    colors: [
-      "#fb7185",
-      "#f472b6",
-      "#c084fc",
-      "#818cf8",
-      "#38bdf8",
-      "#34d399",
-      "#facc15",
-    ],
+    colors: ["#fb7185", "#f472b6", "#c084fc", "#818cf8", "#38bdf8", "#34d399", "#facc15"],
   },
   {
     id: "solar-storm",
@@ -731,92 +660,48 @@ function isValidImageUrl(url: unknown): url is string {
   if (typeof url !== "string") return false
   const trimmed = url.trim()
   if (!trimmed || trimmed === "none") return false
-  return (
-    trimmed.startsWith("/") ||
-    trimmed.startsWith("http://") ||
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("data:") ||
-    trimmed.startsWith("blob:")
-  )
+  return trimmed.startsWith("/") || trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:") || trimmed.startsWith("blob:")
 }
 
 /**
  * Safely extracts and normalizes the profile customization from any User.customization object.
  */
-export function getProfileCustomization(
-  customization: unknown
-): UserProfileCustomization {
+export function getProfileCustomization(customization: unknown): UserProfileCustomization {
   if (!customization || typeof customization !== "object") {
     return { ...DEFAULT_PROFILE_CUSTOMIZATION }
   }
 
   const raw = customization as Record<string, any>
-  const profile =
-    raw.profile && typeof raw.profile === "object" ? raw.profile : {}
+  const profile = raw.profile && typeof raw.profile === "object" ? raw.profile : {}
 
   // Compatibility fallback for legacy top-level keys
   const legacyAvatar = isValidImageUrl(raw.avatarUrl) ? raw.avatarUrl : null
-  const legacyDisplayName =
-    typeof raw.displayName === "string" ? raw.displayName : ""
-  const legacySidebar = isValidImageUrl(raw.sidebarCardBackgroundUrl)
-    ? raw.sidebarCardBackgroundUrl
-    : null
+  const legacyDisplayName = typeof raw.displayName === "string" ? raw.displayName : ""
+  const legacySidebar = isValidImageUrl(raw.sidebarCardBackgroundUrl) ? raw.sidebarCardBackgroundUrl : null
 
   const styleRaw = profile.displayNameStyle || {}
 
   // Effect mapping
   let effect: DisplayNameEffectType = "solid"
   if (styleRaw.effect) {
-    if (
-      [
-        "solid",
-        "gradient",
-        "neon",
-        "toon",
-        "pop",
-        "gummy",
-        "prism",
-        "glitch",
-        "chrome",
-        "flame",
-        "celestial",
-      ].includes(styleRaw.effect)
-    ) {
+    if (["solid", "gradient", "neon", "toon", "pop", "gummy", "prism", "glitch", "chrome", "flame", "celestial"].includes(styleRaw.effect)) {
       effect = styleRaw.effect as DisplayNameEffectType
     } else if (styleRaw.effect === "neon-glow") {
       effect = "neon"
-    } else if (
-      styleRaw.effect === "cosmic-gradient" ||
-      styleRaw.effect === "aurora" ||
-      styleRaw.effect === "holographic"
-    ) {
+    } else if (styleRaw.effect === "cosmic-gradient" || styleRaw.effect === "aurora" || styleRaw.effect === "holographic") {
       effect = "gradient"
     } else if (styleRaw.effect === "cyber-glitch") {
       effect = "glitch"
     }
   }
 
-  const avatarFrameUrl = isValidImageUrl(profile.avatarFrame)
-    ? profile.avatarFrame
-    : isValidImageUrl(raw.avatarFrame)
-      ? raw.avatarFrame
-      : null
+  const avatarFrameUrl = isValidImageUrl(profile.avatarFrame) ? profile.avatarFrame : isValidImageUrl(raw.avatarFrame) ? raw.avatarFrame : null
 
-  const avatarUrl = isValidImageUrl(profile.avatarUrl)
-    ? profile.avatarUrl
-    : legacyAvatar
+  const avatarUrl = isValidImageUrl(profile.avatarUrl) ? profile.avatarUrl : legacyAvatar
 
-  const bannerUrl = isValidImageUrl(profile.bannerUrl)
-    ? profile.bannerUrl
-    : isValidImageUrl(raw.bannerUrl)
-      ? raw.bannerUrl
-      : null
+  const bannerUrl = isValidImageUrl(profile.bannerUrl) ? profile.bannerUrl : isValidImageUrl(raw.bannerUrl) ? raw.bannerUrl : null
 
-  const bannerOverlayUrl = isValidImageUrl(profile.bannerOverlayUrl)
-    ? profile.bannerOverlayUrl
-    : isValidImageUrl(raw.bannerOverlayUrl)
-      ? raw.bannerOverlayUrl
-      : null
+  const bannerOverlayUrl = isValidImageUrl(profile.bannerOverlayUrl) ? profile.bannerOverlayUrl : isValidImageUrl(raw.bannerOverlayUrl) ? raw.bannerOverlayUrl : null
 
   const nameplateUrl = isValidImageUrl(profile.nameplateUrl)
     ? profile.nameplateUrl
@@ -828,67 +713,30 @@ export function getProfileCustomization(
 
   const socialLinks: SocialLink[] = Array.isArray(profile.socialLinks)
     ? profile.socialLinks
-        .filter(
-          (link: any): link is SocialLink =>
-            link &&
-            typeof link === "object" &&
-            typeof link.url === "string" &&
-            link.url.trim() !== ""
-        )
+        .filter((link: any): link is SocialLink => link && typeof link === "object" && typeof link.url === "string" && link.url.trim() !== "")
         .map((link: any) => ({
           url: link.url.trim(),
-          label:
-            typeof link.label === "string" && link.label.trim() !== ""
-              ? link.label.trim()
-              : undefined,
-          platform:
-            typeof link.platform === "string" ? link.platform : undefined,
+          label: typeof link.label === "string" && link.label.trim() !== "" ? link.label.trim() : undefined,
+          platform: typeof link.platform === "string" ? link.platform : undefined,
         }))
     : []
 
   const showcaseBadgeIds: number[] = Array.isArray(profile.showcaseBadgeIds)
-    ? profile.showcaseBadgeIds
-        .filter((id: any): id is number => typeof id === "number" && !isNaN(id))
-        .slice(0, 10)
+    ? profile.showcaseBadgeIds.filter((id: any): id is number => typeof id === "number" && !isNaN(id)).slice(0, 10)
     : Array.isArray(raw.showcaseBadgeIds)
-      ? raw.showcaseBadgeIds
-          .filter(
-            (id: any): id is number => typeof id === "number" && !isNaN(id)
-          )
-          .slice(0, 10)
+      ? raw.showcaseBadgeIds.filter((id: any): id is number => typeof id === "number" && !isNaN(id)).slice(0, 10)
       : []
 
   const pinnedSpotlight: PinnedSpotlight | null =
     profile.pinnedSpotlight && typeof profile.pinnedSpotlight === "object"
       ? {
-          title:
-            typeof profile.pinnedSpotlight.title === "string"
-              ? profile.pinnedSpotlight.title
-              : undefined,
-          subtitle:
-            typeof profile.pinnedSpotlight.subtitle === "string"
-              ? profile.pinnedSpotlight.subtitle
-              : undefined,
-          mediaType:
-            typeof profile.pinnedSpotlight.mediaType === "string"
-              ? profile.pinnedSpotlight.mediaType
-              : undefined,
-          mediaId:
-            typeof profile.pinnedSpotlight.mediaId === "number"
-              ? profile.pinnedSpotlight.mediaId
-              : undefined,
-          customNote:
-            typeof profile.pinnedSpotlight.customNote === "string"
-              ? profile.pinnedSpotlight.customNote
-              : undefined,
-          imageUrl:
-            typeof profile.pinnedSpotlight.imageUrl === "string"
-              ? profile.pinnedSpotlight.imageUrl
-              : undefined,
-          link:
-            typeof profile.pinnedSpotlight.link === "string"
-              ? profile.pinnedSpotlight.link
-              : undefined,
+          title: typeof profile.pinnedSpotlight.title === "string" ? profile.pinnedSpotlight.title : undefined,
+          subtitle: typeof profile.pinnedSpotlight.subtitle === "string" ? profile.pinnedSpotlight.subtitle : undefined,
+          mediaType: typeof profile.pinnedSpotlight.mediaType === "string" ? profile.pinnedSpotlight.mediaType : undefined,
+          mediaId: typeof profile.pinnedSpotlight.mediaId === "number" ? profile.pinnedSpotlight.mediaId : undefined,
+          customNote: typeof profile.pinnedSpotlight.customNote === "string" ? profile.pinnedSpotlight.customNote : undefined,
+          imageUrl: typeof profile.pinnedSpotlight.imageUrl === "string" ? profile.pinnedSpotlight.imageUrl : undefined,
+          link: typeof profile.pinnedSpotlight.link === "string" ? profile.pinnedSpotlight.link : undefined,
         }
       : null
 
@@ -898,40 +746,18 @@ export function getProfileCustomization(
     allowComments: profile.privacy?.allowComments || "public",
   }
 
-  const country =
-    typeof profile.country === "string"
-      ? profile.country
-      : typeof raw.country === "string"
-        ? raw.country
-        : null
+  const country = typeof profile.country === "string" ? profile.country : typeof raw.country === "string" ? raw.country : null
 
-  const region =
-    typeof profile.region === "string"
-      ? profile.region
-      : typeof raw.region === "string"
-        ? raw.region
-        : null
+  const region = typeof profile.region === "string" ? profile.region : typeof raw.region === "string" ? raw.region : null
 
-  const location =
-    typeof profile.location === "string"
-      ? profile.location
-      : typeof raw.location === "string"
-        ? raw.location
-        : region && country
-          ? `${region}, ${country}`
-          : country || region || null
+  const location = typeof profile.location === "string" ? profile.location : typeof raw.location === "string" ? raw.location : region && country ? `${region}, ${country}` : country || region || null
 
   return {
-    displayName:
-      typeof profile.displayName === "string" &&
-      profile.displayName.trim() !== ""
-        ? profile.displayName
-        : legacyDisplayName,
+    displayName: typeof profile.displayName === "string" && profile.displayName.trim() !== "" ? profile.displayName : legacyDisplayName,
     displayNameStyle: {
       font: styleRaw.font || "default",
       effect,
-      color:
-        styleRaw.color || (effect === "solid" ? "currentColor" : "#ffffff"),
+      color: styleRaw.color || (effect === "solid" ? "currentColor" : "#ffffff"),
       color2: typeof styleRaw.color2 === "string" ? styleRaw.color2 : undefined,
       colors:
         Array.isArray(styleRaw.colors) && styleRaw.colors.length >= 2
@@ -947,8 +773,7 @@ export function getProfileCustomization(
         : undefined,
     },
     pronouns: typeof profile.pronouns === "string" ? profile.pronouns : "",
-    statusText:
-      typeof profile.statusText === "string" ? profile.statusText : "",
+    statusText: typeof profile.statusText === "string" ? profile.statusText : "",
     bio: typeof profile.bio === "string" ? profile.bio : "",
     avatarUrl,
     bannerUrl,
@@ -957,35 +782,16 @@ export function getProfileCustomization(
     sidebarBannerUrl: nameplateUrl,
     avatarFrame: avatarFrameUrl,
     socialLinks,
-    accentColor:
-      typeof profile.accentColor === "string" ? profile.accentColor : null,
+    accentColor: typeof profile.accentColor === "string" ? profile.accentColor : null,
     pinnedSpotlight,
     showcaseBadgeIds,
-    birthday:
-      typeof profile.birthday === "string"
-        ? profile.birthday
-        : typeof raw.birthday === "string"
-          ? raw.birthday
-          : null,
-    showBirthdayYear:
-      typeof profile.showBirthdayYear === "boolean"
-        ? profile.showBirthdayYear
-        : true,
+    birthday: typeof profile.birthday === "string" ? profile.birthday : typeof raw.birthday === "string" ? raw.birthday : null,
+    showBirthdayYear: typeof profile.showBirthdayYear === "boolean" ? profile.showBirthdayYear : true,
     country,
     region,
     location,
-    timezone:
-      typeof profile.timezone === "string"
-        ? profile.timezone
-        : typeof raw.timezone === "string"
-          ? raw.timezone
-          : null,
-    website:
-      typeof profile.website === "string"
-        ? profile.website
-        : typeof raw.website === "string"
-          ? raw.website
-          : null,
+    timezone: typeof profile.timezone === "string" ? profile.timezone : typeof raw.timezone === "string" ? raw.timezone : null,
+    website: typeof profile.website === "string" ? profile.website : typeof raw.website === "string" ? raw.website : null,
     privacy,
   }
 }
@@ -993,28 +799,14 @@ export function getProfileCustomization(
 /**
  * Immutably applies profile customization patch into user customization object.
  */
-export function setProfileCustomization(
-  existingCustomization: unknown,
-  patch: Partial<UserProfileCustomization>
-): Record<string, unknown> {
-  const current =
-    existingCustomization && typeof existingCustomization === "object"
-      ? { ...(existingCustomization as Record<string, unknown>) }
-      : {}
+export function setProfileCustomization(existingCustomization: unknown, patch: Partial<UserProfileCustomization>): Record<string, unknown> {
+  const current = existingCustomization && typeof existingCustomization === "object" ? { ...(existingCustomization as Record<string, unknown>) } : {}
 
   const currentProfile = getProfileCustomization(current)
 
-  const nameplate =
-    patch.nameplateUrl !== undefined
-      ? patch.nameplateUrl
-      : patch.sidebarBannerUrl !== undefined
-        ? patch.sidebarBannerUrl
-        : currentProfile.nameplateUrl
+  const nameplate = patch.nameplateUrl !== undefined ? patch.nameplateUrl : patch.sidebarBannerUrl !== undefined ? patch.sidebarBannerUrl : currentProfile.nameplateUrl
 
-  const bannerOverlay =
-    patch.bannerOverlayUrl !== undefined
-      ? patch.bannerOverlayUrl
-      : currentProfile.bannerOverlayUrl
+  const bannerOverlay = patch.bannerOverlayUrl !== undefined ? patch.bannerOverlayUrl : currentProfile.bannerOverlayUrl
 
   const updatedProfile: UserProfileCustomization = {
     ...currentProfile,
@@ -1052,9 +844,7 @@ export const DEFAULT_DOCK_POSITIONS: DockPositions = {
 /**
  * Safely extracts and normalizes the dock customization from any User.customization object.
  */
-export function getDockCustomization(
-  customization?: unknown
-): UserDockCustomization {
+export function getDockCustomization(customization?: unknown): UserDockCustomization {
   if (!customization || typeof customization !== "object") {
     return {
       positions: { ...DEFAULT_DOCK_POSITIONS },
@@ -1084,14 +874,8 @@ export function getDockCustomization(
 /**
  * Immutably applies dock customization patch into user customization object.
  */
-export function setDockCustomization(
-  existingCustomization: unknown,
-  patch: Partial<UserDockCustomization>
-): Record<string, unknown> {
-  const current =
-    existingCustomization && typeof existingCustomization === "object"
-      ? { ...(existingCustomization as Record<string, unknown>) }
-      : {}
+export function setDockCustomization(existingCustomization: unknown, patch: Partial<UserDockCustomization>): Record<string, unknown> {
+  const current = existingCustomization && typeof existingCustomization === "object" ? { ...(existingCustomization as Record<string, unknown>) } : {}
 
   const currentDock = getDockCustomization(current)
 
@@ -1102,10 +886,7 @@ export function setDockCustomization(
       ...currentDock.positions,
       ...(patch.positions || {}),
     },
-    customGroups:
-      patch.customGroups !== undefined
-        ? patch.customGroups
-        : currentDock.customGroups || [],
+    customGroups: patch.customGroups !== undefined ? patch.customGroups : currentDock.customGroups || [],
     apps: {
       ...(currentDock.apps || {}),
       ...(patch.apps || {}),
@@ -1121,9 +902,7 @@ export function setDockCustomization(
 /**
  * Computes high-visibility inline CSS styles for a display name based on effect and color parameters.
  */
-export function getDisplayNameStyleCss(
-  style?: DisplayNameStyle
-): Record<string, string | number> {
+export function getDisplayNameStyleCss(style?: DisplayNameStyle): Record<string, string | number> {
   if (!style) return {}
 
   const css: Record<string, string | number> = {}
@@ -1136,13 +915,9 @@ export function getDisplayNameStyleCss(
   }
 
   const effect = style.effect || "solid"
-  const c1 =
-    style.color && style.color !== "currentColor" ? style.color : "#ffffff"
+  const c1 = style.color && style.color !== "currentColor" ? style.color : "#ffffff"
   const c2 = style.color2 || "#8b5cf6"
-  const customStops =
-    Array.isArray(style.colors) && style.colors.length >= 2
-      ? style.colors
-      : null
+  const customStops = Array.isArray(style.colors) && style.colors.length >= 2 ? style.colors : null
 
   const buildStopsCss = (colors: string[], positions?: number[]): string => {
     return colors
@@ -1205,13 +980,7 @@ export function getDisplayNameStyleCss(
       break
 
     case "prism": {
-      const prismColors = customStops || [
-        "#a855f7",
-        "#3b82f6",
-        "#10b981",
-        "#f59e0b",
-        "#ef4444",
-      ]
+      const prismColors = customStops || ["#a855f7", "#3b82f6", "#10b981", "#f59e0b", "#ef4444"]
       const stopsStr = buildStopsCss(prismColors, style.positions)
       const prismCss = `linear-gradient(90deg, ${stopsStr})`
       css.backgroundImage = prismCss
@@ -1262,8 +1031,7 @@ export function getDisplayNameStyleCss(
       css.WebkitTextFillColor = "transparent"
       css.color = "transparent"
       css.fontWeight = 800
-      css.filter =
-        "drop-shadow(0 0 8px rgba(168,85,247,0.5)) drop-shadow(0 0 16px rgba(56,189,248,0.3))"
+      css.filter = "drop-shadow(0 0 8px rgba(168,85,247,0.5)) drop-shadow(0 0 16px rgba(56,189,248,0.3))"
       break
   }
 
@@ -1275,7 +1043,6 @@ export function getDisplayNameStyleCss(
  */
 export function getDisplayNameEffectClasses(effectId?: string): string {
   if (!effectId || effectId === "solid") return ""
-  if (effectId === "glitch")
-    return "transition-all duration-200 select-none animate-pulse"
+  if (effectId === "glitch") return "transition-all duration-200 select-none animate-pulse"
   return "transition-all duration-200 select-none"
 }

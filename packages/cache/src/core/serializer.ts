@@ -42,12 +42,8 @@ export class JsonSerializer implements ISerializer {
     try {
       return JSON.stringify(value)
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Unknown serialization failure"
-      throw new SerializationError(
-        `Failed to serialize cache value to JSON: ${message}`,
-        message
-      )
+      const message = err instanceof Error ? err.message : "Unknown serialization failure"
+      throw new SerializationError(`Failed to serialize cache value to JSON: ${message}`, message)
     }
   }
 
@@ -66,10 +62,7 @@ export class JsonSerializer implements ISerializer {
       return JSON.parse(raw) as T
     } catch (err) {
       const message = err instanceof Error ? err.message : "Invalid JSON input"
-      throw new SerializationError(
-        `Failed to deserialize JSON value "${raw.slice(0, 100)}": ${message}`,
-        message
-      )
+      throw new SerializationError(`Failed to deserialize JSON value "${raw.slice(0, 100)}": ${message}`, message)
     }
   }
 }

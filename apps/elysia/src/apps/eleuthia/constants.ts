@@ -1,14 +1,6 @@
 import { TIME } from "../../constants"
 
-export {
-  CACHE_TTL,
-  EMAIL_EXPIRY_MINUTES,
-  HTTP_STATUS,
-  MATH,
-  OAUTH_BYTES,
-  PAGINATION,
-  TIME,
-} from "../../constants"
+export { CACHE_TTL, EMAIL_EXPIRY_MINUTES, HTTP_STATUS, MATH, OAUTH_BYTES, PAGINATION, TIME } from "../../constants"
 
 export const ELEUTHIA_SESSION = {
   COOKIE_MAX_AGE_SECONDS: TIME.DAYS_PER_YEAR * TIME.SECONDS_PER_DAY,
@@ -38,18 +30,14 @@ export const IMAGE_MAGIC = {
   JPEG_BYTE_0: 0xff,
   JPEG_BYTE_1: 0xd8,
   JPEG_BYTE_2: 0xff,
-  PNG_BYTES: [
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-  ] as readonly number[],
+  PNG_BYTES: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as readonly number[],
   GIF_HEADER_BYTES: 6,
   RIFF_BYTES: 4,
   WEBP_OFFSET_START: 8,
   WEBP_OFFSET_END: 12,
 } as const
 
-export const MEDIA_MILESTONES: readonly number[] = [
-  1, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 5000,
-]
+export const MEDIA_MILESTONES: readonly number[] = [1, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 5000]
 
 export const MEDIA_BADGE_MAP: Record<string, readonly number[]> = {
   ANIME: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
@@ -64,9 +52,7 @@ export const MEDIA_BADGE_MAP: Record<string, readonly number[]> = {
 export const CUSTOM_LIST_MILESTONES: readonly number[] = [1, 5, 10, 25]
 export const CUSTOM_LIST_BADGE_IDS: readonly number[] = [81, 82, 83, 84]
 
-export const COMPLETED_MILESTONE_THRESHOLDS: readonly number[] = [
-  10, 25, 50, 100, 250, 500, 1000,
-]
+export const COMPLETED_MILESTONE_THRESHOLDS: readonly number[] = [10, 25, 50, 100, 250, 500, 1000]
 
 export const ELEUTHIA_MFA = {
   MAX_CODE_ATTEMPTS: 4,

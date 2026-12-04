@@ -16,8 +16,7 @@ const routes1 = new Elysia()
       query: BorealisOtherModel.catalogQuery,
       detail: {
         summary: "Get public custom items catalog",
-        description:
-          "Returns 50 published custom items per page with cursor/page pagination.",
+        description: "Returns 50 published custom items per page with cursor/page pagination.",
         tags: ["Borealis - Other"],
       },
       response: {
@@ -35,8 +34,7 @@ const routes1 = new Elysia()
     {
       detail: {
         summary: "Get catalog filters for custom items",
-        description:
-          "Returns available formats, statuses, genres, tags, years, and seasons.",
+        description: "Returns available formats, statuses, genres, tags, years, and seasons.",
         tags: ["Borealis - Other"],
       },
       response: {
@@ -53,8 +51,7 @@ const routes1 = new Elysia()
     {
       detail: {
         summary: "Get shared genres and tags for autocomplete",
-        description:
-          "Returns existing Genre and Tag entries for the Other item editor.",
+        description: "Returns existing Genre and Tag entries for the Other item editor.",
         tags: ["Borealis - Other"],
       },
       response: {
@@ -71,8 +68,7 @@ const routes1 = new Elysia()
     {
       detail: {
         summary: "Get items created by current user",
-        description:
-          "Returns all custom items created by the authenticated user.",
+        description: "Returns all custom items created by the authenticated user.",
         tags: ["Borealis - Other"],
       },
       response: {
@@ -144,9 +140,7 @@ const routes2 = new Elysia()
     },
     async ({ params: { otherId }, session: userSession }) => {
       const user = userSession.getUser()
-      const isAdmin = user
-        ? hasPermission(user.permissions, IRISFlags.ADMINISTRATOR)
-        : false
+      const isAdmin = user ? hasPermission(user.permissions, IRISFlags.ADMINISTRATOR) : false
       return await BorealisOtherServ.getItem(otherId, user?.id, isAdmin)
     }
   )
@@ -258,10 +252,7 @@ const routes3 = new Elysia()
       },
     },
     async ({ params: { otherId }, query }) => {
-      return await BorealisOtherServ.getSimilar(
-        otherId,
-        query.limit ?? BOREALIS_LIMITS.SIMILAR_DEFAULT
-      )
+      return await BorealisOtherServ.getSimilar(otherId, query.limit ?? BOREALIS_LIMITS.SIMILAR_DEFAULT)
     }
   )
 
@@ -442,10 +433,6 @@ const routes4 = new Elysia()
     }
   )
 
-export const borealisOther = new Elysia({ prefix: "/borealis/other" })
-  .use(routes1)
-  .use(routes2)
-  .use(routes3)
-  .use(routes4)
+export const borealisOther = new Elysia({ prefix: "/borealis/other" }).use(routes1).use(routes2).use(routes3).use(routes4)
 
 export default borealisOther

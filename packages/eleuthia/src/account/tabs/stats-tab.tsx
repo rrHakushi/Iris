@@ -1,18 +1,8 @@
 "use client"
 
 import React, { useState } from "react"
-import {
-  MediaStatsTab,
-  CombinedStatsView,
-  type MediaListType,
-} from "@NamelessLiberty/borealis"
-import {
-  IconChartBar,
-  IconDeviceTv,
-  IconBook,
-  IconMovie,
-  IconDeviceGamepad,
-} from "@tabler/icons-react"
+import { MediaStatsTab, CombinedStatsView, type MediaListType } from "@NamelessLiberty/borealis"
+import { IconChartBar, IconDeviceTv, IconBook, IconMovie, IconDeviceGamepad } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
 
 export interface StatsTabProps {
@@ -37,10 +27,7 @@ const STATS_CATEGORIES: Array<{
   { id: "book", name: "Books", icon: IconBook },
 ]
 
-export function StatsTab({
-  username,
-  userId,
-}: StatsTabProps): React.JSX.Element {
+export function StatsTab({ username, userId }: StatsTabProps): React.JSX.Element {
   const [selectedType, setSelectedType] = useState<StatsCategoryType>("all")
 
   return (
@@ -57,9 +44,7 @@ export function StatsTab({
               onClick={() => setSelectedType(type.id)}
               className={cn(
                 "flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
-                isSelected
-                  ? "border border-primary bg-primary/15 font-bold text-primary shadow-2xs"
-                  : "border border-border/50 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                isSelected ? "border border-primary bg-primary/15 font-bold text-primary shadow-2xs" : "border border-border/50 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               )}
             >
               <Icon className="size-3.5" />
@@ -70,20 +55,7 @@ export function StatsTab({
       </div>
 
       {/* Overarching Combined Stats vs Media-Specific Stats */}
-      {selectedType === "all" ? (
-        <CombinedStatsView
-          key={`${username}-combined`}
-          username={username}
-          userId={userId}
-        />
-      ) : (
-        <MediaStatsTab
-          key={`${username}-${selectedType}`}
-          username={username}
-          userId={userId}
-          mediaType={selectedType}
-        />
-      )}
+      {selectedType === "all" ? <CombinedStatsView key={`${username}-combined`} username={username} userId={userId} /> : <MediaStatsTab key={`${username}-${selectedType}`} username={username} userId={userId} mediaType={selectedType} />}
     </div>
   )
 }

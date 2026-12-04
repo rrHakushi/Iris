@@ -2,15 +2,8 @@ import { prisma, toDate } from "@NamelessLiberty/db"
 import { CACHE_TTL, ELEUTHIA_MFA, TIME } from "../constants"
 import { BaseMfaService } from "../_shared/base-mfa.serv"
 import { cache } from "../../../core/utils/cache"
-import {
-  generateBackupCodes,
-  verifyBackupCode,
-} from "../../../core/utils/auth-crypto"
-import {
-  BadRequest,
-  NotFound,
-  Unauthorized,
-} from "../../../core/errors/http-errors"
+import { generateBackupCodes, verifyBackupCode } from "../../../core/utils/auth-crypto"
+import { BadRequest, NotFound, Unauthorized } from "../../../core/errors/http-errors"
 import type { EleuthiaBackupCodesModel } from "./backupcodes.model"
 
 export class EleuthiaBackupCodesServ extends BaseMfaService {
@@ -23,27 +16,20 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
    * Generate initial backup codes for an MFA-protected user account.
    */
   static async generateCodes(userId: string) {
-    const user = await prisma.orm.public.User.where({ id: userId })
-      .include("passkeys")
-      .first()
+    const user = await prisma.orm.public.User.where({ id: userId }).include("passkeys").first()
 
     if (!user) {
       throw new NotFound(`User with ID '${userId}' was not found.`)
     }
 
-    const hasMfaActive =
-      user.TOTPEnabled || user.emailMfaEnabled || user.passkeys.length > 0
+    const hasMfaActive = user.TOTPEnabled || user.emailMfaEnabled || user.passkeys.length > 0
 
     if (!hasMfaActive) {
-      throw new BadRequest(
-        "Multi-factor authentication must be enabled to generate backup codes."
-      )
+      throw new BadRequest("Multi-factor authentication must be enabled to generate backup codes.")
     }
 
     if (user.backupCodes.length > 0) {
-      throw new BadRequest(
-        "Backup codes have already been generated for this account. Use regenerate to create new ones."
-      )
+      throw new BadRequest("Backup codes have already been generated for this account. Use regenerate to create new ones.")
     }
 
     const { plain, hashed } = await generateBackupCodes()
@@ -65,21 +51,16 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
    * Regenerate 10 new backup recovery codes, replacing all previous ones.
    */
   static async regenerateCodes(userId: string) {
-    const user = await prisma.orm.public.User.where({ id: userId })
-      .include("passkeys")
-      .first()
+    const user = await prisma.orm.public.User.where({ id: userId }).include("passkeys").first()
 
     if (!user) {
       throw new NotFound(`User with ID '${userId}' was not found.`)
     }
 
-    const hasMfaActive =
-      user.TOTPEnabled || user.emailMfaEnabled || user.passkeys.length > 0
+    const hasMfaActive = user.TOTPEnabled || user.emailMfaEnabled || user.passkeys.length > 0
 
     if (!hasMfaActive) {
-      throw new BadRequest(
-        "Multi-factor authentication must be enabled to generate backup codes."
-      )
+      throw new BadRequest("Multi-factor authentication must be enabled to generate backup codes.")
     }
 
     const { plain, hashed } = await generateBackupCodes()
@@ -101,15 +82,10 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
    * Verify and consume a single-use backup recovery code.
    * Supports both active login challenges (via mfaTicket) and authenticated verification.
    */
-  static async verifyCode(
-    userId: string | null | undefined,
-    body: EleuthiaBackupCodesModel["verifyBody"]
-  ) {
+  static async verifyCode(userId: string | null | undefined, body: EleuthiaBackupCodesModel["verifyBody"]) {
     // 1. Unauthenticated Login Challenge Flow via mfaTicket
     if (body.mfaTicket) {
-      const ticketData = await cache.get<{ userId: string }>(
-        `auth:mfa-ticket:${body.mfaTicket}`
-      )
+      const ticketData = await cache.get<{ userId: string }>(`auth:mfa-ticket:${body.mfaTicket}`)
       if (!ticketData?.userId) {
         throw new BadRequest("Invalid or expired MFA session ticket.")
       }
@@ -134,24 +110,14 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
         if (attempts >= ELEUTHIA_MFA.MAX_CODE_ATTEMPTS) {
           await cache.del(`auth:mfa-ticket:${body.mfaTicket}`)
           await cache.del(attemptKey)
-          throw new Unauthorized(
-            "Too many failed verification attempts. Please log in again."
-          )
+          throw new Unauthorized("Too many failed verification attempts. Please log in again.")
         }
-        await cache.set(
-          attemptKey,
-          attempts + 1,
-          CACHE_TTL.FIVE_MINUTES_SECONDS
-        )
-        throw new Unauthorized(
-          `Invalid or previously used backup recovery code. ${ELEUTHIA_MFA.MAX_CODE_ATTEMPTS - attempts} attempt(s) remaining.`
-        )
+        await cache.set(attemptKey, attempts + 1, CACHE_TTL.FIVE_MINUTES_SECONDS)
+        throw new Unauthorized(`Invalid or previously used backup recovery code. ${ELEUTHIA_MFA.MAX_CODE_ATTEMPTS - attempts} attempt(s) remaining.`)
       }
 
       // Consume the matched single-use code
-      const updatedCodes = user.backupCodes.filter(
-        (_, idx) => idx !== matchedIndex
-      )
+      const updatedCodes = user.backupCodes.filter((_, idx) => idx !== matchedIndex)
 
       await prisma.orm.public.User.where({ id: user.id }).update({
         backupCodes: updatedCodes,
@@ -163,12 +129,10 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
 
       // Issue authenticated JWT session token
       const pwdChangedAt = toDate(user.passwordChangedAt)
-      const token = await EleuthiaBackupCodesServ.instance.issueMfaSessionToken(
-        {
-          ...user,
-          passwordChangedAt: pwdChangedAt,
-        }
-      )
+      const token = await EleuthiaBackupCodesServ.instance.issueMfaSessionToken({
+        ...user,
+        passwordChangedAt: pwdChangedAt,
+      })
 
       return {
         success: true,
@@ -179,18 +143,14 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
           id: user.id,
           username: user.username.trim(),
           email: user.email,
-          passwordChangedAt: pwdChangedAt
-            ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND)
-            : null,
+          passwordChangedAt: pwdChangedAt ? Math.floor(pwdChangedAt.getTime() / TIME.MS_PER_SECOND) : null,
         },
       }
     }
 
     // 2. Authenticated Verification Flow
     if (!userId) {
-      throw new Unauthorized(
-        "Authentication required or valid mfaTicket required."
-      )
+      throw new Unauthorized("Authentication required or valid mfaTicket required.")
     }
 
     const user = await prisma.orm.public.User.where({ id: userId }).first()
@@ -210,9 +170,7 @@ export class EleuthiaBackupCodesServ extends BaseMfaService {
     }
 
     // Consume the matched single-use code
-    const updatedCodes = user.backupCodes.filter(
-      (_, idx) => idx !== matchedIndex
-    )
+    const updatedCodes = user.backupCodes.filter((_, idx) => idx !== matchedIndex)
 
     await prisma.orm.public.User.where({ id: user.id }).update({
       backupCodes: updatedCodes,

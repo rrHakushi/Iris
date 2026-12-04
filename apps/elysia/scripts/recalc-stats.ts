@@ -35,14 +35,12 @@ function computeStats(entries: EntryItem[]) {
       rawScoreSum += normalized
 
       const bucket = Math.min(10, Math.max(1, Math.round(normalized)))
-      scoreDistribution[String(bucket)] =
-        (scoreDistribution[String(bucket)] || 0) + 1
+      scoreDistribution[String(bucket)] = (scoreDistribution[String(bucket)] || 0) + 1
     }
   }
 
   const totalScoreSum = scoredCount > 0 ? Math.round(rawScoreSum) : null
-  const averageScore =
-    scoredCount > 0 ? Math.round((rawScoreSum / scoredCount) * 10) / 10 : null
+  const averageScore = scoredCount > 0 ? Math.round((rawScoreSum / scoredCount) * 10) / 10 : null
 
   return {
     popularity,
@@ -55,9 +53,7 @@ function computeStats(entries: EntryItem[]) {
 }
 
 async function main() {
-  console.log(
-    "🔄 [1/4] Resetting media stats and favorites on all media records..."
-  )
+  console.log("🔄 [1/4] Resetting media stats and favorites on all media records...")
 
   const resetData = {
     averageScore: null,
@@ -69,22 +65,16 @@ async function main() {
     scoreDistribution: {},
   }
 
-  const [animeCount, mangaCount, movieCount, tvCount, gameCount, bookCount] =
-    await Promise.all([
-      prisma.anime.updateMany({ data: resetData }),
-      prisma.manga.updateMany({ data: resetData }),
-      prisma.movie.updateMany({ data: resetData }),
-      prisma.tv.updateMany({ data: resetData }),
-      prisma.game.updateMany({ data: resetData }),
-      prisma.book.updateMany({ data: resetData }),
-    ])
-
-  await Promise.all([
-    prisma.music.updateMany({ data: { favorites: 0 } }),
-    prisma.character.updateMany({ data: { favorites: 0 } }),
-    prisma.person.updateMany({ data: { favorites: 0 } }),
-    prisma.studio.updateMany({ data: { favorites: 0 } }),
+  const [animeCount, mangaCount, movieCount, tvCount, gameCount, bookCount] = await Promise.all([
+    prisma.anime.updateMany({ data: resetData }),
+    prisma.manga.updateMany({ data: resetData }),
+    prisma.movie.updateMany({ data: resetData }),
+    prisma.tv.updateMany({ data: resetData }),
+    prisma.game.updateMany({ data: resetData }),
+    prisma.book.updateMany({ data: resetData }),
   ])
+
+  await Promise.all([prisma.music.updateMany({ data: { favorites: 0 } }), prisma.character.updateMany({ data: { favorites: 0 } }), prisma.person.updateMany({ data: { favorites: 0 } }), prisma.studio.updateMany({ data: { favorites: 0 } })])
 
   console.log(
     `✅ Reset completed for:\n` +
@@ -290,9 +280,7 @@ async function main() {
   }
   console.log(`  • Updated stats for ${bookMap.size} books`)
 
-  console.log(
-    "\n🎉 [4/4] All media statistics and favorites recalculations completed!"
-  )
+  console.log("\n🎉 [4/4] All media statistics and favorites recalculations completed!")
 }
 
 main()

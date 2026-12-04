@@ -22,8 +22,7 @@ export const eleuthiaPasskeys = new Elysia({
       response: {
         [HTTP_STATUS.OK]: EleuthiaPasskeysModel.listResponse,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaPasskeysModel.unauthorizedError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaPasskeysModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaPasskeysModel.validationError,
       },
     },
     async ({ query, session: userSession }) => {
@@ -48,10 +47,7 @@ export const eleuthiaPasskeys = new Elysia({
     },
     async ({ request, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaPasskeysServ.createRegistrationChallenge(
-        user.id,
-        request
-      )
+      return await EleuthiaPasskeysServ.createRegistrationChallenge(user.id, request)
     }
   )
 
@@ -69,10 +65,7 @@ export const eleuthiaPasskeys = new Elysia({
       },
     },
     async ({ body, request }) => {
-      return await EleuthiaPasskeysServ.createLoginChallenge(
-        body ?? undefined,
-        request
-      )
+      return await EleuthiaPasskeysServ.createLoginChallenge(body ?? undefined, request)
     }
   )
 
@@ -82,16 +75,14 @@ export const eleuthiaPasskeys = new Elysia({
     {
       body: EleuthiaPasskeysModel.verifyLoginBody,
       detail: {
-        summary:
-          "Verify passkey authentication assertion for passwordless login",
+        summary: "Verify passkey authentication assertion for passwordless login",
         tags: ["Eleuthia Passkeys"],
       },
       response: {
         [HTTP_STATUS.OK]: EleuthiaPasskeysModel.verifyLoginResponse,
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaPasskeysModel.badRequestError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaPasskeysModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaPasskeysModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaPasskeysModel.validationError,
       },
     },
     async ({ body, request, cookie: { session: sessionCookie } }) => {
@@ -126,17 +117,12 @@ export const eleuthiaPasskeys = new Elysia({
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaPasskeysModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaPasskeysModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaPasskeysModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaPasskeysModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaPasskeysModel.validationError,
       },
     },
     async ({ body, request, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaPasskeysServ.verifyRegistration(
-        user.id,
-        body,
-        request
-      )
+      return await EleuthiaPasskeysServ.verifyRegistration(user.id, body, request)
     }
   )
 
@@ -153,8 +139,7 @@ export const eleuthiaPasskeys = new Elysia({
         [HTTP_STATUS.OK]: EleuthiaPasskeysModel.deleteResponse,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaPasskeysModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaPasskeysModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaPasskeysModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaPasskeysModel.validationError,
       },
     },
     async ({ params: { passkeyId }, session: userSession }) => {

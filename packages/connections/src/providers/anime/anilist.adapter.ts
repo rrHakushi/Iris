@@ -1,8 +1,4 @@
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -34,10 +30,7 @@ export class AniListAdapter extends BaseConnectionAdapter {
   readonly authType: ConnectionAuthType = "OAUTH2"
   readonly iconUrl = "/icons/connections/anilist.svg"
 
-  readonly requiredEnvVars = [
-    "ANILIST_CLIENT_ID",
-    "ANILIST_CLIENT_SECRET",
-  ] as const
+  readonly requiredEnvVars = ["ANILIST_CLIENT_ID", "ANILIST_CLIENT_SECRET"] as const
 
   readonly capabilities: ProviderCapability = {
     authType: "OAUTH2",
@@ -53,19 +46,13 @@ export class AniListAdapter extends BaseConnectionAdapter {
 
   private getClientId(): string {
     const id = Bun.env.ANILIST_CLIENT_ID
-    if (!id)
-      throw new Error(
-        "Missing required environment variable: ANILIST_CLIENT_ID"
-      )
+    if (!id) throw new Error("Missing required environment variable: ANILIST_CLIENT_ID")
     return id
   }
 
   private getClientSecret(): string {
     const secret = Bun.env.ANILIST_CLIENT_SECRET
-    if (!secret)
-      throw new Error(
-        "Missing required environment variable: ANILIST_CLIENT_SECRET"
-      )
+    if (!secret) throw new Error("Missing required environment variable: ANILIST_CLIENT_SECRET")
     return secret
   }
 
@@ -84,10 +71,7 @@ export class AniListAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    code: string,
-    redirectUri: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, redirectUri: string): Promise<OAuthTokens> {
     const clientId = this.getClientId()
     const clientSecret = this.getClientSecret()
 
@@ -118,11 +102,7 @@ export class AniListAdapter extends BaseConnectionAdapter {
     }
   }
 
-  private async executeGraphQL<T = unknown>(
-    query: string,
-    variables?: Record<string, unknown>,
-    accessToken?: string
-  ): Promise<T> {
+  private async executeGraphQL<T = unknown>(query: string, variables?: Record<string, unknown>, accessToken?: string): Promise<T> {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       Accept: "application/json",
@@ -142,18 +122,13 @@ export class AniListAdapter extends BaseConnectionAdapter {
     })
 
     if (res.errors && res.errors.length > 0) {
-      throw new ConnectionAuthError(
-        res.errors[0]?.message || "AniList GraphQL query error",
-        this.provider
-      )
+      throw new ConnectionAuthError(res.errors[0]?.message || "AniList GraphQL query error", this.provider)
     }
 
     return res.data as T
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const query = `
       query {
         Viewer {
@@ -178,10 +153,7 @@ export class AniListAdapter extends BaseConnectionAdapter {
     }>(query, {}, credentials.accessToken)
 
     if (!data?.Viewer) {
-      throw new ConnectionAuthError(
-        "Failed to fetch Viewer from AniList",
-        this.provider
-      )
+      throw new ConnectionAuthError("Failed to fetch Viewer from AniList", this.provider)
     }
 
     return {
@@ -189,8 +161,7 @@ export class AniListAdapter extends BaseConnectionAdapter {
       username: data.Viewer.name,
       displayName: data.Viewer.name,
       avatarUrl: data.Viewer.avatar?.large || data.Viewer.avatar?.medium,
-      profileUrl:
-        data.Viewer.siteUrl || `https://anilist.co/user/${data.Viewer.name}`,
+      profileUrl: data.Viewer.siteUrl || `https://anilist.co/user/${data.Viewer.name}`,
     }
   }
 
@@ -210,24 +181,14 @@ export class AniListAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async searchMedia(
-    query: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
+  async searchMedia(query: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult[]> {
     const cleanQuery = query.trim()
     if (!cleanQuery) return []
 
     // 1. Check for explicit AniList ID prefixes or URLs (e.g., "id:21", "anilist:21", "al:21", "#21", or "https://anilist.co/anime/21/...")
-    const explicitIdMatch = cleanQuery.match(
-      /^(?:id:|anilist:|al:|#|https?:\/\/(?:www\.)?anilist\.co\/(?:anime|manga)\/)(\d+)/i
-    )
+    const explicitIdMatch = cleanQuery.match(/^(?:id:|anilist:|al:|#|https?:\/\/(?:www\.)?anilist\.co\/(?:anime|manga)\/)(\d+)/i)
     if (explicitIdMatch && explicitIdMatch[1]) {
-      const item = await this.getMediaById(
-        explicitIdMatch[1],
-        credentials,
-        options
-      )
+      const item = await this.getMediaById(explicitIdMatch[1], credentials, options)
       return item ? [item] : []
     }
 
@@ -270,8 +231,7 @@ export class AniListAdapter extends BaseConnectionAdapter {
       }
     `
 
-    const type =
-      options?.type === "MANGA" || options?.type === "BOOK" ? "MANGA" : "ANIME"
+    const type = options?.type === "MANGA" || options?.type === "BOOK" ? "MANGA" : "ANIME"
     const fetchTextSearch = async (): Promise<MediaSearchResult[]> => {
       const data = await this.executeGraphQL<{
         Page: {
@@ -346,15 +306,10 @@ export class AniListAdapter extends BaseConnectionAdapter {
     }
 
     if (isPlainNumeric) {
-      const [idResult, textResults] = await Promise.all([
-        this.getMediaById(cleanQuery, credentials, options).catch(() => null),
-        fetchTextSearch().catch(() => [] as MediaSearchResult[]),
-      ])
+      const [idResult, textResults] = await Promise.all([this.getMediaById(cleanQuery, credentials, options).catch(() => null), fetchTextSearch().catch(() => [] as MediaSearchResult[])])
 
       if (idResult) {
-        const deduped = textResults.filter(
-          (r) => r.externalId !== idResult.externalId
-        )
+        const deduped = textResults.filter((r) => r.externalId !== idResult.externalId)
         return [idResult, ...deduped]
       }
       return textResults
@@ -363,18 +318,11 @@ export class AniListAdapter extends BaseConnectionAdapter {
     return fetchTextSearch()
   }
 
-  async getMediaById(
-    externalId: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult | null> {
+  async getMediaById(externalId: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult | null> {
     const cleanId = externalId
       .trim()
       .replace(/^(?:id:|anilist:|al:|#)/i, "")
-      .replace(
-        /^https?:\/\/(?:www\.)?anilist\.co\/(?:anime|manga)\/(\d+).*$/i,
-        "$1"
-      )
+      .replace(/^https?:\/\/(?:www\.)?anilist\.co\/(?:anime|manga)\/(\d+).*$/i, "$1")
       .trim()
 
     const numId = Number(cleanId)
@@ -415,12 +363,7 @@ export class AniListAdapter extends BaseConnectionAdapter {
       }
     `
 
-    const preferredType =
-      options?.type === "MANGA" || options?.type === "BOOK"
-        ? "MANGA"
-        : options?.type === "ANIME"
-          ? "ANIME"
-          : undefined
+    const preferredType = options?.type === "MANGA" || options?.type === "BOOK" ? "MANGA" : options?.type === "ANIME" ? "ANIME" : undefined
 
     const queryById = async (mediaType?: string) => {
       const data = await this.executeGraphQL<{
@@ -454,11 +397,7 @@ export class AniListAdapter extends BaseConnectionAdapter {
           bannerImage?: string
           description?: string
         }
-      }>(
-        gql,
-        mediaType ? { id: numId, type: mediaType } : { id: numId },
-        credentials?.accessToken
-      )
+      }>(gql, mediaType ? { id: numId, type: mediaType } : { id: numId }, credentials?.accessToken)
       return data?.Media || null
     }
 
@@ -493,19 +432,14 @@ export class AniListAdapter extends BaseConnectionAdapter {
         popularity: item.popularity,
         releaseYear: item.seasonYear,
         genres: item.genres,
-        url:
-          item.siteUrl ||
-          `https://anilist.co/${item.type === "MANGA" ? "manga" : "anime"}/${item.id}`,
+        url: item.siteUrl || `https://anilist.co/${item.type === "MANGA" ? "manga" : "anime"}/${item.id}`,
       }
     } catch {
       return null
     }
   }
 
-  async getLibrary(
-    credentials: ConnectionCredentials,
-    options?: { type?: "ANIME" | "MANGA" | string }
-  ): Promise<LibraryItem[]> {
+  async getLibrary(credentials: ConnectionCredentials, options?: { type?: "ANIME" | "MANGA" | string }): Promise<LibraryItem[]> {
     const profile = await this.getProfile(credentials)
     const type = options?.type === "MANGA" ? "MANGA" : "ANIME"
 
@@ -578,9 +512,7 @@ export class AniListAdapter extends BaseConnectionAdapter {
           progressVolumes: entry.progressVolumes,
           totalEpisodes: entry.media.episodes,
           totalChapters: entry.media.chapters,
-          updatedAt: entry.updatedAt
-            ? new Date(entry.updatedAt * 1000)
-            : undefined,
+          updatedAt: entry.updatedAt ? new Date(entry.updatedAt * 1000) : undefined,
           notes: entry.notes,
         })
       }
@@ -589,45 +521,21 @@ export class AniListAdapter extends BaseConnectionAdapter {
     return items
   }
 
-  async updateMediaEntry(
-    credentials: ConnectionCredentials,
-    payload: UpdateMediaPayload
-  ): Promise<boolean> {
+  async updateMediaEntry(credentials: ConnectionCredentials, payload: UpdateMediaPayload): Promise<boolean> {
     if (!credentials.accessToken) {
-      throw new ConnectionAuthError(
-        "Missing access token for AniList update",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for AniList update", this.provider)
     }
 
     const mediaId = Number(payload.mediaId)
     if (Number.isNaN(mediaId) || mediaId <= 0) {
-      throw new ConnectionError(
-        `Invalid AniList media ID: ${payload.mediaId}`,
-        this.provider
-      )
+      throw new ConnectionError(`Invalid AniList media ID: ${payload.mediaId}`, this.provider)
     }
 
-    let status:
-      | "CURRENT"
-      | "PLANNING"
-      | "COMPLETED"
-      | "DROPPED"
-      | "PAUSED"
-      | "REPEATING"
-      | undefined
+    let status: "CURRENT" | "PLANNING" | "COMPLETED" | "DROPPED" | "PAUSED" | "REPEATING" | undefined
     if (payload.status) {
       // Unified: IN_PROGRESS→CURRENT, PLANNED→PLANNING, ON_HOLD→PAUSED
       const s = payload.status.toUpperCase()
-      if (
-        s === "IN_PROGRESS" ||
-        s === "WATCHING" ||
-        s === "READING" ||
-        s === "PLAYING" ||
-        s === "LISTENING" ||
-        s === "TRACKING" ||
-        s === "CURRENT"
-      ) {
+      if (s === "IN_PROGRESS" || s === "WATCHING" || s === "READING" || s === "PLAYING" || s === "LISTENING" || s === "TRACKING" || s === "CURRENT") {
         status = "CURRENT"
       } else if (s === "REPEATING") {
         status = "REPEATING"

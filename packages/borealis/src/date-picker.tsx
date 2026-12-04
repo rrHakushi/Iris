@@ -1,12 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  parseDate,
-  type CalendarDate,
-  getLocalTimeZone,
-  today,
-} from "@internationalized/date"
+import { parseDate, type CalendarDate, getLocalTimeZone, today } from "@internationalized/date"
 import { Dialog, Heading } from "react-aria-components"
 import { IconCalendar, IconX } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
@@ -40,17 +35,7 @@ function formatDateToYmd(val: any): string {
   return ""
 }
 
-export function BorealisDatePicker({
-  value,
-  onChange,
-  placeholder = "Pick date",
-  className = "",
-  disabled = false,
-  ariaLabel = "Date picker",
-  align = "start",
-  minValue,
-  maxValue,
-}: BorealisDatePickerProps) {
+export function BorealisDatePicker({ value, onChange, placeholder = "Pick date", className = "", disabled = false, ariaLabel = "Date picker", align = "start", minValue, maxValue }: BorealisDatePickerProps) {
   const date = React.useMemo<CalendarDate | null>(() => {
     if (!value) return null
     try {
@@ -134,14 +119,7 @@ export function BorealisDatePicker({
       >
         <div className="flex min-w-0 items-center gap-1.5 truncate">
           <IconCalendar className="size-3.5 shrink-0 text-zinc-400" />
-          <span
-            className={cn(
-              "truncate font-mono text-[11px]",
-              formattedDisplay ? "font-medium text-white" : "text-zinc-500"
-            )}
-          >
-            {formattedDisplay || placeholder}
-          </span>
+          <span className={cn("truncate font-mono text-[11px]", formattedDisplay ? "font-medium text-white" : "text-zinc-500")}>{formattedDisplay || placeholder}</span>
         </div>
 
         {value ? (
@@ -178,20 +156,13 @@ export function BorealisDatePicker({
         shouldCloseOnInteractOutside={(element) => {
           if (!element) return true
           const isTrigger = triggerRef.current?.contains(element)
-          const isPopover = Boolean(
-            element.closest?.(
-              '[data-slot="popover-content"], .react-aria-Popover, [data-slot="calendar"]'
-            )
-          )
+          const isPopover = Boolean(element.closest?.('[data-slot="popover-content"], .react-aria-Popover, [data-slot="calendar"]'))
           if (isTrigger) return false
           if (isPopover) return false
           return true
         }}
       >
-        <Dialog
-          aria-label={ariaLabel || "Choose date"}
-          className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto outline-none"
-        >
+        <Dialog aria-label={ariaLabel || "Choose date"} className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto outline-none">
           {({ close }: any) => (
             <>
               <Heading slot="title" className="sr-only">
@@ -202,9 +173,7 @@ export function BorealisDatePicker({
                 value={date as any}
                 minValue={minDate || undefined}
                 maxValue={maxDate || undefined}
-                onChange={(val: any) =>
-                  handleSelect(val as CalendarDate, close)
-                }
+                onChange={(val: any) => handleSelect(val as CalendarDate, close)}
                 className="bg-transparent p-3"
               />
               <div className="border-frost/60 bg-frost/40 flex items-center justify-between border-t px-3 py-2 text-xs">
@@ -212,11 +181,7 @@ export function BorealisDatePicker({
                   type="button"
                   disabled={isTodayDisabled}
                   onClick={() => handleSetToday(close)}
-                  className={cn(
-                    "cursor-pointer text-[11px] font-medium text-primary transition-colors hover:underline",
-                    isTodayDisabled &&
-                      "cursor-not-allowed opacity-40 hover:no-underline"
-                  )}
+                  className={cn("cursor-pointer text-[11px] font-medium text-primary transition-colors hover:underline", isTodayDisabled && "cursor-not-allowed opacity-40 hover:no-underline")}
                 >
                   Today
                 </button>
@@ -239,7 +204,4 @@ export function BorealisDatePicker({
   )
 }
 
-export {
-  BorealisDatePicker as DatePicker,
-  type BorealisDatePickerProps as DatePickerProps,
-}
+export { BorealisDatePicker as DatePicker, type BorealisDatePickerProps as DatePickerProps }

@@ -4,23 +4,14 @@ import React, { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import {
-  IconBook,
-  IconCompass,
-  IconFolder,
-  IconLogin,
-  IconPlus,
-} from "@tabler/icons-react"
+import { IconBook, IconCompass, IconFolder, IconLogin, IconPlus } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
 import { useSession } from "@/context/session-context"
 import { elysia } from "@/lib/elysia"
 import { CreateDocDialog } from "@NamelessLiberty/reliquary"
 import { DocSummaryCard } from "@NamelessLiberty/reliquary"
 import { useReliquaryContext } from "@NamelessLiberty/reliquary"
-import {
-  extractApiErrorMessage,
-  type ReliquaryDocSummary,
-} from "@NamelessLiberty/reliquary"
+import { extractApiErrorMessage, type ReliquaryDocSummary } from "@NamelessLiberty/reliquary"
 
 export default function ReliquaryHomePage() {
   const router = useRouter()
@@ -71,10 +62,7 @@ export default function ReliquaryHomePage() {
         <div className="h-10 w-64 animate-pulse rounded-xl bg-muted/60" />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-36 animate-pulse rounded-xl bg-muted/50"
-            />
+            <div key={i} className="h-36 animate-pulse rounded-xl bg-muted/50" />
           ))}
         </div>
       </div>
@@ -89,26 +77,15 @@ export default function ReliquaryHomePage() {
             <IconBook className="size-6" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-              {t("signInTitle")}
-            </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {t("signInDescription")}
-            </p>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("signInTitle")}</h1>
+            <p className="text-sm leading-relaxed text-muted-foreground">{t("signInDescription")}</p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Button
-              onPress={() => router.push("/eleuthia/auth/login")}
-              className="gap-2"
-            >
+            <Button onPress={() => router.push("/eleuthia/auth/login")} className="gap-2">
               <IconLogin className="size-4" />
               <span>{t("signInButton")}</span>
             </Button>
-            <Button
-              variant="outline"
-              onPress={() => router.push("/reliquary/browse")}
-              className="gap-2"
-            >
+            <Button variant="outline" onPress={() => router.push("/reliquary/browse")} className="gap-2">
               <IconCompass className="size-4" />
               <span>{t("browsePublic")}</span>
             </Button>
@@ -135,10 +112,7 @@ export default function ReliquaryHomePage() {
       {loading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-36 animate-pulse rounded-xl bg-muted/50"
-            />
+            <div key={i} className="h-36 animate-pulse rounded-xl bg-muted/50" />
           ))}
         </div>
       ) : myDocs.length === 0 ? (

@@ -1,22 +1,6 @@
-export type AlgoNodeKind =
-  | "step"
-  | "sequence"
-  | "selection"
-  | "iteration"
-  | "warning"
-  | "error"
-  | "try_catch_finally"
-  | "var_def"
-  | "alg_call"
-  | "return"
+export type AlgoNodeKind = "step" | "sequence" | "selection" | "iteration" | "warning" | "error" | "try_catch_finally" | "var_def" | "alg_call" | "return"
 
-export type AlgoBranchKey =
-  | "children"
-  | "thenBranch"
-  | "elseBranch"
-  | "tryBlock"
-  | "catchBlock"
-  | "finallyBlock"
+export type AlgoBranchKey = "children" | "thenBranch" | "elseBranch" | "tryBlock" | "catchBlock" | "finallyBlock"
 
 export interface AlgoSwitchCase {
   id: string
@@ -120,8 +104,7 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
     shortLabel: "Step",
     description: "Atomic action or operation",
     iconName: "IconPoint",
-    badgeClass:
-      "border-zinc-500/30 bg-zinc-500/10 text-zinc-700 dark:text-zinc-300",
+    badgeClass: "border-zinc-500/30 bg-zinc-500/10 text-zinc-700 dark:text-zinc-300",
     isContainer: false,
   },
   sequence: {
@@ -130,8 +113,7 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
     shortLabel: "Sequence",
     description: "Ordered group of nested steps",
     iconName: "IconListNumbers",
-    badgeClass:
-      "border-zinc-500/40 bg-zinc-500/15 text-zinc-800 dark:text-zinc-200",
+    badgeClass: "border-zinc-500/40 bg-zinc-500/15 text-zinc-800 dark:text-zinc-200",
     isContainer: true,
   },
   selection: {
@@ -140,8 +122,7 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
     shortLabel: "Selection",
     description: "Conditional branching (If/Else or Switch/Case)",
     iconName: "IconGitBranch",
-    badgeClass:
-      "border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300",
+    badgeClass: "border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300",
     isContainer: true,
   },
   iteration: {
@@ -150,8 +131,7 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
     shortLabel: "Iteration",
     description: "For-each, for, while, or do-while loop",
     iconName: "IconRepeat",
-    badgeClass:
-      "border-violet-500/40 bg-violet-500/15 text-violet-700 dark:text-violet-300",
+    badgeClass: "border-violet-500/40 bg-violet-500/15 text-violet-700 dark:text-violet-300",
     isContainer: true,
   },
   warning: {
@@ -160,8 +140,7 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
     shortLabel: "Warning",
     description: "Non-fatal warning condition and payload",
     iconName: "IconAlertTriangle",
-    badgeClass:
-      "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300",
+    badgeClass: "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300",
     isContainer: false,
   },
   error: {
@@ -170,8 +149,7 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
     shortLabel: "Error",
     description: "Fatal error throw with code, status, and payload",
     iconName: "IconAlertCircle",
-    badgeClass:
-      "border-rose-500/50 bg-rose-500/15 text-rose-700 dark:text-rose-300",
+    badgeClass: "border-rose-500/50 bg-rose-500/15 text-rose-700 dark:text-rose-300",
     isContainer: false,
   },
   try_catch_finally: {
@@ -180,8 +158,7 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
     shortLabel: "Try/Catch",
     description: "Exception handling block with catch & finally",
     iconName: "IconShieldCheck",
-    badgeClass:
-      "border-teal-500/40 bg-teal-500/15 text-teal-700 dark:text-teal-300",
+    badgeClass: "border-teal-500/40 bg-teal-500/15 text-teal-700 dark:text-teal-300",
     isContainer: true,
   },
   var_def: {
@@ -190,8 +167,7 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
     shortLabel: "Var Def",
     description: "Declare and initialize a variable",
     iconName: "IconVariable",
-    badgeClass:
-      "border-indigo-500/40 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
+    badgeClass: "border-indigo-500/40 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
     isContainer: false,
   },
   alg_call: {
@@ -200,8 +176,7 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
     shortLabel: "Alg Call",
     description: "Invoke another algorithm, DAO, or service method",
     iconName: "IconFunction",
-    badgeClass:
-      "border-cyan-500/40 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
+    badgeClass: "border-cyan-500/40 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
     isContainer: false,
   },
   return: {
@@ -210,24 +185,12 @@ export const ALGO_KIND_META: Record<AlgoNodeKind, AlgoKindMeta> = {
     shortLabel: "Return",
     description: "Return result or HTTP response",
     iconName: "IconCornerDownLeft",
-    badgeClass:
-      "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+    badgeClass: "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
     isContainer: false,
   },
 }
 
-export const ALL_ALGO_KINDS: AlgoNodeKind[] = [
-  "step",
-  "sequence",
-  "selection",
-  "iteration",
-  "var_def",
-  "alg_call",
-  "try_catch_finally",
-  "warning",
-  "error",
-  "return",
-]
+export const ALL_ALGO_KINDS: AlgoNodeKind[] = ["step", "sequence", "selection", "iteration", "var_def", "alg_call", "try_catch_finally", "warning", "error", "return"]
 
 export function generateAlgoId(prefix = "algo"): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 9)}`

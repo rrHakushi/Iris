@@ -27,44 +27,21 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Badge } from "@workspace/ui/components/badge"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
 import { toast } from "sonner"
 import { elysia } from "@/lib/elysia"
 import { useUser } from "@/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
-import {
-  BorealisCard,
-  BorealisCardGroup,
-  BorealisSectionHeader,
-  getMediaListStatusText,
-  type ListStatus,
-  type BorealisCardSavePayload,
-} from "@NamelessLiberty/borealis"
+import { BorealisCard, BorealisCardGroup, BorealisSectionHeader, getMediaListStatusText, type ListStatus, type BorealisCardSavePayload } from "@NamelessLiberty/borealis"
 import { saveListEntry } from "@NamelessLiberty/borealis/lib/save-list-entry"
 import { toNormalizedMedia, toMediaListEntry } from "./media-list-grid"
 import type { MediaListType, ListEntryData } from "./types"
 
-const MediaListModal = dynamic(
-  () => import("../media/list/media-list-modal").then((m) => m.MediaListModal),
-  { ssr: false }
-)
+const MediaListModal = dynamic(() => import("../media/list/media-list-modal").then((m) => m.MediaListModal), { ssr: false })
 
 export type WatchingMediaListType = Exclude<MediaListType, "music">
 
-const DEFAULT_CATEGORY_ORDER: WatchingMediaListType[] = [
-  "anime",
-  "tv",
-  "movie",
-  "manga",
-  "game",
-  "book",
-  "other",
-]
+const DEFAULT_CATEGORY_ORDER: WatchingMediaListType[] = ["anime", "tv", "movie", "manga", "game", "book", "other"]
 
 const CATEGORY_META: Record<
   WatchingMediaListType,
@@ -142,15 +119,11 @@ export function invalidateWatchingCache(userId?: string) {
   }
 }
 
-function getInitialCategoryOrder(
-  customization?: unknown
-): WatchingMediaListType[] {
+function getInitialCategoryOrder(customization?: unknown): WatchingMediaListType[] {
   // 1. Check user customization
   const saved = (customization as any)?.watchingDashboard?.sectionOrder
   if (Array.isArray(saved) && saved.length > 0) {
-    const valid = saved.filter((k): k is WatchingMediaListType =>
-      DEFAULT_CATEGORY_ORDER.includes(k)
-    )
+    const valid = saved.filter((k): k is WatchingMediaListType => DEFAULT_CATEGORY_ORDER.includes(k))
     const rest = DEFAULT_CATEGORY_ORDER.filter((k) => !valid.includes(k))
     return [...valid, ...rest]
   }
@@ -162,9 +135,7 @@ function getInitialCategoryOrder(
       if (stored) {
         const parsed = JSON.parse(stored)
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const valid = parsed.filter((k): k is WatchingMediaListType =>
-            DEFAULT_CATEGORY_ORDER.includes(k)
-          )
+          const valid = parsed.filter((k): k is WatchingMediaListType => DEFAULT_CATEGORY_ORDER.includes(k))
           const rest = DEFAULT_CATEGORY_ORDER.filter((k) => !valid.includes(k))
           return [...valid, ...rest]
         }
@@ -197,17 +168,12 @@ function getInitialCollapsedSections(): Record<string, boolean> {
 const CARD_FIXED_WIDTH = 140
 const CARD_GAP = 10
 
-function useGridColumns(
-  containerRef: React.RefObject<HTMLDivElement | null>
-): number {
+function useGridColumns(containerRef: React.RefObject<HTMLDivElement | null>): number {
   const [cols, setCols] = useState(8)
   useEffect(() => {
     const calculate = (width: number) => {
       if (width <= 0) return
-      const count = Math.max(
-        1,
-        Math.floor((width + CARD_GAP) / (CARD_FIXED_WIDTH + CARD_GAP))
-      )
+      const count = Math.max(1, Math.floor((width + CARD_GAP) / (CARD_FIXED_WIDTH + CARD_GAP)))
       setCols(count)
     }
 
@@ -252,31 +218,11 @@ interface WatchingCategorySectionProps {
   onToggleCollapse: (type: WatchingMediaListType) => void
   mediaTitlePreference: "primary" | "secondary" | "native"
   onOpenEditModal: (item: ListEntryData, mediaType?: MediaListType) => void
-  onIncrementProgress: (
-    item: ListEntryData,
-    count: number,
-    mediaType?: MediaListType
-  ) => Promise<void>
-  onStatusChange: (
-    item: ListEntryData,
-    newStatus: ListStatus,
-    mediaType: WatchingMediaListType
-  ) => Promise<void>
-  onScoreChange: (
-    item: ListEntryData,
-    newScore: number | null,
-    mediaType: WatchingMediaListType
-  ) => Promise<void>
-  onIncrementVolume?: (
-    item: ListEntryData,
-    count: number,
-    mediaType: WatchingMediaListType
-  ) => Promise<void>
-  onSaveEntry?: (
-    item: ListEntryData,
-    payload: BorealisCardSavePayload,
-    mediaType: WatchingMediaListType
-  ) => Promise<void>
+  onIncrementProgress: (item: ListEntryData, count: number, mediaType?: MediaListType) => Promise<void>
+  onStatusChange: (item: ListEntryData, newStatus: ListStatus, mediaType: WatchingMediaListType) => Promise<void>
+  onScoreChange: (item: ListEntryData, newScore: number | null, mediaType: WatchingMediaListType) => Promise<void>
+  onIncrementVolume?: (item: ListEntryData, count: number, mediaType: WatchingMediaListType) => Promise<void>
+  onSaveEntry?: (item: ListEntryData, payload: BorealisCardSavePayload, mediaType: WatchingMediaListType) => Promise<void>
   prioritySection?: boolean
 }
 
@@ -313,10 +259,7 @@ function WatchingCategorySection({
             {!isCollapsed && (
               <div className="grid grid-cols-[repeat(auto-fill,140px)] gap-2.5">
                 {Array.from({ length: cols }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="aspect-2/3 w-[140px] rounded-2xl border border-border/20 bg-muted/20"
-                  />
+                  <div key={i} className="aspect-2/3 w-[140px] rounded-2xl border border-border/20 bg-muted/20" />
                 ))}
               </div>
             )}
@@ -332,10 +275,7 @@ function WatchingCategorySection({
   }
 
   return (
-    <section
-      aria-label={`${meta.label} in progress`}
-      className="flex flex-col gap-3"
-    >
+    <section aria-label={`${meta.label} in progress`} className="flex flex-col gap-3">
       <BorealisSectionHeader
         title={meta.label}
         count={data.items.length}
@@ -345,13 +285,7 @@ function WatchingCategorySection({
         headerClassName="border-b-0 pb-0"
         actions={
           !isCollapsed && (isOverflowing || isExpanded) ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsExpanded((prev) => !prev)}
-              className="h-7 gap-1.5 px-2 text-xs text-zinc-400 hover:text-zinc-100"
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => setIsExpanded((prev) => !prev)} className="h-7 gap-1.5 px-2 text-xs text-zinc-400 hover:text-zinc-100">
               {isExpanded ? (
                 <>
                   <span>Show less</span>
@@ -370,13 +304,7 @@ function WatchingCategorySection({
 
       {/* Media cards in smooth BorealisCardGroup carousel or expanded grid */}
       {!isCollapsed && (
-        <BorealisCardGroup
-          rowCount={1}
-          dragFree
-          grid={isExpanded}
-          onOverflowChange={setIsOverflowing}
-          className="w-full"
-        >
+        <BorealisCardGroup rowCount={1} dragFree grid={isExpanded} onOverflowChange={setIsOverflowing} className="w-full">
           {data.items.map((item, idx) => (
             <BorealisCard
               key={`${item.entry.id}-${item.media.id}`}
@@ -388,22 +316,12 @@ function WatchingCategorySection({
               showTabNav={true}
               canEdit={true}
               statusIconOnly
-              onStatusChange={(newStatus) =>
-                onStatusChange(item, newStatus, type)
-              }
+              onStatusChange={(newStatus) => onStatusChange(item, newStatus, type)}
               onScoreChange={(newScore) => onScoreChange(item, newScore, type)}
-              onSaveEntry={
-                onSaveEntry
-                  ? (payload) => onSaveEntry(item, payload, type)
-                  : undefined
-              }
+              onSaveEntry={onSaveEntry ? (payload) => onSaveEntry(item, payload, type) : undefined}
               onEdit={() => onOpenEditModal(item, type)}
               onIncrement={(count) => onIncrementProgress(item, count, type)}
-              onIncrementVolume={
-                onIncrementVolume
-                  ? (count) => onIncrementVolume(item, count, type)
-                  : undefined
-              }
+              onIncrementVolume={onIncrementVolume ? (count) => onIncrementVolume(item, count, type) : undefined}
               priority={prioritySection && idx === 0}
             />
           ))}
@@ -420,24 +338,13 @@ interface ReorderSectionsDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   categoryOrder: WatchingMediaListType[]
-  categoryData: Record<
-    WatchingMediaListType,
-    { items: ListEntryData[]; isLoaded: boolean }
-  >
+  categoryData: Record<WatchingMediaListType, { items: ListEntryData[]; isLoaded: boolean }>
   onSaveOrder: (newOrder: WatchingMediaListType[]) => void
   onResetOrder: () => void
 }
 
-function ReorderSectionsDialog({
-  open,
-  onOpenChange,
-  categoryOrder,
-  categoryData,
-  onSaveOrder,
-  onResetOrder,
-}: ReorderSectionsDialogProps) {
-  const [localOrder, setLocalOrder] =
-    useState<WatchingMediaListType[]>(categoryOrder)
+function ReorderSectionsDialog({ open, onOpenChange, categoryOrder, categoryData, onSaveOrder, onResetOrder }: ReorderSectionsDialogProps) {
+  const [localOrder, setLocalOrder] = useState<WatchingMediaListType[]>(categoryOrder)
 
   useEffect(() => {
     if (open) {
@@ -457,9 +364,7 @@ function ReorderSectionsDialog({
 
   const handleClose = (newOpen: boolean) => {
     if (!newOpen) {
-      const isSame =
-        localOrder.length === categoryOrder.length &&
-        localOrder.every((v, i) => v === categoryOrder[i])
+      const isSame = localOrder.length === categoryOrder.length && localOrder.every((v, i) => v === categoryOrder[i])
       if (!isSame) {
         onSaveOrder(localOrder)
       }
@@ -469,9 +374,7 @@ function ReorderSectionsDialog({
 
   const handleReset = () => {
     setLocalOrder(DEFAULT_CATEGORY_ORDER)
-    const isSame =
-      DEFAULT_CATEGORY_ORDER.length === categoryOrder.length &&
-      DEFAULT_CATEGORY_ORDER.every((v, i) => v === categoryOrder[i])
+    const isSame = DEFAULT_CATEGORY_ORDER.length === categoryOrder.length && DEFAULT_CATEGORY_ORDER.every((v, i) => v === categoryOrder[i])
     if (!isSame) {
       onResetOrder()
     }
@@ -492,28 +395,16 @@ function ReorderSectionsDialog({
           {localOrder.map((type, idx) => {
             const meta = CATEGORY_META[type]
             const Icon = meta.icon
-            const count = categoryData[type]?.isLoaded
-              ? categoryData[type].items.length
-              : null
+            const count = categoryData[type]?.isLoaded ? categoryData[type].items.length : null
 
             return (
-              <div
-                key={type}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border/50 bg-card/60 px-3 py-2.5 transition-colors"
-              >
+              <div key={type} className="flex items-center justify-between gap-3 rounded-xl border border-border/50 bg-card/60 px-3 py-2.5 transition-colors">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-muted font-mono text-[10px] font-semibold text-muted-foreground">
-                    {idx + 1}
-                  </span>
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-muted font-mono text-[10px] font-semibold text-muted-foreground">{idx + 1}</span>
                   <Icon className="size-4 shrink-0 text-primary" />
-                  <span className="text-xs font-semibold text-foreground">
-                    {meta.label}
-                  </span>
+                  <span className="text-xs font-semibold text-foreground">{meta.label}</span>
                   {count !== null && (
-                    <Badge
-                      variant="secondary"
-                      className="h-4 px-1.5 text-[10px] font-medium"
-                    >
+                    <Badge variant="secondary" className="h-4 px-1.5 text-[10px] font-medium">
                       {count} active
                     </Badge>
                   )}
@@ -548,21 +439,11 @@ function ReorderSectionsDialog({
       </div>
 
       <DialogFooter className="flex items-center justify-between gap-2 pt-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onPress={handleReset}
-          className="gap-1.5 rounded-xl text-xs text-muted-foreground hover:text-foreground"
-        >
+        <Button variant="ghost" size="sm" onPress={handleReset} className="gap-1.5 rounded-xl text-xs text-muted-foreground hover:text-foreground">
           <IconRotateClockwise className="size-3.5" />
           <span>Reset Default</span>
         </Button>
-        <Button
-          variant="default"
-          size="sm"
-          onPress={() => handleClose(false)}
-          className="rounded-xl px-4 text-xs font-medium"
-        >
+        <Button variant="default" size="sm" onPress={() => handleClose(false)} className="rounded-xl px-4 text-xs font-medium">
           <span>Done</span>
         </Button>
       </DialogFooter>
@@ -586,31 +467,23 @@ export function WatchingDashboard(): React.JSX.Element {
   const userId = session?.user?.id || currentUser?.id
   const cols = useGridColumns(containerRef)
 
-  const mediaTitlePreference =
-    getMediaPreferences(currentUser?.customization).title || "primary"
+  const mediaTitlePreference = getMediaPreferences(currentUser?.customization).title || "primary"
 
   // ---------------------------------------------------------------------------
   // Category Order & Customization State
   // ---------------------------------------------------------------------------
-  const [categoryOrder, setCategoryOrder] = useState<WatchingMediaListType[]>(
-    () => getInitialCategoryOrder(currentUser?.customization)
-  )
-  const [collapsedSections, setCollapsedSections] = useState<
-    Record<string, boolean>
-  >(getInitialCollapsedSections)
+  const [categoryOrder, setCategoryOrder] = useState<WatchingMediaListType[]>(() => getInitialCategoryOrder(currentUser?.customization))
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>(getInitialCollapsedSections)
   const [isReorderOpen, setIsReorderOpen] = useState(false)
 
   // Sync categoryOrder if currentUser customization updates from server
   useEffect(() => {
     if (currentUser?.customization) {
-      const savedOrder = (currentUser.customization as any)?.watchingDashboard
-        ?.sectionOrder
+      const savedOrder = (currentUser.customization as any)?.watchingDashboard?.sectionOrder
       if (Array.isArray(savedOrder) && savedOrder.length > 0) {
         const nextOrder = getInitialCategoryOrder(currentUser.customization)
         setCategoryOrder((prev) => {
-          const isSame =
-            prev.length === nextOrder.length &&
-            prev.every((val, idx) => val === nextOrder[idx])
+          const isSame = prev.length === nextOrder.length && prev.every((val, idx) => val === nextOrder[idx])
           return isSame ? prev : nextOrder
         })
       }
@@ -619,9 +492,7 @@ export function WatchingDashboard(): React.JSX.Element {
 
   const saveCategoryOrder = useCallback(
     async (newOrder: WatchingMediaListType[]) => {
-      const isSame =
-        newOrder.length === categoryOrder.length &&
-        newOrder.every((val, idx) => val === categoryOrder[idx])
+      const isSame = newOrder.length === categoryOrder.length && newOrder.every((val, idx) => val === categoryOrder[idx])
       if (isSame) return
 
       setCategoryOrder(newOrder)
@@ -635,8 +506,7 @@ export function WatchingDashboard(): React.JSX.Element {
 
       // 2. Persist to DB user customization
       try {
-        const existing =
-          (currentUser?.customization as Record<string, unknown>) || {}
+        const existing = (currentUser?.customization as Record<string, unknown>) || {}
         const updatedCustomization = {
           ...existing,
           watchingDashboard: {
@@ -677,9 +547,7 @@ export function WatchingDashboard(): React.JSX.Element {
   // ---------------------------------------------------------------------------
   // Progressive Category Data State
   // ---------------------------------------------------------------------------
-  const [categoryData, setCategoryData] = useState<
-    Record<WatchingMediaListType, CategoryState>
-  >(() => {
+  const [categoryData, setCategoryData] = useState<Record<WatchingMediaListType, CategoryState>>(() => {
     if (userId) {
       const cached = watchingClientCache.get(userId)
       if (cached && Date.now() - cached.timestamp < WATCHING_CACHE_TTL_MS) {
@@ -740,15 +608,12 @@ export function WatchingDashboard(): React.JSX.Element {
     mediaType: WatchingMediaListType
   } | null>(null)
 
-  const handleOpenEditModal = useCallback(
-    (item: ListEntryData, mediaType?: MediaListType) => {
-      setEditingItem({
-        item,
-        mediaType: (mediaType as WatchingMediaListType) || "anime",
-      })
-    },
-    []
-  )
+  const handleOpenEditModal = useCallback((item: ListEntryData, mediaType?: MediaListType) => {
+    setEditingItem({
+      item,
+      mediaType: (mediaType as WatchingMediaListType) || "anime",
+    })
+  }, [])
 
   // ---------------------------------------------------------------------------
   // Fetch All Watching Categories at Once (with in-flight deduplication & caching)
@@ -924,10 +789,7 @@ export function WatchingDashboard(): React.JSX.Element {
           })
         }
       } catch (err) {
-        console.error(
-          "[WatchingDashboard] Failed to fetch all watching media:",
-          err
-        )
+        console.error("[WatchingDashboard] Failed to fetch all watching media:", err)
         setCategoryData((prev) => {
           const next = { ...prev }
           for (const k of DEFAULT_CATEGORY_ORDER) {
@@ -964,84 +826,48 @@ export function WatchingDashboard(): React.JSX.Element {
 
       const type = mediaType as WatchingMediaListType
       const entryId = item.entry.id
-      const mediaId = Number(
-        item.media?.id ||
-          (item.entry as any)?.animeId ||
-          (item.entry as any)?.mangaId ||
-          (item.entry as any)?.tvId ||
-          (item.entry as any)?.movieId ||
-          (item.entry as any)?.gameId ||
-          (item.entry as any)?.bookId
-      )
+      const mediaId = Number(item.media?.id || (item.entry as any)?.animeId || (item.entry as any)?.mangaId || (item.entry as any)?.tvId || (item.entry as any)?.movieId || (item.entry as any)?.gameId || (item.entry as any)?.bookId)
       const nowIso = new Date().toISOString()
 
       const maxCount: number | null = (() => {
         if (type === "manga") {
-          if (
-            typeof (item.media as any).chapterCount === "number" &&
-            (item.media as any).chapterCount > 0
-          ) {
+          if (typeof (item.media as any).chapterCount === "number" && (item.media as any).chapterCount > 0) {
             return (item.media as any).chapterCount
           }
-          if (
-            typeof (item.media as any).chapters === "number" &&
-            (item.media as any).chapters > 0
-          ) {
+          if (typeof (item.media as any).chapters === "number" && (item.media as any).chapters > 0) {
             return (item.media as any).chapters
           }
           return null
         }
         if (type === "anime") {
-          const isOngoing =
-            String((item.media as any)?.status).toUpperCase() === "RELEASING" ||
-            !(item.media as any)?.episodeCount ||
-            (item.media as any)?.episodeCount <= 0
+          const isOngoing = String((item.media as any)?.status).toUpperCase() === "RELEASING" || !(item.media as any)?.episodeCount || (item.media as any)?.episodeCount <= 0
           if (isOngoing) {
             return null
           }
-          if (
-            typeof (item.media as any).episodesCount === "number" &&
-            (item.media as any).episodesCount > 0
-          ) {
+          if (typeof (item.media as any).episodesCount === "number" && (item.media as any).episodesCount > 0) {
             return (item.media as any).episodesCount
           }
-          if (
-            typeof (item.media as any).episodeCount === "number" &&
-            (item.media as any).episodeCount > 0
-          ) {
+          if (typeof (item.media as any).episodeCount === "number" && (item.media as any).episodeCount > 0) {
             return (item.media as any).episodeCount
           }
           return null
         }
         if (type === "tv") {
           const st = String((item.media as any)?.status).toUpperCase()
-          const isOngoing =
-            st === "RELEASING" ||
-            st === "RETURNING_SERIES" ||
-            !(item.media as any)?.episodeCount ||
-            (item.media as any)?.episodeCount <= 0
+          const isOngoing = st === "RELEASING" || st === "RETURNING_SERIES" || !(item.media as any)?.episodeCount || (item.media as any)?.episodeCount <= 0
           if (isOngoing) {
             return null
           }
-          if (
-            typeof (item.media as any).episodeCount === "number" &&
-            (item.media as any).episodeCount > 0
-          ) {
+          if (typeof (item.media as any).episodeCount === "number" && (item.media as any).episodeCount > 0) {
             return (item.media as any).episodeCount
           }
           return null
         }
         if (type === "book") {
-          if (
-            typeof (item.media as any).chapterCount === "number" &&
-            (item.media as any).chapterCount > 0
-          ) {
+          if (typeof (item.media as any).chapterCount === "number" && (item.media as any).chapterCount > 0) {
             return (item.media as any).chapterCount
           }
-          if (
-            typeof (item.media as any).chapters === "number" &&
-            (item.media as any).chapters > 0
-          ) {
+          if (typeof (item.media as any).chapters === "number" && (item.media as any).chapters > 0) {
             return (item.media as any).chapters
           }
           return null
@@ -1049,9 +875,7 @@ export function WatchingDashboard(): React.JSX.Element {
         if (type === "other") {
           const incKey = (item.media as any)?.incrementFieldKey
           if (incKey && Array.isArray((item.media as any)?.progressFields)) {
-            const field = (item.media as any).progressFields.find(
-              (f: any) => f.key === incKey
-            )
+            const field = (item.media as any).progressFields.find((f: any) => f.key === incKey)
             if (field && typeof field.max === "number" && field.max > 0) {
               return field.max
             }
@@ -1061,10 +885,7 @@ export function WatchingDashboard(): React.JSX.Element {
         return null
       })()
 
-      const currentProgress =
-        type === "manga"
-          ? (item.entry.chaptersProgress ?? 0)
-          : (item.entry.progress ?? 0)
+      const currentProgress = type === "manga" ? (item.entry.chaptersProgress ?? 0) : (item.entry.progress ?? 0)
 
       if (maxCount !== null && currentProgress >= maxCount) {
         toast.error("Already at maximum progress")
@@ -1079,12 +900,8 @@ export function WatchingDashboard(): React.JSX.Element {
             if (it.entry.id === entryId) {
               if (type === "manga") {
                 const rawNext = (it.entry.chaptersProgress ?? 0) + count
-                const nextProg =
-                  maxCount && maxCount > 0
-                    ? Math.min(rawNext, maxCount)
-                    : rawNext
-                const isCompleted =
-                  maxCount && maxCount > 0 && nextProg >= maxCount
+                const nextProg = maxCount && maxCount > 0 ? Math.min(rawNext, maxCount) : rawNext
+                const isCompleted = maxCount && maxCount > 0 && nextProg >= maxCount
                 if (isCompleted) return null
                 return {
                   ...it,
@@ -1101,10 +918,8 @@ export function WatchingDashboard(): React.JSX.Element {
               }
 
               const rawNext = (it.entry.progress ?? 0) + count
-              const nextProg =
-                maxCount && maxCount > 0 ? Math.min(rawNext, maxCount) : rawNext
-              const isCompleted =
-                maxCount && maxCount > 0 && nextProg >= maxCount
+              const nextProg = maxCount && maxCount > 0 ? Math.min(rawNext, maxCount) : rawNext
+              const isCompleted = maxCount && maxCount > 0 && nextProg >= maxCount
               if (isCompleted) return null
               return {
                 ...it,
@@ -1129,72 +944,42 @@ export function WatchingDashboard(): React.JSX.Element {
         const numMediaId = Number(mediaId)
 
         if (type === "anime") {
-          const { error } = await elysia.borealis.lists
-            .anime({ animeId: numMediaId })
-            .increment.post({ count })
+          const { error } = await elysia.borealis.lists.anime({ animeId: numMediaId }).increment.post({ count })
           if (error) throw new Error("Failed to increment anime progress")
           const nextProg = (item.entry.progress ?? 0) + count
           const isCompleted = maxCount && maxCount > 0 && nextProg >= maxCount
-          toast.success(
-            isCompleted
-              ? "Completed anime!"
-              : `Episode ${nextProg} marked as watched`
-          )
+          toast.success(isCompleted ? "Completed anime!" : `Episode ${nextProg} marked as watched`)
         } else if (type === "tv") {
-          const { error } = await elysia.borealis.lists
-            .tv({ tvId: numMediaId })
-            .increment.post({ count })
+          const { error } = await elysia.borealis.lists.tv({ tvId: numMediaId }).increment.post({ count })
           if (error) throw new Error("Failed to increment TV progress")
           const nextProg = (item.entry.progress ?? 0) + count
           const isCompleted = maxCount && maxCount > 0 && nextProg >= maxCount
-          toast.success(
-            isCompleted
-              ? "Completed TV show!"
-              : `Episode ${nextProg} marked as watched`
-          )
+          toast.success(isCompleted ? "Completed TV show!" : `Episode ${nextProg} marked as watched`)
         } else if (type === "manga") {
-          const { error } = await elysia.borealis.lists
-            .manga({ mangaId: numMediaId })
-            .increment.post({
-              count,
-              type: "chapter",
-            })
+          const { error } = await elysia.borealis.lists.manga({ mangaId: numMediaId }).increment.post({
+            count,
+            type: "chapter",
+          })
           if (error) throw new Error("Failed to increment manga progress")
           const nextProg = (item.entry.chaptersProgress ?? 0) + count
           const isCompleted = maxCount && maxCount > 0 && nextProg >= maxCount
-          toast.success(
-            isCompleted
-              ? "Completed manga!"
-              : `Chapter ${nextProg} marked as read`
-          )
+          toast.success(isCompleted ? "Completed manga!" : `Chapter ${nextProg} marked as read`)
         } else if (type === "movie") {
-          const { error } = await elysia.borealis.lists
-            .movies({ movieId: numMediaId })
-            .increment.post({ count: 1 })
+          const { error } = await elysia.borealis.lists.movies({ movieId: numMediaId }).increment.post({ count: 1 })
           if (error) throw new Error("Failed to mark movie as completed")
           toast.success("Movie marked as watched!")
         } else if (type === "game") {
-          const { error } = await elysia.borealis.lists
-            .games({ gameId: numMediaId })
-            .increment.post({ count })
+          const { error } = await elysia.borealis.lists.games({ gameId: numMediaId }).increment.post({ count })
           if (error) throw new Error("Failed to increment playtime")
           toast.success(`Logged +${count} hrs`)
         } else if (type === "book") {
-          const { error } = await elysia.borealis.lists
-            .books({ bookId: numMediaId })
-            .increment.post({ count, type: "chapter" })
+          const { error } = await elysia.borealis.lists.books({ bookId: numMediaId }).increment.post({ count, type: "chapter" })
           if (error) throw new Error("Failed to increment book progress")
           const nextProg = (item.entry.progress ?? 0) + count
           const isCompleted = maxCount && maxCount > 0 && nextProg >= maxCount
-          toast.success(
-            isCompleted
-              ? "Completed book!"
-              : `Chapter ${nextProg} marked as read`
-          )
+          toast.success(isCompleted ? "Completed book!" : `Chapter ${nextProg} marked as read`)
         } else if (type === "other") {
-          const { error } = await elysia.borealis.lists
-            .other({ otherId: numMediaId })
-            .increment.post({ count })
+          const { error } = await elysia.borealis.lists.other({ otherId: numMediaId }).increment.post({ count })
           if (error) throw new Error("Failed to increment progress")
           const nextProg = (item.entry.progress ?? 0) + count
           toast.success(`Progress updated (+${count})`)
@@ -1219,14 +1004,7 @@ export function WatchingDashboard(): React.JSX.Element {
         if (idx !== -1) {
           changed = true
           const newStatus = updated?.status?.toUpperCase()
-          const isStillActive =
-            newStatus === "IN_PROGRESS" ||
-            newStatus === "WATCHING" ||
-            newStatus === "CURRENT" ||
-            newStatus === "TRACKING" ||
-            newStatus === "READING" ||
-            newStatus === "PLAYING" ||
-            newStatus === "LISTENING"
+          const isStillActive = newStatus === "IN_PROGRESS" || newStatus === "WATCHING" || newStatus === "CURRENT" || newStatus === "TRACKING" || newStatus === "READING" || newStatus === "PLAYING" || newStatus === "LISTENING"
           if (updated?.status && !isStillActive) {
             next[type] = {
               ...cat,
@@ -1240,9 +1018,7 @@ export function WatchingDashboard(): React.JSX.Element {
                   ? {
                       ...it,
                       entry: { ...it.entry, ...updated },
-                      media: updated.media
-                        ? { ...it.media, ...updated.media }
-                        : it.media,
+                      media: updated.media ? { ...it.media, ...updated.media } : it.media,
                     }
                   : it
               ),
@@ -1255,45 +1031,14 @@ export function WatchingDashboard(): React.JSX.Element {
   }, [])
 
   const handleStatusChange = useCallback(
-    async (
-      item: ListEntryData,
-      newStatus: ListStatus,
-      mediaType: WatchingMediaListType
-    ) => {
+    async (item: ListEntryData, newStatus: ListStatus, mediaType: WatchingMediaListType) => {
       const entryId = item.entry.id
-      const numMediaId = Number(
-        item.media?.id ||
-          (item.entry as any)?.animeId ||
-          (item.entry as any)?.mangaId ||
-          (item.entry as any)?.tvId ||
-          (item.entry as any)?.movieId ||
-          (item.entry as any)?.gameId ||
-          (item.entry as any)?.bookId
-      )
+      const numMediaId = Number(item.media?.id || (item.entry as any)?.animeId || (item.entry as any)?.mangaId || (item.entry as any)?.tvId || (item.entry as any)?.movieId || (item.entry as any)?.gameId || (item.entry as any)?.bookId)
 
       const m: any = item.media ?? {}
-      const epMax =
-        newStatus === "COMPLETED" &&
-        typeof m.episodeCount === "number" &&
-        m.episodeCount > 0
-          ? m.episodeCount
-          : undefined
-      const chMax =
-        newStatus === "COMPLETED" &&
-        typeof m.chapterCount === "number" &&
-        m.chapterCount > 0
-          ? m.chapterCount
-          : newStatus === "COMPLETED" &&
-              typeof m.pageCount === "number" &&
-              m.pageCount > 0
-            ? m.pageCount
-            : undefined
-      const volMax =
-        newStatus === "COMPLETED" &&
-        typeof m.volumeCount === "number" &&
-        m.volumeCount > 0
-          ? m.volumeCount
-          : undefined
+      const epMax = newStatus === "COMPLETED" && typeof m.episodeCount === "number" && m.episodeCount > 0 ? m.episodeCount : undefined
+      const chMax = newStatus === "COMPLETED" && typeof m.chapterCount === "number" && m.chapterCount > 0 ? m.chapterCount : newStatus === "COMPLETED" && typeof m.pageCount === "number" && m.pageCount > 0 ? m.pageCount : undefined
+      const volMax = newStatus === "COMPLETED" && typeof m.volumeCount === "number" && m.volumeCount > 0 ? m.volumeCount : undefined
 
       // Optimistically update local dashboard state
       handleEntryUpdated(entryId, {
@@ -1306,35 +1051,27 @@ export function WatchingDashboard(): React.JSX.Element {
               progress: chMax,
             }
           : {}),
-        ...(volMax !== undefined
-          ? { volumesProgress: volMax, progressVolumes: volMax }
-          : {}),
+        ...(volMax !== undefined ? { volumesProgress: volMax, progressVolumes: volMax } : {}),
       } as any)
 
       try {
         let res: { error?: any }
         switch (mediaType) {
           case "anime":
-            res = await elysia.borealis.lists
-              .anime({ animeId: numMediaId })
-              .post({
-                status: newStatus,
-                ...(epMax !== undefined ? { progress: epMax } : {}),
-              })
+            res = await elysia.borealis.lists.anime({ animeId: numMediaId }).post({
+              status: newStatus,
+              ...(epMax !== undefined ? { progress: epMax } : {}),
+            })
             break
           case "manga":
-            res = await elysia.borealis.lists
-              .manga({ mangaId: numMediaId })
-              .post({
-                status: newStatus,
-                ...(chMax !== undefined ? { chaptersProgress: chMax } : {}),
-                ...(volMax !== undefined ? { volumesProgress: volMax } : {}),
-              })
+            res = await elysia.borealis.lists.manga({ mangaId: numMediaId }).post({
+              status: newStatus,
+              ...(chMax !== undefined ? { chaptersProgress: chMax } : {}),
+              ...(volMax !== undefined ? { volumesProgress: volMax } : {}),
+            })
             break
           case "movie":
-            res = await elysia.borealis.lists
-              .movies({ movieId: numMediaId })
-              .post({ status: newStatus })
+            res = await elysia.borealis.lists.movies({ movieId: numMediaId }).post({ status: newStatus })
             break
           case "tv":
             res = await elysia.borealis.lists.tv({ tvId: numMediaId }).post({
@@ -1343,32 +1080,24 @@ export function WatchingDashboard(): React.JSX.Element {
             })
             break
           case "game":
-            res = await elysia.borealis.lists
-              .games({ gameId: numMediaId })
-              .post({ status: newStatus })
+            res = await elysia.borealis.lists.games({ gameId: numMediaId }).post({ status: newStatus })
             break
           case "book":
-            res = await elysia.borealis.lists
-              .books({ bookId: numMediaId })
-              .post({
-                status: newStatus,
-                ...(chMax !== undefined ? { progressChapters: chMax } : {}),
-                ...(volMax !== undefined ? { progressVolumes: volMax } : {}),
-              })
+            res = await elysia.borealis.lists.books({ bookId: numMediaId }).post({
+              status: newStatus,
+              ...(chMax !== undefined ? { progressChapters: chMax } : {}),
+              ...(volMax !== undefined ? { progressVolumes: volMax } : {}),
+            })
             break
           case "other":
-            res = await elysia.borealis.lists
-              .other({ otherId: numMediaId })
-              .post({ status: newStatus })
+            res = await elysia.borealis.lists.other({ otherId: numMediaId }).post({ status: newStatus })
             break
         }
 
         if (res?.error) {
           throw new Error(res.error.value?.message || "Failed to update status")
         }
-        toast.success(
-          `Status changed to ${getMediaListStatusText(newStatus, mediaType)}`
-        )
+        toast.success(`Status changed to ${getMediaListStatusText(newStatus, mediaType)}`)
       } catch (err) {
         console.error("[WatchingDashboard] Failed to update status:", err)
         toast.error("Failed to update status")
@@ -1379,11 +1108,7 @@ export function WatchingDashboard(): React.JSX.Element {
   )
 
   const handleScoreChange = useCallback(
-    async (
-      item: ListEntryData,
-      newScore: number | null,
-      mediaType: WatchingMediaListType
-    ) => {
+    async (item: ListEntryData, newScore: number | null, mediaType: WatchingMediaListType) => {
       if (!userId || !mediaType) return
 
       const entryId = item.entry.id
@@ -1406,39 +1131,25 @@ export function WatchingDashboard(): React.JSX.Element {
 
         switch (mediaType) {
           case "anime":
-            res = await elysia.borealis.lists
-              .anime({ animeId: numMediaId })
-              .post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists.anime({ animeId: numMediaId }).post({ score: newScore ?? 0 })
             break
           case "manga":
-            res = await elysia.borealis.lists
-              .manga({ mangaId: numMediaId })
-              .post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists.manga({ mangaId: numMediaId }).post({ score: newScore ?? 0 })
             break
           case "movie":
-            res = await elysia.borealis.lists
-              .movies({ movieId: numMediaId })
-              .post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists.movies({ movieId: numMediaId }).post({ score: newScore ?? 0 })
             break
           case "tv":
-            res = await elysia.borealis.lists
-              .tv({ tvId: numMediaId })
-              .post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists.tv({ tvId: numMediaId }).post({ score: newScore ?? 0 })
             break
           case "game":
-            res = await elysia.borealis.lists
-              .games({ gameId: numMediaId })
-              .post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists.games({ gameId: numMediaId }).post({ score: newScore ?? 0 })
             break
           case "book":
-            res = await elysia.borealis.lists
-              .books({ bookId: numMediaId })
-              .post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists.books({ bookId: numMediaId }).post({ score: newScore ?? 0 })
             break
           case "other":
-            res = await elysia.borealis.lists
-              .other({ otherId: numMediaId })
-              .post({ score: newScore ?? 0 })
+            res = await elysia.borealis.lists.other({ otherId: numMediaId }).post({ score: newScore ?? 0 })
             break
         }
 
@@ -1456,18 +1167,10 @@ export function WatchingDashboard(): React.JSX.Element {
   )
 
   const handleIncrementVolume = useCallback(
-    async (
-      item: ListEntryData,
-      count: number,
-      mediaType: WatchingMediaListType
-    ) => {
+    async (item: ListEntryData, count: number, mediaType: WatchingMediaListType) => {
       if (!userId || !mediaType) return
       const entryId = item.entry.id
-      const mediaId = Number(
-        item.media?.id ||
-          (item.entry as any)?.mangaId ||
-          (item.entry as any)?.bookId
-      )
+      const mediaId = Number(item.media?.id || (item.entry as any)?.mangaId || (item.entry as any)?.bookId)
       const nowIso = new Date().toISOString()
       const currentVol = Number(item.entry.volumesProgress ?? 0)
       const nextVol = currentVol + count
@@ -1496,15 +1199,11 @@ export function WatchingDashboard(): React.JSX.Element {
       try {
         const numMediaId = Number(mediaId)
         if (mediaType === "manga") {
-          const { error } = await elysia.borealis.lists
-            .manga({ mangaId: numMediaId })
-            .increment.post({ count, type: "volume" })
+          const { error } = await elysia.borealis.lists.manga({ mangaId: numMediaId }).increment.post({ count, type: "volume" })
           if (error) throw new Error("Failed to increment volume")
           toast.success(`Volume ${nextVol} marked as read`)
         } else if (mediaType === "book") {
-          const { error } = await elysia.borealis.lists
-            .books({ bookId: numMediaId })
-            .increment.post({ count, type: "volume" })
+          const { error } = await elysia.borealis.lists.books({ bookId: numMediaId }).increment.post({ count, type: "volume" })
           if (error) throw new Error("Failed to increment volume")
           toast.success(`Volume ${nextVol} marked as read`)
         }
@@ -1518,11 +1217,7 @@ export function WatchingDashboard(): React.JSX.Element {
   )
 
   const handleSaveEntry = useCallback(
-    async (
-      item: ListEntryData,
-      payload: BorealisCardSavePayload,
-      mediaType: WatchingMediaListType
-    ) => {
+    async (item: ListEntryData, payload: BorealisCardSavePayload, mediaType: WatchingMediaListType) => {
       const mediaId = Number(
         item.media?.id ||
           (item.entry as any)?.animeId ||
@@ -1545,27 +1240,16 @@ export function WatchingDashboard(): React.JSX.Element {
   // ---------------------------------------------------------------------------
   // Unauthenticated State
   // ---------------------------------------------------------------------------
-  if (
-    authStatus === "unauthenticated" ||
-    (!session && authStatus !== "loading")
-  ) {
+  if (authStatus === "unauthenticated" || (!session && authStatus !== "loading")) {
     return (
       <div className="flex min-h-[60vh] w-full flex-col items-center justify-center p-4">
         <div className="flex max-w-md flex-col items-center justify-center rounded-2xl border border-border/60 bg-card/60 p-8 text-center shadow-xs backdrop-blur-md">
           <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-inner">
             <IconEye className="size-7" />
           </div>
-          <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground md:text-2xl">
-            Login to Manage Watched Media
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Sign in to track what you&apos;re watching, reading, or playing,
-            update your episode progress, and organize your media lists.
-          </p>
-          <Button
-            onPress={() => signIn()}
-            className="mt-6 gap-2 rounded-2xl px-5 text-sm font-medium shadow-xs"
-          >
+          <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground md:text-2xl">Login to Manage Watched Media</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Sign in to track what you&apos;re watching, reading, or playing, update your episode progress, and organize your media lists.</p>
+          <Button onPress={() => signIn()} className="mt-6 gap-2 rounded-2xl px-5 text-sm font-medium shadow-xs">
             <IconLogin className="size-4" />
             <span>Sign In</span>
           </Button>
@@ -1583,9 +1267,7 @@ export function WatchingDashboard(): React.JSX.Element {
     return (
       <div className="flex min-h-[50vh] w-full flex-col items-center justify-center gap-3">
         <Spinner className="size-6 text-primary" />
-        <span className="text-xs font-medium text-muted-foreground">
-          Loading watching media…
-        </span>
+        <span className="text-xs font-medium text-muted-foreground">Loading watching media…</span>
       </div>
     )
   }
@@ -1593,13 +1275,8 @@ export function WatchingDashboard(): React.JSX.Element {
   // ---------------------------------------------------------------------------
   // Total items calculation & Empty State
   // ---------------------------------------------------------------------------
-  const totalActiveItems = Object.values(categoryData).reduce(
-    (sum, d) => sum + d.items.length,
-    0
-  )
-  const allCategoriesChecked = Object.values(categoryData).every(
-    (d) => d.isLoaded
-  )
+  const totalActiveItems = Object.values(categoryData).reduce((sum, d) => sum + d.items.length, 0)
+  const allCategoriesChecked = Object.values(categoryData).every((d) => d.isLoaded)
 
   if (allCategoriesChecked && totalActiveItems === 0) {
     return (
@@ -1608,18 +1285,12 @@ export function WatchingDashboard(): React.JSX.Element {
           <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
             <IconPlayerPlay className="size-7 opacity-75" />
           </div>
-          <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground md:text-2xl">
-            Start Watching Media
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            You aren&apos;t tracking any active media right now. Browse our
-            library and add titles to your watching, reading, or playing lists.
-          </p>
+          <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground md:text-2xl">Start Watching Media</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">You aren&apos;t tracking any active media right now. Browse our library and add titles to your watching, reading, or playing lists.</p>
           <Link
             href="/borealis/browse"
             className={buttonVariants({
-              className:
-                "mt-6 gap-2 rounded-2xl px-5 text-sm font-medium shadow-xs",
+              className: "mt-6 gap-2 rounded-2xl px-5 text-sm font-medium shadow-xs",
             })}
           >
             <IconCompass className="size-4" />
@@ -1660,26 +1331,14 @@ export function WatchingDashboard(): React.JSX.Element {
 
       {/* Dashboard Footer with Reorder Action */}
       <div className="flex items-center justify-center border-t border-border/40 pt-8 pb-4">
-        <Button
-          variant="outline"
-          size="sm"
-          onPress={() => setIsReorderOpen(true)}
-          className="gap-2 rounded-2xl border-border/60 px-4 py-2 text-xs font-medium shadow-xs hover:border-primary/40 hover:bg-card"
-        >
+        <Button variant="outline" size="sm" onPress={() => setIsReorderOpen(true)} className="gap-2 rounded-2xl border-border/60 px-4 py-2 text-xs font-medium shadow-xs hover:border-primary/40 hover:bg-card">
           <IconArrowsSort className="size-4 text-muted-foreground" />
           <span>Reorder Sections</span>
         </Button>
       </div>
 
       {/* Reorder Sections Modal */}
-      <ReorderSectionsDialog
-        open={isReorderOpen}
-        onOpenChange={setIsReorderOpen}
-        categoryOrder={categoryOrder}
-        categoryData={categoryData}
-        onSaveOrder={saveCategoryOrder}
-        onResetOrder={handleResetOrder}
-      />
+      <ReorderSectionsDialog open={isReorderOpen} onOpenChange={setIsReorderOpen} categoryOrder={categoryOrder} categoryData={categoryData} onSaveOrder={saveCategoryOrder} onResetOrder={handleResetOrder} />
 
       {/* Entry Edit Modal */}
       {editingItem && (
@@ -1688,10 +1347,7 @@ export function WatchingDashboard(): React.JSX.Element {
           onOpenChange={(open) => {
             if (!open) setEditingItem(null)
           }}
-          media={toNormalizedMedia(
-            editingItem.item.media,
-            editingItem.mediaType
-          )}
+          media={toNormalizedMedia(editingItem.item.media, editingItem.mediaType)}
           initialEntry={toMediaListEntry(editingItem.item.entry)}
           onEntryUpdated={(updated) => {
             handleEntryUpdated(editingItem.item.entry.id, updated)

@@ -24,8 +24,7 @@ export const EleuthiaTotpModel = {
     }),
     secret: t.Optional(
       t.String({
-        description:
-          "Optional manual Base32 secret if setup session cache expired",
+        description: "Optional manual Base32 secret if setup session cache expired",
       })
     ),
     mfaTicket: t.Optional(
@@ -51,8 +50,7 @@ export const EleuthiaTotpModel = {
     ),
     backupCodes: t.Optional(
       t.Array(t.String(), {
-        description:
-          "Initial plaintext recovery backup codes if this is the first MFA method enabled",
+        description: "Initial plaintext recovery backup codes if this is the first MFA method enabled",
       })
     ),
   }),
@@ -97,9 +95,7 @@ export const EleuthiaTotpModel = {
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Bad request or verification code mismatch" }
   ),
@@ -119,9 +115,7 @@ export const EleuthiaTotpModel = {
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     {
       description: "Unauthorized request or invalid authentication credentials",
@@ -143,9 +137,7 @@ export const EleuthiaTotpModel = {
       code: t.String({
         description: 'Machine-readable error token ("not-found")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "User record not found" }
   ),
@@ -162,22 +154,17 @@ export const EleuthiaTotpModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({
         description: 'Machine-readable error token ("validation")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Request payload validation failed" }
   ),
 } as const
 
 export type EleuthiaTotpModel = {
-  [k in keyof typeof EleuthiaTotpModel]: UnwrapSchema<
-    (typeof EleuthiaTotpModel)[k]
-  >
+  [k in keyof typeof EleuthiaTotpModel]: UnwrapSchema<(typeof EleuthiaTotpModel)[k]>
 }

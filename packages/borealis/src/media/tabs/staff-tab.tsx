@@ -102,11 +102,7 @@ function normalizeRole(str: string): string {
     .trim()
     .split(/\s+/)
     .map((word) => {
-      if (
-        word.length <= 3 &&
-        word === word.toUpperCase() &&
-        !/^[A-Z]$/.test(word)
-      ) {
+      if (word.length <= 3 && word === word.toUpperCase() && !/^[A-Z]$/.test(word)) {
         return word
       }
       return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
@@ -174,24 +170,13 @@ export function StaffTab({ staff }: StaffTabProps) {
   }, [staff])
 
   if (staff.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
-        No staff information available for this title.
-      </div>
-    )
+    return <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">No staff information available for this title.</div>
   }
 
   return (
     <div className="flex flex-col gap-8">
       {groupedStaff.map((group) => (
-        <BorealisCardGroup
-          key={group.key}
-          title={group.title}
-          rowCount={1}
-          dragFree
-          expandable
-          variant="none"
-        >
+        <BorealisCardGroup key={group.key} title={group.title} rowCount={1} dragFree expandable variant="none">
           {group.items.map((member) => (
             <BorealisCard
               key={member.id}

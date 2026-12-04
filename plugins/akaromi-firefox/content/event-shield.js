@@ -24,17 +24,7 @@
     },
   }
 
-  const SHIELDED_EVENTS = [
-    "keydown",
-    "keyup",
-    "keypress",
-    "beforeinput",
-    "input",
-    "paste",
-    "compositionstart",
-    "compositionupdate",
-    "compositionend",
-  ]
+  const SHIELDED_EVENTS = ["keydown", "keyup", "keypress", "beforeinput", "input", "paste", "compositionstart", "compositionupdate", "compositionend"]
 
   for (const evtName of SHIELDED_EVENTS) {
     window.addEventListener(
@@ -46,11 +36,7 @@
           if (e.isTrusted) {
             if (evtName === "input" && activeInputHandler) {
               activeInputHandler()
-            } else if (
-              evtName === "keydown" &&
-              e.key === "Enter" &&
-              activeEnterHandler
-            ) {
+            } else if (evtName === "keydown" && e.key === "Enter" && activeEnterHandler) {
               activeEnterHandler()
             }
           }

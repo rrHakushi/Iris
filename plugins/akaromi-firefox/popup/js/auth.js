@@ -27,9 +27,7 @@
   const btnLoginSubmit = document.getElementById("btn-login-submit")
   const btnToggleLoginEye = document.getElementById("btn-toggle-login-eye")
   const btnToggleApikeyEye = document.getElementById("btn-toggle-apikey-eye")
-  const btnToggleMasterpassEye = document.getElementById(
-    "btn-toggle-masterpass-eye"
-  )
+  const btnToggleMasterpassEye = document.getElementById("btn-toggle-masterpass-eye")
 
   const toggleServerConfig = document.getElementById("toggle-server-config")
   const serverConfigBody = document.getElementById("server-config-body")
@@ -64,9 +62,7 @@
   const btnUnlockSubmit = document.getElementById("btn-unlock-submit")
   const btnForgotPin = document.getElementById("btn-forgot-pin")
   const btnUsePin = document.getElementById("btn-use-pin")
-  const btnToggleUnlockPinEye = document.getElementById(
-    "btn-toggle-unlock-pin-eye"
-  )
+  const btnToggleUnlockPinEye = document.getElementById("btn-toggle-unlock-pin-eye")
   const btnToggleUnlockEye = document.getElementById("btn-toggle-unlock-eye")
   const btnSwitchAccount = document.getElementById("btn-switch-account")
 
@@ -118,11 +114,9 @@
 
     if (mfaSubtitle) {
       if (hasTotp) {
-        mfaSubtitle.textContent =
-          "Enter the 6-digit verification code from your authenticator app"
+        mfaSubtitle.textContent = "Enter the 6-digit verification code from your authenticator app"
       } else if (hasEmail) {
-        mfaSubtitle.textContent =
-          "Enter the 6-digit verification code sent to your email"
+        mfaSubtitle.textContent = "Enter the 6-digit verification code sent to your email"
       } else {
         mfaSubtitle.textContent = "Enter your two-factor verification code"
       }
@@ -158,13 +152,10 @@
     if (viewUnlocked) viewUnlocked.style.display = "none"
 
     if (user) {
-      if (lockedUserName)
-        lockedUserName.textContent = user.name || user.username || "Account"
+      if (lockedUserName) lockedUserName.textContent = user.name || user.username || "Account"
       if (lockedUserEmail) lockedUserEmail.textContent = user.email || ""
       if (lockedAvatar) {
-        const initials = (user.name || user.username || "A")
-          .slice(0, 1)
-          .toUpperCase()
+        const initials = (user.name || user.username || "A").slice(0, 1).toUpperCase()
         lockedAvatar.textContent = initials
       }
     }
@@ -174,11 +165,7 @@
       if (!el) return
       requestAnimationFrame(() => el.focus({ preventScroll: true }))
       setTimeout(() => {
-        if (
-          viewLocked &&
-          viewLocked.style.display !== "none" &&
-          document.activeElement !== el
-        ) {
+        if (viewLocked && viewLocked.style.display !== "none" && document.activeElement !== el) {
           el.focus({ preventScroll: true })
         }
       }, 60)
@@ -205,10 +192,7 @@
     if (viewLocked && viewLocked.style.display !== "none") {
       if (formUnlockPin && formUnlockPin.style.display !== "none") {
         unlockPin?.focus({ preventScroll: true })
-      } else if (
-        formUnlockPassword &&
-        formUnlockPassword.style.display !== "none"
-      ) {
+      } else if (formUnlockPassword && formUnlockPassword.style.display !== "none") {
         unlockPassword?.focus({ preventScroll: true })
       }
     }
@@ -293,8 +277,7 @@
           isBackupModeActive = true
           if (otpContainer) otpContainer.style.display = "none"
           if (backupCodeWrap) backupCodeWrap.style.display = "flex"
-          if (btnToggleMfaType)
-            btnToggleMfaType.textContent = "Use 6-digit Authenticator Code"
+          if (btnToggleMfaType) btnToggleMfaType.textContent = "Use 6-digit Authenticator Code"
           if (mfaBackupCode && draft.backupCode) {
             mfaBackupCode.value = draft.backupCode
           }
@@ -325,8 +308,7 @@
         if (loginApikeyFields) loginApikeyFields.style.display = "none"
       }
 
-      if (loginIdentifier && draft.identifier)
-        loginIdentifier.value = draft.identifier
+      if (loginIdentifier && draft.identifier) loginIdentifier.value = draft.identifier
 
       return false
     } catch {
@@ -403,8 +385,7 @@
   IrisApi.getServerUrl()
     .then((serverUrl) => {
       if (loginServerUrl && serverUrl) loginServerUrl.value = serverUrl
-      if (loginServerLabel && serverUrl)
-        loginServerLabel.textContent = serverUrl
+      if (loginServerLabel && serverUrl) loginServerLabel.textContent = serverUrl
     })
     .catch(() => {})
 
@@ -448,8 +429,7 @@
       if (activeLoginMethod === "account") {
         const identifier = loginIdentifier?.value.trim()
         const password = loginPassword?.value
-        if (!identifier || !password)
-          throw new Error("Identifier and password required")
+        if (!identifier || !password) throw new Error("Identifier and password required")
 
         const res = await ext.runtime.sendMessage({
           action: "LOGIN",
@@ -477,8 +457,7 @@
       } else {
         const apiKey = loginApiKey?.value.trim()
         const accountPassword = loginApiMasterPass?.value
-        if (!apiKey || !accountPassword)
-          throw new Error("API key and account password required")
+        if (!apiKey || !accountPassword) throw new Error("API key and account password required")
 
         const res = await ext.runtime.sendMessage({
           action: "LOGIN_API_KEY",
@@ -578,8 +557,7 @@
 
     box.addEventListener("paste", (e) => {
       e.preventDefault()
-      const pasted =
-        (e.clipboardData || window.clipboardData)?.getData("text") || ""
+      const pasted = (e.clipboardData || window.clipboardData)?.getData("text") || ""
       const digits = pasted.replace(/[^0-9]/g, "").slice(0, 6)
       if (!digits) return
 
@@ -607,17 +585,13 @@
       if (otpContainer) otpContainer.style.display = "none"
       if (backupCodeWrap) backupCodeWrap.style.display = "flex"
       btnToggleMfaType.textContent = "Use 6-digit Authenticator Code"
-      if (mfaSubtitle)
-        mfaSubtitle.textContent =
-          "Enter one of your single-use recovery backup codes"
+      if (mfaSubtitle) mfaSubtitle.textContent = "Enter one of your single-use recovery backup codes"
       requestAnimationFrame(() => mfaBackupCode?.focus({ preventScroll: true }))
     } else {
       if (otpContainer) otpContainer.style.display = "flex"
       if (backupCodeWrap) backupCodeWrap.style.display = "none"
       btnToggleMfaType.textContent = "Use Backup Recovery Code"
-      if (mfaSubtitle)
-        mfaSubtitle.textContent =
-          "Enter the 6-digit verification code from your authenticator app"
+      if (mfaSubtitle) mfaSubtitle.textContent = "Enter the 6-digit verification code from your authenticator app"
       requestAnimationFrame(() => {
         const firstEmpty = otpBoxes.find((b) => !b.value) || otpBoxes[0]
         firstEmpty?.focus({ preventScroll: true })

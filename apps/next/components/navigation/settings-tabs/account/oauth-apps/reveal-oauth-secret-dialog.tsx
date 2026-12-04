@@ -1,19 +1,9 @@
 "use client"
 
 import React, { useState } from "react"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
-import {
-  IconKey,
-  IconCopy,
-  IconCheck,
-  IconAlertTriangle,
-} from "@tabler/icons-react"
+import { IconKey, IconCopy, IconCheck, IconAlertTriangle } from "@tabler/icons-react"
 import { toast } from "sonner"
 import type { OAuthAppItem } from "./types"
 
@@ -25,13 +15,7 @@ export interface RevealOAuthSecretDialogProps {
   isRegenerated?: boolean
 }
 
-export function RevealOAuthSecretDialog({
-  isOpen,
-  onOpenChange,
-  rawSecret,
-  app,
-  isRegenerated = false,
-}: RevealOAuthSecretDialogProps): React.JSX.Element {
+export function RevealOAuthSecretDialog({ isOpen, onOpenChange, rawSecret, app, isRegenerated = false }: RevealOAuthSecretDialogProps): React.JSX.Element {
   const [copied, setCopied] = useState(false)
 
   const handleCopy = async () => {
@@ -53,11 +37,7 @@ export function RevealOAuthSecretDialog({
           <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
             <IconKey className="size-4.5" />
           </div>
-          <DialogTitle>
-            {isRegenerated
-              ? "Client Secret Regenerated"
-              : "OAuth Application Created"}
-          </DialogTitle>
+          <DialogTitle>{isRegenerated ? "Client Secret Regenerated" : "OAuth Application Created"}</DialogTitle>
         </div>
       </DialogHeader>
 
@@ -66,14 +46,8 @@ export function RevealOAuthSecretDialog({
         <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-amber-300">
           <IconAlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-400" />
           <div className="space-y-1 text-xs">
-            <p className="font-semibold text-amber-200">
-              Save your Client Secret immediately
-            </p>
-            <p className="leading-relaxed text-amber-300/90">
-              For security reasons, this client secret is never stored in
-              plaintext and will not be displayed again. If you lose it, you
-              will need to regenerate a new one.
-            </p>
+            <p className="font-semibold text-amber-200">Save your Client Secret immediately</p>
+            <p className="leading-relaxed text-amber-300/90">For security reasons, this client secret is never stored in plaintext and will not be displayed again. If you lose it, you will need to regenerate a new one.</p>
           </div>
         </div>
 
@@ -105,19 +79,8 @@ export function RevealOAuthSecretDialog({
                 value={rawSecret}
                 className="w-full rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 pe-12 font-mono text-xs text-foreground select-all focus:ring-1 focus:ring-primary/40 focus:outline-none"
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={handleCopy}
-                className="absolute end-1.5 size-7 text-muted-foreground hover:text-foreground"
-                aria-label="Copy client secret"
-              >
-                {copied ? (
-                  <IconCheck className="size-4 text-emerald-500" />
-                ) : (
-                  <IconCopy className="size-4" />
-                )}
+              <Button type="button" variant="ghost" size="icon" onClick={handleCopy} className="absolute end-1.5 size-7 text-muted-foreground hover:text-foreground" aria-label="Copy client secret">
+                {copied ? <IconCheck className="size-4 text-emerald-500" /> : <IconCopy className="size-4" />}
               </Button>
             </div>
           </div>
@@ -125,12 +88,7 @@ export function RevealOAuthSecretDialog({
       </div>
 
       <DialogFooter className="mt-4 flex items-center justify-between">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleCopy}
-          className="gap-1.5 text-xs"
-        >
+        <Button type="button" variant="outline" onClick={handleCopy} className="gap-1.5 text-xs">
           {copied ? (
             <>
               <IconCheck className="size-3.5 text-emerald-500" />
@@ -143,11 +101,7 @@ export function RevealOAuthSecretDialog({
             </>
           )}
         </Button>
-        <Button
-          type="button"
-          onClick={() => onOpenChange(false)}
-          className="bg-primary px-5 text-xs text-primary-foreground hover:bg-primary/90"
-        >
+        <Button type="button" onClick={() => onOpenChange(false)} className="bg-primary px-5 text-xs text-primary-foreground hover:bg-primary/90">
           Done
         </Button>
       </DialogFooter>

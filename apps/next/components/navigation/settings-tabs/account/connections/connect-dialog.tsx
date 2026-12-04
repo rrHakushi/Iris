@@ -1,25 +1,12 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from "react"
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconCheck,
-  IconAlertCircle,
-  IconExternalLink,
-  IconKey,
-  IconServer,
-  IconUser,
-} from "@tabler/icons-react"
+import { IconCheck, IconAlertCircle, IconExternalLink, IconKey, IconServer, IconUser } from "@tabler/icons-react"
 import type { ProviderMetadata } from "./types"
 import { ProviderIcon } from "./icons"
 import { toast } from "sonner"
@@ -32,12 +19,7 @@ interface ConnectDialogProps {
   onConnected: () => void
 }
 
-export function ConnectDialog({
-  provider,
-  open,
-  onOpenChange,
-  onConnected,
-}: ConnectDialogProps): React.JSX.Element | null {
+export function ConnectDialog({ provider, open, onOpenChange, onConnected }: ConnectDialogProps): React.JSX.Element | null {
   const [apiKey, setApiKey] = useState("")
   const [hostUrl, setHostUrl] = useState("")
   const [username, setUsername] = useState("")
@@ -77,9 +59,7 @@ export function ConnectDialog({
     setError(null)
 
     if (isMangaUpdates && !apiKey.trim() && (!username.trim() || !password)) {
-      setError(
-        "Please provide either your username & password or an access token."
-      )
+      setError("Please provide either your username & password or an access token.")
       setIsSubmitting(false)
       return
     }
@@ -94,9 +74,7 @@ export function ConnectDialog({
       })
 
       if (submitErr) {
-        throw new Error(
-          (submitErr as any)?.value?.message || "Failed to establish connection"
-        )
+        throw new Error((submitErr as any)?.value?.message || "Failed to establish connection")
       }
 
       toast.success(`Successfully connected to ${provider.name}!`)
@@ -107,9 +85,7 @@ export function ConnectDialog({
         window.dispatchEvent(new Event("iris-connections-changed"))
       }
     } catch (err: unknown) {
-      setError(
-        (err as Error).message || "Connection failed. Please check credentials."
-      )
+      setError((err as Error).message || "Connection failed. Please check credentials.")
     } finally {
       setIsSubmitting(false)
     }
@@ -121,11 +97,7 @@ export function ConnectDialog({
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border/40 bg-muted/40 p-2">
-              <ProviderIcon
-                provider={provider.provider}
-                iconUrl={provider.iconUrl}
-                className="h-6 w-6"
-              />
+              <ProviderIcon provider={provider.provider} iconUrl={provider.iconUrl} className="h-6 w-6" />
             </div>
             <div>
               <DialogTitle>Connect {provider.name}</DialogTitle>
@@ -162,123 +134,58 @@ export function ConnectDialog({
 
           {isServarr && (
             <div className="space-y-1.5">
-              <Label
-                htmlFor="hostUrl"
-                className="flex items-center gap-1.5 text-xs font-medium"
-              >
+              <Label htmlFor="hostUrl" className="flex items-center gap-1.5 text-xs font-medium">
                 <IconServer className="h-3.5 w-3.5 text-muted-foreground" />
                 Server Host URL
               </Label>
-              <Input
-                id="hostUrl"
-                placeholder="http://localhost:7878"
-                value={hostUrl}
-                onChange={(e) => setHostUrl(e.target.value)}
-                className="font-mono text-xs"
-                required
-              />
-              <p className="text-[11px] text-muted-foreground">
-                Include protocol (http/https) and port without trailing slash.
-              </p>
+              <Input id="hostUrl" placeholder="http://localhost:7878" value={hostUrl} onChange={(e) => setHostUrl(e.target.value)} className="font-mono text-xs" required />
+              <p className="text-[11px] text-muted-foreground">Include protocol (http/https) and port without trailing slash.</p>
             </div>
           )}
 
           {isRiot && (
             <div className="space-y-1.5">
-              <Label
-                htmlFor="riotUsername"
-                className="flex items-center gap-1.5 text-xs font-medium"
-              >
+              <Label htmlFor="riotUsername" className="flex items-center gap-1.5 text-xs font-medium">
                 <IconUser className="h-3.5 w-3.5 text-muted-foreground" />
                 Riot ID (GameName#TagLine)
               </Label>
-              <Input
-                id="riotUsername"
-                placeholder="Faker#KR1"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="font-mono text-xs"
-                required
-                autoFocus
-              />
-              <p className="text-[11px] text-muted-foreground">
-                Enter your in-game name and tagline separated by a hashtag.
-              </p>
+              <Input id="riotUsername" placeholder="Faker#KR1" value={username} onChange={(e) => setUsername(e.target.value)} className="font-mono text-xs" required autoFocus />
+              <p className="text-[11px] text-muted-foreground">Enter your in-game name and tagline separated by a hashtag.</p>
             </div>
           )}
 
           {isLastFm && (
             <div className="space-y-1.5">
-              <Label
-                htmlFor="lastFmUsername"
-                className="flex items-center gap-1.5 text-xs font-medium"
-              >
+              <Label htmlFor="lastFmUsername" className="flex items-center gap-1.5 text-xs font-medium">
                 <IconUser className="h-3.5 w-3.5 text-muted-foreground" />
                 Last.fm Username
               </Label>
-              <Input
-                id="lastFmUsername"
-                placeholder="Your Last.fm Username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="font-mono text-xs"
-                required
-                autoFocus
-              />
+              <Input id="lastFmUsername" placeholder="Your Last.fm Username" value={username} onChange={(e) => setUsername(e.target.value)} className="font-mono text-xs" required autoFocus />
             </div>
           )}
 
           {isMangaUpdates && (
             <>
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="credUsername"
-                  className="flex items-center gap-1.5 text-xs font-medium"
-                >
+                <Label htmlFor="credUsername" className="flex items-center gap-1.5 text-xs font-medium">
                   <IconUser className="h-3.5 w-3.5 text-muted-foreground" />
                   Username
                 </Label>
-                <Input
-                  id="credUsername"
-                  placeholder="Username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="text-xs"
-                />
+                <Input id="credUsername" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} className="text-xs" />
               </div>
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="credPassword"
-                  className="flex items-center gap-1.5 text-xs font-medium"
-                >
+                <Label htmlFor="credPassword" className="flex items-center gap-1.5 text-xs font-medium">
                   <IconKey className="h-3.5 w-3.5 text-muted-foreground" />
                   Password
                 </Label>
-                <Input
-                  id="credPassword"
-                  type="password"
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="text-xs"
-                />
+                <Input id="credPassword" type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="text-xs" />
               </div>
             </>
           )}
 
-          {(isServarr ||
-            isBangumi ||
-            isRiot ||
-            isLastFm ||
-            isHikka ||
-            isMangaBaka ||
-            isTrakt ||
-            isMangaUpdates) && (
+          {(isServarr || isBangumi || isRiot || isLastFm || isHikka || isMangaBaka || isTrakt || isMangaUpdates) && (
             <div className="space-y-1.5">
-              <Label
-                htmlFor="apiKey"
-                className="flex items-center gap-1.5 text-xs font-medium"
-              >
+              <Label htmlFor="apiKey" className="flex items-center gap-1.5 text-xs font-medium">
                 <IconKey className="h-3.5 w-3.5 text-muted-foreground" />
                 {isBangumi
                   ? "Personal Access Token"
@@ -325,32 +232,17 @@ export function ConnectDialog({
           )}
 
           <div className="flex items-center justify-end pt-2 text-[11px] text-muted-foreground">
-            <a
-              href={provider.websiteUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1 transition-colors hover:text-primary"
-            >
+            <a href={provider.websiteUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 transition-colors hover:text-primary">
               Website <IconExternalLink className="h-3 w-3" />
             </a>
           </div>
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onPress={() => onOpenChange(false)}
-            isDisabled={isSubmitting}
-          >
+          <Button variant="outline" size="sm" onPress={() => onOpenChange(false)} isDisabled={isSubmitting}>
             Cancel
           </Button>
-          <Button
-            type="submit"
-            size="sm"
-            isDisabled={isSubmitting}
-            className="gap-2"
-          >
+          <Button type="submit" size="sm" isDisabled={isSubmitting} className="gap-2">
             {isSubmitting ? (
               <>
                 <Spinner className="h-3.5 w-3.5" />

@@ -10,8 +10,7 @@ export const eleuthiaOAuthDiscovery = new Elysia({ prefix: "/.well-known" })
     {
       detail: {
         summary: "OpenID Connect discovery document",
-        description:
-          "RFC 8414 & OpenID Connect 1.0 machine-readable discovery metadata.",
+        description: "RFC 8414 & OpenID Connect 1.0 machine-readable discovery metadata.",
         tags: ["OAuth 2.0 Discovery"],
       },
       response: {
@@ -29,8 +28,7 @@ export const eleuthiaOAuthDiscovery = new Elysia({ prefix: "/.well-known" })
     {
       detail: {
         summary: "OAuth 2.0 authorization server metadata",
-        description:
-          "RFC 8414 OAuth 2.0 authorization server configuration metadata.",
+        description: "RFC 8414 OAuth 2.0 authorization server configuration metadata.",
         tags: ["OAuth 2.0 Discovery"],
       },
       response: {

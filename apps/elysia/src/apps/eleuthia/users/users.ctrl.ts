@@ -53,8 +53,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
     {
       body: EleuthiaUsersModel.updateMeBody,
       detail: {
-        summary:
-          "Update account info, profile customization, settings, and assets for authenticated user",
+        summary: "Update account info, profile customization, settings, and assets for authenticated user",
         tags: ["Eleuthia Users"],
       },
       response: {
@@ -77,8 +76,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
     {
       body: EleuthiaUsersModel.uploadAssetBody,
       detail: {
-        summary:
-          "Upload user profile asset (avatar, banner, frame, nameplate) to storage",
+        summary: "Upload user profile asset (avatar, banner, frame, nameplate) to storage",
         tags: ["Eleuthia Users"],
       },
       response: {
@@ -135,11 +133,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaUsersServ.deleteActivity(
-        user.id,
-        user.permissions,
-        params.id
-      )
+      return await EleuthiaUsersServ.deleteActivity(user.id, user.permissions, params.id)
     }
   )
 
@@ -194,8 +188,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
     {
       params: EleuthiaUsersModel.userParam,
       detail: {
-        summary:
-          "Get friendship & social relationship status with target user by user ID",
+        summary: "Get friendship & social relationship status with target user by user ID",
         tags: ["Eleuthia Users"],
       },
       response: {
@@ -217,8 +210,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
     {
       params: EleuthiaUsersModel.userParam,
       detail: {
-        summary:
-          "Get public user assets (avatar, banner, decor) strictly by user ID",
+        summary: "Get public user assets (avatar, banner, decor) strictly by user ID",
         tags: ["Eleuthia Users"],
       },
       response: {
@@ -238,8 +230,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
     {
       params: EleuthiaUsersModel.userParam,
       detail: {
-        summary:
-          "Get user unlocked badges mapped with full metadata strictly by user ID",
+        summary: "Get user unlocked badges mapped with full metadata strictly by user ID",
         tags: ["Eleuthia Users"],
       },
       response: {
@@ -259,8 +250,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
     {
       params: EleuthiaUsersModel.userParam,
       detail: {
-        summary:
-          "Evaluate and award eligible badge achievements for user by user ID",
+        summary: "Evaluate and award eligible badge achievements for user by user ID",
         tags: ["Eleuthia Users"],
       },
       response: {
@@ -273,10 +263,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
     },
     async ({ params, session: userSession }) => {
       const user = userSession.requireUser()
-      return await EleuthiaUsersServ.evaluateBadges(
-        { id: user.id, permissions: user.permissions },
-        params.userId
-      )
+      return await EleuthiaUsersServ.evaluateBadges({ id: user.id, permissions: user.permissions }, params.userId)
     }
   )
 
@@ -287,8 +274,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
       params: EleuthiaUsersModel.activityCategoryParam,
       query: EleuthiaUsersModel.activityPaginationQuery,
       detail: {
-        summary:
-          "Get user activity feed filtered by category strictly by user ID",
+        summary: "Get user activity feed filtered by category strictly by user ID",
         tags: ["Eleuthia Users"],
       },
       response: {
@@ -299,12 +285,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
       },
     },
     async ({ params, query, session: userSession }) => {
-      return await EleuthiaUsersServ.getUserActivityByCategory(
-        params.userId,
-        params.category,
-        query,
-        userSession.getUser()
-      )
+      return await EleuthiaUsersServ.getUserActivityByCategory(params.userId, params.category, query, userSession.getUser())
     }
   )
 
@@ -315,8 +296,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
       params: EleuthiaUsersModel.userParam,
       query: EleuthiaUsersModel.activityPaginationQuery,
       detail: {
-        summary:
-          "Get user full activity stream (10 per page default) strictly by user ID",
+        summary: "Get user full activity stream (10 per page default) strictly by user ID",
         tags: ["Eleuthia Users"],
       },
       response: {
@@ -326,11 +306,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
       },
     },
     async ({ params, query, session: userSession }) => {
-      return await EleuthiaUsersServ.getUserActivity(
-        params.userId,
-        query,
-        userSession.getUser()
-      )
+      return await EleuthiaUsersServ.getUserActivity(params.userId, query, userSession.getUser())
     }
   )
 
@@ -341,8 +317,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
       params: EleuthiaUsersModel.userParam,
       query: EleuthiaUsersModel.allFavoritesQuery,
       detail: {
-        summary:
-          "Get all user favorites in all categories at once strictly by user ID",
+        summary: "Get all user favorites in all categories at once strictly by user ID",
         tags: ["Eleuthia Users"],
       },
       response: {
@@ -375,11 +350,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
       },
     },
     async ({ params, query }) => {
-      return await EleuthiaUsersServ.getUserFavoritesByCategory(
-        params.userId,
-        params.category,
-        query
-      )
+      return await EleuthiaUsersServ.getUserFavoritesByCategory(params.userId, params.category, query)
     }
   )
 
@@ -420,10 +391,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
       },
     },
     async ({ params, session: userSession }) => {
-      return await EleuthiaUsersServ.getUserProfile(
-        params.userId,
-        userSession.user?.id
-      )
+      return await EleuthiaUsersServ.getUserProfile(params.userId, userSession.user?.id)
     }
   )
 
@@ -444,11 +412,7 @@ export const eleuthiaUsers = new Elysia({ prefix: "/eleuthia/users" })
       },
     },
     async ({ params, query, session: userSession }) => {
-      return await EleuthiaUsersServ.getUserFriends(
-        params.userId,
-        query,
-        userSession.user?.id
-      )
+      return await EleuthiaUsersServ.getUserFriends(params.userId, query, userSession.user?.id)
     }
   )
 

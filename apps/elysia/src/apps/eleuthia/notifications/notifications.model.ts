@@ -36,8 +36,7 @@ export const EleuthiaNotificationsModel = {
     }),
     category: t.String({ description: "Notification category identifier" }),
     type: t.String({
-      description:
-        "Notification type (INFO, ACTION_CONFIRM, ACTION_INPUT, ACTION_SELECT)",
+      description: "Notification type (INFO, ACTION_CONFIRM, ACTION_INPUT, ACTION_SELECT)",
     }),
     priority: t.String({
       description: "Priority level (LOW, NORMAL, HIGH, URGENT)",
@@ -45,15 +44,9 @@ export const EleuthiaNotificationsModel = {
     isRead: t.Boolean({
       description: "Whether notification has been marked as read",
     }),
-    readAt: t.Nullable(
-      t.String({ description: "ISO timestamp when marked as read, or null" })
-    ),
-    actionStatus: t.Nullable(
-      t.String({ description: "Current interactive action status, or null" })
-    ),
-    actionPayload: t.Nullable(
-      t.Any({ description: "Dynamic action payload, or null" })
-    ),
+    readAt: t.Nullable(t.String({ description: "ISO timestamp when marked as read, or null" })),
+    actionStatus: t.Nullable(t.String({ description: "Current interactive action status, or null" })),
+    actionPayload: t.Nullable(t.Any({ description: "Dynamic action payload, or null" })),
     actionHandler: t.Nullable(
       t.String({
         description: "Server action handler route identifier, or null",
@@ -63,21 +56,16 @@ export const EleuthiaNotificationsModel = {
       description: "RSA-OAEP encrypted symmetric key (Base64)",
     }),
     encryptedData: t.String({
-      description:
-        "AES-256-GCM symmetric ciphertext format (iv:authTag:cipher hex)",
+      description: "AES-256-GCM symmetric ciphertext format (iv:authTag:cipher hex)",
     }),
-    expiresAt: t.Nullable(
-      t.String({ description: "Expiration ISO timestamp, or null" })
-    ),
+    expiresAt: t.Nullable(t.String({ description: "Expiration ISO timestamp, or null" })),
     createdAt: t.String({ description: "Creation ISO timestamp" }),
     updatedAt: t.String({ description: "Last update ISO timestamp" }),
   }),
 
   // --- GET /eleuthia/notifications (Get notifications - 10 per page default) ---
   listNotificationsQuery: t.Object({
-    page: t.Optional(
-      t.Number({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Number({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Number({
         default: 10,
@@ -89,28 +77,8 @@ export const EleuthiaNotificationsModel = {
     isRead: t.Optional(t.Boolean({ description: "Filter by read status" })),
     app: t.Optional(t.String({ description: "Filter by source app" })),
     category: t.Optional(t.String({ description: "Filter by category" })),
-    priority: t.Optional(
-      t.Union(
-        [
-          t.Literal("LOW"),
-          t.Literal("NORMAL"),
-          t.Literal("HIGH"),
-          t.Literal("URGENT"),
-        ],
-        { description: "Filter by priority" }
-      )
-    ),
-    type: t.Optional(
-      t.Union(
-        [
-          t.Literal("INFO"),
-          t.Literal("ACTION_CONFIRM"),
-          t.Literal("ACTION_INPUT"),
-          t.Literal("ACTION_SELECT"),
-        ],
-        { description: "Filter by notification type" }
-      )
-    ),
+    priority: t.Optional(t.Union([t.Literal("LOW"), t.Literal("NORMAL"), t.Literal("HIGH"), t.Literal("URGENT")], { description: "Filter by priority" })),
+    type: t.Optional(t.Union([t.Literal("INFO"), t.Literal("ACTION_CONFIRM"), t.Literal("ACTION_INPUT"), t.Literal("ACTION_SELECT")], { description: "Filter by notification type" })),
   }),
 
   listNotificationsResponse: t.Object({
@@ -198,9 +166,7 @@ export const EleuthiaNotificationsModel = {
       minLength: 1,
       description: "Action identifier (e.g. CONFIRM, REJECT, SUBMIT)",
     }),
-    payload: t.Optional(
-      t.Any({ description: "Optional dynamic user input or response data" })
-    ),
+    payload: t.Optional(t.Any({ description: "Optional dynamic user input or response data" })),
   }),
 
   actionResponse: t.Object({
@@ -302,8 +268,7 @@ export const EleuthiaNotificationsModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -313,7 +278,5 @@ export const EleuthiaNotificationsModel = {
 } as const
 
 export type EleuthiaNotificationsModel = {
-  [k in keyof typeof EleuthiaNotificationsModel]: UnwrapSchema<
-    (typeof EleuthiaNotificationsModel)[k]
-  >
+  [k in keyof typeof EleuthiaNotificationsModel]: UnwrapSchema<(typeof EleuthiaNotificationsModel)[k]>
 }

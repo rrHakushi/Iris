@@ -16,14 +16,7 @@ export interface KiroshiSearchInputProps {
   className?: string
 }
 
-export const KiroshiSearchInput = memo(function KiroshiSearchInput({
-  initialValue = "",
-  variant = "compact",
-  placeholder = "Search the web...",
-  autoFocus = false,
-  onSubmit,
-  className,
-}: KiroshiSearchInputProps): React.JSX.Element {
+export const KiroshiSearchInput = memo(function KiroshiSearchInput({ initialValue = "", variant = "compact", placeholder = "Search the web...", autoFocus = false, onSubmit, className }: KiroshiSearchInputProps): React.JSX.Element {
   const [query, setQuery] = useState(initialValue)
   const [suggestions, setSuggestions] = useState<string[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
@@ -44,10 +37,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
   // Click outside to dismiss suggestions
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setShowSuggestions(false)
         setIsFocused(false)
       }
@@ -86,17 +76,10 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
 
         if (res.data) {
           let list: string[] = []
-          if (
-            "suggestions" in res.data &&
-            Array.isArray(res.data.suggestions)
-          ) {
-            list = res.data.suggestions.filter(
-              (item): item is string => typeof item === "string"
-            )
+          if ("suggestions" in res.data && Array.isArray(res.data.suggestions)) {
+            list = res.data.suggestions.filter((item): item is string => typeof item === "string")
           } else if (Array.isArray(res.data) && Array.isArray(res.data[1])) {
-            list = res.data[1].filter(
-              (item): item is string => typeof item === "string"
-            )
+            list = res.data[1].filter((item): item is string => typeof item === "string")
           }
 
           if (list.length > 0 && isFocused) {
@@ -160,13 +143,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
   const isHero = variant === "hero"
 
   return (
-    <div
-      ref={containerRef}
-      className={cn("relative w-full", className)}
-      role="combobox"
-      aria-expanded={showSuggestions && suggestions.length > 0}
-      aria-haspopup="listbox"
-    >
+    <div ref={containerRef} className={cn("relative w-full", className)} role="combobox" aria-expanded={showSuggestions && suggestions.length > 0} aria-haspopup="listbox">
       <form onSubmit={handleFormSubmit} className="relative w-full">
         <div
           className={cn(
@@ -176,14 +153,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
               : "rounded-full border-border/60 bg-muted/40 focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-primary/20"
           )}
         >
-          <IconSearch
-            className={cn(
-              "shrink-0 text-muted-foreground transition-colors group-focus-within:text-primary",
-              isHero
-                ? "ms-3.5 size-4.5 sm:ms-4.5 sm:size-5"
-                : "ms-3 size-4 text-muted-foreground/80"
-            )}
-          />
+          <IconSearch className={cn("shrink-0 text-muted-foreground transition-colors group-focus-within:text-primary", isHero ? "ms-3.5 size-4.5 sm:ms-4.5 sm:size-5" : "ms-3 size-4 text-muted-foreground/80")} />
 
           <Input
             ref={inputRef}
@@ -204,9 +174,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
             autoFocus={autoFocus}
             className={cn(
               "flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0",
-              isHero
-                ? "h-12 px-2.5 text-sm placeholder:text-muted-foreground/60 sm:h-14 sm:px-3 sm:text-base"
-                : "h-9 px-2 text-xs placeholder:text-muted-foreground/60 sm:h-10 sm:text-sm"
+              isHero ? "h-12 px-2.5 text-sm placeholder:text-muted-foreground/60 sm:h-14 sm:px-3 sm:text-base" : "h-9 px-2 text-xs placeholder:text-muted-foreground/60 sm:h-10 sm:text-sm"
             )}
           />
 
@@ -228,20 +196,11 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
           )}
 
           {isHero ? (
-            <Button
-              type="submit"
-              size="icon"
-              className="me-2 size-8 shrink-0 rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90 sm:size-10"
-              aria-label="Search"
-            >
+            <Button type="submit" size="icon" className="me-2 size-8 shrink-0 rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-90 sm:size-10" aria-label="Search">
               <IconSearch className="size-4 sm:size-5" />
             </Button>
           ) : (
-            <button
-              type="submit"
-              className="ps-1 pe-3 text-muted-foreground/80 transition-colors hover:text-primary"
-              aria-label="Search"
-            >
+            <button type="submit" className="ps-1 pe-3 text-muted-foreground/80 transition-colors hover:text-primary" aria-label="Search">
               <IconSearch className="size-4" />
             </button>
           )}
@@ -269,9 +228,7 @@ export const KiroshiSearchInput = memo(function KiroshiSearchInput({
                 onMouseEnter={() => setFocusedIndex(idx)}
                 className={cn(
                   "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm transition-colors",
-                  isFocused
-                    ? "bg-accent font-medium text-accent-foreground"
-                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  isFocused ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 )}
               >
                 <IconSearch className="size-3.5 shrink-0 text-muted-foreground" />

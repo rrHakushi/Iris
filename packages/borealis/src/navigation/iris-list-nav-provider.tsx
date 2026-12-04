@@ -13,9 +13,7 @@ export interface IrisListNavProviderProps {
   children: React.ReactNode
 }
 
-export default function IrisListNavProvider({
-  children,
-}: IrisListNavProviderProps): React.JSX.Element {
+export default function IrisListNavProvider({ children }: IrisListNavProviderProps): React.JSX.Element {
   const { data: session } = useSession()
   const rawConfig = useBorealisSidebarConfig(session)
   const { position } = useIrisSidebar()
@@ -32,23 +30,14 @@ export default function IrisListNavProvider({
   }, [rawConfig, session?.user])
 
   return (
-    <div
-      className={cn(
-        "flex size-full overflow-hidden bg-sidebar",
-        isHorizontal ? "flex-col" : "flex-row"
-      )}
-    >
+    <div className={cn("flex size-full overflow-hidden bg-sidebar", isHorizontal ? "flex-col" : "flex-row")}>
       {position === "left" && <IrisSidebar initialConfig={sidebarConfig} />}
       <SidebarInset
         className={cn(
           "no-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background pt-0 md:border md:border-border",
-          isRight &&
-            (state === "collapsed"
-              ? "md:m-2 md:rounded-2xl md:shadow-sm"
-              : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
+          isRight && (state === "collapsed" ? "md:m-2 md:rounded-2xl md:shadow-sm" : "md:m-2 md:me-0 md:rounded-2xl md:shadow-sm"),
           isTop && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm",
-          isBottom &&
-            "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"
+          isBottom && "md:m-2 md:w-[calc(100%-1rem)] md:rounded-2xl md:shadow-sm"
         )}
       >
         {position === "top" && <IrisSidebar initialConfig={sidebarConfig} />}

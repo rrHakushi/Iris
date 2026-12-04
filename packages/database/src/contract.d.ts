@@ -17,12 +17,9 @@ import type {
   TypeMaps as TypeMapsType,
 } from "@prisma/orm-postgres/contract-types"
 
-export type StorageHash =
-  StorageHashBase<"e57995ceb24b8c98db52547d6c4ed7b7afb47204101711eb4532d1d5b2f11b9c">
-export type ExecutionHash =
-  ExecutionHashBase<"02fd62301926e0e9ade26009efc14ccaa3383c57e94f3b0f3690fb8d0cc61f2f">
-export type ProfileHash =
-  ProfileHashBase<"acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310">
+export type StorageHash = StorageHashBase<"e57995ceb24b8c98db52547d6c4ed7b7afb47204101711eb4532d1d5b2f11b9c">
+export type ExecutionHash = ExecutionHashBase<"02fd62301926e0e9ade26009efc14ccaa3383c57e94f3b0f3690fb8d0cc61f2f">
+export type ProfileHash = ProfileHashBase<"acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310">
 
 export type CodecTypes = PgTypes
 export type LaneCodecTypes = CodecTypes
@@ -563,14 +560,7 @@ export type AggregateTypes = {
     }
   }
 }
-type DefaultLiteralValue<
-  CodecId extends string,
-  Encoded,
-> = CodecId extends keyof CodecTypes
-  ? Encoded extends CodecTypes[CodecId]["json"]
-    ? Encoded
-    : CodecTypes[CodecId]["json"]
-  : Encoded
+type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyof CodecTypes ? (Encoded extends CodecTypes[CodecId]["json"] ? Encoded : CodecTypes[CodecId]["json"]) : Encoded
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes
 
 type FieldTypeOverrides = {
@@ -578,30 +568,8 @@ type FieldTypeOverrides = {
     readonly models: {
       readonly ActivityLog: {
         readonly mediaType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
         readonly type: {
           readonly output:
@@ -644,88 +612,26 @@ type FieldTypeOverrides = {
       }
       readonly Anime: {
         readonly format: {
-          readonly output:
-            | "TV"
-            | "TV_SHORT"
-            | "MOVIE"
-            | "SPECIAL"
-            | "OVA"
-            | "ONA"
-            | "MUSIC"
-            | "UNKNOWN"
-          readonly input:
-            | "TV"
-            | "TV_SHORT"
-            | "MOVIE"
-            | "SPECIAL"
-            | "OVA"
-            | "ONA"
-            | "MUSIC"
-            | "UNKNOWN"
+          readonly output: "TV" | "TV_SHORT" | "MOVIE" | "SPECIAL" | "OVA" | "ONA" | "MUSIC" | "UNKNOWN"
+          readonly input: "TV" | "TV_SHORT" | "MOVIE" | "SPECIAL" | "OVA" | "ONA" | "MUSIC" | "UNKNOWN"
         }
         readonly seasonSeason: {
           readonly output: "WINTER" | "SPRING" | "SUMMER" | "FALL" | "UNKNOWN"
           readonly input: "WINTER" | "SPRING" | "SUMMER" | "FALL" | "UNKNOWN"
         }
         readonly source: {
-          readonly output:
-            | "ORIGINAL"
-            | "MANGA"
-            | "LIGHT_NOVEL"
-            | "VISUAL_NOVEL"
-            | "VIDEO_GAME"
-            | "OTHER"
-            | "NOVEL"
-            | "DOUJINSHI"
-            | "ANIME"
-            | "WEB_NOVEL"
-            | "LIVE_ACTION"
-            | "GAME"
-            | "COMIC"
-            | "MULTIMEDIA_PROJECT"
-            | "PICTURE_BOOK"
-            | "UNKNOWN"
-          readonly input:
-            | "ORIGINAL"
-            | "MANGA"
-            | "LIGHT_NOVEL"
-            | "VISUAL_NOVEL"
-            | "VIDEO_GAME"
-            | "OTHER"
-            | "NOVEL"
-            | "DOUJINSHI"
-            | "ANIME"
-            | "WEB_NOVEL"
-            | "LIVE_ACTION"
-            | "GAME"
-            | "COMIC"
-            | "MULTIMEDIA_PROJECT"
-            | "PICTURE_BOOK"
-            | "UNKNOWN"
+          readonly output: "ORIGINAL" | "MANGA" | "LIGHT_NOVEL" | "VISUAL_NOVEL" | "VIDEO_GAME" | "OTHER" | "NOVEL" | "DOUJINSHI" | "ANIME" | "WEB_NOVEL" | "LIVE_ACTION" | "GAME" | "COMIC" | "MULTIMEDIA_PROJECT" | "PICTURE_BOOK" | "UNKNOWN"
+          readonly input: "ORIGINAL" | "MANGA" | "LIGHT_NOVEL" | "VISUAL_NOVEL" | "VIDEO_GAME" | "OTHER" | "NOVEL" | "DOUJINSHI" | "ANIME" | "WEB_NOVEL" | "LIVE_ACTION" | "GAME" | "COMIC" | "MULTIMEDIA_PROJECT" | "PICTURE_BOOK" | "UNKNOWN"
         }
         readonly status: {
-          readonly output:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
-          readonly input:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
+          readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+          readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
         }
       }
       readonly AnimeEpisode: {
         readonly type: {
-          readonly output:
-            "REGULAR" | "SPECIAL" | "OVA" | "ONA" | "MOVIE" | "OTHER"
-          readonly input:
-            "REGULAR" | "SPECIAL" | "OVA" | "ONA" | "MOVIE" | "OTHER"
+          readonly output: "REGULAR" | "SPECIAL" | "OVA" | "ONA" | "MOVIE" | "OTHER"
+          readonly input: "REGULAR" | "SPECIAL" | "OVA" | "ONA" | "MOVIE" | "OTHER"
         }
       }
       readonly AnimeList: {
@@ -734,38 +640,14 @@ type FieldTypeOverrides = {
           readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
         }
         readonly status: {
-          readonly output:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
-          readonly input:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
+          readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+          readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
         }
       }
       readonly Book: {
         readonly status: {
-          readonly output:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
-          readonly input:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
+          readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+          readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
         }
       }
       readonly BookList: {
@@ -774,20 +656,8 @@ type FieldTypeOverrides = {
           readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
         }
         readonly status: {
-          readonly output:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
-          readonly input:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
+          readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+          readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
         }
       }
       readonly Connection: {
@@ -842,10 +712,8 @@ type FieldTypeOverrides = {
             | "DISCORD"
         }
         readonly status: {
-          readonly output:
-            "CONNECTED" | "EXPIRED" | "REVOKED" | "ERROR" | "DISCONNECTED"
-          readonly input:
-            "CONNECTED" | "EXPIRED" | "REVOKED" | "ERROR" | "DISCONNECTED"
+          readonly output: "CONNECTED" | "EXPIRED" | "REVOKED" | "ERROR" | "DISCONNECTED"
+          readonly input: "CONNECTED" | "EXPIRED" | "REVOKED" | "ERROR" | "DISCONNECTED"
         }
       }
       readonly CustomListCollaborator: {
@@ -856,62 +724,14 @@ type FieldTypeOverrides = {
       }
       readonly CustomListEntry: {
         readonly mediaType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
       }
       readonly Favorite: {
         readonly type: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "CHARACTER"
-            | "PERSON"
-            | "STUDIO"
-            | "USER"
-            | "OTHER"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "CHARACTER"
-            | "PERSON"
-            | "STUDIO"
-            | "USER"
-            | "OTHER"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "CHARACTER" | "PERSON" | "STUDIO" | "USER" | "OTHER"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "CHARACTER" | "PERSON" | "STUDIO" | "USER" | "OTHER"
         }
       }
       readonly FriendRequest: {
@@ -922,20 +742,8 @@ type FieldTypeOverrides = {
       }
       readonly Game: {
         readonly status: {
-          readonly output:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
-          readonly input:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
+          readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+          readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
         }
       }
       readonly GameList: {
@@ -944,92 +752,22 @@ type FieldTypeOverrides = {
           readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
         }
         readonly status: {
-          readonly output:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
-          readonly input:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
+          readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+          readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
         }
       }
       readonly Manga: {
         readonly format: {
-          readonly output:
-            | "MANGA"
-            | "NOVEL"
-            | "LIGHT_NOVEL"
-            | "ONE_SHOT"
-            | "MANHWA"
-            | "MANHUA"
-            | "UNKNOWN"
-          readonly input:
-            | "MANGA"
-            | "NOVEL"
-            | "LIGHT_NOVEL"
-            | "ONE_SHOT"
-            | "MANHWA"
-            | "MANHUA"
-            | "UNKNOWN"
+          readonly output: "MANGA" | "NOVEL" | "LIGHT_NOVEL" | "ONE_SHOT" | "MANHWA" | "MANHUA" | "UNKNOWN"
+          readonly input: "MANGA" | "NOVEL" | "LIGHT_NOVEL" | "ONE_SHOT" | "MANHWA" | "MANHUA" | "UNKNOWN"
         }
         readonly source: {
-          readonly output:
-            | "ORIGINAL"
-            | "MANGA"
-            | "LIGHT_NOVEL"
-            | "VISUAL_NOVEL"
-            | "VIDEO_GAME"
-            | "OTHER"
-            | "NOVEL"
-            | "DOUJINSHI"
-            | "ANIME"
-            | "WEB_NOVEL"
-            | "LIVE_ACTION"
-            | "GAME"
-            | "COMIC"
-            | "MULTIMEDIA_PROJECT"
-            | "PICTURE_BOOK"
-            | "UNKNOWN"
-          readonly input:
-            | "ORIGINAL"
-            | "MANGA"
-            | "LIGHT_NOVEL"
-            | "VISUAL_NOVEL"
-            | "VIDEO_GAME"
-            | "OTHER"
-            | "NOVEL"
-            | "DOUJINSHI"
-            | "ANIME"
-            | "WEB_NOVEL"
-            | "LIVE_ACTION"
-            | "GAME"
-            | "COMIC"
-            | "MULTIMEDIA_PROJECT"
-            | "PICTURE_BOOK"
-            | "UNKNOWN"
+          readonly output: "ORIGINAL" | "MANGA" | "LIGHT_NOVEL" | "VISUAL_NOVEL" | "VIDEO_GAME" | "OTHER" | "NOVEL" | "DOUJINSHI" | "ANIME" | "WEB_NOVEL" | "LIVE_ACTION" | "GAME" | "COMIC" | "MULTIMEDIA_PROJECT" | "PICTURE_BOOK" | "UNKNOWN"
+          readonly input: "ORIGINAL" | "MANGA" | "LIGHT_NOVEL" | "VISUAL_NOVEL" | "VIDEO_GAME" | "OTHER" | "NOVEL" | "DOUJINSHI" | "ANIME" | "WEB_NOVEL" | "LIVE_ACTION" | "GAME" | "COMIC" | "MULTIMEDIA_PROJECT" | "PICTURE_BOOK" | "UNKNOWN"
         }
         readonly status: {
-          readonly output:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
-          readonly input:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
+          readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+          readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
         }
       }
       readonly MangaList: {
@@ -1038,48 +776,14 @@ type FieldTypeOverrides = {
           readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
         }
         readonly status: {
-          readonly output:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
-          readonly input:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
+          readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+          readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
         }
       }
       readonly MediaCharacter: {
         readonly mediaType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
         readonly role: {
           readonly output: "MAIN" | "SUPPORTING" | "BACKGROUND"
@@ -1088,56 +792,12 @@ type FieldTypeOverrides = {
       }
       readonly MediaRecommendation: {
         readonly sourceType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
         readonly targetType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
       }
       readonly MediaRecommendationVote: {
@@ -1148,108 +808,22 @@ type FieldTypeOverrides = {
       }
       readonly MediaRelation: {
         readonly sourceType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
         readonly targetType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
         readonly type: {
-          readonly output:
-            | "PREQUEL"
-            | "SEQUEL"
-            | "ADAPTATION"
-            | "SIDE_STORY"
-            | "SPIN_OFF"
-            | "SUMMARY"
-            | "ALTERNATIVE"
-            | "CHARACTER"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "PREQUEL"
-            | "SEQUEL"
-            | "ADAPTATION"
-            | "SIDE_STORY"
-            | "SPIN_OFF"
-            | "SUMMARY"
-            | "ALTERNATIVE"
-            | "CHARACTER"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "PREQUEL" | "SEQUEL" | "ADAPTATION" | "SIDE_STORY" | "SPIN_OFF" | "SUMMARY" | "ALTERNATIVE" | "CHARACTER" | "OTHER" | "UNKNOWN"
+          readonly input: "PREQUEL" | "SEQUEL" | "ADAPTATION" | "SIDE_STORY" | "SPIN_OFF" | "SUMMARY" | "ALTERNATIVE" | "CHARACTER" | "OTHER" | "UNKNOWN"
         }
       }
       readonly MediaStaff: {
         readonly mediaType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
         readonly role: {
           readonly output:
@@ -1300,48 +874,14 @@ type FieldTypeOverrides = {
       }
       readonly MediaStudio: {
         readonly mediaType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
       }
       readonly Movie: {
         readonly status: {
-          readonly output:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
-          readonly input:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
+          readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+          readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
         }
       }
       readonly MovieList: {
@@ -1350,38 +890,14 @@ type FieldTypeOverrides = {
           readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
         }
         readonly status: {
-          readonly output:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
-          readonly input:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
+          readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+          readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
         }
       }
       readonly Music: {
         readonly status: {
-          readonly output:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
-          readonly input:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
+          readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+          readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
         }
         readonly type: {
           readonly output: "TRACK" | "ALBUM"
@@ -1394,38 +910,22 @@ type FieldTypeOverrides = {
           readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
         }
         readonly status: {
-          readonly output:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
-          readonly input:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
+          readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+          readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
         }
       }
       readonly Notification: {
         readonly actionStatus: {
-          readonly output:
-            "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED"
-          readonly input:
-            "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED"
+          readonly output: "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED"
+          readonly input: "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED"
         }
         readonly priority: {
           readonly output: "LOW" | "NORMAL" | "HIGH" | "URGENT"
           readonly input: "LOW" | "NORMAL" | "HIGH" | "URGENT"
         }
         readonly type: {
-          readonly output:
-            "INFO" | "ACTION_CONFIRM" | "ACTION_INPUT" | "ACTION_SELECT"
-          readonly input:
-            "INFO" | "ACTION_CONFIRM" | "ACTION_INPUT" | "ACTION_SELECT"
+          readonly output: "INFO" | "ACTION_CONFIRM" | "ACTION_INPUT" | "ACTION_SELECT"
+          readonly input: "INFO" | "ACTION_CONFIRM" | "ACTION_INPUT" | "ACTION_SELECT"
         }
       }
       readonly Other: {
@@ -1434,20 +934,8 @@ type FieldTypeOverrides = {
           readonly input: "WINTER" | "SPRING" | "SUMMER" | "FALL" | "UNKNOWN"
         }
         readonly status: {
-          readonly output:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
-          readonly input:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
+          readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+          readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
         }
       }
       readonly OtherCharacter: {
@@ -1462,48 +950,14 @@ type FieldTypeOverrides = {
           readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
         }
         readonly status: {
-          readonly output:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
-          readonly input:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
+          readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+          readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
         }
       }
       readonly OtherRelation: {
         readonly targetType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
       }
       readonly OtherStaff: {
@@ -1572,10 +1026,8 @@ type FieldTypeOverrides = {
       }
       readonly ReliquaryDoc: {
         readonly category: {
-          readonly output:
-            "API_DOCS" | "WIKI" | "GUIDES" | "TUTORIALS" | "REFERENCE" | "OTHER"
-          readonly input:
-            "API_DOCS" | "WIKI" | "GUIDES" | "TUTORIALS" | "REFERENCE" | "OTHER"
+          readonly output: "API_DOCS" | "WIKI" | "GUIDES" | "TUTORIALS" | "REFERENCE" | "OTHER"
+          readonly input: "API_DOCS" | "WIKI" | "GUIDES" | "TUTORIALS" | "REFERENCE" | "OTHER"
         }
         readonly visibility: {
           readonly output: "PUBLIC" | "UNLISTED" | "PRIVATE"
@@ -1584,30 +1036,8 @@ type FieldTypeOverrides = {
       }
       readonly ReviewVote: {
         readonly reviewType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
         readonly voteType: {
           readonly output: "UPVOTE" | "DOWNVOTE"
@@ -1616,20 +1046,8 @@ type FieldTypeOverrides = {
       }
       readonly Tv: {
         readonly status: {
-          readonly output:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
-          readonly input:
-            | "RELEASED"
-            | "RELEASING"
-            | "UPCOMING"
-            | "CANCELLED"
-            | "HIATUS"
-            | "UNKNOWN"
+          readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+          readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
         }
       }
       readonly TvList: {
@@ -1638,115 +1056,33 @@ type FieldTypeOverrides = {
           readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
         }
         readonly status: {
-          readonly output:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
-          readonly input:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
+          readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+          readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
         }
       }
       readonly TvSeasonProgress: {
         readonly status: {
-          readonly output:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
-          readonly input:
-            | "IN_PROGRESS"
-            | "ON_HOLD"
-            | "DROPPED"
-            | "COMPLETED"
-            | "PLANNED"
-            | "MAYBE"
+          readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+          readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
         }
       }
       readonly UserStats: {
         readonly mediaType: {
-          readonly output:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
-          readonly input:
-            | "ANIME"
-            | "MANGA"
-            | "MOVIE"
-            | "TV"
-            | "GAME"
-            | "BOOK"
-            | "MUSIC"
-            | "MUSIC_ALBUM"
-            | "MUSIC_TRACK"
-            | "OTHER"
-            | "UNKNOWN"
+          readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+          readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
         }
       }
     }
   }
 }
-export type FieldOutputTypes = FieldTypesFromDomain<
-  ContractBase["domain"]["namespaces"],
-  CodecTypes,
-  ParameterizedOutputTypeFunctions,
-  FieldTypeOverrides,
-  "output",
-  ContractBase["storage"]["namespaces"]
->
-export type FieldInputTypes = FieldTypesFromDomain<
-  ContractBase["domain"]["namespaces"],
-  CodecTypes,
-  ParameterizedOutputTypeFunctions,
-  FieldTypeOverrides,
-  "input",
-  ContractBase["storage"]["namespaces"]
->
+export type FieldOutputTypes = FieldTypesFromDomain<ContractBase["domain"]["namespaces"], CodecTypes, ParameterizedOutputTypeFunctions, FieldTypeOverrides, "output", ContractBase["storage"]["namespaces"]>
+export type FieldInputTypes = FieldTypesFromDomain<ContractBase["domain"]["namespaces"], CodecTypes, ParameterizedOutputTypeFunctions, FieldTypeOverrides, "input", ContractBase["storage"]["namespaces"]>
 type ColumnTypeOverrides = {
   readonly public: {
     readonly ActivityLog: {
       readonly mediaType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
       readonly type: {
         readonly output:
@@ -1789,88 +1125,26 @@ type ColumnTypeOverrides = {
     }
     readonly Anime: {
       readonly format: {
-        readonly output:
-          | "TV"
-          | "TV_SHORT"
-          | "MOVIE"
-          | "SPECIAL"
-          | "OVA"
-          | "ONA"
-          | "MUSIC"
-          | "UNKNOWN"
-        readonly input:
-          | "TV"
-          | "TV_SHORT"
-          | "MOVIE"
-          | "SPECIAL"
-          | "OVA"
-          | "ONA"
-          | "MUSIC"
-          | "UNKNOWN"
+        readonly output: "TV" | "TV_SHORT" | "MOVIE" | "SPECIAL" | "OVA" | "ONA" | "MUSIC" | "UNKNOWN"
+        readonly input: "TV" | "TV_SHORT" | "MOVIE" | "SPECIAL" | "OVA" | "ONA" | "MUSIC" | "UNKNOWN"
       }
       readonly seasonSeason: {
         readonly output: "WINTER" | "SPRING" | "SUMMER" | "FALL" | "UNKNOWN"
         readonly input: "WINTER" | "SPRING" | "SUMMER" | "FALL" | "UNKNOWN"
       }
       readonly source: {
-        readonly output:
-          | "ORIGINAL"
-          | "MANGA"
-          | "LIGHT_NOVEL"
-          | "VISUAL_NOVEL"
-          | "VIDEO_GAME"
-          | "OTHER"
-          | "NOVEL"
-          | "DOUJINSHI"
-          | "ANIME"
-          | "WEB_NOVEL"
-          | "LIVE_ACTION"
-          | "GAME"
-          | "COMIC"
-          | "MULTIMEDIA_PROJECT"
-          | "PICTURE_BOOK"
-          | "UNKNOWN"
-        readonly input:
-          | "ORIGINAL"
-          | "MANGA"
-          | "LIGHT_NOVEL"
-          | "VISUAL_NOVEL"
-          | "VIDEO_GAME"
-          | "OTHER"
-          | "NOVEL"
-          | "DOUJINSHI"
-          | "ANIME"
-          | "WEB_NOVEL"
-          | "LIVE_ACTION"
-          | "GAME"
-          | "COMIC"
-          | "MULTIMEDIA_PROJECT"
-          | "PICTURE_BOOK"
-          | "UNKNOWN"
+        readonly output: "ORIGINAL" | "MANGA" | "LIGHT_NOVEL" | "VISUAL_NOVEL" | "VIDEO_GAME" | "OTHER" | "NOVEL" | "DOUJINSHI" | "ANIME" | "WEB_NOVEL" | "LIVE_ACTION" | "GAME" | "COMIC" | "MULTIMEDIA_PROJECT" | "PICTURE_BOOK" | "UNKNOWN"
+        readonly input: "ORIGINAL" | "MANGA" | "LIGHT_NOVEL" | "VISUAL_NOVEL" | "VIDEO_GAME" | "OTHER" | "NOVEL" | "DOUJINSHI" | "ANIME" | "WEB_NOVEL" | "LIVE_ACTION" | "GAME" | "COMIC" | "MULTIMEDIA_PROJECT" | "PICTURE_BOOK" | "UNKNOWN"
       }
       readonly status: {
-        readonly output:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
-        readonly input:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
+        readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+        readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
       }
     }
     readonly AnimeEpisode: {
       readonly type: {
-        readonly output:
-          "REGULAR" | "SPECIAL" | "OVA" | "ONA" | "MOVIE" | "OTHER"
-        readonly input:
-          "REGULAR" | "SPECIAL" | "OVA" | "ONA" | "MOVIE" | "OTHER"
+        readonly output: "REGULAR" | "SPECIAL" | "OVA" | "ONA" | "MOVIE" | "OTHER"
+        readonly input: "REGULAR" | "SPECIAL" | "OVA" | "ONA" | "MOVIE" | "OTHER"
       }
     }
     readonly AnimeList: {
@@ -1879,38 +1153,14 @@ type ColumnTypeOverrides = {
         readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
       }
       readonly status: {
-        readonly output:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
-        readonly input:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
+        readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+        readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
       }
     }
     readonly Book: {
       readonly status: {
-        readonly output:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
-        readonly input:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
+        readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+        readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
       }
     }
     readonly BookList: {
@@ -1919,20 +1169,8 @@ type ColumnTypeOverrides = {
         readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
       }
       readonly status: {
-        readonly output:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
-        readonly input:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
+        readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+        readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
       }
     }
     readonly Connection: {
@@ -1987,10 +1225,8 @@ type ColumnTypeOverrides = {
           | "DISCORD"
       }
       readonly status: {
-        readonly output:
-          "CONNECTED" | "EXPIRED" | "REVOKED" | "ERROR" | "DISCONNECTED"
-        readonly input:
-          "CONNECTED" | "EXPIRED" | "REVOKED" | "ERROR" | "DISCONNECTED"
+        readonly output: "CONNECTED" | "EXPIRED" | "REVOKED" | "ERROR" | "DISCONNECTED"
+        readonly input: "CONNECTED" | "EXPIRED" | "REVOKED" | "ERROR" | "DISCONNECTED"
       }
     }
     readonly CustomListCollaborator: {
@@ -2001,62 +1237,14 @@ type ColumnTypeOverrides = {
     }
     readonly CustomListEntry: {
       readonly mediaType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
     }
     readonly Favorite: {
       readonly type: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "CHARACTER"
-          | "PERSON"
-          | "STUDIO"
-          | "USER"
-          | "OTHER"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "CHARACTER"
-          | "PERSON"
-          | "STUDIO"
-          | "USER"
-          | "OTHER"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "CHARACTER" | "PERSON" | "STUDIO" | "USER" | "OTHER"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "CHARACTER" | "PERSON" | "STUDIO" | "USER" | "OTHER"
       }
     }
     readonly FriendRequest: {
@@ -2067,20 +1255,8 @@ type ColumnTypeOverrides = {
     }
     readonly Game: {
       readonly status: {
-        readonly output:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
-        readonly input:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
+        readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+        readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
       }
     }
     readonly GameList: {
@@ -2089,92 +1265,22 @@ type ColumnTypeOverrides = {
         readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
       }
       readonly status: {
-        readonly output:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
-        readonly input:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
+        readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+        readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
       }
     }
     readonly Manga: {
       readonly format: {
-        readonly output:
-          | "MANGA"
-          | "NOVEL"
-          | "LIGHT_NOVEL"
-          | "ONE_SHOT"
-          | "MANHWA"
-          | "MANHUA"
-          | "UNKNOWN"
-        readonly input:
-          | "MANGA"
-          | "NOVEL"
-          | "LIGHT_NOVEL"
-          | "ONE_SHOT"
-          | "MANHWA"
-          | "MANHUA"
-          | "UNKNOWN"
+        readonly output: "MANGA" | "NOVEL" | "LIGHT_NOVEL" | "ONE_SHOT" | "MANHWA" | "MANHUA" | "UNKNOWN"
+        readonly input: "MANGA" | "NOVEL" | "LIGHT_NOVEL" | "ONE_SHOT" | "MANHWA" | "MANHUA" | "UNKNOWN"
       }
       readonly source: {
-        readonly output:
-          | "ORIGINAL"
-          | "MANGA"
-          | "LIGHT_NOVEL"
-          | "VISUAL_NOVEL"
-          | "VIDEO_GAME"
-          | "OTHER"
-          | "NOVEL"
-          | "DOUJINSHI"
-          | "ANIME"
-          | "WEB_NOVEL"
-          | "LIVE_ACTION"
-          | "GAME"
-          | "COMIC"
-          | "MULTIMEDIA_PROJECT"
-          | "PICTURE_BOOK"
-          | "UNKNOWN"
-        readonly input:
-          | "ORIGINAL"
-          | "MANGA"
-          | "LIGHT_NOVEL"
-          | "VISUAL_NOVEL"
-          | "VIDEO_GAME"
-          | "OTHER"
-          | "NOVEL"
-          | "DOUJINSHI"
-          | "ANIME"
-          | "WEB_NOVEL"
-          | "LIVE_ACTION"
-          | "GAME"
-          | "COMIC"
-          | "MULTIMEDIA_PROJECT"
-          | "PICTURE_BOOK"
-          | "UNKNOWN"
+        readonly output: "ORIGINAL" | "MANGA" | "LIGHT_NOVEL" | "VISUAL_NOVEL" | "VIDEO_GAME" | "OTHER" | "NOVEL" | "DOUJINSHI" | "ANIME" | "WEB_NOVEL" | "LIVE_ACTION" | "GAME" | "COMIC" | "MULTIMEDIA_PROJECT" | "PICTURE_BOOK" | "UNKNOWN"
+        readonly input: "ORIGINAL" | "MANGA" | "LIGHT_NOVEL" | "VISUAL_NOVEL" | "VIDEO_GAME" | "OTHER" | "NOVEL" | "DOUJINSHI" | "ANIME" | "WEB_NOVEL" | "LIVE_ACTION" | "GAME" | "COMIC" | "MULTIMEDIA_PROJECT" | "PICTURE_BOOK" | "UNKNOWN"
       }
       readonly status: {
-        readonly output:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
-        readonly input:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
+        readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+        readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
       }
     }
     readonly MangaList: {
@@ -2183,48 +1289,14 @@ type ColumnTypeOverrides = {
         readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
       }
       readonly status: {
-        readonly output:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
-        readonly input:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
+        readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+        readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
       }
     }
     readonly MediaCharacter: {
       readonly mediaType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
       readonly role: {
         readonly output: "MAIN" | "SUPPORTING" | "BACKGROUND"
@@ -2233,56 +1305,12 @@ type ColumnTypeOverrides = {
     }
     readonly MediaRecommendation: {
       readonly sourceType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
       readonly targetType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
     }
     readonly MediaRecommendationVote: {
@@ -2293,108 +1321,22 @@ type ColumnTypeOverrides = {
     }
     readonly MediaRelation: {
       readonly sourceType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
       readonly targetType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
       readonly type: {
-        readonly output:
-          | "PREQUEL"
-          | "SEQUEL"
-          | "ADAPTATION"
-          | "SIDE_STORY"
-          | "SPIN_OFF"
-          | "SUMMARY"
-          | "ALTERNATIVE"
-          | "CHARACTER"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "PREQUEL"
-          | "SEQUEL"
-          | "ADAPTATION"
-          | "SIDE_STORY"
-          | "SPIN_OFF"
-          | "SUMMARY"
-          | "ALTERNATIVE"
-          | "CHARACTER"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "PREQUEL" | "SEQUEL" | "ADAPTATION" | "SIDE_STORY" | "SPIN_OFF" | "SUMMARY" | "ALTERNATIVE" | "CHARACTER" | "OTHER" | "UNKNOWN"
+        readonly input: "PREQUEL" | "SEQUEL" | "ADAPTATION" | "SIDE_STORY" | "SPIN_OFF" | "SUMMARY" | "ALTERNATIVE" | "CHARACTER" | "OTHER" | "UNKNOWN"
       }
     }
     readonly MediaStaff: {
       readonly mediaType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
       readonly role: {
         readonly output:
@@ -2445,48 +1387,14 @@ type ColumnTypeOverrides = {
     }
     readonly MediaStudio: {
       readonly mediaType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
     }
     readonly Movie: {
       readonly status: {
-        readonly output:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
-        readonly input:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
+        readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+        readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
       }
     }
     readonly MovieList: {
@@ -2495,38 +1403,14 @@ type ColumnTypeOverrides = {
         readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
       }
       readonly status: {
-        readonly output:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
-        readonly input:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
+        readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+        readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
       }
     }
     readonly Music: {
       readonly status: {
-        readonly output:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
-        readonly input:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
+        readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+        readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
       }
       readonly type: {
         readonly output: "TRACK" | "ALBUM"
@@ -2539,38 +1423,22 @@ type ColumnTypeOverrides = {
         readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
       }
       readonly status: {
-        readonly output:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
-        readonly input:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
+        readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+        readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
       }
     }
     readonly Notification: {
       readonly actionStatus: {
-        readonly output:
-          "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED"
-        readonly input:
-          "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED"
+        readonly output: "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED"
+        readonly input: "PENDING" | "CONFIRMED" | "REJECTED" | "SUBMITTED" | "EXPIRED"
       }
       readonly priority: {
         readonly output: "LOW" | "NORMAL" | "HIGH" | "URGENT"
         readonly input: "LOW" | "NORMAL" | "HIGH" | "URGENT"
       }
       readonly type: {
-        readonly output:
-          "INFO" | "ACTION_CONFIRM" | "ACTION_INPUT" | "ACTION_SELECT"
-        readonly input:
-          "INFO" | "ACTION_CONFIRM" | "ACTION_INPUT" | "ACTION_SELECT"
+        readonly output: "INFO" | "ACTION_CONFIRM" | "ACTION_INPUT" | "ACTION_SELECT"
+        readonly input: "INFO" | "ACTION_CONFIRM" | "ACTION_INPUT" | "ACTION_SELECT"
       }
     }
     readonly Other: {
@@ -2579,20 +1447,8 @@ type ColumnTypeOverrides = {
         readonly input: "WINTER" | "SPRING" | "SUMMER" | "FALL" | "UNKNOWN"
       }
       readonly status: {
-        readonly output:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
-        readonly input:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
+        readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+        readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
       }
     }
     readonly OtherCharacter: {
@@ -2607,48 +1463,14 @@ type ColumnTypeOverrides = {
         readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
       }
       readonly status: {
-        readonly output:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
-        readonly input:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
+        readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+        readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
       }
     }
     readonly OtherRelation: {
       readonly targetType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
     }
     readonly OtherStaff: {
@@ -2717,10 +1539,8 @@ type ColumnTypeOverrides = {
     }
     readonly ReliquaryDoc: {
       readonly category: {
-        readonly output:
-          "API_DOCS" | "WIKI" | "GUIDES" | "TUTORIALS" | "REFERENCE" | "OTHER"
-        readonly input:
-          "API_DOCS" | "WIKI" | "GUIDES" | "TUTORIALS" | "REFERENCE" | "OTHER"
+        readonly output: "API_DOCS" | "WIKI" | "GUIDES" | "TUTORIALS" | "REFERENCE" | "OTHER"
+        readonly input: "API_DOCS" | "WIKI" | "GUIDES" | "TUTORIALS" | "REFERENCE" | "OTHER"
       }
       readonly visibility: {
         readonly output: "PUBLIC" | "UNLISTED" | "PRIVATE"
@@ -2729,30 +1549,8 @@ type ColumnTypeOverrides = {
     }
     readonly ReviewVote: {
       readonly reviewType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
       readonly voteType: {
         readonly output: "UPVOTE" | "DOWNVOTE"
@@ -2761,20 +1559,8 @@ type ColumnTypeOverrides = {
     }
     readonly Tv: {
       readonly status: {
-        readonly output:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
-        readonly input:
-          | "RELEASED"
-          | "RELEASING"
-          | "UPCOMING"
-          | "CANCELLED"
-          | "HIATUS"
-          | "UNKNOWN"
+        readonly output: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+        readonly input: "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
       }
     }
     readonly TvList: {
@@ -2783,84 +1569,26 @@ type ColumnTypeOverrides = {
         readonly input: "LOW" | "MEDIUM" | "HIGH" | "ULTRA"
       }
       readonly status: {
-        readonly output:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
-        readonly input:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
+        readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+        readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
       }
     }
     readonly TvSeasonProgress: {
       readonly status: {
-        readonly output:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
-        readonly input:
-          | "IN_PROGRESS"
-          | "ON_HOLD"
-          | "DROPPED"
-          | "COMPLETED"
-          | "PLANNED"
-          | "MAYBE"
+        readonly output: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+        readonly input: "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
       }
     }
     readonly UserStats: {
       readonly mediaType: {
-        readonly output:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
-        readonly input:
-          | "ANIME"
-          | "MANGA"
-          | "MOVIE"
-          | "TV"
-          | "GAME"
-          | "BOOK"
-          | "MUSIC"
-          | "MUSIC_ALBUM"
-          | "MUSIC_TRACK"
-          | "OTHER"
-          | "UNKNOWN"
+        readonly output: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
+        readonly input: "ANIME" | "MANGA" | "MOVIE" | "TV" | "GAME" | "BOOK" | "MUSIC" | "MUSIC_ALBUM" | "MUSIC_TRACK" | "OTHER" | "UNKNOWN"
       }
     }
   }
 }
-export type StorageColumnTypes = ColumnTypesFromStorage<
-  ContractBase["storage"],
-  CodecTypes,
-  ParameterizedOutputTypeFunctions,
-  ColumnTypeOverrides,
-  "output"
->
-export type StorageColumnInputTypes = ColumnTypesFromStorage<
-  ContractBase["storage"],
-  CodecTypes,
-  ParameterizedOutputTypeFunctions,
-  ColumnTypeOverrides,
-  "input"
->
+export type StorageColumnTypes = ColumnTypesFromStorage<ContractBase["storage"], CodecTypes, ParameterizedOutputTypeFunctions, ColumnTypeOverrides, "output">
+export type StorageColumnInputTypes = ColumnTypesFromStorage<ContractBase["storage"], CodecTypes, ParameterizedOutputTypeFunctions, ColumnTypeOverrides, "input">
 
 export namespace Models {
   export type public_ActivityLike = {
@@ -2978,17 +1706,7 @@ export namespace Models {
     studios: public_MediaStudio[]
     tags: public_AnimeTag[]
     userLists: public_AnimeList[]
-    readonly [RelationKeys]?:
-      | "airingSchedule"
-      | "characters"
-      | "customListEntries"
-      | "episodes"
-      | "genres"
-      | "reviews"
-      | "staff"
-      | "studios"
-      | "tags"
-      | "userLists"
+    readonly [RelationKeys]?: "airingSchedule" | "characters" | "customListEntries" | "episodes" | "genres" | "reviews" | "staff" | "studios" | "tags" | "userLists"
   }
   export type public_AnimeAiringSchedule = {
     airingAt: FieldOutputTypes["public"]["AnimeAiringSchedule"]["airingAt"]
@@ -3159,15 +1877,7 @@ export namespace Models {
     studios: public_MediaStudio[]
     tags: public_BookTag[]
     userLists: public_BookList[]
-    readonly [RelationKeys]?:
-      | "characters"
-      | "customListEntries"
-      | "genres"
-      | "reviews"
-      | "staff"
-      | "studios"
-      | "tags"
-      | "userLists"
+    readonly [RelationKeys]?: "characters" | "customListEntries" | "genres" | "reviews" | "staff" | "studios" | "tags" | "userLists"
   }
   export type public_BookGenre = {
     bookId: FieldOutputTypes["public"]["BookGenre"]["bookId"]
@@ -3338,16 +2048,7 @@ export namespace Models {
     music: public_Music | null
     other: public_Other | null
     tv: public_Tv | null
-    readonly [RelationKeys]?:
-      | "anime"
-      | "book"
-      | "customList"
-      | "game"
-      | "manga"
-      | "movie"
-      | "music"
-      | "other"
-      | "tv"
+    readonly [RelationKeys]?: "anime" | "book" | "customList" | "game" | "manga" | "movie" | "music" | "other" | "tv"
   }
   export type public_Favorite = {
     createdAt: FieldOutputTypes["public"]["Favorite"]["createdAt"]
@@ -3449,13 +2150,7 @@ export namespace Models {
     studios: public_MediaStudio[]
     tags: public_GameTag[]
     userLists: public_GameList[]
-    readonly [RelationKeys]?:
-      | "customListEntries"
-      | "genres"
-      | "reviews"
-      | "studios"
-      | "tags"
-      | "userLists"
+    readonly [RelationKeys]?: "customListEntries" | "genres" | "reviews" | "studios" | "tags" | "userLists"
   }
   export type public_GameGenre = {
     gameId: FieldOutputTypes["public"]["GameGenre"]["gameId"]
@@ -3523,15 +2218,7 @@ export namespace Models {
     music: public_MusicGenre[]
     others: public_OtherGenre[]
     tv: public_TvGenre[]
-    readonly [RelationKeys]?:
-      | "anime"
-      | "books"
-      | "games"
-      | "manga"
-      | "movies"
-      | "music"
-      | "others"
-      | "tv"
+    readonly [RelationKeys]?: "anime" | "books" | "games" | "manga" | "movies" | "music" | "others" | "tv"
   }
   export type public_ListComment = {
     authorId: FieldOutputTypes["public"]["ListComment"]["authorId"]
@@ -3761,14 +2448,7 @@ export namespace Models {
     staff: public_MediaStaff[]
     tags: public_MangaTag[]
     userLists: public_MangaList[]
-    readonly [RelationKeys]?:
-      | "characters"
-      | "customListEntries"
-      | "genres"
-      | "reviews"
-      | "staff"
-      | "tags"
-      | "userLists"
+    readonly [RelationKeys]?: "characters" | "customListEntries" | "genres" | "reviews" | "staff" | "tags" | "userLists"
   }
   export type public_MangaGenre = {
     genreId: FieldOutputTypes["public"]["MangaGenre"]["genreId"]
@@ -3843,8 +2523,7 @@ export namespace Models {
     manga: public_Manga | null
     movie: public_Movie | null
     tv: public_Tv | null
-    readonly [RelationKeys]?:
-      "actor" | "anime" | "book" | "character" | "manga" | "movie" | "tv"
+    readonly [RelationKeys]?: "actor" | "anime" | "book" | "character" | "manga" | "movie" | "tv"
   }
   export type public_MediaRecommendation = {
     body: FieldOutputTypes["public"]["MediaRecommendation"]["body"]
@@ -3903,8 +2582,7 @@ export namespace Models {
     music: public_Music | null
     person: public_Person
     tv: public_Tv | null
-    readonly [RelationKeys]?:
-      "anime" | "book" | "manga" | "movie" | "music" | "person" | "tv"
+    readonly [RelationKeys]?: "anime" | "book" | "manga" | "movie" | "music" | "person" | "tv"
   }
   export type public_MediaStudio = {
     animeId: FieldOutputTypes["public"]["MediaStudio"]["animeId"]
@@ -3923,8 +2601,7 @@ export namespace Models {
     movie: public_Movie | null
     studio: public_Studio
     tv: public_Tv | null
-    readonly [RelationKeys]?:
-      "anime" | "book" | "game" | "movie" | "studio" | "tv"
+    readonly [RelationKeys]?: "anime" | "book" | "game" | "movie" | "studio" | "tv"
   }
   export type public_Movie = {
     ageRating: FieldOutputTypes["public"]["Movie"]["ageRating"]
@@ -3976,15 +2653,7 @@ export namespace Models {
     studios: public_MediaStudio[]
     tags: public_MovieTag[]
     userLists: public_MovieList[]
-    readonly [RelationKeys]?:
-      | "characters"
-      | "customListEntries"
-      | "genres"
-      | "reviews"
-      | "staff"
-      | "studios"
-      | "tags"
-      | "userLists"
+    readonly [RelationKeys]?: "characters" | "customListEntries" | "genres" | "reviews" | "staff" | "studios" | "tags" | "userLists"
   }
   export type public_MovieGenre = {
     genreId: FieldOutputTypes["public"]["MovieGenre"]["genreId"]
@@ -4097,16 +2766,7 @@ export namespace Models {
     tags: public_MusicTag[]
     tracks: public_Music[]
     userLists: public_MusicList[]
-    readonly [RelationKeys]?:
-      | "album"
-      | "artist"
-      | "customListEntries"
-      | "genres"
-      | "reviews"
-      | "staff"
-      | "tags"
-      | "tracks"
-      | "userLists"
+    readonly [RelationKeys]?: "album" | "artist" | "customListEntries" | "genres" | "reviews" | "staff" | "tags" | "tracks" | "userLists"
   }
   export type public_MusicGenre = {
     genreId: FieldOutputTypes["public"]["MusicGenre"]["genreId"]
@@ -4227,8 +2887,7 @@ export namespace Models {
     consents: public_OAuthConsent[]
     refreshTokens: public_OAuthRefreshToken[]
     user: public_User
-    readonly [RelationKeys]?:
-      "accessTokens" | "codes" | "consents" | "refreshTokens" | "user"
+    readonly [RelationKeys]?: "accessTokens" | "codes" | "consents" | "refreshTokens" | "user"
   }
   export type public_OAuthConsent = {
     clientId: FieldOutputTypes["public"]["OAuthConsent"]["clientId"]
@@ -4368,20 +3027,7 @@ export namespace Models {
     tags: public_OtherTag[]
     tracks: public_OtherTrack[]
     userLists: public_OtherList[]
-    readonly [RelationKeys]?:
-      | "artistPerson"
-      | "characters"
-      | "creator"
-      | "customListEntries"
-      | "episodes"
-      | "genres"
-      | "relations"
-      | "seasons"
-      | "staff"
-      | "studios"
-      | "tags"
-      | "tracks"
-      | "userLists"
+    readonly [RelationKeys]?: "artistPerson" | "characters" | "creator" | "customListEntries" | "episodes" | "genres" | "relations" | "seasons" | "staff" | "studios" | "tags" | "tracks" | "userLists"
   }
   export type public_OtherCharacter = {
     actorId: FieldOutputTypes["public"]["OtherCharacter"]["actorId"]
@@ -4581,14 +3227,7 @@ export namespace Models {
     otherTracks: public_OtherTrack[]
     otherVoicedCharacters: public_OtherCharacter[]
     voicedCharacters: public_MediaCharacter[]
-    readonly [RelationKeys]?:
-      | "mediaStaff"
-      | "musicTracks"
-      | "otherArtistItems"
-      | "otherStaff"
-      | "otherTracks"
-      | "otherVoicedCharacters"
-      | "voicedCharacters"
+    readonly [RelationKeys]?: "mediaStaff" | "musicTracks" | "otherArtistItems" | "otherStaff" | "otherTracks" | "otherVoicedCharacters" | "voicedCharacters"
   }
   export type public_ReliquaryBookmark = {
     createdAt: FieldOutputTypes["public"]["ReliquaryBookmark"]["createdAt"]
@@ -4632,13 +3271,7 @@ export namespace Models {
     lockedBy: public_User | null
     pages: public_ReliquaryPage[]
     recentVisits: public_ReliquaryRecentVisit[]
-    readonly [RelationKeys]?:
-      | "bookmarks"
-      | "collaborators"
-      | "creator"
-      | "lockedBy"
-      | "pages"
-      | "recentVisits"
+    readonly [RelationKeys]?: "bookmarks" | "collaborators" | "creator" | "lockedBy" | "pages" | "recentVisits"
   }
   export type public_ReliquaryPage = {
     createdAt: FieldOutputTypes["public"]["ReliquaryPage"]["createdAt"]
@@ -4658,8 +3291,7 @@ export namespace Models {
     lastEditedBy: public_User | null
     lockedBy: public_User | null
     recentVisits: public_ReliquaryRecentVisit[]
-    readonly [RelationKeys]?:
-      "creator" | "doc" | "lastEditedBy" | "lockedBy" | "recentVisits"
+    readonly [RelationKeys]?: "creator" | "doc" | "lastEditedBy" | "lockedBy" | "recentVisits"
   }
   export type public_ReliquaryRecentVisit = {
     docId: FieldOutputTypes["public"]["ReliquaryRecentVisit"]["docId"]
@@ -4731,15 +3363,7 @@ export namespace Models {
     music: public_MusicTag[]
     others: public_OtherTag[]
     tv: public_TvTag[]
-    readonly [RelationKeys]?:
-      | "anime"
-      | "books"
-      | "games"
-      | "manga"
-      | "movies"
-      | "music"
-      | "others"
-      | "tv"
+    readonly [RelationKeys]?: "anime" | "books" | "games" | "manga" | "movies" | "music" | "others" | "tv"
   }
   export type public_Tv = {
     ageRating: FieldOutputTypes["public"]["Tv"]["ageRating"]
@@ -4806,17 +3430,7 @@ export namespace Models {
     studios: public_MediaStudio[]
     tags: public_TvTag[]
     userLists: public_TvList[]
-    readonly [RelationKeys]?:
-      | "characters"
-      | "customListEntries"
-      | "episodes"
-      | "genres"
-      | "reviews"
-      | "seasons"
-      | "staff"
-      | "studios"
-      | "tags"
-      | "userLists"
+    readonly [RelationKeys]?: "characters" | "customListEntries" | "episodes" | "genres" | "reviews" | "seasons" | "staff" | "studios" | "tags" | "userLists"
   }
   export type public_TvEpisode = {
     airDate: FieldOutputTypes["public"]["TvEpisode"]["airDate"]
@@ -5243,15 +3857,7 @@ export declare const models: {
   }
 }
 
-export type TypeMaps = TypeMapsType<
-  CodecTypes,
-  QueryOperationTypes,
-  FieldOutputTypes,
-  FieldInputTypes,
-  StorageColumnTypes,
-  StorageColumnInputTypes,
-  AggregateTypes
->
+export type TypeMaps = TypeMapsType<CodecTypes, QueryOperationTypes, FieldOutputTypes, FieldInputTypes, StorageColumnTypes, StorageColumnInputTypes, AggregateTypes>
 
 type ContractBase = Omit<
   ContractType<{
@@ -5293,9 +3899,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["activityId", "userId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["activityId", "userId"] }]
               indexes: readonly [
                 {
                   readonly name: "ActivityLike_activityId_idx_bf2a659e"
@@ -6025,10 +4629,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["anilistId"] },
-                { readonly columns: readonly ["malId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["anilistId"] }, { readonly columns: readonly ["malId"] }]
               indexes: readonly [
                 {
                   readonly name: "Anime_averageScore_idx_bf179ffc"
@@ -6135,10 +4736,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["anilistAiringId"] },
-                { readonly columns: readonly ["animeId", "episodeNumber"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["anilistAiringId"] }, { readonly columns: readonly ["animeId", "episodeNumber"] }]
               indexes: readonly [
                 {
                   readonly name: "AnimeAiringSchedule_airingAt_idx_0bf51e48"
@@ -6336,9 +4934,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["animeId", "number", "type"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["animeId", "number", "type"] }]
               indexes: readonly [
                 {
                   readonly name: "AnimeEpisode_airDate_idx_4a78ce78"
@@ -6496,9 +5092,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "animeId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "animeId"] }]
               indexes: readonly [
                 {
                   readonly name: "AnimeList_animeId_idx_46bb9889"
@@ -6660,9 +5254,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "animeId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "animeId"] }]
               indexes: readonly [
                 {
                   readonly name: "AnimeReview_animeId_idx_46bb9889"
@@ -7178,9 +5770,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["googleBookId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["googleBookId"] }]
               indexes: readonly [
                 {
                   readonly name: "Book_averageScore_idx_bf179ffc"
@@ -7357,9 +5947,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "bookId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "bookId"] }]
               indexes: readonly [
                 {
                   readonly name: "BookList_bookId_idx_3eec38a3"
@@ -7521,9 +6109,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "bookId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "bookId"] }]
               indexes: readonly [
                 {
                   readonly name: "BookReview_bookId_idx_3eec38a3"
@@ -7954,10 +6540,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      "CONNECTED"
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", "CONNECTED">
                   }
                   readonly many: false
                 }
@@ -7977,11 +6560,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "userId",
-                    "provider",
-                    "externalId",
-                  ]
+                  readonly columns: readonly ["userId", "provider", "externalId"]
                 },
               ]
               indexes: readonly [
@@ -8171,9 +6750,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["listId", "userId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["listId", "userId"] }]
               indexes: readonly [
                 {
                   readonly name: "CustomListCollaborator_listId_idx_0033d367"
@@ -8533,9 +7110,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "type", "targetId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "type", "targetId"] }]
               indexes: readonly [
                 {
                   readonly name: "Favorite_type_targetId_idx_bc55edf3"
@@ -8619,9 +7194,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "friendId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "friendId"] }]
               indexes: readonly [
                 {
                   readonly name: "Friend_friendId_idx_7ad40ec8"
@@ -8718,9 +7291,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["senderId", "receiverId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["senderId", "receiverId"] }]
               indexes: readonly [
                 {
                   readonly name: "FriendRequest_receiverId_idx_fe124f44"
@@ -9327,9 +7898,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "gameId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "gameId"] }]
               indexes: readonly [
                 {
                   readonly name: "GameList_gameId_idx_6cdb47f8"
@@ -9491,9 +8060,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "gameId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "gameId"] }]
               indexes: readonly [
                 {
                   readonly name: "GameReview_gameId_idx_6cdb47f8"
@@ -9583,10 +8150,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["name"] },
-                { readonly columns: readonly ["slug"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["name"] }, { readonly columns: readonly ["slug"] }]
               indexes: readonly []
               foreignKeys: readonly []
             }
@@ -9685,11 +8249,7 @@ type ContractBase = Omit<
                 {
                   readonly name: "ListComment_listOwnerId_mediaType_createdAt_idx_08be2d5b"
                   readonly prefix: "ListComment_listOwnerId_mediaType_createdAt_idx"
-                  readonly columns: readonly [
-                    "listOwnerId",
-                    "mediaType",
-                    "createdAt",
-                  ]
+                  readonly columns: readonly ["listOwnerId", "mediaType", "createdAt"]
                   readonly unique: false
                 },
               ]
@@ -10164,12 +8724,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "guildId",
-                    "userId",
-                    "year",
-                    "commandName",
-                  ]
+                  readonly columns: readonly ["guildId", "userId", "year", "commandName"]
                 },
               ]
               indexes: readonly [
@@ -10791,9 +9346,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["guildId", "userId", "year"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["guildId", "userId", "year"] }]
               indexes: readonly [
                 {
                   readonly name: "LynxUserYearlyStats_guildId_year_idx_a834c770"
@@ -11203,10 +9756,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["anilistId"] },
-                { readonly columns: readonly ["malId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["anilistId"] }, { readonly columns: readonly ["malId"] }]
               indexes: readonly [
                 {
                   readonly name: "Manga_averageScore_idx_bf179ffc"
@@ -11379,9 +9929,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "mangaId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "mangaId"] }]
               indexes: readonly [
                 {
                   readonly name: "MangaList_mangaId_idx_9c1b55b2"
@@ -11543,9 +10091,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "mangaId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "mangaId"] }]
               indexes: readonly [
                 {
                   readonly name: "MangaReview_mangaId_idx_9c1b55b2"
@@ -11679,12 +10225,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "mediaType",
-                    "mediaId",
-                    "characterId",
-                    "actorId",
-                  ]
+                  readonly columns: readonly ["mediaType", "mediaId", "characterId", "actorId"]
                 },
               ]
               indexes: readonly [
@@ -11922,13 +10463,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "userId",
-                    "sourceType",
-                    "sourceId",
-                    "targetType",
-                    "targetId",
-                  ]
+                  readonly columns: readonly ["userId", "sourceType", "sourceId", "targetType", "targetId"]
                 },
               ]
               indexes: readonly [
@@ -12020,9 +10555,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["recommendationId", "userId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["recommendationId", "userId"] }]
               indexes: readonly [
                 {
                   readonly name: "MediaRecommendationVote_recommendationId_idx_ada542a3"
@@ -12110,13 +10643,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "sourceType",
-                    "sourceId",
-                    "targetType",
-                    "targetId",
-                    "type",
-                  ]
+                  readonly columns: readonly ["sourceType", "sourceId", "targetType", "targetId", "type"]
                 },
               ]
               indexes: readonly [
@@ -12225,12 +10752,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "mediaType",
-                    "mediaId",
-                    "personId",
-                    "role",
-                  ]
+                  readonly columns: readonly ["mediaType", "mediaId", "personId", "role"]
                 },
               ]
               indexes: readonly [
@@ -12448,11 +10970,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "mediaType",
-                    "mediaId",
-                    "studioId",
-                  ]
+                  readonly columns: readonly ["mediaType", "mediaId", "studioId"]
                 },
               ]
               indexes: readonly [
@@ -13007,9 +11525,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "movieId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "movieId"] }]
               indexes: readonly [
                 {
                   readonly name: "MovieList_movieId_idx_8cb9f9db"
@@ -13171,9 +11687,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "movieId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "movieId"] }]
               indexes: readonly [
                 {
                   readonly name: "MovieReview_movieId_idx_8cb9f9db"
@@ -13253,10 +11767,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -13768,9 +12279,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "musicId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "musicId"] }]
               indexes: readonly [
                 {
                   readonly name: "MusicList_musicId_idx_f3354c39"
@@ -13932,9 +12441,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "musicId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "musicId"] }]
               indexes: readonly [
                 {
                   readonly name: "MusicReview_musicId_idx_f3354c39"
@@ -14368,10 +12875,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly ["identify", "profile"]
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly ["identify", "profile"]>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -14535,9 +13039,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "clientId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "clientId"] }]
               indexes: readonly [
                 {
                   readonly name: "OAuthConsent_clientId_idx_153a9a49"
@@ -14715,10 +13217,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -14734,10 +13233,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -14753,10 +13249,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -14778,10 +13271,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -14849,10 +13339,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/jsonb@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/jsonb@1", readonly []>
                   }
                   readonly many: false
                 }
@@ -14868,10 +13355,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -14973,10 +13457,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -15064,10 +13545,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -15083,10 +13561,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -15126,10 +13601,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -15139,10 +13611,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -15174,10 +13643,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/jsonb@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/jsonb@1", readonly []>
                   }
                   readonly many: false
                 }
@@ -15187,10 +13653,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -15338,10 +13801,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -15357,10 +13817,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -15560,11 +14017,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "otherId",
-                    "characterId",
-                    "actorId",
-                  ]
+                  readonly columns: readonly ["otherId", "characterId", "actorId"]
                 },
               ]
               indexes: readonly [
@@ -15918,9 +14371,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "otherId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "otherId"] }]
               indexes: readonly [
                 {
                   readonly name: "OtherList_otherId_idx_ec5479b3"
@@ -16008,12 +14459,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "otherId",
-                    "targetType",
-                    "targetId",
-                    "relationType",
-                  ]
+                  readonly columns: readonly ["otherId", "targetType", "targetId", "relationType"]
                 },
               ]
               indexes: readonly [
@@ -16101,9 +14547,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["otherId", "seasonNumber"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["otherId", "seasonNumber"] }]
               indexes: readonly [
                 {
                   readonly name: "OtherSeason_otherId_idx_ec5479b3"
@@ -16169,9 +14613,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["otherId", "personId", "role"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["otherId", "personId", "role"] }]
               indexes: readonly [
                 {
                   readonly name: "OtherStaff_otherId_idx_ec5479b3"
@@ -16249,9 +14691,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["otherId", "studioId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["otherId", "studioId"] }]
               indexes: readonly [
                 {
                   readonly name: "OtherStudio_otherId_idx_ec5479b3"
@@ -16947,10 +15387,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -16990,10 +15427,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/int4@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/int4@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -17053,9 +15487,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "docId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "docId"] }]
               indexes: readonly [
                 {
                   readonly name: "ReliquaryBookmark_docId_idx_7f6226f1"
@@ -17145,9 +15577,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["docId", "userId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["docId", "userId"] }]
               indexes: readonly [
                 {
                   readonly name: "ReliquaryCollaborator_docId_idx_7f6226f1"
@@ -17259,10 +15689,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -17282,10 +15709,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/jsonb@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/jsonb@1", readonly []>
                   }
                   readonly many: false
                 }
@@ -17295,10 +15719,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -17580,9 +16001,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "docId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "docId"] }]
               indexes: readonly [
                 {
                   readonly name: "ReliquaryRecentVisit_docId_idx_7f6226f1"
@@ -17704,11 +16123,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "userId",
-                    "reviewType",
-                    "reviewId",
-                  ]
+                  readonly columns: readonly ["userId", "reviewType", "reviewId"]
                 },
               ]
               indexes: readonly [
@@ -18021,10 +16436,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["name"] },
-                { readonly columns: readonly ["slug"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["name"] }, { readonly columns: readonly ["slug"] }]
               indexes: readonly [
                 {
                   readonly name: "Tag_category_idx_f2600f8e"
@@ -18612,11 +17024,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "tvId",
-                    "seasonNumber",
-                    "episodeNumber",
-                  ]
+                  readonly columns: readonly ["tvId", "seasonNumber", "episodeNumber"]
                 },
               ]
               indexes: readonly [
@@ -18788,9 +17196,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "tvId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "tvId"] }]
               indexes: readonly [
                 {
                   readonly name: "TvList_status_idx_e98638ab"
@@ -19138,9 +17544,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["tvId", "seasonNumber"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["tvId", "seasonNumber"] }]
               indexes: readonly [
                 {
                   readonly name: "TvSeason_tvId_idx_024ea36c"
@@ -19272,9 +17676,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["tvListId", "seasonNumber"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["tvListId", "seasonNumber"] }]
               indexes: readonly [
                 {
                   readonly name: "TvSeasonProgress_seasonId_idx_aa50cbae"
@@ -19366,11 +17768,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ["id"] }
               uniques: readonly [
                 {
-                  readonly columns: readonly [
-                    "tvListId",
-                    "seasonNumber",
-                    "episodeNumber",
-                  ]
+                  readonly columns: readonly ["tvListId", "seasonNumber", "episodeNumber"]
                 },
               ]
               indexes: readonly [
@@ -19438,10 +17836,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/text@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/text@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -19451,10 +17846,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/int4@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/int4@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -19520,10 +17912,7 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly default: {
                     readonly kind: "literal"
-                    readonly value: DefaultLiteralValue<
-                      "pg/int4@1",
-                      readonly []
-                    >
+                    readonly value: DefaultLiteralValue<"pg/int4@1", readonly []>
                   }
                   readonly many: { readonly elementNullable: false }
                 }
@@ -19553,10 +17942,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["email"] },
-                { readonly columns: readonly ["username"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["email"] }, { readonly columns: readonly ["username"] }]
               indexes: readonly []
               foreignKeys: readonly []
             }
@@ -19592,9 +17978,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["blockerId", "blockedId"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["blockerId", "blockedId"] }]
               indexes: readonly [
                 {
                   readonly name: "UserBlock_blockedId_idx_e3047657"
@@ -19844,9 +18228,7 @@ type ContractBase = Omit<
                 }
               }
               primaryKey: { readonly columns: readonly ["id"] }
-              uniques: readonly [
-                { readonly columns: readonly ["userId", "mediaType"] },
-              ]
+              uniques: readonly [{ readonly columns: readonly ["userId", "mediaType"] }]
               indexes: readonly [
                 {
                   readonly name: "UserStats_mediaType_idx_c1745d97"
@@ -20714,47 +19096,15 @@ type ContractBase = Omit<
             }
             readonly AnimeFormat: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "TV",
-                "TV_SHORT",
-                "MOVIE",
-                "SPECIAL",
-                "OVA",
-                "ONA",
-                "MUSIC",
-                "UNKNOWN",
-              ]
+              readonly values: readonly ["TV", "TV_SHORT", "MOVIE", "SPECIAL", "OVA", "ONA", "MUSIC", "UNKNOWN"]
             }
             readonly AnimeSeason: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "WINTER",
-                "SPRING",
-                "SUMMER",
-                "FALL",
-                "UNKNOWN",
-              ]
+              readonly values: readonly ["WINTER", "SPRING", "SUMMER", "FALL", "UNKNOWN"]
             }
             readonly AnimeSource: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "ORIGINAL",
-                "MANGA",
-                "LIGHT_NOVEL",
-                "VISUAL_NOVEL",
-                "VIDEO_GAME",
-                "OTHER",
-                "NOVEL",
-                "DOUJINSHI",
-                "ANIME",
-                "WEB_NOVEL",
-                "LIVE_ACTION",
-                "GAME",
-                "COMIC",
-                "MULTIMEDIA_PROJECT",
-                "PICTURE_BOOK",
-                "UNKNOWN",
-              ]
+              readonly values: readonly ["ORIGINAL", "MANGA", "LIGHT_NOVEL", "VISUAL_NOVEL", "VIDEO_GAME", "OTHER", "NOVEL", "DOUJINSHI", "ANIME", "WEB_NOVEL", "LIVE_ACTION", "GAME", "COMIC", "MULTIMEDIA_PROJECT", "PICTURE_BOOK", "UNKNOWN"]
             }
             readonly CharacterRole: {
               readonly kind: "valueSet"
@@ -20766,12 +19116,7 @@ type ContractBase = Omit<
             }
             readonly ConnectionAuthType: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "OAUTH2",
-                "API_KEY",
-                "CREDENTIALS",
-                "OPENID",
-              ]
+              readonly values: readonly ["OAUTH2", "API_KEY", "CREDENTIALS", "OPENID"]
             }
             readonly ConnectionProvider: {
               readonly kind: "valueSet"
@@ -20801,13 +19146,7 @@ type ContractBase = Omit<
             }
             readonly ConnectionStatus: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "CONNECTED",
-                "EXPIRED",
-                "REVOKED",
-                "ERROR",
-                "DISCONNECTED",
-              ]
+              readonly values: readonly ["CONNECTED", "EXPIRED", "REVOKED", "ERROR", "DISCONNECTED"]
             }
             readonly EntryPriority: {
               readonly kind: "valueSet"
@@ -20815,91 +19154,31 @@ type ContractBase = Omit<
             }
             readonly EpisodeType: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "REGULAR",
-                "SPECIAL",
-                "OVA",
-                "ONA",
-                "MOVIE",
-                "OTHER",
-              ]
+              readonly values: readonly ["REGULAR", "SPECIAL", "OVA", "ONA", "MOVIE", "OTHER"]
             }
             readonly FavoriteType: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "ANIME",
-                "MANGA",
-                "MOVIE",
-                "TV",
-                "GAME",
-                "BOOK",
-                "MUSIC_ALBUM",
-                "MUSIC_TRACK",
-                "CHARACTER",
-                "PERSON",
-                "STUDIO",
-                "USER",
-                "OTHER",
-              ]
+              readonly values: readonly ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "MUSIC_ALBUM", "MUSIC_TRACK", "CHARACTER", "PERSON", "STUDIO", "USER", "OTHER"]
             }
             readonly FriendRequestStatus: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "PENDING",
-                "ACCEPTED",
-                "DECLINED",
-                "BLOCKED",
-              ]
+              readonly values: readonly ["PENDING", "ACCEPTED", "DECLINED", "BLOCKED"]
             }
             readonly ListStatus: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "IN_PROGRESS",
-                "ON_HOLD",
-                "DROPPED",
-                "COMPLETED",
-                "PLANNED",
-                "MAYBE",
-              ]
+              readonly values: readonly ["IN_PROGRESS", "ON_HOLD", "DROPPED", "COMPLETED", "PLANNED", "MAYBE"]
             }
             readonly MangaFormat: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "MANGA",
-                "NOVEL",
-                "LIGHT_NOVEL",
-                "ONE_SHOT",
-                "MANHWA",
-                "MANHUA",
-                "UNKNOWN",
-              ]
+              readonly values: readonly ["MANGA", "NOVEL", "LIGHT_NOVEL", "ONE_SHOT", "MANHWA", "MANHUA", "UNKNOWN"]
             }
             readonly MediaStatus: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "RELEASED",
-                "RELEASING",
-                "UPCOMING",
-                "CANCELLED",
-                "HIATUS",
-                "UNKNOWN",
-              ]
+              readonly values: readonly ["RELEASED", "RELEASING", "UPCOMING", "CANCELLED", "HIATUS", "UNKNOWN"]
             }
             readonly MediaType: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "ANIME",
-                "MANGA",
-                "MOVIE",
-                "TV",
-                "GAME",
-                "BOOK",
-                "MUSIC",
-                "MUSIC_ALBUM",
-                "MUSIC_TRACK",
-                "OTHER",
-                "UNKNOWN",
-              ]
+              readonly values: readonly ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "MUSIC", "MUSIC_ALBUM", "MUSIC_TRACK", "OTHER", "UNKNOWN"]
             }
             readonly MusicType: {
               readonly kind: "valueSet"
@@ -20907,13 +19186,7 @@ type ContractBase = Omit<
             }
             readonly NotificationActionStatus: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "PENDING",
-                "CONFIRMED",
-                "REJECTED",
-                "SUBMITTED",
-                "EXPIRED",
-              ]
+              readonly values: readonly ["PENDING", "CONFIRMED", "REJECTED", "SUBMITTED", "EXPIRED"]
             }
             readonly NotificationPriority: {
               readonly kind: "valueSet"
@@ -20921,12 +19194,7 @@ type ContractBase = Omit<
             }
             readonly NotificationType: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "INFO",
-                "ACTION_CONFIRM",
-                "ACTION_INPUT",
-                "ACTION_SELECT",
-              ]
+              readonly values: readonly ["INFO", "ACTION_CONFIRM", "ACTION_INPUT", "ACTION_SELECT"]
             }
             readonly PassCipherType: {
               readonly kind: "valueSet"
@@ -20942,29 +19210,11 @@ type ContractBase = Omit<
             }
             readonly RelationType: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "PREQUEL",
-                "SEQUEL",
-                "ADAPTATION",
-                "SIDE_STORY",
-                "SPIN_OFF",
-                "SUMMARY",
-                "ALTERNATIVE",
-                "CHARACTER",
-                "OTHER",
-                "UNKNOWN",
-              ]
+              readonly values: readonly ["PREQUEL", "SEQUEL", "ADAPTATION", "SIDE_STORY", "SPIN_OFF", "SUMMARY", "ALTERNATIVE", "CHARACTER", "OTHER", "UNKNOWN"]
             }
             readonly ReliquaryCategory: {
               readonly kind: "valueSet"
-              readonly values: readonly [
-                "API_DOCS",
-                "WIKI",
-                "GUIDES",
-                "TUTORIALS",
-                "REFERENCE",
-                "OTHER",
-              ]
+              readonly values: readonly ["API_DOCS", "WIKI", "GUIDES", "TUTORIALS", "REFERENCE", "OTHER"]
             }
             readonly ReliquaryVisibility: {
               readonly kind: "valueSet"
@@ -38515,18 +36765,11 @@ type ContractBase = Omit<
           }
           readonly CharacterRole: {
             readonly codecId: "pg/text@1"
-            readonly members: readonly [
-              { readonly name: "MAIN"; readonly value: "MAIN" },
-              { readonly name: "SUPPORTING"; readonly value: "SUPPORTING" },
-              { readonly name: "BACKGROUND"; readonly value: "BACKGROUND" },
-            ]
+            readonly members: readonly [{ readonly name: "MAIN"; readonly value: "MAIN" }, { readonly name: "SUPPORTING"; readonly value: "SUPPORTING" }, { readonly name: "BACKGROUND"; readonly value: "BACKGROUND" }]
           }
           readonly CollaboratorRole: {
             readonly codecId: "pg/text@1"
-            readonly members: readonly [
-              { readonly name: "EDITOR"; readonly value: "EDITOR" },
-              { readonly name: "VIEWER"; readonly value: "VIEWER" },
-            ]
+            readonly members: readonly [{ readonly name: "EDITOR"; readonly value: "EDITOR" }, { readonly name: "VIEWER"; readonly value: "VIEWER" }]
           }
           readonly ConnectionAuthType: {
             readonly codecId: "pg/text@1"
@@ -38672,10 +36915,7 @@ type ContractBase = Omit<
           }
           readonly MusicType: {
             readonly codecId: "pg/text@1"
-            readonly members: readonly [
-              { readonly name: "TRACK"; readonly value: "TRACK" },
-              { readonly name: "ALBUM"; readonly value: "ALBUM" },
-            ]
+            readonly members: readonly [{ readonly name: "TRACK"; readonly value: "TRACK" }, { readonly name: "ALBUM"; readonly value: "ALBUM" }]
           }
           readonly NotificationActionStatus: {
             readonly codecId: "pg/text@1"
@@ -38713,10 +36953,7 @@ type ContractBase = Omit<
           }
           readonly PassCipherType: {
             readonly codecId: "pg/text@1"
-            readonly members: readonly [
-              { readonly name: "LOGIN"; readonly value: "LOGIN" },
-              { readonly name: "SSH_KEY"; readonly value: "SSH_KEY" },
-            ]
+            readonly members: readonly [{ readonly name: "LOGIN"; readonly value: "LOGIN" }, { readonly name: "SSH_KEY"; readonly value: "SSH_KEY" }]
           }
           readonly PassRepromptType: {
             readonly codecId: "pg/text@1"
@@ -38730,10 +36967,7 @@ type ContractBase = Omit<
           }
           readonly RecommendationVoteType: {
             readonly codecId: "pg/text@1"
-            readonly members: readonly [
-              { readonly name: "UPVOTE"; readonly value: "UPVOTE" },
-              { readonly name: "DOWNVOTE"; readonly value: "DOWNVOTE" },
-            ]
+            readonly members: readonly [{ readonly name: "UPVOTE"; readonly value: "UPVOTE" }, { readonly name: "DOWNVOTE"; readonly value: "DOWNVOTE" }]
           }
           readonly RelationType: {
             readonly codecId: "pg/text@1"
@@ -38763,26 +36997,15 @@ type ContractBase = Omit<
           }
           readonly ReliquaryVisibility: {
             readonly codecId: "pg/text@1"
-            readonly members: readonly [
-              { readonly name: "PUBLIC"; readonly value: "PUBLIC" },
-              { readonly name: "UNLISTED"; readonly value: "UNLISTED" },
-              { readonly name: "PRIVATE"; readonly value: "PRIVATE" },
-            ]
+            readonly members: readonly [{ readonly name: "PUBLIC"; readonly value: "PUBLIC" }, { readonly name: "UNLISTED"; readonly value: "UNLISTED" }, { readonly name: "PRIVATE"; readonly value: "PRIVATE" }]
           }
           readonly ReviewVoteType: {
             readonly codecId: "pg/text@1"
-            readonly members: readonly [
-              { readonly name: "UPVOTE"; readonly value: "UPVOTE" },
-              { readonly name: "DOWNVOTE"; readonly value: "DOWNVOTE" },
-            ]
+            readonly members: readonly [{ readonly name: "UPVOTE"; readonly value: "UPVOTE" }, { readonly name: "DOWNVOTE"; readonly value: "DOWNVOTE" }]
           }
           readonly SshKeyType: {
             readonly codecId: "pg/text@1"
-            readonly members: readonly [
-              { readonly name: "ED25519"; readonly value: "ED25519" },
-              { readonly name: "RSA_2048"; readonly value: "RSA_2048" },
-              { readonly name: "RSA_4096"; readonly value: "RSA_4096" },
-            ]
+            readonly members: readonly [{ readonly name: "ED25519"; readonly value: "ED25519" }, { readonly name: "RSA_2048"; readonly value: "RSA_2048" }, { readonly name: "RSA_4096"; readonly value: "RSA_4096" }]
           }
           readonly StaffRole: {
             readonly codecId: "pg/text@1"
@@ -38932,15 +37155,8 @@ type ContractBase = Omit<
             { readonly name: "PICTURE_BOOK"; readonly value: "PICTURE_BOOK" },
             { readonly name: "UNKNOWN"; readonly value: "UNKNOWN" },
           ]
-          readonly CharacterRole: readonly [
-            { readonly name: "MAIN"; readonly value: "MAIN" },
-            { readonly name: "SUPPORTING"; readonly value: "SUPPORTING" },
-            { readonly name: "BACKGROUND"; readonly value: "BACKGROUND" },
-          ]
-          readonly CollaboratorRole: readonly [
-            { readonly name: "EDITOR"; readonly value: "EDITOR" },
-            { readonly name: "VIEWER"; readonly value: "VIEWER" },
-          ]
+          readonly CharacterRole: readonly [{ readonly name: "MAIN"; readonly value: "MAIN" }, { readonly name: "SUPPORTING"; readonly value: "SUPPORTING" }, { readonly name: "BACKGROUND"; readonly value: "BACKGROUND" }]
+          readonly CollaboratorRole: readonly [{ readonly name: "EDITOR"; readonly value: "EDITOR" }, { readonly name: "VIEWER"; readonly value: "VIEWER" }]
           readonly ConnectionAuthType: readonly [
             { readonly name: "OAUTH2"; readonly value: "OAUTH2" },
             { readonly name: "API_KEY"; readonly value: "API_KEY" },
@@ -39050,10 +37266,7 @@ type ContractBase = Omit<
             { readonly name: "OTHER"; readonly value: "OTHER" },
             { readonly name: "UNKNOWN"; readonly value: "UNKNOWN" },
           ]
-          readonly MusicType: readonly [
-            { readonly name: "TRACK"; readonly value: "TRACK" },
-            { readonly name: "ALBUM"; readonly value: "ALBUM" },
-          ]
+          readonly MusicType: readonly [{ readonly name: "TRACK"; readonly value: "TRACK" }, { readonly name: "ALBUM"; readonly value: "ALBUM" }]
           readonly NotificationActionStatus: readonly [
             { readonly name: "PENDING"; readonly value: "PENDING" },
             { readonly name: "CONFIRMED"; readonly value: "CONFIRMED" },
@@ -39076,10 +37289,7 @@ type ContractBase = Omit<
             { readonly name: "ACTION_INPUT"; readonly value: "ACTION_INPUT" },
             { readonly name: "ACTION_SELECT"; readonly value: "ACTION_SELECT" },
           ]
-          readonly PassCipherType: readonly [
-            { readonly name: "LOGIN"; readonly value: "LOGIN" },
-            { readonly name: "SSH_KEY"; readonly value: "SSH_KEY" },
-          ]
+          readonly PassCipherType: readonly [{ readonly name: "LOGIN"; readonly value: "LOGIN" }, { readonly name: "SSH_KEY"; readonly value: "SSH_KEY" }]
           readonly PassRepromptType: readonly [
             { readonly name: "NONE"; readonly value: "NONE" },
             {
@@ -39087,10 +37297,7 @@ type ContractBase = Omit<
               readonly value: "REQUIRE_MASTER_PASSWORD"
             },
           ]
-          readonly RecommendationVoteType: readonly [
-            { readonly name: "UPVOTE"; readonly value: "UPVOTE" },
-            { readonly name: "DOWNVOTE"; readonly value: "DOWNVOTE" },
-          ]
+          readonly RecommendationVoteType: readonly [{ readonly name: "UPVOTE"; readonly value: "UPVOTE" }, { readonly name: "DOWNVOTE"; readonly value: "DOWNVOTE" }]
           readonly RelationType: readonly [
             { readonly name: "PREQUEL"; readonly value: "PREQUEL" },
             { readonly name: "SEQUEL"; readonly value: "SEQUEL" },
@@ -39111,20 +37318,9 @@ type ContractBase = Omit<
             { readonly name: "REFERENCE"; readonly value: "REFERENCE" },
             { readonly name: "OTHER"; readonly value: "OTHER" },
           ]
-          readonly ReliquaryVisibility: readonly [
-            { readonly name: "PUBLIC"; readonly value: "PUBLIC" },
-            { readonly name: "UNLISTED"; readonly value: "UNLISTED" },
-            { readonly name: "PRIVATE"; readonly value: "PRIVATE" },
-          ]
-          readonly ReviewVoteType: readonly [
-            { readonly name: "UPVOTE"; readonly value: "UPVOTE" },
-            { readonly name: "DOWNVOTE"; readonly value: "DOWNVOTE" },
-          ]
-          readonly SshKeyType: readonly [
-            { readonly name: "ED25519"; readonly value: "ED25519" },
-            { readonly name: "RSA_2048"; readonly value: "RSA_2048" },
-            { readonly name: "RSA_4096"; readonly value: "RSA_4096" },
-          ]
+          readonly ReliquaryVisibility: readonly [{ readonly name: "PUBLIC"; readonly value: "PUBLIC" }, { readonly name: "UNLISTED"; readonly value: "UNLISTED" }, { readonly name: "PRIVATE"; readonly value: "PRIVATE" }]
+          readonly ReviewVoteType: readonly [{ readonly name: "UPVOTE"; readonly value: "UPVOTE" }, { readonly name: "DOWNVOTE"; readonly value: "DOWNVOTE" }]
+          readonly SshKeyType: readonly [{ readonly name: "ED25519"; readonly value: "ED25519" }, { readonly name: "RSA_2048"; readonly value: "RSA_2048" }, { readonly name: "RSA_4096"; readonly value: "RSA_4096" }]
           readonly StaffRole: readonly [
             { readonly name: "DIRECTOR"; readonly value: "DIRECTOR" },
             {

@@ -1,17 +1,4 @@
-export type MediaTabKey =
-  | "overview"
-  | "relations"
-  | "characters"
-  | "staff"
-  | "episodes"
-  | "tracks"
-  | "lyrics"
-  | "images"
-  | "trailers"
-  | "stats"
-  | "friends"
-  | "people"
-  | "recommendations"
+export type MediaTabKey = "overview" | "relations" | "characters" | "staff" | "episodes" | "tracks" | "lyrics" | "images" | "trailers" | "stats" | "friends" | "people" | "recommendations"
 
 export interface MusicTrackItem {
   id: number
@@ -176,8 +163,7 @@ export interface ThemeSongsData {
 
 export interface NormalizedMediaData {
   id: number
-  category:
-    "anime" | "movies" | "tv" | "manga" | "books" | "games" | "music" | "other"
+  category: "anime" | "movies" | "tv" | "manga" | "books" | "games" | "music" | "other"
   titlePrimary: string
   titleSecondary: string | null
   titleNative: string | null
@@ -255,10 +241,7 @@ export interface NormalizedMediaData {
   revenue?: number | bigint | string | null
   imdbRating?: number | null
   imdbVotes?: number | null
-  sources?: Record<
-    string,
-    SourceLinkItem | string | number | boolean | null
-  > | null
+  sources?: Record<string, SourceLinkItem | string | number | boolean | null> | null
   statusDistribution?: Record<string, number> | null
   scoreDistribution?: Record<string, number> | null
   alAverageScore?: number | null

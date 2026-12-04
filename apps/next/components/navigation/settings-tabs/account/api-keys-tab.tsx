@@ -5,13 +5,7 @@ import { useTranslations } from "next-intl"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  IconPlus,
-  IconSearch,
-  IconAlertCircle,
-  IconShieldLock,
-  IconRefresh,
-} from "@tabler/icons-react"
+import { IconPlus, IconSearch, IconAlertCircle, IconShieldLock, IconRefresh } from "@tabler/icons-react"
 import { elysia } from "@/lib/elysia"
 import { toast } from "sonner"
 import type { SettingsTabProps } from "../types"
@@ -20,9 +14,7 @@ import { ApiKeyItemCard } from "./api-keys/api-key-item-card"
 import { CreateApiKeyDialog } from "./api-keys/create-api-key-dialog"
 import { RevealApiKeyDialog } from "./api-keys/reveal-api-key-dialog"
 
-export function ApiKeysSettingsTab({
-  setFooterContent,
-}: SettingsTabProps): React.JSX.Element {
+export function ApiKeysSettingsTab({ setFooterContent }: SettingsTabProps): React.JSX.Element {
   const t = useTranslations("navigation.settings.account.apiKeys")
   const [apiKeys, setApiKeys] = useState<ApiKeyItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -91,10 +83,7 @@ export function ApiKeysSettingsTab({
   }, [fetchApiKeys])
 
   // Create API Key handler
-  const handleCreateApiKey = async (
-    name: string,
-    expirationDays: number | null
-  ): Promise<boolean> => {
+  const handleCreateApiKey = async (name: string, expirationDays: number | null): Promise<boolean> => {
     setIsCreating(true)
     setError(null)
 
@@ -132,10 +121,7 @@ export function ApiKeysSettingsTab({
   }
 
   // Rename API Key handler
-  const handleRenameApiKey = async (
-    id: string,
-    newName: string
-  ): Promise<boolean> => {
+  const handleRenameApiKey = async (id: string, newName: string): Promise<boolean> => {
     setRenamingId(id)
 
     try {
@@ -149,9 +135,7 @@ export function ApiKeysSettingsTab({
       }
 
       const updatedKey = res.data.apiKey as unknown as ApiKeyItem
-      setApiKeys((prev) =>
-        prev.map((k) => (k.id === id ? { ...k, ...updatedKey } : k))
-      )
+      setApiKeys((prev) => prev.map((k) => (k.id === id ? { ...k, ...updatedKey } : k)))
 
       toast.success(t("renamedSuccess"))
       return true
@@ -169,9 +153,7 @@ export function ApiKeysSettingsTab({
     setRegeneratingId(id)
 
     try {
-      const res = await elysia.eleuthia.auth
-        .apikeys({ keyId: id })
-        .regenerate.post()
+      const res = await elysia.eleuthia.auth.apikeys({ keyId: id }).regenerate.post()
 
       if (res.error || !res.data) {
         const errorData = res.error?.value as { message?: string } | undefined
@@ -181,11 +163,7 @@ export function ApiKeysSettingsTab({
       const { rawKey, apiKey } = res.data
 
       // Update state
-      setApiKeys((prev) =>
-        prev.map((k) =>
-          k.id === id ? { ...k, ...(apiKey as unknown as ApiKeyItem) } : k
-        )
-      )
+      setApiKeys((prev) => prev.map((k) => (k.id === id ? { ...k, ...(apiKey as unknown as ApiKeyItem) } : k)))
       setRevealedRawKey(rawKey)
       setRevealedApiKey(apiKey as unknown as ApiKeyItem)
       setIsRevealedRegenerated(true)
@@ -230,9 +208,7 @@ export function ApiKeysSettingsTab({
   const filteredKeys = apiKeys.filter((key) => {
     const q = searchQuery.toLowerCase().trim()
     if (!q) return true
-    return (
-      key.name.toLowerCase().includes(q) || key.prefix.toLowerCase().includes(q)
-    )
+    return key.name.toLowerCase().includes(q) || key.prefix.toLowerCase().includes(q)
   })
 
   return (
@@ -243,36 +219,15 @@ export function ApiKeysSettingsTab({
           {apiKeys.length > 3 && (
             <div className="relative w-36 sm:w-48">
               <IconSearch className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder={t("searchKeysPlaceholder")}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 rounded-xl bg-background/50 pl-8 text-xs"
-              />
+              <Input type="text" placeholder={t("searchKeysPlaceholder")} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="h-8 rounded-xl bg-background/50 pl-8 text-xs" />
             </div>
           )}
 
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onPress={() => fetchApiKeys(true)}
-            isDisabled={isLoading || isRefreshing}
-            aria-label={t("refreshAria")}
-            className="size-8 shrink-0 rounded-xl"
-          >
-            <IconRefresh
-              className={`size-3.5 ${isRefreshing ? "animate-spin text-primary" : ""}`}
-            />
+          <Button variant="outline" size="icon-sm" onPress={() => fetchApiKeys(true)} isDisabled={isLoading || isRefreshing} aria-label={t("refreshAria")} className="size-8 shrink-0 rounded-xl">
+            <IconRefresh className={`size-3.5 ${isRefreshing ? "animate-spin text-primary" : ""}`} />
           </Button>
 
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            onPress={() => setCreateDialogOpen(true)}
-            className="h-8 shrink-0 gap-1.5 rounded-xl px-3.5 text-xs"
-          >
+          <Button type="button" variant="default" size="sm" onPress={() => setCreateDialogOpen(true)} className="h-8 shrink-0 gap-1.5 rounded-xl px-3.5 text-xs">
             <IconPlus className="size-4" />
             <span>{t("createApiKey")}</span>
           </Button>
@@ -285,22 +240,14 @@ export function ApiKeysSettingsTab({
         {isLoading ? (
           <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/60 bg-muted/10 p-10">
             <Spinner className="size-6 text-primary" />
-            <p className="text-xs text-muted-foreground">
-              {t("loadingApiKeys")}
-            </p>
+            <p className="text-xs text-muted-foreground">{t("loadingApiKeys")}</p>
           </div>
         ) : error ? (
           /* Error State */
           <div className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 p-6 text-center">
             <IconAlertCircle className="size-6 text-destructive" />
             <p className="text-xs font-medium text-destructive">{error}</p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onPress={() => fetchApiKeys()}
-              className="mt-1 h-7 rounded-lg text-xs"
-            >
+            <Button type="button" variant="outline" size="sm" onPress={() => fetchApiKeys()} className="mt-1 h-7 rounded-lg text-xs">
               {t("retry")}
             </Button>
           </div>
@@ -311,20 +258,10 @@ export function ApiKeysSettingsTab({
               <IconShieldLock className="size-6" />
             </div>
             <div className="max-w-sm space-y-1">
-              <h4 className="text-sm font-semibold text-foreground">
-                {t("noApiKeysFound")}
-              </h4>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                {t("noApiKeysDesc")}
-              </p>
+              <h4 className="text-sm font-semibold text-foreground">{t("noApiKeysFound")}</h4>
+              <p className="text-xs leading-relaxed text-muted-foreground">{t("noApiKeysDesc")}</p>
             </div>
-            <Button
-              type="button"
-              variant="default"
-              size="sm"
-              onPress={() => setCreateDialogOpen(true)}
-              className="mt-1 h-8 gap-1.5 rounded-xl px-4 text-xs"
-            >
+            <Button type="button" variant="default" size="sm" onPress={() => setCreateDialogOpen(true)} className="mt-1 h-8 gap-1.5 rounded-xl px-4 text-xs">
               <IconPlus className="size-3.5" />
               <span>{t("createFirstKey")}</span>
             </Button>
@@ -332,16 +269,8 @@ export function ApiKeysSettingsTab({
         ) : filteredKeys.length === 0 ? (
           /* Search Empty State */
           <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/10 p-8 text-center">
-            <p className="text-xs text-muted-foreground">
-              {t("noKeysMatching", { query: searchQuery })}
-            </p>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onPress={() => setSearchQuery("")}
-              className="h-7 rounded-lg text-xs"
-            >
+            <p className="text-xs text-muted-foreground">{t("noKeysMatching", { query: searchQuery })}</p>
+            <Button type="button" variant="ghost" size="sm" onPress={() => setSearchQuery("")} className="h-7 rounded-lg text-xs">
               {t("clearSearch")}
             </Button>
           </div>
@@ -365,21 +294,10 @@ export function ApiKeysSettingsTab({
       </div>
 
       {/* Create Dialog */}
-      <CreateApiKeyDialog
-        isOpen={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
-        onCreate={handleCreateApiKey}
-        isCreating={isCreating}
-      />
+      <CreateApiKeyDialog isOpen={createDialogOpen} onOpenChange={setCreateDialogOpen} onCreate={handleCreateApiKey} isCreating={isCreating} />
 
       {/* Reveal Dialog (Shown after creation or regeneration) */}
-      <RevealApiKeyDialog
-        isOpen={revealDialogOpen}
-        onOpenChange={setRevealDialogOpen}
-        rawKey={revealedRawKey}
-        apiKey={revealedApiKey}
-        isRegenerated={isRevealedRegenerated}
-      />
+      <RevealApiKeyDialog isOpen={revealDialogOpen} onOpenChange={setRevealDialogOpen} rawKey={revealedRawKey} apiKey={revealedApiKey} isRegenerated={isRevealedRegenerated} />
     </div>
   )
 }

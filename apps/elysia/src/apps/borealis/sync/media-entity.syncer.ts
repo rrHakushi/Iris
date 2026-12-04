@@ -1,60 +1,28 @@
-import {
-  IGDB_STATUS,
-  TVDB_TYPE,
-  BOREALIS_SYNC,
-  TIME,
-  BOREALIS_MATH,
-} from "../constants"
+import { IGDB_STATUS, TVDB_TYPE, BOREALIS_SYNC, TIME, BOREALIS_MATH } from "../constants"
+import { API_URLS } from "../../../constants"
 import { prisma, normalizeMediaStatus } from "@NamelessLiberty/db"
 import type { RelationType } from "@NamelessLiberty/db"
-import {
-  anilistProvider,
-  tvdbProvider,
-  normalizeTvdbImageUrl,
-  igdbProvider,
-  googleBooksProvider,
-  deezerProvider,
-  animeMappingProvider,
-} from "../providers"
-import type {
-  AniListAnimePayload,
-  AniListMangaPayload,
-  AniListHeight,
-  TvdbCharacter,
-} from "../providers"
+import { anilistProvider, tvdbProvider, normalizeTvdbImageUrl, igdbProvider, googleBooksProvider, deezerProvider, animeMappingProvider } from "../providers"
+import type { AniListAnimePayload, AniListMangaPayload, AniListHeight, TvdbCharacter } from "../providers"
 import { BaseMediaSyncer } from "../_shared/base-syncer"
 import { resolveCharacterDescriptionLinks } from "../_shared/character-description.helper"
-import {
-  MediaPreviewSyncer,
-  mapAnimeFormat,
-  mapMangaFormat,
-  mapMovieStatus,
-  mapTvStatus,
-} from "./media-preview.syncer"
+import { MediaPreviewSyncer, mapAnimeFormat, mapMangaFormat, mapMovieStatus, mapTvStatus } from "./media-preview.syncer"
 import type { PreviewResult } from "./media-preview.syncer"
 import { MediaQueueManager } from "./media.queue"
 import type { MediaType } from "./media.queue"
 
-
 /**
  * Normalizes AniList's structured Height object, returning null if no values are present.
  */
-function normalizeAniListHeight(
-  height?: AniListHeight | null
-): AniListHeight | null {
+function normalizeAniListHeight(height?: AniListHeight | null): AniListHeight | null {
   if (!height || typeof height !== "object") return null
-  const cleanVal = (
-    v?: { metric?: number | null; imperial?: string | null } | null
-  ) => {
+  const cleanVal = (v?: { metric?: number | null; imperial?: string | null } | null) => {
     if (!v || ((v.metric === null || v.metric === undefined) && !v.imperial)) {
       return null
     }
     return {
       metric: typeof v.metric === "number" ? v.metric : null,
-      imperial:
-        typeof v.imperial === "string" && v.imperial.trim()
-          ? v.imperial.trim()
-          : null,
+      imperial: typeof v.imperial === "string" && v.imperial.trim() ? v.imperial.trim() : null,
     }
   }
   const initial = cleanVal(height.initial)
@@ -89,13 +57,8 @@ const IGDB_WEBSITE_LABELS: Record<number, { key: string; site: string }> = {
   19: { key: "bluesky", site: "Bluesky" },
 }
 
-function resolveIgdbWebsiteInfo(ws: {
-  url: string
-  category?: number
-  type?: number | { id: number; type?: string }
-}): { key: string; site: string } {
-  const typeId =
-    typeof ws.type === "number" ? ws.type : (ws.type?.id ?? ws.category)
+function resolveIgdbWebsiteInfo(ws: { url: string; category?: number; type?: number | { id: number; type?: string } }): { key: string; site: string } {
+  const typeId = typeof ws.type === "number" ? ws.type : (ws.type?.id ?? ws.category)
   if (typeof typeId === "number" && IGDB_WEBSITE_LABELS[typeId]) {
     return IGDB_WEBSITE_LABELS[typeId]!
   }
@@ -111,11 +74,7 @@ function resolveIgdbWebsiteInfo(ws: {
   }
 }
 
-function mapIgdbGameStatus(
-  igdbStatus?: number | null,
-  firstReleaseDate?: number | null,
-  nowUnix: number = Math.floor(Date.now() / TIME.MS_PER_SECOND)
-): "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "UNKNOWN" {
+function mapIgdbGameStatus(igdbStatus?: number | null, firstReleaseDate?: number | null, nowUnix: number = Math.floor(Date.now() / TIME.MS_PER_SECOND)): "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "UNKNOWN" {
   switch (igdbStatus) {
     case 0: // Released
     case IGDB_STATUS.OFFLINE: // Offline
@@ -170,9 +129,7 @@ type MediaImageBucketsInput = {
   mal?: Array<string | null | undefined>
 }
 
-function buildCategorizedImages(
-  buckets: MediaImageBucketsInput
-): Record<string, string[]> | undefined {
+function buildCategorizedImages(buckets: MediaImageBucketsInput): Record<string, string[]> | undefined {
   const seen = new Set<string>()
   const result: Record<string, string[]> = {}
 
@@ -193,23 +150,14 @@ function buildCategorizedImages(
   return Object.keys(result).length > 0 ? result : undefined
 }
 
-async function fetchJikanPictures(
-  type: "anime" | "manga",
-  malId?: number | null
-): Promise<string[]> {
+async function fetchJikanPictures(type: "anime" | "manga", malId?: number | null): Promise<string[]> {
   if (!malId || malId <= 0) return []
   try {
     const controller = new AbortController()
-    const timeout = setTimeout(
-      () => controller.abort(),
-      BOREALIS_SYNC.EXTERNAL_IMAGE_TIMEOUT_MS
-    )
-    const res = await fetch(
-      `https://api.jikan.moe/v4/${type}/${malId}/pictures`,
-      {
-        signal: controller.signal,
-      }
-    )
+    const timeout = setTimeout(() => controller.abort(), BOREALIS_SYNC.EXTERNAL_IMAGE_TIMEOUT_MS)
+    const res = await fetch(`${API_URLS.jikan}/${type}/${malId}/pictures`, {
+      signal: controller.signal,
+    })
     clearTimeout(timeout)
     if (!res.ok) return []
     const json = (await res.json()) as {
@@ -220,11 +168,7 @@ async function fetchJikanPictures(
     }
     const urls: string[] = []
     for (const pic of json?.data ?? []) {
-      const candidate =
-        pic?.jpg?.large_image_url ||
-        pic?.webp?.large_image_url ||
-        pic?.jpg?.image_url ||
-        pic?.webp?.image_url
+      const candidate = pic?.jpg?.large_image_url || pic?.webp?.large_image_url || pic?.jpg?.image_url || pic?.webp?.image_url
       const clean = sanitizeImageUrl(candidate)
       if (clean && !urls.includes(clean)) {
         urls.push(clean)
@@ -282,9 +226,7 @@ export function mapRelationType(rawType: string): RelationType {
 }
 
 export class MediaEntitySyncer extends BaseMediaSyncer {
-  private static async upsertGenres(
-    genreNames?: string[]
-  ): Promise<Array<{ id: number }>> {
+  private static async upsertGenres(genreNames?: string[]): Promise<Array<{ id: number }>> {
     if (!genreNames || genreNames.length === 0) return []
     const results: Array<{ id: number }> = []
     for (const name of genreNames) {
@@ -296,9 +238,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-+|-+$/g, "") || "genre"
       try {
-        let genre = await prisma.orm.public.Genre.where({ name: clean })
-          .select("id")
-          .first()
+        let genre = await prisma.orm.public.Genre.where({ name: clean }).select("id").first()
         if (!genre) {
           genre = await prisma.orm.public.Genre.create({ name: clean, slug })
         }
@@ -328,29 +268,19 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     const seen = new Set<string>()
 
     for (const item of tags) {
-      const rawName =
-        typeof item === "string" ? item : item.name || item.tag || item.tagName
+      const rawName = typeof item === "string" ? item : item.name || item.tag || item.tagName
       const name = rawName?.trim()
       if (!name || !isNaN(Number(name))) continue
       const key = name.toLowerCase()
       if (seen.has(key)) continue
       seen.add(key)
 
-      const slug =
-        key.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "tag"
-      const category =
-        typeof item === "object"
-          ? item.category?.trim() || item.tagName?.trim()
-          : undefined
-      const description =
-        typeof item === "object"
-          ? item.description?.trim() || item.helpText?.trim()
-          : undefined
+      const slug = key.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "tag"
+      const category = typeof item === "object" ? item.category?.trim() || item.tagName?.trim() : undefined
+      const description = typeof item === "object" ? item.description?.trim() || item.helpText?.trim() : undefined
 
       try {
-        let tag = await prisma.orm.public.Tag.where({ name })
-          .select("id")
-          .first()
+        let tag = await prisma.orm.public.Tag.where({ name }).select("id").first()
         if (!tag) {
           tag = await prisma.orm.public.Tag.create({
             name,
@@ -362,9 +292,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         results.push({ id: tag.id })
       } catch {
         try {
-          const fallback = await prisma.orm.public.Tag.where({ name })
-            .select("id")
-            .first()
+          const fallback = await prisma.orm.public.Tag.where({ name }).select("id").first()
           if (fallback) results.push({ id: fallback.id })
         } catch {
           /* ignored */
@@ -374,13 +302,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     return results
   }
 
-  private static async upsertStudio(data: {
-    name: string
-    anilistId?: number
-    tvDBId?: number
-    isAnimationStudio?: boolean
-    siteUrl?: string
-  }): Promise<{ id: number }> {
+  private static async upsertStudio(data: { name: string; anilistId?: number; tvDBId?: number; isAnimationStudio?: boolean; siteUrl?: string }): Promise<{ id: number }> {
     const cleanName = data.name.trim()
     try {
       if (data.tvDBId) {
@@ -414,20 +336,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         siteUrl: data.siteUrl || null,
       })
     } catch {
-      const fallback = await prisma.orm.public.Studio.where({ name: cleanName })
-        .select("id")
-        .first()
+      const fallback = await prisma.orm.public.Studio.where({ name: cleanName }).select("id").first()
       if (fallback) return fallback
       throw new Error(`Failed to upsert studio "${cleanName}"`)
     }
   }
 
-  private static async linkMediaStudio(
-    mediaType: "ANIME" | "MOVIE" | "TV" | "GAME" | "BOOK",
-    mediaId: number,
-    studioId: number,
-    isMain = false
-  ): Promise<void> {
+  private static async linkMediaStudio(mediaType: "ANIME" | "MOVIE" | "TV" | "GAME" | "BOOK", mediaId: number, studioId: number, isMain = false): Promise<void> {
     try {
       const existing = await prisma.orm.public.MediaStudio.where({
         mediaType,
@@ -459,11 +374,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     if (!c.personName && !c.peopleId) return null
     const pName = (c.personName || "Unknown Person").trim()
     const pImg = sanitizeImageUrl(normalizeTvdbImageUrl(c.personImgURL))
-    let personRecord = c.peopleId
-      ? await prisma.orm.public.Person.where({ tvDBId: c.peopleId })
-          .select("id", "image")
-          .first()
-      : null
+    let personRecord = c.peopleId ? await prisma.orm.public.Person.where({ tvDBId: c.peopleId }).select("id", "image").first() : null
     if (!personRecord) {
       personRecord = await prisma.orm.public.Person.where({
         namePrimary: pName,
@@ -493,11 +404,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     if (!c.name) return null
     const cName = c.name.trim()
     const cImg = sanitizeImageUrl(normalizeTvdbImageUrl(c.image))
-    let charRecord = c.id
-      ? await prisma.orm.public.Character.where({ tvDBId: c.id })
-          .select("id", "image")
-          .first()
-      : null
+    let charRecord = c.id ? await prisma.orm.public.Character.where({ tvDBId: c.id }).select("id", "image").first() : null
     if (!charRecord) {
       charRecord = await prisma.orm.public.Character.where({
         namePrimary: cName,
@@ -523,38 +430,21 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     return charRecord
   }
 
-  private static mapTvdbStaffRole(
-    c: TvdbCharacter,
-    isActor: boolean
-  ): Parameters<typeof prisma.orm.public.MediaStaff.create>[0]["role"] {
-    const rawRole = (
-      c.typeName ||
-      c.peopleType ||
-      (isActor ? "CAST" : "OTHER")
-    ).toUpperCase()
+  private static mapTvdbStaffRole(c: TvdbCharacter, isActor: boolean): Parameters<typeof prisma.orm.public.MediaStaff.create>[0]["role"] {
+    const rawRole = (c.typeName || c.peopleType || (isActor ? "CAST" : "OTHER")).toUpperCase()
     if (rawRole.includes("DIRECTOR")) return "DIRECTOR"
-    if (rawRole.includes("WRITER") || rawRole.includes("SCRIPT"))
-      return "SCRIPT"
+    if (rawRole.includes("WRITER") || rawRole.includes("SCRIPT")) return "SCRIPT"
     if (rawRole.includes("PRODUCER")) {
       return rawRole.includes("EXEC") ? "EXECUTIVE_PRODUCER" : "PRODUCER"
     }
-    if (rawRole.includes("MUSIC") || rawRole.includes("COMPOSER"))
-      return "COMPOSER"
+    if (rawRole.includes("MUSIC") || rawRole.includes("COMPOSER")) return "COMPOSER"
     if (rawRole.includes("ACTOR") || rawRole.includes("CAST")) return "CAST"
     if (rawRole.includes("AUTHOR")) return "AUTHOR"
-    if (rawRole.includes("ART") || rawRole.includes("ILLUSTRAT"))
-      return "ILLUSTRATOR"
+    if (rawRole.includes("ART") || rawRole.includes("ILLUSTRAT")) return "ILLUSTRATOR"
     return "OTHER"
   }
 
-  private static async upsertTvdbMediaCastOrStaff(
-    mediaType: "MOVIE" | "TV",
-    mediaId: number,
-    c: TvdbCharacter,
-    isActor: boolean,
-    personRecord: { id: number } | null,
-    charRecord: { id: number } | null
-  ): Promise<void> {
+  private static async upsertTvdbMediaCastOrStaff(mediaType: "MOVIE" | "TV", mediaId: number, c: TvdbCharacter, isActor: boolean, personRecord: { id: number } | null, charRecord: { id: number } | null): Promise<void> {
     if (isActor && charRecord) {
       const role = c.isFeatured ? "MAIN" : "SUPPORTING"
       const existingMC = await prisma.orm.public.MediaCharacter.where({
@@ -614,11 +504,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   }
 
-  private static async syncTvdbCharactersAndStaff(
-    mediaType: "MOVIE" | "TV",
-    mediaId: number,
-    characters?: TvdbCharacter[]
-  ): Promise<void> {
+  private static async syncTvdbCharactersAndStaff(mediaType: "MOVIE" | "TV", mediaId: number, characters?: TvdbCharacter[]): Promise<void> {
     if (!characters || !Array.isArray(characters) || characters.length === 0) {
       return
     }
@@ -628,24 +514,10 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       if (seenCast.has(key)) continue
       seenCast.add(key)
 
-      const isActor =
-        !c.peopleType ||
-        c.peopleType.toLowerCase() === "actor" ||
-        c.type === TVDB_TYPE.ARTWORK_BACKGROUND ||
-        (Boolean(c.typeName) && c.typeName!.toLowerCase() === "actor")
+      const isActor = !c.peopleType || c.peopleType.toLowerCase() === "actor" || c.type === TVDB_TYPE.ARTWORK_BACKGROUND || (Boolean(c.typeName) && c.typeName!.toLowerCase() === "actor")
 
-      const [personRecord, charRecord] = await Promise.all([
-        this.upsertTvdbPerson(c),
-        isActor ? this.upsertTvdbCharacter(c) : Promise.resolve(null),
-      ])
-      await this.upsertTvdbMediaCastOrStaff(
-        mediaType,
-        mediaId,
-        c,
-        isActor,
-        personRecord,
-        charRecord
-      )
+      const [personRecord, charRecord] = await Promise.all([this.upsertTvdbPerson(c), isActor ? this.upsertTvdbCharacter(c) : Promise.resolve(null)])
+      await this.upsertTvdbMediaCastOrStaff(mediaType, mediaId, c, isActor, personRecord, charRecord)
     }
   }
 
@@ -665,36 +537,22 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       relationType?: string | null
     }
   ): Promise<void> {
-    const rawTitle =
-      edge.node?.title?.userPreferred ||
-      edge.node?.title?.english ||
-      edge.node?.title?.romaji ||
-      ""
+    const rawTitle = edge.node?.title?.userPreferred || edge.node?.title?.english || edge.node?.title?.romaji || ""
     const musicTitle = rawTitle.trim()
     if (!musicTitle) return
 
     try {
-      console.info(
-        `${"🎵 [Music Relation]"}: Discovered music relation "${musicTitle}" for ${sourceType} #${sourceId}; querying Deezer...`
-      )
+      console.info(`${"🎵 [Music Relation]"}: Discovered music relation "${musicTitle}" for ${sourceType} #${sourceId}; querying Deezer...`)
 
-      const tracks = await deezerProvider
-        .searchTracks(musicTitle, BOREALIS_SYNC.DEEZER_CASCADE_LIMIT)
-        .catch(() => [])
+      const tracks = await deezerProvider.searchTracks(musicTitle, BOREALIS_SYNC.DEEZER_CASCADE_LIMIT).catch(() => [])
       let musicStub: PreviewResult | null = null
 
       if (tracks && tracks.length > 0 && tracks[0]) {
-        musicStub = await MediaPreviewSyncer.upsertMusicTrackSearchPreview(
-          tracks[0]
-        )
+        musicStub = await MediaPreviewSyncer.upsertMusicTrackSearchPreview(tracks[0])
       } else {
-        const albums = await deezerProvider
-          .searchAlbums(musicTitle, BOREALIS_SYNC.DEEZER_CASCADE_LIMIT)
-          .catch(() => [])
+        const albums = await deezerProvider.searchAlbums(musicTitle, BOREALIS_SYNC.DEEZER_CASCADE_LIMIT).catch(() => [])
         if (albums && albums.length > 0 && albums[0]) {
-          musicStub = await MediaPreviewSyncer.upsertMusicAlbumSearchPreview(
-            albums[0]
-          )
+          musicStub = await MediaPreviewSyncer.upsertMusicAlbumSearchPreview(albums[0])
         }
       }
 
@@ -728,30 +586,18 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           console.warn("Background operation failed:", err)
         })
 
-        console.info(
-          `${"✅ [Music Relation Synced]"}: Linked Deezer Music #${musicStub.id} ("${musicStub.titlePrimary}") to ${sourceType} #${sourceId}`
-        )
+        console.info(`${"✅ [Music Relation Synced]"}: Linked Deezer Music #${musicStub.id} ("${musicStub.titlePrimary}") to ${sourceType} #${sourceId}`)
       } else {
-        console.info(
-          `${"⏩ [Music Relation Skipped]"}: No matching Deezer track/album found for "${musicTitle}"`
-        )
+        console.info(`${"⏩ [Music Relation Skipped]"}: No matching Deezer track/album found for "${musicTitle}"`)
       }
     } catch (err) {
-      console.warn(
-        `${"⚠️ [Music Relation Error]"}: Failed to resolve music relation "${musicTitle}": ${err instanceof Error ? err.message : err}`
-      )
+      console.warn(`${"⚠️ [Music Relation Error]"}: Failed to resolve music relation "${musicTitle}": ${err instanceof Error ? err.message : err}`)
     }
   }
 
-  private static async upsertAniListCharacter(
-    node: NonNullable<
-      NonNullable<AniListAnimePayload["characters"]>["edges"]
-    >[number]["node"]
-  ) {
+  private static async upsertAniListCharacter(node: NonNullable<NonNullable<AniListAnimePayload["characters"]>["edges"]>[number]["node"]) {
     const anilistCharId = node.id
-    const charImage = sanitizeImageUrl(
-      node.image?.large || node.image?.medium || null
-    )
+    const charImage = sanitizeImageUrl(node.image?.large || node.image?.medium || null)
     const charHeight = normalizeAniListHeight(node.height)
     const char = await prisma.orm.public.Character.where({
       anilistId: anilistCharId,
@@ -770,9 +616,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         description: node.description || null,
         gender: node.gender || null,
         age: node.age || null,
-        height: charHeight as Parameters<
-          typeof prisma.orm.public.Character.create
-        >[0]["height"],
+        height: charHeight as Parameters<typeof prisma.orm.public.Character.create>[0]["height"],
         favorites: node.favourites || 0,
       })
     }
@@ -785,9 +629,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         ...(node.age ? { age: node.age } : {}),
         ...(charHeight
           ? {
-              height: charHeight as Parameters<
-                typeof prisma.orm.public.Character.create
-              >[0]["height"],
+              height: charHeight as Parameters<typeof prisma.orm.public.Character.create>[0]["height"],
             }
           : {}),
       })
@@ -804,13 +646,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     height?: Parameters<typeof normalizeAniListHeight>[0]
   }) {
     if (!va?.name?.full) return null
-    const vaImage = sanitizeImageUrl(
-      va.image?.large || va.image?.medium || null
-    )
+    const vaImage = sanitizeImageUrl(va.image?.large || va.image?.medium || null)
     const vaHeight = normalizeAniListHeight(va.height)
-    const person = await prisma.orm.public.Person.where({ anilistId: va.id })
-      .select("id", "image")
-      .first()
+    const person = await prisma.orm.public.Person.where({ anilistId: va.id }).select("id", "image").first()
 
     if (!person) {
       return await prisma.orm.public.Person.create({
@@ -819,9 +657,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         nameNative: va.name.native || null,
         nameAlternative: [],
         image: vaImage,
-        height: vaHeight as Parameters<
-          typeof prisma.orm.public.Person.create
-        >[0]["height"],
+        height: vaHeight as Parameters<typeof prisma.orm.public.Person.create>[0]["height"],
         language: va.languageV2 || null,
         primaryOccupations: [],
         yearsActive: [],
@@ -834,9 +670,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           ...(!person.image && vaImage ? { image: vaImage } : {}),
           ...(vaHeight
             ? {
-                height: vaHeight as Parameters<
-                  typeof prisma.orm.public.Person.create
-                >[0]["height"],
+                height: vaHeight as Parameters<typeof prisma.orm.public.Person.create>[0]["height"],
               }
             : {}),
         })
@@ -846,13 +680,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     return person
   }
 
-  private static async linkAniListMediaCharacter(
-    mediaType: "ANIME" | "MANGA",
-    mediaId: number,
-    characterId: number,
-    actorId: number | null,
-    role: "MAIN" | "SUPPORTING" | "BACKGROUND"
-  ): Promise<void> {
+  private static async linkAniListMediaCharacter(mediaType: "ANIME" | "MANGA", mediaId: number, characterId: number, actorId: number | null, role: "MAIN" | "SUPPORTING" | "BACKGROUND"): Promise<void> {
     const existingMC = await prisma.orm.public.MediaCharacter.where({
       mediaType,
       mediaId,
@@ -881,11 +709,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   }
 
-  private static async syncMediaCharacters(
-    mediaType: "ANIME" | "MANGA",
-    mediaId: number,
-    characters?: AniListAnimePayload["characters"]
-  ): Promise<void> {
+  private static async syncMediaCharacters(mediaType: "ANIME" | "MANGA", mediaId: number, characters?: AniListAnimePayload["characters"]): Promise<void> {
     if (!characters?.edges || !Array.isArray(characters.edges)) return
 
     const syncedCharacterIds: number[] = []
@@ -899,78 +723,42 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         syncedCharacterIds.push(char.id)
         if (anilistCharId) knownAnilistToLocal.set(anilistCharId, char.id)
 
-        const role =
-          edge.role === "MAIN"
-            ? "MAIN"
-            : edge.role === "SUPPORTING"
-              ? "SUPPORTING"
-              : "BACKGROUND"
+        const role = edge.role === "MAIN" ? "MAIN" : edge.role === "SUPPORTING" ? "SUPPORTING" : "BACKGROUND"
 
         const voiceActors = (
           edge as {
-            voiceActors?: Array<
-              Parameters<typeof MediaEntitySyncer.upsertAniListVoiceActor>[0]
-            >
+            voiceActors?: Array<Parameters<typeof MediaEntitySyncer.upsertAniListVoiceActor>[0]>
           }
         ).voiceActors
 
-        if (
-          voiceActors &&
-          Array.isArray(voiceActors) &&
-          voiceActors.length > 0
-        ) {
+        if (voiceActors && Array.isArray(voiceActors) && voiceActors.length > 0) {
           for (const va of voiceActors) {
             const person = await this.upsertAniListVoiceActor(va)
             if (!person) continue
-            await this.linkAniListMediaCharacter(
-              mediaType,
-              mediaId,
-              char.id,
-              person.id,
-              role
-            )
+            await this.linkAniListMediaCharacter(mediaType, mediaId, char.id, person.id, role)
           }
         } else {
-          await this.linkAniListMediaCharacter(
-            mediaType,
-            mediaId,
-            char.id,
-            null,
-            role
-          )
+          await this.linkAniListMediaCharacter(mediaType, mediaId, char.id, null, role)
         }
       } catch (err) {
-        console.warn(
-          `Failed to sync character for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`
-        )
+        console.warn(`Failed to sync character for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`)
       }
     }
 
     if (syncedCharacterIds.length > 0) {
-      await resolveCharacterDescriptionLinks(
-        syncedCharacterIds,
-        knownAnilistToLocal
-      ).catch((err) => {
-        console.warn(
-          `Failed to resolve character description links for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`
-        )
+      await resolveCharacterDescriptionLinks(syncedCharacterIds, knownAnilistToLocal).catch((err) => {
+        console.warn(`Failed to resolve character description links for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`)
       })
     }
   }
 
-  private static async syncMediaStaff(
-    mediaType: "ANIME" | "MANGA",
-    mediaId: number,
-    staff?: AniListAnimePayload["staff"]
-  ): Promise<void> {
+  private static async syncMediaStaff(mediaType: "ANIME" | "MANGA", mediaId: number, staff?: AniListAnimePayload["staff"]): Promise<void> {
     if (!staff?.edges || !Array.isArray(staff.edges)) return
 
     for (const edge of staff.edges) {
       if (!edge?.node?.name?.full) continue
       const anilistPersonId = edge.node.id
-      const staffImage = sanitizeImageUrl(
-        edge.node.image?.large || edge.node.image?.medium || null
-      )
+      const staffImage = sanitizeImageUrl(edge.node.image?.large || edge.node.image?.medium || null)
 
       try {
         let person = await prisma.orm.public.Person.where({
@@ -989,9 +777,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             nameAlternative: edge.node.name.alternative || [],
             image: staffImage,
             description: edge.node.description || null,
-            height: staffHeight as Parameters<
-              typeof prisma.orm.public.Person.create
-            >[0]["height"],
+            height: staffHeight as Parameters<typeof prisma.orm.public.Person.create>[0]["height"],
             primaryOccupations: edge.node.primaryOccupations || [],
             yearsActive: [],
           })
@@ -999,14 +785,10 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           await prisma.orm.public.Person.where({ id: person.id })
             .update({
               ...(!person.image && staffImage ? { image: staffImage } : {}),
-              ...(edge.node.description
-                ? { description: edge.node.description }
-                : {}),
+              ...(edge.node.description ? { description: edge.node.description } : {}),
               ...(staffHeight
                 ? {
-                    height: staffHeight as Parameters<
-                      typeof prisma.orm.public.Person.create
-                    >[0]["height"],
+                    height: staffHeight as Parameters<typeof prisma.orm.public.Person.create>[0]["height"],
                   }
                 : {}),
             })
@@ -1046,9 +828,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           })
         }
       } catch (err) {
-        console.warn(
-          `Failed to sync staff member for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`
-        )
+        console.warn(`Failed to sync staff member for ${mediaType} #${mediaId}: ${err instanceof Error ? err.message : err}`)
       }
     }
   }
@@ -1057,10 +837,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
    * Fully synchronizes an Anime entity from AniList, discovers connected relations,
    * creates local preview stubs, and establishes MediaRelation edges.
    */
-  private static buildAnimeSources(
-    alData: AniListAnimePayload,
-    mappedIds: Awaited<ReturnType<typeof animeMappingProvider.lookup>>
-  ): Record<string, unknown> {
+  private static buildAnimeSources(alData: AniListAnimePayload, mappedIds: Awaited<ReturnType<typeof animeMappingProvider.lookup>>): Record<string, unknown> {
     const sources: Record<string, unknown> = {
       anilist: {
         id: alData.id,
@@ -1112,16 +889,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     return sources
   }
 
-  private static buildAnimeImages(
-    alData: AniListAnimePayload,
-    tvdbImages: string[],
-    malPictures: string[]
-  ) {
-    const animeCover = sanitizeImageUrl(
-      alData.coverImage?.extraLarge ||
-        alData.coverImage?.large ||
-        alData.coverImage?.medium
-    )
+  private static buildAnimeImages(alData: AniListAnimePayload, tvdbImages: string[], malPictures: string[]) {
+    const animeCover = sanitizeImageUrl(alData.coverImage?.extraLarge || alData.coverImage?.large || alData.coverImage?.medium)
     const animeBanner = sanitizeImageUrl(alData.bannerImage)
     const animeCharImages: string[] = []
     const animePeopleImages: string[] = []
@@ -1149,9 +918,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       animeImages: buildCategorizedImages({
         posters: [animeCover],
         banners: [animeBanner],
-        screencaps: [
-          (alData.trailer as { thumbnail?: string } | null)?.thumbnail,
-        ],
+        screencaps: [(alData.trailer as { thumbnail?: string } | null)?.thumbnail],
         thetvdb: tvdbImages,
         mal: malPictures,
         characters: animeCharImages,
@@ -1160,25 +927,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   }
 
-  private static async ensureAniListRelationTarget(
-    targetType: MediaType,
-    targetExternalId: number,
-    node: NonNullable<
-      NonNullable<
-        NonNullable<AniListAnimePayload["relations"]>["edges"]
-      >[number]["node"]
-    >
-  ): Promise<number> {
-    const targetTitle =
-      node.title?.english ||
-      node.title?.userPreferred ||
-      node.title?.romaji ||
-      `${targetType === "ANIME" ? "Anime" : "Manga"} #${targetExternalId}`
-    const cover =
-      node.coverImage?.extraLarge ||
-      node.coverImage?.large ||
-      node.coverImage?.medium ||
-      null
+  private static async ensureAniListRelationTarget(targetType: MediaType, targetExternalId: number, node: NonNullable<NonNullable<NonNullable<AniListAnimePayload["relations"]>["edges"]>[number]["node"]>): Promise<number> {
+    const targetTitle = node.title?.english || node.title?.userPreferred || node.title?.romaji || `${targetType === "ANIME" ? "Anime" : "Manga"} #${targetExternalId}`
+    const cover = node.coverImage?.extraLarge || node.coverImage?.large || node.coverImage?.medium || null
 
     if (targetType === "ANIME") {
       let targetAnime = await prisma.orm.public.Anime.where({
@@ -1219,19 +970,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     return targetManga.id
   }
 
-  private static async syncAniListRelations(
-    sourceType: "ANIME" | "MANGA",
-    sourceId: number,
-    sourceExternalId: number,
-    edges?: NonNullable<AniListAnimePayload["relations"]>["edges"]
-  ): Promise<DiscoveredRelation[]> {
+  private static async syncAniListRelations(sourceType: "ANIME" | "MANGA", sourceId: number, sourceExternalId: number, edges?: NonNullable<AniListAnimePayload["relations"]>["edges"]): Promise<DiscoveredRelation[]> {
     const discoveredRelations: DiscoveredRelation[] = []
     if (!edges || !Array.isArray(edges)) return discoveredRelations
 
     for (const edge of edges) {
       if (!edge?.node) continue
-      const isMusic =
-        edge.node.format === "MUSIC" || (edge.node.type as string) === "MUSIC"
+      const isMusic = edge.node.format === "MUSIC" || (edge.node.type as string) === "MUSIC"
       if (isMusic) {
         await this.handleMusicRelation(sourceType, sourceId, edge)
         continue
@@ -1242,16 +987,11 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       const relType = mapRelationType(rawRelType)
       if (relType === "UNKNOWN") continue
 
-      const targetType: MediaType =
-        edge.node.type === "MANGA" ? "MANGA" : "ANIME"
+      const targetType: MediaType = edge.node.type === "MANGA" ? "MANGA" : "ANIME"
       const targetExternalId = edge.node.id
       if (!targetExternalId) continue
 
-      const localTargetId = await this.ensureAniListRelationTarget(
-        targetType,
-        targetExternalId,
-        edge.node
-      )
+      const localTargetId = await this.ensureAniListRelationTarget(targetType, targetExternalId, edge.node)
       const existingRel = await prisma.orm.public.MediaRelation.where({
         sourceType,
         sourceId,
@@ -1284,11 +1024,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     return discoveredRelations
   }
 
-  private static async syncAnimeTaxonomiesAndStudios(
-    animeId: number,
-    alData: AniListAnimePayload,
-    genreRecords: Array<{ id: number }>
-  ): Promise<void> {
+  private static async syncAnimeTaxonomiesAndStudios(animeId: number, alData: AniListAnimePayload, genreRecords: Array<{ id: number }>): Promise<void> {
     if (genreRecords.length > 0) {
       try {
         await prisma.orm.public.AnimeGenre.where({ animeId }).deleteAll()
@@ -1340,12 +1076,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             isAnimationStudio: edge.node.isAnimationStudio,
             siteUrl: edge.node.siteUrl,
           })
-          await this.linkMediaStudio(
-            "ANIME",
-            animeId,
-            studio.id,
-            Boolean(edge.isMain)
-          )
+          await this.linkMediaStudio("ANIME", animeId, studio.id, Boolean(edge.isMain))
         } catch (err) {
           console.warn("Failed to link anime studio:", err)
         }
@@ -1365,11 +1096,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     nowUnix: number
   ) {
     await prisma.orm.public.Anime.where({ id: animeId }).update({
-      titlePrimary:
-        alData.title.english ||
-        alData.title.userPreferred ||
-        alData.title.romaji ||
-        undefined,
+      titlePrimary: alData.title.english || alData.title.userPreferred || alData.title.romaji || undefined,
       titleSecondary: alData.title.romaji || alData.title.english || undefined,
       titleNative: alData.title.native || undefined,
       description: alData.description || undefined,
@@ -1380,14 +1107,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       alPopularity: alData.popularity || undefined,
       alFavorites: alData.favourites || undefined,
       seasonYear: alData.seasonYear || undefined,
-      seasonSeason:
-        (alData.season as Parameters<
-          typeof prisma.orm.public.Anime.create
-        >[0]["seasonSeason"]) || undefined,
-      format:
-        (alData.format as Parameters<
-          typeof prisma.orm.public.Anime.create
-        >[0]["format"]) || undefined,
+      seasonSeason: (alData.season as Parameters<typeof prisma.orm.public.Anime.create>[0]["seasonSeason"]) || undefined,
+      format: (alData.format as Parameters<typeof prisma.orm.public.Anime.create>[0]["format"]) || undefined,
       status: alData.status ? normalizeMediaStatus(alData.status) : undefined,
       startDateYear: alData.startDate?.year || undefined,
       startDateMonth: alData.startDate?.month || undefined,
@@ -1396,138 +1117,76 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       endDateMonth: alData.endDate?.month || undefined,
       endDateDay: alData.endDate?.day || undefined,
       countryOfOrigin: alData.countryOfOrigin || undefined,
-      synonyms:
-        alData.synonyms && alData.synonyms.length > 0
-          ? alData.synonyms
-          : undefined,
+      synonyms: alData.synonyms && alData.synonyms.length > 0 ? alData.synonyms : undefined,
       trailers: alData.trailer ? [alData.trailer] : undefined,
       malId: alData.idMal || undefined,
       tvDBId: mappedIds?.tvdbId || undefined,
       aniDBId: mappedIds?.anidbId || undefined,
       bangumiId: mappedIds?.bangumiId || undefined,
       kitsuId: mappedIds?.kitsuId || undefined,
-      sources: sources as Parameters<
-        typeof prisma.orm.public.Anime.create
-      >[0]["sources"],
-      images: animeImages as Parameters<
-        typeof prisma.orm.public.Anime.create
-      >[0]["images"],
+      sources: sources as Parameters<typeof prisma.orm.public.Anime.create>[0]["sources"],
+      images: animeImages as Parameters<typeof prisma.orm.public.Anime.create>[0]["images"],
       alUpdatedAt: nowUnix,
       updatedAt: now,
     })
   }
 
-  static async syncAnime(
-    animeId: number,
-    externalId?: number | string | null
-  ): Promise<EntitySyncResult> {
+  static async syncAnime(animeId: number, externalId?: number | string | null): Promise<EntitySyncResult> {
     try {
       let anilistId: number | null = externalId ? Number(externalId) : null
       if (!anilistId) {
-        const record = await prisma.orm.public.Anime.where({ id: animeId })
-          .select("anilistId")
-          .first()
+        const record = await prisma.orm.public.Anime.where({ id: animeId }).select("anilistId").first()
         anilistId = record?.anilistId ?? null
       }
 
       if (!anilistId) {
-        console.warn(
-          `${"⚠️ [Missing ID]"}: Cannot sync Anime #${animeId}: missing AniList ID`
-        )
+        console.warn(`${"⚠️ [Missing ID]"}: Cannot sync Anime #${animeId}: missing AniList ID`)
         return { synced: false, discoveredRelations: [] }
       }
 
-      console.info(
-        `${"📡 [1/2]"} Querying AniList GraphQL API for Anime #${anilistId} (Local #${animeId})...`
-      )
+      console.info(`${"📡 [1/2]"} Querying AniList GraphQL API for Anime #${anilistId} (Local #${animeId})...`)
       const alData = await anilistProvider.fetchAnime(anilistId)
       if (!alData) {
-        console.warn(
-          `${"⚠️ [AniList Empty]"}: No anime data returned for AniList #${anilistId}`
-        )
+        console.warn(`${"⚠️ [AniList Empty]"}: No anime data returned for AniList #${anilistId}`)
         return { synced: false, discoveredRelations: [] }
       }
 
-      const displayTitle =
-        alData.title.userPreferred ||
-        alData.title.english ||
-        alData.title.romaji ||
-        "Unknown"
+      const displayTitle = alData.title.userPreferred || alData.title.english || alData.title.romaji || "Unknown"
       const genreRecords = await this.upsertGenres(alData.genres)
-      console.info(
-        `${"📥 [1/2]"} AniList received: "${displayTitle}" (episodes=${alData.episodes || "N/A"}, duration=${alData.duration || "N/A"}m, genres=${genreRecords.length})`
-      )
+      console.info(`${"📥 [1/2]"} AniList received: "${displayTitle}" (episodes=${alData.episodes || "N/A"}, duration=${alData.duration || "N/A"}m, genres=${genreRecords.length})`)
 
-      const mappedIds = await animeMappingProvider
-        .lookup({ anilistId, malId: alData.idMal || undefined })
-        .catch(
-          () => ({}) as Awaited<ReturnType<typeof animeMappingProvider.lookup>>
-        )
+      const mappedIds = await animeMappingProvider.lookup({ anilistId, malId: alData.idMal || undefined }).catch(() => ({}) as Awaited<ReturnType<typeof animeMappingProvider.lookup>>)
       const sources = this.buildAnimeSources(alData, mappedIds)
 
       let tvdbImages: string[] = []
       if (mappedIds?.tvdbId) {
-        tvdbImages = await tvdbProvider
-          .fetchTvSeriesArtworks(mappedIds.tvdbId)
-          .catch(() => [])
+        tvdbImages = await tvdbProvider.fetchTvSeriesArtworks(mappedIds.tvdbId).catch(() => [])
       }
       const malPictures = await fetchJikanPictures("anime", alData.idMal)
-      const { animeCover, animeBanner, animeImages } = this.buildAnimeImages(
-        alData,
-        tvdbImages,
-        malPictures
-      )
+      const { animeCover, animeBanner, animeImages } = this.buildAnimeImages(alData, tvdbImages, malPictures)
 
       const now = new Date()
       const nowUnix = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
 
-      console.info(
-        `${"💾 [2/2]"} Upserting Anime #${animeId} record to database...`
-      )
-      await this.persistAnimeRecord(
-        animeId,
-        alData,
-        mappedIds,
-        sources,
-        animeCover,
-        animeBanner,
-        animeImages,
-        now,
-        nowUnix
-      )
+      console.info(`${"💾 [2/2]"} Upserting Anime #${animeId} record to database...`)
+      await this.persistAnimeRecord(animeId, alData, mappedIds, sources, animeCover, animeBanner, animeImages, now, nowUnix)
 
       await this.syncAnimeTaxonomiesAndStudios(animeId, alData, genreRecords)
       await this.syncMediaCharacters("ANIME", animeId, alData.characters)
       await this.syncMediaStaff("ANIME", animeId, alData.staff)
 
-      const discoveredRelations = await this.syncAniListRelations(
-        "ANIME",
-        animeId,
-        anilistId,
-        alData.relations?.edges
-      )
+      const discoveredRelations = await this.syncAniListRelations("ANIME", animeId, anilistId, alData.relations?.edges)
 
-      console.info(
-        `${"✅ [Sync Complete]"} Successfully synced Anime #${animeId} ("${displayTitle}") with ${discoveredRelations.length} relations`
-      )
+      console.info(`${"✅ [Sync Complete]"} Successfully synced Anime #${animeId} ("${displayTitle}") with ${discoveredRelations.length} relations`)
       return { synced: true, discoveredRelations }
     } catch (err) {
-      console.error(
-        `${"❌ [Sync Error]"}: Failed to sync Anime #${animeId}: ${err instanceof Error ? err.message : err}`
-      )
+      console.error(`${"❌ [Sync Error]"}: Failed to sync Anime #${animeId}: ${err instanceof Error ? err.message : err}`)
       return { synced: false, discoveredRelations: [] }
     }
   }
 
-  private static buildMangaImages(
-    alData: AniListMangaPayload,
-    malPictures: string[]
-  ) {
-    const mangaCover = sanitizeImageUrl(
-      alData.coverImage?.extraLarge ||
-        alData.coverImage?.large ||
-        alData.coverImage?.medium
-    )
+  private static buildMangaImages(alData: AniListMangaPayload, malPictures: string[]) {
+    const mangaCover = sanitizeImageUrl(alData.coverImage?.extraLarge || alData.coverImage?.large || alData.coverImage?.medium)
     const mangaBanner = sanitizeImageUrl(alData.bannerImage)
     const mangaCharImages: string[] = []
     const mangaPeopleImages: string[] = []
@@ -1552,11 +1211,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   }
 
-  private static async syncMangaTaxonomies(
-    mangaId: number,
-    alData: AniListMangaPayload,
-    genreRecords: Array<{ id: number }>
-  ): Promise<void> {
+  private static async syncMangaTaxonomies(mangaId: number, alData: AniListMangaPayload, genreRecords: Array<{ id: number }>): Promise<void> {
     if (genreRecords.length > 0) {
       try {
         await prisma.orm.public.MangaGenre.where({ mangaId }).deleteAll()
@@ -1610,19 +1265,13 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     nowUnix: number
   ) {
     await prisma.orm.public.Manga.where({ id: mangaId }).update({
-      titlePrimary:
-        alData.title.english ||
-        alData.title.userPreferred ||
-        alData.title.romaji ||
-        undefined,
+      titlePrimary: alData.title.english || alData.title.userPreferred || alData.title.romaji || undefined,
       titleSecondary: alData.title.romaji || alData.title.english || undefined,
       titleNative: alData.title.native || undefined,
       description: alData.description || undefined,
       coverImage: mangaCover || undefined,
       bannerImage: mangaBanner || undefined,
-      images: mangaImages as Parameters<
-        typeof prisma.orm.public.Manga.create
-      >[0]["images"],
+      images: mangaImages as Parameters<typeof prisma.orm.public.Manga.create>[0]["images"],
       chapterCount: alData.chapters || undefined,
       volumeCount: alData.volumes || undefined,
       alAverageScore: alData.averageScore || undefined,
@@ -1635,14 +1284,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       endDateMonth: alData.endDate?.month || undefined,
       endDateDay: alData.endDate?.day || undefined,
       countryOfOrigin: alData.countryOfOrigin || undefined,
-      synonyms:
-        alData.synonyms && alData.synonyms.length > 0
-          ? alData.synonyms
-          : undefined,
-      format:
-        (alData.format as Parameters<
-          typeof prisma.orm.public.Manga.create
-        >[0]["format"]) || undefined,
+      synonyms: alData.synonyms && alData.synonyms.length > 0 ? alData.synonyms : undefined,
+      format: (alData.format as Parameters<typeof prisma.orm.public.Manga.create>[0]["format"]) || undefined,
       status: alData.status ? normalizeMediaStatus(alData.status) : undefined,
       malId: alData.idMal || undefined,
       mangaUpdatesId: mappedIds?.mangaUpdatesId || undefined,
@@ -1653,107 +1296,58 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     })
   }
 
-  static async syncManga(
-    mangaId: number,
-    externalId?: number | string | null
-  ): Promise<EntitySyncResult> {
+  static async syncManga(mangaId: number, externalId?: number | string | null): Promise<EntitySyncResult> {
     try {
       let anilistId: number | null = externalId ? Number(externalId) : null
       if (!anilistId) {
-        const record = await prisma.orm.public.Manga.where({ id: mangaId })
-          .select("anilistId")
-          .first()
+        const record = await prisma.orm.public.Manga.where({ id: mangaId }).select("anilistId").first()
         anilistId = record?.anilistId ?? null
       }
 
       if (!anilistId) {
-        console.warn(
-          `${"⚠️ [Missing ID]"}: Cannot sync Manga #${mangaId}: missing AniList ID`
-        )
+        console.warn(`${"⚠️ [Missing ID]"}: Cannot sync Manga #${mangaId}: missing AniList ID`)
         return { synced: false, discoveredRelations: [] }
       }
 
-      console.info(
-        `${"📡 [1/2]"} Querying AniList GraphQL API for Manga #${anilistId} (Local #${mangaId})...`
-      )
+      console.info(`${"📡 [1/2]"} Querying AniList GraphQL API for Manga #${anilistId} (Local #${mangaId})...`)
       const alData = await anilistProvider.fetchManga(anilistId)
       if (!alData) {
-        console.warn(
-          `${"⚠️ [AniList Empty]"}: No manga data returned for AniList #${anilistId}`
-        )
+        console.warn(`${"⚠️ [AniList Empty]"}: No manga data returned for AniList #${anilistId}`)
         return { synced: false, discoveredRelations: [] }
       }
 
-      const displayTitle =
-        alData.title.userPreferred ||
-        alData.title.english ||
-        alData.title.romaji ||
-        "Unknown"
+      const displayTitle = alData.title.userPreferred || alData.title.english || alData.title.romaji || "Unknown"
       const genreRecords = await this.upsertGenres(alData.genres)
-      console.info(
-        `${"📥 [1/2]"} AniList received: "${displayTitle}" (chapters=${alData.chapters || "N/A"}, volumes=${alData.volumes || "N/A"}, genres=${genreRecords.length})`
-      )
+      console.info(`${"📥 [1/2]"} AniList received: "${displayTitle}" (chapters=${alData.chapters || "N/A"}, volumes=${alData.volumes || "N/A"}, genres=${genreRecords.length})`)
 
       const mappedIds = await animeMappingProvider
         .lookupManga({
           anilistId,
           malId: alData.idMal || undefined,
-          title:
-            alData.title.english ||
-            alData.title.userPreferred ||
-            alData.title.romaji ||
-            "",
+          title: alData.title.english || alData.title.userPreferred || alData.title.romaji || "",
           titleNative: alData.title.native || undefined,
         })
-        .catch(
-          () =>
-            ({}) as Awaited<ReturnType<typeof animeMappingProvider.lookupManga>>
-        )
+        .catch(() => ({}) as Awaited<ReturnType<typeof animeMappingProvider.lookupManga>>)
 
       const malPictures = await fetchJikanPictures("manga", alData.idMal)
-      const { mangaCover, mangaBanner, mangaImages } = this.buildMangaImages(
-        alData,
-        malPictures
-      )
+      const { mangaCover, mangaBanner, mangaImages } = this.buildMangaImages(alData, malPictures)
 
       const now = new Date()
       const nowUnix = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
 
-      console.info(
-        `${"💾 [2/2]"} Upserting Manga #${mangaId} record to database...`
-      )
-      await this.persistMangaRecord(
-        mangaId,
-        alData,
-        mappedIds,
-        mangaCover,
-        mangaBanner,
-        mangaImages,
-        now,
-        nowUnix
-      )
+      console.info(`${"💾 [2/2]"} Upserting Manga #${mangaId} record to database...`)
+      await this.persistMangaRecord(mangaId, alData, mappedIds, mangaCover, mangaBanner, mangaImages, now, nowUnix)
 
       await this.syncMangaTaxonomies(mangaId, alData, genreRecords)
       await this.syncMediaCharacters("MANGA", mangaId, alData.characters)
       await this.syncMediaStaff("MANGA", mangaId, alData.staff)
 
-      const discoveredRelations = await this.syncAniListRelations(
-        "MANGA",
-        mangaId,
-        anilistId,
-        alData.relations?.edges as NonNullable<
-          AniListAnimePayload["relations"]
-        >["edges"]
-      )
+      const discoveredRelations = await this.syncAniListRelations("MANGA", mangaId, anilistId, alData.relations?.edges as NonNullable<AniListAnimePayload["relations"]>["edges"])
 
-      console.info(
-        `${"✅ [Sync Complete]"} Successfully synced Manga #${mangaId} ("${displayTitle}") with ${discoveredRelations.length} relations`
-      )
+      console.info(`${"✅ [Sync Complete]"} Successfully synced Manga #${mangaId} ("${displayTitle}") with ${discoveredRelations.length} relations`)
       return { synced: true, discoveredRelations }
     } catch (err) {
-      console.error(
-        `${"❌ [Sync Error]"}: Failed to sync Manga #${mangaId}: ${err instanceof Error ? err.message : err}`
-      )
+      console.error(`${"❌ [Sync Error]"}: Failed to sync Manga #${mangaId}: ${err instanceof Error ? err.message : err}`)
       return { synced: false, discoveredRelations: [] }
     }
   }
@@ -1779,20 +1373,14 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   }
 
-  private static parseTvdbRemoteIds(
-    remoteIds?: Array<{ id: string; sourceName?: string; type?: number }>
-  ): { imdbId?: string; tmdbId?: number } {
+  private static parseTvdbRemoteIds(remoteIds?: Array<{ id: string; sourceName?: string; type?: number }>): { imdbId?: string; tmdbId?: number } {
     let imdbId: string | undefined
     let tmdbId: number | undefined
     if (!remoteIds || !Array.isArray(remoteIds)) return {}
     for (const r of remoteIds) {
       if (r.sourceName?.toUpperCase() === "IMDB" || r.type === 2) {
         imdbId = r.id
-      } else if (
-        r.sourceName?.toLowerCase().includes("themoviedb") ||
-        r.type === TVDB_TYPE.REMOTE_TMDB ||
-        r.type === TVDB_TYPE.REMOTE_IMDB
-      ) {
+      } else if (r.sourceName?.toLowerCase().includes("themoviedb") || r.type === TVDB_TYPE.REMOTE_TMDB || r.type === TVDB_TYPE.REMOTE_IMDB) {
         const p = parseInt(r.id, 10)
         if (!isNaN(p)) tmdbId = p
       }
@@ -1808,16 +1396,10 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       description?: string
     }>
   ): { ageRating?: string; ageRatingGuide?: string } {
-    if (
-      !contentRatings ||
-      !Array.isArray(contentRatings) ||
-      contentRatings.length === 0
-    ) {
+    if (!contentRatings || !Array.isArray(contentRatings) || contentRatings.length === 0) {
       return {}
     }
-    const usaRating =
-      contentRatings.find((r) => r.country?.toLowerCase() === "usa") ||
-      contentRatings[0]
+    const usaRating = contentRatings.find((r) => r.country?.toLowerCase() === "usa") || contentRatings[0]
     if (!usaRating) return {}
     return {
       ageRating: usaRating.name || usaRating.fullname || undefined,
@@ -1837,19 +1419,9 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
   ) {
     const resolvedEng = item.engTranslation
     const titlePrimary = resolvedEng?.name?.trim() || item.name || fallbackTitle
-    const titleSecondary =
-      resolvedEng?.name && resolvedEng.name !== item.name
-        ? (item.name ?? undefined)
-        : undefined
-    const titleNative =
-      item.originalLanguage &&
-      ["kor", "jpn", "zho", "zhtw", "ko", "ja", "zh"].includes(
-        item.originalLanguage.toLowerCase()
-      )
-        ? (item.name ?? undefined)
-        : undefined
-    const description =
-      resolvedEng?.overview?.trim() || item.overview || undefined
+    const titleSecondary = resolvedEng?.name && resolvedEng.name !== item.name ? (item.name ?? undefined) : undefined
+    const titleNative = item.originalLanguage && ["kor", "jpn", "zho", "zhtw", "ko", "ja", "zh"].includes(item.originalLanguage.toLowerCase()) ? (item.name ?? undefined) : undefined
+    const description = resolvedEng?.overview?.trim() || item.overview || undefined
 
     const synonymsSet = new Set<string>()
     if (Array.isArray(item.aliases)) {
@@ -1861,10 +1433,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         }
       }
     }
-    if (titleSecondary && titleSecondary !== titlePrimary)
-      synonymsSet.add(titleSecondary)
-    if (titleNative && titleNative !== titlePrimary)
-      synonymsSet.add(titleNative)
+    if (titleSecondary && titleSecondary !== titlePrimary) synonymsSet.add(titleSecondary)
+    if (titleNative && titleNative !== titlePrimary) synonymsSet.add(titleNative)
     synonymsSet.delete(titlePrimary)
 
     return {
@@ -1876,10 +1446,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   }
 
-  private static extractTvdbArtworks(
-    image?: string | null,
-    artworks?: Array<{ image?: string | null; type?: number }>
-  ) {
+  private static extractTvdbArtworks(image?: string | null, artworks?: Array<{ image?: string | null; type?: number }>) {
     const allImages: string[] = []
     if (image) {
       const norm = sanitizeImageUrl(normalizeTvdbImageUrl(image))
@@ -1892,26 +1459,16 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       }
     }
     let bannerImage: string | undefined
-    const backgroundArtworks = (artworks || []).filter(
-      (a) =>
-        a.type === TVDB_TYPE.ARTWORK_BACKGROUND ||
-        (a.image && a.image.includes("/backgrounds/"))
-    )
+    const backgroundArtworks = (artworks || []).filter((a) => a.type === TVDB_TYPE.ARTWORK_BACKGROUND || (a.image && a.image.includes("/backgrounds/")))
     if (backgroundArtworks.length > 0) {
-      bannerImage =
-        sanitizeImageUrl(normalizeTvdbImageUrl(backgroundArtworks[0]?.image)) ||
-        undefined
+      bannerImage = sanitizeImageUrl(normalizeTvdbImageUrl(backgroundArtworks[0]?.image)) || undefined
     } else if (allImages.length > 1) {
       bannerImage = allImages[1]
     }
     return { allImages, bannerImage }
   }
 
-  private static async syncTvEpisodes(
-    tvId: number,
-    validEpisodes: Awaited<ReturnType<typeof tvdbProvider.fetchTvEpisodes>>,
-    seasonMap: Map<number, number>
-  ): Promise<void> {
+  private static async syncTvEpisodes(tvId: number, validEpisodes: Awaited<ReturnType<typeof tvdbProvider.fetchTvEpisodes>>, seasonMap: Map<number, number>): Promise<void> {
     for (const ep of validEpisodes) {
       const localSeasonId = seasonMap.get(ep.seasonNumber) || null
       let epAirDate: Date | undefined
@@ -1927,9 +1484,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         .select("id")
         .first()
       const epTitle = ep.name || `Episode ${ep.number}`
-      const epThumb = ep.image
-        ? (sanitizeImageUrl(normalizeTvdbImageUrl(ep.image)) ?? undefined)
-        : undefined
+      const epThumb = ep.image ? (sanitizeImageUrl(normalizeTvdbImageUrl(ep.image)) ?? undefined) : undefined
 
       if (existingEp) {
         await prisma.orm.public.TvEpisode.where({ id: existingEp.id })
@@ -1967,21 +1522,14 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     const seasonMap = new Map<number, number>()
     for (const sNum of seasonNumbers) {
       const seasonMeta = series.seasons?.find((s) => s.number === sNum)
-      const seasonEpisodes = validEpisodes.filter(
-        (e) => e.seasonNumber === sNum
-      )
+      const seasonEpisodes = validEpisodes.filter((e) => e.seasonNumber === sNum)
       const firstEp = seasonEpisodes[0]
       const parsedDate = firstEp?.aired
         ? this.parseYmdDate(firstEp.aired)
         : {
-            year: seasonMeta?.year
-              ? parseInt(seasonMeta.year, 10) || undefined
-              : undefined,
+            year: seasonMeta?.year ? parseInt(seasonMeta.year, 10) || undefined : undefined,
           }
-      const seasonPoster = seasonMeta?.image
-        ? (sanitizeImageUrl(normalizeTvdbImageUrl(seasonMeta.image)) ??
-          undefined)
-        : undefined
+      const seasonPoster = seasonMeta?.image ? (sanitizeImageUrl(normalizeTvdbImageUrl(seasonMeta.image)) ?? undefined) : undefined
 
       let localSeason = await prisma.orm.public.TvSeason.where({
         tvId,
@@ -2034,9 +1582,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         /* ignored */
       }
       for (const g of genreRecords) {
-        await prisma.orm.public.TvGenre.create({ tvId, genreId: g.id }).catch(
-          (err) => console.warn("Background operation failed:", err)
-        )
+        await prisma.orm.public.TvGenre.create({ tvId, genreId: g.id }).catch((err) => console.warn("Background operation failed:", err))
       }
     }
     if (tagRecords.length > 0) {
@@ -2046,9 +1592,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         /* ignored */
       }
       for (const t of tagRecords) {
-        await prisma.orm.public.TvTag.create({ tvId, tagId: t.id }).catch(
-          (err) => console.warn("Background operation failed:", err)
-        )
+        await prisma.orm.public.TvTag.create({ tvId, tagId: t.id }).catch((err) => console.warn("Background operation failed:", err))
       }
     }
     if (series.companies && Array.isArray(series.companies)) {
@@ -2059,14 +1603,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             name: co.name.trim(),
             tvDBId: co.id,
           })
-          await this.linkMediaStudio(
-            "TV",
-            tvId,
-            studio.id,
-            co.companyType?.companyTypeName
-              ?.toLowerCase()
-              .includes("network") ?? false
-          )
+          await this.linkMediaStudio("TV", tvId, studio.id, co.companyType?.companyTypeName?.toLowerCase().includes("network") ?? false)
         } catch (err) {
           console.warn("Failed to link TV studio:", err)
         }
@@ -2106,12 +1643,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       description: p.description || undefined,
       coverImage: p.tvCover,
       bannerImage: p.bannerImage || undefined,
-      images: p.tvAllImages as Parameters<
-        typeof prisma.orm.public.Tv.create
-      >[0]["images"],
-      sources: p.sources as Parameters<
-        typeof prisma.orm.public.Anime.create
-      >[0]["sources"],
+      images: p.tvAllImages as Parameters<typeof prisma.orm.public.Tv.create>[0]["images"],
+      sources: p.sources as Parameters<typeof prisma.orm.public.Anime.create>[0]["sources"],
       firstAiredYear: p.firstAired.year,
       firstAiredMonth: p.firstAired.month,
       firstAiredDay: p.firstAired.day,
@@ -2121,15 +1654,10 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       averageRuntime: p.series.averageRuntime || undefined,
       episodeCount: p.validEpisodesCount || undefined,
       seasonCount: p.seasonCount || undefined,
-      networks:
-        p.series.networks?.map((n) => n.name).filter(Boolean) || undefined,
+      networks: p.series.networks?.map((n) => n.name).filter(Boolean) || undefined,
       broadcastTime: p.series.airsTime || undefined,
       broadcastDays: p.broadcastDays.length > 0 ? p.broadcastDays : undefined,
-      countryOfOrigin:
-        p.series.production_countries?.[0]?.name ||
-        (p.series.originalLanguage
-          ? p.series.originalLanguage.toUpperCase()
-          : undefined),
+      countryOfOrigin: p.series.production_countries?.[0]?.name || (p.series.originalLanguage ? p.series.originalLanguage.toUpperCase() : undefined),
       originalLanguage: p.series.originalLanguage,
       status: mapTvStatus(p.series.status?.name),
       ageRating: p.ageRating,
@@ -2156,9 +1684,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       thetvdb: {
         id: series.id,
         slug: series.slug,
-        url: series.slug
-          ? `https://thetvdb.com/series/${series.slug}`
-          : `https://thetvdb.com/dereferrer/series/${series.id}`,
+        url: series.slug ? `https://thetvdb.com/series/${series.slug}` : `https://thetvdb.com/dereferrer/series/${series.id}`,
       },
     }
     if (imdbId)
@@ -2179,35 +1705,18 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       : []
 
     const validEpisodes = episodes.filter((e) => e.seasonNumber > 0)
-    const seasonNumbers = new Set<number>([
-      ...(series.seasons || [])
-        .filter((s) => s.number > 0)
-        .map((s) => s.number),
-      ...validEpisodes.map((ep) => ep.seasonNumber),
-    ])
+    const seasonNumbers = new Set<number>([...(series.seasons || []).filter((s) => s.number > 0).map((s) => s.number), ...validEpisodes.map((ep) => ep.seasonNumber)])
 
-    const tvCover = series.image
-      ? sanitizeImageUrl(normalizeTvdbImageUrl(series.image)) || undefined
-      : undefined
+    const tvCover = series.image ? sanitizeImageUrl(normalizeTvdbImageUrl(series.image)) || undefined : undefined
     const tvCastAll = [...(tvCharacters || []), ...(series.characters || [])]
     const tvAllImages = buildCategorizedImages({
       posters: [tvCover],
       banners: [bannerImage],
       thetvdb: seriesImages,
-      seasons: (series.seasons || [])
-        .map((s) => (s.image ? normalizeTvdbImageUrl(s.image) : null))
-        .filter(Boolean),
-      episodes: validEpisodes
-        .map((ep) => (ep.image ? normalizeTvdbImageUrl(ep.image) : null))
-        .filter(Boolean),
-      characters: tvCastAll
-        .map((ch) => (ch.image ? normalizeTvdbImageUrl(ch.image) : null))
-        .filter(Boolean),
-      people: tvCastAll
-        .map((ch) =>
-          ch.personImgURL ? normalizeTvdbImageUrl(ch.personImgURL) : null
-        )
-        .filter(Boolean),
+      seasons: (series.seasons || []).map((s) => (s.image ? normalizeTvdbImageUrl(s.image) : null)).filter(Boolean),
+      episodes: validEpisodes.map((ep) => (ep.image ? normalizeTvdbImageUrl(ep.image) : null)).filter(Boolean),
+      characters: tvCastAll.map((ch) => (ch.image ? normalizeTvdbImageUrl(ch.image) : null)).filter(Boolean),
+      people: tvCastAll.map((ch) => (ch.personImgURL ? normalizeTvdbImageUrl(ch.personImgURL) : null)).filter(Boolean),
     })
 
     return {
@@ -2223,41 +1732,16 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   }
 
-  private static buildTvSyncMeta(
-    series: NonNullable<Awaited<ReturnType<typeof tvdbProvider.fetchTvSeries>>>,
-    episodes: Awaited<ReturnType<typeof tvdbProvider.fetchTvEpisodes>>,
-    tvCharacters: TvdbCharacter[]
-  ) {
+  private static buildTvSyncMeta(series: NonNullable<Awaited<ReturnType<typeof tvdbProvider.fetchTvSeries>>>, episodes: Awaited<ReturnType<typeof tvdbProvider.fetchTvEpisodes>>, tvCharacters: TvdbCharacter[]) {
     const now = new Date()
     const nowUnix = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
     const firstAired = this.parseYmdDate(series.firstAired)
     const lastAired = this.parseYmdDate(series.lastAired)
     const { imdbId, tmdbId } = this.parseTvdbRemoteIds(series.remoteIds)
-    const { ageRating, ageRatingGuide } = this.parseTvdbAgeRating(
-      series.contentRatings
-    )
-    const { allImages: seriesImages, bannerImage } = this.extractTvdbArtworks(
-      series.image,
-      series.artworks
-    )
+    const { ageRating, ageRatingGuide } = this.parseTvdbAgeRating(series.contentRatings)
+    const { allImages: seriesImages, bannerImage } = this.extractTvdbArtworks(series.image, series.artworks)
 
-    const {
-      sources,
-      broadcastDays,
-      validEpisodes,
-      seasonNumbers,
-      tvCover,
-      tvCastAll,
-      tvAllImages,
-    } = this.buildTvPayloadMeta(
-      series,
-      episodes,
-      tvCharacters,
-      seriesImages,
-      bannerImage,
-      imdbId,
-      tmdbId
-    )
+    const { sources, broadcastDays, validEpisodes, seasonNumbers, tvCover, tvCastAll, tvAllImages } = this.buildTvPayloadMeta(series, episodes, tvCharacters, seriesImages, bannerImage, imdbId, tmdbId)
 
     return {
       now,
@@ -2281,60 +1765,34 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   }
 
-  static async syncTv(
-    tvId: number,
-    externalId?: number | string | null
-  ): Promise<boolean> {
+  static async syncTv(tvId: number, externalId?: number | string | null): Promise<boolean> {
     try {
       let tvdbId: number | null = externalId ? Number(externalId) : null
       if (!tvdbId) {
-        const record = await prisma.orm.public.Tv.where({ id: tvId })
-          .select("tvDBId")
-          .first()
+        const record = await prisma.orm.public.Tv.where({ id: tvId }).select("tvDBId").first()
         tvdbId = record?.tvDBId ?? null
       }
       if (!tvdbId) {
-        console.warn(
-          `${"⚠️ [Missing ID]"}: Cannot sync TV #${tvId}: missing TVDB ID`
-        )
+        console.warn(`${"⚠️ [Missing ID]"}: Cannot sync TV #${tvId}: missing TVDB ID`)
         return false
       }
 
-      console.info(
-        `${"📡 [1/2]"} Querying TheTVDB API v4 for TV Series #${tvdbId} (Local #${tvId})...`
-      )
+      console.info(`${"📡 [1/2]"} Querying TheTVDB API v4 for TV Series #${tvdbId} (Local #${tvId})...`)
       const series = await tvdbProvider.fetchTvSeries(tvdbId)
       if (!series) {
-        console.warn(
-          `${"⚠️ [TVDB Empty]"}: No series data returned for TVDB #${tvdbId}`
-        )
+        console.warn(`${"⚠️ [TVDB Empty]"}: No series data returned for TVDB #${tvdbId}`)
         return false
       }
 
-      const {
-        titlePrimary,
-        titleSecondary,
-        titleNative,
-        description,
-        synonyms,
-      } = this.buildTvdbTitlesAndSynonyms(series, "Unknown TV Series")
-      const genreRecords = await this.upsertGenres(
-        series.genres?.map((g) => g.name).filter(Boolean)
-      )
+      const { titlePrimary, titleSecondary, titleNative, description, synonyms } = this.buildTvdbTitlesAndSynonyms(series, "Unknown TV Series")
+      const genreRecords = await this.upsertGenres(series.genres?.map((g) => g.name).filter(Boolean))
       const tagRecords = await this.upsertTags(series.tags)
-      console.info(
-        `${"📥 [1/2]"} TVDB received Series: "${titlePrimary}" (firstAired=${series.firstAired || "N/A"}, score=${series.score || "N/A"}, genres=${genreRecords.length})`
-      )
+      console.info(`${"📥 [1/2]"} TVDB received Series: "${titlePrimary}" (firstAired=${series.firstAired || "N/A"}, score=${series.score || "N/A"}, genres=${genreRecords.length})`)
 
-      const [episodes, tvCharacters] = await Promise.all([
-        tvdbProvider.fetchTvEpisodes(tvdbId).catch(() => []),
-        tvdbProvider.fetchTvCharacters(tvdbId).catch(() => []),
-      ])
+      const [episodes, tvCharacters] = await Promise.all([tvdbProvider.fetchTvEpisodes(tvdbId).catch(() => []), tvdbProvider.fetchTvCharacters(tvdbId).catch(() => [])])
 
       const meta = this.buildTvSyncMeta(series, episodes, tvCharacters)
-      console.info(
-        `${"💾 [2/2]"} Upserting TV Series #${tvId} record to database...`
-      )
+      console.info(`${"💾 [2/2]"} Upserting TV Series #${tvId} record to database...`)
       await this.persistTvRecord({
         tvId,
         series,
@@ -2346,38 +1804,18 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         ...meta,
       })
 
-      await this.syncTvTaxonomiesAndCompanies(
-        tvId,
-        series,
-        genreRecords,
-        tagRecords,
-        meta.tvCastAll
-      )
-      await this.syncTvSeasonsAndEpisodes(
-        tvId,
-        series,
-        meta.validEpisodes,
-        meta.seasonNumbers
-      )
+      await this.syncTvTaxonomiesAndCompanies(tvId, series, genreRecords, tagRecords, meta.tvCastAll)
+      await this.syncTvSeasonsAndEpisodes(tvId, series, meta.validEpisodes, meta.seasonNumbers)
 
-      console.info(
-        `${"✅ [Sync Complete]"} Successfully synced TV Series #${tvId} ("${titlePrimary}")`
-      )
+      console.info(`${"✅ [Sync Complete]"} Successfully synced TV Series #${tvId} ("${titlePrimary}")`)
       return true
     } catch (err) {
-      console.error(
-        `${"❌ [Sync Error]"}: Failed to sync TV #${tvId}: ${err instanceof Error ? err.message : err}`
-      )
+      console.error(`${"❌ [Sync Error]"}: Failed to sync TV #${tvId}: ${err instanceof Error ? err.message : err}`)
       return false
     }
   }
 
-  private static async syncMovieTaxonomiesAndCompanies(
-    movieId: number,
-    movie: NonNullable<Awaited<ReturnType<typeof tvdbProvider.fetchMovie>>>,
-    genreRecords: Array<{ id: number }>,
-    tagRecords: Array<{ id: number }>
-  ): Promise<void> {
+  private static async syncMovieTaxonomiesAndCompanies(movieId: number, movie: NonNullable<Awaited<ReturnType<typeof tvdbProvider.fetchMovie>>>, genreRecords: Array<{ id: number }>, tagRecords: Array<{ id: number }>): Promise<void> {
     if (genreRecords.length > 0) {
       try {
         await prisma.orm.public.MovieGenre.where({ movieId }).deleteAll()
@@ -2398,9 +1836,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         /* ignored */
       }
       for (const t of tagRecords) {
-        await prisma.orm.public.MovieTag.create({ movieId, tagId: t.id }).catch(
-          (err) => console.warn("Background operation failed:", err)
-        )
+        await prisma.orm.public.MovieTag.create({ movieId, tagId: t.id }).catch((err) => console.warn("Background operation failed:", err))
       }
     }
     if (movie.companies && Array.isArray(movie.companies)) {
@@ -2411,31 +1847,19 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
             name: co.name.trim(),
             tvDBId: co.id,
           })
-          await this.linkMediaStudio(
-            "MOVIE",
-            movieId,
-            studio.id,
-            co.companyType?.companyTypeName?.toLowerCase().includes("studio") ??
-              false
-          )
+          await this.linkMediaStudio("MOVIE", movieId, studio.id, co.companyType?.companyTypeName?.toLowerCase().includes("studio") ?? false)
         } catch (err) {
           console.warn("Failed to link movie studio:", err)
         }
       }
     }
-    await this.syncTvdbCharactersAndStaff(
-      "MOVIE",
-      movieId,
-      movie.characters || []
-    )
+    await this.syncTvdbCharactersAndStaff("MOVIE", movieId, movie.characters || [])
   }
 
   /**
    * Fully synchronizes a Movie entity from TheTVDB.
    */
-  private static parseBigIntAmount(
-    val?: string | number | null
-  ): bigint | undefined {
+  private static parseBigIntAmount(val?: string | number | null): bigint | undefined {
     if (!val) return undefined
     const num = BigInt(String(val).replace(/[^0-9]/g, "") || 0)
     return num > BigInt(0) ? num : undefined
@@ -2470,12 +1894,8 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       description: p.description || undefined,
       coverImage: p.movieCover,
       bannerImage: p.bannerImage || undefined,
-      images: p.movieAllImages as Parameters<
-        typeof prisma.orm.public.Movie.create
-      >[0]["images"],
-      sources: p.sources as Parameters<
-        typeof prisma.orm.public.Anime.create
-      >[0]["sources"],
+      images: p.movieAllImages as Parameters<typeof prisma.orm.public.Movie.create>[0]["images"],
+      sources: p.sources as Parameters<typeof prisma.orm.public.Anime.create>[0]["sources"],
       runtime: p.movie.runtime || undefined,
       releaseDateYear: p.releaseDate.year,
       releaseDateMonth: p.releaseDate.month,
@@ -2483,11 +1903,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       budget: this.parseBigIntAmount(p.movie.budget),
       revenue: this.parseBigIntAmount(p.movie.boxOffice),
       status: mapMovieStatus(p.movie.status?.name),
-      countryOfOrigin:
-        p.movie.production_countries?.[0]?.name ||
-        (p.movie.originalLanguage
-          ? p.movie.originalLanguage.toUpperCase()
-          : undefined),
+      countryOfOrigin: p.movie.production_countries?.[0]?.name || (p.movie.originalLanguage ? p.movie.originalLanguage.toUpperCase() : undefined),
       originalLanguage: p.movie.originalLanguage,
       ageRating: p.ageRating,
       ageRatingGuide: p.ageRatingGuide,
@@ -2500,20 +1916,12 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     })
   }
 
-  private static buildMoviePayloadMeta(
-    movie: NonNullable<Awaited<ReturnType<typeof tvdbProvider.fetchMovie>>>,
-    movieImages: string[],
-    bannerImage: string | undefined,
-    imdbId: string | undefined,
-    tmdbId: number | undefined
-  ) {
+  private static buildMoviePayloadMeta(movie: NonNullable<Awaited<ReturnType<typeof tvdbProvider.fetchMovie>>>, movieImages: string[], bannerImage: string | undefined, imdbId: string | undefined, tmdbId: number | undefined) {
     const sources: Record<string, unknown> = {
       thetvdb: {
         id: movie.id,
         slug: movie.slug,
-        url: movie.slug
-          ? `https://thetvdb.com/movies/${movie.slug}`
-          : `https://thetvdb.com/dereferrer/movie/${movie.id}`,
+        url: movie.slug ? `https://thetvdb.com/movies/${movie.slug}` : `https://thetvdb.com/dereferrer/movie/${movie.id}`,
       },
     }
     if (imdbId)
@@ -2527,56 +1935,30 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         url: `https://www.themoviedb.org/movie/${tmdbId}`,
       }
 
-    const movieCover = movie.image
-      ? sanitizeImageUrl(normalizeTvdbImageUrl(movie.image)) || undefined
-      : undefined
+    const movieCover = movie.image ? sanitizeImageUrl(normalizeTvdbImageUrl(movie.image)) || undefined : undefined
     const movieCastAll = movie.characters || []
     const movieAllImages = buildCategorizedImages({
       posters: [movieCover],
       banners: [bannerImage],
       thetvdb: movieImages,
-      characters: movieCastAll
-        .map((ch) => (ch.image ? normalizeTvdbImageUrl(ch.image) : null))
-        .filter(Boolean),
-      people: movieCastAll
-        .map((ch) =>
-          ch.personImgURL ? normalizeTvdbImageUrl(ch.personImgURL) : null
-        )
-        .filter(Boolean),
+      characters: movieCastAll.map((ch) => (ch.image ? normalizeTvdbImageUrl(ch.image) : null)).filter(Boolean),
+      people: movieCastAll.map((ch) => (ch.personImgURL ? normalizeTvdbImageUrl(ch.personImgURL) : null)).filter(Boolean),
     })
 
     return { sources, movieCover, movieAllImages }
   }
 
-  private static buildMovieSyncMeta(
-    movie: NonNullable<Awaited<ReturnType<typeof tvdbProvider.fetchMovie>>>
-  ) {
+  private static buildMovieSyncMeta(movie: NonNullable<Awaited<ReturnType<typeof tvdbProvider.fetchMovie>>>) {
     const now = new Date()
     const nowUnix = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
     const { imdbId, tmdbId } = this.parseTvdbRemoteIds(movie.remoteIds)
-    const rawReleaseDate =
-      movie.first_release_date ||
-      movie.first_release?.date ||
-      (movie.releases && movie.releases.length > 0
-        ? movie.releases[0]?.date
-        : undefined)
+    const rawReleaseDate = movie.first_release_date || movie.first_release?.date || (movie.releases && movie.releases.length > 0 ? movie.releases[0]?.date : undefined)
     const releaseDate = this.parseYmdDate(rawReleaseDate)
 
-    const { ageRating, ageRatingGuide } = this.parseTvdbAgeRating(
-      movie.contentRatings
-    )
-    const { allImages: movieImages, bannerImage } = this.extractTvdbArtworks(
-      movie.image,
-      movie.artworks
-    )
+    const { ageRating, ageRatingGuide } = this.parseTvdbAgeRating(movie.contentRatings)
+    const { allImages: movieImages, bannerImage } = this.extractTvdbArtworks(movie.image, movie.artworks)
 
-    const { sources, movieCover, movieAllImages } = this.buildMoviePayloadMeta(
-      movie,
-      movieImages,
-      bannerImage,
-      imdbId,
-      tmdbId
-    )
+    const { sources, movieCover, movieAllImages } = this.buildMoviePayloadMeta(movie, movieImages, bannerImage, imdbId, tmdbId)
 
     return {
       now,
@@ -2595,55 +1977,32 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   }
 
-  static async syncMovie(
-    movieId: number,
-    externalId?: number | string | null
-  ): Promise<boolean> {
+  static async syncMovie(movieId: number, externalId?: number | string | null): Promise<boolean> {
     try {
       let tvdbId: number | null = externalId ? Number(externalId) : null
       if (!tvdbId) {
-        const record = await prisma.orm.public.Movie.where({ id: movieId })
-          .select("tvDBId")
-          .first()
+        const record = await prisma.orm.public.Movie.where({ id: movieId }).select("tvDBId").first()
         tvdbId = record?.tvDBId ?? null
       }
       if (!tvdbId) {
-        console.warn(
-          `${"⚠️ [Missing ID]"}: Cannot sync Movie #${movieId}: missing TVDB ID`
-        )
+        console.warn(`${"⚠️ [Missing ID]"}: Cannot sync Movie #${movieId}: missing TVDB ID`)
         return false
       }
 
-      console.info(
-        `${"📡 [1/2]"} Querying TheTVDB API v4 for Movie #${tvdbId} (Local #${movieId})...`
-      )
+      console.info(`${"📡 [1/2]"} Querying TheTVDB API v4 for Movie #${tvdbId} (Local #${movieId})...`)
       const movie = await tvdbProvider.fetchMovie(tvdbId)
       if (!movie) {
-        console.warn(
-          `${"⚠️ [TVDB Empty]"}: No movie data returned for TVDB #${tvdbId}`
-        )
+        console.warn(`${"⚠️ [TVDB Empty]"}: No movie data returned for TVDB #${tvdbId}`)
         return false
       }
 
-      const {
-        titlePrimary,
-        titleSecondary,
-        titleNative,
-        description,
-        synonyms,
-      } = this.buildTvdbTitlesAndSynonyms(movie, "Unknown Movie")
-      const genreRecords = await this.upsertGenres(
-        movie.genres?.map((g) => g.name).filter(Boolean)
-      )
+      const { titlePrimary, titleSecondary, titleNative, description, synonyms } = this.buildTvdbTitlesAndSynonyms(movie, "Unknown Movie")
+      const genreRecords = await this.upsertGenres(movie.genres?.map((g) => g.name).filter(Boolean))
       const tagRecords = await this.upsertTags(movie.tags)
-      console.info(
-        `${"📥 [1/2]"} TVDB received Movie: "${titlePrimary}" (runtime=${movie.runtime || "N/A"}m, score=${movie.score || "N/A"}, genres=${genreRecords.length})`
-      )
+      console.info(`${"📥 [1/2]"} TVDB received Movie: "${titlePrimary}" (runtime=${movie.runtime || "N/A"}m, score=${movie.score || "N/A"}, genres=${genreRecords.length})`)
 
       const meta = this.buildMovieSyncMeta(movie)
-      console.info(
-        `${"💾 [2/2]"} Upserting Movie #${movieId} record to database...`
-      )
+      console.info(`${"💾 [2/2]"} Upserting Movie #${movieId} record to database...`)
       await this.persistMovieRecord({
         movieId,
         movie,
@@ -2655,21 +2014,12 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         ...meta,
       })
 
-      await this.syncMovieTaxonomiesAndCompanies(
-        movieId,
-        movie,
-        genreRecords,
-        tagRecords
-      )
+      await this.syncMovieTaxonomiesAndCompanies(movieId, movie, genreRecords, tagRecords)
 
-      console.info(
-        `${"✅ [Sync Complete]"} Successfully synced Movie #${movieId} ("${titlePrimary}")`
-      )
+      console.info(`${"✅ [Sync Complete]"} Successfully synced Movie #${movieId} ("${titlePrimary}")`)
       return true
     } catch (err) {
-      console.error(
-        `${"❌ [Sync Error]"}: Failed to sync Movie #${movieId}: ${err instanceof Error ? err.message : err}`
-      )
+      console.error(`${"❌ [Sync Error]"}: Failed to sync Movie #${movieId}: ${err instanceof Error ? err.message : err}`)
       return false
     }
   }
@@ -2677,30 +2027,22 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
   /**
    * Fully synchronizes a Game entity from IGDB.
    */
-  private static buildIgdbSourcesAndImages(
-    game: NonNullable<Awaited<ReturnType<typeof igdbProvider.fetchGame>>>
-  ) {
+  private static buildIgdbSourcesAndImages(game: NonNullable<Awaited<ReturnType<typeof igdbProvider.fetchGame>>>) {
     const gameImages: string[] = []
     for (const sc of game.screenshots ?? []) {
       if (sc.image_id) {
-        gameImages.push(
-          `https://images.igdb.com/igdb/image/upload/t_screenshot_huge/${sc.image_id}.jpg`
-        )
+        gameImages.push(`${API_URLS.igdbImages}/t_screenshot_huge/${sc.image_id}.jpg`)
       }
     }
     for (const art of game.artworks ?? []) {
       if (art.image_id) {
-        gameImages.push(
-          `https://images.igdb.com/igdb/image/upload/t_1080p/${art.image_id}.jpg`
-        )
+        gameImages.push(`${API_URLS.igdbImages}/t_1080p/${art.image_id}.jpg`)
       }
     }
     const sources: Record<string, unknown> = {
       igdb: {
         id: game.id,
-        url: game.slug
-          ? `https://www.igdb.com/games/${game.slug}`
-          : `https://www.igdb.com/games/${game.id}`,
+        url: game.slug ? `https://www.igdb.com/games/${game.slug}` : `https://www.igdb.com/games/${game.id}`,
       },
     }
     for (const ws of game.websites ?? []) {
@@ -2714,9 +2056,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       }
       sources[sourceKey] = { url: ws.url, site: info.site }
     }
-    const gameCover = game.cover?.image_id
-      ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover.image_id}.jpg`
-      : undefined
+    const gameCover = game.cover?.image_id ? `${API_URLS.igdbImages}/t_cover_big/${game.cover.image_id}.jpg` : undefined
     return {
       sources,
       gameCover,
@@ -2728,12 +2068,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   }
 
-  private static async syncGameTaxonomiesAndCompanies(
-    gameId: number,
-    game: NonNullable<Awaited<ReturnType<typeof igdbProvider.fetchGame>>>,
-    genreRecords: Array<{ id: number }>,
-    tagRecords: Array<{ id: number }>
-  ): Promise<void> {
+  private static async syncGameTaxonomiesAndCompanies(gameId: number, game: NonNullable<Awaited<ReturnType<typeof igdbProvider.fetchGame>>>, genreRecords: Array<{ id: number }>, tagRecords: Array<{ id: number }>): Promise<void> {
     if (genreRecords.length > 0) {
       try {
         await prisma.orm.public.GameGenre.where({ gameId }).deleteAll()
@@ -2754,21 +2089,14 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         /* ignored */
       }
       for (const t of tagRecords) {
-        await prisma.orm.public.GameTag.create({ gameId, tagId: t.id }).catch(
-          (err) => console.warn("Background operation failed:", err)
-        )
+        await prisma.orm.public.GameTag.create({ gameId, tagId: t.id }).catch((err) => console.warn("Background operation failed:", err))
       }
     }
     for (const ic of game.involved_companies ?? []) {
       if (!ic.company?.name?.trim()) continue
       try {
         const studio = await this.upsertStudio({ name: ic.company.name.trim() })
-        await this.linkMediaStudio(
-          "GAME",
-          gameId,
-          studio.id,
-          Boolean(ic.developer)
-        )
+        await this.linkMediaStudio("GAME", gameId, studio.id, Boolean(ic.developer))
       } catch (err) {
         console.warn("Failed to link game studio:", err)
       }
@@ -2794,131 +2122,70 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       status: mapIgdbGameStatus(game.status, game.first_release_date, nowUnix),
       coverImage: gameCover,
       bannerImage,
-      images: gameAllImages as Parameters<
-        typeof prisma.orm.public.Game.create
-      >[0]["images"],
-      releaseDateYear: releaseDateObj
-        ? releaseDateObj.getUTCFullYear()
-        : undefined,
-      releaseDateMonth: releaseDateObj
-        ? releaseDateObj.getUTCMonth() + 1
-        : undefined,
+      images: gameAllImages as Parameters<typeof prisma.orm.public.Game.create>[0]["images"],
+      releaseDateYear: releaseDateObj ? releaseDateObj.getUTCFullYear() : undefined,
+      releaseDateMonth: releaseDateObj ? releaseDateObj.getUTCMonth() + 1 : undefined,
       releaseDateDay: releaseDateObj ? releaseDateObj.getUTCDate() : undefined,
-      igdbRating: game.rating
-        ? Math.round(game.rating * BOREALIS_MATH.ONE_DECIMAL_FACTOR) /
-          BOREALIS_MATH.ONE_DECIMAL_FACTOR
-        : undefined,
-      igdbRatingCount:
-        (game as { rating_count?: number }).rating_count || undefined,
+      igdbRating: game.rating ? Math.round(game.rating * BOREALIS_MATH.ONE_DECIMAL_FACTOR) / BOREALIS_MATH.ONE_DECIMAL_FACTOR : undefined,
+      igdbRatingCount: (game as { rating_count?: number }).rating_count || undefined,
       platforms,
       synonyms: synonyms.length > 0 ? synonyms : undefined,
-      sources: sources as Parameters<
-        typeof prisma.orm.public.Anime.create
-      >[0]["sources"],
+      sources: sources as Parameters<typeof prisma.orm.public.Anime.create>[0]["sources"],
       igdbUpdatedAt: nowUnix,
       updatedAt: now,
     })
   }
 
-  static async syncGame(
-    gameId: number,
-    externalId?: number | string | null
-  ): Promise<boolean> {
+  static async syncGame(gameId: number, externalId?: number | string | null): Promise<boolean> {
     try {
       let igdbId: number | null = externalId ? Number(externalId) : null
       if (!igdbId) {
-        const record = await prisma.orm.public.Game.where({ id: gameId })
-          .select("igdbId")
-          .first()
+        const record = await prisma.orm.public.Game.where({ id: gameId }).select("igdbId").first()
         igdbId = record?.igdbId ?? null
       }
       if (!igdbId) {
-        console.warn(
-          `${"⚠️ [Missing ID]"}: Cannot sync Game #${gameId}: missing IGDB ID`
-        )
+        console.warn(`${"⚠️ [Missing ID]"}: Cannot sync Game #${gameId}: missing IGDB ID`)
         return false
       }
 
-      console.info(
-        `${"📡 [1/2]"} Querying IGDB API v4 for Game #${igdbId} (Local #${gameId})...`
-      )
+      console.info(`${"📡 [1/2]"} Querying IGDB API v4 for Game #${igdbId} (Local #${gameId})...`)
       const game = await igdbProvider.fetchGame(igdbId)
       if (!game) {
-        console.warn(
-          `${"⚠️ [IGDB Empty]"}: No game data returned for IGDB #${igdbId}`
-        )
+        console.warn(`${"⚠️ [IGDB Empty]"}: No game data returned for IGDB #${igdbId}`)
         return false
       }
 
       const displayTitle = game.name || "Unknown Game"
-      const genreRecords = await this.upsertGenres(
-        game.genres?.map((g) => g.name).filter(Boolean)
-      )
+      const genreRecords = await this.upsertGenres(game.genres?.map((g) => g.name).filter(Boolean))
       const rawTags: Array<{ name: string; category?: string }> = [
-        ...(game.themes ?? [])
-          .filter((th) => th.name)
-          .map((th) => ({ name: th.name!, category: "Theme" })),
-        ...(game.game_modes ?? [])
-          .filter((gm) => gm.name)
-          .map((gm) => ({ name: gm.name!, category: "Game Mode" })),
+        ...(game.themes ?? []).filter((th) => th.name).map((th) => ({ name: th.name!, category: "Theme" })),
+        ...(game.game_modes ?? []).filter((gm) => gm.name).map((gm) => ({ name: gm.name!, category: "Game Mode" })),
       ]
       const tagRecords = await this.upsertTags(rawTags)
       const platforms = game.platforms?.map((p) => p.name).filter(Boolean) || []
-      console.info(
-        `${"📥 [1/2]"} IGDB received Game: "${displayTitle}" (rating=${game.rating ? Math.round(game.rating) : "N/A"}, platforms=${platforms.length}, genres=${genreRecords.length})`
-      )
+      console.info(`${"📥 [1/2]"} IGDB received Game: "${displayTitle}" (rating=${game.rating ? Math.round(game.rating) : "N/A"}, platforms=${platforms.length}, genres=${genreRecords.length})`)
 
       const now = new Date()
       const nowUnix = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
-      const releaseDateObj = game.first_release_date
-        ? new Date(game.first_release_date * TIME.MS_PER_SECOND)
-        : null
-      const { sources, gameCover, bannerImage, gameAllImages } =
-        this.buildIgdbSourcesAndImages(game)
-      const synonyms = (game.alternative_names || [])
-        .map((a) => a.name)
-        .filter(Boolean)
+      const releaseDateObj = game.first_release_date ? new Date(game.first_release_date * TIME.MS_PER_SECOND) : null
+      const { sources, gameCover, bannerImage, gameAllImages } = this.buildIgdbSourcesAndImages(game)
+      const synonyms = (game.alternative_names || []).map((a) => a.name).filter(Boolean)
 
-      console.info(
-        `${"💾 [2/2]"} Upserting Game #${gameId} record to database...`
-      )
-      await this.persistGameRecord(
-        gameId,
-        game,
-        gameCover,
-        bannerImage,
-        gameAllImages,
-        releaseDateObj,
-        platforms,
-        synonyms,
-        sources,
-        now,
-        nowUnix
-      )
+      console.info(`${"💾 [2/2]"} Upserting Game #${gameId} record to database...`)
+      await this.persistGameRecord(gameId, game, gameCover, bannerImage, gameAllImages, releaseDateObj, platforms, synonyms, sources, now, nowUnix)
 
-      await this.syncGameTaxonomiesAndCompanies(
-        gameId,
-        game,
-        genreRecords,
-        tagRecords
-      )
-      console.info(
-        `${"✅ [Sync Complete]"} Successfully synced Game #${gameId} ("${displayTitle}")`
-      )
+      await this.syncGameTaxonomiesAndCompanies(gameId, game, genreRecords, tagRecords)
+      console.info(`${"✅ [Sync Complete]"} Successfully synced Game #${gameId} ("${displayTitle}")`)
       return true
     } catch (err) {
-      console.error(
-        `${"❌ [Sync Error]"}: Failed to sync Game #${gameId}: ${err instanceof Error ? err.message : err}`
-      )
+      console.error(`${"❌ [Sync Error]"}: Failed to sync Game #${gameId}: ${err instanceof Error ? err.message : err}`)
       return false
     }
   }
 
   private static buildGoogleBookDetails(
     volumeId: string,
-    info: NonNullable<
-      Awaited<ReturnType<typeof googleBooksProvider.fetchBook>>
-    >["volumeInfo"] & {
+    info: NonNullable<Awaited<ReturnType<typeof googleBooksProvider.fetchBook>>>["volumeInfo"] & {
       imageLinks?: {
         extraLarge?: string
         large?: string
@@ -2933,26 +2200,11 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
     }
   ) {
     const releaseDate = this.parseYmdDate(info.publishedDate)
-    const cleanDescription = info.description
-      ? info.description.replace(/<[^>]*>/g, "").trim()
-      : undefined
+    const cleanDescription = info.description ? info.description.replace(/<[^>]*>/g, "").trim() : undefined
     const imageLinks = info.imageLinks
-    const coverImage =
-      sanitizeImageUrl(
-        imageLinks?.extraLarge ||
-          imageLinks?.large ||
-          imageLinks?.medium ||
-          imageLinks?.thumbnail ||
-          imageLinks?.smallThumbnail
-      ) || undefined
+    const coverImage = sanitizeImageUrl(imageLinks?.extraLarge || imageLinks?.large || imageLinks?.medium || imageLinks?.thumbnail || imageLinks?.smallThumbnail) || undefined
     const bookImages = buildCategorizedImages({
-      posters: [
-        imageLinks?.extraLarge,
-        imageLinks?.large,
-        imageLinks?.medium,
-        imageLinks?.thumbnail,
-        imageLinks?.smallThumbnail,
-      ],
+      posters: [imageLinks?.extraLarge, imageLinks?.large, imageLinks?.medium, imageLinks?.thumbnail, imageLinks?.smallThumbnail],
     })
     const sources: Record<string, unknown> = {
       googleBooks: {
@@ -2961,8 +2213,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       },
     }
     for (const idObj of info.industryIdentifiers ?? []) {
-      if (idObj?.identifier)
-        sources[idObj.type || "identifier"] = idObj.identifier
+      if (idObj?.identifier) sources[idObj.type || "identifier"] = idObj.identifier
     }
     return { releaseDate, cleanDescription, coverImage, bookImages, sources }
   }
@@ -2986,9 +2237,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       titleSecondary: info.subtitle || undefined,
       description: cleanDescription,
       coverImage,
-      images: bookImages as Parameters<
-        typeof prisma.orm.public.Book.create
-      >[0]["images"],
+      images: bookImages as Parameters<typeof prisma.orm.public.Book.create>[0]["images"],
       pageCount: info.pageCount || undefined,
       authors: info.authors || undefined,
       publishers: info.publisher ? [info.publisher] : undefined,
@@ -2997,74 +2246,44 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       releaseDateDay: releaseDate.day,
       googleBooksRating: info.averageRating || undefined,
       googleBooksRatingsCount: info.ratingsCount || undefined,
-      sources: sources as Parameters<
-        typeof prisma.orm.public.Anime.create
-      >[0]["sources"],
+      sources: sources as Parameters<typeof prisma.orm.public.Anime.create>[0]["sources"],
       googleBooksUpdatedAt: nowUnix,
       updatedAt: now,
     })
   }
 
-  static async syncBook(
-    bookId: number,
-    externalId?: number | string | null
-  ): Promise<boolean> {
+  static async syncBook(bookId: number, externalId?: number | string | null): Promise<boolean> {
     try {
       let volumeId: string | null = externalId ? String(externalId) : null
       if (!volumeId) {
-        const record = await prisma.orm.public.Book.where({ id: bookId })
-          .select("googleBookId")
-          .first()
+        const record = await prisma.orm.public.Book.where({ id: bookId }).select("googleBookId").first()
         volumeId = record?.googleBookId ?? null
       }
       if (!volumeId) {
-        console.warn(
-          `${"⚠️ [Missing ID]"}: Cannot sync Book #${bookId}: missing Google Books ID`
-        )
+        console.warn(`${"⚠️ [Missing ID]"}: Cannot sync Book #${bookId}: missing Google Books ID`)
         return false
       }
 
-      console.info(
-        `${"📡 [1/2]"} Querying Google Books API for Volume "${volumeId}" (Local #${bookId})...`
-      )
+      console.info(`${"📡 [1/2]"} Querying Google Books API for Volume "${volumeId}" (Local #${bookId})...`)
       const book = await googleBooksProvider.fetchBook(volumeId)
       if (!book) {
-        console.warn(
-          `${"⚠️ [Google Books Empty]"}: No book data returned for Google Books ID "${volumeId}"`
-        )
+        console.warn(`${"⚠️ [Google Books Empty]"}: No book data returned for Google Books ID "${volumeId}"`)
         return false
       }
 
-      const info = (book.volumeInfo || {}) as Parameters<
-        typeof MediaEntitySyncer.buildGoogleBookDetails
-      >[1]
+      const info = (book.volumeInfo || {}) as Parameters<typeof MediaEntitySyncer.buildGoogleBookDetails>[1]
       const displayTitle = info.title || "Unknown Book"
       const genreNames = info.categories?.filter(Boolean)
       const genreRecords = await this.upsertGenres(genreNames)
       const tagRecords = await this.upsertTags(genreNames)
-      console.info(
-        `${"📥 [1/2]"} Google Books received: "${displayTitle}" (pages=${info.pageCount || "N/A"}, authors=${info.authors?.join(", ") || "N/A"}, genres=${genreRecords.length})`
-      )
+      console.info(`${"📥 [1/2]"} Google Books received: "${displayTitle}" (pages=${info.pageCount || "N/A"}, authors=${info.authors?.join(", ") || "N/A"}, genres=${genreRecords.length})`)
 
       const now = new Date()
       const nowUnix = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
-      const { releaseDate, cleanDescription, coverImage, bookImages, sources } =
-        this.buildGoogleBookDetails(volumeId, info)
+      const { releaseDate, cleanDescription, coverImage, bookImages, sources } = this.buildGoogleBookDetails(volumeId, info)
 
-      console.info(
-        `${"💾 [2/2]"} Upserting Book #${bookId} record to database...`
-      )
-      await this.persistBookRecord(
-        bookId,
-        info,
-        cleanDescription,
-        coverImage,
-        bookImages,
-        releaseDate,
-        sources,
-        now,
-        nowUnix
-      )
+      console.info(`${"💾 [2/2]"} Upserting Book #${bookId} record to database...`)
+      await this.persistBookRecord(bookId, info, cleanDescription, coverImage, bookImages, releaseDate, sources, now, nowUnix)
 
       if (genreRecords.length > 0) {
         try {
@@ -3086,87 +2305,44 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           /* ignored */
         }
         for (const t of tagRecords) {
-          await prisma.orm.public.BookTag.create({ bookId, tagId: t.id }).catch(
-            (err) => console.warn("Background operation failed:", err)
-          )
+          await prisma.orm.public.BookTag.create({ bookId, tagId: t.id }).catch((err) => console.warn("Background operation failed:", err))
         }
       }
 
-      console.info(
-        `${"✅ [Sync Complete]"} Successfully synced Book #${bookId} ("${displayTitle}")`
-      )
+      console.info(`${"✅ [Sync Complete]"} Successfully synced Book #${bookId} ("${displayTitle}")`)
       return true
     } catch (err) {
-      console.error(
-        `${"❌ [Sync Error]"}: Failed to sync Book #${bookId}: ${err instanceof Error ? err.message : err}`
-      )
+      console.error(`${"❌ [Sync Error]"}: Failed to sync Book #${bookId}: ${err instanceof Error ? err.message : err}`)
       return false
     }
   }
 
-  private static async syncDeezerTrack(
-    musicId: number,
-    track: NonNullable<Awaited<ReturnType<typeof deezerProvider.getTrack>>>,
-    now: Date,
-    nowUnix: number
-  ): Promise<boolean> {
-    console.info(
-      `${"📥 [1/2]"} Deezer received Track: "${track.title}" (artist=${track.artist?.name || "N/A"}, duration=${track.duration || 0}s)`
-    )
+  private static async syncDeezerTrack(musicId: number, track: NonNullable<Awaited<ReturnType<typeof deezerProvider.getTrack>>>, now: Date, nowUnix: number): Promise<boolean> {
+    console.info(`${"📥 [1/2]"} Deezer received Track: "${track.title}" (artist=${track.artist?.name || "N/A"}, duration=${track.duration || 0}s)`)
     const albumExtra = track.album as { cover_xl?: string } | undefined
-    const artistExtra = track.artist as
-      { picture_xl?: string; picture_big?: string } | undefined
-    const trackCover =
-      sanitizeImageUrl(
-        albumExtra?.cover_xl ||
-          track.album?.cover_big ||
-          track.album?.cover_medium ||
-          track.album?.cover
-      ) || undefined
+    const artistExtra = track.artist as { picture_xl?: string; picture_big?: string } | undefined
+    const trackCover = sanitizeImageUrl(albumExtra?.cover_xl || track.album?.cover_big || track.album?.cover_medium || track.album?.cover) || undefined
     const trackImages = buildCategorizedImages({
-      posters: [
-        albumExtra?.cover_xl,
-        track.album?.cover_big,
-        track.album?.cover_medium,
-        track.album?.cover,
-      ],
-      people: [
-        artistExtra?.picture_xl,
-        artistExtra?.picture_big,
-        track.artist?.picture_medium,
-        track.artist?.picture,
-      ],
+      posters: [albumExtra?.cover_xl, track.album?.cover_big, track.album?.cover_medium, track.album?.cover],
+      people: [artistExtra?.picture_xl, artistExtra?.picture_big, track.artist?.picture_medium, track.artist?.picture],
     })
-    console.info(
-      `${"💾 [2/2]"} Upserting Music Track #${musicId} record to database...`
-    )
+    console.info(`${"💾 [2/2]"} Upserting Music Track #${musicId} record to database...`)
     await prisma.orm.public.Music.where({ id: musicId }).update({
       titlePrimary: track.title || undefined,
       artistName: track.artist?.name || undefined,
       duration: track.duration || undefined,
       audioPreviewUrl: track.preview || undefined,
       coverImage: trackCover,
-      images: trackImages as Parameters<
-        typeof prisma.orm.public.Music.create
-      >[0]["images"],
+      images: trackImages as Parameters<typeof prisma.orm.public.Music.create>[0]["images"],
       deezerUpdatedAt: nowUnix,
       updatedAt: now,
     })
-    console.info(
-      `${"✅ [Sync Complete]"} Successfully synced Music Track #${musicId} ("${track.title}")`
-    )
+    console.info(`${"✅ [Sync Complete]"} Successfully synced Music Track #${musicId} ("${track.title}")`)
     return true
   }
 
-  private static async syncDeezerAlbum(
-    musicId: number,
-    album: NonNullable<Awaited<ReturnType<typeof deezerProvider.getAlbum>>>,
-    now: Date,
-    nowUnix: number
-  ): Promise<boolean> {
-    console.info(
-      `${"📥 [1/2]"} Deezer received Album: "${album.title}" (artist=${album.artist?.name || "N/A"}, duration=${album.duration || 0}s)`
-    )
+  private static async syncDeezerAlbum(musicId: number, album: NonNullable<Awaited<ReturnType<typeof deezerProvider.getAlbum>>>, now: Date, nowUnix: number): Promise<boolean> {
+    console.info(`${"📥 [1/2]"} Deezer received Album: "${album.title}" (artist=${album.artist?.name || "N/A"}, duration=${album.duration || 0}s)`)
     const albumExtra = album as { cover_xl?: string } | undefined
     const artistExtra = album.artist as
       | {
@@ -3175,72 +2351,41 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
           picture_medium?: string
         }
       | undefined
-    const albumCover =
-      sanitizeImageUrl(
-        albumExtra?.cover_xl ||
-          album.cover_big ||
-          album.cover_medium ||
-          album.cover
-      ) || undefined
+    const albumCover = sanitizeImageUrl(albumExtra?.cover_xl || album.cover_big || album.cover_medium || album.cover) || undefined
     const albumImages = buildCategorizedImages({
-      posters: [
-        albumExtra?.cover_xl,
-        album.cover_big,
-        album.cover_medium,
-        album.cover,
-      ],
-      people: [
-        artistExtra?.picture_xl,
-        artistExtra?.picture_big,
-        artistExtra?.picture_medium,
-        album.artist?.picture,
-      ],
+      posters: [albumExtra?.cover_xl, album.cover_big, album.cover_medium, album.cover],
+      people: [artistExtra?.picture_xl, artistExtra?.picture_big, artistExtra?.picture_medium, album.artist?.picture],
     })
-    console.info(
-      `${"💾 [2/2]"} Upserting Music Album #${musicId} record to database...`
-    )
+    console.info(`${"💾 [2/2]"} Upserting Music Album #${musicId} record to database...`)
     await prisma.orm.public.Music.where({ id: musicId }).update({
       titlePrimary: album.title || undefined,
       artistName: album.artist?.name || undefined,
       duration: album.duration || undefined,
       coverImage: albumCover,
-      images: albumImages as Parameters<
-        typeof prisma.orm.public.Music.create
-      >[0]["images"],
+      images: albumImages as Parameters<typeof prisma.orm.public.Music.create>[0]["images"],
       deezerUpdatedAt: nowUnix,
       updatedAt: now,
     })
-    console.info(
-      `${"✅ [Sync Complete]"} Successfully synced Music Album #${musicId} ("${album.title}")`
-    )
+    console.info(`${"✅ [Sync Complete]"} Successfully synced Music Album #${musicId} ("${album.title}")`)
     return true
   }
 
   /**
    * Fully synchronizes a Music entity from Deezer.
    */
-  static async syncMusic(
-    musicId: number,
-    externalId?: number | string | null
-  ): Promise<boolean> {
+  static async syncMusic(musicId: number, externalId?: number | string | null): Promise<boolean> {
     try {
       let deezerId: string | null = externalId ? String(externalId) : null
       if (!deezerId) {
-        const record = await prisma.orm.public.Music.where({ id: musicId })
-          .select("deezerId", "type")
-          .first()
+        const record = await prisma.orm.public.Music.where({ id: musicId }).select("deezerId", "type").first()
         deezerId = record?.deezerId ?? null
       }
       if (!deezerId) {
-        console.warn(
-          `${"⚠️ [Missing ID]"}: Cannot sync Music #${musicId}: missing Deezer ID`
-        )
+        console.warn(`${"⚠️ [Missing ID]"}: Cannot sync Music #${musicId}: missing Deezer ID`)
         return false
       }
 
-      console.info(
-        `${"📡 [1/2]"} Querying Deezer API for Track/Album #${deezerId} (Local #${musicId})...`
-      )
+      console.info(`${"📡 [1/2]"} Querying Deezer API for Track/Album #${deezerId} (Local #${musicId})...`)
       const now = new Date()
       const nowUnix = Math.floor(now.getTime() / TIME.MS_PER_SECOND)
       const track = await deezerProvider.getTrack(deezerId)
@@ -3249,14 +2394,10 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
       const album = await deezerProvider.getAlbum(deezerId)
       if (album) return await this.syncDeezerAlbum(musicId, album, now, nowUnix)
 
-      console.warn(
-        `${"⚠️ [Deezer Empty]"}: No track or album data returned for Deezer ID "${deezerId}"`
-      )
+      console.warn(`${"⚠️ [Deezer Empty]"}: No track or album data returned for Deezer ID "${deezerId}"`)
       return false
     } catch (err) {
-      console.error(
-        `${"❌ [Sync Error]"}: Failed to sync Music #${musicId}: ${err instanceof Error ? err.message : err}`
-      )
+      console.error(`${"❌ [Sync Error]"}: Failed to sync Music #${musicId}: ${err instanceof Error ? err.message : err}`)
       return false
     }
   }
@@ -3264,11 +2405,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
   /**
    * Routes entity sync based on media type and returns EntitySyncResult.
    */
-  static async syncEntity(
-    mediaType: string,
-    mediaId: number,
-    externalId?: number | string | null
-  ): Promise<EntitySyncResult> {
+  static async syncEntity(mediaType: string, mediaId: number, externalId?: number | string | null): Promise<EntitySyncResult> {
     const norm = mediaType.toUpperCase()
     switch (norm) {
       case "ANIME":
@@ -3296,9 +2433,7 @@ export class MediaEntitySyncer extends BaseMediaSyncer {
         return { synced, discoveredRelations: [] }
       }
       default:
-        console.warn(
-          `${"⚠️ [Unknown Type]"}: Unsupported media type for sync: ${mediaType}`
-        )
+        console.warn(`${"⚠️ [Unknown Type]"}: Unsupported media type for sync: ${mediaType}`)
         return { synced: false, discoveredRelations: [] }
     }
   }

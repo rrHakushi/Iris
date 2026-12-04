@@ -29,9 +29,7 @@ export abstract class EleuthiaQcServ extends BaseService {
     const code = `${rawCode.slice(0, ELEUTHIA_QC.CODE_HALF_LENGTH)}-${rawCode.slice(ELEUTHIA_QC.CODE_HALF_LENGTH, ELEUTHIA_QC.CODE_LENGTH)}`
 
     // Generate private 256-bit unguessable polling session token
-    const sessionToken = randomBytes(ELEUTHIA_QC.SESSION_TOKEN_BYTES).toString(
-      "hex"
-    )
+    const sessionToken = randomBytes(ELEUTHIA_QC.SESSION_TOKEN_BYTES).toString("hex")
 
     const baseUrl = getDomainConfig().url
     const qrPayload = `${baseUrl.replace(/\/$/, "")}/qc?code=${code}`
@@ -44,18 +42,7 @@ export abstract class EleuthiaQcServ extends BaseService {
     }
 
     // Store pairing records in cache (300 seconds TTL)
-    await Promise.all([
-      cache.set(
-        `auth:quickconnect:code:${code}`,
-        sessionToken,
-        CACHE_TTL.FIVE_MINUTES_SECONDS
-      ),
-      cache.set(
-        `auth:quickconnect:session:${sessionToken}`,
-        sessionData,
-        CACHE_TTL.FIVE_MINUTES_SECONDS
-      ),
-    ])
+    await Promise.all([cache.set(`auth:quickconnect:code:${code}`, sessionToken, CACHE_TTL.FIVE_MINUTES_SECONDS), cache.set(`auth:quickconnect:session:${sessionToken}`, sessionData, CACHE_TTL.FIVE_MINUTES_SECONDS)])
 
     return {
       code,
@@ -68,30 +55,20 @@ export abstract class EleuthiaQcServ extends BaseService {
   /**
    * Approve a device pairing session using an authenticated user session.
    */
-  static async approveSession(
-    userId: string,
-    body: EleuthiaQcModel["approveBody"]
-  ) {
+  static async approveSession(userId: string, body: EleuthiaQcModel["approveBody"]) {
     const raw = (body.code || "").trim().toUpperCase()
     const cleanNoDash = raw.replaceAll("-", "")
-    const formattedCode =
-      cleanNoDash.length === ELEUTHIA_QC.CODE_LENGTH
-        ? `${cleanNoDash.slice(0, ELEUTHIA_QC.CODE_HALF_LENGTH)}-${cleanNoDash.slice(ELEUTHIA_QC.CODE_HALF_LENGTH, ELEUTHIA_QC.CODE_LENGTH)}`
-        : raw
+    const formattedCode = cleanNoDash.length === ELEUTHIA_QC.CODE_LENGTH ? `${cleanNoDash.slice(0, ELEUTHIA_QC.CODE_HALF_LENGTH)}-${cleanNoDash.slice(ELEUTHIA_QC.CODE_HALF_LENGTH, ELEUTHIA_QC.CODE_LENGTH)}` : raw
 
     // 1. Resolve sessionToken from code
-    const sessionToken =
-      (await cache.get<string>(`auth:quickconnect:code:${formattedCode}`)) ||
-      (await cache.get<string>(`auth:quickconnect:code:${raw}`))
+    const sessionToken = (await cache.get<string>(`auth:quickconnect:code:${formattedCode}`)) || (await cache.get<string>(`auth:quickconnect:code:${raw}`))
 
     if (!sessionToken) {
       throw new BadRequest("Invalid or expired device pairing code.")
     }
 
     // 2. Fetch session data
-    const sessionData = await cache.get<QuickConnectSessionData>(
-      `auth:quickconnect:session:${sessionToken}`
-    )
+    const sessionData = await cache.get<QuickConnectSessionData>(`auth:quickconnect:session:${sessionToken}`)
 
     if (!sessionData) {
       throw new BadRequest("Device pairing session expired.")
@@ -109,10 +86,7 @@ export abstract class EleuthiaQcServ extends BaseService {
     )
 
     // Delete the code lookup so it cannot be claimed twice
-    await Promise.all([
-      cache.del(`auth:quickconnect:code:${formattedCode}`),
-      cache.del(`auth:quickconnect:code:${raw}`),
-    ])
+    await Promise.all([cache.del(`auth:quickconnect:code:${formattedCode}`), cache.del(`auth:quickconnect:code:${raw}`)])
 
     return {
       success: true,
@@ -124,9 +98,7 @@ export abstract class EleuthiaQcServ extends BaseService {
    * Poll quick connect pairing session status and retrieve JWT once approved.
    */
   static async checkStatus(sessionToken: string) {
-    const sessionData = await cache.get<QuickConnectSessionData>(
-      `auth:quickconnect:session:${sessionToken}`
-    )
+    const sessionData = await cache.get<QuickConnectSessionData>(`auth:quickconnect:session:${sessionToken}`)
 
     if (!sessionData) {
       return {
@@ -159,15 +131,9 @@ export abstract class EleuthiaQcServ extends BaseService {
     }
 
     // Keep session cached for 30s to allow client polling to consume token safely
-    await cache.set(
-      `auth:quickconnect:session:${sessionToken}`,
-      sessionData,
-      CACHE_TTL.SESSION_USER_SECONDS
-    )
+    await cache.set(`auth:quickconnect:session:${sessionToken}`, sessionData, CACHE_TTL.SESSION_USER_SECONDS)
 
-    const passwordChangedDate = user.passwordChangedAt
-      ? toDate(user.passwordChangedAt)
-      : null
+    const passwordChangedDate = user.passwordChangedAt ? toDate(user.passwordChangedAt) : null
 
     // Issue JWT token
     const token = await signUserJwt({
@@ -184,9 +150,7 @@ export abstract class EleuthiaQcServ extends BaseService {
         id: user.id,
         username: user.username.trim(),
         email: user.email,
-        passwordChangedAt: passwordChangedDate
-          ? Math.floor(passwordChangedDate.getTime() / TIME.MS_PER_SECOND)
-          : null,
+        passwordChangedAt: passwordChangedDate ? Math.floor(passwordChangedDate.getTime() / TIME.MS_PER_SECOND) : null,
       },
       token,
     }

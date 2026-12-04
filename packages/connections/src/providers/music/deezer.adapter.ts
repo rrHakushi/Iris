@@ -1,8 +1,4 @@
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -61,18 +57,14 @@ export class DeezerAdapter extends BaseConnectionAdapter {
     const appId = Bun.env.DEEZER_APP_ID?.trim()
     const appSecret = Bun.env.DEEZER_APP_SECRET?.trim()
     if (!appId || !appSecret) {
-      throw new ConnectionError(
-        "Missing DEEZER_APP_ID or DEEZER_APP_SECRET in environment",
-        this.provider
-      )
+      throw new ConnectionError("Missing DEEZER_APP_ID or DEEZER_APP_SECRET in environment", this.provider)
     }
     return { appId, appSecret }
   }
 
   async getAuthUrl(options: AuthUrlOptions): Promise<AuthUrlResult> {
     const { appId } = this.getAppCredentials()
-    const perms =
-      "basic_access,email,offline_access,manage_library,listening_history"
+    const perms = "basic_access,email,offline_access,manage_library,listening_history"
     const state = options.state || Math.random().toString(36).substring(2)
 
     const url = new URL("https://connect.deezer.com/oauth/auth.php")
@@ -87,15 +79,10 @@ export class DeezerAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    code: string,
-    redirectUri: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, redirectUri: string): Promise<OAuthTokens> {
     const { appId, appSecret } = this.getAppCredentials()
 
-    const tokenUrl = new URL(
-      "https://connect.deezer.com/oauth/access_token.php"
-    )
+    const tokenUrl = new URL("https://connect.deezer.com/oauth/access_token.php")
     tokenUrl.searchParams.set("app_id", appId)
     tokenUrl.searchParams.set("secret", appSecret)
     tokenUrl.searchParams.set("code", code)
@@ -106,16 +93,10 @@ export class DeezerAdapter extends BaseConnectionAdapter {
     })
 
     if (!res || !res.access_token || res.error_reason) {
-      throw new ConnectionAuthError(
-        res?.error_reason || "Deezer token exchange failed",
-        this.provider
-      )
+      throw new ConnectionAuthError(res?.error_reason || "Deezer token exchange failed", this.provider)
     }
 
-    const expiresAt =
-      res.expires && res.expires > 0
-        ? new Date(Date.now() + res.expires * 1000)
-        : null
+    const expiresAt = res.expires && res.expires > 0 ? new Date(Date.now() + res.expires * 1000) : null
 
     return {
       accessToken: res.access_token,
@@ -124,25 +105,15 @@ export class DeezerAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     if (!credentials.accessToken) {
-      throw new ConnectionAuthError(
-        "Missing access token for Deezer profile",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for Deezer profile", this.provider)
     }
 
-    const user = await this.fetchJson<DeezerUserResponse>(
-      `https://api.deezer.com/user/me?access_token=${encodeURIComponent(credentials.accessToken)}`
-    )
+    const user = await this.fetchJson<DeezerUserResponse>(`https://api.deezer.com/user/me?access_token=${encodeURIComponent(credentials.accessToken)}`)
 
     if (!user || !user.id) {
-      throw new ConnectionError(
-        "Failed to fetch Deezer user profile",
-        this.provider
-      )
+      throw new ConnectionError("Failed to fetch Deezer user profile", this.provider)
     }
 
     return {
@@ -176,11 +147,7 @@ export class DeezerAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async searchMedia(
-    query: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
+  async searchMedia(query: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult[]> {
     const limit = options?.perPage || 20
     const url = new URL("https://api.deezer.com/search")
     url.searchParams.set("q", query)
@@ -218,9 +185,7 @@ export class DeezerAdapter extends BaseConnectionAdapter {
   async getLibrary(credentials: ConnectionCredentials): Promise<LibraryItem[]> {
     if (!credentials.accessToken) return []
 
-    const url = `https://api.deezer.com/user/me/playlists?access_token=${encodeURIComponent(
-      credentials.accessToken
-    )}&limit=100`
+    const url = `https://api.deezer.com/user/me/playlists?access_token=${encodeURIComponent(credentials.accessToken)}&limit=100`
 
     const res = await this.fetchJson<{
       data?: Array<{

@@ -20,43 +20,16 @@ export interface StatusBadgeProps {
  * is a user ListStatus (Watching/Reading/Paused/etc.) or a MediaStatus (Released/Releasing/etc.)
  * and delegates to the appropriate specialized badge component.
  */
-export function StatusBadge({
-  status,
-  mediaType,
-  showDot,
-  showIcon,
-  size,
-  className,
-  t,
-}: StatusBadgeProps) {
+export function StatusBadge({ status, mediaType, showDot, showIcon, size, className, t }: StatusBadgeProps) {
   if (!status) return null
 
   const isList = normalizeListStatus(status) !== null
 
   if (isList) {
-    return (
-      <MediaListStatusBadge
-        status={status}
-        mediaType={mediaType}
-        showDot={showDot}
-        showIcon={showIcon}
-        size={size}
-        className={className}
-        t={t}
-      />
-    )
+    return <MediaListStatusBadge status={status} mediaType={mediaType} showDot={showDot} showIcon={showIcon} size={size} className={className} t={t} />
   }
 
-  return (
-    <MediaStatusBadge
-      status={status}
-      showDot={showDot}
-      showIcon={showIcon}
-      size={size}
-      className={className}
-      t={t}
-    />
-  )
+  return <MediaStatusBadge status={status} showDot={showDot} showIcon={showIcon} size={size} className={className} t={t} />
 }
 
 export { MediaStatusBadge } from "./media-status-badge"

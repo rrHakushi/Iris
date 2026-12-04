@@ -61,11 +61,7 @@ export class CacheService implements OnModuleDestroy {
    * @param value - Value to cache
    * @param ttlSeconds - Time-to-live in seconds
    */
-  public async set<T = SerializableValue>(
-    key: string,
-    value: T,
-    ttlSeconds?: number
-  ): Promise<void> {
+  public async set<T = SerializableValue>(key: string, value: T, ttlSeconds?: number): Promise<void> {
     return this.manager.set<T>(key, value, ttlSeconds)
   }
 
@@ -95,11 +91,7 @@ export class CacheService implements OnModuleDestroy {
    * @param ttlSeconds - Time-to-live in seconds
    * @returns Cached or newly computed value
    */
-  public async getOrSet<T = SerializableValue>(
-    key: string,
-    factory: () => Promise<T>,
-    ttlSeconds?: number
-  ): Promise<T> {
+  public async getOrSet<T = SerializableValue>(key: string, factory: () => Promise<T>, ttlSeconds?: number): Promise<T> {
     return this.manager.getOrSet<T>(key, factory, ttlSeconds)
   }
 
@@ -109,9 +101,7 @@ export class CacheService implements OnModuleDestroy {
    * @param keys - Array of keys
    * @returns Array of retrieved values or nulls
    */
-  public async mget<T = SerializableValue>(
-    keys: string[]
-  ): Promise<(T | null)[]> {
+  public async mget<T = SerializableValue>(keys: string[]): Promise<(T | null)[]> {
     return this.manager.mget<T>(keys)
   }
 
@@ -120,9 +110,7 @@ export class CacheService implements OnModuleDestroy {
    * @template T - Value type
    * @param entries - Array of entries
    */
-  public async mset<T = SerializableValue>(
-    entries: Array<{ key: string; value: T; ttlSeconds?: number }>
-  ): Promise<void> {
+  public async mset<T = SerializableValue>(entries: Array<{ key: string; value: T; ttlSeconds?: number }>): Promise<void> {
     return this.manager.mset<T>(entries)
   }
 

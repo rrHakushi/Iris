@@ -46,11 +46,7 @@ export declare class CacheService implements OnModuleDestroy {
    * @param value - Value to cache
    * @param ttlSeconds - Time-to-live in seconds
    */
-  set<T = SerializableValue>(
-    key: string,
-    value: T,
-    ttlSeconds?: number
-  ): Promise<void>
+  set<T = SerializableValue>(key: string, value: T, ttlSeconds?: number): Promise<void>
   /**
    * Deletes one or more keys from the cache.
    * @param key - Key or array of keys
@@ -71,11 +67,7 @@ export declare class CacheService implements OnModuleDestroy {
    * @param ttlSeconds - Time-to-live in seconds
    * @returns Cached or newly computed value
    */
-  getOrSet<T = SerializableValue>(
-    key: string,
-    factory: () => Promise<T>,
-    ttlSeconds?: number
-  ): Promise<T>
+  getOrSet<T = SerializableValue>(key: string, factory: () => Promise<T>, ttlSeconds?: number): Promise<T>
   /**
    * Batch retrieves multiple keys.
    * @template T - Value type

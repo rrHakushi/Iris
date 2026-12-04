@@ -51,38 +51,15 @@ function setupPrismaMock() {
   ]
 
   // Mock User findUnique
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock Favorite findUnique
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).favorite!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).favorite!.findUnique = async ({ where }) => {
     if (where.userId_type_targetId) {
       const key = where.userId_type_targetId
-      return (
-        mockFavorites.find(
-          (f) =>
-            f.userId === key.userId &&
-            f.type === key.type &&
-            f.targetId === key.targetId
-        ) ?? null
-      )
+      return mockFavorites.find((f) => f.userId === key.userId && f.type === key.type && f.targetId === key.targetId) ?? null
     }
     if (where.id) {
       return mockFavorites.find((f) => f.id === where.id) ?? null
@@ -91,22 +68,9 @@ function setupPrismaMock() {
   }
 
   // Mock Favorite upsert
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).favorite!.upsert = async ({ where, create }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).favorite!.upsert = async ({ where, create }) => {
     const key = where.userId_type_targetId
-    const existing = mockFavorites.find(
-      (f) =>
-        f.userId === key.userId &&
-        f.type === key.type &&
-        f.targetId === key.targetId
-    )
+    const existing = mockFavorites.find((f) => f.userId === key.userId && f.type === key.type && f.targetId === key.targetId)
     if (existing) {
       return existing
     }
@@ -122,15 +86,7 @@ function setupPrismaMock() {
   }
 
   // Mock Favorite delete
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).favorite!.delete = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).favorite!.delete = async ({ where }) => {
     const idx = mockFavorites.findIndex((f) => f.id === where.id)
     if (idx === -1) throw new Error("Favorite not found")
     const [deleted] = mockFavorites.splice(idx, 1)
@@ -236,9 +192,7 @@ describe("Comprehensive Eleuthia Favorites Test Suite", () => {
       expect(res.status).toBe(400)
       const json = await res.json()
       expect(json.code).toBe("bad-request")
-      expect(json.detail).toContain(
-        "Invalid favorite category: 'invalid_domain'"
-      )
+      expect(json.detail).toContain("Invalid favorite category: 'invalid_domain'")
     })
 
     it("fails (422) when targetId is missing or invalid", async () => {

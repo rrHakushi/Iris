@@ -7,8 +7,7 @@ export const EleuthiaBackupCodesModel = {
   generateResponse: t.Object({
     success: t.Boolean(),
     backupCodes: t.Array(t.String(), {
-      description:
-        "Array of 10 newly generated plaintext recovery backup codes",
+      description: "Array of 10 newly generated plaintext recovery backup codes",
     }),
   }),
 
@@ -16,8 +15,7 @@ export const EleuthiaBackupCodesModel = {
   regenerateResponse: t.Object({
     success: t.Boolean(),
     backupCodes: t.Array(t.String(), {
-      description:
-        "Array of 10 regenerated plaintext recovery backup codes replacing all previous codes",
+      description: "Array of 10 regenerated plaintext recovery backup codes replacing all previous codes",
     }),
   }),
 
@@ -70,9 +68,7 @@ export const EleuthiaBackupCodesModel = {
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Bad request or invalid backup code" }
   ),
@@ -92,9 +88,7 @@ export const EleuthiaBackupCodesModel = {
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     {
       description: "Unauthorized request or invalid authentication credentials",
@@ -116,9 +110,7 @@ export const EleuthiaBackupCodesModel = {
       code: t.String({
         description: 'Machine-readable error token ("not-found")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "User record not found" }
   ),
@@ -135,22 +127,17 @@ export const EleuthiaBackupCodesModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({
         description: 'Machine-readable error token ("validation")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Request payload validation failed" }
   ),
 } as const
 
 export type EleuthiaBackupCodesModel = {
-  [k in keyof typeof EleuthiaBackupCodesModel]: UnwrapSchema<
-    (typeof EleuthiaBackupCodesModel)[k]
-  >
+  [k in keyof typeof EleuthiaBackupCodesModel]: UnwrapSchema<(typeof EleuthiaBackupCodesModel)[k]>
 }

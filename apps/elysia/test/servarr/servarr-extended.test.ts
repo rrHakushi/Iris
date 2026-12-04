@@ -55,11 +55,7 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
       } as unknown as ReturnType<typeof getConnectionAdapter>,
     })
 
-    const res = await ServarrExtendedServ.getConfigSection(
-      "sonarr",
-      "user-1",
-      "general"
-    )
+    const res = await ServarrExtendedServ.getConfigSection("sonarr", "user-1", "general")
     expect(res.success).toBe(true)
     expect(calledSection).toBe("general")
     expect((res.data as { port?: number }).port).toBe(8989)
@@ -76,9 +72,7 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
           {
             id: 42,
             title: "Dune Collection",
-            images: [
-              { coverType: "poster", remoteUrl: "/MediaCover/42/poster.jpg" },
-            ],
+            images: [{ coverType: "poster", remoteUrl: "/MediaCover/42/poster.jpg" }],
           },
         ],
       } as unknown as ReturnType<typeof getConnectionAdapter>,
@@ -87,26 +81,18 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
     const res = await ServarrExtendedServ.getCollections("user-1")
     expect(res.success).toBe(true)
     const first = (res.data as Array<{ title?: string; id?: number }>)[0]
-    expect(first.images[0].url).toBe(
-      "/elysia/servarr/radarr/mediacover/42/poster.jpg"
-    )
+    expect(first.images[0].url).toBe("/elysia/servarr/radarr/mediacover/42/poster.jpg")
   })
 
   it("ServarrExtendedServ.runSeasonPass delegates to Sonarr v5 adapter", async () => {
-    let capturedPayload: Record<
-      string,
-      string | number | boolean | number[]
-    > | null = null
+    let capturedPayload: Record<string, string | number | boolean | number[]> | null = null
     getCtxSpy = spyOn(ServarrServ, "getConnectionContext").mockResolvedValue({
       connected: true,
       provider: "SONARR",
       hostUrl: "http://localhost:8989",
       credentials: { hostUrl: "http://localhost:8989", apiKey: "sonarr-key" },
       adapter: {
-        runSeasonPass: async (
-          _creds,
-          payload: Record<string, string | number | boolean | number[]>
-        ) => {
+        runSeasonPass: async (_creds, payload: Record<string, string | number | boolean | number[]>) => {
           capturedPayload = payload
           return { ok: true }
         },
@@ -159,8 +145,7 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
       }
     }
 
-    ;(globalThis as unknown as Record<string, unknown>).WebSocket =
-      MockWebSocket
+    ;(globalThis as unknown as Record<string, unknown>).WebSocket = MockWebSocket
     ;(globalThis as unknown as Record<string, unknown>).fetch = async () => ({
       ok: true,
       json: async () => ({ connectionToken: "tok-1" }),
@@ -190,9 +175,7 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
           "\x1e",
       })
 
-      const syncCallsBefore = sendToUserSpy.mock.calls.filter(
-        (c) => c[1] === "servarr:sync"
-      )
+      const syncCallsBefore = sendToUserSpy.mock.calls.filter((c) => c[1] === "servarr:sync")
       expect(syncCallsBefore.length).toBe(0)
 
       // Data topic emits silent servarr:sync
@@ -210,9 +193,7 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
           }) + "\x1e",
       })
 
-      const syncCallsAfter = sendToUserSpy.mock.calls.filter(
-        (c) => c[1] === "servarr:sync"
-      )
+      const syncCallsAfter = sendToUserSpy.mock.calls.filter((c) => c[1] === "servarr:sync")
       expect(syncCallsAfter.length).toBe(1)
       expect(syncCallsAfter[0][0]).toBe("user-1")
       expect(syncCallsAfter[0][2]).toEqual({
@@ -223,8 +204,7 @@ describe("Servarr Extended Services & Realtime Bridge", () => {
         resource: { id: 7 },
       })
     } finally {
-      ;(globalThis as unknown as Record<string, unknown>).WebSocket =
-        OriginalWebSocket
+      ;(globalThis as unknown as Record<string, unknown>).WebSocket = OriginalWebSocket
       ;(globalThis as unknown as Record<string, unknown>).fetch = OriginalFetch
     }
   })

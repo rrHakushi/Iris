@@ -49,8 +49,7 @@ let mockRecommendationVotes: MockMediaRecommendationVote[] = []
 let nextRecommendationId = 1
 let nextVoteId = 1
 
-const adminWord: number =
-  Number(new IRISBitField().add(IRISFlags.ADMINISTRATOR).toArray()[0]) || 1
+const adminWord: number = Number(new IRISBitField().add(IRISFlags.ADMINISTRATOR).toArray()[0]) || 1
 
 function setupPrismaMock() {
   nextRecommendationId = 1
@@ -109,41 +108,17 @@ function setupPrismaMock() {
   ]
 
   // Mock User findUnique
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return mockUsers.find((u) => u.id === where.id) ?? null
   }
 
   // Mock MediaRecommendation findUnique
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendation!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendation!.findUnique = async ({ where }) => {
     return mockRecommendations.find((r) => r.id === where.id) ?? null
   }
 
   // Mock MediaRecommendation findFirst
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendation!.findFirst = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendation!.findFirst = async ({ where }) => {
     return (
       mockRecommendations.find((r) => {
         if (where.id !== undefined && r.id !== where.id) return false
@@ -154,28 +129,14 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendation count
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendation!.count = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendation!.count = async ({ where }) => {
     if (where?.OR && Array.isArray(where.OR)) {
       return mockRecommendations.filter((r) => {
         return where.OR.some((cond) => {
-          if (
-            cond.sourceType &&
-            (r.sourceType !== cond.sourceType || r.sourceId !== cond.sourceId)
-          ) {
+          if (cond.sourceType && (r.sourceType !== cond.sourceType || r.sourceId !== cond.sourceId)) {
             return false
           }
-          if (
-            cond.targetType &&
-            (r.targetType !== cond.targetType || r.targetId !== cond.targetId)
-          ) {
+          if (cond.targetType && (r.targetType !== cond.targetType || r.targetId !== cond.targetId)) {
             return false
           }
           return true
@@ -186,35 +147,16 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendation findMany
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendation!.findMany = async ({
-    where,
-    skip = 0,
-    take = 10,
-    orderBy,
-  }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendation!.findMany = async ({ where, skip = 0, take = 10, orderBy }) => {
     let filtered = [...mockRecommendations]
 
     if (where?.OR && Array.isArray(where.OR)) {
       filtered = filtered.filter((r) => {
         return where.OR.some((cond) => {
-          if (
-            cond.sourceType &&
-            (r.sourceType !== cond.sourceType || r.sourceId !== cond.sourceId)
-          ) {
+          if (cond.sourceType && (r.sourceType !== cond.sourceType || r.sourceId !== cond.sourceId)) {
             return false
           }
-          if (
-            cond.targetType &&
-            (r.targetType !== cond.targetType || r.targetId !== cond.targetId)
-          ) {
+          if (cond.targetType && (r.targetType !== cond.targetType || r.targetId !== cond.targetId)) {
             return false
           }
           return true
@@ -226,15 +168,11 @@ function setupPrismaMock() {
       filtered.sort((a, b) => {
         for (const order of orderBy) {
           if (order.score) {
-            const diff =
-              order.score === "desc" ? b.score - a.score : a.score - b.score
+            const diff = order.score === "desc" ? b.score - a.score : a.score - b.score
             if (diff !== 0) return diff
           }
           if (order.createdAt) {
-            const diff =
-              order.createdAt === "desc"
-                ? b.createdAt.getTime() - a.createdAt.getTime()
-                : a.createdAt.getTime() - b.createdAt.getTime()
+            const diff = order.createdAt === "desc" ? b.createdAt.getTime() - a.createdAt.getTime() : a.createdAt.getTime() - b.createdAt.getTime()
             if (diff !== 0) return diff
           }
         }
@@ -252,24 +190,9 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendation upsert
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendation!.upsert = async ({ where, create, update }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendation!.upsert = async ({ where, create, update }) => {
     const key = where.userId_sourceType_sourceId_targetType_targetId
-    const existingIndex = mockRecommendations.findIndex(
-      (r) =>
-        r.userId === key.userId &&
-        r.sourceType === key.sourceType &&
-        r.sourceId === key.sourceId &&
-        r.targetType === key.targetType &&
-        r.targetId === key.targetId
-    )
+    const existingIndex = mockRecommendations.findIndex((r) => r.userId === key.userId && r.sourceType === key.sourceType && r.sourceId === key.sourceId && r.targetType === key.targetType && r.targetId === key.targetId)
 
     if (existingIndex >= 0) {
       const existing = mockRecommendations[existingIndex]!
@@ -303,15 +226,7 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendation update
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendation!.update = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendation!.update = async ({ where, data }) => {
     const idx = mockRecommendations.findIndex((r) => r.id === where.id)
     if (idx === -1) throw new Error("Recommendation not found")
     const rec = mockRecommendations[idx]!
@@ -326,40 +241,19 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendation delete
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendation!.delete = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendation!.delete = async ({ where }) => {
     const idx = mockRecommendations.findIndex((r) => r.id === where.id)
     if (idx === -1) throw new Error("Recommendation not found")
     const [deleted] = mockRecommendations.splice(idx, 1)
     // Cascade delete votes
-    mockRecommendationVotes = mockRecommendationVotes.filter(
-      (v) => v.recommendationId !== deleted!.id
-    )
+    mockRecommendationVotes = mockRecommendationVotes.filter((v) => v.recommendationId !== deleted!.id)
     return deleted
   }
 
   // Mock MediaRecommendationVote findMany
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendationVote!.findMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendationVote!.findMany = async ({ where }) => {
     return mockRecommendationVotes.filter((v) => {
-      if (
-        where.recommendationId?.in &&
-        !where.recommendationId.in.includes(v.recommendationId)
-      ) {
+      if (where.recommendationId?.in && !where.recommendationId.in.includes(v.recommendationId)) {
         return false
       }
       if (where.userId && v.userId !== where.userId) return false
@@ -368,20 +262,9 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendationVote count
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendationVote!.count = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendationVote!.count = async ({ where }) => {
     return mockRecommendationVotes.filter((v) => {
-      if (
-        where.recommendationId &&
-        v.recommendationId !== where.recommendationId
-      ) {
+      if (where.recommendationId && v.recommendationId !== where.recommendationId) {
         return false
       }
       if (where.voteType && v.voteType !== where.voteType) return false
@@ -390,20 +273,9 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendationVote upsert
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendationVote!.upsert = async ({ where, create, update }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendationVote!.upsert = async ({ where, create, update }) => {
     const key = where.recommendationId_userId
-    const idx = mockRecommendationVotes.findIndex(
-      (v) =>
-        v.recommendationId === key.recommendationId && v.userId === key.userId
-    )
+    const idx = mockRecommendationVotes.findIndex((v) => v.recommendationId === key.recommendationId && v.userId === key.userId)
     if (idx >= 0) {
       const existing = mockRecommendationVotes[idx]!
       const updatedItem: MockMediaRecommendationVote = {
@@ -428,21 +300,10 @@ function setupPrismaMock() {
   }
 
   // Mock MediaRecommendationVote deleteMany
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaRecommendationVote!.deleteMany = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaRecommendationVote!.deleteMany = async ({ where }) => {
     const initialCount = mockRecommendationVotes.length
     mockRecommendationVotes = mockRecommendationVotes.filter((v) => {
-      if (
-        where.recommendationId &&
-        v.recommendationId !== where.recommendationId
-      ) {
+      if (where.recommendationId && v.recommendationId !== where.recommendationId) {
         return true
       }
       if (where.userId && v.userId !== where.userId) return true
@@ -627,18 +488,14 @@ describe("Comprehensive Eleuthia Recommendations Test Suite", () => {
       expect(json.recommendation.sourceId).toBe(101)
       expect(json.recommendation.targetType).toBe("MANGA")
       expect(json.recommendation.targetId).toBe(202)
-      expect(json.recommendation.body).toBe(
-        "If you loved Steins;Gate anime, read the original manga or visual novel!"
-      )
+      expect(json.recommendation.body).toBe("If you loved Steins;Gate anime, read the original manga or visual novel!")
       expect(json.recommendation.upvotes).toBe(0)
       expect(json.recommendation.downvotes).toBe(0)
       expect(json.recommendation.score).toBe(0)
       expect(json.recommendation.author.id).toBe(ALICE_ID)
       expect(json.recommendation.author.username).toBe("alice")
       expect(json.recommendation.author.displayName).toBe("Alice Wonderland")
-      expect(json.recommendation.author.avatarUrl).toBe(
-        "https://example.com/alice.png"
-      )
+      expect(json.recommendation.author.avatarUrl).toBe("https://example.com/alice.png")
     })
 
     it("updates recommendation body if the user submits for the same media pair again (upsert)", async () => {
@@ -692,12 +549,9 @@ describe("Comprehensive Eleuthia Recommendations Test Suite", () => {
   describe("GET /eleuthia/recommendations/:type/:id", () => {
     it("fails (400) when given an invalid media type in URL", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/recommendations/not-a-media/101",
-          {
-            method: "GET",
-          }
-        )
+        new Request("http://localhost/eleuthia/recommendations/not-a-media/101", {
+          method: "GET",
+        })
       )
       expect(res.status).toBe(400)
       const json = await res.json()
@@ -897,12 +751,9 @@ describe("Comprehensive Eleuthia Recommendations Test Suite", () => {
 
       // Query page 1 with limit 2
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/recommendations/anime/101?page=1&limit=2",
-          {
-            method: "GET",
-          }
-        )
+        new Request("http://localhost/eleuthia/recommendations/anime/101?page=1&limit=2", {
+          method: "GET",
+        })
       )
       expect(res.status).toBe(200)
       const json = await res.json()
@@ -914,12 +765,9 @@ describe("Comprehensive Eleuthia Recommendations Test Suite", () => {
 
       // Query page 2 with limit 2
       const res2 = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/recommendations/anime/101?page=2&limit=2",
-          {
-            method: "GET",
-          }
-        )
+        new Request("http://localhost/eleuthia/recommendations/anime/101?page=2&limit=2", {
+          method: "GET",
+        })
       )
       const json2 = await res2.json()
       expect(json2.recommendations.length).toBe(1)
@@ -929,12 +777,9 @@ describe("Comprehensive Eleuthia Recommendations Test Suite", () => {
 
     it("fails (422) on invalid pagination limit (> 50)", async () => {
       const res = await app.handle(
-        new Request(
-          "http://localhost/eleuthia/recommendations/anime/101?limit=100",
-          {
-            method: "GET",
-          }
-        )
+        new Request("http://localhost/eleuthia/recommendations/anime/101?limit=100", {
+          method: "GET",
+        })
       )
       expect(res.status).toBe(422)
     })
@@ -1136,9 +981,7 @@ describe("Comprehensive Eleuthia Recommendations Test Suite", () => {
       expect(res.status).toBe(403)
       const json = await res.json()
       expect(json.code).toBe("forbidden")
-      expect(json.detail).toBe(
-        "You do not have permission to delete this recommendation"
-      )
+      expect(json.detail).toBe("You do not have permission to delete this recommendation")
     })
 
     it("allows author to delete their own recommendation", async () => {

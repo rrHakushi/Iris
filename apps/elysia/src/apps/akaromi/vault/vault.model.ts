@@ -7,8 +7,7 @@ export const AkaromiVaultModel = {
   syncQuery: t.Object({
     since: t.Optional(
       t.String({
-        description:
-          "ISO 8601 timestamp to only return changes since this date",
+        description: "ISO 8601 timestamp to only return changes since this date",
       })
     ),
   }),
@@ -21,10 +20,7 @@ export const AkaromiVaultModel = {
         id: t.String(),
         type: t.Union([t.Literal("LOGIN"), t.Literal("SSH_KEY")]),
         favorite: t.Boolean(),
-        reprompt: t.Union([
-          t.Literal("NONE"),
-          t.Literal("REQUIRE_MASTER_PASSWORD"),
-        ]),
+        reprompt: t.Union([t.Literal("NONE"), t.Literal("REQUIRE_MASTER_PASSWORD")]),
         encryptedTitle: t.String(),
         encryptedData: t.String(),
         deletedAt: t.Nullable(t.String()),
@@ -32,9 +28,7 @@ export const AkaromiVaultModel = {
         updatedAt: t.String(),
       })
     ),
-    deletedCipherIds: t.Array(
-      t.String({ description: "IDs of deleted/trashed ciphers" })
-    ),
+    deletedCipherIds: t.Array(t.String({ description: "IDs of deleted/trashed ciphers" })),
   }),
 
   // --- GET /akaromi/export ---
@@ -156,8 +150,7 @@ export const AkaromiVaultModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -167,7 +160,5 @@ export const AkaromiVaultModel = {
 } as const
 
 export type AkaromiVaultModel = {
-  [k in keyof typeof AkaromiVaultModel]: UnwrapSchema<
-    (typeof AkaromiVaultModel)[k]
-  >
+  [k in keyof typeof AkaromiVaultModel]: UnwrapSchema<(typeof AkaromiVaultModel)[k]>
 }

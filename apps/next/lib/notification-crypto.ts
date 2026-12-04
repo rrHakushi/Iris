@@ -64,13 +64,8 @@ function pemToBinary(pem: string): ArrayBuffer {
 
 let cachedRsaPrivateKey: { pem: string; key: CryptoKey } | null = null
 
-export async function getRsaPrivateKey(
-  secretKey: Uint8Array | string
-): Promise<CryptoKey> {
-  const pem =
-    typeof secretKey === "string"
-      ? secretKey
-      : new TextDecoder().decode(secretKey)
+export async function getRsaPrivateKey(secretKey: Uint8Array | string): Promise<CryptoKey> {
+  const pem = typeof secretKey === "string" ? secretKey : new TextDecoder().decode(secretKey)
   if (cachedRsaPrivateKey && cachedRsaPrivateKey.pem === pem) {
     return cachedRsaPrivateKey.key
   }
@@ -93,16 +88,10 @@ export async function getRsaPrivateKey(
  * Decrypts a standard RSA-OAEP + AES-256-GCM notification payload on the client
  * using the user's decrypted RSA private key.
  */
-export async function decryptNotification(
-  encryptedKeyBase64: string,
-  encryptedData: string,
-  secretKey: Uint8Array | string
-): Promise<NotificationContent> {
+export async function decryptNotification(encryptedKeyBase64: string, encryptedData: string, secretKey: Uint8Array | string): Promise<NotificationContent> {
   const parts = encryptedData.split(":")
   if (parts.length !== 3) {
-    throw new Error(
-      "Invalid encrypted notification format. Expected iv:authTag:cipher"
-    )
+    throw new Error("Invalid encrypted notification format. Expected iv:authTag:cipher")
   }
 
   const [ivHex, authTagHex, cipherHex] = parts
@@ -116,15 +105,9 @@ export async function decryptNotification(
 
   // 1. Decrypt 32-byte AES key using RSA-OAEP private key
   const rsaKey = await getRsaPrivateKey(secretKey)
-  const encryptedKeyBytes = Uint8Array.from(atob(encryptedKeyBase64), (c) =>
-    c.charCodeAt(0)
-  )
+  const encryptedKeyBytes = Uint8Array.from(atob(encryptedKeyBase64), (c) => c.charCodeAt(0))
 
-  const aesKeyBuffer = await window.crypto.subtle.decrypt(
-    { name: "RSA-OAEP" },
-    rsaKey,
-    encryptedKeyBytes
-  )
+  const aesKeyBuffer = await window.crypto.subtle.decrypt({ name: "RSA-OAEP" }, rsaKey, encryptedKeyBytes)
   const aesKey = new Uint8Array(aesKeyBuffer)
 
   // 2. Symmetric AES-256-GCM payload decryption

@@ -1,13 +1,6 @@
 "use client"
 
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 
 import {
   IconActivity,
@@ -45,10 +38,7 @@ import { Button } from "@workspace/ui/components/button"
 import { getMediaListStatusIcon } from "../media-list-status-badge"
 
 import { getMediaListStatusColor } from "../status"
-import {
-  getMediaListStatusText,
-  type ListStatus,
-} from "../media-list-status-text"
+import { getMediaListStatusText, type ListStatus } from "../media-list-status-text"
 
 import { STATUS_DROPDOWN_OPTIONS, synthesizeWatchedEpisodes } from "./shared"
 
@@ -152,9 +142,7 @@ export function getBackendMediaId(data: any): number {
   if (typeof possible === "number") return possible
   if (typeof possible === "string") {
     // If string is e.g. "anime-17" or "17"
-    const cleaned = possible.includes("-")
-      ? possible.split("-").pop()!
-      : possible
+    const cleaned = possible.includes("-") ? possible.split("-").pop()! : possible
     const num = parseInt(cleaned, 10)
     return isNaN(num) ? 0 : num
   }
@@ -168,10 +156,7 @@ interface CachedEpisodesData {
 }
 
 export const HOVER_EPISODES_CACHE = new Map<string, CachedEpisodesData>()
-export const HOVER_EPISODES_INFLIGHT = new Map<
-  string,
-  Promise<{ episodes: any[]; seasons: any[] }>
->()
+export const HOVER_EPISODES_INFLIGHT = new Map<string, Promise<{ episodes: any[]; seasons: any[] }>>()
 export const HOVER_EPISODES_CACHE_TTL = 5 * 60 * 1000 // 5 minutes
 
 interface MediaHoverExtra {
@@ -183,10 +168,7 @@ interface MediaHoverExtra {
 }
 
 export const mediaHoverExtraCache = new Map<string, MediaHoverExtra>()
-export const inFlightMediaHoverExtra = new Map<
-  string,
-  Promise<MediaHoverExtra>
->()
+export const inFlightMediaHoverExtra = new Map<string, Promise<MediaHoverExtra>>()
 
 export function getMediaApiPath(type?: string): string {
   if (!type) return "anime"
@@ -201,67 +183,34 @@ export function getMediaApiPath(type?: string): string {
   return norm
 }
 
-export function formatEpisodeTitle(
-  title: string | null | undefined,
-  epNum: number
-): string | null {
+export function formatEpisodeTitle(title: string | null | undefined, epNum: number): string | null {
   if (!title) return null
   const trimmed = title.trim()
   if (!trimmed) return null
-  const prefixRegex = new RegExp(
-    `^(?:Episode|Ep\\.?|#|s\\d+e|\\d+x)\\s*0*${epNum}\\s*[:\\-–—.]\\s*`,
-    "i"
-  )
+  const prefixRegex = new RegExp(`^(?:Episode|Ep\\.?|#|s\\d+e|\\d+x)\\s*0*${epNum}\\s*[:\\-–—.]\\s*`, "i")
   let cleaned = trimmed.replace(prefixRegex, "").trim()
   const numPrefixRegex = new RegExp(`^0*${epNum}\\s*[:\\-–—.]\\s*`)
   cleaned = cleaned.replace(numPrefixRegex, "").trim()
-  const exactRegex = new RegExp(
-    `^(?:(?:Episode|Ep\\.?|#|s\\d+e|\\d+x)\\s*)?0*${epNum}$`,
-    "i"
-  )
+  const exactRegex = new RegExp(`^(?:(?:Episode|Ep\\.?|#|s\\d+e|\\d+x)\\s*)?0*${epNum}$`, "i")
   if (exactRegex.test(cleaned) || exactRegex.test(trimmed)) {
     return null
   }
   return cleaned || null
 }
 
-export function getEpisodeDisplayTitle(
-  ep: any,
-  epNum: number,
-  titlePreference?: "primary" | "secondary" | "native"
-): string | null {
+export function getEpisodeDisplayTitle(ep: any, epNum: number, titlePreference?: "primary" | "secondary" | "native"): string | null {
   if (!ep) return null
 
   const candidates: (string | null | undefined)[] = []
   if (titlePreference === "native") {
-    candidates.push(
-      ep.titleNative,
-      ep.titleSecondary,
-      ep.titlePrimary,
-      ep.title,
-      ep.name
-    )
+    candidates.push(ep.titleNative, ep.titleSecondary, ep.titlePrimary, ep.title, ep.name)
   } else if (titlePreference === "secondary") {
-    candidates.push(
-      ep.titleSecondary,
-      ep.titlePrimary,
-      ep.titleNative,
-      ep.title,
-      ep.name
-    )
+    candidates.push(ep.titleSecondary, ep.titlePrimary, ep.titleNative, ep.title, ep.name)
   } else {
-    candidates.push(
-      ep.titlePrimary,
-      ep.titleSecondary,
-      ep.titleNative,
-      ep.title,
-      ep.name
-    )
+    candidates.push(ep.titlePrimary, ep.titleSecondary, ep.titleNative, ep.title, ep.name)
   }
 
-  const validStrings = candidates
-    .filter((t): t is string => typeof t === "string" && t.trim().length > 0)
-    .map((t) => t.trim())
+  const validStrings = candidates.filter((t): t is string => typeof t === "string" && t.trim().length > 0).map((t) => t.trim())
 
   // 1. Try to find a distinct/meaningful title (stripping redundant "Episode 1:" prefix)
   for (const raw of validStrings) {
@@ -340,10 +289,7 @@ export function BorealisCardHoverEditForm({
   useEffect(() => {
     if (!statusDropdownOpen) return
     const handleClickOutside = (e: MouseEvent) => {
-      if (
-        statusContainerRef.current &&
-        !statusContainerRef.current.contains(e.target as Node)
-      ) {
+      if (statusContainerRef.current && !statusContainerRef.current.contains(e.target as Node)) {
         setStatusDropdownOpen(false)
       }
     }
@@ -360,38 +306,20 @@ export function BorealisCardHoverEditForm({
     }
   }, [statusDropdownOpen])
 
-  const isMangaOrBook =
-    data.type === "manga" || data.type === "book" || data.type === "books"
+  const isMangaOrBook = data.type === "manga" || data.type === "book" || data.type === "books"
   const isGame = data.type === "game" || data.type === "games"
   const isMusic = data.type === "music"
   const isTvOrAnime = data.type === "tv" || data.type === "anime"
 
   const repeatLabel = getRepeatLabel(data.type).plural
 
-  const maxUnits =
-    typeof data.progress?.max === "number" && data.progress.max > 0
-      ? data.progress.max
-      : typeof data.hoverDetails?.episodeCount === "number" &&
-          data.hoverDetails.episodeCount > 0
-        ? data.hoverDetails.episodeCount
-        : null
+  const maxUnits = typeof data.progress?.max === "number" && data.progress.max > 0 ? data.progress.max : typeof data.hoverDetails?.episodeCount === "number" && data.hoverDetails.episodeCount > 0 ? data.hoverDetails.episodeCount : null
 
   const maxChapters =
-    typeof data.progress?.chapterMax === "number" &&
-    data.progress.chapterMax > 0
-      ? data.progress.chapterMax
-      : typeof data.hoverDetails?.chapterCount === "number" &&
-          data.hoverDetails.chapterCount > 0
-        ? data.hoverDetails.chapterCount
-        : null
+    typeof data.progress?.chapterMax === "number" && data.progress.chapterMax > 0 ? data.progress.chapterMax : typeof data.hoverDetails?.chapterCount === "number" && data.hoverDetails.chapterCount > 0 ? data.hoverDetails.chapterCount : null
 
   const maxVolumes =
-    typeof data.progress?.volumeMax === "number" && data.progress.volumeMax > 0
-      ? data.progress.volumeMax
-      : typeof data.hoverDetails?.volumeCount === "number" &&
-          data.hoverDetails.volumeCount > 0
-        ? data.hoverDetails.volumeCount
-        : null
+    typeof data.progress?.volumeMax === "number" && data.progress.volumeMax > 0 ? data.progress.volumeMax : typeof data.hoverDetails?.volumeCount === "number" && data.hoverDetails.volumeCount > 0 ? data.hoverDetails.volumeCount : null
 
   const handleStatusChange = (newStatus: ListStatus) => {
     setDraftStatus(newStatus)
@@ -416,10 +344,8 @@ export function BorealisCardHoverEditForm({
       if (!draftCompletedAt) setDraftCompletedAt(today)
       if (!draftStartedAt) setDraftStartedAt(today)
       if (maxUnits && draftProgress < maxUnits) setDraftProgress(maxUnits)
-      if (maxChapters && draftChaptersProgress < maxChapters)
-        setDraftChaptersProgress(maxChapters)
-      if (maxVolumes && draftVolumesProgress < maxVolumes)
-        setDraftVolumesProgress(maxVolumes)
+      if (maxChapters && draftChaptersProgress < maxChapters) setDraftChaptersProgress(maxChapters)
+      if (maxVolumes && draftVolumesProgress < maxVolumes) setDraftVolumesProgress(maxVolumes)
     }
   }
 
@@ -430,34 +356,22 @@ export function BorealisCardHoverEditForm({
   return (
     <div className="flex shrink-0 flex-col gap-3 p-4 select-none">
       {/* Row 1: STATUS (Dropdown) | SCORE (with steppers) | REWATCHES (with steppers) */}
-      <div
-        className={cn(
-          "grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)] gap-1.5",
-          statusDropdownOpen ? "relative z-50" : "relative z-20"
-        )}
-      >
+      <div className={cn("grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)] gap-1.5", statusDropdownOpen ? "relative z-50" : "relative z-20")}>
         {/* Status Dropdown - High Z-index with frosted blur surface */}
         <div className="flex min-w-0 flex-col gap-1">
           <label className="flex items-center gap-1 truncate text-[10px] font-bold tracking-wider text-primary uppercase">
             <IconActivity className="size-3 shrink-0" />
             <span className="truncate">Status</span>
           </label>
-          <div
-            ref={statusContainerRef}
-            className={cn("relative", statusDropdownOpen && "z-50")}
-          >
+          <div ref={statusContainerRef} className={cn("relative", statusDropdownOpen && "z-50")}>
             <button
               type="button"
               onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
               className="border-frost bg-frost flex h-8 w-full cursor-pointer items-center justify-between gap-1 rounded-lg border px-2 text-xs font-semibold text-foreground backdrop-blur-md transition-colors hover:border-zinc-500"
             >
               <div className="flex items-center gap-1.5 truncate">
-                <CurrentStatusIcon
-                  className={cn("size-3.5 shrink-0", currentStatusColor)}
-                />
-                <span className="truncate text-[11px]">
-                  {currentStatusLabel}
-                </span>
+                <CurrentStatusIcon className={cn("size-3.5 shrink-0", currentStatusColor)} />
+                <span className="truncate text-[11px]">{currentStatusLabel}</span>
               </div>
               <IconChevronDown className="size-3 shrink-0 text-zinc-400" />
             </button>
@@ -471,9 +385,7 @@ export function BorealisCardHoverEditForm({
                 className="border-frost absolute top-full left-0 z-[99999] mt-1 w-48 rounded-2xl border bg-zinc-950/80 p-1.5 text-zinc-100 shadow-2xl backdrop-blur-2xl"
               >
                 {STATUS_DROPDOWN_OPTIONS.filter((st) => {
-                  const mediaStatus = String(
-                    (data.raw?.media ?? data.raw)?.status ?? ""
-                  ).toUpperCase()
+                  const mediaStatus = String((data.raw?.media ?? data.raw)?.status ?? "").toUpperCase()
                   return !(mediaStatus === "RELEASING" && st === "COMPLETED")
                 }).map((st) => {
                   const IconComp = getMediaListStatusIcon(st)
@@ -490,20 +402,14 @@ export function BorealisCardHoverEditForm({
                       }}
                       className={cn(
                         "flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors",
-                        isSelected
-                          ? "bg-primary/25 font-bold text-white shadow-xs"
-                          : "text-zinc-300 hover:bg-white/10 hover:text-white"
+                        isSelected ? "bg-primary/25 font-bold text-white shadow-xs" : "text-zinc-300 hover:bg-white/10 hover:text-white"
                       )}
                     >
                       <div className="flex items-center gap-2 truncate">
-                        <IconComp
-                          className={cn("size-3.5 shrink-0", stColor)}
-                        />
+                        <IconComp className={cn("size-3.5 shrink-0", stColor)} />
                         <span className="truncate">{label}</span>
                       </div>
-                      {isSelected && (
-                        <IconCheck className="size-3 shrink-0 text-primary" />
-                      )}
+                      {isSelected && <IconCheck className="size-3 shrink-0 text-primary" />}
                     </button>
                   )
                 })}
@@ -527,19 +433,13 @@ export function BorealisCardHoverEditForm({
               placeholder="0"
               value={draftScore !== null ? draftScore : ""}
               onChange={(e) => {
-                const val =
-                  e.target.value === "" ? null : Number(e.target.value)
+                const val = e.target.value === "" ? null : Number(e.target.value)
                 if (val === null || isNaN(val)) setDraftScore(null)
-                else
-                  setDraftScore(
-                    Math.min(10, Math.max(0, Math.round(val * 10) / 10))
-                  )
+                else setDraftScore(Math.min(10, Math.max(0, Math.round(val * 10) / 10)))
               }}
               className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">
-              /10
-            </span>
+            <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">/10</span>
             <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
               <button
                 type="button"
@@ -571,10 +471,7 @@ export function BorealisCardHoverEditForm({
 
         {/* Rewatches / Repeats with Increment/Decrement Chevrons */}
         <div className="flex min-w-0 flex-col gap-1">
-          <label
-            className="flex items-center gap-1 truncate text-[10px] font-bold tracking-wider text-primary uppercase"
-            title={repeatLabel}
-          >
+          <label className="flex items-center gap-1 truncate text-[10px] font-bold tracking-wider text-primary uppercase" title={repeatLabel}>
             <IconRotate2 className="size-3 shrink-0 text-primary" />
             <span className="truncate">{repeatLabel}</span>
           </label>
@@ -583,28 +480,14 @@ export function BorealisCardHoverEditForm({
               type="number"
               min={0}
               value={draftRewatched}
-              onChange={(e) =>
-                setDraftRewatched(Math.max(0, Number(e.target.value) || 0))
-              }
+              onChange={(e) => setDraftRewatched(Math.max(0, Number(e.target.value) || 0))}
               className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
             <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
-              <button
-                type="button"
-                onClick={() => setDraftRewatched(draftRewatched + 1)}
-                className="cursor-pointer hover:text-white"
-                aria-label="Increment repeats"
-              >
+              <button type="button" onClick={() => setDraftRewatched(draftRewatched + 1)} className="cursor-pointer hover:text-white" aria-label="Increment repeats">
                 <IconChevronUp className="size-2.5" />
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setDraftRewatched(Math.max(0, draftRewatched - 1))
-                }
-                className="cursor-pointer hover:text-white"
-                aria-label="Decrement repeats"
-              >
+              <button type="button" onClick={() => setDraftRewatched(Math.max(0, draftRewatched - 1))} className="cursor-pointer hover:text-white" aria-label="Decrement repeats">
                 <IconChevronDown className="size-2.5" />
               </button>
             </div>
@@ -637,19 +520,13 @@ export function BorealisCardHoverEditForm({
                 }}
                 className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
-              {maxChapters ? (
-                <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">
-                  / {maxChapters}
-                </span>
-              ) : null}
+              {maxChapters ? <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">/ {maxChapters}</span> : null}
               <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
                 <button
                   type="button"
                   onClick={() => {
                     const next = draftChaptersProgress + 1
-                    const clamped = maxChapters
-                      ? Math.min(maxChapters, next)
-                      : next
+                    const clamped = maxChapters ? Math.min(maxChapters, next) : next
                     setDraftChaptersProgress(clamped)
                     if (maxChapters && clamped >= maxChapters) {
                       handleStatusChange("COMPLETED")
@@ -660,16 +537,7 @@ export function BorealisCardHoverEditForm({
                 >
                   <IconChevronUp className="size-2.5" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDraftChaptersProgress(
-                      Math.max(0, draftChaptersProgress - 1)
-                    )
-                  }
-                  className="cursor-pointer hover:text-white"
-                  aria-label="Decrement chapters"
-                >
+                <button type="button" onClick={() => setDraftChaptersProgress(Math.max(0, draftChaptersProgress - 1))} className="cursor-pointer hover:text-white" aria-label="Decrement chapters">
                   <IconChevronDown className="size-2.5" />
                 </button>
               </div>
@@ -690,41 +558,24 @@ export function BorealisCardHoverEditForm({
                 value={draftVolumesProgress}
                 onChange={(e) => {
                   const val = Math.max(0, Number(e.target.value) || 0)
-                  setDraftVolumesProgress(
-                    maxVolumes ? Math.min(maxVolumes, val) : val
-                  )
+                  setDraftVolumesProgress(maxVolumes ? Math.min(maxVolumes, val) : val)
                 }}
                 className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
-              {maxVolumes ? (
-                <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">
-                  / {maxVolumes}
-                </span>
-              ) : null}
+              {maxVolumes ? <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">/ {maxVolumes}</span> : null}
               <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
                 <button
                   type="button"
                   onClick={() => {
                     const next = draftVolumesProgress + 1
-                    setDraftVolumesProgress(
-                      maxVolumes ? Math.min(maxVolumes, next) : next
-                    )
+                    setDraftVolumesProgress(maxVolumes ? Math.min(maxVolumes, next) : next)
                   }}
                   className="cursor-pointer hover:text-white"
                   aria-label="Increment volumes"
                 >
                   <IconChevronUp className="size-2.5" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDraftVolumesProgress(
-                      Math.max(0, draftVolumesProgress - 1)
-                    )
-                  }
-                  className="cursor-pointer hover:text-white"
-                  aria-label="Decrement volumes"
-                >
+                <button type="button" onClick={() => setDraftVolumesProgress(Math.max(0, draftVolumesProgress - 1))} className="cursor-pointer hover:text-white" aria-label="Decrement volumes">
                   <IconChevronDown className="size-2.5" />
                 </button>
               </div>
@@ -743,29 +594,15 @@ export function BorealisCardHoverEditForm({
               min={0}
               placeholder="0"
               value={draftProgress}
-              onChange={(e) =>
-                setDraftProgress(Math.max(0, Number(e.target.value) || 0))
-              }
+              onChange={(e) => setDraftProgress(Math.max(0, Number(e.target.value) || 0))}
               className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">
-              hrs
-            </span>
+            <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">hrs</span>
             <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
-              <button
-                type="button"
-                onClick={() => setDraftProgress(draftProgress + 1)}
-                className="cursor-pointer hover:text-white"
-                aria-label="Increment playtime"
-              >
+              <button type="button" onClick={() => setDraftProgress(draftProgress + 1)} className="cursor-pointer hover:text-white" aria-label="Increment playtime">
                 <IconChevronUp className="size-2.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setDraftProgress(Math.max(0, draftProgress - 1))}
-                className="cursor-pointer hover:text-white"
-                aria-label="Decrement playtime"
-              >
+              <button type="button" onClick={() => setDraftProgress(Math.max(0, draftProgress - 1))} className="cursor-pointer hover:text-white" aria-label="Decrement playtime">
                 <IconChevronDown className="size-2.5" />
               </button>
             </div>
@@ -794,11 +631,7 @@ export function BorealisCardHoverEditForm({
               }}
               className="w-full [appearance:textfield] bg-transparent font-mono text-xs font-semibold text-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            {maxUnits ? (
-              <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">
-                / {maxUnits}
-              </span>
-            ) : null}
+            {maxUnits ? <span className="shrink-0 pe-1 text-[10px] font-bold text-primary">/ {maxUnits}</span> : null}
             <div className="flex shrink-0 flex-col gap-0.5 text-zinc-400">
               <button
                 type="button"
@@ -815,12 +648,7 @@ export function BorealisCardHoverEditForm({
               >
                 <IconChevronUp className="size-2.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setDraftProgress(Math.max(0, draftProgress - 1))}
-                className="cursor-pointer hover:text-white"
-                aria-label="Decrement episodes"
-              >
+              <button type="button" onClick={() => setDraftProgress(Math.max(0, draftProgress - 1))} className="cursor-pointer hover:text-white" aria-label="Decrement episodes">
                 <IconChevronDown className="size-2.5" />
               </button>
             </div>
@@ -835,24 +663,14 @@ export function BorealisCardHoverEditForm({
             <IconCalendar className="size-3 shrink-0" />
             <span>Start Date</span>
           </label>
-          <BorealisDatePicker
-            value={draftStartedAt}
-            maxValue={draftCompletedAt || undefined}
-            onChange={(val) => setDraftStartedAt(val || "")}
-            placeholder="Pick date"
-          />
+          <BorealisDatePicker value={draftStartedAt} maxValue={draftCompletedAt || undefined} onChange={(val) => setDraftStartedAt(val || "")} placeholder="Pick date" />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <label className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-primary uppercase">
             <IconCalendar className="size-3 shrink-0" />
             <span>End Date</span>
           </label>
-          <BorealisDatePicker
-            value={draftCompletedAt}
-            minValue={draftStartedAt || undefined}
-            onChange={(val) => setDraftCompletedAt(val || "")}
-            placeholder="Pick date"
-          />
+          <BorealisDatePicker value={draftCompletedAt} minValue={draftStartedAt || undefined} onChange={(val) => setDraftCompletedAt(val || "")} placeholder="Pick date" />
         </div>
       </div>
 
@@ -860,16 +678,9 @@ export function BorealisCardHoverEditForm({
       <div className="border-frost bg-frost/80 relative z-0 flex items-center justify-between rounded-lg border px-2.5 py-1.5 backdrop-blur-md">
         <div className="flex items-center gap-1.5">
           <IconLock className="size-3.5 text-primary" />
-          <span className="text-[11px] font-semibold text-primary">
-            Private Entry
-          </span>
+          <span className="text-[11px] font-semibold text-primary">Private Entry</span>
         </div>
-        <input
-          type="checkbox"
-          checked={draftIsPrivate}
-          onChange={(e) => setDraftIsPrivate(e.target.checked)}
-          className="size-4 cursor-pointer rounded border-zinc-700 bg-zinc-900 text-primary accent-primary"
-        />
+        <input type="checkbox" checked={draftIsPrivate} onChange={(e) => setDraftIsPrivate(e.target.checked)} className="size-4 cursor-pointer rounded border-zinc-700 bg-zinc-900 text-primary accent-primary" />
       </div>
 
       {/* Row 4b: Priority Segmented Control */}
@@ -881,8 +692,7 @@ export function BorealisCardHoverEditForm({
         <div className="border-frost bg-frost/80 grid grid-cols-4 gap-1 rounded-xl border p-1 backdrop-blur-md">
           {(["LOW", "MEDIUM", "HIGH", "ULTRA"] as const).map((p) => {
             const isSelected = (draftPriority || "LOW").toUpperCase() === p
-            const label =
-              p === "MEDIUM" ? "Med" : p.charAt(0) + p.slice(1).toLowerCase()
+            const label = p === "MEDIUM" ? "Med" : p.charAt(0) + p.slice(1).toLowerCase()
             return (
               <button
                 key={p}
@@ -890,9 +700,7 @@ export function BorealisCardHoverEditForm({
                 onClick={() => setDraftPriority(p)}
                 className={cn(
                   "flex cursor-pointer items-center justify-center rounded-lg border py-1 text-[11px] font-semibold transition-all select-none",
-                  isSelected
-                    ? "border-primary/50 bg-primary/15 text-foreground shadow-xs"
-                    : "border-transparent text-foreground/75 hover:bg-muted/70 hover:text-primary dark:hover:bg-zinc-800/60"
+                  isSelected ? "border-primary/50 bg-primary/15 text-foreground shadow-xs" : "border-transparent text-foreground/75 hover:bg-muted/70 hover:text-primary dark:hover:bg-zinc-800/60"
                 )}
               >
                 {label}
@@ -930,12 +738,7 @@ export const EMPTY_ARRAY: any[] = []
  * result through `onData`. Returns a cancel function.
  */
 
-export function loadHoverEpisodes(
-  mediaId: number,
-  backendMediaType: string,
-  cacheKey: string,
-  onData: (result: { episodes: any[]; seasons: any[] }) => void
-): () => void {
+export function loadHoverEpisodes(mediaId: number, backendMediaType: string, cacheKey: string, onData: (result: { episodes: any[]; seasons: any[] }) => void): () => void {
   let cancelled = false
   const emit = (result: { episodes: any[]; seasons: any[] }) => {
     if (!cancelled) onData(result)
@@ -953,19 +756,14 @@ export function loadHoverEpisodes(
   if (!promise) {
     promise = (async () => {
       if (backendMediaType === "TV") {
-        const [seasonsRes, epsRes] = await Promise.all([
-          (elysia as any).borealis.tv({ tvId: mediaId }).seasons.get(),
-          (elysia as any).borealis.tv({ tvId: mediaId }).episodes.get(),
-        ])
+        const [seasonsRes, epsRes] = await Promise.all([(elysia as any).borealis.tv({ tvId: mediaId }).seasons.get(), (elysia as any).borealis.tv({ tvId: mediaId }).episodes.get()])
         if (seasonsRes?.error && epsRes?.error) throw seasonsRes.error
         const seasons = ((seasonsRes?.data as any)?.seasons ?? []) as any[]
         const episodes = ((epsRes?.data as any)?.episodes ?? []) as any[]
         return { episodes, seasons }
       }
 
-      const { data: res, error } = await (elysia as any).borealis
-        .anime({ animeId: mediaId })
-        .episodes.get()
+      const { data: res, error } = await (elysia as any).borealis.anime({ animeId: mediaId }).episodes.get()
       if (error) throw error
       return {
         episodes: ((res as any)?.episodes ?? []) as any[],
@@ -1017,15 +815,13 @@ export function BorealisCardHoverEpisodesTab({
   const rawMedia = data.raw?.media ?? data.raw
   const initialSeasons: any[] = useMemo(() => {
     if (Array.isArray(rawMedia?.seasons)) return rawMedia.seasons
-    if (Array.isArray(data.hoverDetails?.seasons))
-      return data.hoverDetails.seasons
+    if (Array.isArray(data.hoverDetails?.seasons)) return data.hoverDetails.seasons
     return EMPTY_ARRAY
   }, [rawMedia?.seasons, data.hoverDetails?.seasons])
 
   const initialEpisodes: any[] = useMemo(() => {
     if (Array.isArray(rawMedia?.episodes)) return rawMedia.episodes
-    if (Array.isArray(data.hoverDetails?.episodes))
-      return data.hoverDetails.episodes
+    if (Array.isArray(data.hoverDetails?.episodes)) return data.hoverDetails.episodes
     return EMPTY_ARRAY
   }, [rawMedia?.episodes, data.hoverDetails?.episodes])
 
@@ -1034,88 +830,54 @@ export function BorealisCardHoverEpisodesTab({
     seasons: any[]
   } | null>(() => {
     const cached = HOVER_EPISODES_CACHE.get(cacheKey)
-    return cached
-      ? { episodes: cached.episodes, seasons: cached.seasons }
-      : null
+    return cached ? { episodes: cached.episodes, seasons: cached.seasons } : null
   })
 
   useEffect(() => {
-    if ((backendMediaType !== "ANIME" && backendMediaType !== "TV") || !mediaId)
-      return
-    return loadHoverEpisodes(
-      mediaId,
-      backendMediaType,
-      cacheKey,
-      setFetchedData
-    )
+    if ((backendMediaType !== "ANIME" && backendMediaType !== "TV") || !mediaId) return
+    return loadHoverEpisodes(mediaId, backendMediaType, cacheKey, setFetchedData)
   }, [cacheKey, mediaId, backendMediaType])
 
-  const seasons: any[] =
-    initialSeasons.length > 0
-      ? initialSeasons
-      : fetchedData?.seasons && fetchedData.seasons.length > 0
-        ? fetchedData.seasons
-        : EMPTY_ARRAY
-  const episodes: any[] =
-    fetchedData?.episodes && fetchedData.episodes.length > 0
-      ? fetchedData.episodes
-      : initialEpisodes
+  const seasons: any[] = initialSeasons.length > 0 ? initialSeasons : fetchedData?.seasons && fetchedData.seasons.length > 0 ? fetchedData.seasons : EMPTY_ARRAY
+  const episodes: any[] = fetchedData?.episodes && fetchedData.episodes.length > 0 ? fetchedData.episodes : initialEpisodes
 
   const regularSeasons = seasons.filter((s) => s.seasonNumber > 0)
   const candidateSeasons = regularSeasons.length > 0 ? regularSeasons : seasons
-  const hasMultipleSeasons =
-    backendMediaType === "TV"
-      ? candidateSeasons.length > 0
-      : candidateSeasons.length > 1
+  const hasMultipleSeasons = backendMediaType === "TV" ? candidateSeasons.length > 0 : candidateSeasons.length > 1
 
   const isEpisodeWatched = (seasonNum: number, epNum: number) => {
-    return draftWatchedEpisodes.some(
-      (w) =>
-        (w.seasonNumber ?? 1) === seasonNum &&
-        (w.episodeNumber ?? w.number) === epNum
-    )
+    return draftWatchedEpisodes.some((w) => (w.seasonNumber ?? 1) === seasonNum && (w.episodeNumber ?? w.number) === epNum)
   }
 
   // Auto-expand last or currently watched season by default
-  const [expandedSeasonNum, setExpandedSeasonNum] = useState<number | null>(
-    () => {
-      if (candidateSeasons.length === 0) return null
-      if (data.progress?.seasonNumber) {
-        const match = candidateSeasons.find(
-          (s) => s.seasonNumber === data.progress.seasonNumber
-        )
-        if (match) return match.seasonNumber
-      }
-      // Find first season that has unwatched episodes (in progress)
-      for (const s of candidateSeasons) {
-        const sNum = s.seasonNumber
-        const count = Math.max(s.episodeCount || 0, s.episodes?.length || 0, 0)
-        const watched = draftWatchedEpisodes.filter(
-          (w) => (w.seasonNumber ?? 1) === sNum
-        ).length
-        if (count > 0 && watched < count) {
-          return sNum
-        }
-      }
-      // If all completed, open the last season
-      if (draftWatchedEpisodes.length > 0) {
-        return candidateSeasons[candidateSeasons.length - 1].seasonNumber
-      }
-      return candidateSeasons[0]?.seasonNumber ?? 1
+  const [expandedSeasonNum, setExpandedSeasonNum] = useState<number | null>(() => {
+    if (candidateSeasons.length === 0) return null
+    if (data.progress?.seasonNumber) {
+      const match = candidateSeasons.find((s) => s.seasonNumber === data.progress.seasonNumber)
+      if (match) return match.seasonNumber
     }
-  )
+    // Find first season that has unwatched episodes (in progress)
+    for (const s of candidateSeasons) {
+      const sNum = s.seasonNumber
+      const count = Math.max(s.episodeCount || 0, s.episodes?.length || 0, 0)
+      const watched = draftWatchedEpisodes.filter((w) => (w.seasonNumber ?? 1) === sNum).length
+      if (count > 0 && watched < count) {
+        return sNum
+      }
+    }
+    // If all completed, open the last season
+    if (draftWatchedEpisodes.length > 0) {
+      return candidateSeasons[candidateSeasons.length - 1].seasonNumber
+    }
+    return candidateSeasons[0]?.seasonNumber ?? 1
+  })
 
   const hasAutoExpandedRef = useRef(candidateSeasons.length > 0)
 
   useEffect(() => {
     if (candidateSeasons.length === 0) return
 
-    const effectiveWatched =
-      draftWatchedEpisodes.length > 0
-        ? draftWatchedEpisodes
-        : draftProgress > 0
-          ? synthesizeWatchedEpisodes(candidateSeasons, draftProgress)
-          : EMPTY_ARRAY
+    const effectiveWatched = draftWatchedEpisodes.length > 0 ? draftWatchedEpisodes : draftProgress > 0 ? synthesizeWatchedEpisodes(candidateSeasons, draftProgress) : EMPTY_ARRAY
 
     if (draftWatchedEpisodes.length === 0 && effectiveWatched.length > 0) {
       setDraftWatchedEpisodes(effectiveWatched)
@@ -1125,9 +887,7 @@ export function BorealisCardHoverEpisodesTab({
     hasAutoExpandedRef.current = true
 
     if (data.progress?.seasonNumber) {
-      const match = candidateSeasons.find(
-        (s) => s.seasonNumber === data.progress.seasonNumber
-      )
+      const match = candidateSeasons.find((s) => s.seasonNumber === data.progress.seasonNumber)
       if (match) {
         setExpandedSeasonNum(match.seasonNumber)
         return
@@ -1136,28 +896,18 @@ export function BorealisCardHoverEpisodesTab({
     for (const s of candidateSeasons) {
       const sNum = s.seasonNumber
       const count = Math.max(s.episodeCount || 0, s.episodes?.length || 0, 0)
-      const watched = effectiveWatched.filter(
-        (w) => (w.seasonNumber ?? 1) === sNum
-      ).length
+      const watched = effectiveWatched.filter((w) => (w.seasonNumber ?? 1) === sNum).length
       if (count > 0 && watched < count) {
         setExpandedSeasonNum(sNum)
         return
       }
     }
     if (effectiveWatched.length > 0) {
-      setExpandedSeasonNum(
-        candidateSeasons[candidateSeasons.length - 1].seasonNumber
-      )
+      setExpandedSeasonNum(candidateSeasons[candidateSeasons.length - 1].seasonNumber)
       return
     }
     setExpandedSeasonNum(candidateSeasons[0]?.seasonNumber ?? 1)
-  }, [
-    candidateSeasons,
-    data.progress?.seasonNumber,
-    draftWatchedEpisodes,
-    draftProgress,
-    setDraftWatchedEpisodes,
-  ])
+  }, [candidateSeasons, data.progress?.seasonNumber, draftWatchedEpisodes, draftProgress, setDraftWatchedEpisodes])
 
   const toggleSeasonExpanded = (sNum: number) => {
     // Only 1 season modal/accordion can be open at a time
@@ -1167,8 +917,7 @@ export function BorealisCardHoverEpisodesTab({
   const totalEpisodeCount =
     typeof data.progress?.max === "number" && data.progress.max > 0
       ? data.progress.max
-      : typeof data.hoverDetails?.episodeCount === "number" &&
-          data.hoverDetails.episodeCount > 0
+      : typeof data.hoverDetails?.episodeCount === "number" && data.hoverDetails.episodeCount > 0
         ? data.hoverDetails.episodeCount
         : episodes.length > 0
           ? episodes.length
@@ -1182,13 +931,7 @@ export function BorealisCardHoverEpisodesTab({
     const watched = isEpisodeWatched(seasonNum, epNum)
     let updated: any[]
     if (watched) {
-      updated = draftWatchedEpisodes.filter(
-        (w) =>
-          !(
-            (w.seasonNumber ?? 1) === seasonNum &&
-            (w.episodeNumber ?? w.number) === epNum
-          )
-      )
+      updated = draftWatchedEpisodes.filter((w) => !((w.seasonNumber ?? 1) === seasonNum && (w.episodeNumber ?? w.number) === epNum))
     } else {
       updated = [
         ...draftWatchedEpisodes,
@@ -1217,8 +960,7 @@ export function BorealisCardHoverEpisodesTab({
     }
   }
 
-  const titlePreference =
-    config.titlePreference ?? data.titlePreference ?? "primary"
+  const titlePreference = config.titlePreference ?? data.titlePreference ?? "primary"
 
   const episodeMap = useMemo(() => {
     const map = new Map<number, any>()
@@ -1238,44 +980,19 @@ export function BorealisCardHoverEpisodesTab({
           {candidateSeasons.map((season) => {
             const seasonNum = season.seasonNumber
             const isExpanded = expandedSeasonNum === seasonNum
-            const seasonEps = episodes.filter(
-              (ep) => (ep.seasonNumber ?? ep.season ?? 1) === seasonNum
-            )
-            const count = Math.max(
-              season.episodeCount || 0,
-              season.episodes?.length || 0,
-              seasonEps.length || 0
-            )
-            const watchedInSeason = draftWatchedEpisodes.filter(
-              (w) => (w.seasonNumber ?? 1) === seasonNum
-            ).length
+            const seasonEps = episodes.filter((ep) => (ep.seasonNumber ?? ep.season ?? 1) === seasonNum)
+            const count = Math.max(season.episodeCount || 0, season.episodes?.length || 0, seasonEps.length || 0)
+            const watchedInSeason = draftWatchedEpisodes.filter((w) => (w.seasonNumber ?? 1) === seasonNum).length
 
             const rawTitle = season.title || season.name || season.titlePrimary
-            const seasonTitle =
-              rawTitle &&
-              rawTitle.trim().toLowerCase() !==
-                `season ${seasonNum}`.toLowerCase()
-                ? rawTitle.trim()
-                : null
+            const seasonTitle = rawTitle && rawTitle.trim().toLowerCase() !== `season ${seasonNum}`.toLowerCase() ? rawTitle.trim() : null
 
             return (
-              <div
-                key={seasonNum}
-                className="dark:border-frost min-h-[42px] shrink-0 overflow-hidden rounded-xl border border-border/60 bg-muted/40 transition-all dark:bg-zinc-900/60"
-              >
+              <div key={seasonNum} className="dark:border-frost min-h-[42px] shrink-0 overflow-hidden rounded-xl border border-border/60 bg-muted/40 transition-all dark:bg-zinc-900/60">
                 {/* Season Header Accordion Trigger */}
-                <div
-                  onClick={() => toggleSeasonExpanded(seasonNum)}
-                  className="flex cursor-pointer items-center justify-between gap-2 p-2.5 transition-colors select-none hover:bg-muted/70 dark:hover:bg-zinc-800/60"
-                >
+                <div onClick={() => toggleSeasonExpanded(seasonNum)} className="flex cursor-pointer items-center justify-between gap-2 p-2.5 transition-colors select-none hover:bg-muted/70 dark:hover:bg-zinc-800/60">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="text-muted-foreground">
-                      {isExpanded ? (
-                        <IconChevronDown className="size-4 shrink-0" />
-                      ) : (
-                        <IconChevronRight className="size-4 shrink-0" />
-                      )}
-                    </span>
+                    <span className="text-muted-foreground">{isExpanded ? <IconChevronDown className="size-4 shrink-0" /> : <IconChevronRight className="size-4 shrink-0" />}</span>
                     <span className="truncate text-xs font-semibold text-foreground">
                       Season {seasonNum}
                       {seasonTitle ? ` • ${seasonTitle}` : ""}
@@ -1292,50 +1009,25 @@ export function BorealisCardHoverEpisodesTab({
                     <div className="dark:border-frost flex max-h-64 [scrollbar-width:thin] flex-col gap-1.5 overflow-y-auto border-t border-border/60 bg-background/40 p-2 pe-1 dark:bg-zinc-950/40">
                       {Array.from({ length: count }, (_, idx) => {
                         const epNum = idx + 1
-                        const ep =
-                          season.episodes?.find(
-                            (e: any) =>
-                              Number(e.episodeNumber ?? e.number) === epNum
-                          ) ||
-                          seasonEps.find(
-                            (e: any) =>
-                              Number(e.number ?? e.episodeNumber) === epNum
-                          ) ||
-                          episodeMap.get(epNum)
+                        const ep = season.episodes?.find((e: any) => Number(e.episodeNumber ?? e.number) === epNum) || seasonEps.find((e: any) => Number(e.number ?? e.episodeNumber) === epNum) || episodeMap.get(epNum)
                         const watched = isEpisodeWatched(seasonNum, epNum)
-                        const cleanTitle = getEpisodeDisplayTitle(
-                          ep,
-                          epNum,
-                          titlePreference
-                        )
+                        const cleanTitle = getEpisodeDisplayTitle(ep, epNum, titlePreference)
 
                         return (
                           <button
                             key={epNum}
                             type="button"
-                            onClick={() =>
-                              handleToggleWatched(seasonNum, epNum)
-                            }
+                            onClick={() => handleToggleWatched(seasonNum, epNum)}
                             className={cn(
                               "flex w-full items-center justify-between gap-2 rounded-lg border p-2 text-start text-xs font-medium transition-colors select-none",
-                              canEditEpisodes
-                                ? "cursor-pointer"
-                                : "cursor-default",
+                              canEditEpisodes ? "cursor-pointer" : "cursor-default",
                               watched
                                 ? "border-primary/40 bg-primary/10"
                                 : "border-border/60 bg-background/60 hover:border-border hover:bg-muted/70 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/40"
                             )}
                           >
                             <div className="flex min-w-0 items-center gap-2">
-                              <span
-                                className={cn(
-                                  "truncate font-mono text-xs",
-                                  watched
-                                    ? "font-bold text-primary"
-                                    : "font-semibold text-foreground"
-                                )}
-                                title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}
-                              >
+                              <span className={cn("truncate font-mono text-xs", watched ? "font-bold text-primary" : "font-semibold text-foreground")} title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}>
                                 #{epNum}
                                 {cleanTitle ? ` - ${cleanTitle}` : ""}
                               </span>
@@ -1343,23 +1035,17 @@ export function BorealisCardHoverEpisodesTab({
                             <div
                               className={cn(
                                 "flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors",
-                                watched
-                                  ? "border-primary bg-primary text-primary-foreground"
-                                  : "border-border bg-background text-transparent hover:border-foreground/40 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-500"
+                                watched ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-transparent hover:border-foreground/40 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-500"
                               )}
                             >
-                              {watched && (
-                                <IconCheck className="size-3 stroke-[2.5]" />
-                              )}
+                              {watched && <IconCheck className="size-3 stroke-[2.5]" />}
                             </div>
                           </button>
                         )
                       })}
                     </div>
                   ) : (
-                    <div className="p-3 text-center text-xs text-muted-foreground">
-                      No episodes listed
-                    </div>
+                    <div className="p-3 text-center text-xs text-muted-foreground">No episodes listed</div>
                   ))}
               </div>
             )
@@ -1371,11 +1057,7 @@ export function BorealisCardHoverEpisodesTab({
             const epNum = idx + 1
             const watched = epNum <= draftProgress
             const epItem = episodeMap.get(epNum)
-            const cleanTitle = getEpisodeDisplayTitle(
-              epItem,
-              epNum,
-              titlePreference
-            )
+            const cleanTitle = getEpisodeDisplayTitle(epItem, epNum, titlePreference)
 
             return (
               <button
@@ -1385,21 +1067,11 @@ export function BorealisCardHoverEpisodesTab({
                 className={cn(
                   "flex w-full items-center justify-between gap-2 rounded-lg border p-2 text-start text-xs font-medium transition-colors select-none",
                   canEditEpisodes ? "cursor-pointer" : "cursor-default",
-                  watched
-                    ? "border-primary/40 bg-primary/10"
-                    : "border-border/60 bg-background/60 hover:border-border hover:bg-muted/70 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/40"
+                  watched ? "border-primary/40 bg-primary/10" : "border-border/60 bg-background/60 hover:border-border hover:bg-muted/70 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/40"
                 )}
               >
                 <div className="flex min-w-0 items-center gap-2">
-                  <span
-                    className={cn(
-                      "truncate font-mono text-xs",
-                      watched
-                        ? "font-bold text-primary"
-                        : "font-semibold text-foreground"
-                    )}
-                    title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}
-                  >
+                  <span className={cn("truncate font-mono text-xs", watched ? "font-bold text-primary" : "font-semibold text-foreground")} title={`#${epNum}${cleanTitle ? ` - ${cleanTitle}` : ""}`}>
                     #{epNum}
                     {cleanTitle ? ` - ${cleanTitle}` : ""}
                   </span>
@@ -1407,9 +1079,7 @@ export function BorealisCardHoverEpisodesTab({
                 <div
                   className={cn(
                     "flex size-4.5 shrink-0 items-center justify-center rounded-md border transition-colors",
-                    watched
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background text-transparent hover:border-foreground/40 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-500"
+                    watched ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-transparent hover:border-foreground/40 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-500"
                   )}
                 >
                   {watched && <IconCheck className="size-3 stroke-[2.5]" />}
@@ -1481,26 +1151,14 @@ export function BorealisCardHoverRewatchesTab({
       {sessions.length > 0 ? (
         <div className="flex max-h-60 [scrollbar-width:thin] flex-col gap-2 overflow-y-auto overscroll-contain pe-1">
           {sessions.map((item: any, idx: number) => (
-            <div
-              key={idx}
-              className="flex flex-col gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-2.5"
-            >
+            <div key={idx} className="flex flex-col gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white">
                   {repeatLabel.singular} #{idx + 1}
-                  {idx === sessions.length - 1 ? (
-                    <span className="ms-1.5 text-[10px] font-normal text-primary">
-                      (Latest)
-                    </span>
-                  ) : null}
+                  {idx === sessions.length - 1 ? <span className="ms-1.5 text-[10px] font-normal text-primary">(Latest)</span> : null}
                 </span>
                 {isHoverCardEditing && config.canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveSession(idx)}
-                    className="cursor-pointer p-0.5 text-zinc-500 transition-colors hover:text-red-400"
-                    aria-label={`Remove ${repeatLabel.singular} ${idx + 1}`}
-                  >
+                  <button type="button" onClick={() => handleRemoveSession(idx)} className="cursor-pointer p-0.5 text-zinc-500 transition-colors hover:text-red-400" aria-label={`Remove ${repeatLabel.singular} ${idx + 1}`}>
                     <IconTrash className="size-3.5" />
                   </button>
                 )}
@@ -1511,30 +1169,12 @@ export function BorealisCardHoverRewatchesTab({
                   {/* Start Date & End Date Pickers */}
                   <div className="grid grid-cols-2 gap-2">
                     <div className="flex flex-col gap-1">
-                      <span className="text-[10px] font-semibold text-zinc-400">
-                        Start Date
-                      </span>
-                      <BorealisDatePicker
-                        value={item.startedAt}
-                        maxValue={item.completedAt || undefined}
-                        onChange={(d) =>
-                          handleUpdateSession(idx, { startedAt: d || null })
-                        }
-                        placeholder="Start date"
-                      />
+                      <span className="text-[10px] font-semibold text-zinc-400">Start Date</span>
+                      <BorealisDatePicker value={item.startedAt} maxValue={item.completedAt || undefined} onChange={(d) => handleUpdateSession(idx, { startedAt: d || null })} placeholder="Start date" />
                     </div>
                     <div className="flex flex-col gap-1">
-                      <span className="text-[10px] font-semibold text-zinc-400">
-                        End Date
-                      </span>
-                      <BorealisDatePicker
-                        value={item.completedAt}
-                        minValue={item.startedAt || undefined}
-                        onChange={(d) =>
-                          handleUpdateSession(idx, { completedAt: d || null })
-                        }
-                        placeholder="End date"
-                      />
+                      <span className="text-[10px] font-semibold text-zinc-400">End Date</span>
+                      <BorealisDatePicker value={item.completedAt} minValue={item.startedAt || undefined} onChange={(d) => handleUpdateSession(idx, { completedAt: d || null })} placeholder="End date" />
                     </div>
                   </div>
 
@@ -1542,9 +1182,7 @@ export function BorealisCardHoverRewatchesTab({
                   <input
                     type="text"
                     value={item.notes || ""}
-                    onChange={(e) =>
-                      handleUpdateSession(idx, { notes: e.target.value })
-                    }
+                    onChange={(e) => handleUpdateSession(idx, { notes: e.target.value })}
                     placeholder="Optional notes for this session..."
                     className="border-frost bg-frost/80 w-full rounded-lg border px-2 py-1 text-xs text-white backdrop-blur-md placeholder:text-zinc-500 focus:border-primary focus:outline-none"
                   />
@@ -1554,15 +1192,10 @@ export function BorealisCardHoverRewatchesTab({
                   <div className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-300">
                     <IconCalendar className="size-3.5 shrink-0 text-zinc-400" />
                     <span>
-                      {item.startedAt || "—"}{" "}
-                      {item.completedAt ? `→ ${item.completedAt}` : ""}
+                      {item.startedAt || "—"} {item.completedAt ? `→ ${item.completedAt}` : ""}
                     </span>
                   </div>
-                  {item.notes ? (
-                    <p className="line-clamp-2 font-sans text-xs text-zinc-300 italic">
-                      {item.notes}
-                    </p>
-                  ) : null}
+                  {item.notes ? <p className="line-clamp-2 font-sans text-xs text-zinc-300 italic">{item.notes}</p> : null}
                 </div>
               )}
             </div>
@@ -1571,9 +1204,7 @@ export function BorealisCardHoverRewatchesTab({
       ) : (
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <IconRotate2 className="mb-1 size-6 text-primary" />
-          <span className="text-xs font-medium text-foreground">
-            No {repeatLabel.plural.toLowerCase()} recorded yet
-          </span>
+          <span className="text-xs font-medium text-foreground">No {repeatLabel.plural.toLowerCase()} recorded yet</span>
         </div>
       )}
     </div>
@@ -1608,14 +1239,7 @@ export function BorealisCardHoverConnectionsTab({
       detectedId: string | number | null
       externalUrl: string | null
     }> = []
-    const cat =
-      data.type === "movies"
-        ? "movie"
-        : data.type === "books"
-          ? "book"
-          : data.type === "games"
-            ? "game"
-            : data.type
+    const cat = data.type === "movies" ? "movie" : data.type === "books" ? "book" : data.type === "games" ? "game" : data.type
 
     if (cat === "anime") {
       list.push(
@@ -1624,108 +1248,80 @@ export function BorealisCardHoverConnectionsTab({
           name: "AniList",
           badgeColor: "bg-sky-500/20 text-sky-400 border-sky-500/30",
           detectedId: rawMedia.anilistId ?? null,
-          externalUrl: rawMedia.anilistId
-            ? `https://anilist.co/anime/${rawMedia.anilistId}`
-            : null,
+          externalUrl: rawMedia.anilistId ? `https://anilist.co/anime/${rawMedia.anilistId}` : null,
         },
         {
           key: "mal",
           name: "MyAnimeList",
           badgeColor: "bg-blue-600/20 text-blue-400 border-blue-600/30",
           detectedId: rawMedia.malId ?? null,
-          externalUrl: rawMedia.malId
-            ? `https://myanimelist.net/anime/${rawMedia.malId}`
-            : null,
+          externalUrl: rawMedia.malId ? `https://myanimelist.net/anime/${rawMedia.malId}` : null,
         },
         {
           key: "simkl",
           name: "Simkl",
           badgeColor: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
           detectedId: rawMedia.simklId ?? null,
-          externalUrl: rawMedia.simklId
-            ? `https://simkl.com/anime/${rawMedia.simklId}`
-            : null,
+          externalUrl: rawMedia.simklId ? `https://simkl.com/anime/${rawMedia.simklId}` : null,
         },
         {
           key: "bangumi",
           name: "Bangumi",
           badgeColor: "bg-pink-500/20 text-pink-400 border-pink-500/30",
           detectedId: rawMedia.bangumiId ?? null,
-          externalUrl: rawMedia.bangumiId
-            ? `https://bgm.tv/subject/${rawMedia.bangumiId}`
-            : null,
+          externalUrl: rawMedia.bangumiId ? `https://bgm.tv/subject/${rawMedia.bangumiId}` : null,
         },
         {
           key: "hikka",
           name: "Hikka",
           badgeColor: "bg-orange-500/20 text-orange-400 border-orange-500/30",
           detectedId: rawMedia.hikkaId ?? null,
-          externalUrl: rawMedia.hikkaId
-            ? `https://hikka.io/anime/${rawMedia.hikkaId}`
-            : null,
+          externalUrl: rawMedia.hikkaId ? `https://hikka.io/anime/${rawMedia.hikkaId}` : null,
         }
       )
-    } else if (
-      cat === "manga" ||
-      cat === "book" ||
-      cat === "novel" ||
-      cat === "light_novel"
-    ) {
+    } else if (cat === "manga" || cat === "book" || cat === "novel" || cat === "light_novel") {
       list.push(
         {
           key: "anilist",
           name: "AniList",
           badgeColor: "bg-sky-500/20 text-sky-400 border-sky-500/30",
           detectedId: rawMedia.anilistId ?? null,
-          externalUrl: rawMedia.anilistId
-            ? `https://anilist.co/manga/${rawMedia.anilistId}`
-            : null,
+          externalUrl: rawMedia.anilistId ? `https://anilist.co/manga/${rawMedia.anilistId}` : null,
         },
         {
           key: "mal",
           name: "MyAnimeList",
           badgeColor: "bg-blue-600/20 text-blue-400 border-blue-600/30",
           detectedId: rawMedia.malId ?? null,
-          externalUrl: rawMedia.malId
-            ? `https://myanimelist.net/manga/${rawMedia.malId}`
-            : null,
+          externalUrl: rawMedia.malId ? `https://myanimelist.net/manga/${rawMedia.malId}` : null,
         },
         {
           key: "bangumi",
           name: "Bangumi",
           badgeColor: "bg-pink-500/20 text-pink-400 border-pink-500/30",
           detectedId: rawMedia.bangumiId ?? null,
-          externalUrl: rawMedia.bangumiId
-            ? `https://bgm.tv/subject/${rawMedia.bangumiId}`
-            : null,
+          externalUrl: rawMedia.bangumiId ? `https://bgm.tv/subject/${rawMedia.bangumiId}` : null,
         },
         {
           key: "hikka",
           name: "Hikka",
           badgeColor: "bg-orange-500/20 text-orange-400 border-orange-500/30",
           detectedId: rawMedia.hikkaId ?? null,
-          externalUrl: rawMedia.hikkaId
-            ? `https://hikka.io/manga/${rawMedia.hikkaId}`
-            : null,
+          externalUrl: rawMedia.hikkaId ? `https://hikka.io/manga/${rawMedia.hikkaId}` : null,
         },
         {
           key: "mangaupdates",
           name: "MangaUpdates",
           badgeColor: "bg-purple-500/20 text-purple-400 border-purple-500/30",
           detectedId: rawMedia.mangaupdatesId ?? null,
-          externalUrl: rawMedia.mangaupdatesId
-            ? `https://www.mangaupdates.com/series/${rawMedia.mangaupdatesId}`
-            : null,
+          externalUrl: rawMedia.mangaupdatesId ? `https://www.mangaupdates.com/series/${rawMedia.mangaupdatesId}` : null,
         },
         {
           key: "mangabaka",
           name: "MangaBaka",
-          badgeColor:
-            "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+          badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
           detectedId: rawMedia.mangabakaId ?? null,
-          externalUrl: rawMedia.mangabakaId
-            ? `https://mangabaka.org/series/${rawMedia.mangabakaId}`
-            : null,
+          externalUrl: rawMedia.mangabakaId ? `https://mangabaka.org/series/${rawMedia.mangabakaId}` : null,
         }
       )
     } else if (cat === "tv" || cat === "movie") {
@@ -1735,18 +1331,14 @@ export function BorealisCardHoverConnectionsTab({
           name: "Simkl",
           badgeColor: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
           detectedId: rawMedia.simklId ?? null,
-          externalUrl: rawMedia.simklId
-            ? `https://simkl.com/${cat === "tv" ? "tv" : "movies"}/${rawMedia.simklId}`
-            : null,
+          externalUrl: rawMedia.simklId ? `https://simkl.com/${cat === "tv" ? "tv" : "movies"}/${rawMedia.simklId}` : null,
         },
         {
           key: "trakt",
           name: "Trakt",
           badgeColor: "bg-red-500/20 text-red-400 border-red-500/30",
           detectedId: rawMedia.traktId ?? null,
-          externalUrl: rawMedia.traktId
-            ? `https://trakt.tv/${cat === "tv" ? "shows" : "movies"}/${rawMedia.traktId}`
-            : null,
+          externalUrl: rawMedia.traktId ? `https://trakt.tv/${cat === "tv" ? "shows" : "movies"}/${rawMedia.traktId}` : null,
         }
       )
     } else if (cat === "game") {
@@ -1755,15 +1347,11 @@ export function BorealisCardHoverConnectionsTab({
         name: "Bangumi",
         badgeColor: "bg-pink-500/20 text-pink-400 border-pink-500/30",
         detectedId: rawMedia.bangumiId ?? null,
-        externalUrl: rawMedia.bangumiId
-          ? `https://bgm.tv/subject/${rawMedia.bangumiId}`
-          : null,
+        externalUrl: rawMedia.bangumiId ? `https://bgm.tv/subject/${rawMedia.bangumiId}` : null,
       })
     } else if (cat === "music") {
       const lastFmUrl = rawMedia.lastFmUrl ?? null
-      const lastFmSlug = lastFmUrl
-        ? lastFmUrl.replace(/^https?:\/\/(www\.)?last\.fm\/music\//i, "")
-        : null
+      const lastFmSlug = lastFmUrl ? lastFmUrl.replace(/^https?:\/\/(www\.)?last\.fm\/music\//i, "") : null
       list.push(
         {
           key: "lastfm",
@@ -1775,12 +1363,9 @@ export function BorealisCardHoverConnectionsTab({
         {
           key: "spotify",
           name: "Spotify",
-          badgeColor:
-            "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+          badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
           detectedId: rawMedia.spotifyId ?? null,
-          externalUrl: rawMedia.spotifyId
-            ? `https://open.spotify.com/album/${rawMedia.spotifyId}`
-            : null,
+          externalUrl: rawMedia.spotifyId ? `https://open.spotify.com/album/${rawMedia.spotifyId}` : null,
         }
       )
     }
@@ -1859,19 +1444,12 @@ export function BorealisCardHoverConnectionsTab({
       setSearchError(null)
       try {
         // Explicit ID / URL detection (title search is the default)
-        const prefixMatch = q.match(
-          /^(?:id:|anilist:|al:|mal:|simkl:|bgm:|bangumi:|hikka:|mu:|mangaupdates:|mb:|mangabaka:|trakt:|lastfm:|mbid:|#)\s*([^\s/#?]+)$/i
-        )
+        const prefixMatch = q.match(/^(?:id:|anilist:|al:|mal:|simkl:|bgm:|bangumi:|hikka:|mu:|mangaupdates:|mb:|mangabaka:|trakt:|lastfm:|mbid:|#)\s*([^\s/#?]+)$/i)
         const urlMatch =
-          q.match(
-            /(?:anilist\.co|myanimelist\.net|simkl\.com|hikka\.io|trakt\.tv)\/(?:anime|manga|tv|movies|shows)\/([^/?#\s]+)/i
-          ) ||
+          q.match(/(?:anilist\.co|myanimelist\.net|simkl\.com|hikka\.io|trakt\.tv)\/(?:anime|manga|tv|movies|shows)\/([^/?#\s]+)/i) ||
           q.match(/(?:bgm|bangumi|chii)\.(?:tv|in)\/subject\/(\d+)/i) ||
           q.match(/(?:mangaupdates\.com|mangabaka\.org)\/series\/(\d+)/i)
-        const explicitId =
-          prefixMatch?.[1] ||
-          urlMatch?.[1] ||
-          (/^\d+$/.test(q) || /^tt\d+$/i.test(q) ? q : undefined)
+        const explicitId = prefixMatch?.[1] || urlMatch?.[1] || (/^\d+$/.test(q) || /^tt\d+$/i.test(q) ? q : undefined)
 
         const params = new URLSearchParams({
           provider: provider.key.toUpperCase(),
@@ -1882,11 +1460,7 @@ export function BorealisCardHoverConnectionsTab({
 
         let raw: any[] = []
         if ((config as any).onSearchConnections) {
-          raw = await (config as any).onSearchConnections(
-            provider.key,
-            q,
-            searchCategoryType
-          )
+          raw = await (config as any).onSearchConnections(provider.key, q, searchCategoryType)
         } else {
           const res = await elysia.eleuthia.connections.search.get({
             query: {
@@ -1904,30 +1478,14 @@ export function BorealisCardHoverConnectionsTab({
         const mapped = raw
           .map((r: any, idx: number) => {
             const resolved = r.externalId ?? r.id
-            const extId =
-              resolved != null &&
-              !["", "undefined", "null"].includes(String(resolved).trim())
-                ? String(resolved)
-                : String(idx)
+            const extId = resolved != null && !["", "undefined", "null"].includes(String(resolved).trim()) ? String(resolved) : String(idx)
             const t = r.title
-            const title =
-              (typeof t === "string"
-                ? t
-                : t?.userPreferred || t?.english || t?.romaji) || "Untitled"
+            const title = (typeof t === "string" ? t : t?.userPreferred || t?.english || t?.romaji) || "Untitled"
             return {
               externalId: extId,
               title,
-              titleSecondary:
-                typeof t === "object" && t?.english && t.english !== title
-                  ? t.english
-                  : typeof t === "object"
-                    ? (t?.romaji ?? null)
-                    : null,
-              coverImage:
-                r.coverImage?.extraLarge ||
-                r.coverImage?.large ||
-                r.coverImage?.medium ||
-                (typeof r.coverImage === "string" ? r.coverImage : null),
+              titleSecondary: typeof t === "object" && t?.english && t.english !== title ? t.english : typeof t === "object" ? (t?.romaji ?? null) : null,
+              coverImage: r.coverImage?.extraLarge || r.coverImage?.large || r.coverImage?.medium || (typeof r.coverImage === "string" ? r.coverImage : null),
               releaseYear: r.releaseYear ?? r.year ?? null,
               format: r.format ?? null,
               episodes: r.episodes ?? r.chapters ?? null,
@@ -1937,8 +1495,7 @@ export function BorealisCardHoverConnectionsTab({
           .filter((r) => r.externalId !== "undefined")
 
         setSearchResults(mapped)
-        if (mapped.length === 0)
-          setSearchError(`No results found on ${provider.name} for "${q}".`)
+        if (mapped.length === 0) setSearchError(`No results found on ${provider.name} for "${q}".`)
       } catch (err: any) {
         setSearchResults([])
         setSearchError(err?.message || "Failed to search provider.")
@@ -1951,11 +1508,7 @@ export function BorealisCardHoverConnectionsTab({
 
   const openSearch = (provider: any) => {
     onEditStart?.()
-    const initial =
-      connections[provider.key]?.title ||
-      rawMedia.titlePrimary ||
-      data.title ||
-      ""
+    const initial = connections[provider.key]?.title || rawMedia.titlePrimary || data.title || ""
     setSearchProvider(provider)
     setSearchQuery(initial)
     setSearchResults([])
@@ -1965,12 +1518,7 @@ export function BorealisCardHoverConnectionsTab({
 
   const handleSelectResult = (provider: any, result: any) => {
     const current = connections[provider.key] || {}
-    const coverUrl =
-      result.coverImage ||
-      current.cover ||
-      current.coverImage ||
-      data.image ||
-      null
+    const coverUrl = result.coverImage || current.cover || current.coverImage || data.image || null
     onConnectionsChange?.({
       ...connections,
       [provider.key]: {
@@ -1979,14 +1527,8 @@ export function BorealisCardHoverConnectionsTab({
         title: result.title,
         cover: coverUrl,
         coverImage: coverUrl,
-        year:
-          result.releaseYear ?? current.year ?? data.hoverDetails?.year ?? null,
-        format:
-          result.format ??
-          current.format ??
-          rawMedia.format ??
-          data.hoverDetails?.format ??
-          null,
+        year: result.releaseYear ?? current.year ?? data.hoverDetails?.year ?? null,
+        format: result.format ?? current.format ?? rawMedia.format ?? data.hoverDetails?.format ?? null,
         externalUrl: result.url || provider.externalUrl,
         extra: {
           ...(current.extra || {}),
@@ -2017,14 +1559,7 @@ export function BorealisCardHoverConnectionsTab({
           >
             <IconChevronLeft className="size-3.5" />
           </button>
-          <span
-            className={cn(
-              "inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase",
-              searchProvider.badgeColor
-            )}
-          >
-            {searchProvider.name}
-          </span>
+          <span className={cn("inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase", searchProvider.badgeColor)}>{searchProvider.name}</span>
         </div>
 
         <form
@@ -2045,16 +1580,8 @@ export function BorealisCardHoverConnectionsTab({
               className="border-frost bg-frost/80 h-8 w-full rounded-lg border ps-8 pe-2 text-xs text-white backdrop-blur-md placeholder:text-zinc-500 focus:border-primary/60 focus:outline-none"
             />
           </div>
-          <button
-            type="submit"
-            disabled={isSearching || !searchQuery.trim()}
-            className="h-8 shrink-0 cursor-pointer rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-          >
-            {isSearching ? (
-              <IconLoader2 className="size-3.5 animate-spin" />
-            ) : (
-              "Search"
-            )}
+          <button type="submit" disabled={isSearching || !searchQuery.trim()} className="h-8 shrink-0 cursor-pointer rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
+            {isSearching ? <IconLoader2 className="size-3.5 animate-spin" /> : "Search"}
           </button>
         </form>
 
@@ -2072,55 +1599,24 @@ export function BorealisCardHoverConnectionsTab({
           )}
           {!isSearching &&
             searchResults.map((result, idx) => {
-              const isCurrent =
-                activeId != null &&
-                String(activeId) === String(result.externalId)
+              const isCurrent = activeId != null && String(activeId) === String(result.externalId)
               return (
-                <div
-                  key={`${result.externalId}-${idx}`}
-                  className={cn(
-                    "flex items-center justify-between gap-2 rounded-xl border p-2",
-                    isCurrent
-                      ? "border-primary/50 bg-primary/10"
-                      : "border-zinc-800 bg-zinc-900/60"
-                  )}
-                >
+                <div key={`${result.externalId}-${idx}`} className={cn("flex items-center justify-between gap-2 rounded-xl border p-2", isCurrent ? "border-primary/50 bg-primary/10" : "border-zinc-800 bg-zinc-900/60")}>
                   <div className="flex min-w-0 items-center gap-2">
                     {result.coverImage ? (
-                      <img
-                        src={result.coverImage}
-                        alt={result.title}
-                        loading="lazy"
-                        className="h-12 w-8 shrink-0 rounded-md border border-zinc-700 bg-zinc-800 object-cover"
-                      />
+                      <img src={result.coverImage} alt={result.title} loading="lazy" className="h-12 w-8 shrink-0 rounded-md border border-zinc-700 bg-zinc-800 object-cover" />
                     ) : (
                       <div className="flex h-12 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-700 bg-zinc-800 text-zinc-500">
                         <IconPhotoOff className="size-3.5" />
                       </div>
                     )}
                     <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-xs font-semibold text-zinc-100">
-                        {result.title}
-                      </span>
-                      {result.titleSecondary && (
-                        <span className="truncate text-[10px] text-zinc-400">
-                          {result.titleSecondary}
-                        </span>
-                      )}
+                      <span className="truncate text-xs font-semibold text-zinc-100">{result.title}</span>
+                      {result.titleSecondary && <span className="truncate text-[10px] text-zinc-400">{result.titleSecondary}</span>}
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-medium text-zinc-300">
-                        {result.format && (
-                          <span className="text-zinc-300 uppercase">
-                            {result.format}
-                          </span>
-                        )}
-                        {result.releaseYear && (
-                          <span className="text-zinc-300">
-                            {result.releaseYear}
-                          </span>
-                        )}
-                        <span className="text-zinc-400">
-                          #{result.externalId}
-                        </span>
+                        {result.format && <span className="text-zinc-300 uppercase">{result.format}</span>}
+                        {result.releaseYear && <span className="text-zinc-300">{result.releaseYear}</span>}
+                        <span className="text-zinc-400">#{result.externalId}</span>
                       </div>
                     </div>
                   </div>
@@ -2154,50 +1650,15 @@ export function BorealisCardHoverConnectionsTab({
           {connectedProviders.length > 0 ? (
             <div className="flex flex-col gap-1.5">
               {connectedProviders.map((prov) => (
-                <div
-                  key={prov.key}
-                  className="flex items-center justify-between gap-2.5 rounded-xl border border-primary/40 bg-primary/10 p-2.5 backdrop-blur-md transition-colors"
-                >
+                <div key={prov.key} className="flex items-center justify-between gap-2.5 rounded-xl border border-primary/40 bg-primary/10 p-2.5 backdrop-blur-md transition-colors">
                   <div className="flex min-w-0 items-center gap-2">
-                    {(prov.connData?.cover || prov.connData?.coverImage) && (
-                      <img
-                        src={prov.connData.cover || prov.connData.coverImage}
-                        alt=""
-                        loading="lazy"
-                        className="h-9 w-6 shrink-0 rounded border border-zinc-700 object-cover"
-                      />
-                    )}
+                    {(prov.connData?.cover || prov.connData?.coverImage) && <img src={prov.connData.cover || prov.connData.coverImage} alt="" loading="lazy" className="h-9 w-6 shrink-0 rounded border border-zinc-700 object-cover" />}
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <span
-                        className={cn(
-                          "inline-flex w-fit shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase",
-                          prov.badgeColor
-                        )}
-                      >
-                        {prov.name}
-                      </span>
-                      <span className="truncate text-xs font-semibold text-zinc-100">
-                        {prov.connData?.title ||
-                          (prov.detectedId
-                            ? `ID: ${prov.connData?.id || prov.detectedId}`
-                            : "Connected")}
-                      </span>
-                      {((prov.connData?.id && prov.connData.id !== "linked") ||
-                        prov.detectedId ||
-                        prov.connData?.year ||
-                        prov.connData?.format) && (
+                      <span className={cn("inline-flex w-fit shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase", prov.badgeColor)}>{prov.name}</span>
+                      <span className="truncate text-xs font-semibold text-zinc-100">{prov.connData?.title || (prov.detectedId ? `ID: ${prov.connData?.id || prov.detectedId}` : "Connected")}</span>
+                      {((prov.connData?.id && prov.connData.id !== "linked") || prov.detectedId || prov.connData?.year || prov.connData?.format) && (
                         <span className="truncate font-mono text-[10px] font-medium text-zinc-300">
-                          {[
-                            prov.connData?.format,
-                            prov.connData?.year,
-                            prov.connData?.id && prov.connData.id !== "linked"
-                              ? `#${prov.connData.id}`
-                              : prov.detectedId
-                                ? `#${prov.detectedId}`
-                                : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
+                          {[prov.connData?.format, prov.connData?.year, prov.connData?.id && prov.connData.id !== "linked" ? `#${prov.connData.id}` : prov.detectedId ? `#${prov.detectedId}` : null].filter(Boolean).join(" · ")}
                         </span>
                       )}
                     </div>
@@ -2222,9 +1683,7 @@ export function BorealisCardHoverConnectionsTab({
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <IconLink className="mb-1 size-6 text-primary" />
-              <span className="text-xs font-medium text-foreground">
-                No active connections
-              </span>
+              <span className="text-xs font-medium text-foreground">No active connections</span>
             </div>
           )}
         </div>
@@ -2236,50 +1695,15 @@ export function BorealisCardHoverConnectionsTab({
           {connectedProviders.length > 0 && (
             <div className="flex flex-col gap-1.5">
               {connectedProviders.map((prov) => (
-                <div
-                  key={prov.key}
-                  className="flex items-center justify-between gap-2.5 rounded-xl border border-primary/40 bg-primary/10 p-2.5 backdrop-blur-md transition-colors"
-                >
+                <div key={prov.key} className="flex items-center justify-between gap-2.5 rounded-xl border border-primary/40 bg-primary/10 p-2.5 backdrop-blur-md transition-colors">
                   <div className="flex min-w-0 items-center gap-2">
-                    {(prov.connData?.cover || prov.connData?.coverImage) && (
-                      <img
-                        src={prov.connData.cover || prov.connData.coverImage}
-                        alt=""
-                        loading="lazy"
-                        className="h-9 w-6 shrink-0 rounded border border-zinc-700 object-cover"
-                      />
-                    )}
+                    {(prov.connData?.cover || prov.connData?.coverImage) && <img src={prov.connData.cover || prov.connData.coverImage} alt="" loading="lazy" className="h-9 w-6 shrink-0 rounded border border-zinc-700 object-cover" />}
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <span
-                        className={cn(
-                          "inline-flex w-fit shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase",
-                          prov.badgeColor
-                        )}
-                      >
-                        {prov.name}
-                      </span>
-                      <span className="truncate text-xs font-semibold text-foreground">
-                        {prov.connData?.title ||
-                          (prov.detectedId
-                            ? `ID: ${prov.connData?.id || prov.detectedId}`
-                            : "Linked")}
-                      </span>
-                      {((prov.connData?.id && prov.connData.id !== "linked") ||
-                        prov.detectedId ||
-                        prov.connData?.year ||
-                        prov.connData?.format) && (
+                      <span className={cn("inline-flex w-fit shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase", prov.badgeColor)}>{prov.name}</span>
+                      <span className="truncate text-xs font-semibold text-foreground">{prov.connData?.title || (prov.detectedId ? `ID: ${prov.connData?.id || prov.detectedId}` : "Linked")}</span>
+                      {((prov.connData?.id && prov.connData.id !== "linked") || prov.detectedId || prov.connData?.year || prov.connData?.format) && (
                         <span className="truncate font-mono text-[10px] font-medium text-foreground/70">
-                          {[
-                            prov.connData?.format,
-                            prov.connData?.year,
-                            prov.connData?.id && prov.connData.id !== "linked"
-                              ? `#${prov.connData.id}`
-                              : prov.detectedId
-                                ? `#${prov.detectedId}`
-                                : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
+                          {[prov.connData?.format, prov.connData?.year, prov.connData?.id && prov.connData.id !== "linked" ? `#${prov.connData.id}` : prov.detectedId ? `#${prov.detectedId}` : null].filter(Boolean).join(" · ")}
                         </span>
                       )}
                     </div>
@@ -2323,26 +1747,14 @@ export function BorealisCardHoverConnectionsTab({
             </div>
           )}
 
-          {connectedProviders.length > 0 && unconnectedProviders.length > 0 && (
-            <div className="border-frost my-0.5 border-t" />
-          )}
+          {connectedProviders.length > 0 && unconnectedProviders.length > 0 && <div className="border-frost my-0.5 border-t" />}
 
           {unconnectedProviders.length > 0 && (
             <div className="flex flex-col gap-1.5">
               {unconnectedProviders.map((prov) => (
-                <div
-                  key={prov.key}
-                  className="border-frost bg-frost/60 hover:bg-frost/80 flex items-center justify-between gap-2.5 rounded-xl border p-2.5 backdrop-blur-md transition-colors hover:border-primary/30"
-                >
+                <div key={prov.key} className="border-frost bg-frost/60 hover:bg-frost/80 flex items-center justify-between gap-2.5 rounded-xl border p-2.5 backdrop-blur-md transition-colors hover:border-primary/30">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span
-                      className={cn(
-                        "inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase",
-                        prov.badgeColor
-                      )}
-                    >
-                      {prov.name}
-                    </span>
+                    <span className={cn("inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase", prov.badgeColor)}>{prov.name}</span>
                   </div>
 
                   <button
@@ -2423,9 +1835,7 @@ export function BorealisCardHoverWatchlistsTab({
   })
   const [loading, setLoading] = useState(() => {
     const cached = HOVER_PLAYLISTS_CACHE.get(cacheKey)
-    return !(
-      cached && Date.now() - cached.timestamp < HOVER_PLAYLISTS_CACHE_TTL
-    )
+    return !(cached && Date.now() - cached.timestamp < HOVER_PLAYLISTS_CACHE_TTL)
   })
   const [newName, setNewName] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -2436,11 +1846,7 @@ export function BorealisCardHoverWatchlistsTab({
       return
     }
     const cached = HOVER_PLAYLISTS_CACHE.get(cacheKey)
-    if (
-      cached &&
-      Date.now() - cached.timestamp < HOVER_PLAYLISTS_CACHE_TTL &&
-      refreshKey === 0
-    ) {
+    if (cached && Date.now() - cached.timestamp < HOVER_PLAYLISTS_CACHE_TTL && refreshKey === 0) {
       setLists(cached.lists)
       setLoading(false)
       return
@@ -2453,9 +1859,7 @@ export function BorealisCardHoverWatchlistsTab({
     let promise = HOVER_PLAYLISTS_INFLIGHT.get(cacheKey)
     if (!promise || refreshKey > 0) {
       promise = (async () => {
-        const { data: res, error: err } = await (
-          elysia as any
-        ).borealis.playlists.get({
+        const { data: res, error: err } = await (elysia as any).borealis.playlists.get({
           query: { mediaType: backendMediaType, mediaId, limit: 100 },
         })
         if (err) throw err
@@ -2501,9 +1905,7 @@ export function BorealisCardHoverWatchlistsTab({
         ? {
             ...l,
             containsMedia: next,
-            entriesCount: next
-              ? l.entriesCount + 1
-              : Math.max(0, l.entriesCount - 1),
+            entriesCount: next ? l.entriesCount + 1 : Math.max(0, l.entriesCount - 1),
           }
         : l
     )
@@ -2549,11 +1951,7 @@ export function BorealisCardHoverWatchlistsTab({
             disabled={!newName.trim() || isCreatingList}
             className="flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-primary px-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
-            {isCreatingList ? (
-              <IconLoader2 className="size-3.5 animate-spin" />
-            ) : (
-              <IconPlus className="size-3.5" />
-            )}
+            {isCreatingList ? <IconLoader2 className="size-3.5 animate-spin" /> : <IconPlus className="size-3.5" />}
             <span>Create</span>
           </button>
         </form>
@@ -2580,22 +1978,14 @@ export function BorealisCardHoverWatchlistsTab({
                 key={wl.id}
                 className={cn(
                   "flex items-center justify-between gap-2.5 rounded-xl border p-2.5 backdrop-blur-md transition-colors",
-                  checked
-                    ? "border-primary/40 bg-primary/10"
-                    : "border-frost bg-frost/60 hover:bg-frost/80 hover:border-primary/30"
+                  checked ? "border-primary/40 bg-primary/10" : "border-frost bg-frost/60 hover:bg-frost/80 hover:border-primary/30"
                 )}
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <IconFolder className="size-4 shrink-0 text-primary" />
-                  <span className="truncate text-xs font-semibold text-foreground">
-                    {wl.name}
-                  </span>
-                  {wl.isPrivate && (
-                    <IconLock className="size-3 shrink-0 text-foreground/70" />
-                  )}
-                  <span className="border-frost shrink-0 rounded-full border bg-black/40 px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground/80 tabular-nums">
-                    {wl.entriesCount}
-                  </span>
+                  <span className="truncate text-xs font-semibold text-foreground">{wl.name}</span>
+                  {wl.isPrivate && <IconLock className="size-3 shrink-0 text-foreground/70" />}
+                  <span className="border-frost shrink-0 rounded-full border bg-black/40 px-1.5 py-0.5 font-mono text-[10px] font-medium text-foreground/80 tabular-nums">{wl.entriesCount}</span>
                 </div>
                 {canEdit && isHoverCardEditing ? (
                   <button
@@ -2607,24 +1997,13 @@ export function BorealisCardHoverWatchlistsTab({
                     onClick={() => toggle(wl)}
                     className={cn(
                       "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors disabled:opacity-50",
-                      checked
-                        ? "border-primary bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
-                        : "border-zinc-700/60 bg-zinc-800/80 text-zinc-300 hover:border-zinc-500 hover:bg-zinc-700 hover:text-white"
+                      checked ? "border-primary bg-primary text-primary-foreground shadow-xs hover:bg-primary/90" : "border-zinc-700/60 bg-zinc-800/80 text-zinc-300 hover:border-zinc-500 hover:bg-zinc-700 hover:text-white"
                     )}
                   >
-                    {isOperating ? (
-                      <IconLoader2 className="size-3.5 animate-spin" />
-                    ) : checked ? (
-                      <IconCheck className="size-3.5 stroke-[3]" />
-                    ) : (
-                      <IconPlus className="size-3.5" />
-                    )}
+                    {isOperating ? <IconLoader2 className="size-3.5 animate-spin" /> : checked ? <IconCheck className="size-3.5 stroke-[3]" /> : <IconPlus className="size-3.5" />}
                   </button>
                 ) : checked ? (
-                  <div
-                    className="flex size-7 shrink-0 items-center justify-center text-primary"
-                    title="Included in list"
-                  >
+                  <div className="flex size-7 shrink-0 items-center justify-center text-primary" title="Included in list">
                     <IconCheck className="size-4 stroke-[2.5]" />
                   </div>
                 ) : null}
@@ -2635,9 +2014,7 @@ export function BorealisCardHoverWatchlistsTab({
       ) : (
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <IconFolder className="mb-1 size-6 text-primary" />
-          <span className="text-xs font-medium text-foreground">
-            No custom lists
-          </span>
+          <span className="text-xs font-medium text-foreground">No custom lists</span>
         </div>
       )}
     </div>

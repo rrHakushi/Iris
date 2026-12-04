@@ -1,5 +1,4 @@
-export type MediaStatus =
-  "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
+export type MediaStatus = "RELEASED" | "RELEASING" | "UPCOMING" | "CANCELLED" | "HIATUS" | "UNKNOWN"
 
 /**
  * Direct canonical English mapping for media release status
@@ -57,10 +56,7 @@ export function normalizeMediaStatus(status?: string | null): MediaStatus {
  * @param status Raw status string or canonical MediaStatus
  * @param t Optional i18n translation function
  */
-export function getMediaStatusText(
-  status?: string | null,
-  t?: (key: string) => string
-): string {
+export function getMediaStatusText(status?: string | null, t?: (key: string) => string): string {
   const canonical = normalizeMediaStatus(status)
 
   if (typeof t === "function") {

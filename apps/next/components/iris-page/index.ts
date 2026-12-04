@@ -1,24 +1,5 @@
 export { IrisPage, type IrisPageProps } from "./iris-page"
-export {
-  COMPONENT_REGISTRY,
-  resolveComponent,
-  resolveTablerIcon,
-  DynamicIcon,
-  Callout,
-  CodeBlock,
-  ALL_TABLER_ICON_NAMES,
-  useTablerIconCatalogLoaded,
-  HTML_TAGS,
-  VOID_HTML_TAGS,
-  type CalloutProps,
-  type CodeBlockProps,
-} from "./registry"
+export { COMPONENT_REGISTRY, resolveComponent, resolveTablerIcon, DynamicIcon, Callout, CodeBlock, ALL_TABLER_ICON_NAMES, useTablerIconCatalogLoaded, HTML_TAGS, VOID_HTML_TAGS, type CalloutProps, type CodeBlockProps } from "./registry"
 export { resolveProps, isIrisSlot } from "./resolve-props"
 export { IrisErrorBoundary } from "./error-boundary"
-export type {
-  IrisPageSchema,
-  IrisNode,
-  IrisChild,
-  IrisSlot,
-  IrisPropValue,
-} from "./types"
+export type { IrisPageSchema, IrisNode, IrisChild, IrisSlot, IrisPropValue } from "./types"

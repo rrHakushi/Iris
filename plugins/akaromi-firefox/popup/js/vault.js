@@ -4,8 +4,7 @@
 ;(function (global) {
   "use strict"
 
-  const { safeSetTemplate, escapeHtml, showToast, ext, storage } =
-    global.AkaromiUtils
+  const { safeSetTemplate, escapeHtml, showToast, ext, storage } = global.AkaromiUtils
   const state = global.AkaromiState
 
   // Master Pane Elements
@@ -13,21 +12,15 @@
   const matchingCardsList = document.getElementById("matching-cards-list")
   const sectionMatching = document.getElementById("section-matching")
   const sectionMatchingBase = document.getElementById("section-matching-base")
-  const matchingBaseCardsList = document.getElementById(
-    "matching-base-cards-list"
-  )
-  const matchingBaseTabLabel = document.getElementById(
-    "matching-base-tab-label"
-  )
+  const matchingBaseCardsList = document.getElementById("matching-base-cards-list")
+  const matchingBaseTabLabel = document.getElementById("matching-base-tab-label")
   const sectionAll = document.getElementById("section-all")
   const matchingTabLabel = document.getElementById("matching-tab-label")
   const vaultEmptyState = document.getElementById("vault-empty-state")
 
   // Detail Pane Elements
   const detailActiveView = document.getElementById("detail-active-view")
-  const detailEmptyPlaceholder = document.getElementById(
-    "detail-empty-placeholder"
-  )
+  const detailEmptyPlaceholder = document.getElementById("detail-empty-placeholder")
   const detailTitle = document.getElementById("detail-title")
   const btnDetailEdit = document.getElementById("btn-detail-edit")
   const btnDetailShare = document.getElementById("btn-detail-share")
@@ -60,29 +53,19 @@
   const btnCopyTotp = document.getElementById("btn-copy-totp")
 
   const rowDetailWebsites = document.getElementById("row-detail-websites")
-  const detailWebsitesContainer = document.getElementById(
-    "detail-websites-container"
-  )
+  const detailWebsitesContainer = document.getElementById("detail-websites-container")
 
   const rowDetailPasskey = document.getElementById("row-detail-passkey")
   const rowDetailNotes = document.getElementById("row-detail-notes")
   const detailValNotes = document.getElementById("detail-val-notes")
 
   // Additional Passwords in Detail View
-  const detailAdditionalPasswordsCard = document.getElementById(
-    "detail-additional-passwords-card"
-  )
-  const detailAdditionalPasswordsList = document.getElementById(
-    "detail-additional-passwords-list"
-  )
+  const detailAdditionalPasswordsCard = document.getElementById("detail-additional-passwords-card")
+  const detailAdditionalPasswordsList = document.getElementById("detail-additional-passwords-list")
 
   // Custom Fields in Detail View
-  const detailCustomFieldsCard = document.getElementById(
-    "detail-custom-fields-card"
-  )
-  const detailCustomFieldsList = document.getElementById(
-    "detail-custom-fields-list"
-  )
+  const detailCustomFieldsCard = document.getElementById("detail-custom-fields-card")
+  const detailCustomFieldsList = document.getElementById("detail-custom-fields-list")
 
   // Metadata
   const detailMetaAutofill = document.getElementById("detail-meta-autofill")
@@ -107,31 +90,16 @@
       state.allCiphers = res.ciphers || []
 
       // Ensure activeTab is queried if not already set
-      if (
-        !state.currentTab?.url ||
-        state.currentTab.url.startsWith("moz-extension:")
-      ) {
+      if (!state.currentTab?.url || state.currentTab.url.startsWith("moz-extension:")) {
         try {
-          let tabs = await ext.tabs
-            .query({ active: true, lastFocusedWindow: true })
-            .catch(() => [])
+          let tabs = await ext.tabs.query({ active: true, lastFocusedWindow: true }).catch(() => [])
           if (!tabs || tabs.length === 0) {
-            tabs = await ext.tabs
-              .query({ active: true, currentWindow: true })
-              .catch(() => [])
+            tabs = await ext.tabs.query({ active: true, currentWindow: true }).catch(() => [])
           }
           if (!tabs || tabs.length === 0) {
             tabs = await ext.tabs.query({ active: true }).catch(() => [])
           }
-          state.currentTab =
-            tabs?.find(
-              (t) =>
-                t.url &&
-                !t.url.startsWith("about:") &&
-                !t.url.startsWith("moz-extension:")
-            ) ||
-            tabs?.[0] ||
-            null
+          state.currentTab = tabs?.find((t) => t.url && !t.url.startsWith("about:") && !t.url.startsWith("moz-extension:")) || tabs?.[0] || null
         } catch (e) {
           console.warn("[Akaromi] Tab query error:", e)
         }
@@ -139,11 +107,7 @@
 
       // Matching ciphers for active tab
       const tabUrl = state.currentTab?.url
-      if (
-        tabUrl &&
-        !tabUrl.startsWith("about:") &&
-        !tabUrl.startsWith("moz-extension:")
-      ) {
+      if (tabUrl && !tabUrl.startsWith("about:") && !tabUrl.startsWith("moz-extension:")) {
         const matchRes = await ext.runtime.sendMessage({
           action: "GET_MATCHING_LOGINS",
           payload: { url: tabUrl },
@@ -164,9 +128,7 @@
 
       // Restore previously selected cipher or first item
       if (state.selectedCipherId) {
-        const found = state.allCiphers.find(
-          (c) => c.id === state.selectedCipherId
-        )
+        const found = state.allCiphers.find((c) => c.id === state.selectedCipherId)
         if (found) {
           renderCipherDetail(found)
         } else if (state.matchingCiphers.length > 0) {
@@ -242,9 +204,7 @@
     // Search query filter with multi-term AND, * wildcards, and prefix support
     const rawQuery = state.currentSearchQuery.trim()
     if (rawQuery) {
-      const tokens = (rawQuery.match(/(?:[^\s"]+|"[^"]*")+/g) || [])
-        .map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase())
-        .filter(Boolean)
+      const tokens = (rawQuery.match(/(?:[^\s"]+|"[^"]*")+/g) || []).map((t) => t.replace(/^"(.*)"$/, "$1").toLowerCase()).filter(Boolean)
 
       const matchesPattern = (haystack, pattern) => {
         if (!pattern) return true
@@ -266,18 +226,8 @@
           const title = (c.title || "").toLowerCase()
           const username = (c.data?.username || "").toLowerCase()
           const email = (c.data?.email || "").toLowerCase()
-          const urisList = (
-            c.data?.uris ||
-            c.login?.uris ||
-            c.data?.websites ||
-            []
-          )
-            .map((u) =>
-              (typeof u === "string" ? u : u?.uri || "").toLowerCase()
-            )
-            .filter(Boolean)
-          if (c.data?.passkey?.rpId)
-            urisList.push(String(c.data.passkey.rpId).toLowerCase())
+          const urisList = (c.data?.uris || c.login?.uris || c.data?.websites || []).map((u) => (typeof u === "string" ? u : u?.uri || "").toLowerCase()).filter(Boolean)
+          if (c.data?.passkey?.rpId) urisList.push(String(c.data.passkey.rpId).toLowerCase())
           const notes = (c.data?.notes || c.data?.noteBody || "").toLowerCase()
 
           return tokens.every((tok) => {
@@ -289,11 +239,7 @@
               const val = tok.replace(/^email:/, "")
               return matchesPattern(email, val) || matchesPattern(username, val)
             }
-            if (
-              tok.startsWith("domain:") ||
-              tok.startsWith("url:") ||
-              tok.startsWith("host:")
-            ) {
+            if (tok.startsWith("domain:") || tok.startsWith("url:") || tok.startsWith("host:")) {
               const val = tok.replace(/^(domain|url|host):/, "")
               return !val || urisList.some((u) => matchesPattern(u, val))
             }
@@ -305,13 +251,7 @@
               const val = tok.replace(/^notes?:/, "")
               return matchesPattern(notes, val)
             }
-            return (
-              matchesPattern(title, tok) ||
-              matchesPattern(username, tok) ||
-              matchesPattern(email, tok) ||
-              urisList.some((u) => matchesPattern(u, tok)) ||
-              matchesPattern(notes, tok)
-            )
+            return matchesPattern(title, tok) || matchesPattern(username, tok) || matchesPattern(email, tok) || urisList.some((u) => matchesPattern(u, tok)) || matchesPattern(notes, tok)
           })
         })
       }
@@ -320,12 +260,8 @@
     filtered = sortCiphersList(filtered, state.activeSortOption)
 
     // Matching sections for current tab (Exact Domain vs Base Domain vs Rest)
-    const exactMatches = state.matchingCiphers.filter(
-      (c) => c._matchTier === "exact"
-    )
-    const baseMatches = state.matchingCiphers.filter(
-      (c) => c._matchTier === "base"
-    )
+    const exactMatches = state.matchingCiphers.filter((c) => c._matchTier === "exact")
+    const baseMatches = state.matchingCiphers.filter((c) => c._matchTier === "base")
     const showMatching = state.matchingCiphers.length > 0 && !rawQuery
 
     let currentHostname = "current site"
@@ -335,9 +271,7 @@
         const u = new URL(state.currentTab.url)
         currentHostname = u.hostname || "current site"
         if (typeof IrisMatching !== "undefined") {
-          currentBaseDomain = IrisMatching.extractBaseDomain(
-            state.currentTab.url
-          )
+          currentBaseDomain = IrisMatching.extractBaseDomain(state.currentTab.url)
         }
       } catch {}
     }
@@ -345,13 +279,10 @@
     // 1. Exact Host / Domain Matching
     if (showMatching && exactMatches.length > 0) {
       if (sectionMatching) sectionMatching.style.display = "block"
-      if (matchingTabLabel)
-        matchingTabLabel.textContent = `Matching ${currentHostname}`
+      if (matchingTabLabel) matchingTabLabel.textContent = `Matching ${currentHostname}`
       if (matchingCardsList) {
         matchingCardsList.replaceChildren()
-        exactMatches.forEach((c) =>
-          matchingCardsList.appendChild(createItemCard(c))
-        )
+        exactMatches.forEach((c) => matchingCardsList.appendChild(createItemCard(c)))
       }
     } else {
       if (sectionMatching) sectionMatching.style.display = "none"
@@ -360,13 +291,10 @@
     // 2. Base Domain Matching
     if (showMatching && baseMatches.length > 0) {
       if (sectionMatchingBase) sectionMatchingBase.style.display = "block"
-      if (matchingBaseTabLabel)
-        matchingBaseTabLabel.textContent = `Matching base domain ${currentBaseDomain || currentHostname}`
+      if (matchingBaseTabLabel) matchingBaseTabLabel.textContent = `Matching base domain ${currentBaseDomain || currentHostname}`
       if (matchingBaseCardsList) {
         matchingBaseCardsList.replaceChildren()
-        baseMatches.forEach((c) =>
-          matchingBaseCardsList.appendChild(createItemCard(c))
-        )
+        baseMatches.forEach((c) => matchingBaseCardsList.appendChild(createItemCard(c)))
       }
     } else {
       if (sectionMatchingBase) sectionMatchingBase.style.display = "none"
@@ -401,12 +329,8 @@
 
     // Keep active selection in sync with the current filtered list
     if (filtered.length > 0) {
-      if (
-        !state.selectedCipherId ||
-        !filtered.some((c) => c.id === state.selectedCipherId)
-      ) {
-        const firstId =
-          (showMatching && state.matchingCiphers[0]?.id) || filtered[0].id
+      if (!state.selectedCipherId || !filtered.some((c) => c.id === state.selectedCipherId)) {
+        const firstId = (showMatching && state.matchingCiphers[0]?.id) || filtered[0].id
         selectCipher(firstId)
       }
     } else {
@@ -420,23 +344,12 @@
     card.dataset.cipherId = cipher.id
 
     const data = cipher.data || {}
-    const subType =
-      data.itemType || (cipher.type === "SSH_KEY" ? "ssh" : "login")
+    const subType = data.itemType || (cipher.type === "SSH_KEY" ? "ssh" : "login")
     const username = data.username || data.email || ""
     const iconSvg = getItemIconSvg(subType)
 
-    const hasPasskey = Boolean(
-      data.passkey || data.itemType === "passkey" || cipher.type === "PASSKEY"
-    )
-    const rawTotp =
-      data.totpSecret ||
-      data.totp ||
-      data.totpUri ||
-      data.otpauth ||
-      cipher.totpSecret ||
-      cipher.totp ||
-      cipher.login?.totp ||
-      ""
+    const hasPasskey = Boolean(data.passkey || data.itemType === "passkey" || cipher.type === "PASSKEY")
+    const rawTotp = data.totpSecret || data.totp || data.totpUri || data.otpauth || cipher.totpSecret || cipher.totp || cipher.login?.totp || ""
     const hasTotp = Boolean(rawTotp && String(rawTotp).trim())
 
     let badgesHtml = ""
@@ -558,9 +471,7 @@
 
     // Favorite status
     if (labelMenuFavorite) {
-      labelMenuFavorite.textContent = cipher.favorite
-        ? "Unfavorite"
-        : "Favorite"
+      labelMenuFavorite.textContent = cipher.favorite ? "Unfavorite" : "Favorite"
     }
 
     // Email
@@ -672,9 +583,7 @@
     }
 
     // Structured item fields (card, ssh, identity) + Custom Fields
-    const itemType =
-      data.itemType ||
-      (cipher.type === "SSH_KEY" || cipher.type === 2 ? "ssh" : "login")
+    const itemType = data.itemType || (cipher.type === "SSH_KEY" || cipher.type === 2 ? "ssh" : "login")
     const structuredFields = []
     if (itemType === "card") {
       if (data.cardHolder)
@@ -767,18 +676,9 @@
 
     const customFields = [...structuredFields, ...(data.customFields || [])]
     if (detailCustomFieldsCard && detailCustomFieldsList) {
-      const cardHeader = detailCustomFieldsCard.querySelector(
-        ".card-subtitle-header"
-      )
+      const cardHeader = detailCustomFieldsCard.querySelector(".card-subtitle-header")
       if (cardHeader) {
-        cardHeader.textContent =
-          itemType === "card"
-            ? "Card Details"
-            : itemType === "ssh"
-              ? "SSH Key"
-              : itemType === "identity"
-                ? "Identity Details"
-                : "Custom Fields"
+        cardHeader.textContent = itemType === "card" ? "Card Details" : itemType === "ssh" ? "SSH Key" : itemType === "identity" ? "Identity Details" : "Custom Fields"
       }
       if (customFields.length > 0) {
         detailCustomFieldsCard.style.display = "flex"
@@ -861,17 +761,8 @@
 
     // TOTP Authenticator
     if (liveTotpTimer) clearInterval(liveTotpTimer)
-    const rawTotpSecret =
-      data.totpSecret ||
-      data.totp ||
-      data.totpUri ||
-      data.otpauth ||
-      cipher.totpSecret ||
-      cipher.totp ||
-      cipher.login?.totp ||
-      ""
-    const totpSecret =
-      typeof rawTotpSecret === "string" ? rawTotpSecret.trim() : ""
+    const rawTotpSecret = data.totpSecret || data.totp || data.totpUri || data.otpauth || cipher.totpSecret || cipher.totp || cipher.login?.totp || ""
+    const totpSecret = typeof rawTotpSecret === "string" ? rawTotpSecret.trim() : ""
 
     if (rowDetailTotp) {
       if (totpSecret) {
@@ -882,9 +773,7 @@
             const nextCode = await IrisTotp.generateTotp(totpSecret, 30, 30)
 
             if (detailValTotp) {
-              detailValTotp.textContent = currentCode
-                ? `${currentCode.slice(0, 3)} ${currentCode.slice(3)}`
-                : "--- ---"
+              detailValTotp.textContent = currentCode ? `${currentCode.slice(0, 3)} ${currentCode.slice(3)}` : "--- ---"
               detailValTotp.dataset.code = currentCode || ""
             }
 
@@ -899,8 +788,7 @@
 
             const epoch = Math.floor(Date.now() / 1000)
             const remaining = 30 - (epoch % 30)
-            if (detailTotpSeconds)
-              detailTotpSeconds.textContent = String(remaining)
+            if (detailTotpSeconds) detailTotpSeconds.textContent = String(remaining)
           } catch {}
         }
         updateTotp()
@@ -922,9 +810,7 @@
           if (!urlStr) return
           let safeHref = null
           try {
-            const candidate = urlStr.includes("://")
-              ? urlStr
-              : `https://${urlStr}`
+            const candidate = urlStr.includes("://") ? urlStr : `https://${urlStr}`
             const parsed = new URL(candidate)
             if (parsed.protocol === "http:" || parsed.protocol === "https:") {
               safeHref = parsed.href
@@ -978,18 +864,9 @@
     }
 
     // Metadata
-    if (detailMetaAutofill)
-      detailMetaAutofill.textContent = cipher.lastUsedAt
-        ? new Date(cipher.lastUsedAt).toLocaleDateString()
-        : "Never"
-    if (detailMetaModified)
-      detailMetaModified.textContent = cipher.updatedAt
-        ? new Date(cipher.updatedAt).toLocaleDateString()
-        : "-"
-    if (detailMetaCreated)
-      detailMetaCreated.textContent = cipher.createdAt
-        ? new Date(cipher.createdAt).toLocaleDateString()
-        : "-"
+    if (detailMetaAutofill) detailMetaAutofill.textContent = cipher.lastUsedAt ? new Date(cipher.lastUsedAt).toLocaleDateString() : "Never"
+    if (detailMetaModified) detailMetaModified.textContent = cipher.updatedAt ? new Date(cipher.updatedAt).toLocaleDateString() : "-"
+    if (detailMetaCreated) detailMetaCreated.textContent = cipher.createdAt ? new Date(cipher.createdAt).toLocaleDateString() : "-"
   }
 
   // ----------------------------------------------------
@@ -1029,9 +906,7 @@
   rowDetailUsername?.addEventListener("click", () => {
     const user = detailValUsername?.textContent || ""
     if (user) {
-      navigator.clipboard
-        .writeText(user)
-        .then(() => showToast("Username copied"))
+      navigator.clipboard.writeText(user).then(() => showToast("Username copied"))
     }
   })
 
@@ -1045,26 +920,11 @@
   const handleCopyTotp = () => {
     const cipher = state.allCiphers.find((c) => c.id === state.selectedCipherId)
     const data = cipher?.data || {}
-    const rawTotpSecret =
-      data.totpSecret ||
-      data.totp ||
-      data.totpUri ||
-      data.otpauth ||
-      cipher?.totpSecret ||
-      cipher?.totp ||
-      ""
-    const totpSecret =
-      typeof rawTotpSecret === "string" ? rawTotpSecret.trim() : ""
+    const rawTotpSecret = data.totpSecret || data.totp || data.totpUri || data.otpauth || cipher?.totpSecret || cipher?.totp || ""
+    const totpSecret = typeof rawTotpSecret === "string" ? rawTotpSecret.trim() : ""
 
-    let code =
-      detailValTotp?.dataset.code ||
-      detailValTotp?.textContent?.replace(/\s/g, "") ||
-      ""
-    if (
-      (!code || code === "------" || code === "--- ---") &&
-      totpSecret &&
-      typeof IrisTotp !== "undefined"
-    ) {
+    let code = detailValTotp?.dataset.code || detailValTotp?.textContent?.replace(/\s/g, "") || ""
+    if ((!code || code === "------" || code === "--- ---") && totpSecret && typeof IrisTotp !== "undefined") {
       code = IrisTotp.generateTotpSync(totpSecret)
     }
 
@@ -1161,8 +1021,7 @@
         },
       })
       cipher.favorite = newFav
-      if (labelMenuFavorite)
-        labelMenuFavorite.textContent = newFav ? "Unfavorite" : "Favorite"
+      if (labelMenuFavorite) labelMenuFavorite.textContent = newFav ? "Unfavorite" : "Favorite"
       showToast(newFav ? "Added to favorites" : "Removed from favorites")
     } catch (err) {
       showToast("Failed to update favorite")
@@ -1189,23 +1048,11 @@
 
   async function autofillCipher(cipher) {
     const data = cipher.data || {}
-    const rawTotpSecret =
-      data.totpSecret ||
-      data.totp ||
-      data.totpUri ||
-      data.otpauth ||
-      cipher.totpSecret ||
-      cipher.totp ||
-      ""
-    const totpSecret =
-      typeof rawTotpSecret === "string" ? rawTotpSecret.trim() : ""
+    const rawTotpSecret = data.totpSecret || data.totp || data.totpUri || data.otpauth || cipher.totpSecret || cipher.totp || ""
+    const totpSecret = typeof rawTotpSecret === "string" ? rawTotpSecret.trim() : ""
     const hasTotp = Boolean(totpSecret)
     let totpCode = ""
-    if (
-      hasTotp &&
-      typeof IrisTotp !== "undefined" &&
-      typeof IrisTotp.generateTotpSync === "function"
-    ) {
+    if (hasTotp && typeof IrisTotp !== "undefined" && typeof IrisTotp.generateTotpSync === "function") {
       totpCode = IrisTotp.generateTotpSync(totpSecret)
     }
 
@@ -1261,8 +1108,7 @@
     if (vaultCardsList) vaultCardsList.replaceChildren()
     if (matchingCardsList) matchingCardsList.replaceChildren()
     if (matchingBaseCardsList) matchingBaseCardsList.replaceChildren()
-    if (detailAdditionalPasswordsList)
-      detailAdditionalPasswordsList.replaceChildren()
+    if (detailAdditionalPasswordsList) detailAdditionalPasswordsList.replaceChildren()
     if (detailCustomFieldsList) detailCustomFieldsList.replaceChildren()
     if (detailValPassword) {
       detailValPassword.textContent = "••••••••••••"

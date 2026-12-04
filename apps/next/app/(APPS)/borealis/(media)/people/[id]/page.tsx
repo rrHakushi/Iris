@@ -27,8 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     }
 
-    const name =
-      personData.namePrimary || personData.nameNative || `Person #${numericId}`
+    const name = personData.namePrimary || personData.nameNative || `Person #${numericId}`
     return buildBorealisDetailMetadata({
       title: `Borealis | People > ${name}`,
       description: personData.description

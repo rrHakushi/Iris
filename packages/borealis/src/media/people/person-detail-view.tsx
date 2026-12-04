@@ -1,30 +1,13 @@
 "use client"
 
 import React, { useEffect, useMemo } from "react"
-import {
-  IconBriefcase,
-  IconCalendarEvent,
-  IconChartBar,
-  IconClock,
-  IconDisc,
-  IconExternalLink,
-  IconHash,
-  IconHeartFilled,
-  IconInfoCircle,
-  IconLanguage,
-  IconMicrophone,
-  IconWorld,
-} from "@tabler/icons-react"
+import { IconBriefcase, IconCalendarEvent, IconChartBar, IconClock, IconDisc, IconExternalLink, IconHash, IconHeartFilled, IconInfoCircle, IconLanguage, IconMicrophone, IconWorld } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
 import type { PersonDetails } from "@NamelessLiberty/elysia"
 import { useUser } from "@/context/user-context"
 import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { addBrowseVisitToStore } from "@NamelessLiberty/borealis/lib/browse-history"
-import {
-  BorealisCard,
-  BorealisCardGroup,
-  type BorealisEntityType,
-} from "@NamelessLiberty/borealis"
+import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
 import { GlassCard } from "../../glass-card"
 import { FormattedDescription } from "../formatted-description"
 import { FavoriteButton } from "../favorite-button"
@@ -136,11 +119,7 @@ function formatStaffRoleLabel(role: string): string {
     .trim()
     .split(/\s+/)
     .map((word) => {
-      if (
-        word.length <= 3 &&
-        word === word.toUpperCase() &&
-        !/^[A-Z]$/.test(word)
-      ) {
+      if (word.length <= 3 && word === word.toUpperCase() && !/^[A-Z]$/.test(word)) {
         return word
       }
       return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
@@ -148,26 +127,9 @@ function formatStaffRoleLabel(role: string): string {
     .join(" ")
 }
 
-function formatPartialDate(
-  year?: number | null,
-  month?: number | null,
-  day?: number | null
-): string | null {
+function formatPartialDate(year?: number | null, month?: number | null, day?: number | null): string | null {
   if (!month && !day && !year) return null
-  const months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ]
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
   const monthName = month ? (months[month - 1] ?? "") : ""
   const dayStr = day ? `${day}` : ""
   const md = [monthName, dayStr].filter(Boolean).join(" ")
@@ -176,9 +138,7 @@ function formatPartialDate(
   return year ? `${year}` : null
 }
 
-function formatSingleHeight(
-  val?: { metric?: number | null; imperial?: string | null } | null
-): string | null {
+function formatSingleHeight(val?: { metric?: number | null; imperial?: string | null } | null): string | null {
   if (!val) return null
   const metric = typeof val.metric === "number" ? `${val.metric} cm` : null
   const imperial = val.imperial?.trim() || null
@@ -205,37 +165,18 @@ function formatHeight(
   const hasMax = Boolean(max && (max.metric != null || max.imperial))
 
   if (hasMin && hasMax) {
-    const sameMetric =
-      min!.metric != null && max!.metric != null && min!.metric === max!.metric
-    const sameImperial =
-      min!.imperial != null &&
-      max!.imperial != null &&
-      min!.imperial.trim() === max!.imperial.trim()
+    const sameMetric = min!.metric != null && max!.metric != null && min!.metric === max!.metric
+    const sameImperial = min!.imperial != null && max!.imperial != null && min!.imperial.trim() === max!.imperial.trim()
 
-    if (
-      sameMetric ||
-      (min!.metric == null && max!.metric == null && sameImperial)
-    ) {
+    if (sameMetric || (min!.metric == null && max!.metric == null && sameImperial)) {
       return formatSingleHeight(min)
     }
 
-    const metricRange =
-      min!.metric != null && max!.metric != null
-        ? `${min!.metric}–${max!.metric} cm`
-        : min!.metric != null
-          ? `${min!.metric} cm`
-          : max!.metric != null
-            ? `${max!.metric} cm`
-            : null
+    const metricRange = min!.metric != null && max!.metric != null ? `${min!.metric}–${max!.metric} cm` : min!.metric != null ? `${min!.metric} cm` : max!.metric != null ? `${max!.metric} cm` : null
 
     const minImp = min!.imperial?.trim() || null
     const maxImp = max!.imperial?.trim() || null
-    const imperialRange =
-      minImp && maxImp
-        ? minImp === maxImp
-          ? minImp
-          : `${minImp}–${maxImp}`
-        : minImp || maxImp
+    const imperialRange = minImp && maxImp ? (minImp === maxImp ? minImp : `${minImp}–${maxImp}`) : minImp || maxImp
 
     if (metricRange && imperialRange) return `${metricRange} (${imperialRange})`
     return metricRange || imperialRange
@@ -248,11 +189,7 @@ function formatHeight(
 
 function extractGenreNames(genres: any): string[] {
   if (!Array.isArray(genres)) return []
-  return genres
-    .map((g: any) =>
-      typeof g === "string" ? g : g?.name || g?.genre?.name || ""
-    )
-    .filter(Boolean)
+  return genres.map((g: any) => (typeof g === "string" ? g : g?.name || g?.genre?.name || "")).filter(Boolean)
 }
 
 export function PersonDetailView({ person }: PersonDetailViewProps) {
@@ -273,50 +210,17 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
       age: person.age,
       format: person.language || "Person",
     })
-  }, [
-    person.id,
-    person.namePrimary,
-    person.nameNative,
-    person.image,
-    person.description,
-    person.gender,
-    person.age,
-    person.language,
-  ])
+  }, [person.id, person.namePrimary, person.nameNative, person.image, person.description, person.gender, person.age, person.language])
 
-  const formattedHeight = useMemo(
-    () => formatHeight(person.height),
-    [person.height]
-  )
+  const formattedHeight = useMemo(() => formatHeight(person.height), [person.height])
 
-  const formattedBirthday = useMemo(
-    () =>
-      formatPartialDate(
-        person.dateOfBirthYear,
-        person.dateOfBirthMonth,
-        person.dateOfBirthDay
-      ),
-    [person.dateOfBirthYear, person.dateOfBirthMonth, person.dateOfBirthDay]
-  )
+  const formattedBirthday = useMemo(() => formatPartialDate(person.dateOfBirthYear, person.dateOfBirthMonth, person.dateOfBirthDay), [person.dateOfBirthYear, person.dateOfBirthMonth, person.dateOfBirthDay])
 
-  const formattedDeathDate = useMemo(
-    () =>
-      formatPartialDate(
-        person.dateOfDeathYear,
-        person.dateOfDeathMonth,
-        person.dateOfDeathDay
-      ),
-    [person.dateOfDeathYear, person.dateOfDeathMonth, person.dateOfDeathDay]
-  )
+  const formattedDeathDate = useMemo(() => formatPartialDate(person.dateOfDeathYear, person.dateOfDeathMonth, person.dateOfDeathDay), [person.dateOfDeathYear, person.dateOfDeathMonth, person.dateOfDeathDay])
 
   // Deduplicate and merge voiced characters by characterId
   const deduplicatedVoicedRoles = useMemo(() => {
-    const roleRank = (r: string) =>
-      r?.toUpperCase() === "MAIN"
-        ? 0
-        : r?.toUpperCase() === "SUPPORTING"
-          ? 1
-          : 2
+    const roleRank = (r: string) => (r?.toUpperCase() === "MAIN" ? 0 : r?.toUpperCase() === "SUPPORTING" ? 1 : 2)
 
     const map = new Map<
       number,
@@ -347,27 +251,15 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
 
     person.voicedCharacters.forEach((vc) => {
       if (!vc.character) return
-      const type = vc.mediaType.toUpperCase() as
-        "ANIME" | "MOVIE" | "TV" | "BOOK"
+      const type = vc.mediaType.toUpperCase() as "ANIME" | "MOVIE" | "TV" | "BOOK"
 
       const mediaObj = vc.anime || vc.movie || vc.tv || vc.book
-      const mediaTitle =
-        mediaObj?.titlePrimary || `${vc.mediaType} #${vc.mediaId}`
+      const mediaTitle = mediaObj?.titlePrimary || `${vc.mediaType} #${vc.mediaId}`
       const mediaSecondary = mediaObj?.titleSecondary ?? null
       const mediaNative = (mediaObj as any)?.titleNative ?? null
       const mediaCover = mediaObj?.coverImage ?? null
-      const mediaYear =
-        vc.anime?.seasonYear ||
-        vc.anime?.startDateYear ||
-        vc.movie?.releaseDateYear ||
-        vc.tv?.firstAiredYear ||
-        vc.book?.releaseDateYear ||
-        null
-      const mediaFormat =
-        vc.anime?.format ||
-        (vc.tv ? vc.tv.showType || "TV" : null) ||
-        vc.book?.format ||
-        (vc.movie ? "MOVIE" : null)
+      const mediaYear = vc.anime?.seasonYear || vc.anime?.startDateYear || vc.movie?.releaseDateYear || vc.tv?.firstAiredYear || vc.book?.releaseDateYear || null
+      const mediaFormat = vc.anime?.format || (vc.tv ? vc.tv.showType || "TV" : null) || vc.book?.format || (vc.movie ? "MOVIE" : null)
 
       const appearanceEntry = {
         id: vc.mediaId,
@@ -401,16 +293,10 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         if (roleRank(vc.role) < roleRank(existing.role)) {
           existing.role = vc.role
         }
-        if (
-          vc.order !== null &&
-          vc.order !== undefined &&
-          (existing.order === null || vc.order < existing.order)
-        ) {
+        if (vc.order !== null && vc.order !== undefined && (existing.order === null || vc.order < existing.order)) {
           existing.order = vc.order
         }
-        const alreadyHasMedia = existing.appearances.some(
-          (a) => a.mediaType === type && a.id === vc.mediaId
-        )
+        const alreadyHasMedia = existing.appearances.some((a) => a.mediaType === type && a.id === vc.mediaId)
         if (!alreadyHasMedia) {
           existing.appearances.push(appearanceEntry)
         }
@@ -466,8 +352,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
       if (ms.mediaType === "MUSIC_ALBUM" || ms.mediaType === "MUSIC_TRACK") {
         return
       }
-      const type = ms.mediaType.toUpperCase() as
-        "ANIME" | "MANGA" | "MOVIE" | "TV" | "BOOK"
+      const type = ms.mediaType.toUpperCase() as "ANIME" | "MANGA" | "MOVIE" | "TV" | "BOOK"
       const key = `${type}-${ms.mediaId}`
       const roleLabel = formatStaffRoleLabel(ms.customRole || ms.role)
 
@@ -480,29 +365,16 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
       }
 
       const mediaObj = ms.anime || ms.manga || ms.movie || ms.tv || ms.book
-      const mediaTitle =
-        mediaObj?.titlePrimary || `${ms.mediaType} #${ms.mediaId}`
+      const mediaTitle = mediaObj?.titlePrimary || `${ms.mediaType} #${ms.mediaId}`
       const mediaSecondary = mediaObj?.titleSecondary ?? null
       const mediaNative = (mediaObj as any)?.titleNative ?? null
       const mediaCover = mediaObj?.coverImage ?? null
       const mediaBanner = (mediaObj as any)?.bannerImage ?? null
       const mediaDescription = (mediaObj as any)?.description ?? null
       const mediaStatus = (mediaObj as any)?.status ?? null
-      const mediaYear =
-        ms.anime?.seasonYear ||
-        ms.anime?.startDateYear ||
-        ms.manga?.startDateYear ||
-        ms.movie?.releaseDateYear ||
-        ms.tv?.firstAiredYear ||
-        ms.book?.releaseDateYear ||
-        null
+      const mediaYear = ms.anime?.seasonYear || ms.anime?.startDateYear || ms.manga?.startDateYear || ms.movie?.releaseDateYear || ms.tv?.firstAiredYear || ms.book?.releaseDateYear || null
       const mediaScore = mediaObj?.averageScore ?? null
-      const mediaFormat =
-        ms.anime?.format ||
-        ms.manga?.format ||
-        (ms.tv ? ms.tv.showType || "TV" : null) ||
-        ms.book?.format ||
-        (ms.movie ? "MOVIE" : null)
+      const mediaFormat = ms.anime?.format || ms.manga?.format || (ms.tv ? ms.tv.showType || "TV" : null) || ms.book?.format || (ms.movie ? "MOVIE" : null)
 
       map.set(key, {
         key,
@@ -626,8 +498,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         if (music.type === "ALBUM" && !albumMap.has(music.id)) {
           albumMap.set(music.id, {
             id: music.id,
-            titlePrimary:
-              music.titlePrimary || ms.customRole || `Album #${music.id}`,
+            titlePrimary: music.titlePrimary || ms.customRole || `Album #${music.id}`,
             titleSecondary: music.titleSecondary ?? null,
             titleNative: music.titleNative ?? null,
             coverImage: music.coverImage ?? null,
@@ -645,8 +516,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         } else if (music.type === "TRACK" && !trackMap.has(music.id)) {
           trackMap.set(music.id, {
             id: music.id,
-            titlePrimary:
-              music.titlePrimary || ms.customRole || `Track #${music.id}`,
+            titlePrimary: music.titlePrimary || ms.customRole || `Track #${music.id}`,
             titleSecondary: music.titleSecondary ?? null,
             titleNative: music.titleNative ?? null,
             coverImage: music.coverImage || music.album?.coverImage || null,
@@ -669,11 +539,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
     })
 
     const albums = Array.from(albumMap.values()).sort((a, b) => {
-      if (
-        b.releaseDateYear &&
-        a.releaseDateYear &&
-        b.releaseDateYear !== a.releaseDateYear
-      ) {
+      if (b.releaseDateYear && a.releaseDateYear && b.releaseDateYear !== a.releaseDateYear) {
         return b.releaseDateYear - a.releaseDateYear
       }
       return a.titlePrimary.localeCompare(b.titlePrimary)
@@ -691,10 +557,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
 
   const totalMusicReleases = musicAlbums.length + musicTracks.length
 
-  const displayName =
-    titlePref === "native" && person.nameNative
-      ? person.nameNative
-      : person.namePrimary
+  const displayName = titlePref === "native" && person.nameNative ? person.nameNative : person.namePrimary
 
   const hometownDisplay = person.homeTown ?? person.hometown ?? null
 
@@ -704,9 +567,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
       items.push({
         key: "deezer",
         name: "Deezer",
-        href:
-          person.deezerLink ||
-          `https://www.deezer.com/artist/${person.deezerId}`,
+        href: person.deezerLink || `https://www.deezer.com/artist/${person.deezerId}`,
       })
     }
     if (person.lastFmUrl) {
@@ -870,19 +731,13 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         popularity: album.popularity,
         favorites: album.favorites,
         genres: album.genres,
-        subtext:
-          [album.role !== "Artist" ? album.role : null, album.releaseDateYear]
-            .filter(Boolean)
-            .join(" • ") || "Album",
+        subtext: [album.role !== "Artist" ? album.role : null, album.releaseDateYear].filter(Boolean).join(" • ") || "Album",
       }}
     />
   )
 
   const renderTrackCard = (track: MusicTrackItem) => {
-    const durationStr =
-      typeof track.duration === "number" && track.duration > 0
-        ? `${Math.floor(track.duration / 60)}:${String(track.duration % 60).padStart(2, "0")}`
-        : null
+    const durationStr = typeof track.duration === "number" && track.duration > 0 ? `${Math.floor(track.duration / 60)}:${String(track.duration % 60).padStart(2, "0")}` : null
     return (
       <BorealisCard
         key={`track-${track.id}`}
@@ -906,34 +761,17 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
           popularity: track.popularity,
           favorites: track.favorites,
           genres: track.genres,
-          subtext:
-            [track.albumTitle, durationStr].filter(Boolean).join(" • ") ||
-            track.role,
+          subtext: [track.albumTitle, durationStr].filter(Boolean).join(" • ") || track.role,
         }}
       />
     )
   }
 
-  const middleStatValue =
-    deduplicatedVoicedRoles.length > 0
-      ? deduplicatedVoicedRoles.length
-      : totalMusicReleases > 0
-        ? totalMusicReleases
-        : deduplicatedStaffRoles.length
+  const middleStatValue = deduplicatedVoicedRoles.length > 0 ? deduplicatedVoicedRoles.length : totalMusicReleases > 0 ? totalMusicReleases : deduplicatedStaffRoles.length
 
-  const middleStatLabel =
-    deduplicatedVoicedRoles.length > 0
-      ? "Voiced"
-      : totalMusicReleases > 0
-        ? "Releases"
-        : "Credits"
+  const middleStatLabel = deduplicatedVoicedRoles.length > 0 ? "Voiced" : totalMusicReleases > 0 ? "Releases" : "Credits"
 
-  const MiddleStatIcon =
-    deduplicatedVoicedRoles.length > 0
-      ? IconMicrophone
-      : totalMusicReleases > 0
-        ? IconDisc
-        : IconBriefcase
+  const MiddleStatIcon = deduplicatedVoicedRoles.length > 0 ? IconMicrophone : totalMusicReleases > 0 ? IconDisc : IconBriefcase
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
@@ -942,12 +780,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         {/* Backdrop Banner */}
         <div className="relative h-40 w-full overflow-hidden bg-muted sm:h-52 md:h-60">
           {person.image ? (
-            <img
-              src={person.image}
-              alt=""
-              aria-hidden="true"
-              className="h-full w-full scale-125 object-cover object-center blur-xl brightness-50"
-            />
+            <img src={person.image} alt="" aria-hidden="true" className="h-full w-full scale-125 object-cover object-center blur-xl brightness-50" />
           ) : (
             <div className="h-full w-full bg-gradient-to-b from-muted/80 via-muted/40 to-background" />
           )}
@@ -958,39 +791,16 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
           <div className="flex items-end gap-3 sm:gap-4 md:gap-5">
             {/* Portrait BorealisCard */}
             <div className="shrink-0">
-              <BorealisCard
-                type="staff"
-                data={person}
-                href="#"
-                titlePreference={titlePref}
-                showHoverCard={false}
-                showSubtitle={false}
-                showHoverSubtitle={false}
-                showBadges={false}
-                className="w-28 shadow-2xl sm:w-32 md:w-36"
-              >
+              <BorealisCard type="staff" data={person} href="#" titlePreference={titlePref} showHoverCard={false} showSubtitle={false} showHoverSubtitle={false} showBadges={false} className="w-28 shadow-2xl sm:w-32 md:w-36">
                 <BorealisCard.Image aspectRatio="poster" showBadges={false} />
               </BorealisCard>
             </div>
 
             {/* Title GlassCard */}
             <div className="min-w-0 pb-1">
-              <GlassCard
-                variant="tinted"
-                className="flex w-fit max-w-full flex-wrap items-center gap-3 p-2.5 sm:px-5 sm:py-4"
-              >
-                <h1 className="font-mono text-base leading-tight font-bold tracking-tight text-balance text-foreground sm:text-2xl lg:text-3xl">
-                  {displayName}
-                </h1>
-                <FavoriteButton
-                  targetId={person.id}
-                  type="PERSON"
-                  title={person.namePrimary}
-                  size="sm"
-                  variant="secondary"
-                  showLabel
-                  className="h-7 rounded-xl px-2.5"
-                />
+              <GlassCard variant="tinted" className="flex w-fit max-w-full flex-wrap items-center gap-3 p-2.5 sm:px-5 sm:py-4">
+                <h1 className="font-mono text-base leading-tight font-bold tracking-tight text-balance text-foreground sm:text-2xl lg:text-3xl">{displayName}</h1>
+                <FavoriteButton targetId={person.id} type="PERSON" title={person.namePrimary} size="sm" variant="secondary" showLabel className="h-7 rounded-xl px-2.5" />
               </GlassCard>
             </div>
           </div>
@@ -1005,71 +815,36 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             {/* Biography */}
             <section aria-labelledby="bio-heading">
               <GlassCard variant="normal" className="p-4 sm:p-5">
-                <h2
-                  id="bio-heading"
-                  className="mb-2.5 text-base font-semibold text-foreground"
-                >
+                <h2 id="bio-heading" className="mb-2.5 text-base font-semibold text-foreground">
                   Biography
                 </h2>
-                <FormattedDescription
-                  text={person.description}
-                  fallbackText="No biography available for this person."
-                />
+                <FormattedDescription text={person.description} fallbackText="No biography available for this person." />
               </GlassCard>
             </section>
 
             {/* Voiced Characters */}
             {deduplicatedVoicedRoles.length > 0 && (
-              <BorealisCardGroup
-                title="Voiced Characters"
-                rowCount={1}
-                dragFree
-                expandable
-                variant="none"
-              >
+              <BorealisCardGroup title="Voiced Characters" rowCount={1} dragFree expandable variant="none">
                 {deduplicatedVoicedRoles.map(renderVoicedCard)}
               </BorealisCardGroup>
             )}
 
             {/* Production Staff */}
             {staffByType.map((group) => (
-              <BorealisCardGroup
-                key={group.type}
-                title={
-                  staffByType.length === 1
-                    ? "Production Staff"
-                    : `${group.title} Staff Credits`
-                }
-                rowCount={1}
-                dragFree
-                expandable
-                variant="none"
-              >
+              <BorealisCardGroup key={group.type} title={staffByType.length === 1 ? "Production Staff" : `${group.title} Staff Credits`} rowCount={1} dragFree expandable variant="none">
                 {group.items.map(renderStaffCard)}
               </BorealisCardGroup>
             ))}
 
             {/* Discography */}
             {musicAlbums.length > 0 && (
-              <BorealisCardGroup
-                title="Albums & Releases"
-                rowCount={1}
-                dragFree
-                expandable
-                variant="none"
-              >
+              <BorealisCardGroup title="Albums & Releases" rowCount={1} dragFree expandable variant="none">
                 {musicAlbums.map(renderAlbumCard)}
               </BorealisCardGroup>
             )}
 
             {musicTracks.length > 0 && (
-              <BorealisCardGroup
-                title="Popular Tracks"
-                rowCount={1}
-                dragFree
-                expandable
-                variant="none"
-              >
+              <BorealisCardGroup title="Popular Tracks" rowCount={1} dragFree expandable variant="none">
                 {musicTracks.map(renderTrackCard)}
               </BorealisCardGroup>
             )}
@@ -1078,57 +853,35 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
           {/* Right Narrow Sidebar (260px, matching OverviewTab) */}
           <aside className="flex flex-col gap-3.5">
             {/* 1. Stats Card */}
-            <GlassCard
-              variant="normal"
-              className="flex flex-col gap-3 p-4 text-xs"
-            >
+            <GlassCard variant="normal" className="flex flex-col gap-3 p-4 text-xs">
               <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  Stats
-                </span>
-                <IconChartBar
-                  className="size-3.5 text-muted-foreground"
-                  aria-hidden="true"
-                />
+                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Stats</span>
+                <IconChartBar className="size-3.5 text-muted-foreground" aria-hidden="true" />
               </div>
 
               <div className="grid grid-cols-3 gap-2">
                 <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
                   <div className="flex items-center gap-1 text-primary">
                     <IconHeartFilled className="size-3.5" aria-hidden="true" />
-                    <span className="text-sm font-bold text-foreground tabular-nums">
-                      {typeof person.favorites === "number"
-                        ? person.favorites.toLocaleString()
-                        : "0"}
-                    </span>
+                    <span className="text-sm font-bold text-foreground tabular-nums">{typeof person.favorites === "number" ? person.favorites.toLocaleString() : "0"}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground">
-                    Favorites
-                  </span>
+                  <span className="text-[10px] text-muted-foreground">Favorites</span>
                 </div>
 
                 <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
                   <div className="flex items-center gap-1 text-primary">
                     <MiddleStatIcon className="size-3.5" aria-hidden="true" />
-                    <span className="text-sm font-bold text-foreground tabular-nums">
-                      {middleStatValue}
-                    </span>
+                    <span className="text-sm font-bold text-foreground tabular-nums">{middleStatValue}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground">
-                    {middleStatLabel}
-                  </span>
+                  <span className="text-[10px] text-muted-foreground">{middleStatLabel}</span>
                 </div>
 
                 <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border/30 bg-muted/30 px-2 py-2.5 text-center">
                   <div className="flex items-center gap-1 text-primary">
                     <IconBriefcase className="size-3.5" aria-hidden="true" />
-                    <span className="text-sm font-bold text-foreground tabular-nums">
-                      {deduplicatedStaffRoles.length}
-                    </span>
+                    <span className="text-sm font-bold text-foreground tabular-nums">{deduplicatedStaffRoles.length}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground">
-                    Staff
-                  </span>
+                  <span className="text-[10px] text-muted-foreground">Staff</span>
                 </div>
               </div>
             </GlassCard>
@@ -1142,183 +895,113 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
               person.bloodType ||
               person.birthPlace ||
               hometownDisplay ||
-              (person.primaryOccupations &&
-                person.primaryOccupations.length > 0) ||
+              (person.primaryOccupations && person.primaryOccupations.length > 0) ||
               (person.yearsActive && person.yearsActive.length > 0)) && (
-              <GlassCard
-                variant="normal"
-                className="flex flex-col gap-2 p-4 text-xs"
-              >
+              <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    Information
-                  </span>
-                  <IconInfoCircle
-                    className="size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Information</span>
+                  <IconInfoCircle className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 </div>
 
                 <div className="flex flex-col divide-y divide-border/20">
                   {person.nameNative && (
                     <div className="flex items-start justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Native Name
-                      </span>
-                      <span className="font-japanese text-end font-medium text-foreground">
-                        {person.nameNative}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Native Name</span>
+                      <span className="font-japanese text-end font-medium text-foreground">{person.nameNative}</span>
                     </div>
                   )}
 
                   {person.language && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Language
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {person.language}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Language</span>
+                      <span className="text-end font-medium text-foreground">{person.language}</span>
                     </div>
                   )}
 
                   {person.gender && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Gender
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {person.gender}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Gender</span>
+                      <span className="text-end font-medium text-foreground">{person.gender}</span>
                     </div>
                   )}
 
                   {typeof person.age === "number" && person.age > 0 && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Age
-                      </span>
-                      <span className="text-end font-medium text-foreground tabular-nums">
-                        {person.age}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Age</span>
+                      <span className="text-end font-medium text-foreground tabular-nums">{person.age}</span>
                     </div>
                   )}
 
                   {formattedHeight && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Height
-                      </span>
-                      <span className="text-end font-medium text-foreground tabular-nums">
-                        {formattedHeight}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Height</span>
+                      <span className="text-end font-medium text-foreground tabular-nums">{formattedHeight}</span>
                     </div>
                   )}
 
                   {person.bloodType && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Blood Type
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {person.bloodType}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Blood Type</span>
+                      <span className="text-end font-medium text-foreground">{person.bloodType}</span>
                     </div>
                   )}
 
                   {person.birthPlace && (
                     <div className="flex items-start justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Birthplace
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {person.birthPlace}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Birthplace</span>
+                      <span className="text-end font-medium text-foreground">{person.birthPlace}</span>
                     </div>
                   )}
 
                   {hometownDisplay && hometownDisplay !== person.birthPlace && (
                     <div className="flex items-start justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Hometown
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {hometownDisplay}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Hometown</span>
+                      <span className="text-end font-medium text-foreground">{hometownDisplay}</span>
                     </div>
                   )}
 
                   {person.yearsActive && person.yearsActive.length > 0 && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Years Active
-                      </span>
-                      <span className="text-end font-medium text-foreground tabular-nums">
-                        {person.yearsActive.length >= 2
-                          ? `${person.yearsActive[0]} – ${person.yearsActive[1] || "Present"}`
-                          : `${person.yearsActive[0]} – Present`}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Years Active</span>
+                      <span className="text-end font-medium text-foreground tabular-nums">{person.yearsActive.length >= 2 ? `${person.yearsActive[0]} – ${person.yearsActive[1] || "Present"}` : `${person.yearsActive[0]} – Present`}</span>
                     </div>
                   )}
 
-                  {person.primaryOccupations &&
-                    person.primaryOccupations.length > 0 && (
-                      <div className="flex flex-col gap-1.5 py-1.5">
-                        <span className="text-muted-foreground">
-                          Occupations
-                        </span>
-                        <div className="flex flex-wrap gap-1">
-                          {person.primaryOccupations.map((occ, idx) => (
-                            <Badge
-                              key={idx}
-                              variant="secondary"
-                              className="text-[10px] font-medium"
-                            >
-                              {occ}
-                            </Badge>
-                          ))}
-                        </div>
+                  {person.primaryOccupations && person.primaryOccupations.length > 0 && (
+                    <div className="flex flex-col gap-1.5 py-1.5">
+                      <span className="text-muted-foreground">Occupations</span>
+                      <div className="flex flex-wrap gap-1">
+                        {person.primaryOccupations.map((occ, idx) => (
+                          <Badge key={idx} variant="secondary" className="text-[10px] font-medium">
+                            {occ}
+                          </Badge>
+                        ))}
                       </div>
-                    )}
+                    </div>
+                  )}
                 </div>
               </GlassCard>
             )}
 
             {/* 3. Dates Card */}
             {(formattedBirthday || formattedDeathDate) && (
-              <GlassCard
-                variant="normal"
-                className="flex flex-col gap-2 p-4 text-xs"
-              >
+              <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    Dates
-                  </span>
-                  <IconCalendarEvent
-                    className="size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Dates</span>
+                  <IconCalendarEvent className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 </div>
 
                 <div className="flex flex-col divide-y divide-border/20">
                   {formattedBirthday && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Born
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {formattedBirthday}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Born</span>
+                      <span className="text-end font-medium text-foreground">{formattedBirthday}</span>
                     </div>
                   )}
                   {formattedDeathDate && (
                     <div className="flex items-center justify-between gap-3 py-1.5">
-                      <span className="shrink-0 text-muted-foreground">
-                        Died
-                      </span>
-                      <span className="text-end font-medium text-foreground">
-                        {formattedDeathDate}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Died</span>
+                      <span className="text-end font-medium text-foreground">{formattedDeathDate}</span>
                     </div>
                   )}
                 </div>
@@ -1326,51 +1009,29 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             )}
 
             {/* 4. Alternative Names Card */}
-            {(person.givenName ||
-              person.familyName ||
-              (person.nameAlternative &&
-                person.nameAlternative.length > 0)) && (
-              <GlassCard
-                variant="normal"
-                className="flex flex-col gap-2 p-4 text-xs"
-              >
+            {(person.givenName || person.familyName || (person.nameAlternative && person.nameAlternative.length > 0)) && (
+              <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    Alternative Names
-                  </span>
-                  <IconLanguage
-                    className="size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Alternative Names</span>
+                  <IconLanguage className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 </div>
                 <ul className="flex flex-col divide-y divide-border/15">
                   {person.givenName && (
                     <li className="flex items-baseline justify-between gap-3 py-1 text-[11px] leading-snug">
-                      <span className="shrink-0 text-muted-foreground">
-                        Given
-                      </span>
-                      <span className="text-end break-words text-foreground/85">
-                        {person.givenName}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Given</span>
+                      <span className="text-end break-words text-foreground/85">{person.givenName}</span>
                     </li>
                   )}
                   {person.familyName && (
                     <li className="flex items-baseline justify-between gap-3 py-1 text-[11px] leading-snug">
-                      <span className="shrink-0 text-muted-foreground">
-                        Family
-                      </span>
-                      <span className="text-end break-words text-foreground/85">
-                        {person.familyName}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">Family</span>
+                      <span className="text-end break-words text-foreground/85">{person.familyName}</span>
                     </li>
                   )}
                   {(person.nameAlternative ?? [])
                     .filter((alt) => alt !== person.namePrimary)
                     .map((alt, idx) => (
-                      <li
-                        key={idx}
-                        className="py-1 text-end text-[11px] leading-snug break-words text-foreground/85"
-                      >
+                      <li key={idx} className="py-1 text-end text-[11px] leading-snug break-words text-foreground/85">
                         {alt}
                       </li>
                     ))}
@@ -1379,53 +1040,28 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             )}
 
             {/* 5. External Links Card */}
-            {(person.deezerLink ||
-              person.deezerId ||
-              person.lastFmUrl ||
-              person.spotifyId) && (
-              <GlassCard
-                variant="normal"
-                className="flex flex-col gap-2.5 p-4 text-xs"
-              >
+            {(person.deezerLink || person.deezerId || person.lastFmUrl || person.spotifyId) && (
+              <GlassCard variant="normal" className="flex flex-col gap-2.5 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    External Links
-                  </span>
-                  <IconWorld
-                    className="size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">External Links</span>
+                  <IconWorld className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {(person.deezerLink || person.deezerId) && (
                     <a
-                      href={
-                        person.deezerLink ||
-                        `https://www.deezer.com/artist/${person.deezerId}`
-                      }
+                      href={person.deezerLink || `https://www.deezer.com/artist/${person.deezerId}`}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 rounded-lg border border-border/40 bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-border hover:bg-muted"
                     >
                       <span>Deezer</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
+                      <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                     </a>
                   )}
                   {person.lastFmUrl && (
-                    <a
-                      href={person.lastFmUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-red-600/10 px-2.5 py-1 text-[11px] font-medium text-red-600 transition-colors hover:bg-red-600/20"
-                    >
+                    <a href={person.lastFmUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-red-600/10 px-2.5 py-1 text-[11px] font-medium text-red-600 transition-colors hover:bg-red-600/20">
                       <span>Last.fm</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
+                      <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                     </a>
                   )}
                   {person.spotifyId && (
@@ -1436,10 +1072,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                       className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-500 transition-colors hover:bg-emerald-500/20"
                     >
                       <span>Spotify</span>
-                      <IconExternalLink
-                        className="size-3 opacity-60"
-                        aria-hidden="true"
-                      />
+                      <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -1448,29 +1081,16 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
 
             {/* 6. IDs Card */}
             {externalSources.length > 0 && (
-              <GlassCard
-                variant="normal"
-                className="flex flex-col gap-2 p-4 text-xs"
-              >
+              <GlassCard variant="normal" className="flex flex-col gap-2 p-4 text-xs">
                 <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                    IDs
-                  </span>
-                  <IconHash
-                    className="size-3.5 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">IDs</span>
+                  <IconHash className="size-3.5 text-muted-foreground" aria-hidden="true" />
                 </div>
                 <div className="flex flex-col divide-y divide-border/20 text-xs">
                   {person.deezerId && (
                     <div className="flex items-center justify-between py-1.5">
                       <span className="text-muted-foreground">Deezer</span>
-                      <a
-                        href={`https://www.deezer.com/artist/${person.deezerId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
+                      <a href={`https://www.deezer.com/artist/${person.deezerId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
                         #{person.deezerId}
                       </a>
                     </div>
@@ -1478,12 +1098,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                   {person.anilistId && (
                     <div className="flex items-center justify-between py-1.5">
                       <span className="text-muted-foreground">AniList</span>
-                      <a
-                        href={`https://anilist.co/staff/${person.anilistId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
+                      <a href={`https://anilist.co/staff/${person.anilistId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
                         #{person.anilistId}
                       </a>
                     </div>
@@ -1491,12 +1106,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                   {person.malId && (
                     <div className="flex items-center justify-between py-1.5">
                       <span className="text-muted-foreground">MyAnimeList</span>
-                      <a
-                        href={`https://myanimelist.net/people/${person.malId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
+                      <a href={`https://myanimelist.net/people/${person.malId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
                         #{person.malId}
                       </a>
                     </div>
@@ -1504,12 +1114,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                   {person.aniDBId && (
                     <div className="flex items-center justify-between py-1.5">
                       <span className="text-muted-foreground">AniDB</span>
-                      <a
-                        href={`https://anidb.net/creator/${person.aniDBId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
+                      <a href={`https://anidb.net/creator/${person.aniDBId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
                         #{person.aniDBId}
                       </a>
                     </div>
@@ -1517,12 +1122,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                   {person.tvDBId && (
                     <div className="flex items-center justify-between py-1.5">
                       <span className="text-muted-foreground">TheTVDB</span>
-                      <a
-                        href={`https://thetvdb.com/dereferrer/people/${person.tvDBId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
+                      <a href={`https://thetvdb.com/dereferrer/people/${person.tvDBId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
                         #{person.tvDBId}
                       </a>
                     </div>
@@ -1530,12 +1130,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                   {person.bangumiId && (
                     <div className="flex items-center justify-between py-1.5">
                       <span className="text-muted-foreground">Bangumi</span>
-                      <a
-                        href={`https://bgm.tv/person/${person.bangumiId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
+                      <a href={`https://bgm.tv/person/${person.bangumiId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
                         #{person.bangumiId}
                       </a>
                     </div>
@@ -1543,12 +1138,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                   {person.imdbId && (
                     <div className="flex items-center justify-between py-1.5">
                       <span className="text-muted-foreground">IMDb</span>
-                      <a
-                        href={`https://www.imdb.com/name/${person.imdbId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
+                      <a href={`https://www.imdb.com/name/${person.imdbId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
                         {person.imdbId}
                       </a>
                     </div>
@@ -1556,12 +1146,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                   {person.tmdbId && (
                     <div className="flex items-center justify-between py-1.5">
                       <span className="text-muted-foreground">TMDB</span>
-                      <a
-                        href={`https://www.themoviedb.org/person/${person.tmdbId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
+                      <a href={`https://www.themoviedb.org/person/${person.tmdbId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
                         #{person.tmdbId}
                       </a>
                     </div>
@@ -1569,12 +1154,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                   {person.spotifyId && (
                     <div className="flex items-center justify-between py-1.5">
                       <span className="text-muted-foreground">Spotify</span>
-                      <a
-                        href={`https://open.spotify.com/artist/${person.spotifyId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-end font-mono text-[11px] font-medium text-primary hover:underline"
-                      >
+                      <a href={`https://open.spotify.com/artist/${person.spotifyId}`} target="_blank" rel="noreferrer" className="text-end font-mono text-[11px] font-medium text-primary hover:underline">
                         {person.spotifyId}
                       </a>
                     </div>
@@ -1597,37 +1177,21 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             {externalSources.length > 0 ? (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                 {externalSources.map((source) => (
-                  <a
-                    key={source.key}
-                    href={source.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:underline"
-                  >
+                  <a key={source.key} href={source.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:underline">
                     <span>{source.name}</span>
-                    <IconExternalLink
-                      className="size-3 opacity-60"
-                      aria-hidden="true"
-                    />
+                    <IconExternalLink className="size-3 opacity-60" aria-hidden="true" />
                   </a>
                 ))}
               </div>
             ) : (
-              <span className="text-muted-foreground/70 italic">
-                External sources not linked
-              </span>
+              <span className="text-muted-foreground/70 italic">External sources not linked</span>
             )}
           </div>
 
           {updatedFormatted && (
-            <div
-              className="flex items-center gap-1.5 text-muted-foreground"
-              suppressHydrationWarning
-            >
+            <div className="flex items-center gap-1.5 text-muted-foreground" suppressHydrationWarning>
               <IconClock className="size-3.5" aria-hidden="true" />
-              <span suppressHydrationWarning>
-                Last updated: {updatedFormatted}
-              </span>
+              <span suppressHydrationWarning>Last updated: {updatedFormatted}</span>
             </div>
           )}
         </div>

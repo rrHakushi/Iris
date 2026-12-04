@@ -16,8 +16,7 @@ export const eleuthiaEmail2fa = new Elysia({
     {
       detail: {
         summary: "Setup 2FA email",
-        description:
-          "Initiates two-factor email verification by sending a 6-digit confirmation code to the user registered email address.",
+        description: "Initiates two-factor email verification by sending a 6-digit confirmation code to the user registered email address.",
         tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
@@ -25,8 +24,7 @@ export const eleuthiaEmail2fa = new Elysia({
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaEmail2faModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaEmail2faModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaEmail2faModel.notFoundError,
-        [HTTP_STATUS.TOO_MANY_REQUESTS]:
-          EleuthiaEmail2faModel.tooManyRequestsError,
+        [HTTP_STATUS.TOO_MANY_REQUESTS]: EleuthiaEmail2faModel.tooManyRequestsError,
       },
     },
     async ({ session: userSession }) => {
@@ -42,8 +40,7 @@ export const eleuthiaEmail2fa = new Elysia({
       body: EleuthiaEmail2faModel.sendBody,
       detail: {
         summary: "Send 2FA verification email",
-        description:
-          "Dispatches a 2FA verification email for either an active login challenge (via mfaTicket) or an authenticated setup resend.",
+        description: "Dispatches a 2FA verification email for either an active login challenge (via mfaTicket) or an authenticated setup resend.",
         tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
@@ -51,10 +48,8 @@ export const eleuthiaEmail2fa = new Elysia({
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaEmail2faModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaEmail2faModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaEmail2faModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaEmail2faModel.validationError,
-        [HTTP_STATUS.TOO_MANY_REQUESTS]:
-          EleuthiaEmail2faModel.tooManyRequestsError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaEmail2faModel.validationError,
+        [HTTP_STATUS.TOO_MANY_REQUESTS]: EleuthiaEmail2faModel.tooManyRequestsError,
       },
     },
     async ({ body, session: userSession }) => {
@@ -70,8 +65,7 @@ export const eleuthiaEmail2fa = new Elysia({
       body: EleuthiaEmail2faModel.verifyBody,
       detail: {
         summary: "Verify 2FA email code",
-        description:
-          "Verifies a 6-digit email verification code to either complete Email 2FA setup or authenticate a login session.",
+        description: "Verifies a 6-digit email verification code to either complete Email 2FA setup or authenticate a login session.",
         tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
@@ -79,15 +73,10 @@ export const eleuthiaEmail2fa = new Elysia({
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaEmail2faModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaEmail2faModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaEmail2faModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaEmail2faModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaEmail2faModel.validationError,
       },
     },
-    async ({
-      body,
-      session: userSession,
-      cookie: { session: sessionCookie },
-    }) => {
+    async ({ body, session: userSession, cookie: { session: sessionCookie } }) => {
       const user = userSession.getUser()
       const res = await EleuthiaEmail2faServ.verifyEmail2fa(user?.id, body)
       if ("token" in res && res.token && sessionCookie) {
@@ -113,8 +102,7 @@ export const eleuthiaEmail2fa = new Elysia({
       body: EleuthiaEmail2faModel.deleteBody,
       detail: {
         summary: "Remove 2FA email",
-        description:
-          "Disables Email two-factor authentication on the authenticated account.",
+        description: "Disables Email two-factor authentication on the authenticated account.",
         tags: ["Eleuthia Two-Factor Email"],
       },
       response: {
@@ -122,8 +110,7 @@ export const eleuthiaEmail2fa = new Elysia({
         [HTTP_STATUS.BAD_REQUEST]: EleuthiaEmail2faModel.badRequestError,
         [HTTP_STATUS.UNAUTHORIZED]: EleuthiaEmail2faModel.unauthorizedError,
         [HTTP_STATUS.NOT_FOUND]: EleuthiaEmail2faModel.notFoundError,
-        [HTTP_STATUS.UNPROCESSABLE_ENTITY]:
-          EleuthiaEmail2faModel.validationError,
+        [HTTP_STATUS.UNPROCESSABLE_ENTITY]: EleuthiaEmail2faModel.validationError,
       },
     },
     async ({ body, session: userSession }) => {

@@ -4,10 +4,7 @@ import type { MusicDetails, SimilarMediaItem } from "@NamelessLiberty/elysia"
 import { elysia } from "@/lib/elysia"
 import { buildBorealisDetailMetadata } from "@/lib/borealis-metadata"
 import { MediaDetailView } from "@NamelessLiberty/borealis"
-import type {
-  NormalizedMediaData,
-  SimilarMediaCardItem,
-} from "@NamelessLiberty/borealis"
+import type { NormalizedMediaData, SimilarMediaCardItem } from "@NamelessLiberty/borealis"
 
 type Props = {
   params: Promise<{ id: string }>
@@ -32,16 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     }
 
-    const title =
-      trackData.titlePrimary ||
-      trackData.titleSecondary ||
-      `Track #${numericId}`
+    const title = trackData.titlePrimary || trackData.titleSecondary || `Track #${numericId}`
     const artist = trackData.artist ? ` by ${trackData.artist}` : ""
     return buildBorealisDetailMetadata({
       title: `Borealis | Music > Tracks > ${title}${artist}`,
-      description: trackData.description
-        ? trackData.description.slice(0, 160).replace(/<[^>]*>/g, "")
-        : `${title}${artist} track details on Borealis`,
+      description: trackData.description ? trackData.description.slice(0, 160).replace(/<[^>]*>/g, "") : `${title}${artist} track details on Borealis`,
       image: trackData.coverImage,
     })
   } catch {
@@ -62,12 +54,7 @@ export default async function TrackDetailPage({ params, searchParams }: Props) {
   }
 
   // Parallel fetch track details and similar tracks via Elysia client without waterfalls
-  const [trackRes, similarRes] = await Promise.all([
-    elysia.borealis.music({ id: numericId }).get(),
-    elysia.borealis
-      .music({ id: numericId })
-      .similar.get({ query: { limit: 50 } }),
-  ])
+  const [trackRes, similarRes] = await Promise.all([elysia.borealis.music({ id: numericId }).get(), elysia.borealis.music({ id: numericId }).similar.get({ query: { limit: 50 } })])
 
   const track = (trackRes.data as any)?.media ?? (trackRes.data as any)
   if (trackRes.error || !track) {
@@ -115,25 +102,10 @@ export default async function TrackDetailPage({ params, searchParams }: Props) {
     bpm: track.bpm,
     gain: track.gain,
     explicitLyrics: track.explicitLyrics,
-    artist:
-      typeof track.artist === "object" && track.artist !== null
-        ? track.artist.namePrimary
-        : track.artistName ||
-          (typeof track.artist === "string" ? track.artist : null),
+    artist: typeof track.artist === "object" && track.artist !== null ? track.artist.namePrimary : track.artistName || (typeof track.artist === "string" ? track.artist : null),
     artists: track.artists,
-    artistPersonId:
-      track.artist?.id ||
-      (track.staff || []).find(
-        (s: any) => s.role === "ARTIST" || s.role === "VOCALIST"
-      )?.person.id ||
-      track.staff?.[0]?.person.id ||
-      null,
-    album:
-      typeof track.album === "object" && track.album !== null
-        ? track.album.titlePrimary
-        : typeof track.album === "string"
-          ? track.album
-          : null,
+    artistPersonId: track.artist?.id || (track.staff || []).find((s: any) => s.role === "ARTIST" || s.role === "VOCALIST")?.person.id || track.staff?.[0]?.person.id || null,
+    album: typeof track.album === "object" && track.album !== null ? track.album.titlePrimary : typeof track.album === "string" ? track.album : null,
     albumId: track.albumId ?? track.album?.id ?? null,
     trackNumber: track.trackNumber,
     discNumber: track.discNumber,
@@ -155,11 +127,7 @@ export default async function TrackDetailPage({ params, searchParams }: Props) {
     updatedAt: track.updatedAt,
   }
 
-  const rawSimilar = !similarRes.error
-    ? Array.isArray(similarRes.data)
-      ? similarRes.data
-      : ((similarRes.data as any)?.items ?? [])
-    : []
+  const rawSimilar = !similarRes.error ? (Array.isArray(similarRes.data) ? similarRes.data : ((similarRes.data as any)?.items ?? [])) : []
 
   const similarList: SimilarMediaCardItem[] = rawSimilar.map((item: any) => ({
     id: item.id,
@@ -177,11 +145,5 @@ export default async function TrackDetailPage({ params, searchParams }: Props) {
     genres: item.genres ?? [],
   }))
 
-  return (
-    <MediaDetailView
-      media={normalized}
-      similarList={similarList}
-      isQueuedFetch={isQueued}
-    />
-  )
+  return <MediaDetailView media={normalized} similarList={similarList} isQueuedFetch={isQueued} />
 }

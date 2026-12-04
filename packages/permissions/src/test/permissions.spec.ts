@@ -2,19 +2,8 @@ import "reflect-metadata"
 import { describe, it, expect } from "bun:test"
 import { Reflector } from "@nestjs/core"
 import { ExecutionContext } from "@nestjs/common"
-import {
-  IRISBitField,
-  BitField,
-  IRISFlags,
-  DEFAULT_PERMISSIONS,
-  hasPermission,
-} from "../index"
-import {
-  RequirePermissions,
-  Permissions,
-  PERMISSIONS_KEY,
-  PermissionsMetadata,
-} from "../nestjs/permissions.decorator"
+import { IRISBitField, BitField, IRISFlags, DEFAULT_PERMISSIONS, hasPermission } from "../index"
+import { RequirePermissions, Permissions, PERMISSIONS_KEY, PermissionsMetadata } from "../nestjs/permissions.decorator"
 import { PermissionsGuard, RequestWithUser } from "../nestjs/permissions.guard"
 
 describe("@NamelessLiberty/permissions", () => {
@@ -147,10 +136,7 @@ describe("@NamelessLiberty/permissions", () => {
       class TestController {}
       RequirePermissions(IRISFlags.ADMINISTRATOR)(TestController)
 
-      const metadata = Reflect.getMetadata(
-        PERMISSIONS_KEY,
-        TestController
-      ) as PermissionsMetadata
+      const metadata = Reflect.getMetadata(PERMISSIONS_KEY, TestController) as PermissionsMetadata
 
       expect(metadata).toBeTruthy()
       expect(metadata.flags).toEqual([IRISFlags.ADMINISTRATOR])

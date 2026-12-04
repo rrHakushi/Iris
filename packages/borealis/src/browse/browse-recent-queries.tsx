@@ -2,12 +2,7 @@
 
 import React, { useState } from "react"
 import { useTranslations } from "next-intl"
-import {
-  IconHistory,
-  IconX,
-  IconTrash,
-  IconChevronDown,
-} from "@tabler/icons-react"
+import { IconHistory, IconX, IconTrash, IconChevronDown } from "@tabler/icons-react"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -21,15 +16,7 @@ interface BrowseRecentQueriesProps {
   hasVisitedItems?: boolean
 }
 
-export function BrowseRecentQueries({
-  queries,
-  categoryLabel,
-  onSelectQuery,
-  onRemoveQuery,
-  onClearCategory,
-  onClearAll,
-  hasVisitedItems = false,
-}: BrowseRecentQueriesProps) {
+export function BrowseRecentQueries({ queries, categoryLabel, onSelectQuery, onRemoveQuery, onClearCategory, onClearAll, hasVisitedItems = false }: BrowseRecentQueriesProps) {
   const t = useTranslations("browse")
   const [showClearMenu, setShowClearMenu] = useState(false)
 
@@ -38,18 +25,12 @@ export function BrowseRecentQueries({
   }
 
   return (
-    <section
-      aria-label={t("recentSearches")}
-      className="flex w-full flex-col gap-1.5 pt-1"
-    >
+    <section aria-label={t("recentSearches")} className="flex w-full flex-col gap-1.5 pt-1">
       {/* Top row: Recent indicator on left, Clear button on right */}
       <div className="flex items-center justify-between gap-2">
         {queries.length > 0 ? (
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <IconHistory
-              className="size-3.5 text-primary/80"
-              aria-hidden="true"
-            />
+            <IconHistory className="size-3.5 text-primary/80" aria-hidden="true" />
             <span>{t("recent")}</span>
           </div>
         ) : (
@@ -80,23 +61,14 @@ export function BrowseRecentQueries({
               aria-expanded={showClearMenu}
               className="h-7 w-6 rounded-s-none rounded-e-xl border-s border-border/50 px-1 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
             >
-              <IconChevronDown
-                className={cn(
-                  "size-3 transition-transform duration-200",
-                  showClearMenu && "rotate-180"
-                )}
-                aria-hidden="true"
-              />
+              <IconChevronDown className={cn("size-3 transition-transform duration-200", showClearMenu && "rotate-180")} aria-hidden="true" />
             </Button>
           </div>
 
           {/* Clear options dropdown */}
           {showClearMenu && (
             <>
-              <div
-                className="fixed inset-0 z-20"
-                onClick={() => setShowClearMenu(false)}
-              />
+              <div className="fixed inset-0 z-20" onClick={() => setShowClearMenu(false)} />
               <div className="absolute end-0 top-full z-30 mt-1 w-48 rounded-xl border border-border bg-popover p-1 text-xs text-popover-foreground shadow-lg">
                 <Button
                   type="button"
@@ -109,9 +81,7 @@ export function BrowseRecentQueries({
                   className="w-full justify-start gap-2 rounded-lg px-2.5 py-2 text-start text-xs hover:bg-destructive/10 hover:text-destructive"
                 >
                   <IconTrash className="size-3.5" aria-hidden="true" />
-                  <span>
-                    {t("clearCategoryHistory", { category: categoryLabel })}
-                  </span>
+                  <span>{t("clearCategoryHistory", { category: categoryLabel })}</span>
                 </Button>
                 <Button
                   type="button"
@@ -136,10 +106,7 @@ export function BrowseRecentQueries({
       {queries.length > 0 && (
         <div className="-mx-4 no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
           {queries.map((q) => (
-            <div
-              key={q}
-              className="group inline-flex shrink-0 items-center rounded-full border border-border/60 bg-muted/30 text-xs font-normal text-foreground transition-all duration-150 hover:border-primary/40 hover:bg-muted/60"
-            >
+            <div key={q} className="group inline-flex shrink-0 items-center rounded-full border border-border/60 bg-muted/30 text-xs font-normal text-foreground transition-all duration-150 hover:border-primary/40 hover:bg-muted/60">
               <Button
                 type="button"
                 variant="ghost"

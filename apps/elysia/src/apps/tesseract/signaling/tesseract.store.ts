@@ -1,7 +1,4 @@
-import type {
-  TesseractPeer,
-  TesseractServerEvent,
-} from "@NamelessLiberty/shared"
+import type { TesseractPeer, TesseractServerEvent } from "@NamelessLiberty/shared"
 
 export interface BusEnvelope {
   targetRoomId?: string
@@ -16,9 +13,7 @@ export interface TesseractStore {
   getPeerRoomId(peerId: string): Promise<string | null>
   removePeer(roomId: string, peerId: string): Promise<void>
   refreshPeerAlive(peerId: string, roomId: string): Promise<void>
-  listAlivePeers(
-    roomId: string
-  ): Promise<{ alive: TesseractPeer[]; prunedPeerIds: string[] }>
+  listAlivePeers(roomId: string): Promise<{ alive: TesseractPeer[]; prunedPeerIds: string[] }>
   setSseSecret(peerId: string, secret: string): Promise<void>
   getSseSecret(peerId: string): Promise<string | null>
   deleteSseSecret(peerId: string): Promise<void>

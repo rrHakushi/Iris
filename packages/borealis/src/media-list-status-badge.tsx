@@ -1,24 +1,9 @@
 "use client"
 
 import React from "react"
-import {
-  IconBook2,
-  IconBookmark,
-  IconCircleCheck,
-  IconDeviceGamepad2,
-  IconHeadphones,
-  IconHelpCircle,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconTrash,
-  type TablerIcon,
-} from "@tabler/icons-react"
+import { IconBook2, IconBookmark, IconCircleCheck, IconDeviceGamepad2, IconHeadphones, IconHelpCircle, IconPlayerPause, IconPlayerPlay, IconTrash, type TablerIcon } from "@tabler/icons-react"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  getMediaListStatusText,
-  normalizeListStatus,
-  type ListStatus,
-} from "./media-list-status-text"
+import { getMediaListStatusText, normalizeListStatus, type ListStatus } from "./media-list-status-text"
 import { getMediaListStatusColor, getMediaListStatusDotBg } from "./status"
 
 export interface MediaListStatusBadgeProps {
@@ -31,10 +16,7 @@ export interface MediaListStatusBadgeProps {
   t?: (key: string) => string
 }
 
-export function getMediaListStatusIcon(
-  canonical: ListStatus,
-  _mediaType?: string | null
-): TablerIcon {
+export function getMediaListStatusIcon(canonical: ListStatus, _mediaType?: string | null): TablerIcon {
   switch (canonical) {
     case "IN_PROGRESS":
       return IconPlayerPlay
@@ -62,15 +44,7 @@ export function getMediaListStatusIcon(
  * - `bg-frost border-frost border backdrop-blur-md`
  * - i18n support via optional `t` prop (`borealis.components.media.list.status`)
  */
-export function MediaListStatusBadge({
-  status,
-  mediaType,
-  showDot = false,
-  showIcon = true,
-  size = "sm",
-  className,
-  t,
-}: MediaListStatusBadgeProps) {
+export function MediaListStatusBadge({ status, mediaType, showDot = false, showIcon = true, size = "sm", className, t }: MediaListStatusBadgeProps) {
   if (!status) return null
 
   const canonical = normalizeListStatus(status)
@@ -91,12 +65,7 @@ export function MediaListStatusBadge({
         className
       )}
     >
-      {showDot && (
-        <span
-          className={cn("size-1.5 rounded-full", dotBg)}
-          aria-hidden="true"
-        />
-      )}
+      {showDot && <span className={cn("size-1.5 rounded-full", dotBg)} aria-hidden="true" />}
 
       {showIcon && <Icon className="size-3 shrink-0" aria-hidden="true" />}
 

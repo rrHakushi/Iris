@@ -1,9 +1,5 @@
 import { randomBytes } from "node:crypto"
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -43,17 +39,13 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
 
   private getClientId(): string {
     const id = Bun.env.MAL_CLIENT_ID
-    if (!id)
-      throw new Error("Missing required environment variable: MAL_CLIENT_ID")
+    if (!id) throw new Error("Missing required environment variable: MAL_CLIENT_ID")
     return id
   }
 
   private getClientSecret(): string {
     const secret = Bun.env.MAL_CLIENT_SECRET
-    if (!secret)
-      throw new Error(
-        "Missing required environment variable: MAL_CLIENT_SECRET"
-      )
+    if (!secret) throw new Error("Missing required environment variable: MAL_CLIENT_SECRET")
     return secret
   }
 
@@ -61,8 +53,7 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
     const clientId = this.getClientId()
     const state = options.state || Math.random().toString(36).substring(2)
     // MAL requires code_verifier to be 43-128 chars, and for "plain", code_challenge == code_verifier
-    const codeVerifier =
-      options.codeVerifier || randomBytes(48).toString("base64url").slice(0, 64)
+    const codeVerifier = options.codeVerifier || randomBytes(48).toString("base64url").slice(0, 64)
     const codeChallenge = codeVerifier
 
     const url = new URL("https://myanimelist.net/v1/oauth2/authorize")
@@ -80,11 +71,7 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async exchangeAuthCode(
-    code: string,
-    redirectUri: string,
-    codeVerifier?: string
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, redirectUri: string, codeVerifier?: string): Promise<OAuthTokens> {
     const clientId = this.getClientId()
     const clientSecret = this.getClientSecret()
 
@@ -160,14 +147,9 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     if (!credentials.accessToken) {
-      throw new ConnectionAuthError(
-        "Missing access token for MyAnimeList",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for MyAnimeList", this.provider)
     }
 
     const data = await this.fetchJson<{
@@ -207,18 +189,13 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async getMediaById(
-    externalId: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult | null> {
+  async getMediaById(externalId: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult | null> {
     const raw = String(externalId).trim()
     if (!raw) return null
 
     // Support URLs like "https://myanimelist.net/anime/25623/..." or "/manga/25623/..."
     const urlMatch = raw.match(/myanimelist\.net\/(anime|manga)\/(\d+)/i)
-    let resolvedType: "anime" | "manga" =
-      options?.type === "MANGA" ? "manga" : "anime"
+    let resolvedType: "anime" | "manga" = options?.type === "MANGA" ? "manga" : "anime"
     let idStr = raw
 
     if (urlMatch && urlMatch[1] && urlMatch[2]) {
@@ -319,9 +296,7 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
         volumes: data.num_volumes,
         averageScore: data.mean ? Math.round(data.mean * 10) : undefined,
         popularity: data.popularity,
-        releaseYear: data.start_date
-          ? parseInt(data.start_date.substring(0, 4), 10)
-          : undefined,
+        releaseYear: data.start_date ? parseInt(data.start_date.substring(0, 4), 10) : undefined,
         genres: data.genres?.map((g: any) => g.name),
         url: `https://myanimelist.net/${usedType}/${data.id}`,
       }
@@ -330,11 +305,7 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async searchMedia(
-    query: string,
-    credentials?: ConnectionCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
+  async searchMedia(query: string, credentials?: ConnectionCredentials, options?: SearchOptions): Promise<MediaSearchResult[]> {
     const trimmed = (query || "").trim()
     if (!trimmed) return []
 
@@ -421,9 +392,7 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
           volumes: node.num_volumes,
           averageScore: node.mean ? Math.round(node.mean * 10) : undefined,
           popularity: node.popularity,
-          releaseYear: node.start_date
-            ? parseInt(node.start_date.substring(0, 4), 10)
-            : undefined,
+          releaseYear: node.start_date ? parseInt(node.start_date.substring(0, 4), 10) : undefined,
           genres: node.genres?.map((g) => g.name),
           url: `https://myanimelist.net/${mediaType}/${node.id}`,
         }))
@@ -433,16 +402,11 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
     }
 
     if (isPlainNumber) {
-      const [idResult, textResults] = await Promise.all([
-        this.getMediaById(trimmed, credentials, options),
-        fetchTextSearch(),
-      ])
+      const [idResult, textResults] = await Promise.all([this.getMediaById(trimmed, credentials, options), fetchTextSearch()])
 
       if (idResult) {
         // Prepend direct ID match and deduplicate
-        const filtered = textResults.filter(
-          (r) => r.externalId !== idResult.externalId
-        )
+        const filtered = textResults.filter((r) => r.externalId !== idResult.externalId)
         return [idResult, ...filtered]
       }
 
@@ -452,15 +416,9 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
     return await fetchTextSearch()
   }
 
-  async getLibrary(
-    credentials: ConnectionCredentials,
-    options?: { type?: string }
-  ): Promise<LibraryItem[]> {
+  async getLibrary(credentials: ConnectionCredentials, options?: { type?: string }): Promise<LibraryItem[]> {
     if (!credentials.accessToken) {
-      throw new ConnectionAuthError(
-        "Missing access token for MyAnimeList",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for MyAnimeList", this.provider)
     }
 
     const isManga = options?.type === "MANGA"
@@ -516,36 +474,23 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
       title: item.node.title,
       status: statusMap[item.list_status.status] || "IN_PROGRESS",
       score: item.list_status.score,
-      progress: isManga
-        ? item.list_status.num_chapters_read
-        : item.list_status.num_episodes_watched,
+      progress: isManga ? item.list_status.num_chapters_read : item.list_status.num_episodes_watched,
       progressVolumes: item.list_status.num_volumes_read,
       totalEpisodes: item.node.num_episodes,
       totalChapters: item.node.num_chapters,
-      updatedAt: item.list_status.updated_at
-        ? new Date(item.list_status.updated_at)
-        : undefined,
+      updatedAt: item.list_status.updated_at ? new Date(item.list_status.updated_at) : undefined,
       notes: item.list_status.comments,
     }))
   }
 
-  async updateMediaEntry(
-    credentials: ConnectionCredentials,
-    payload: UpdateMediaPayload
-  ): Promise<boolean> {
+  async updateMediaEntry(credentials: ConnectionCredentials, payload: UpdateMediaPayload): Promise<boolean> {
     if (!credentials.accessToken) {
-      throw new ConnectionAuthError(
-        "Missing access token for MyAnimeList update",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for MyAnimeList update", this.provider)
     }
 
     const mediaId = Number(payload.mediaId)
     if (Number.isNaN(mediaId) || mediaId <= 0) {
-      throw new ConnectionError(
-        `Invalid MyAnimeList media ID: ${payload.mediaId}`,
-        this.provider
-      )
+      throw new ConnectionError(`Invalid MyAnimeList media ID: ${payload.mediaId}`, this.provider)
     }
 
     const isManga = payload.mediaType === "MANGA"
@@ -601,10 +546,7 @@ export class MyAnimeListAdapter extends BaseConnectionAdapter {
       bodyParams.set(isManga ? "is_rereading" : "is_rewatching", "true")
     }
     if (payload.rewatched !== undefined && payload.rewatched !== null) {
-      bodyParams.set(
-        isManga ? "num_times_reread" : "num_times_rewatched",
-        String(payload.rewatched)
-      )
+      bodyParams.set(isManga ? "num_times_reread" : "num_times_rewatched", String(payload.rewatched))
     }
     if (payload.notes !== undefined && payload.notes !== null) {
       bodyParams.set("comments", String(payload.notes))

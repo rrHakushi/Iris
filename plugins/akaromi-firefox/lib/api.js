@@ -7,8 +7,7 @@
   const DEFAULT_SERVER_URL = "http://localhost:4000"
 
   const ext = typeof browser !== "undefined" ? browser : chrome
-  const storage =
-    typeof IrisStorage !== "undefined" ? IrisStorage : ext.storage.local
+  const storage = typeof IrisStorage !== "undefined" ? IrisStorage : ext.storage.local
 
   // Step 1: Endpoint Configuration & Token Resolution
   // Step 1.1: Server URL Resolution & Storage Persistence
@@ -22,24 +21,12 @@
     }
 
     const host = parsed.hostname.toLowerCase()
-    const isLoopback =
-      host === "localhost" ||
-      host === "127.0.0.1" ||
-      host === "[::1]" ||
-      host === "::1"
-    if (
-      parsed.protocol !== "https:" &&
-      !(parsed.protocol === "http:" && isLoopback)
-    ) {
-      throw new Error(
-        "Server URL must use HTTPS (HTTP is only allowed for localhost)"
-      )
+    const isLoopback = host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1"
+    if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLoopback)) {
+      throw new Error("Server URL must use HTTPS (HTTP is only allowed for localhost)")
     }
 
-    return (
-      parsed.origin +
-      (parsed.pathname === "/" ? "" : parsed.pathname.replace(/\/+$/, ""))
-    )
+    return parsed.origin + (parsed.pathname === "/" ? "" : parsed.pathname.replace(/\/+$/, ""))
   }
 
   IrisApi.getServerUrl = async function () {
@@ -64,8 +51,7 @@
 
   function openAuthKeystore() {
     return new Promise((resolve, reject) => {
-      if (typeof indexedDB === "undefined")
-        return reject(new Error("IndexedDB unavailable"))
+      if (typeof indexedDB === "undefined") return reject(new Error("IndexedDB unavailable"))
       const req = indexedDB.open(AUTH_KEYSTORE_DB, 1)
       req.onupgradeneeded = () => {
         const db = req.result
@@ -74,8 +60,7 @@
         }
       }
       req.onsuccess = () => resolve(req.result)
-      req.onerror = () =>
-        reject(req.error || new Error("Failed to open auth keystore"))
+      req.onerror = () => reject(req.error || new Error("Failed to open auth keystore"))
     })
   }
 
@@ -93,11 +78,7 @@
       if (existing) return existing
       if (!createIfMissing) return null
 
-      const newKey = await crypto.subtle.generateKey(
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["encrypt", "decrypt"]
-      )
+      const newKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
       await new Promise((resolve, reject) => {
         const tx = db.transaction(AUTH_KEYSTORE_STORE, "readwrite")
         const req = tx.objectStore(AUTH_KEYSTORE_STORE).put(newKey, AUTH_KEY_ID)
@@ -120,9 +101,7 @@
     if (!key) return null
     const iv = crypto.getRandomValues(new Uint8Array(12))
     const encoded = new TextEncoder().encode(plaintext)
-    const ct = new Uint8Array(
-      await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded)
-    )
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded))
     const toB64 = (arr) => {
       let bin = ""
       for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i])
@@ -179,10 +158,7 @@
   IrisApi.getToken = async function () {
     if (ext.storage?.session) {
       try {
-        const sess = await ext.storage.session.get([
-          "sessionAuthToken",
-          "sessionApiKey",
-        ])
+        const sess = await ext.storage.session.get(["sessionAuthToken", "sessionApiKey"])
         if (sess?.sessionAuthToken || sess?.sessionApiKey) {
           const authToken = sess.sessionAuthToken || ""
           const apiKey = sess.sessionApiKey || ""
@@ -196,10 +172,7 @@
     const apiKey = await decryptTokenValue(data.apiKey || "")
 
     // Migrate legacy plaintext tokens to encrypted-at-rest format on read
-    if (
-      (data.authToken && !data.authToken.startsWith("enc:v1:")) ||
-      (data.apiKey && !data.apiKey.startsWith("enc:v1:"))
-    ) {
+    if ((data.authToken && !data.authToken.startsWith("enc:v1:")) || (data.apiKey && !data.apiKey.startsWith("enc:v1:"))) {
       await saveTokens(authToken, apiKey).catch(() => {})
     } else if ((authToken || apiKey) && ext.storage?.session) {
       await ext.storage.session
@@ -398,10 +371,8 @@
   IrisApi.fetchCiphers = async function (query = {}) {
     const params = new URLSearchParams()
     if (query.type) params.append("type", query.type)
-    if (typeof query.favorite === "boolean")
-      params.append("favorite", String(query.favorite))
-    if (typeof query.trash === "boolean")
-      params.append("trash", String(query.trash))
+    if (typeof query.favorite === "boolean") params.append("favorite", String(query.favorite))
+    if (typeof query.trash === "boolean") params.append("trash", String(query.trash))
     const qStr = params.toString() ? `?${params.toString()}` : ""
     return request(`/akaromi/ciphers${qStr}`)
   }

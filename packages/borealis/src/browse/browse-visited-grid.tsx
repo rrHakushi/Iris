@@ -6,15 +6,8 @@ import { IconHistory, IconMusic, IconDisc, IconX } from "@tabler/icons-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  BorealisCard,
-  BorealisCardGroup,
-  type BorealisEntityType,
-} from "@NamelessLiberty/borealis"
-import type {
-  BrowseCategory,
-  VisitedMediaItem,
-} from "@NamelessLiberty/borealis/lib/browse-history"
+import { BorealisCard, BorealisCardGroup, type BorealisEntityType } from "@NamelessLiberty/borealis"
+import type { BrowseCategory, VisitedMediaItem } from "@NamelessLiberty/borealis/lib/browse-history"
 
 interface BrowseVisitedGridProps {
   items: VisitedMediaItem[]
@@ -26,15 +19,7 @@ interface BrowseVisitedGridProps {
   className?: string
 }
 
-export function BrowseVisitedGrid({
-  items,
-  category,
-  categoryLabel,
-  onVisit,
-  onRemove,
-  musicType = "all",
-  className,
-}: BrowseVisitedGridProps) {
+export function BrowseVisitedGrid({ items, category, categoryLabel, onVisit, onRemove, musicType = "all", className }: BrowseVisitedGridProps) {
   const t = useTranslations("browse")
 
   if (items.length === 0) {
@@ -45,12 +30,7 @@ export function BrowseVisitedGrid({
     const isAlbum = item.type?.toUpperCase() === "ALBUM"
     const musicSubpath = isAlbum ? "albums" : "tracks"
     const queuedParam = item.queuedForFetch ? "?queuedFetch=true" : ""
-    const href =
-      category === "music"
-        ? `/borealis/music/${musicSubpath}/${item.id}${queuedParam}`
-        : item.queuedForFetch
-          ? `/borealis/${category}/${item.id}?queuedFetch=true`
-          : `/borealis/${category}/${item.id}`
+    const href = category === "music" ? `/borealis/music/${musicSubpath}/${item.id}${queuedParam}` : item.queuedForFetch ? `/borealis/${category}/${item.id}?queuedFetch=true` : `/borealis/${category}/${item.id}`
 
     const rawData = item.raw ?? item
     const cardData = {
@@ -65,11 +45,7 @@ export function BrowseVisitedGrid({
       gender: item.gender ?? rawData.gender,
       age: item.age ?? rawData.age,
       format: item.format ?? rawData.format,
-      seasonYear:
-        item.seasonYear ??
-        item.year ??
-        rawData.seasonYear ??
-        rawData.startDateYear,
+      seasonYear: item.seasonYear ?? item.year ?? rawData.seasonYear ?? rawData.startDateYear,
       averageScore: item.averageScore ?? rawData.averageScore,
       chapterCount: item.chapterCount ?? rawData.chapterCount,
       episodeCount: item.episodeCount ?? rawData.episodeCount,
@@ -78,27 +54,12 @@ export function BrowseVisitedGrid({
       genres: item.genres ?? rawData.genres ?? [],
       studios: item.studios ?? rawData.studios ?? [],
       queuedForFetch: item.queuedForFetch ?? rawData.queuedForFetch,
-      subtext: item.artist
-        ? !isAlbum && item.album
-          ? `${item.artist} • ${item.album}`
-          : item.artist
-        : rawData.subtext,
+      subtext: item.artist ? (!isAlbum && item.album ? `${item.artist} • ${item.album}` : item.artist) : rawData.subtext,
     }
 
     return (
-      <div
-        key={`${item.id}-${item.visitedAt}`}
-        className="group relative flex w-full flex-col"
-        onClick={() => onVisit(item)}
-      >
-        <BorealisCard
-          type={category as BorealisEntityType}
-          href={href}
-          data={cardData}
-          showSubtitle={false}
-          showExtras={false}
-          className="w-full"
-        />
+      <div key={`${item.id}-${item.visitedAt}`} className="group relative flex w-full flex-col" onClick={() => onVisit(item)}>
+        <BorealisCard type={category as BorealisEntityType} href={href} data={cardData} showSubtitle={false} showExtras={false} className="w-full" />
         {onRemove && (
           <Button
             type="button"
@@ -127,13 +88,8 @@ export function BrowseVisitedGrid({
           <div className="flex items-center justify-between pt-2 pb-3">
             <div className="flex items-center gap-2">
               <IconMusic className="size-4 text-primary" aria-hidden="true" />
-              <h2 className="text-sm font-semibold tracking-tight text-foreground">
-                {t("recentlyVisitedTracks")}
-              </h2>
-              <Badge
-                variant="secondary"
-                className="px-1.5 py-0 text-[10px] font-semibold"
-              >
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">{t("recentlyVisitedTracks")}</h2>
+              <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-semibold">
                 {visitedTracks.length}
               </Badge>
             </div>
@@ -153,13 +109,8 @@ export function BrowseVisitedGrid({
           <div className="flex items-center justify-between pt-2 pb-3">
             <div className="flex items-center gap-2">
               <IconDisc className="size-4 text-primary" aria-hidden="true" />
-              <h2 className="text-sm font-semibold tracking-tight text-foreground">
-                {t("recentlyVisitedAlbums")}
-              </h2>
-              <Badge
-                variant="secondary"
-                className="px-1.5 py-0 text-[10px] font-semibold"
-              >
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">{t("recentlyVisitedAlbums")}</h2>
+              <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-semibold">
                 {visitedAlbums.length}
               </Badge>
             </div>
@@ -174,21 +125,13 @@ export function BrowseVisitedGrid({
 
     // Default "all": show Tracks and Albums sections
     return (
-      <section
-        aria-label={t("recentlyVisited", { category: categoryLabel })}
-        className={cn("flex flex-col gap-6", className)}
-      >
+      <section aria-label={t("recentlyVisited", { category: categoryLabel })} className={cn("flex flex-col gap-6", className)}>
         {visitedTracks.length > 0 && (
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2 pt-1">
               <IconMusic className="size-4 text-primary" aria-hidden="true" />
-              <h2 className="text-sm font-semibold tracking-tight text-foreground">
-                {t("recentlyVisitedTracks")}
-              </h2>
-              <Badge
-                variant="secondary"
-                className="px-1.5 py-0 text-[10px] font-semibold"
-              >
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">{t("recentlyVisitedTracks")}</h2>
+              <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-semibold">
                 {visitedTracks.length}
               </Badge>
             </div>
@@ -202,13 +145,8 @@ export function BrowseVisitedGrid({
           <div className="flex flex-col gap-3 pt-2">
             <div className="flex items-center gap-2">
               <IconDisc className="size-4 text-primary" aria-hidden="true" />
-              <h2 className="text-sm font-semibold tracking-tight text-foreground">
-                {t("recentlyVisitedAlbums")}
-              </h2>
-              <Badge
-                variant="secondary"
-                className="px-1.5 py-0 text-[10px] font-semibold"
-              >
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">{t("recentlyVisitedAlbums")}</h2>
+              <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-semibold">
                 {visitedAlbums.length}
               </Badge>
             </div>
@@ -229,9 +167,7 @@ export function BrowseVisitedGrid({
       <div className="flex items-center justify-between pt-2 pb-3">
         <div className="flex items-center gap-2">
           <IconHistory className="size-4 text-primary" aria-hidden="true" />
-          <h2 className="text-sm font-semibold tracking-tight text-foreground">
-            {title}
-          </h2>
+          <h2 className="text-sm font-semibold tracking-tight text-foreground">{title}</h2>
         </div>
       </div>
 

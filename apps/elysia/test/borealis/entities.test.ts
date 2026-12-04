@@ -5,18 +5,10 @@ import { isHttpError } from "../../src/core/errors/http-errors"
 import { prisma } from "@NamelessLiberty/db"
 
 // Mock Data
-let mockCharacters: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
-let mockPeople: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
-let mockStudios: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
-let mockMediaStudios: Array<
-  Record<string, string | number | boolean | Date | object | null>
-> = []
+let mockCharacters: Array<Record<string, string | number | boolean | Date | object | null>> = []
+let mockPeople: Array<Record<string, string | number | boolean | Date | object | null>> = []
+let mockStudios: Array<Record<string, string | number | boolean | Date | object | null>> = []
+let mockMediaStudios: Array<Record<string, string | number | boolean | Date | object | null>> = []
 
 function setupPrismaMock() {
   mockCharacters = [
@@ -159,130 +151,40 @@ function setupPrismaMock() {
 
   // Mock Prisma methods
   // Character
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).character!.count = async () => mockCharacters.length
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).character!.findMany = async ({ skip = 0, take = 40 }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).character!.count = async () => mockCharacters.length
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).character!.findMany = async ({ skip = 0, take = 40 }) => {
     return mockCharacters.slice(skip, skip + take)
   }
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).character!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).character!.findUnique = async ({ where }) => {
     return mockCharacters.find((c) => c.id === where.id) ?? null
   }
 
   // Person
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).person!.count = async () => mockPeople.length
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).person!.findMany = async ({ skip = 0, take = 40 }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).person!.count = async () => mockPeople.length
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).person!.findMany = async ({ skip = 0, take = 40 }) => {
     return mockPeople.slice(skip, skip + take)
   }
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).person!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).person!.findUnique = async ({ where }) => {
     return mockPeople.find((p) => p.id === where.id) ?? null
   }
 
   // Studio
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).studio!.count = async (args?: object) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).studio!.count = async (args?: object) => {
     if (args?.where?.isAnimationStudio !== undefined) {
-      return mockStudios.filter(
-        (s) => s.isAnimationStudio === args.where.isAnimationStudio
-      ).length
+      return mockStudios.filter((s) => s.isAnimationStudio === args.where.isAnimationStudio).length
     }
     return mockStudios.length
   }
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).studio!.findMany = async ({ skip = 0, take = 40 }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).studio!.findMany = async ({ skip = 0, take = 40 }) => {
     return mockStudios.slice(skip, skip + take)
   }
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).studio!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).studio!.findUnique = async ({ where }) => {
     return mockStudios.find((s) => s.id === where.id) ?? null
   }
 
   // MediaStudio
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaStudio!.count = async () => mockMediaStudios.length
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).mediaStudio!.findMany = async () => mockMediaStudios
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaStudio!.count = async () => mockMediaStudios.length
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).mediaStudio!.findMany = async () => mockMediaStudios
 }
 
 const app = new Elysia()
@@ -321,21 +223,13 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
   // ===========================================================================
   describe("Characters", () => {
     it("GET /borealis/characters returns paginated character catalog", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/characters?page=1&limit=40")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/characters?page=1&limit=40"))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         success?: boolean
-        characters?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        people?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        studios?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
+        characters?: Array<Record<string, string | number | boolean | object | null>>
+        people?: Array<Record<string, string | number | boolean | object | null>>
+        studios?: Array<Record<string, string | number | boolean | object | null>>
         character?: Record<string, string | number | boolean | object | null>
         person?: Record<string, string | number | boolean | object | null>
         studio?: Record<string, string | number | boolean | object | null>
@@ -349,21 +243,13 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
     })
 
     it("GET /borealis/characters/filters returns available gender facets", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/characters/filters")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/characters/filters"))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         success?: boolean
-        characters?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        people?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        studios?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
+        characters?: Array<Record<string, string | number | boolean | object | null>>
+        people?: Array<Record<string, string | number | boolean | object | null>>
+        studios?: Array<Record<string, string | number | boolean | object | null>>
         character?: Record<string, string | number | boolean | object | null>
         person?: Record<string, string | number | boolean | object | null>
         studio?: Record<string, string | number | boolean | object | null>
@@ -375,21 +261,13 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
     })
 
     it("GET /borealis/characters/:id returns character details with media appearances", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/characters/1")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/characters/1"))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         success?: boolean
-        characters?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        people?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        studios?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
+        characters?: Array<Record<string, string | number | boolean | object | null>>
+        people?: Array<Record<string, string | number | boolean | object | null>>
+        studios?: Array<Record<string, string | number | boolean | object | null>>
         character?: Record<string, string | number | boolean | object | null>
         person?: Record<string, string | number | boolean | object | null>
         studio?: Record<string, string | number | boolean | object | null>
@@ -402,9 +280,7 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
     })
 
     it("GET /borealis/characters/:id fails (404) when character does not exist", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/characters/999")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/characters/999"))
       expect(res.status).toBe(404)
     })
   })
@@ -414,21 +290,13 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
   // ===========================================================================
   describe("People", () => {
     it("GET /borealis/people returns paginated people catalog", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/people?page=1&limit=40")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/people?page=1&limit=40"))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         success?: boolean
-        characters?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        people?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        studios?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
+        characters?: Array<Record<string, string | number | boolean | object | null>>
+        people?: Array<Record<string, string | number | boolean | object | null>>
+        studios?: Array<Record<string, string | number | boolean | object | null>>
         character?: Record<string, string | number | boolean | object | null>
         person?: Record<string, string | number | boolean | object | null>
         studio?: Record<string, string | number | boolean | object | null>
@@ -441,21 +309,13 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
     })
 
     it("GET /borealis/people/filters returns occupation, language, and gender filters", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/people/filters")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/people/filters"))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         success?: boolean
-        characters?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        people?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        studios?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
+        characters?: Array<Record<string, string | number | boolean | object | null>>
+        people?: Array<Record<string, string | number | boolean | object | null>>
+        studios?: Array<Record<string, string | number | boolean | object | null>>
         character?: Record<string, string | number | boolean | object | null>
         person?: Record<string, string | number | boolean | object | null>
         studio?: Record<string, string | number | boolean | object | null>
@@ -468,21 +328,13 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
     })
 
     it("GET /borealis/people/:id returns person details with voice roles and staff credits", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/people/1")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/people/1"))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         success?: boolean
-        characters?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        people?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        studios?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
+        characters?: Array<Record<string, string | number | boolean | object | null>>
+        people?: Array<Record<string, string | number | boolean | object | null>>
+        studios?: Array<Record<string, string | number | boolean | object | null>>
         character?: Record<string, string | number | boolean | object | null>
         person?: Record<string, string | number | boolean | object | null>
         studio?: Record<string, string | number | boolean | object | null>
@@ -495,9 +347,7 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
     })
 
     it("GET /borealis/people/:id fails (404) when person does not exist", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/people/999")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/people/999"))
       expect(res.status).toBe(404)
     })
   })
@@ -507,21 +357,13 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
   // ===========================================================================
   describe("Studios", () => {
     it("GET /borealis/studios returns paginated studios catalog", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/studios?page=1&limit=40")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/studios?page=1&limit=40"))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         success?: boolean
-        characters?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        people?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        studios?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
+        characters?: Array<Record<string, string | number | boolean | object | null>>
+        people?: Array<Record<string, string | number | boolean | object | null>>
+        studios?: Array<Record<string, string | number | boolean | object | null>>
         character?: Record<string, string | number | boolean | object | null>
         person?: Record<string, string | number | boolean | object | null>
         studio?: Record<string, string | number | boolean | object | null>
@@ -534,21 +376,13 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
     })
 
     it("GET /borealis/studios/filters returns studio classifications", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/studios/filters")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/studios/filters"))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         success?: boolean
-        characters?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        people?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        studios?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
+        characters?: Array<Record<string, string | number | boolean | object | null>>
+        people?: Array<Record<string, string | number | boolean | object | null>>
+        studios?: Array<Record<string, string | number | boolean | object | null>>
         character?: Record<string, string | number | boolean | object | null>
         person?: Record<string, string | number | boolean | object | null>
         studio?: Record<string, string | number | boolean | object | null>
@@ -560,21 +394,13 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
     })
 
     it("GET /borealis/studios/:id returns studio details with media creations", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/studios/1")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/studios/1"))
       expect(res.status).toBe(200)
       const data = (await res.json()) as {
         success?: boolean
-        characters?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        people?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
-        studios?: Array<
-          Record<string, string | number | boolean | object | null>
-        >
+        characters?: Array<Record<string, string | number | boolean | object | null>>
+        people?: Array<Record<string, string | number | boolean | object | null>>
+        studios?: Array<Record<string, string | number | boolean | object | null>>
         character?: Record<string, string | number | boolean | object | null>
         person?: Record<string, string | number | boolean | object | null>
         studio?: Record<string, string | number | boolean | object | null>
@@ -587,9 +413,7 @@ describe("Borealis Characters, People & Studios Test Suite", () => {
     })
 
     it("GET /borealis/studios/:id fails (404) when studio does not exist", async () => {
-      const res = await app.handle(
-        new Request("http://localhost/borealis/studios/999")
-      )
+      const res = await app.handle(new Request("http://localhost/borealis/studios/999"))
       expect(res.status).toBe(404)
     })
   })

@@ -2,12 +2,7 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import {
-  Label as LabelPrimitive,
-  ProgressBar as ProgressPrimitive,
-  type LabelProps,
-  type ProgressBarProps as ProgressPrimitiveProps,
-} from "react-aria-components"
+import { Label as LabelPrimitive, ProgressBar as ProgressPrimitive, type LabelProps, type ProgressBarProps as ProgressPrimitiveProps } from "react-aria-components"
 
 type ProgressContextValue = {
   percentage?: number
@@ -34,10 +29,7 @@ function ProgressContent({
 }: ProgressContextValue & {
   children?: React.ReactNode
 }) {
-  const context = React.useMemo(
-    () => ({ percentage, isIndeterminate, valueText }),
-    [percentage, isIndeterminate, valueText]
-  )
+  const context = React.useMemo(() => ({ percentage, isIndeterminate, valueText }), [percentage, isIndeterminate, valueText])
 
   return (
     <ProgressContext value={context}>
@@ -58,17 +50,9 @@ function Progress({
   className?: string
 }) {
   return (
-    <ProgressPrimitive
-      data-slot="progress"
-      className={cn("flex flex-wrap gap-3", className)}
-      {...props}
-    >
+    <ProgressPrimitive data-slot="progress" className={cn("flex flex-wrap gap-3", className)} {...props}>
       {({ percentage, valueText, isIndeterminate }) => (
-        <ProgressContent
-          percentage={percentage}
-          valueText={valueText}
-          isIndeterminate={isIndeterminate}
-        >
+        <ProgressContent percentage={percentage} valueText={valueText} isIndeterminate={isIndeterminate}>
           {children}
         </ProgressContent>
       )}
@@ -77,23 +61,10 @@ function Progress({
 }
 
 function ProgressTrack({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      className={cn(
-        "relative flex h-2 w-full items-center overflow-x-hidden rounded-2xl bg-muted",
-        className
-      )}
-      data-slot="progress-track"
-      {...props}
-    />
-  )
+  return <span className={cn("relative flex h-2 w-full items-center overflow-x-hidden rounded-2xl bg-muted", className)} data-slot="progress-track" {...props} />
 }
 
-function ProgressIndicator({
-  className,
-  style,
-  ...props
-}: React.ComponentProps<"span">) {
+function ProgressIndicator({ className, style, ...props }: React.ComponentProps<"span">) {
   const { percentage, isIndeterminate } = useProgress()
 
   return (
@@ -110,13 +81,7 @@ function ProgressIndicator({
 }
 
 function ProgressLabel({ className, ...props }: LabelProps) {
-  return (
-    <LabelPrimitive
-      className={cn("text-sm font-medium", className)}
-      data-slot="progress-label"
-      {...props}
-    />
-  )
+  return <LabelPrimitive className={cn("text-sm font-medium", className)} data-slot="progress-label" {...props} />
 }
 
 function ProgressValue({
@@ -128,23 +93,10 @@ function ProgressValue({
 }) {
   const { valueText } = useProgress()
   return (
-    <span
-      className={cn(
-        "ms-auto text-sm text-muted-foreground tabular-nums",
-        className
-      )}
-      data-slot="progress-value"
-      {...props}
-    >
+    <span className={cn("ms-auto text-sm text-muted-foreground tabular-nums", className)} data-slot="progress-value" {...props}>
       {children && valueText != null ? children(valueText) : valueText}
     </span>
   )
 }
 
-export {
-  Progress,
-  ProgressTrack,
-  ProgressIndicator,
-  ProgressLabel,
-  ProgressValue,
-}
+export { Progress, ProgressTrack, ProgressIndicator, ProgressLabel, ProgressValue }

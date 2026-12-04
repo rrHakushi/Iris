@@ -1,3 +1,4 @@
+import { API_URLS } from "../../constants"
 import { BadRequest } from "../errors/http-errors"
 
 function isIP(input: string): 0 | 4 | 6 {
@@ -52,25 +53,15 @@ export function isPrivateOrLoopbackIp(rawIp?: string | null): boolean {
   // Step 2: Evaluate IPv4 private/reserved ranges
   if (isIP(ip) === IPV4_FAMILY) {
     const parts = ip.split(".").map(Number)
-    if (
-      parts.length !== IPV4_OCTET_COUNT ||
-      parts.some((n) => !Number.isInteger(n) || n < 0 || n > IPV4_OCTET_MAX)
-    ) {
+    if (parts.length !== IPV4_OCTET_COUNT || parts.some((n) => !Number.isInteger(n) || n < 0 || n > IPV4_OCTET_MAX)) {
       return true
     }
     const [a, b] = parts as [number, number, number, number]
-    if (a === 0 || a === IPV4_PRIVATE_CLASS_A || a === IPV4_LOOPBACK_OCTET)
-      return true
+    if (a === 0 || a === IPV4_PRIVATE_CLASS_A || a === IPV4_LOOPBACK_OCTET) return true
     if (a === IPV4_LINK_LOCAL_A && b === IPV4_LINK_LOCAL_B) return true
-    if (
-      a === IPV4_PRIVATE_B_START_A &&
-      b >= IPV4_PRIVATE_B_MIN &&
-      b <= IPV4_PRIVATE_B_MAX
-    )
-      return true
+    if (a === IPV4_PRIVATE_B_START_A && b >= IPV4_PRIVATE_B_MIN && b <= IPV4_PRIVATE_B_MAX) return true
     if (a === IPV4_PRIVATE_C_A && b === IPV4_PRIVATE_C_B) return true
-    if (a === IPV4_CGNAT_A && b >= IPV4_CGNAT_MIN && b <= IPV4_CGNAT_MAX)
-      return true
+    if (a === IPV4_CGNAT_A && b >= IPV4_CGNAT_MIN && b <= IPV4_CGNAT_MAX) return true
     if (a >= IPV4_MULTICAST_MIN) return true
     return false
   }
@@ -79,12 +70,7 @@ export function isPrivateOrLoopbackIp(rawIp?: string | null): boolean {
   if (isIP(ip) === IPV6_FAMILY) {
     if (ip === "::1" || ip === "::") return true
     if (ip.startsWith("fc") || ip.startsWith("fd")) return true
-    if (
-      ip.startsWith("fe8") ||
-      ip.startsWith("fe9") ||
-      ip.startsWith("fea") ||
-      ip.startsWith("feb")
-    ) {
+    if (ip.startsWith("fe8") || ip.startsWith("fe9") || ip.startsWith("fea") || ip.startsWith("feb")) {
       return true
     }
     if (ip.startsWith("ff")) return true
@@ -120,15 +106,10 @@ export function normalizeIpAddress(raw?: string | null): string {
  * Extracts client IP from forwarded headers ONLY when the immediate peer is a trusted proxy
  * or `TRUST_PROXY=true` is explicitly configured.
  */
-export function extractTrustedClientIp(
-  request: Request,
-  remoteAddress?: string | null
-): string {
+export function extractTrustedClientIp(request: Request, remoteAddress?: string | null): string {
   // Step 1: Normalize the direct socket peer address
   const peerIp = normalizeIpAddress(remoteAddress)
-  const trustProxy =
-    Bun.env.TRUST_PROXY === "true" ||
-    (peerIp.length > 0 && isPrivateOrLoopbackIp(peerIp))
+  const trustProxy = Bun.env.TRUST_PROXY === "true" || (peerIp.length > 0 && isPrivateOrLoopbackIp(peerIp))
 
   // Step 2: Only inspect proxy headers if the socket connection originates from a trusted proxy
   if (trustProxy) {
@@ -170,23 +151,13 @@ export async function assertSafeExternalUrl(rawUrl: string): Promise<URL> {
 
   // Step 2: Block local/internal hostnames and literal private IP addresses
   const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "")
-  if (
-    !hostname ||
-    hostname === "localhost" ||
-    hostname.endsWith(".local") ||
-    hostname.endsWith(".internal") ||
-    hostname.endsWith(".localhost")
-  ) {
-    throw new BadRequest(
-      "Access to local or internal network hosts is prohibited"
-    )
+  if (!hostname || hostname === "localhost" || hostname.endsWith(".local") || hostname.endsWith(".internal") || hostname.endsWith(".localhost")) {
+    throw new BadRequest("Access to local or internal network hosts is prohibited")
   }
 
   if (isIP(hostname) !== 0) {
     if (isPrivateOrLoopbackIp(hostname)) {
-      throw new BadRequest(
-        "Access to private or loopback IP addresses is prohibited"
-      )
+      throw new BadRequest("Access to private or loopback IP addresses is prohibited")
     }
     return parsed
   }
@@ -199,13 +170,8 @@ export async function assertSafeExternalUrl(rawUrl: string): Promise<URL> {
     throw new BadRequest("Could not resolve remote hostname")
   }
 
-  if (
-    !addresses.length ||
-    addresses.some((entry) => isPrivateOrLoopbackIp(entry.address))
-  ) {
-    throw new BadRequest(
-      "Remote hostname resolves to a restricted network address"
-    )
+  if (!addresses.length || addresses.some((entry) => isPrivateOrLoopbackIp(entry.address))) {
+    throw new BadRequest("Remote hostname resolves to a restricted network address")
   }
 
   return parsed
@@ -215,10 +181,7 @@ export async function assertSafeExternalUrl(rawUrl: string): Promise<URL> {
  * Validates a `returnTo` redirect target against relative paths or allowlisted application origins.
  * Prevents Open Redirect vulnerabilities on OAuth callbacks.
  */
-export function validateReturnToUrl(
-  rawReturnTo: string | null | undefined,
-  fallbackUrl: string
-): URL {
+export function validateReturnToUrl(rawReturnTo: string | null | undefined, fallbackUrl: string): URL {
   // Step 1: Fall back when no returnTo value is supplied
   if (!rawReturnTo || !rawReturnTo.trim()) {
     return new URL(fallbackUrl)
@@ -240,9 +203,9 @@ export function validateReturnToUrl(
     }
 
     const allowedOrigins = new Set<string>([baseOrigin])
-    if (Bun.env.NEXT_PUBLIC_URL) {
+    if (API_URLS.next) {
       try {
-        allowedOrigins.add(new URL(Bun.env.NEXT_PUBLIC_URL).origin)
+        allowedOrigins.add(new URL(API_URLS.next).origin)
       } catch {
         /* ignored */
       }
@@ -259,13 +222,6 @@ export function validateReturnToUrl(
         }
       }
     }
-    if (Bun.env.NODE_ENV !== "production") {
-      allowedOrigins.add("http://localhost:3000")
-      allowedOrigins.add("http://127.0.0.1:3000")
-      allowedOrigins.add("http://localhost:4000")
-      allowedOrigins.add("http://127.0.0.1:4000")
-    }
-
     if (allowedOrigins.has(parsed.origin)) {
       return parsed
     }

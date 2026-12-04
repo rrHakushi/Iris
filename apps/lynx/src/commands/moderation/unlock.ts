@@ -1,23 +1,10 @@
-import {
-  ApplicationCommandOptionType,
-  ChannelType,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-  TextChannel,
-} from "discord.js"
+import { ApplicationCommandOptionType, ChannelType, ChatInputCommandInteraction, EmbedBuilder, MessageFlags, TextChannel } from "discord.js"
 import { Command } from "../../structures/Command"
 import { client } from "../../index"
 
-const errorEmbed = new EmbedBuilder()
-  .setColor("Red")
-  .setTimestamp()
-  .setTitle("Error")
+const errorEmbed = new EmbedBuilder().setColor("Red").setTimestamp().setTitle("Error")
 
-const successEmbed = new EmbedBuilder()
-  .setColor("Green")
-  .setTimestamp()
-  .setTitle("Success")
+const successEmbed = new EmbedBuilder().setColor("Green").setTimestamp().setTitle("Success")
 
 export default class UnlockCommand extends Command {
   constructor() {
@@ -56,8 +43,7 @@ Unlock a channel by resetting @everyone permissions.
   }
 
   async slashCommandExecute(interaction: ChatInputCommandInteraction) {
-    const channel = (interaction.options.getChannel("channel") ||
-      interaction.channel) as TextChannel
+    const channel = (interaction.options.getChannel("channel") || interaction.channel) as TextChannel
 
     errorEmbed.setTimestamp().setFooter({
       text: `Requested by ${interaction.user.username}`,
@@ -76,11 +62,7 @@ Unlock a channel by resetting @everyone permissions.
       })
     }
 
-    if (
-      !channel.permissionOverwrites.cache
-        .get(interaction.guild!.id)
-        ?.deny.has("SendMessages")
-    ) {
+    if (!channel.permissionOverwrites.cache.get(interaction.guild!.id)?.deny.has("SendMessages")) {
       errorEmbed.setDescription("This channel is already unlocked.")
       return interaction.reply({
         embeds: [errorEmbed],
@@ -97,9 +79,7 @@ Unlock a channel by resetting @everyone permissions.
       return interaction.reply({ embeds: [successEmbed] })
     } catch (error) {
       console.error(error)
-      errorEmbed.setDescription(
-        "An error occurred while unlocking the channel."
-      )
+      errorEmbed.setDescription("An error occurred while unlocking the channel.")
       return interaction.reply({
         embeds: [errorEmbed],
         flags: MessageFlags.Ephemeral,

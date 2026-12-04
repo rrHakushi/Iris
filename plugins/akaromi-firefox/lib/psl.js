@@ -16,11 +16,7 @@
       ","
     )
   )
-  const EXCEPTION_RULES = new Set(
-    "www.ck,city.kawasaki.jp,city.kitakyushu.jp,city.kobe.jp,city.nagoya.jp,city.sapporo.jp,city.sendai.jp,city.yokohama.jp".split(
-      ","
-    )
-  )
+  const EXCEPTION_RULES = new Set("www.ck,city.kawasaki.jp,city.kitakyushu.jp,city.kobe.jp,city.nagoya.jp,city.sapporo.jp,city.sendai.jp,city.yokohama.jp".split(","))
 
   function normalizeHost(host) {
     if (!host || typeof host !== "string") return ""

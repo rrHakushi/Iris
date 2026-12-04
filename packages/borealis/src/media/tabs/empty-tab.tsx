@@ -13,13 +13,9 @@ export function EmptyTab({ type = "recommendations" }: EmptyTabProps) {
         <IconSparkles className="size-6" aria-hidden="true" />
       </div>
 
-      <h3 className="text-sm font-semibold text-foreground">
-        No Recommendations Yet
-      </h3>
+      <h3 className="text-sm font-semibold text-foreground">No Recommendations Yet</h3>
 
-      <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-        Community recommendations and custom suggestions will appear here soon.
-      </p>
+      <p className="mt-1 max-w-sm text-xs text-muted-foreground">Community recommendations and custom suggestions will appear here soon.</p>
     </div>
   )
 }

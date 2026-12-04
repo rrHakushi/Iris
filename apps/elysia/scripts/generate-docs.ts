@@ -11,19 +11,7 @@ const IRIS_DOCS_DIR = path.join(REPO_ROOT, "Docs/apps/elysia/iris-page")
 
 export interface AlgorithmStep {
   number: string
-  kind:
-    | "Sequence"
-    | "If"
-    | "Else"
-    | "Error"
-    | "Warning"
-    | "Loop"
-    | "Switch"
-    | "Case"
-    | "Try"
-    | "Catch"
-    | "Return"
-    | "VarDef"
+  kind: "Sequence" | "If" | "Else" | "Error" | "Warning" | "Loop" | "Switch" | "Case" | "Try" | "Catch" | "Return" | "VarDef"
   title: string
   description?: string
   detail?: string
@@ -108,9 +96,7 @@ function toPosix(p: string): string {
 function walkSourceFiles(dir: string): string[] {
   const results: string[] = []
   if (!fs.existsSync(dir)) return results
-  for (const entry of fs
-    .readdirSync(dir, { withFileTypes: true })
-    .sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) {
       results.push(...walkSourceFiles(full))
@@ -122,8 +108,7 @@ function walkSourceFiles(dir: string): string[] {
 }
 
 function detectRole(relPath: string): string {
-  if (relPath.endsWith(".ctrl.ts") || relPath.endsWith(".controller.ts"))
-    return "Controller (HTTP / WS Routes)"
+  if (relPath.endsWith(".ctrl.ts") || relPath.endsWith(".controller.ts")) return "Controller (HTTP / WS Routes)"
   if (relPath.endsWith(".serv.ts")) return "Service (Business Logic)"
   if (relPath.endsWith(".model.ts")) return "Model (TypeBox Schemas)"
   if (relPath.endsWith(".queue.ts")) return "BullMQ Queue Manager"
@@ -132,26 +117,15 @@ function detectRole(relPath: string): string {
   if (relPath.endsWith(".syncer.ts")) return "Media Syncer"
   if (relPath.endsWith(".tsx")) return "Email Template (React Email)"
   if (relPath.startsWith("core/")) return "Core Infrastructure"
-  if (relPath === "index.ts" || relPath === "server.ts")
-    return "Application Entrypoint"
+  if (relPath === "index.ts" || relPath === "server.ts") return "Application Entrypoint"
   return "Module / Helper"
 }
 
-function resolveRelativeImport(
-  fromRelPath: string,
-  specifier: string,
-  knownRelPaths: Set<string>
-): string | null {
+function resolveRelativeImport(fromRelPath: string, specifier: string, knownRelPaths: Set<string>): string | null {
   if (!specifier.startsWith(".")) return null
   const baseDir = path.posix.dirname(fromRelPath)
   const rawJoined = path.posix.normalize(path.posix.join(baseDir, specifier))
-  const candidates = [
-    rawJoined,
-    `${rawJoined}.ts`,
-    `${rawJoined}.tsx`,
-    `${rawJoined}/index.ts`,
-    `${rawJoined}/index.tsx`,
-  ]
+  const candidates = [rawJoined, `${rawJoined}.ts`, `${rawJoined}.tsx`, `${rawJoined}/index.ts`, `${rawJoined}/index.tsx`]
   for (const c of candidates) {
     if (knownRelPaths.has(c)) return c
   }
@@ -231,36 +205,15 @@ interface AstNode {
   imported?: AstNode
   exported?: AstNode
   extra?: { raw?: string }
-  [key: string]:
-    | string
-    | number
-    | boolean
-    | null
-    | undefined
-    | AstSourceLoc
-    | AstNode
-    | Array<AstNode | null>
-    | Array<{ value: { cooked?: string | null; raw: string } }>
-    | { params?: AstNode[] }
-    | { raw?: string }
+  [key: string]: string | number | boolean | null | undefined | AstSourceLoc | AstNode | Array<AstNode | null> | Array<{ value: { cooked?: string | null; raw: string } }> | { params?: AstNode[] } | { raw?: string }
 }
 
-function findLeadingDoc(
-  comments: AstComment[],
-  targetLine: number
-): string | undefined {
+function findLeadingDoc(comments: AstComment[], targetLine: number): string | undefined {
   for (let i = comments.length - 1; i >= 0; i--) {
     const c = comments[i]
     if (!c?.loc) continue
-    if (
-      c.loc.end.line === targetLine - 1 ||
-      c.loc.end.line === targetLine - 2
-    ) {
-      if (
-        c.type === "CommentBlock" &&
-        typeof c.value === "string" &&
-        c.value.startsWith("*")
-      ) {
+    if (c.loc.end.line === targetLine - 1 || c.loc.end.line === targetLine - 2) {
+      if (c.type === "CommentBlock" && typeof c.value === "string" && c.value.startsWith("*")) {
         return cleanJsDoc(`/*${c.value}*/`)
       }
     }
@@ -268,17 +221,12 @@ function findLeadingDoc(
   return undefined
 }
 
-function sliceNodeSource(
-  node: AstNode | null | undefined,
-  sourceLines: string[]
-): string {
+function sliceNodeSource(node: AstNode | null | undefined, sourceLines: string[]): string {
   if (!node?.loc) return ""
   const startLine = node.loc.start.line - 1
   const endLine = node.loc.end.line - 1
   if (startLine === endLine) {
-    return (sourceLines[startLine] ?? "")
-      .slice(node.loc.start.column, node.loc.end.column)
-      .trim()
+    return (sourceLines[startLine] ?? "").slice(node.loc.start.column, node.loc.end.column).trim()
   }
   const parts: string[] = []
   for (let i = startLine; i <= Math.min(endLine, startLine + 6); i++) {
@@ -291,28 +239,20 @@ function sliceNodeSource(
   return parts.join(" ").replace(/\s+/g, " ").trim()
 }
 
-function exprToText(
-  node: AstNode | null | undefined,
-  sourceLines: string[]
-): string {
+function exprToText(node: AstNode | null | undefined, sourceLines: string[]): string {
   if (!node) return ""
   if (node.type === "Identifier") return node.name
   if (node.type === "ThisExpression") return "this"
   if (node.type === "StringLiteral") return `'${node.value}'`
-  if (node.type === "NumericLiteral" || node.type === "BooleanLiteral")
-    return String(node.value)
+  if (node.type === "NumericLiteral" || node.type === "BooleanLiteral") return String(node.value)
   if (node.type === "NullLiteral") return "null"
   if (node.type === "MemberExpression") {
     const obj = exprToText(node.object, sourceLines)
-    const prop = node.computed
-      ? `[${exprToText(node.property, sourceLines)}]`
-      : `.${exprToText(node.property, sourceLines)}`
+    const prop = node.computed ? `[${exprToText(node.property, sourceLines)}]` : `.${exprToText(node.property, sourceLines)}`
     return `${obj}${prop}`
   }
-  if (node.type === "AwaitExpression")
-    return `await ${exprToText(node.argument, sourceLines)}`
-  if (node.type === "UnaryExpression")
-    return `${node.operator}${exprToText(node.argument, sourceLines)}`
+  if (node.type === "AwaitExpression") return `await ${exprToText(node.argument, sourceLines)}`
+  if (node.type === "UnaryExpression") return `${node.operator}${exprToText(node.argument, sourceLines)}`
   if (node.type === "LogicalExpression" || node.type === "BinaryExpression") {
     return `${exprToText(node.left, sourceLines)} ${node.operator} ${exprToText(node.right, sourceLines)}`
   }
@@ -334,32 +274,21 @@ function exprToText(
 function getPropKeyName(prop: AstNode | null | undefined): string {
   if (!prop?.key) return ""
   if (prop.key.type === "Identifier") return prop.key.name
-  if (prop.key.type === "StringLiteral" || prop.key.type === "NumericLiteral")
-    return String(prop.key.value)
+  if (prop.key.type === "StringLiteral" || prop.key.type === "NumericLiteral") return String(prop.key.value)
   return ""
 }
 
-function extractStringProp(
-  obj: AstNode | null | undefined,
-  keyName: string
-): string | undefined {
+function extractStringProp(obj: AstNode | null | undefined, keyName: string): string | undefined {
   if (!obj?.properties) return undefined
   for (const prop of obj.properties) {
-    if (
-      prop.type === "ObjectProperty" &&
-      !prop.computed &&
-      getPropKeyName(prop) === keyName
-    ) {
+    if (prop.type === "ObjectProperty" && !prop.computed && getPropKeyName(prop) === keyName) {
       if (prop.value?.type === "StringLiteral") return prop.value.value
     }
   }
   return undefined
 }
 
-function extractThrowStep(
-  throwNode: AstNode,
-  sourceLines: string[]
-): Omit<AlgorithmStep, "number"> {
+function extractThrowStep(throwNode: AstNode, sourceLines: string[]): Omit<AlgorithmStep, "number"> {
   const arg = throwNode.argument
   if (arg?.type === "NewExpression") {
     const errClass = exprToText(arg.callee, sourceLines)
@@ -381,42 +310,25 @@ function extractThrowStep(
   }
 }
 
-function findInlineCommentAbove(
-  comments: AstComment[],
-  line: number
-): string | undefined {
+function findInlineCommentAbove(comments: AstComment[], line: number): string | undefined {
   for (let i = comments.length - 1; i >= 0; i--) {
     const c = comments[i]
-    if (
-      c.type === "CommentBlock" &&
-      String(c.value ?? "").startsWith("*") &&
-      c.loc?.end?.line === line - 1
-    ) {
+    if (c.type === "CommentBlock" && String(c.value ?? "").startsWith("*") && c.loc?.end?.line === line - 1) {
       const cleaned = cleanJsDoc(String(c.value ?? ""))
       if (cleaned) {
-        return cleaned
-          .replace(/^Step\s+\d+(?:\.\d+)?[:.\s]+/i, "")
-          .replace(/^\d+\.\s+/, "")
+        return cleaned.replace(/^Step\s+\d+(?:\.\d+)?[:.\s]+/i, "").replace(/^\d+\.\s+/, "")
       }
     }
   }
   return undefined
 }
 
-function describeExpressionCall(
-  expr: AstNode | null | undefined,
-  sourceLines: string[],
-  targetVar?: string,
-  commentHint?: string
-): Omit<AlgorithmStep, "number"> | null {
+function describeExpressionCall(expr: AstNode | null | undefined, sourceLines: string[], targetVar?: string, commentHint?: string): Omit<AlgorithmStep, "number"> | null {
   const raw = exprToText(expr, sourceLines)
 
   // Warnings
   if (/(?:logger|console)\.warn\b/.test(raw)) {
-    const args =
-      expr?.type === "CallExpression"
-        ? expr.arguments.map((a) => exprToText(a, sourceLines)).join(", ")
-        : raw
+    const args = expr?.type === "CallExpression" ? expr.arguments.map((a) => exprToText(a, sourceLines)).join(", ") : raw
     return {
       kind: "Warning",
       title: "Logs warning",
@@ -426,10 +338,7 @@ function describeExpressionCall(
   }
 
   // Skip noisy boilerplate calls (super, logger.info/debug, array.push) unless explicitly commented
-  if (
-    !commentHint &&
-    /^(?:super|logger\.(?:info|debug)|console\.log)\b/.test(raw)
-  ) {
+  if (!commentHint && /^(?:super|logger\.(?:info|debug)|console\.log)\b/.test(raw)) {
     return null
   }
   if (!commentHint && /\.push\(/.test(raw)) {
@@ -441,9 +350,7 @@ function describeExpressionCall(
   // Prisma ORM queries
   if (raw.includes("prisma.orm.")) {
     const modelMatch = raw.match(/prisma\.orm\.[a-zA-Z0-9_]+\.([A-Za-z0-9_]+)/)
-    const opMatch = raw.match(
-      /\.(first|all|create|update|updateAll|delete|deleteAll|upsert|count)\(/
-    )
+    const opMatch = raw.match(/\.(first|all|create|update|updateAll|delete|deleteAll|upsert|count)\(/)
     const model = modelMatch?.[1] ?? "Record"
     const op = opMatch?.[1] ?? "query"
     const storeText = targetVar ? ` and stores it as \`${targetVar}\`` : ""
@@ -469,10 +376,7 @@ function describeExpressionCall(
   // Meaningful service / crypto / IO / queue / email calls
   if (unwrapped?.type === "CallExpression") {
     const callee = exprToText(unwrapped.callee, sourceLines)
-    const isTrivialTransform =
-      /\.(?:trim|toLowerCase|toUpperCase|replace|split|slice|join|map|filter|includes|startsWith|endsWith|toString)\b/.test(
-        callee
-      )
+    const isTrivialTransform = /\.(?:trim|toLowerCase|toUpperCase|replace|split|slice|join|map|filter|includes|startsWith|endsWith|toString)\b/.test(callee)
     if (isTrivialTransform && !commentHint) {
       return null
     }
@@ -496,12 +400,7 @@ function describeExpressionCall(
   }
 }
 
-function buildStepsFromBlock(
-  stmts: AstNode[],
-  sourceLines: string[],
-  comments: AstComment[],
-  prefix: string
-): AlgorithmStep[] {
+function buildStepsFromBlock(stmts: AstNode[], sourceLines: string[], comments: AstComment[], prefix: string): AlgorithmStep[] {
   const result: AlgorithmStep[] = []
   let idx = 1
 
@@ -510,9 +409,7 @@ function buildStepsFromBlock(
   for (const stmt of stmts ?? []) {
     if (!stmt) continue
     const line = stmt.loc?.start?.line ?? 0
-    const commentHint = line
-      ? findInlineCommentAbove(comments, line)
-      : undefined
+    const commentHint = line ? findInlineCommentAbove(comments, line) : undefined
 
     if (stmt.type === "ThrowStatement") {
       const num = nextNum()
@@ -520,32 +417,20 @@ function buildStepsFromBlock(
       result.push({
         number: num,
         ...errStep,
-        detail: commentHint
-          ? `${commentHint} — ${errStep.detail ?? ""}`
-          : errStep.detail,
+        detail: commentHint ? `${commentHint} — ${errStep.detail ?? ""}` : errStep.detail,
       })
       continue
     }
 
-    function astValueToSampleJson(
-      node: AstNode | null | undefined,
-      sourceLines: string[],
-      depth = 0
-    ): unknown {
+    function astValueToSampleJson(node: AstNode | null | undefined, sourceLines: string[], depth = 0): unknown {
       if (!node || depth > 3) return "..."
-      if (
-        node.type === "BooleanLiteral" ||
-        node.type === "NumericLiteral" ||
-        node.type === "StringLiteral"
-      ) {
+      if (node.type === "BooleanLiteral" || node.type === "NumericLiteral" || node.type === "StringLiteral") {
         return node.value
       }
       if (node.type === "NullLiteral") return null
       if (node.type === "ArrayExpression") {
         const first = node.elements?.[0]
-        return first
-          ? [astValueToSampleJson(first, sourceLines, depth + 1)]
-          : []
+        return first ? [astValueToSampleJson(first, sourceLines, depth + 1)] : []
       }
       if (node.type === "ObjectExpression") {
         return objectExprToSampleJson(node, sourceLines, depth + 1)
@@ -554,26 +439,18 @@ function buildStepsFromBlock(
       return text ? `<${text}>` : "..."
     }
 
-    function objectExprToSampleJson(
-      objNode: AstNode,
-      sourceLines: string[],
-      depth = 0
-    ): Record<string, unknown> {
+    function objectExprToSampleJson(objNode: AstNode, sourceLines: string[], depth = 0): Record<string, unknown> {
       const out: Record<string, unknown> = {}
       for (const prop of objNode?.properties ?? []) {
         if (prop.type === "SpreadElement") {
-          const spreadExpr = exprToText(prop.argument, sourceLines)
-            .replace(/\s+/g, " ")
-            .trim()
+          const spreadExpr = exprToText(prop.argument, sourceLines).replace(/\s+/g, " ").trim()
           out[`...${spreadExpr || "spread"}`] = "..."
           continue
         }
         const key = getPropKeyName(prop)
         if (!key) continue
         const valNode = prop.type === "ObjectMethod" ? null : prop.value
-        out[key] = prop.shorthand
-          ? `<${key}>`
-          : astValueToSampleJson(valNode, sourceLines, depth)
+        out[key] = prop.shorthand ? `<${key}>` : astValueToSampleJson(valNode, sourceLines, depth)
       }
       return out
     }
@@ -599,9 +476,7 @@ function buildStepsFromBlock(
           kind: "Return",
           title: "",
           ...(commentHint ? { description: commentHint } : {}),
-          detail: stmt.argument
-            ? `\`${exprToText(stmt.argument, sourceLines)}\``
-            : "`void`",
+          detail: stmt.argument ? `\`${exprToText(stmt.argument, sourceLines)}\`` : "`void`",
           children: [],
         })
       }
@@ -611,25 +486,13 @@ function buildStepsFromBlock(
     if (stmt.type === "VariableDeclaration") {
       const isMutable = stmt.kind === "let" || stmt.kind === "var"
       for (const decl of stmt.declarations ?? []) {
-        const rawName =
-          decl.id?.type === "Identifier"
-            ? decl.id.name
-            : exprToText(decl.id, sourceLines)
+        const rawName = decl.id?.type === "Identifier" ? decl.id.name : exprToText(decl.id, sourceLines)
         const typeNode = decl.id?.typeAnnotation?.typeAnnotation
-        const typeExpr = typeNode
-          ? exprToText(typeNode, sourceLines)
-          : undefined
-        const initText = decl.init
-          ? exprToText(decl.init, sourceLines)
-          : undefined
+        const typeExpr = typeNode ? exprToText(typeNode, sourceLines) : undefined
+        const initText = decl.init ? exprToText(decl.init, sourceLines) : undefined
 
         if (decl.init) {
-          const step = describeExpressionCall(
-            decl.init,
-            sourceLines,
-            rawName,
-            commentHint
-          )
+          const step = describeExpressionCall(decl.init, sourceLines, rawName, commentHint)
           if (step) {
             const num = nextNum()
             result.push({
@@ -647,12 +510,7 @@ function buildStepsFromBlock(
         const codeLine = `${kw} ${rawName}${typePart}${initPart}`
 
         const prev = result[result.length - 1]
-        if (
-          !commentHint &&
-          prev?.kind === "VarDef" &&
-          !prev.description &&
-          prev.codeBlock
-        ) {
+        if (!commentHint && prev?.kind === "VarDef" && !prev.description && prev.codeBlock) {
           prev.codeBlock.code = `${prev.codeBlock.code}\n${codeLine}`
           prev.title = `${prev.title}, \`${rawName}\``
           continue
@@ -699,12 +557,7 @@ function buildStepsFromBlock(
         continue
       }
 
-      const step = describeExpressionCall(
-        stmt.expression,
-        sourceLines,
-        undefined,
-        commentHint
-      )
+      const step = describeExpressionCall(stmt.expression, sourceLines, undefined, commentHint)
       if (step) {
         const num = nextNum()
         result.push({
@@ -718,10 +571,7 @@ function buildStepsFromBlock(
 
     if (stmt.type === "IfStatement") {
       const cond = exprToText(stmt.test, sourceLines)
-      const thenStmts =
-        stmt.consequent?.type === "BlockStatement"
-          ? stmt.consequent.body
-          : [stmt.consequent]
+      const thenStmts = stmt.consequent?.type === "BlockStatement" ? stmt.consequent.body : [stmt.consequent]
       const num = nextNum()
 
       // Single throw inside if -> clean If -> Error block just like uuCmd docs
@@ -746,31 +596,18 @@ function buildStepsFromBlock(
 
       if (stmt.alternate) {
         const elseNum = nextNum()
-        const elseStmts =
-          stmt.alternate.type === "BlockStatement"
-            ? stmt.alternate.body
-            : [stmt.alternate]
+        const elseStmts = stmt.alternate.type === "BlockStatement" ? stmt.alternate.body : [stmt.alternate]
         result.push({
           number: elseNum,
           kind: "Else",
           title: "Otherwise",
-          children: buildStepsFromBlock(
-            elseStmts,
-            sourceLines,
-            comments,
-            elseNum
-          ),
+          children: buildStepsFromBlock(elseStmts, sourceLines, comments, elseNum),
         })
       }
       continue
     }
 
-    if (
-      stmt.type === "ForOfStatement" ||
-      stmt.type === "ForInStatement" ||
-      stmt.type === "ForStatement" ||
-      stmt.type === "WhileStatement"
-    ) {
+    if (stmt.type === "ForOfStatement" || stmt.type === "ForInStatement" || stmt.type === "ForStatement" || stmt.type === "WhileStatement") {
       const num = nextNum()
       const header =
         stmt.type === "ForOfStatement" || stmt.type === "ForInStatement"
@@ -778,8 +615,7 @@ function buildStepsFromBlock(
           : stmt.type === "WhileStatement"
             ? `While \`${exprToText(stmt.test, sourceLines)}\``
             : `Loop \`${exprToText(stmt.test, sourceLines) || "range"}\``
-      const bodyStmts =
-        stmt.body?.type === "BlockStatement" ? stmt.body.body : [stmt.body]
+      const bodyStmts = stmt.body?.type === "BlockStatement" ? stmt.body.body : [stmt.body]
       result.push({
         number: num,
         kind: "Loop",
@@ -797,12 +633,8 @@ function buildStepsFromBlock(
       let caseIdx = 1
       for (const c of stmt.cases ?? []) {
         const cNum = `${num}.${caseIdx++}`
-        const label = c.test
-          ? `Case \`${exprToText(c.test, sourceLines)}\``
-          : "Default"
-        const cStmts = (c.consequent ?? []).filter(
-          (s) => s.type !== "BreakStatement"
-        )
+        const label = c.test ? `Case \`${exprToText(c.test, sourceLines)}\`` : "Default"
+        const cStmts = (c.consequent ?? []).filter((s) => s.type !== "BreakStatement")
         caseChildren.push({
           number: cNum,
           kind: "Case",
@@ -827,28 +659,16 @@ function buildStepsFromBlock(
         kind: "Try",
         title: "Try block",
         ...(commentHint ? { description: commentHint } : {}),
-        children: buildStepsFromBlock(
-          stmt.block?.body ?? [],
-          sourceLines,
-          comments,
-          tryNum
-        ),
+        children: buildStepsFromBlock(stmt.block?.body ?? [], sourceLines, comments, tryNum),
       })
       if (stmt.handler) {
         const catchNum = nextNum()
-        const param = stmt.handler.param
-          ? exprToText(stmt.handler.param, sourceLines)
-          : "err"
+        const param = stmt.handler.param ? exprToText(stmt.handler.param, sourceLines) : "err"
         result.push({
           number: catchNum,
           kind: "Catch",
           title: `Catch (\`${param}\`)`,
-          children: buildStepsFromBlock(
-            stmt.handler.body?.body ?? [],
-            sourceLines,
-            comments,
-            catchNum
-          ),
+          children: buildStepsFromBlock(stmt.handler.body?.body ?? [], sourceLines, comments, catchNum),
         })
       }
       continue
@@ -858,11 +678,7 @@ function buildStepsFromBlock(
   return result
 }
 
-function extractBodySteps(
-  fnNode: AstNode | null | undefined,
-  sourceLines: string[],
-  comments: AstComment[]
-): AlgorithmStep[] {
+function extractBodySteps(fnNode: AstNode | null | undefined, sourceLines: string[], comments: AstComment[]): AlgorithmStep[] {
   if (!fnNode?.body) return []
   if (fnNode.body.type === "BlockStatement") {
     return buildStepsFromBlock(fnNode.body.body, sourceLines, comments, "")
@@ -878,46 +694,22 @@ function extractBodySteps(
   ]
 }
 
-function extractRoutesFromAst(
-  program: AstNode,
-  sourceLines: string[],
-  comments: AstComment[]
-): ExtractedRoute[] {
+function extractRoutesFromAst(program: AstNode, sourceLines: string[], comments: AstComment[]): ExtractedRoute[] {
   const routes: ExtractedRoute[] = []
-  const HTTP_METHODS = new Set([
-    "get",
-    "post",
-    "put",
-    "patch",
-    "delete",
-    "options",
-    "head",
-    "ws",
-  ])
+  const HTTP_METHODS = new Set(["get", "post", "put", "patch", "delete", "options", "head", "ws"])
 
   function walkNode(node: AstNode | null | undefined, currentPrefix: string) {
     if (!node || typeof node !== "object") return
 
-    if (
-      node.type === "CallExpression" &&
-      node.callee?.type === "MemberExpression"
-    ) {
+    if (node.type === "CallExpression" && node.callee?.type === "MemberExpression") {
       const prop = node.callee.property
-      const methodName =
-        prop?.type === "Identifier" ? prop.name.toLowerCase() : ""
+      const methodName = prop?.type === "Identifier" ? prop.name.toLowerCase() : ""
 
       walkNode(node.callee.object, currentPrefix)
 
-      if (
-        HTTP_METHODS.has(methodName) &&
-        Array.isArray(node.arguments) &&
-        node.arguments.length >= 2
-      ) {
+      if (HTTP_METHODS.has(methodName) && Array.isArray(node.arguments) && node.arguments.length >= 2) {
         const pathArg = node.arguments[0]
-        const routePath =
-          pathArg?.type === "StringLiteral"
-            ? pathArg.value
-            : exprToText(pathArg, sourceLines)
+        const routePath = pathArg?.type === "StringLiteral" ? pathArg.value : exprToText(pathArg, sourceLines)
 
         const secondArg = node.arguments[1]
         const thirdArg = node.arguments[2]
@@ -929,39 +721,24 @@ function extractRoutesFromAst(
         let bodyRef: string | undefined
         const responses: Array<{ status: string; schemaRef: string }> = []
 
-        const optsNode =
-          secondArg?.type === "ObjectExpression"
-            ? secondArg
-            : thirdArg?.type === "ObjectExpression"
-              ? thirdArg
-              : null
+        const optsNode = secondArg?.type === "ObjectExpression" ? secondArg : thirdArg?.type === "ObjectExpression" ? thirdArg : null
 
         if (optsNode) {
           for (const p of optsNode.properties ?? []) {
             if (p.type !== "ObjectProperty" || p.computed) continue
             const k = getPropKeyName(p)
             if (k === "query") queryRef = exprToText(p.value, sourceLines)
-            else if (k === "params")
-              paramsRef = exprToText(p.value, sourceLines)
+            else if (k === "params") paramsRef = exprToText(p.value, sourceLines)
             else if (k === "body") bodyRef = exprToText(p.value, sourceLines)
             else if (k === "detail" && p.value?.type === "ObjectExpression") {
               summary = extractStringProp(p.value, "summary")
               description = extractStringProp(p.value, "description")
               for (const dp of p.value.properties ?? []) {
-                if (
-                  dp.type === "ObjectProperty" &&
-                  getPropKeyName(dp) === "tags" &&
-                  dp.value?.type === "ArrayExpression"
-                ) {
-                  tags = (dp.value.elements ?? [])
-                    .filter((e) => e?.type === "StringLiteral")
-                    .map((e) => String(e.value))
+                if (dp.type === "ObjectProperty" && getPropKeyName(dp) === "tags" && dp.value?.type === "ArrayExpression") {
+                  tags = (dp.value.elements ?? []).filter((e) => e?.type === "StringLiteral").map((e) => String(e.value))
                 }
               }
-            } else if (
-              k === "response" &&
-              p.value?.type === "ObjectExpression"
-            ) {
+            } else if (k === "response" && p.value?.type === "ObjectExpression") {
               for (const rp of p.value.properties ?? []) {
                 if (rp.type === "ObjectProperty") {
                   const status = getPropKeyName(rp)
@@ -978,40 +755,21 @@ function extractRoutesFromAst(
         }
 
         const calls = new Set<string>()
-        const handlerNode =
-          secondArg?.type === "ArrowFunctionExpression" ||
-          secondArg?.type === "FunctionExpression"
-            ? secondArg
-            : thirdArg?.type === "ArrowFunctionExpression" ||
-                thirdArg?.type === "FunctionExpression"
-              ? thirdArg
-              : null
+        const handlerNode = secondArg?.type === "ArrowFunctionExpression" || secondArg?.type === "FunctionExpression" ? secondArg : thirdArg?.type === "ArrowFunctionExpression" || thirdArg?.type === "FunctionExpression" ? thirdArg : null
 
         if (handlerNode) {
           const walkHandler = (n) => {
             if (!n || typeof n !== "object") return
-            if (
-              n.type === "CallExpression" &&
-              n.callee?.type === "MemberExpression"
-            ) {
+            if (n.type === "CallExpression" && n.callee?.type === "MemberExpression") {
               const txt = exprToText(n.callee, sourceLines)
               if (/Serv\.|Service\.|QueueManager\./.test(txt)) {
                 calls.add(txt)
               }
             }
             for (const key of Object.keys(n)) {
-              if (
-                key === "loc" ||
-                key === "start" ||
-                key === "end" ||
-                key === "extra"
-              )
-                continue
+              if (key === "loc" || key === "start" || key === "end" || key === "extra") continue
               const val = n[key]
-              if (Array.isArray(val))
-                val.forEach(
-                  (v) => v && typeof v.type === "string" && walkHandler(v)
-                )
+              if (Array.isArray(val)) val.forEach((v) => v && typeof v.type === "string" && walkHandler(v))
               else if (val && typeof val.type === "string") walkHandler(val)
             }
           }
@@ -1019,11 +777,7 @@ function extractRoutesFromAst(
         }
 
         const algorithm: AlgorithmStep[] = []
-        const schemaInputs = [
-          paramsRef && `params: \`${paramsRef}\``,
-          queryRef && `query: \`${queryRef}\``,
-          bodyRef && `body: \`${bodyRef}\``,
-        ].filter(Boolean)
+        const schemaInputs = [paramsRef && `params: \`${paramsRef}\``, queryRef && `query: \`${queryRef}\``, bodyRef && `body: \`${bodyRef}\``].filter(Boolean)
         if (schemaInputs.length > 0) {
           algorithm.push({
             number: "1",
@@ -1033,28 +787,19 @@ function extractRoutesFromAst(
             children: [],
           })
         }
-        const handlerSteps = handlerNode
-          ? extractBodySteps(handlerNode, sourceLines, comments)
-          : []
+        const handlerSteps = handlerNode ? extractBodySteps(handlerNode, sourceLines, comments) : []
         const offset = algorithm.length
         for (const hs of handlerSteps) {
-          const renumber = (
-            s: AlgorithmStep,
-            baseNum: string
-          ): AlgorithmStep => ({
+          const renumber = (s: AlgorithmStep, baseNum: string): AlgorithmStep => ({
             ...s,
             number: baseNum,
-            children: s.children.map((c, ci) =>
-              renumber(c, `${baseNum}.${ci + 1}`)
-            ),
+            children: s.children.map((c, ci) => renumber(c, `${baseNum}.${ci + 1}`)),
           })
           const topNum = String(Number(hs.number) + offset)
           algorithm.push(renumber(hs, topNum))
         }
 
-        const fullPath = currentPrefix
-          ? `${currentPrefix}${routePath}`
-          : routePath
+        const fullPath = currentPrefix ? `${currentPrefix}${routePath}` : routePath
         routes.push({
           method: methodName.toUpperCase(),
           path: fullPath || "/",
@@ -1073,45 +818,26 @@ function extractRoutesFromAst(
       return
     }
 
-    if (
-      node.type === "NewExpression" &&
-      node.callee?.type === "Identifier" &&
-      node.callee.name === "Elysia" &&
-      node.arguments?.[0]?.type === "ObjectExpression"
-    ) {
+    if (node.type === "NewExpression" && node.callee?.type === "Identifier" && node.callee.name === "Elysia" && node.arguments?.[0]?.type === "ObjectExpression") {
       const p = extractStringProp(node.arguments[0], "prefix")
       if (p) currentPrefix = p
     }
 
     for (const key of Object.keys(node)) {
-      if (key === "loc" || key === "start" || key === "end" || key === "extra")
-        continue
+      if (key === "loc" || key === "start" || key === "end" || key === "extra") continue
       const val = node[key]
-      if (Array.isArray(val))
-        val.forEach(
-          (v) => v && typeof v.type === "string" && walkNode(v, currentPrefix)
-        )
+      if (Array.isArray(val)) val.forEach((v) => v && typeof v.type === "string" && walkNode(v, currentPrefix))
       else if (val && typeof val.type === "string") walkNode(val, currentPrefix)
     }
   }
 
   for (const stmt of program.body ?? []) {
     let prefix = ""
-    if (
-      stmt.type === "ExportNamedDeclaration" &&
-      stmt.declaration?.type === "VariableDeclaration"
-    ) {
+    if (stmt.type === "ExportNamedDeclaration" && stmt.declaration?.type === "VariableDeclaration") {
       for (const decl of stmt.declaration.declarations ?? []) {
         if (decl.init?.loc) {
-          const initText = sourceLines
-            .slice(
-              decl.init.loc.start.line - 1,
-              Math.min(decl.init.loc.start.line + 2, sourceLines.length)
-            )
-            .join(" ")
-          const m = initText.match(
-            /new\s+Elysia\s*\(\s*\{\s*prefix:\s*['"`]([^'"`]+)['"`]/
-          )
+          const initText = sourceLines.slice(decl.init.loc.start.line - 1, Math.min(decl.init.loc.start.line + 2, sourceLines.length)).join(" ")
+          const m = initText.match(/new\s+Elysia\s*\(\s*\{\s*prefix:\s*['"`]([^'"`]+)['"`]/)
           if (m?.[1]) prefix = m[1]
         }
       }
@@ -1122,15 +848,10 @@ function extractRoutesFromAst(
   return routes
 }
 
-function extractModelSchemas(
-  program: AstNode,
-  sourceLines: string[]
-): ModelSchemaField[] {
+function extractModelSchemas(program: AstNode, sourceLines: string[]): ModelSchemaField[] {
   const schemas: ModelSchemaField[] = []
 
-  const extractFieldsFromTObject = (
-    callNode: AstNode
-  ): Array<{ name: string; typeExpr: string }> => {
+  const extractFieldsFromTObject = (callNode: AstNode): Array<{ name: string; typeExpr: string }> => {
     const objArg = callNode?.arguments?.[0]
     if (objArg?.type !== "ObjectExpression") return []
     const fields: Array<{ name: string; typeExpr: string }> = []
@@ -1149,28 +870,18 @@ function extractModelSchemas(
   }
 
   for (const stmt of program.body ?? []) {
-    if (
-      stmt.type === "ExportNamedDeclaration" &&
-      stmt.declaration?.type === "VariableDeclaration"
-    ) {
+    if (stmt.type === "ExportNamedDeclaration" && stmt.declaration?.type === "VariableDeclaration") {
       for (const decl of stmt.declaration.declarations ?? []) {
         const varName = decl.id?.type === "Identifier" ? decl.id.name : ""
         if (!varName || !decl.init) continue
-        if (
-          decl.init.type === "CallExpression" &&
-          exprToText(decl.init.callee, sourceLines) === "t.Object"
-        ) {
+        if (decl.init.type === "CallExpression" && exprToText(decl.init.callee, sourceLines) === "t.Object") {
           schemas.push({
             schemaName: varName,
             fields: extractFieldsFromTObject(decl.init),
           })
         } else if (decl.init.type === "ObjectExpression") {
           for (const prop of decl.init.properties ?? []) {
-            if (
-              prop.type === "ObjectProperty" &&
-              prop.value?.type === "CallExpression" &&
-              exprToText(prop.value.callee, sourceLines) === "t.Object"
-            ) {
+            if (prop.type === "ObjectProperty" && prop.value?.type === "CallExpression" && exprToText(prop.value.callee, sourceLines) === "t.Object") {
               schemas.push({
                 schemaName: `${varName}.${getPropKeyName(prop)}`,
                 fields: extractFieldsFromTObject(prop.value),
@@ -1185,10 +896,7 @@ function extractModelSchemas(
   return schemas
 }
 
-function analyzeFile(
-  fullPath: string,
-  knownRelPaths: Set<string>
-): FileAnalysis {
+function analyzeFile(fullPath: string, knownRelPaths: Set<string>): FileAnalysis {
   const relPath = toPosix(path.relative(SRC_DIR, fullPath))
   const docRelPath = relPath.replace(/\.(ts|tsx)$/, ".md")
   const content = fs.readFileSync(fullPath, "utf8")
@@ -1201,16 +909,12 @@ function analyzeFile(
     errorRecovery: true,
   })
 
-  const comments: AstComment[] =
-    (ast as { comments?: AstComment[] }).comments ?? []
+  const comments: AstComment[] = (ast as { comments?: AstComment[] }).comments ?? []
   const imports: FileAnalysis["imports"] = []
   const exports: ExportedSymbol[] = []
 
   for (const stmt of ast.program.body) {
-    if (
-      stmt.type === "ImportDeclaration" &&
-      typeof stmt.source.value === "string"
-    ) {
+    if (stmt.type === "ImportDeclaration" && typeof stmt.source.value === "string") {
       const spec = stmt.source.value
       const targetRelPath = resolveRelativeImport(relPath, spec, knownRelPaths)
       const symbols = stmt.specifiers.map((s) => s.local.name)
@@ -1221,27 +925,15 @@ function analyzeFile(
   const collectDecl = (decl, exportLine: number) => {
     if (!decl) return
     if (decl.type === "ClassDeclaration" && decl.id) {
-      const extendsName = decl.superClass
-        ? exprToText(decl.superClass, sourceLines)
-        : null
+      const extendsName = decl.superClass ? exprToText(decl.superClass, sourceLines) : null
       const methods: MethodDoc[] = []
       for (const member of decl.body?.body ?? []) {
-        if (
-          member.type === "ClassMethod" &&
-          member.key?.type === "Identifier"
-        ) {
-          const params = (member.params ?? [])
-            .map((p) => exprToText(p, sourceLines))
-            .join(", ")
+        if (member.type === "ClassMethod" && member.key?.type === "Identifier") {
+          const params = (member.params ?? []).map((p) => exprToText(p, sourceLines)).join(", ")
           methods.push({
             name: member.key.name,
             params,
-            returnType: member.returnType
-              ? sliceNodeSource(member.returnType, sourceLines).replace(
-                  /^:\s*/,
-                  ""
-                )
-              : undefined,
+            returnType: member.returnType ? sliceNodeSource(member.returnType, sourceLines).replace(/^:\s*/, "") : undefined,
             line: member.loc?.start?.line ?? 1,
             doc: findLeadingDoc(comments, member.loc?.start?.line ?? 1),
             algorithm: extractBodySteps(member, sourceLines, comments),
@@ -1288,11 +980,7 @@ function analyzeFile(
     } else if (decl.type === "VariableDeclaration") {
       for (const v of decl.declarations ?? []) {
         if (v.id?.type === "Identifier") {
-          const algo =
-            v.init?.type === "ArrowFunctionExpression" ||
-            v.init?.type === "FunctionExpression"
-              ? extractBodySteps(v.init, sourceLines, comments)
-              : undefined
+          const algo = v.init?.type === "ArrowFunctionExpression" || v.init?.type === "FunctionExpression" ? extractBodySteps(v.init, sourceLines, comments) : undefined
           exports.push({
             kind: "const",
             name: v.id.name,
@@ -1309,23 +997,15 @@ function analyzeFile(
     if (stmt.type === "ExportNamedDeclaration") {
       collectDecl(stmt.declaration, stmt.loc?.start?.line ?? 1)
     } else if (stmt.type === "ExportDefaultDeclaration") {
-      if (
-        stmt.declaration?.type === "ClassDeclaration" ||
-        stmt.declaration?.type === "FunctionDeclaration"
-      ) {
+      if (stmt.declaration?.type === "ClassDeclaration" || stmt.declaration?.type === "FunctionDeclaration") {
         collectDecl(stmt.declaration, stmt.loc?.start?.line ?? 1)
       }
     }
   }
 
-  const routes =
-    relPath.endsWith(".ctrl.ts") || relPath.endsWith(".controller.ts")
-      ? extractRoutesFromAst(ast.program, sourceLines, comments)
-      : []
+  const routes = relPath.endsWith(".ctrl.ts") || relPath.endsWith(".controller.ts") ? extractRoutesFromAst(ast.program, sourceLines, comments) : []
 
-  const modelSchemas = relPath.endsWith(".model.ts")
-    ? extractModelSchemas(ast.program, sourceLines)
-    : []
+  const modelSchemas = relPath.endsWith(".model.ts") ? extractModelSchemas(ast.program, sourceLines) : []
 
   return {
     relPath,
@@ -1382,9 +1062,7 @@ function renderAlgorithmSteps(steps: AlgorithmStep[], indent = 0): string[] {
 
   for (const s of steps) {
     const detailPart = s.detail ? ` — ${s.detail}` : ""
-    lines.push(
-      `${pad}- **${s.number}.** ${badgeFor(s.kind)} ${s.title}${detailPart}`
-    )
+    lines.push(`${pad}- **${s.number}.** ${badgeFor(s.kind)} ${s.title}${detailPart}`)
     if (s.codeBlock) {
       lines.push(`${pad}  \`\`\`${s.codeBlock.lang}`)
       for (const cl of s.codeBlock.code.split("\n")) {
@@ -1412,21 +1090,12 @@ function renderFileMarkdown(file: FileAnalysis): string {
   lines.push(`- **Source**: [\`${file.relPath}\`](${sourceHref})`)
   lines.push(`- **Layer / Role**: ${file.role}`)
 
-  const baseClasses = file.exports
-    .filter((e) => e.extendsName)
-    .map((e) => `${e.name} extends ${e.extendsName}`)
+  const baseClasses = file.exports.filter((e) => e.extendsName).map((e) => `${e.name} extends ${e.extendsName}`)
   if (baseClasses.length > 0) {
-    lines.push(
-      `- **Inheritance**: ${baseClasses.map((b) => `\`${b}\``).join(", ")}`
-    )
+    lines.push(`- **Inheritance**: ${baseClasses.map((b) => `\`${b}\``).join(", ")}`)
   }
   if (file.extendedBy.length > 0) {
-    const subLinks = file.extendedBy
-      .map(
-        (s) =>
-          `[\`${s.name}\`](${relativeMdLink(file.docRelPath, s.docRelPath)}) ([[${wikilinkTarget(s.docRelPath)}]])`
-      )
-      .join(", ")
+    const subLinks = file.extendedBy.map((s) => `[\`${s.name}\`](${relativeMdLink(file.docRelPath, s.docRelPath)}) ([[${wikilinkTarget(s.docRelPath)}]])`).join(", ")
     lines.push(`- **Extended By**: ${subLinks}`)
   }
   lines.push("")
@@ -1434,29 +1103,15 @@ function renderFileMarkdown(file: FileAnalysis): string {
   if (file.routes.length > 0) {
     lines.push("## HTTP / WebSocket Routes & Algorithms")
     lines.push("")
-    lines.push(
-      "| Method | Path | Summary | Tags | Request Schemas | Responses | Calls |"
-    )
+    lines.push("| Method | Path | Summary | Tags | Request Schemas | Responses | Calls |")
     lines.push("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
     for (const r of file.routes) {
-      const reqParts = [
-        r.paramsRef ? `params: \`${r.paramsRef}\`` : "",
-        r.queryRef ? `query: \`${r.queryRef}\`` : "",
-        r.bodyRef ? `body: \`${r.bodyRef}\`` : "",
-      ].filter(Boolean)
-      const respText =
-        r.responses
-          .map((res) => `\`${res.status}\`: \`${res.schemaRef}\``)
-          .join("<br>") || "—"
+      const reqParts = [r.paramsRef ? `params: \`${r.paramsRef}\`` : "", r.queryRef ? `query: \`${r.queryRef}\`` : "", r.bodyRef ? `body: \`${r.bodyRef}\`` : ""].filter(Boolean)
+      const respText = r.responses.map((res) => `\`${res.status}\`: \`${res.schemaRef}\``).join("<br>") || "—"
       const callsText = r.calls.map((c) => `\`${c}\``).join("<br>") || "—"
       const tagsText = r.tags?.join(", ") || "—"
-      const summaryText = (r.summary || r.description || "—").replace(
-        /\|/g,
-        "\\|"
-      )
-      lines.push(
-        `| \`${r.method}\` | \`${r.path}\` | ${summaryText} | ${tagsText} | ${reqParts.join("<br>") || "—"} | ${respText} | ${callsText} |`
-      )
+      const summaryText = (r.summary || r.description || "—").replace(/\|/g, "\\|")
+      lines.push(`| \`${r.method}\` | \`${r.path}\` | ${summaryText} | ${tagsText} | ${reqParts.join("<br>") || "—"} | ${respText} | ${callsText} |`)
     }
     lines.push("")
 
@@ -1481,9 +1136,7 @@ function renderFileMarkdown(file: FileAnalysis): string {
         lines.push("| Field | TypeBox Definition |")
         lines.push("| :--- | :--- |")
         for (const f of schema.fields) {
-          lines.push(
-            `| \`${f.name}\` | \`${f.typeExpr.replace(/\|/g, "\\|")}\` |`
-          )
+          lines.push(`| \`${f.name}\` | \`${f.typeExpr.replace(/\|/g, "\\|")}\` |`)
         }
       }
       lines.push("")
@@ -1504,9 +1157,7 @@ function renderFileMarkdown(file: FileAnalysis): string {
         for (const m of exp.methods) {
           const retPart = m.returnType ? `: \`${m.returnType}\`` : ""
           lines.push("")
-          lines.push(
-            `#### \`${m.name}(${m.params || ""})\`${retPart} (L${m.line})`
-          )
+          lines.push(`#### \`${m.name}(${m.params || ""})\`${retPart} (L${m.line})`)
           if (m.doc) lines.push(m.doc)
           lines.push("")
           if (m.algorithm.length > 0) {
@@ -1533,16 +1184,13 @@ function renderFileMarkdown(file: FileAnalysis): string {
     lines.push("- _None_")
   } else {
     for (const imp of internalImports) {
-      const syms =
-        imp.symbols.length > 0 ? ` — \`${imp.symbols.join("`, `")}\`` : ""
+      const syms = imp.symbols.length > 0 ? ` — \`${imp.symbols.join("`, `")}\`` : ""
       if (imp.targetRelPath!.includes(".model.")) {
         lines.push(`- \`${imp.targetRelPath}\`${syms}`)
       } else {
         const targetDoc = imp.targetRelPath!.replace(/\.(ts|tsx)$/, ".md")
         const relHref = relativeMdLink(file.docRelPath, targetDoc)
-        lines.push(
-          `- [${imp.targetRelPath}](${relHref}) ([[${wikilinkTarget(targetDoc)}]])${syms}`
-        )
+        lines.push(`- [${imp.targetRelPath}](${relHref}) ([[${wikilinkTarget(targetDoc)}]])${syms}`)
       }
     }
   }
@@ -1553,8 +1201,7 @@ function renderFileMarkdown(file: FileAnalysis): string {
     lines.push("- _None_")
   } else {
     for (const imp of externalImports) {
-      const syms =
-        imp.symbols.length > 0 ? ` — \`${imp.symbols.join("`, `")}\`` : ""
+      const syms = imp.symbols.length > 0 ? ` — \`${imp.symbols.join("`, `")}\`` : ""
       lines.push(`- \`${imp.specifier}\`${syms}`)
     }
   }
@@ -1566,11 +1213,8 @@ function renderFileMarkdown(file: FileAnalysis): string {
   } else {
     for (const caller of file.calledBy) {
       const relHref = relativeMdLink(file.docRelPath, caller.fromDocRelPath)
-      const syms =
-        caller.symbols.length > 0 ? ` — \`${caller.symbols.join("`, `")}\`` : ""
-      lines.push(
-        `- [${caller.fromRelPath}](${relHref}) ([[${wikilinkTarget(caller.fromDocRelPath)}]])${syms}`
-      )
+      const syms = caller.symbols.length > 0 ? ` — \`${caller.symbols.join("`, `")}\`` : ""
+      lines.push(`- [${caller.fromRelPath}](${relHref}) ([[${wikilinkTarget(caller.fromDocRelPath)}]])${syms}`)
     }
   }
   lines.push("")
@@ -1591,22 +1235,10 @@ function generateIndexFiles(analyses: FileAnalysis[]): Set<string> {
   }
 
   for (const dirRel of Array.from(dirs).sort()) {
-    const childFiles = analyses
-      .filter(
-        (a) =>
-          (path.posix.dirname(a.docRelPath) === "."
-            ? ""
-            : path.posix.dirname(a.docRelPath)) === dirRel
-      )
-      .sort((a, b) => a.relPath.localeCompare(b.relPath))
+    const childFiles = analyses.filter((a) => (path.posix.dirname(a.docRelPath) === "." ? "" : path.posix.dirname(a.docRelPath)) === dirRel).sort((a, b) => a.relPath.localeCompare(b.relPath))
 
     const childDirs = Array.from(dirs)
-      .filter(
-        (d) =>
-          d !== "" &&
-          (path.posix.dirname(d) === "." ? "" : path.posix.dirname(d)) ===
-            dirRel
-      )
+      .filter((d) => d !== "" && (path.posix.dirname(d) === "." ? "" : path.posix.dirname(d)) === dirRel)
       .sort()
 
     const title = dirRel ? `src/${dirRel}` : "apps/elysia/src"
@@ -1634,9 +1266,7 @@ function generateIndexFiles(analyses: FileAnalysis[]): Set<string> {
           .slice(0, 4)
           .map((e) => `\`${e.name}\``)
           .join(", ")
-        lines.push(
-          `| [${name}](./${base}) ([[${wikilinkTarget(f.docRelPath)}]]) | ${f.role} | ${f.routes.length} | ${exps || "—"} |`
-        )
+        lines.push(`| [${name}](./${base}) ([[${wikilinkTarget(f.docRelPath)}]]) | ${f.role} | ${f.routes.length} | ${exps || "—"} |`)
       }
       lines.push("")
     }
@@ -1684,9 +1314,7 @@ function verifyInternalLinks(expectedRelPaths: Set<string>): string[] {
     const linkRegex = /\[[^\]]+\]\((\.[^)]+\.md)\)/g
     let match: RegExpExecArray | null
     while ((match = linkRegex.exec(text)) !== null) {
-      const targetRel = path.posix.normalize(
-        path.posix.join(path.posix.dirname(rel), match[1]!)
-      )
+      const targetRel = path.posix.normalize(path.posix.join(path.posix.dirname(rel), match[1]!))
       if (!expectedRelPaths.has(targetRel)) {
         broken.push(`${rel} -> ${match[1]} (resolved: ${targetRel})`)
       }
@@ -1697,9 +1325,7 @@ function verifyInternalLinks(expectedRelPaths: Set<string>): string[] {
 
 export function generateDocs() {
   const sourceFiles = walkSourceFiles(SRC_DIR)
-  const knownRelPaths = new Set(
-    sourceFiles.map((f) => toPosix(path.relative(SRC_DIR, f)))
-  )
+  const knownRelPaths = new Set(sourceFiles.map((f) => toPosix(path.relative(SRC_DIR, f))))
 
   const analyses = sourceFiles.map((f) => analyzeFile(f, knownRelPaths))
   const byRel = new Map(analyses.map((a) => [a.relPath, a]))

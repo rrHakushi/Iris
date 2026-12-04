@@ -1,7 +1,6 @@
 import type { BaseBullMQWorker } from "./base.wrk"
 import type { BaseBullMQQueue } from "./base.queue"
 
-
 /**
  * Coordinates primary-only BullMQ worker startup and graceful shutdown across the cluster.
  */
@@ -12,18 +11,14 @@ export class BullMQRegistry {
   /**
    * Registers an active worker for coordinated shutdown.
    */
-  public static registerWorker<TData, TResult>(
-    worker: BaseBullMQWorker<TData, TResult>
-  ): void {
+  public static registerWorker<TData, TResult>(worker: BaseBullMQWorker<TData, TResult>): void {
     this.workers.add(worker)
   }
 
   /**
    * Registers a queue for coordinated shutdown.
    */
-  public static registerQueue<TData, TResult>(
-    queue: BaseBullMQQueue<TData, TResult>
-  ): void {
+  public static registerQueue<TData, TResult>(queue: BaseBullMQQueue<TData, TResult>): void {
     this.queues.add(queue)
   }
 

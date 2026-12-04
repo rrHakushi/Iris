@@ -16,12 +16,7 @@ interface CalendarMonthViewProps {
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
-export function CalendarMonthView({
-  currentDate,
-  items,
-  titlePreference,
-  onSelectDay,
-}: CalendarMonthViewProps) {
+export function CalendarMonthView({ currentDate, items, titlePreference, onSelectDay }: CalendarMonthViewProps) {
   const days = useMemo(() => getMonthGridDays(currentDate), [currentDate])
 
   // Group items by date key (YYYY-MM-DD)
@@ -59,9 +54,7 @@ export function CalendarMonthView({
           return (
             <div
               key={day.dateKey}
-              onClick={() =>
-                dayItems.length > 0 && onSelectDay(day.date, dayItems)
-              }
+              onClick={() => dayItems.length > 0 && onSelectDay(day.date, dayItems)}
               className={cn(
                 "group relative flex min-h-[110px] flex-col gap-1 p-1.5 transition-colors sm:min-h-[130px] sm:p-2",
                 !day.isCurrentMonth && "bg-muted/15 opacity-50",
@@ -74,32 +67,19 @@ export function CalendarMonthView({
                 <span
                   className={cn(
                     "flex size-6 items-center justify-center rounded-full text-xs font-semibold select-none",
-                    day.isToday
-                      ? "bg-primary text-primary-foreground shadow-2xs"
-                      : day.isCurrentMonth
-                        ? "text-foreground group-hover:text-primary"
-                        : "text-muted-foreground"
+                    day.isToday ? "bg-primary text-primary-foreground shadow-2xs" : day.isCurrentMonth ? "text-foreground group-hover:text-primary" : "text-muted-foreground"
                   )}
                 >
                   {day.date.getDate()}
                 </span>
 
-                {dayItems.length > 0 && (
-                  <span className="text-[10px] font-medium text-muted-foreground">
-                    {dayItems.length}
-                  </span>
-                )}
+                {dayItems.length > 0 && <span className="text-[10px] font-medium text-muted-foreground">{dayItems.length}</span>}
               </div>
 
               {/* Day Releases List */}
               <div className="flex flex-1 flex-col gap-1 overflow-hidden">
                 {visibleItems.map((item) => (
-                  <CalendarItemCard
-                    key={item.id}
-                    item={item}
-                    variant="compact"
-                    titlePreference={titlePreference}
-                  />
+                  <CalendarItemCard key={item.id} item={item} variant="compact" titlePreference={titlePreference} />
                 ))}
 
                 {/* +N more overflow badge */}

@@ -1,8 +1,5 @@
 import { akaromiEncryptionServ } from "./encryption.impl"
-export {
-  AkaromiEncryptionService,
-  akaromiEncryptionServ,
-} from "./encryption.impl"
+export { AkaromiEncryptionService, akaromiEncryptionServ } from "./encryption.impl"
 
 /**
  * Static facade preserving legacy callers.

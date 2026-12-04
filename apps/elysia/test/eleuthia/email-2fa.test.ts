@@ -71,15 +71,7 @@ function setupPrismaMock() {
     },
   ]
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where, include }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where, include }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) return null
     if (include?.passkeys) {
@@ -88,19 +80,10 @@ function setupPrismaMock() {
     return { ...user }
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.update = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found")
-    if (data.emailMfaEnabled !== undefined)
-      user.emailMfaEnabled = data.emailMfaEnabled
+    if (data.emailMfaEnabled !== undefined) user.emailMfaEnabled = data.emailMfaEnabled
     if (data.backupCodes !== undefined) user.backupCodes = data.backupCodes
     return { ...user }
   }
@@ -229,9 +212,7 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
       expect(data.email).toBe("a***e@example.com")
 
       // Verify code cached in cache
-      const cached = await cache.get<{ code: string; email: string }>(
-        "auth:email-2fa:setup:user-alice-123"
-      )
+      const cached = await cache.get<{ code: string; email: string }>("auth:email-2fa:setup:user-alice-123")
       expect(cached).toBeDefined()
       expect(cached?.code).toMatch(/^[0-9]{6}$/)
       expect(cached?.email).toBe("alice@example.com")
@@ -279,11 +260,7 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
 
     it("fails (400) with mfaTicket when email MFA is not enabled on account", async () => {
       const testTicket = "mfa_ticket_bob_not_enabled"
-      await cache.set(
-        `auth:mfa-ticket:${testTicket}`,
-        { userId: "user-bob-456" },
-        300
-      )
+      await cache.set(`auth:mfa-ticket:${testTicket}`, { userId: "user-bob-456" }, 300)
 
       const res = await app.handle(
         new Request("http://localhost/eleuthia/auth/twofactor/email/send", {
@@ -302,11 +279,7 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
       alice.emailMfaEnabled = true
 
       const testTicket = "mfa_ticket_alice_active"
-      await cache.set(
-        `auth:mfa-ticket:${testTicket}`,
-        { userId: "user-alice-123" },
-        300
-      )
+      await cache.set(`auth:mfa-ticket:${testTicket}`, { userId: "user-alice-123" }, 300)
 
       const res = await app.handle(
         new Request("http://localhost/eleuthia/auth/twofactor/email/send", {
@@ -320,9 +293,7 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
       expect(data.success).toBe(true)
       expect(data.email).toBe("a***e@example.com")
 
-      const loginCode = await cache.get<string>(
-        "auth:mfa-email-code:user-alice-123"
-      )
+      const loginCode = await cache.get<string>("auth:mfa-email-code:user-alice-123")
       expect(loginCode).toMatch(/^[0-9]{6}$/)
     })
 
@@ -342,9 +313,7 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
       expect(data.success).toBe(true)
       expect(data.email).toBe("b***b@example.com")
 
-      const setupCode = await cache.get<{ code: string }>(
-        "auth:email-2fa:setup:user-bob-456"
-      )
+      const setupCode = await cache.get<{ code: string }>("auth:email-2fa:setup:user-bob-456")
       expect(setupCode?.code).toMatch(/^[0-9]{6}$/)
     })
   })
@@ -386,11 +355,7 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
     })
 
     it("fails (400) during setup verification if code is wrong", async () => {
-      await cache.set(
-        "auth:email-2fa:setup:user-alice-123",
-        { code: "987654", email: "alice@example.com" },
-        600
-      )
+      await cache.set("auth:email-2fa:setup:user-alice-123", { code: "987654", email: "alice@example.com" }, 600)
 
       const res = await app.handle(
         new Request("http://localhost/eleuthia/auth/twofactor/email/verify", {
@@ -408,11 +373,7 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
     })
 
     it("successfully completes setup, enables Email 2FA, and issues initial backup codes", async () => {
-      await cache.set(
-        "auth:email-2fa:setup:user-alice-123",
-        { code: "654321", email: "alice@example.com" },
-        600
-      )
+      await cache.set("auth:email-2fa:setup:user-alice-123", { code: "654321", email: "alice@example.com" }, 600)
 
       const res = await app.handle(
         new Request("http://localhost/eleuthia/auth/twofactor/email/verify", {
@@ -427,9 +388,7 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(data.message).toBe(
-        "Email two-factor authentication has been enabled"
-      )
+      expect(data.message).toBe("Email two-factor authentication has been enabled")
       expect(data.backupCodes).toBeDefined()
       expect(data.backupCodes.length).toBe(10)
 
@@ -447,11 +406,7 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
       alice.emailMfaEnabled = true
 
       const testTicket = "mfa_ticket_login_flow_123"
-      await cache.set(
-        `auth:mfa-ticket:${testTicket}`,
-        { userId: "user-alice-123" },
-        300
-      )
+      await cache.set(`auth:mfa-ticket:${testTicket}`, { userId: "user-alice-123" }, 300)
       await cache.set("auth:mfa-email-code:user-alice-123", "555666", 300)
 
       const res = await app.handle(
@@ -536,9 +491,7 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.success).toBe(true)
-      expect(data.message).toBe(
-        "Email two-factor authentication has been disabled"
-      )
+      expect(data.message).toBe("Email two-factor authentication has been disabled")
 
       expect(alice.emailMfaEnabled).toBe(false)
       expect(alice.backupCodes).toEqual([])
@@ -569,20 +522,12 @@ describe("Comprehensive Eleuthia Email 2FA & Email Service Suite", () => {
   // ===========================================================================
   describe("EmailService Dispatching & Operations", () => {
     it("dispatches MFA verification emails gracefully", async () => {
-      const success = await EmailService.sendMfaVerificationEmail(
-        "test@iris.local",
-        "123456",
-        5
-      )
+      const success = await EmailService.sendMfaVerificationEmail("test@iris.local", "123456", 5)
       expect(success).toBe(true)
     })
 
     it("dispatches password reset emails gracefully", async () => {
-      const success = await EmailService.sendPasswordResetEmail(
-        "test@iris.local",
-        "http://localhost:3000/auth/reset-password?token=test123",
-        15
-      )
+      const success = await EmailService.sendPasswordResetEmail("test@iris.local", "http://localhost:3000/auth/reset-password?token=test123", 15)
       expect(success).toBe(true)
     })
 

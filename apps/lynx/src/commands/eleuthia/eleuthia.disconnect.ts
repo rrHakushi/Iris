@@ -1,9 +1,4 @@
-import {
-  AutocompleteInteraction,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-} from "discord.js"
+import { AutocompleteInteraction, ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from "discord.js"
 import { and } from "@NamelessLiberty/db"
 import { SubCommand } from "../../structures/SubCommand"
 import { client } from "../../index"
@@ -26,18 +21,10 @@ Disconnect a linked integration from your Eleuthia account.
   }
 
   private async getDiscordConnection(discordUserId: string) {
-    return this.client.prisma.orm.public.Connection.where((c) =>
-      and(
-        c.provider.eq("DISCORD"),
-        c.externalId.eq(discordUserId),
-        c.status.eq("CONNECTED")
-      )
-    ).first()
+    return this.client.prisma.orm.public.Connection.where((c) => and(c.provider.eq("DISCORD"), c.externalId.eq(discordUserId), c.status.eq("CONNECTED"))).first()
   }
 
-  public async autoComplete(
-    interaction: AutocompleteInteraction
-  ): Promise<void> {
+  public async autoComplete(interaction: AutocompleteInteraction): Promise<void> {
     const focusedValue = interaction.options.getFocused().toLowerCase().trim()
     const discordConn = await this.getDiscordConnection(interaction.user.id)
 
@@ -46,17 +33,12 @@ Disconnect a linked integration from your Eleuthia account.
       return
     }
 
-    const connections = await this.client.prisma.orm.public.Connection.where(
-      (c) => and(c.userId.eq(discordConn.userId), c.status.eq("CONNECTED"))
-    ).all()
+    const connections = await this.client.prisma.orm.public.Connection.where((c) => and(c.userId.eq(discordConn.userId), c.status.eq("CONNECTED"))).all()
 
     const choices = connections
       .filter((c) => {
         if (!focusedValue) return true
-        return (
-          c.provider.toLowerCase().includes(focusedValue) ||
-          (c.displayName?.toLowerCase().includes(focusedValue) ?? false)
-        )
+        return c.provider.toLowerCase().includes(focusedValue) || (c.displayName?.toLowerCase().includes(focusedValue) ?? false)
       })
       .slice(0, 25)
       .map((c) => ({
@@ -67,18 +49,14 @@ Disconnect a linked integration from your Eleuthia account.
     await interaction.respond(choices)
   }
 
-  public async slashCommandExecute(
-    interaction: ChatInputCommandInteraction
-  ): Promise<void> {
+  public async slashCommandExecute(interaction: ChatInputCommandInteraction): Promise<void> {
     const discordConn = await this.getDiscordConnection(interaction.user.id)
 
     if (!discordConn) {
       const errorEmbed = new EmbedBuilder()
         .setColor("Red")
         .setTitle("Not Connected")
-        .setDescription(
-          "Your Discord account is not linked to an Eleuthia account. Use `/eleuthia connect` to link it first."
-        )
+        .setDescription("Your Discord account is not linked to an Eleuthia account. Use `/eleuthia connect` to link it first.")
         .setTimestamp()
         .setFooter({
           text: `Requested by ${interaction.user.username}`,
@@ -93,22 +71,15 @@ Disconnect a linked integration from your Eleuthia account.
     }
 
     const input = interaction.options.getString("connection", true).trim()
-    const userConnections =
-      await this.client.prisma.orm.public.Connection.where((c) =>
-        and(c.userId.eq(discordConn.userId), c.status.eq("CONNECTED"))
-      ).all()
+    const userConnections = await this.client.prisma.orm.public.Connection.where((c) => and(c.userId.eq(discordConn.userId), c.status.eq("CONNECTED"))).all()
 
-    const target = userConnections.find(
-      (c) => c.id === input || c.provider.toUpperCase() === input.toUpperCase()
-    )
+    const target = userConnections.find((c) => c.id === input || c.provider.toUpperCase() === input.toUpperCase())
 
     if (!target) {
       const errorEmbed = new EmbedBuilder()
         .setColor("Red")
         .setTitle("Connection Not Found")
-        .setDescription(
-          "Could not find that active connection on your Eleuthia account."
-        )
+        .setDescription("Could not find that active connection on your Eleuthia account.")
         .setTimestamp()
         .setFooter({
           text: `Requested by ${interaction.user.username}`,
@@ -122,20 +93,14 @@ Disconnect a linked integration from your Eleuthia account.
       return
     }
 
-    await this.client.prisma.orm.public.Connection.where((c) =>
-      c.id.eq(target.id)
-    ).deleteAll()
+    await this.client.prisma.orm.public.Connection.where((c) => c.id.eq(target.id)).deleteAll()
 
-    const label = target.displayName
-      ? `**${target.provider}** (${target.displayName})`
-      : `**${target.provider}**`
+    const label = target.displayName ? `**${target.provider}** (${target.displayName})` : `**${target.provider}**`
 
     const successEmbed = new EmbedBuilder()
       .setColor("Green")
       .setTitle("Connection Removed")
-      .setDescription(
-        `Successfully disconnected ${label} from your Eleuthia account.`
-      )
+      .setDescription(`Successfully disconnected ${label} from your Eleuthia account.`)
       .setTimestamp()
       .setFooter({
         text: `Requested by ${interaction.user.username}`,

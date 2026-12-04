@@ -1,16 +1,7 @@
 #!/usr/bin/env -S bun
 import type { Contract as End } from "../../snapshots/dfda105c1a90ebc11f3d640b7a221d71fab6104ff155adeec20d0e44bb0e3194/contract"
 import endContract from "../../snapshots/dfda105c1a90ebc11f3d640b7a221d71fab6104ff155adeec20d0e44bb0e3194/contract.json" with { type: "json" }
-import {
-  Migration,
-  MigrationCLI,
-  checkExpression,
-  col,
-  fn,
-  lit,
-  primaryKey,
-  sql,
-} from "@prisma/orm-postgres/migration"
+import { Migration, MigrationCLI, checkExpression, col, fn, lit, primaryKey, sql } from "@prisma/orm-postgres/migration"
 
 export default class M extends Migration<never, End> {
   override readonly endContractJson = endContract
@@ -101,10 +92,7 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "ActivityLog_mediaType_check_37ab4091",
-            sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
+          checkExpression("ActivityLog_mediaType_check_37ab4091", sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`),
           checkExpression(
             "ActivityLog_type_check_7bbc5915",
             sql`"type" IN ('LIST_ITEM_ADDED', 'LIST_STATUS_UPDATED', 'LIST_PROGRESS_UPDATED', 'LIST_SCORE_UPDATED', 'LIST_COMPLETED', 'LIST_REWATCH_STARTED', 'LIST_ITEM_REMOVED', 'REVIEW_POSTED', 'REVIEW_VOTED', 'RECOMMENDATION_POSTED', 'WATCHLIST_CREATED', 'CUSTOM_LIST_CREATED', 'FAVORITE_ADDED', 'FAVORITE_REMOVED', 'FRIEND_ADDED', 'STATUS_POST', 'USER_MILESTONE')`
@@ -284,26 +272,14 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Anime_format_check_7072b97a",
-            sql`"format" IN ('TV', 'TV_SHORT', 'MOVIE', 'SPECIAL', 'OVA', 'ONA', 'MUSIC', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "Anime_seasonSeason_check_e97d8350",
-            sql`"seasonSeason" IN ('WINTER', 'SPRING', 'SUMMER', 'FALL', 'UNKNOWN')`
-          ),
+          checkExpression("Anime_format_check_7072b97a", sql`"format" IN ('TV', 'TV_SHORT', 'MOVIE', 'SPECIAL', 'OVA', 'ONA', 'MUSIC', 'UNKNOWN')`),
+          checkExpression("Anime_seasonSeason_check_e97d8350", sql`"seasonSeason" IN ('WINTER', 'SPRING', 'SUMMER', 'FALL', 'UNKNOWN')`),
           checkExpression(
             "Anime_source_check_e8f1402f",
             sql`"source" IN ('ORIGINAL', 'MANGA', 'LIGHT_NOVEL', 'VISUAL_NOVEL', 'VIDEO_GAME', 'OTHER', 'NOVEL', 'DOUJINSHI', 'ANIME', 'WEB_NOVEL', 'LIVE_ACTION', 'GAME', 'COMIC', 'MULTIMEDIA_PROJECT', 'PICTURE_BOOK', 'UNKNOWN')`
           ),
-          checkExpression(
-            "Anime_status_check_645a4e8b",
-            sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "Anime_synonyms_elem_not_null_1b00b9ae",
-            sql`array_position("synonyms", NULL) IS NULL`
-          ),
+          checkExpression("Anime_status_check_645a4e8b", sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`),
+          checkExpression("Anime_synonyms_elem_not_null_1b00b9ae", sql`array_position("synonyms", NULL) IS NULL`),
         ],
       }),
       this.createTable({
@@ -407,13 +383,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/timestamptz-date@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "AnimeEpisode_type_check_b526420c",
-            sql`"type" IN ('REGULAR', 'SPECIAL', 'OVA', 'ONA', 'MOVIE', 'OTHER')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("AnimeEpisode_type_check_b526420c", sql`"type" IN ('REGULAR', 'SPECIAL', 'OVA', 'ONA', 'MOVIE', 'OTHER')`)],
       }),
       this.createTable({
         schema: "public",
@@ -473,13 +443,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "AnimeList_status_check_eb83cefb",
-            sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("AnimeList_status_check_eb83cefb", sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`)],
       }),
       this.createTable({
         schema: "public",
@@ -721,26 +685,11 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Book_authors_elem_not_null_2033f92a",
-            sql`array_position("authors", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Book_publishers_elem_not_null_9efe1e7e",
-            sql`array_position("publishers", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Book_status_check_645a4e8b",
-            sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "Book_subjects_elem_not_null_ce05f898",
-            sql`array_position("subjects", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Book_synonyms_elem_not_null_1b00b9ae",
-            sql`array_position("synonyms", NULL) IS NULL`
-          ),
+          checkExpression("Book_authors_elem_not_null_2033f92a", sql`array_position("authors", NULL) IS NULL`),
+          checkExpression("Book_publishers_elem_not_null_9efe1e7e", sql`array_position("publishers", NULL) IS NULL`),
+          checkExpression("Book_status_check_645a4e8b", sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`),
+          checkExpression("Book_subjects_elem_not_null_ce05f898", sql`array_position("subjects", NULL) IS NULL`),
+          checkExpression("Book_synonyms_elem_not_null_1b00b9ae", sql`array_position("synonyms", NULL) IS NULL`),
         ],
       }),
       this.createTable({
@@ -811,13 +760,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "BookList_status_check_eb83cefb",
-            sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("BookList_status_check_eb83cefb", sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`)],
       }),
       this.createTable({
         schema: "public",
@@ -975,14 +918,8 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Character_nameAlternativeSpoiler_elem_not_null_0334f96b",
-            sql`array_position("nameAlternativeSpoiler", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Character_nameAlternative_elem_not_null_6901947b",
-            sql`array_position("nameAlternative", NULL) IS NULL`
-          ),
+          checkExpression("Character_nameAlternativeSpoiler_elem_not_null_0334f96b", sql`array_position("nameAlternativeSpoiler", NULL) IS NULL`),
+          checkExpression("Character_nameAlternative_elem_not_null_6901947b", sql`array_position("nameAlternative", NULL) IS NULL`),
         ],
       }),
       this.createTable({
@@ -1039,18 +976,12 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Connection_authType_check_7bdccea0",
-            sql`"authType" IN ('OAUTH2', 'API_KEY', 'CREDENTIALS', 'OPENID')`
-          ),
+          checkExpression("Connection_authType_check_7bdccea0", sql`"authType" IN ('OAUTH2', 'API_KEY', 'CREDENTIALS', 'OPENID')`),
           checkExpression(
             "Connection_provider_check_537f4a65",
             sql`"provider" IN ('ANILIST', 'MAL', 'SIMKL', 'BANGUMI', 'STEAM', 'RIOT_GAMES', 'RADARR', 'SONARR', 'READARR', 'LIDARR', 'JELLYFIN', 'PLEX', 'DEEZER', 'LASTFM', 'CUSTOM', 'IRIS', 'HIKKA', 'MANGAUPDATES', 'MANGABAKA', 'TRAKT')`
           ),
-          checkExpression(
-            "Connection_status_check_597f2d5b",
-            sql`"status" IN ('CONNECTED', 'EXPIRED', 'REVOKED', 'ERROR', 'DISCONNECTED')`
-          ),
+          checkExpression("Connection_status_check_597f2d5b", sql`"status" IN ('CONNECTED', 'EXPIRED', 'REVOKED', 'ERROR', 'DISCONNECTED')`),
         ],
       }),
       this.createTable({
@@ -1138,13 +1069,7 @@ export default class M extends Migration<never, End> {
           col("otherId", "int4", { codecRef: { codecId: "pg/int4@1" } }),
           col("tvId", "int4", { codecRef: { codecId: "pg/int4@1" } }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "CustomListEntry_mediaType_check_37ab4091",
-            sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("CustomListEntry_mediaType_check_37ab4091", sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`)],
       }),
       this.createTable({
         schema: "public",
@@ -1172,13 +1097,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "Favorite_type_check_abd0e760",
-            sql`"type" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'CHARACTER', 'PERSON', 'STUDIO', 'USER', 'OTHER')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("Favorite_type_check_abd0e760", sql`"type" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'CHARACTER', 'PERSON', 'STUDIO', 'USER', 'OTHER')`)],
       }),
       this.createTable({
         schema: "public",
@@ -1248,13 +1167,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/timestamptz-date@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "FriendRequest_status_check_2151ad70",
-            sql`"status" IN ('PENDING', 'ACCEPTED', 'DECLINED', 'BLOCKED')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("FriendRequest_status_check_2151ad70", sql`"status" IN ('PENDING', 'ACCEPTED', 'DECLINED', 'BLOCKED')`)],
       }),
       this.createTable({
         schema: "public",
@@ -1411,38 +1324,14 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Game_developers_elem_not_null_1e5704c0",
-            sql`array_position("developers", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Game_gameModes_elem_not_null_3bf04981",
-            sql`array_position("gameModes", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Game_languages_elem_not_null_d4aa0a00",
-            sql`array_position("languages", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Game_platforms_elem_not_null_53a1bdb5",
-            sql`array_position("platforms", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Game_playerPerspectives_elem_not_null_56fa4c4a",
-            sql`array_position("playerPerspectives", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Game_publishers_elem_not_null_9efe1e7e",
-            sql`array_position("publishers", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Game_status_check_645a4e8b",
-            sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "Game_synonyms_elem_not_null_1b00b9ae",
-            sql`array_position("synonyms", NULL) IS NULL`
-          ),
+          checkExpression("Game_developers_elem_not_null_1e5704c0", sql`array_position("developers", NULL) IS NULL`),
+          checkExpression("Game_gameModes_elem_not_null_3bf04981", sql`array_position("gameModes", NULL) IS NULL`),
+          checkExpression("Game_languages_elem_not_null_d4aa0a00", sql`array_position("languages", NULL) IS NULL`),
+          checkExpression("Game_platforms_elem_not_null_53a1bdb5", sql`array_position("platforms", NULL) IS NULL`),
+          checkExpression("Game_playerPerspectives_elem_not_null_56fa4c4a", sql`array_position("playerPerspectives", NULL) IS NULL`),
+          checkExpression("Game_publishers_elem_not_null_9efe1e7e", sql`array_position("publishers", NULL) IS NULL`),
+          checkExpression("Game_status_check_645a4e8b", sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`),
+          checkExpression("Game_synonyms_elem_not_null_1b00b9ae", sql`array_position("synonyms", NULL) IS NULL`),
         ],
       }),
       this.createTable({
@@ -1503,13 +1392,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "GameList_status_check_eb83cefb",
-            sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("GameList_status_check_eb83cefb", sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`)],
       }),
       this.createTable({
         schema: "public",
@@ -1705,13 +1588,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "ListExportShare_mediaTypes_elem_not_null_4fba9b4b",
-            sql`array_position("mediaTypes", NULL) IS NULL`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("ListExportShare_mediaTypes_elem_not_null_4fba9b4b", sql`array_position("mediaTypes", NULL) IS NULL`)],
       }),
       this.createTable({
         schema: "public",
@@ -1830,22 +1707,13 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Manga_format_check_56f7875a",
-            sql`"format" IN ('MANGA', 'NOVEL', 'LIGHT_NOVEL', 'ONE_SHOT', 'MANHWA', 'MANHUA', 'UNKNOWN')`
-          ),
+          checkExpression("Manga_format_check_56f7875a", sql`"format" IN ('MANGA', 'NOVEL', 'LIGHT_NOVEL', 'ONE_SHOT', 'MANHWA', 'MANHUA', 'UNKNOWN')`),
           checkExpression(
             "Manga_source_check_e8f1402f",
             sql`"source" IN ('ORIGINAL', 'MANGA', 'LIGHT_NOVEL', 'VISUAL_NOVEL', 'VIDEO_GAME', 'OTHER', 'NOVEL', 'DOUJINSHI', 'ANIME', 'WEB_NOVEL', 'LIVE_ACTION', 'GAME', 'COMIC', 'MULTIMEDIA_PROJECT', 'PICTURE_BOOK', 'UNKNOWN')`
           ),
-          checkExpression(
-            "Manga_status_check_645a4e8b",
-            sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "Manga_synonyms_elem_not_null_1b00b9ae",
-            sql`array_position("synonyms", NULL) IS NULL`
-          ),
+          checkExpression("Manga_status_check_645a4e8b", sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`),
+          checkExpression("Manga_synonyms_elem_not_null_1b00b9ae", sql`array_position("synonyms", NULL) IS NULL`),
         ],
       }),
       this.createTable({
@@ -1911,13 +1779,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/int4@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "MangaList_status_check_eb83cefb",
-            sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("MangaList_status_check_eb83cefb", sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`)],
       }),
       this.createTable({
         schema: "public",
@@ -2010,14 +1872,8 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "MediaCharacter_mediaType_check_37ab4091",
-            sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "MediaCharacter_role_check_0b01f89a",
-            sql`"role" IN ('MAIN', 'SUPPORTING', 'BACKGROUND')`
-          ),
+          checkExpression("MediaCharacter_mediaType_check_37ab4091", sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`),
+          checkExpression("MediaCharacter_role_check_0b01f89a", sql`"role" IN ('MAIN', 'SUPPORTING', 'BACKGROUND')`),
         ],
       }),
       this.createTable({
@@ -2076,14 +1932,8 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "MediaRecommendation_sourceType_check_465c0510",
-            sql`"sourceType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "MediaRecommendation_targetType_check_45a45c57",
-            sql`"targetType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
+          checkExpression("MediaRecommendation_sourceType_check_465c0510", sql`"sourceType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`),
+          checkExpression("MediaRecommendation_targetType_check_45a45c57", sql`"targetType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`),
         ],
       }),
       this.createTable({
@@ -2116,13 +1966,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "MediaRecommendationVote_voteType_check_a85dbebc",
-            sql`"voteType" IN ('UPVOTE', 'DOWNVOTE')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("MediaRecommendationVote_voteType_check_a85dbebc", sql`"voteType" IN ('UPVOTE', 'DOWNVOTE')`)],
       }),
       this.createTable({
         schema: "public",
@@ -2155,18 +1999,9 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "MediaRelation_sourceType_check_465c0510",
-            sql`"sourceType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "MediaRelation_targetType_check_45a45c57",
-            sql`"targetType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "MediaRelation_type_check_dc9d2037",
-            sql`"type" IN ('PREQUEL', 'SEQUEL', 'ADAPTATION', 'SIDE_STORY', 'SPIN_OFF', 'SUMMARY', 'ALTERNATIVE', 'CHARACTER', 'OTHER', 'UNKNOWN')`
-          ),
+          checkExpression("MediaRelation_sourceType_check_465c0510", sql`"sourceType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`),
+          checkExpression("MediaRelation_targetType_check_45a45c57", sql`"targetType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`),
+          checkExpression("MediaRelation_type_check_dc9d2037", sql`"type" IN ('PREQUEL', 'SEQUEL', 'ADAPTATION', 'SIDE_STORY', 'SPIN_OFF', 'SUMMARY', 'ALTERNATIVE', 'CHARACTER', 'OTHER', 'UNKNOWN')`),
         ],
       }),
       this.createTable({
@@ -2205,10 +2040,7 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "MediaStaff_mediaType_check_37ab4091",
-            sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
+          checkExpression("MediaStaff_mediaType_check_37ab4091", sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`),
           checkExpression(
             "MediaStaff_role_check_2993ba42",
             sql`"role" IN ('DIRECTOR', 'EPISODE_DIRECTOR', 'CHIEF_ANIMATION_DIRECTOR', 'CHARACTER_DESIGN', 'ART_DIRECTOR', 'COMPOSER', 'SOUND_DIRECTOR', 'ORIGINAL_CREATOR', 'SCRIPT', 'KEY_ANIMATION', 'COLOR_DESIGN', 'PRODUCER', 'EXECUTIVE_PRODUCER', 'AUTHOR', 'ILLUSTRATOR', 'CAST', 'ARTIST', 'FEATURED_ARTIST', 'LYRICIST', 'ARRANGER', 'OTHER')`
@@ -2247,13 +2079,7 @@ export default class M extends Migration<never, End> {
           }),
           col("tvId", "int4", { codecRef: { codecId: "pg/int4@1" } }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "MediaStudio_mediaType_check_37ab4091",
-            sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("MediaStudio_mediaType_check_37ab4091", sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`)],
       }),
       this.createTable({
         schema: "public",
@@ -2357,14 +2183,8 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Movie_status_check_645a4e8b",
-            sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "Movie_synonyms_elem_not_null_1b00b9ae",
-            sql`array_position("synonyms", NULL) IS NULL`
-          ),
+          checkExpression("Movie_status_check_645a4e8b", sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`),
+          checkExpression("Movie_synonyms_elem_not_null_1b00b9ae", sql`array_position("synonyms", NULL) IS NULL`),
         ],
       }),
       this.createTable({
@@ -2420,13 +2240,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "MovieList_status_check_eb83cefb",
-            sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("MovieList_status_check_eb83cefb", sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`)],
       }),
       this.createTable({
         schema: "public",
@@ -2608,18 +2422,9 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Music_availableCountries_elem_not_null_83b62632",
-            sql`array_position("availableCountries", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Music_status_check_645a4e8b",
-            sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "Music_type_check_010ccd74",
-            sql`"type" IN ('TRACK', 'ALBUM')`
-          ),
+          checkExpression("Music_availableCountries_elem_not_null_83b62632", sql`array_position("availableCountries", NULL) IS NULL`),
+          checkExpression("Music_status_check_645a4e8b", sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`),
+          checkExpression("Music_type_check_010ccd74", sql`"type" IN ('TRACK', 'ALBUM')`),
         ],
       }),
       this.createTable({
@@ -2672,13 +2477,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "MusicList_status_check_eb83cefb",
-            sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("MusicList_status_check_eb83cefb", sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`)],
       }),
       this.createTable({
         schema: "public",
@@ -2800,18 +2599,9 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Notification_actionStatus_check_75c536f9",
-            sql`"actionStatus" IN ('PENDING', 'CONFIRMED', 'REJECTED', 'SUBMITTED', 'EXPIRED')`
-          ),
-          checkExpression(
-            "Notification_priority_check_72dbae57",
-            sql`"priority" IN ('LOW', 'NORMAL', 'HIGH', 'URGENT')`
-          ),
-          checkExpression(
-            "Notification_type_check_f1d595c4",
-            sql`"type" IN ('INFO', 'ACTION_CONFIRM', 'ACTION_INPUT', 'ACTION_SELECT')`
-          ),
+          checkExpression("Notification_actionStatus_check_75c536f9", sql`"actionStatus" IN ('PENDING', 'CONFIRMED', 'REJECTED', 'SUBMITTED', 'EXPIRED')`),
+          checkExpression("Notification_priority_check_72dbae57", sql`"priority" IN ('LOW', 'NORMAL', 'HIGH', 'URGENT')`),
+          checkExpression("Notification_type_check_f1d595c4", sql`"type" IN ('INFO', 'ACTION_CONFIRM', 'ACTION_INPUT', 'ACTION_SELECT')`),
         ],
       }),
       this.createTable({
@@ -2851,13 +2641,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "OAuthAccessToken_scopes_elem_not_null_de6fcc8e",
-            sql`array_position("scopes", NULL) IS NULL`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("OAuthAccessToken_scopes_elem_not_null_de6fcc8e", sql`array_position("scopes", NULL) IS NULL`)],
       }),
       this.createTable({
         schema: "public",
@@ -2904,13 +2688,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "OAuthAuthorizationCode_scopes_elem_not_null_de6fcc8e",
-            sql`array_position("scopes", NULL) IS NULL`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("OAuthAuthorizationCode_scopes_elem_not_null_de6fcc8e", sql`array_position("scopes", NULL) IS NULL`)],
       }),
       this.createTable({
         schema: "public",
@@ -2967,14 +2745,8 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "OAuthClient_allowedScopes_elem_not_null_161e9a52",
-            sql`array_position("allowedScopes", NULL) IS NULL`
-          ),
-          checkExpression(
-            "OAuthClient_redirectUris_elem_not_null_57e7d982",
-            sql`array_position("redirectUris", NULL) IS NULL`
-          ),
+          checkExpression("OAuthClient_allowedScopes_elem_not_null_161e9a52", sql`array_position("allowedScopes", NULL) IS NULL`),
+          checkExpression("OAuthClient_redirectUris_elem_not_null_57e7d982", sql`array_position("redirectUris", NULL) IS NULL`),
         ],
       }),
       this.createTable({
@@ -3007,13 +2779,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "OAuthConsent_scopes_elem_not_null_de6fcc8e",
-            sql`array_position("scopes", NULL) IS NULL`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("OAuthConsent_scopes_elem_not_null_de6fcc8e", sql`array_position("scopes", NULL) IS NULL`)],
       }),
       this.createTable({
         schema: "public",
@@ -3052,13 +2818,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "OAuthRefreshToken_scopes_elem_not_null_de6fcc8e",
-            sql`array_position("scopes", NULL) IS NULL`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("OAuthRefreshToken_scopes_elem_not_null_de6fcc8e", sql`array_position("scopes", NULL) IS NULL`)],
       }),
       this.createTable({
         schema: "public",
@@ -3189,13 +2949,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "OtherList_status_check_eb83cefb",
-            sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("OtherList_status_check_eb83cefb", sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`)],
       }),
       this.createTable({
         schema: "public",
@@ -3247,14 +3001,8 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "PassCipher_reprompt_check_3e3cbaa3",
-            sql`"reprompt" IN ('NONE', 'REQUIRE_MASTER_PASSWORD')`
-          ),
-          checkExpression(
-            "PassCipher_type_check_48108769",
-            sql`"type" IN ('LOGIN', 'SSH_KEY')`
-          ),
+          checkExpression("PassCipher_reprompt_check_3e3cbaa3", sql`"reprompt" IN ('NONE', 'REQUIRE_MASTER_PASSWORD')`),
+          checkExpression("PassCipher_type_check_48108769", sql`"type" IN ('LOGIN', 'SSH_KEY')`),
         ],
       }),
       this.createTable({
@@ -3288,13 +3036,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "Passkey_transports_elem_not_null_59ec2476",
-            sql`array_position("transports", NULL) IS NULL`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("Passkey_transports_elem_not_null_59ec2476", sql`array_position("transports", NULL) IS NULL`)],
       }),
       this.createTable({
         schema: "public",
@@ -3395,18 +3137,9 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Person_nameAlternative_elem_not_null_6901947b",
-            sql`array_position("nameAlternative", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Person_primaryOccupations_elem_not_null_4cbee081",
-            sql`array_position("primaryOccupations", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Person_yearsActive_elem_not_null_c2919d98",
-            sql`array_position("yearsActive", NULL) IS NULL`
-          ),
+          checkExpression("Person_nameAlternative_elem_not_null_6901947b", sql`array_position("nameAlternative", NULL) IS NULL`),
+          checkExpression("Person_primaryOccupations_elem_not_null_4cbee081", sql`array_position("primaryOccupations", NULL) IS NULL`),
+          checkExpression("Person_yearsActive_elem_not_null_c2919d98", sql`array_position("yearsActive", NULL) IS NULL`),
         ],
       }),
       this.createTable({
@@ -3445,14 +3178,8 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "ReviewVote_reviewType_check_b4279e38",
-            sql`"reviewType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "ReviewVote_voteType_check_a85dbebc",
-            sql`"voteType" IN ('UPVOTE', 'DOWNVOTE')`
-          ),
+          checkExpression("ReviewVote_reviewType_check_b4279e38", sql`"reviewType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`),
+          checkExpression("ReviewVote_voteType_check_a85dbebc", sql`"voteType" IN ('UPVOTE', 'DOWNVOTE')`),
         ],
       }),
       this.createTable({
@@ -3687,22 +3414,10 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "Tv_broadcastDays_elem_not_null_5dd622b6",
-            sql`array_position("broadcastDays", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Tv_networks_elem_not_null_a20a6562",
-            sql`array_position("networks", NULL) IS NULL`
-          ),
-          checkExpression(
-            "Tv_status_check_645a4e8b",
-            sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`
-          ),
-          checkExpression(
-            "Tv_synonyms_elem_not_null_1b00b9ae",
-            sql`array_position("synonyms", NULL) IS NULL`
-          ),
+          checkExpression("Tv_broadcastDays_elem_not_null_5dd622b6", sql`array_position("broadcastDays", NULL) IS NULL`),
+          checkExpression("Tv_networks_elem_not_null_a20a6562", sql`array_position("networks", NULL) IS NULL`),
+          checkExpression("Tv_status_check_645a4e8b", sql`"status" IN ('RELEASED', 'RELEASING', 'UPCOMING', 'CANCELLED', 'HIATUS', 'UNKNOWN')`),
+          checkExpression("Tv_synonyms_elem_not_null_1b00b9ae", sql`array_position("synonyms", NULL) IS NULL`),
         ],
       }),
       this.createTable({
@@ -3833,13 +3548,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/text@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "TvList_status_check_eb83cefb",
-            sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("TvList_status_check_eb83cefb", sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`)],
       }),
       this.createTable({
         schema: "public",
@@ -3994,13 +3703,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/timestamptz-date@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "TvSeasonProgress_status_check_eb83cefb",
-            sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("TvSeasonProgress_status_check_eb83cefb", sql`"status" IN ('IN_PROGRESS', 'ON_HOLD', 'DROPPED', 'COMPLETED', 'PLANNED')`)],
       }),
       this.createTable({
         schema: "public",
@@ -4098,18 +3801,9 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(["id"]),
-          checkExpression(
-            "User_backupCodes_elem_not_null_f106ce84",
-            sql`array_position("backupCodes", NULL) IS NULL`
-          ),
-          checkExpression(
-            "User_badges_elem_not_null_6fdc1213",
-            sql`array_position("badges", NULL) IS NULL`
-          ),
-          checkExpression(
-            "User_permissions_elem_not_null_318e2952",
-            sql`array_position("permissions", NULL) IS NULL`
-          ),
+          checkExpression("User_backupCodes_elem_not_null_f106ce84", sql`array_position("backupCodes", NULL) IS NULL`),
+          checkExpression("User_badges_elem_not_null_6fdc1213", sql`array_position("badges", NULL) IS NULL`),
+          checkExpression("User_permissions_elem_not_null_318e2952", sql`array_position("permissions", NULL) IS NULL`),
         ],
       }),
       this.createTable({
@@ -4245,13 +3939,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: "pg/json@1" },
           }),
         ],
-        constraints: [
-          primaryKey(["id"]),
-          checkExpression(
-            "UserStats_mediaType_check_37ab4091",
-            sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`
-          ),
-        ],
+        constraints: [primaryKey(["id"]), checkExpression("UserStats_mediaType_check_37ab4091", sql`"mediaType" IN ('ANIME', 'MANGA', 'MOVIE', 'TV', 'GAME', 'BOOK', 'MUSIC', 'MUSIC_ALBUM', 'MUSIC_TRACK', 'OTHER', 'UNKNOWN')`)],
       }),
       this.createTable({
         schema: "public",
@@ -4658,8 +4346,7 @@ export default class M extends Migration<never, End> {
       this.addUnique({
         schema: "public",
         table: "MediaRecommendation",
-        constraint:
-          "MediaRecommendation_userId_sourceType_sourceId_targetType_targe",
+        constraint: "MediaRecommendation_userId_sourceType_sourceId_targetType_targe",
         columns: ["userId", "sourceType", "sourceId", "targetType", "targetId"],
       }),
       this.addUnique({
@@ -4671,8 +4358,7 @@ export default class M extends Migration<never, End> {
       this.addUnique({
         schema: "public",
         table: "MediaRelation",
-        constraint:
-          "MediaRelation_sourceType_sourceId_targetType_targetId_type_key",
+        constraint: "MediaRelation_sourceType_sourceId_targetType_targetId_type_key",
         columns: ["sourceType", "sourceId", "targetType", "targetId", "type"],
       }),
       this.addUnique({

@@ -30,29 +30,13 @@ let mockUsers: MockUser[] = []
 function setupPrismaMock() {
   mockUsers = []
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findFirst = async ({ where, include: _include }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findFirst = async ({ where, include: _include }) => {
     return (
       mockUsers.find((u) => {
         if (where.OR) {
           return where.OR.some((condition) => {
-            if (
-              condition.email !== undefined &&
-              u.email.toLowerCase() === condition.email.toLowerCase()
-            )
-              return true
-            if (
-              condition.username !== undefined &&
-              u.username.toLowerCase() === condition.username.toLowerCase()
-            )
-              return true
+            if (condition.email !== undefined && u.email.toLowerCase() === condition.email.toLowerCase()) return true
+            if (condition.username !== undefined && u.username.toLowerCase() === condition.username.toLowerCase()) return true
             return false
           })
         }
@@ -61,48 +45,23 @@ function setupPrismaMock() {
     )
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findUnique = async ({ where }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findUnique = async ({ where }) => {
     return (
       mockUsers.find((u) => {
         if (where.id && u.id === where.id) return true
-        if (where.email && u.email.toLowerCase() === where.email.toLowerCase())
-          return true
+        if (where.email && u.email.toLowerCase() === where.email.toLowerCase()) return true
         return false
       }) ?? null
     )
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.findMany = async ({ where, select }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.findMany = async ({ where, select }) => {
     return mockUsers
       .filter((u) => {
         if (where.OR) {
           return where.OR.some((c) => {
-            if (
-              c.email !== undefined &&
-              u.email.toLowerCase() === c.email.toLowerCase()
-            )
-              return true
-            if (
-              c.username !== undefined &&
-              u.username.toLowerCase() === c.username.toLowerCase()
-            )
-              return true
+            if (c.email !== undefined && u.email.toLowerCase() === c.email.toLowerCase()) return true
+            if (c.username !== undefined && u.username.toLowerCase() === c.username.toLowerCase()) return true
             return false
           })
         }
@@ -110,33 +69,9 @@ function setupPrismaMock() {
       })
       .map((u) => {
         if (select) {
-          const res: Record<
-            string,
-            | string
-            | number
-            | boolean
-            | Date
-            | string[]
-            | number[]
-            | object
-            | null
-            | undefined
-          > = {}
+          const res: Record<string, string | number | boolean | Date | string[] | number[] | object | null | undefined> = {}
           for (const key of Object.keys(select)) {
-            res[key] = (
-              u as unknown as Record<
-                string,
-                | string
-                | number
-                | boolean
-                | Date
-                | string[]
-                | number[]
-                | object
-                | null
-                | undefined
-              >
-            )[key]
+            res[key] = (u as unknown as Record<string, string | number | boolean | Date | string[] | number[] | object | null | undefined>)[key]
           }
           return res
         }
@@ -144,27 +79,11 @@ function setupPrismaMock() {
       })
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.count = async () => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.count = async () => {
     return mockUsers.length
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.create = async ({ data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.create = async ({ data }) => {
     const newUser: MockUser = {
       id: `usr_${Math.random().toString(36).slice(2, 10)}`,
       username: data.username,
@@ -183,15 +102,7 @@ function setupPrismaMock() {
     return newUser
   }
 
-  ;(
-    prisma as unknown as Record<
-      string,
-      Record<
-        string,
-        (...args: never[]) => Promise<object | null | number> | object | void
-      >
-    >
-  ).user!.update = async ({ where, data }) => {
+  ;(prisma as unknown as Record<string, Record<string, (...args: never[]) => Promise<object | null | number> | object | void>>).user!.update = async ({ where, data }) => {
     const user = mockUsers.find((u) => u.id === where.id)
     if (!user) throw new Error("User not found in mock")
     Object.assign(user, data)
@@ -570,9 +481,7 @@ describe("Comprehensive Eleuthia Auth Test Suite", () => {
       expect(data.user).toBeNull()
 
       // Check ticket was cached in cache
-      const cached = await cache.get<{ userId: string }>(
-        `auth:mfa-ticket:${data.mfaTicket}`
-      )
+      const cached = await cache.get<{ userId: string }>(`auth:mfa-ticket:${data.mfaTicket}`)
       expect(cached?.userId).toBe(user.id)
     })
   })

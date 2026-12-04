@@ -2,11 +2,7 @@ import { ELEUTHIA_LIMITS } from "../constants"
 import { prisma, countOf, toDate } from "@NamelessLiberty/db"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
 import { BaseService } from "../../../core/base/base.serv"
-import {
-  NotFound,
-  BadRequest,
-  Forbidden,
-} from "../../../core/errors/http-errors"
+import { NotFound, BadRequest, Forbidden } from "../../../core/errors/http-errors"
 
 export class EleuthiaBookmarksServ extends BaseService {
   /**
@@ -55,13 +51,7 @@ export class EleuthiaBookmarksServ extends BaseService {
     }
   ) {
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
     let bmQuery = prisma.orm.public.Bookmark.where({ userId })
@@ -86,13 +76,7 @@ export class EleuthiaBookmarksServ extends BaseService {
     const totalPages = Math.max(1, Math.ceil(total / limit))
     const hasMore = page < totalPages
 
-    const groups = Array.from(
-      new Set(
-        rawBookmarks
-          .map((b) => b.group?.trim())
-          .filter((g): g is string => Boolean(g && g.length > 0))
-      )
-    )
+    const groups = Array.from(new Set(rawBookmarks.map((b) => b.group?.trim()).filter((g): g is string => Boolean(g && g.length > 0))))
 
     return {
       success: true,
@@ -225,9 +209,7 @@ export class EleuthiaBookmarksServ extends BaseService {
     }
 
     const isOwner = bookmark.userId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(
-      IRISFlags.ADMINISTRATOR
-    )
+    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
 
     if (!isOwner && !isAdmin) {
       throw new Forbidden("You do not have permission to update this bookmark")
@@ -290,10 +272,7 @@ export class EleuthiaBookmarksServ extends BaseService {
   /**
    * Delete a bookmark strictly by bookmark ID.
    */
-  public static async deleteBookmark(
-    user: { id: string; permissions: number[] },
-    bookmarkId: string
-  ) {
+  public static async deleteBookmark(user: { id: string; permissions: number[] }, bookmarkId: string) {
     const bookmark = await prisma.orm.public.Bookmark.where({
       id: bookmarkId.trim(),
     }).first()
@@ -303,9 +282,7 @@ export class EleuthiaBookmarksServ extends BaseService {
     }
 
     const isOwner = bookmark.userId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(
-      IRISFlags.ADMINISTRATOR
-    )
+    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
 
     if (!isOwner && !isAdmin) {
       throw new Forbidden("You do not have permission to delete this bookmark")

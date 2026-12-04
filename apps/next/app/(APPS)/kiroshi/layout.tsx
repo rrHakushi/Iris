@@ -40,12 +40,7 @@ export default function SearchLayout({
 }>) {
   return (
     <div className="flex h-svh w-full overflow-hidden">
-      <link
-        rel="search"
-        type="application/opensearchdescription+xml"
-        title="Kiroshi"
-        href="/opensearch.xml"
-      />
+      <link rel="search" type="application/opensearchdescription+xml" title="Kiroshi" href="/opensearch.xml" />
       <IrisSearchNavProvider>{children}</IrisSearchNavProvider>
     </div>
   )

@@ -74,6 +74,7 @@ export const TIME = {
 export const CACHE_TTL = {
   DEFAULT_SECONDS: 300,
   SESSION_USER_SECONDS: 30,
+  SESSION_APIKEY_SECONDS: 300,
   PEER_ALIVE_SECONDS: 45,
   ONE_MINUTE_SECONDS: 60,
   FIVE_MINUTES_SECONDS: 300,
@@ -141,4 +142,30 @@ export const CRYPTO = {
   BACKUP_CODE_BYTES: 16,
   BACKUP_CODE_GROUP_SIZE: 4,
   CIPHER_V2_PARTS: 3,
+} as const
+
+export const IS_TEST = Bun.env.BUN_ENV === "test"
+export const IS_PROD = Bun.env.BUN_ENV === "production"
+
+export const API_URLS = {
+  elysia: Bun.env.ELYSIA_URL,
+  next: Bun.env.NEXT_PUBLIC_URL,
+  rustFs: Bun.env.RUSTFS_URL,
+  searXng: Bun.env.SEARXNG_URL,
+  anilistGraphql: "https://graphql.anilist.co",
+  anilistOAuthToken: "https://anilist.co/api/v2/oauth/token",
+  fribbAnimeLists: "https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json",
+  bangumiData: "https://raw.githubusercontent.com/bangumi-data/bangumi-data/master/dist/data.json",
+  mangaUpdates: "https://api.mangaupdates.com/v1/series/search",
+  kitsuManga: "https://kitsu.app/api/edge/manga",
+  bangumiSearch: "https://api.bgm.tv/v0/search/subjects",
+  deezer: "https://api.deezer.com",
+  googleBooks: "https://www.googleapis.com/books/v1/volumes",
+  igdb: "https://api.igdb.com/v4",
+  igdbImages: "https://images.igdb.com/igdb/image/upload",
+  twitchOAuthToken: "https://id.twitch.tv/oauth2/token",
+  tvdb: "https://api4.thetvdb.com/v4",
+  tvdbArtworks: "https://artworks.thetvdb.com",
+  jikan: "https://api.jikan.moe/v4",
+  lastFm: "https://ws.audioscrobbler.com/2.0/",
 } as const

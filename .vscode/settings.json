@@ -4,5 +4,6 @@
   "jellyfinWebDir": "${workspaceFolder}/plugins/JellyBorealis/.jellyfin/web",
   "jellyfinDevDataDir": "${workspaceFolder}/plugins/JellyBorealis/.jellyfin/data",
   "jellyfinSystemDataDir": "${env:HOME}/.local/share/jellyfin",
-  "pluginName": "JellyBorealis"
+  "pluginName": "JellyBorealis",
+  "editor.showUnused": true
 }

@@ -1,10 +1,4 @@
-import {
-  Client,
-  Collection,
-  GatewayIntentBits,
-  Partials,
-  Events,
-} from "discord.js"
+import { Client, Collection, GatewayIntentBits, Partials, Events } from "discord.js"
 import { prisma } from "@NamelessLiberty/db"
 import { Command } from "../structures/Command"
 import { SubCommand } from "../structures/SubCommand"
@@ -48,18 +42,10 @@ export class LynxClient extends Client {
         GatewayIntentBits.DirectMessageTyping,
         GatewayIntentBits.GuildPresences,
       ],
-      partials: [
-        Partials.Channel,
-        Partials.Message,
-        Partials.GuildMember,
-        Partials.Reaction,
-        Partials.User,
-      ],
+      partials: [Partials.Channel, Partials.Message, Partials.GuildMember, Partials.Reaction, Partials.User],
     })
 
-    this.mode = process.argv.slice(2).includes("--dev")
-      ? "development"
-      : "production"
+    this.mode = process.argv.slice(2).includes("--dev") ? "development" : "production"
 
     this.commands = new Collection()
     this.subCommands = new Collection()
@@ -85,9 +71,7 @@ export class LynxClient extends Client {
   public async start() {
     await this.login()
 
-    await new Promise<void>((resolve) =>
-      this.once(Events.ClientReady, () => resolve())
-    )
+    await new Promise<void>((resolve) => this.once(Events.ClientReady, () => resolve()))
 
     await this.commandHandler.loadCommands()
     await this.cronHandler.runCrons()

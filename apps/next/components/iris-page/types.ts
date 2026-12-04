@@ -9,15 +9,7 @@ export interface IrisSlot {
 /**
  * Supported values for component props in the JSON schema.
  */
-export type IrisPropValue =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | IrisSlot
-  | IrisPropValue[]
-  | { [key: string]: IrisPropValue }
+export type IrisPropValue = string | number | boolean | null | undefined | IrisSlot | IrisPropValue[] | { [key: string]: IrisPropValue }
 
 export type IrisChild = IrisNode | string | number
 

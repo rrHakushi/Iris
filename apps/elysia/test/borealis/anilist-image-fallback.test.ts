@@ -5,53 +5,35 @@ import { anilistProvider } from "../../src/apps/borealis/providers"
 describe("AniList Image Resolution & Fallback Policy", () => {
   describe("Resolution Priority Rules", () => {
     // Helper replicating the standardized media cover fallback logic across the codebase
-    function resolveMediaCover(coverImage?: {
-      extraLarge?: string
-      large?: string
-      medium?: string
-    }): string | null {
-      return (
-        coverImage?.extraLarge ||
-        coverImage?.large ||
-        coverImage?.medium ||
-        null
-      )
+    function resolveMediaCover(coverImage?: { extraLarge?: string; large?: string; medium?: string }): string | null {
+      return coverImage?.extraLarge || coverImage?.large || coverImage?.medium || null
     }
 
     // Helper replicating the standardized character/staff/avatar image fallback logic
-    function resolvePersonImage(image?: {
-      large?: string
-      medium?: string
-    }): string | null {
+    function resolvePersonImage(image?: { large?: string; medium?: string }): string | null {
       return image?.large || image?.medium || null
     }
 
     it("prefers extraLarge cover image when extraLarge, large, and medium are all present", () => {
       const cover = {
-        extraLarge:
-          "https://s4.anilist.co/file/anilistcdn/media/anime/cover/extralarge/bx1-large.jpg",
-        large:
-          "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-large.jpg",
-        medium:
-          "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1-medium.jpg",
+        extraLarge: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/extralarge/bx1-large.jpg",
+        large: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-large.jpg",
+        medium: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1-medium.jpg",
       }
       expect(resolveMediaCover(cover)).toBe(cover.extraLarge)
     })
 
     it("prefers large cover image when extraLarge is missing but medium is present", () => {
       const cover = {
-        large:
-          "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx2-large.jpg",
-        medium:
-          "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2-medium.jpg",
+        large: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx2-large.jpg",
+        medium: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2-medium.jpg",
       }
       expect(resolveMediaCover(cover)).toBe(cover.large)
     })
 
     it("falls back to medium cover image only when both extraLarge and large are missing", () => {
       const cover = {
-        medium:
-          "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx3-medium.jpg",
+        medium: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx3-medium.jpg",
       }
       expect(resolveMediaCover(cover)).toBe(cover.medium)
     })
@@ -63,18 +45,15 @@ describe("AniList Image Resolution & Fallback Policy", () => {
 
     it("prefers large character/staff image over medium", () => {
       const personImg = {
-        large:
-          "https://s4.anilist.co/file/anilistcdn/character/large/b40-large.jpg",
-        medium:
-          "https://s4.anilist.co/file/anilistcdn/character/medium/b40-medium.jpg",
+        large: "https://s4.anilist.co/file/anilistcdn/character/large/b40-large.jpg",
+        medium: "https://s4.anilist.co/file/anilistcdn/character/medium/b40-medium.jpg",
       }
       expect(resolvePersonImage(personImg)).toBe(personImg.large)
     })
 
     it("falls back to medium character/staff image when large is missing", () => {
       const personImg = {
-        medium:
-          "https://s4.anilist.co/file/anilistcdn/character/medium/b41-medium.jpg",
+        medium: "https://s4.anilist.co/file/anilistcdn/character/medium/b41-medium.jpg",
       }
       expect(resolvePersonImage(personImg)).toBe(personImg.medium)
     })
@@ -110,9 +89,7 @@ describe("AniList Image Resolution & Fallback Policy", () => {
       }
 
       const profile = await adapter.getProfile({ accessToken: "mock-token" })
-      expect(profile.avatarUrl).toBe(
-        "https://s4.anilist.co/avatar/large/u12345.jpg"
-      )
+      expect(profile.avatarUrl).toBe("https://s4.anilist.co/avatar/large/u12345.jpg")
       expect(executedQuery).toContain("avatar")
     })
 
@@ -135,9 +112,7 @@ describe("AniList Image Resolution & Fallback Policy", () => {
       })
 
       const profile = await adapter.getProfile({ accessToken: "mock-token" })
-      expect(profile.avatarUrl).toBe(
-        "https://s4.anilist.co/avatar/medium/u12345.jpg"
-      )
+      expect(profile.avatarUrl).toBe("https://s4.anilist.co/avatar/medium/u12345.jpg")
     })
 
     it("requests extraLarge and large coverImage in searchMedia GraphQL query", async () => {
@@ -172,9 +147,7 @@ describe("AniList Image Resolution & Fallback Policy", () => {
       expect(executedQuery).toContain("extraLarge")
       expect(executedQuery).toContain("large")
       expect(executedQuery).toContain("medium")
-      expect(results[0]?.coverImage?.extraLarge).toBe(
-        "https://s4.anilist.co/cover/extralarge/1.jpg"
-      )
+      expect(results[0]?.coverImage?.extraLarge).toBe("https://s4.anilist.co/cover/extralarge/1.jpg")
     })
   })
 
@@ -208,9 +181,7 @@ describe("AniList Image Resolution & Fallback Policy", () => {
       expect(executedQuery).toContain("extraLarge")
       expect(executedQuery).toContain("large")
       expect(executedQuery).toContain("medium")
-      expect(results[0]?.coverImage?.extraLarge).toBe(
-        "https://example.com/xl.jpg"
-      )
+      expect(results[0]?.coverImage?.extraLarge).toBe("https://example.com/xl.jpg")
     })
 
     it("requests extraLarge & large images in searchManga query", async () => {
@@ -242,9 +213,7 @@ describe("AniList Image Resolution & Fallback Policy", () => {
       expect(executedQuery).toContain("extraLarge")
       expect(executedQuery).toContain("large")
       expect(executedQuery).toContain("medium")
-      expect(results[0]?.coverImage?.extraLarge).toBe(
-        "https://example.com/manga-xl.jpg"
-      )
+      expect(results[0]?.coverImage?.extraLarge).toBe("https://example.com/manga-xl.jpg")
     })
   })
 })

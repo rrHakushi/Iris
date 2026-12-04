@@ -1,21 +1,7 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ChatInputCommandInteraction,
-  ComponentType,
-  EmbedBuilder,
-  MessageFlags,
-} from "discord.js"
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChatInputCommandInteraction, ComponentType, EmbedBuilder, MessageFlags } from "discord.js"
 import { SubCommand } from "../../structures/SubCommand"
 import { client } from "../../index"
-import {
-  fetchElysiaJson,
-  getWebBaseUrl,
-  isValidHttpUrl,
-  resolveEleuthiaTarget,
-  truncateText,
-} from "../../utils/eleuthia"
+import { fetchElysiaJson, getWebBaseUrl, isValidHttpUrl, resolveEleuthiaTarget, truncateText } from "../../utils/eleuthia"
 
 interface ActivityEntry {
   id: string
@@ -82,17 +68,13 @@ View a user's recent Eleuthia activity feed (5 entries per page).
     })
   }
 
-  public async slashCommandExecute(
-    interaction: ChatInputCommandInteraction
-  ): Promise<void> {
+  public async slashCommandExecute(interaction: ChatInputCommandInteraction): Promise<void> {
     const target = await resolveEleuthiaTarget(interaction)
     if (!target) return
 
     await interaction.deferReply()
 
-    const data = await fetchElysiaJson<ActivityResponse>(
-      `/eleuthia/users/${encodeURIComponent(target.eleuthiaUserId)}/activity?page=1&limit=25`
-    )
+    const data = await fetchElysiaJson<ActivityResponse>(`/eleuthia/users/${encodeURIComponent(target.eleuthiaUserId)}/activity?page=1&limit=25`)
 
     if (!data) {
       const errorEmbed = new EmbedBuilder()
@@ -110,9 +92,7 @@ View a user's recent Eleuthia activity feed (5 entries per page).
 
     const activities = data.activities || []
     const webBase = getWebBaseUrl()
-    const activityUrl = webBase
-      ? `${webBase}/eleuthia/users/${target.eleuthiaUserId}?tab=activity`
-      : null
+    const activityUrl = webBase ? `${webBase}/eleuthia/users/${target.eleuthiaUserId}?tab=activity` : null
 
     if (activities.length === 0) {
       const emptyEmbed = new EmbedBuilder()
@@ -134,10 +114,7 @@ View a user's recent Eleuthia activity feed (5 entries per page).
     const pages: EmbedBuilder[] = []
 
     for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
-      const slice = activities.slice(
-        pageIdx * PAGE_SIZE,
-        (pageIdx + 1) * PAGE_SIZE
-      )
+      const slice = activities.slice(pageIdx * PAGE_SIZE, (pageIdx + 1) * PAGE_SIZE)
 
       const lines = slice.map((entry, i) => {
         const num = pageIdx * PAGE_SIZE + i + 1
@@ -207,10 +184,7 @@ View a user's recent Eleuthia activity feed (5 entries per page).
 
       if (i.customId === "eleuthia_activity_prev" && currentPage > 0) {
         currentPage--
-      } else if (
-        i.customId === "eleuthia_activity_next" &&
-        currentPage < pages.length - 1
-      ) {
+      } else if (i.customId === "eleuthia_activity_next" && currentPage < pages.length - 1) {
         currentPage++
       }
 
@@ -221,9 +195,7 @@ View a user's recent Eleuthia activity feed (5 entries per page).
     })
 
     collector.on("end", async () => {
-      await interaction
-        .editReply({ components: [getRow(currentPage, true)] })
-        .catch(() => null)
+      await interaction.editReply({ components: [getRow(currentPage, true)] }).catch(() => null)
     })
   }
 }

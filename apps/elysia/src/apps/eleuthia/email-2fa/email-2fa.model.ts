@@ -18,8 +18,7 @@ export const EleuthiaEmail2faModel = {
       mfaTicket: t.Optional(
         t.String({
           minLength: 10,
-          description:
-            "Optional MFA session ticket for unauthenticated login verification",
+          description: "Optional MFA session ticket for unauthenticated login verification",
         })
       ),
     })
@@ -28,9 +27,7 @@ export const EleuthiaEmail2faModel = {
   sendResponse: t.Object({
     success: t.Boolean(),
     message: t.String({ description: "Status confirmation message" }),
-    email: t.Optional(
-      t.String({ description: "Masked email address where code was sent" })
-    ),
+    email: t.Optional(t.String({ description: "Masked email address where code was sent" })),
   }),
 
   // --- POST /eleuthia/auth/twofactor/email/verify ---
@@ -38,14 +35,12 @@ export const EleuthiaEmail2faModel = {
     code: t.String({
       minLength: 6,
       maxLength: 32,
-      description:
-        "6-digit verification code, TOTP token, or backup recovery code",
+      description: "6-digit verification code, TOTP token, or backup recovery code",
     }),
     mfaTicket: t.Optional(
       t.String({
         minLength: 10,
-        description:
-          "Optional MFA session ticket for unauthenticated login verification",
+        description: "Optional MFA session ticket for unauthenticated login verification",
       })
     ),
   }),
@@ -55,15 +50,13 @@ export const EleuthiaEmail2faModel = {
     message: t.String({ description: "Success confirmation message" }),
     backupCodes: t.Optional(
       t.Array(t.String(), {
-        description:
-          "Initial plaintext recovery backup codes if this is the first MFA method enabled",
+        description: "Initial plaintext recovery backup codes if this is the first MFA method enabled",
       })
     ),
     token: t.Optional(
       t.Nullable(
         t.String({
-          description:
-            "Authenticated JWT session token issued when completing login",
+          description: "Authenticated JWT session token issued when completing login",
         })
       )
     ),
@@ -119,9 +112,7 @@ export const EleuthiaEmail2faModel = {
       code: t.String({
         description: 'Machine-readable error token ("bad-request")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Bad request or verification code mismatch" }
   ),
@@ -141,9 +132,7 @@ export const EleuthiaEmail2faModel = {
       code: t.String({
         description: 'Machine-readable error token ("unauthorized")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     {
       description: "Unauthorized request or invalid authentication credentials",
@@ -167,9 +156,7 @@ export const EleuthiaEmail2faModel = {
       code: t.String({
         description: 'Machine-readable error token ("not-found")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "User or ticket record not found" }
   ),
@@ -186,15 +173,12 @@ export const EleuthiaEmail2faModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({
         description: 'Machine-readable error token ("validation")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Request payload validation failed" }
   ),
@@ -214,16 +198,12 @@ export const EleuthiaEmail2faModel = {
       code: t.String({
         description: 'Machine-readable error token ("too-many-requests")',
       }),
-      instance: t.Optional(
-        t.String({ description: "Specific request occurrence URI" })
-      ),
+      instance: t.Optional(t.String({ description: "Specific request occurrence URI" })),
     },
     { description: "Rate limit or verification dispatch cooldown exceeded" }
   ),
 } as const
 
 export type EleuthiaEmail2faModel = {
-  [k in keyof typeof EleuthiaEmail2faModel]: UnwrapSchema<
-    (typeof EleuthiaEmail2faModel)[k]
-  >
+  [k in keyof typeof EleuthiaEmail2faModel]: UnwrapSchema<(typeof EleuthiaEmail2faModel)[k]>
 }

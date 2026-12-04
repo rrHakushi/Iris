@@ -1,27 +1,11 @@
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
-import {
-  IconSparkles,
-  IconRefresh,
-  IconCopy,
-  IconCheck,
-  IconKey,
-} from "@tabler/icons-react"
-import {
-  generatePassword,
-  calculatePasswordEntropy,
-  type PasswordGeneratorOptions,
-} from "@NamelessLiberty/akaromi/lib/pass-generator"
+import { IconSparkles, IconRefresh, IconCopy, IconCheck, IconKey } from "@tabler/icons-react"
+import { generatePassword, calculatePasswordEntropy, type PasswordGeneratorOptions } from "@NamelessLiberty/akaromi/lib/pass-generator"
 import { toast } from "sonner"
 
 export interface PassGeneratorDialogProps {
@@ -30,11 +14,7 @@ export interface PassGeneratorDialogProps {
   onApplyPassword: (password: string) => void
 }
 
-export function PassGeneratorDialog({
-  isOpen,
-  onOpenChange,
-  onApplyPassword,
-}: PassGeneratorDialogProps): React.JSX.Element {
+export function PassGeneratorDialog({ isOpen, onOpenChange, onApplyPassword }: PassGeneratorDialogProps): React.JSX.Element {
   const [options, setOptions] = useState<PasswordGeneratorOptions>({
     length: 24,
     uppercase: true,
@@ -84,9 +64,7 @@ export function PassGeneratorDialog({
           <div className="flex size-8 items-center justify-center rounded-xl border border-border bg-muted/60 text-foreground">
             <IconSparkles className="size-4" />
           </div>
-          <DialogTitle className="font-heading text-base font-bold text-foreground">
-            Password Generator
-          </DialogTitle>
+          <DialogTitle className="font-heading text-base font-bold text-foreground">Password Generator</DialogTitle>
         </div>
       </DialogHeader>
 
@@ -94,31 +72,13 @@ export function PassGeneratorDialog({
         {/* Output card */}
         <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0 flex-1 font-mono text-base font-semibold tracking-wide break-all text-foreground select-all sm:text-lg">
-              {generatedPassword}
-            </div>
+            <div className="min-w-0 flex-1 font-mono text-base font-semibold tracking-wide break-all text-foreground select-all sm:text-lg">{generatedPassword}</div>
             <div className="flex shrink-0 items-center gap-1.5">
-              <Button
-                variant="outline"
-                size="icon-sm"
-                onClick={regenerate}
-                aria-label="Regenerate"
-                className="cursor-pointer rounded-xl"
-              >
+              <Button variant="outline" size="icon-sm" onClick={regenerate} aria-label="Regenerate" className="cursor-pointer rounded-xl">
                 <IconRefresh className="size-3.5" />
               </Button>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                onClick={handleCopy}
-                aria-label="Copy"
-                className="cursor-pointer rounded-xl"
-              >
-                {copied ? (
-                  <IconCheck className="size-3.5 text-foreground" />
-                ) : (
-                  <IconCopy className="size-3.5" />
-                )}
+              <Button variant="outline" size="icon-sm" onClick={handleCopy} aria-label="Copy" className="cursor-pointer rounded-xl">
+                {copied ? <IconCheck className="size-3.5 text-foreground" /> : <IconCopy className="size-3.5" />}
               </Button>
             </div>
           </div>
@@ -126,24 +86,12 @@ export function PassGeneratorDialog({
           {/* Entropy bar */}
           <div className="space-y-1 border-t border-border/50 pt-1">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="text-muted-foreground">
-                Entropy: {entropyInfo.entropyBits} bits
-              </span>
-              <span className="font-mono font-semibold text-foreground">
-                {entropyInfo.label}
-              </span>
+              <span className="text-muted-foreground">Entropy: {entropyInfo.entropyBits} bits</span>
+              <span className="font-mono font-semibold text-foreground">{entropyInfo.label}</span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
               <div
-                className={`h-full transition-all duration-300 ${
-                  entropyInfo.score === 4
-                    ? "w-full bg-primary"
-                    : entropyInfo.score === 3
-                      ? "w-3/4 bg-primary/80"
-                      : entropyInfo.score === 2
-                        ? "w-1/2 bg-primary/60"
-                        : "w-1/4 bg-primary/40"
-                }`}
+                className={`h-full transition-all duration-300 ${entropyInfo.score === 4 ? "w-full bg-primary" : entropyInfo.score === 3 ? "w-3/4 bg-primary/80" : entropyInfo.score === 2 ? "w-1/2 bg-primary/60" : "w-1/4 bg-primary/40"}`}
               />
             </div>
           </div>
@@ -152,27 +100,12 @@ export function PassGeneratorDialog({
         {/* Length Slider (up to 256) */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <Label
-              htmlFor="gen-modal-length"
-              className="font-medium text-foreground"
-            >
+            <Label htmlFor="gen-modal-length" className="font-medium text-foreground">
               Length
             </Label>
-            <span className="font-mono font-bold text-foreground">
-              {options.length} characters
-            </span>
+            <span className="font-mono font-bold text-foreground">{options.length} characters</span>
           </div>
-          <input
-            id="gen-modal-length"
-            type="range"
-            min={8}
-            max={256}
-            value={options.length}
-            onChange={(e) =>
-              setOptions({ ...options, length: Number(e.target.value) })
-            }
-            className="w-full cursor-pointer accent-primary"
-          />
+          <input id="gen-modal-length" type="range" min={8} max={256} value={options.length} onChange={(e) => setOptions({ ...options, length: Number(e.target.value) })} className="w-full cursor-pointer accent-primary" />
           <div className="flex justify-between text-[10px] text-muted-foreground">
             <span>8</span>
             <span>32</span>
@@ -185,92 +118,38 @@ export function PassGeneratorDialog({
         {/* Character toggles */}
         <div className="grid grid-cols-2 gap-2 text-xs">
           <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-background p-2 transition-colors hover:bg-muted/40">
-            <input
-              type="checkbox"
-              checked={options.uppercase}
-              onChange={(e) =>
-                setOptions({ ...options, uppercase: e.target.checked })
-              }
-              className="size-3.5 rounded accent-primary"
-            />
-            <span className="text-[11px] font-medium text-foreground">
-              A-Z (Uppercase)
-            </span>
+            <input type="checkbox" checked={options.uppercase} onChange={(e) => setOptions({ ...options, uppercase: e.target.checked })} className="size-3.5 rounded accent-primary" />
+            <span className="text-[11px] font-medium text-foreground">A-Z (Uppercase)</span>
           </label>
 
           <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-background p-2 transition-colors hover:bg-muted/40">
-            <input
-              type="checkbox"
-              checked={options.lowercase}
-              onChange={(e) =>
-                setOptions({ ...options, lowercase: e.target.checked })
-              }
-              className="size-3.5 rounded accent-primary"
-            />
-            <span className="text-[11px] font-medium text-foreground">
-              a-z (Lowercase)
-            </span>
+            <input type="checkbox" checked={options.lowercase} onChange={(e) => setOptions({ ...options, lowercase: e.target.checked })} className="size-3.5 rounded accent-primary" />
+            <span className="text-[11px] font-medium text-foreground">a-z (Lowercase)</span>
           </label>
 
           <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-background p-2 transition-colors hover:bg-muted/40">
-            <input
-              type="checkbox"
-              checked={options.numbers}
-              onChange={(e) =>
-                setOptions({ ...options, numbers: e.target.checked })
-              }
-              className="size-3.5 rounded accent-primary"
-            />
-            <span className="text-[11px] font-medium text-foreground">
-              0-9 (Numbers)
-            </span>
+            <input type="checkbox" checked={options.numbers} onChange={(e) => setOptions({ ...options, numbers: e.target.checked })} className="size-3.5 rounded accent-primary" />
+            <span className="text-[11px] font-medium text-foreground">0-9 (Numbers)</span>
           </label>
 
           <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-background p-2 transition-colors hover:bg-muted/40">
-            <input
-              type="checkbox"
-              checked={options.symbols}
-              onChange={(e) =>
-                setOptions({ ...options, symbols: e.target.checked })
-              }
-              className="size-3.5 rounded accent-primary"
-            />
-            <span className="text-[11px] font-medium text-foreground">
-              !@#$ (Symbols)
-            </span>
+            <input type="checkbox" checked={options.symbols} onChange={(e) => setOptions({ ...options, symbols: e.target.checked })} className="size-3.5 rounded accent-primary" />
+            <span className="text-[11px] font-medium text-foreground">!@#$ (Symbols)</span>
           </label>
         </div>
 
         {/* Ambiguous filter */}
         <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-background p-2 text-xs transition-colors hover:bg-muted/40">
-          <input
-            type="checkbox"
-            checked={options.avoidAmbiguous}
-            onChange={(e) =>
-              setOptions({ ...options, avoidAmbiguous: e.target.checked })
-            }
-            className="size-3.5 rounded accent-primary"
-          />
-          <span className="text-[11px] text-foreground">
-            Avoid ambiguous characters (0, O, 1, l, I)
-          </span>
+          <input type="checkbox" checked={options.avoidAmbiguous} onChange={(e) => setOptions({ ...options, avoidAmbiguous: e.target.checked })} className="size-3.5 rounded accent-primary" />
+          <span className="text-[11px] text-foreground">Avoid ambiguous characters (0, O, 1, l, I)</span>
         </label>
       </div>
 
       <DialogFooter className="flex justify-end gap-2 pt-3">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => onOpenChange(false)}
-          className="rounded-xl text-xs"
-        >
+        <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="rounded-xl text-xs">
           Cancel
         </Button>
-        <Button
-          type="button"
-          onClick={handleApply}
-          className="rounded-xl text-xs font-semibold shadow-xs"
-        >
+        <Button type="button" onClick={handleApply} className="rounded-xl text-xs font-semibold shadow-xs">
           <IconKey className="me-1.5 size-3.5" />
           Use Password
         </Button>

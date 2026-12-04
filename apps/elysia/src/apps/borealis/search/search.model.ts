@@ -28,9 +28,7 @@ export const BorealisSearchModel = {
         { default: "media", description: "Search catalog category" }
       )
     ),
-    page: t.Optional(
-      t.Numeric({ default: 1, minimum: 1, description: "Page number" })
-    ),
+    page: t.Optional(t.Numeric({ default: 1, minimum: 1, description: "Page number" })),
     limit: t.Optional(
       t.Numeric({
         default: 20,
@@ -42,8 +40,7 @@ export const BorealisSearchModel = {
     external: t.Optional(
       t.Boolean({
         default: false,
-        description:
-          "Whether to query external providers and enqueue fetch jobs",
+        description: "Whether to query external providers and enqueue fetch jobs",
       })
     ),
   }),
@@ -88,7 +85,5 @@ export const BorealisSearchModel = {
 } as const
 
 export type BorealisSearchModel = {
-  [k in keyof typeof BorealisSearchModel]: UnwrapSchema<
-    (typeof BorealisSearchModel)[k]
-  >
+  [k in keyof typeof BorealisSearchModel]: UnwrapSchema<(typeof BorealisSearchModel)[k]>
 }

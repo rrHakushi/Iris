@@ -28,25 +28,14 @@
     if (!url || typeof url !== "string") return false
     const trimmed = url.trim()
     if (!trimmed || trimmed === "none") return false
-    return (
-      trimmed.startsWith("/") ||
-      trimmed.startsWith("http://") ||
-      trimmed.startsWith("https://") ||
-      trimmed.startsWith("data:") ||
-      trimmed.startsWith("blob:")
-    )
+    return trimmed.startsWith("/") || trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:") || trimmed.startsWith("blob:")
   }
 
   function resolveMediaUrl(url, serverUrl) {
     if (!url || typeof url !== "string") return ""
     const trimmed = url.trim()
     if (!trimmed || trimmed === "none") return ""
-    if (
-      trimmed.startsWith("http://") ||
-      trimmed.startsWith("https://") ||
-      trimmed.startsWith("data:") ||
-      trimmed.startsWith("blob:")
-    ) {
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
       return trimmed
     }
     const base = (serverUrl || "http://localhost:4000").replace(/\/$/, "")
@@ -66,34 +55,22 @@
     }
     if (typeof raw !== "object" || raw === null) return {}
 
-    const profile =
-      raw.profile && typeof raw.profile === "object" ? raw.profile : {}
+    const profile = raw.profile && typeof raw.profile === "object" ? raw.profile : {}
 
     const legacyAvatar = isValidImageUrl(raw.avatarUrl) ? raw.avatarUrl : null
-    const legacyDisplayName =
-      typeof raw.displayName === "string" ? raw.displayName : ""
-    const legacySidebar = isValidImageUrl(raw.sidebarCardBackgroundUrl)
-      ? raw.sidebarCardBackgroundUrl
-      : null
+    const legacyDisplayName = typeof raw.displayName === "string" ? raw.displayName : ""
+    const legacySidebar = isValidImageUrl(raw.sidebarCardBackgroundUrl) ? raw.sidebarCardBackgroundUrl : null
 
-    const nameplate = isValidImageUrl(profile.nameplateUrl)
-      ? profile.nameplateUrl
-      : isValidImageUrl(profile.sidebarBannerUrl)
-        ? profile.sidebarBannerUrl
-        : legacySidebar
+    const nameplate = isValidImageUrl(profile.nameplateUrl) ? profile.nameplateUrl : isValidImageUrl(profile.sidebarBannerUrl) ? profile.sidebarBannerUrl : legacySidebar
 
     return {
       displayName: profile.displayName || legacyDisplayName || "",
       displayNameStyle: profile.displayNameStyle || null,
       statusText: profile.statusText || "",
-      avatarUrl: isValidImageUrl(profile.avatarUrl)
-        ? profile.avatarUrl
-        : legacyAvatar,
+      avatarUrl: isValidImageUrl(profile.avatarUrl) ? profile.avatarUrl : legacyAvatar,
       nameplateUrl: nameplate,
       sidebarBannerUrl: nameplate,
-      avatarFrame: isValidImageUrl(profile.avatarFrame)
-        ? profile.avatarFrame
-        : null,
+      avatarFrame: isValidImageUrl(profile.avatarFrame) ? profile.avatarFrame : null,
       pronouns: profile.pronouns || "",
       bio: profile.bio || "",
     }
@@ -127,9 +104,7 @@
       .map((col, idx) => {
         const safeCol = sanitizeCssColor(col, "#ffffff")
         const pos = positions?.[idx]
-        return typeof pos === "number" && !isNaN(pos) && isFinite(pos)
-          ? `${safeCol} ${pos}%`
-          : safeCol
+        return typeof pos === "number" && !isNaN(pos) && isFinite(pos) ? `${safeCol} ${pos}%` : safeCol
       })
       .join(", ")
   }
@@ -146,15 +121,9 @@
     }
 
     const effect = style.effect || "solid"
-    const c1 =
-      style.color && style.color !== "currentColor"
-        ? sanitizeCssColor(style.color, "#ffffff")
-        : "#ffffff"
+    const c1 = style.color && style.color !== "currentColor" ? sanitizeCssColor(style.color, "#ffffff") : "#ffffff"
     const c2 = sanitizeCssColor(style.color2, "#8b5cf6")
-    const customStops =
-      Array.isArray(style.colors) && style.colors.length >= 2
-        ? style.colors
-        : null
+    const customStops = Array.isArray(style.colors) && style.colors.length >= 2 ? style.colors : null
 
     switch (effect) {
       case "solid":
@@ -208,13 +177,7 @@
         break
 
       case "prism": {
-        const prismColors = customStops || [
-          "#a855f7",
-          "#3b82f6",
-          "#10b981",
-          "#f59e0b",
-          "#ef4444",
-        ]
+        const prismColors = customStops || ["#a855f7", "#3b82f6", "#10b981", "#f59e0b", "#ef4444"]
         const stopsStr = buildStopsCss(prismColors, style.positions)
         const prismCss = `linear-gradient(90deg, ${stopsStr})`
         css.backgroundImage = prismCss
@@ -265,8 +228,7 @@
         css.webkitTextFillColor = "transparent"
         css.color = "transparent"
         css.fontWeight = "800"
-        css.filter =
-          "drop-shadow(0 0 8px rgba(168,85,247,0.5)) drop-shadow(0 0 16px rgba(56,189,248,0.3))"
+        css.filter = "drop-shadow(0 0 8px rgba(168,85,247,0.5)) drop-shadow(0 0 16px rgba(56,189,248,0.3))"
         break
     }
 

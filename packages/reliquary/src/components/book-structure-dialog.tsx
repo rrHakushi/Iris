@@ -4,40 +4,16 @@ import React, { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import {
-  IconArrowDown,
-  IconArrowLeft,
-  IconArrowRight,
-  IconArrowUp,
-  IconCheck,
-  IconFolderPlus,
-  IconGripVertical,
-  IconPencil,
-  IconTrash,
-} from "@tabler/icons-react"
-import {
-  RELIQUARY_MAX_SIDEBAR_DEPTH,
-  removeNodeFromSidebarTree,
-  updateNodeInSidebarTree,
-  validateSidebarTreeDepth,
-  type ReliquarySidebarNode,
-} from "@NamelessLiberty/shared"
+import { IconArrowDown, IconArrowLeft, IconArrowRight, IconArrowUp, IconCheck, IconFolderPlus, IconGripVertical, IconPencil, IconTrash } from "@tabler/icons-react"
+import { RELIQUARY_MAX_SIDEBAR_DEPTH, removeNodeFromSidebarTree, updateNodeInSidebarTree, validateSidebarTreeDepth, type ReliquarySidebarNode } from "@NamelessLiberty/shared"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Dialog,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@workspace/ui/components/dialog"
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 import { DynamicIcon } from "@/components/iris-page/registry"
 import { elysia } from "@/lib/elysia"
-import {
-  extractApiErrorMessage,
-  type ReliquaryDocDetail,
-} from "./reliquary-types"
+import { extractApiErrorMessage, type ReliquaryDocDetail } from "./reliquary-types"
 
 function cloneTree(nodes: ReliquarySidebarNode[]): ReliquarySidebarNode[] {
   return nodes.map((n) => ({
@@ -47,20 +23,13 @@ function cloneTree(nodes: ReliquarySidebarNode[]): ReliquarySidebarNode[] {
 }
 
 function generateClientNodeId(): string {
-  if (
-    typeof crypto !== "undefined" &&
-    typeof crypto.randomUUID === "function"
-  ) {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID()
   }
   return `node-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-function moveSiblingInTree(
-  nodes: ReliquarySidebarNode[],
-  nodeId: string,
-  direction: -1 | 1
-): ReliquarySidebarNode[] {
+function moveSiblingInTree(nodes: ReliquarySidebarNode[], nodeId: string, direction: -1 | 1): ReliquarySidebarNode[] {
   const idx = nodes.findIndex((n) => n.id === nodeId)
   if (idx !== -1) {
     const nextIdx = idx + direction
@@ -70,36 +39,22 @@ function moveSiblingInTree(
     copy.splice(nextIdx, 0, item!)
     return copy
   }
-  return nodes.map((n) =>
-    n.children
-      ? { ...n, children: moveSiblingInTree(n.children, nodeId, direction) }
-      : n
-  )
+  return nodes.map((n) => (n.children ? { ...n, children: moveSiblingInTree(n.children, nodeId, direction) } : n))
 }
 
-function indentNodeInTree(
-  nodes: ReliquarySidebarNode[],
-  nodeId: string
-): ReliquarySidebarNode[] {
+function indentNodeInTree(nodes: ReliquarySidebarNode[], nodeId: string): ReliquarySidebarNode[] {
   const idx = nodes.findIndex((n) => n.id === nodeId)
   if (idx > 0) {
     const copy = cloneTree(nodes)
     const [moved] = copy.splice(idx, 1)
     const prevSibling = copy[idx - 1]!
     prevSibling.children = [...(prevSibling.children ?? []), moved!]
-    return validateSidebarTreeDepth(copy, RELIQUARY_MAX_SIDEBAR_DEPTH).valid
-      ? copy
-      : nodes
+    return validateSidebarTreeDepth(copy, RELIQUARY_MAX_SIDEBAR_DEPTH).valid ? copy : nodes
   }
-  return nodes.map((n) =>
-    n.children ? { ...n, children: indentNodeInTree(n.children, nodeId) } : n
-  )
+  return nodes.map((n) => (n.children ? { ...n, children: indentNodeInTree(n.children, nodeId) } : n))
 }
 
-function outdentNodeInTree(
-  nodes: ReliquarySidebarNode[],
-  nodeId: string
-): ReliquarySidebarNode[] {
+function outdentNodeInTree(nodes: ReliquarySidebarNode[], nodeId: string): ReliquarySidebarNode[] {
   for (let i = 0; i < nodes.length; i++) {
     const parent = nodes[i]!
     const children = parent.children ?? []
@@ -128,10 +83,7 @@ function outdentNodeInTree(
 
 type DropPosition = "before" | "inside" | "after"
 
-function findNodeInTree(
-  nodes: ReliquarySidebarNode[],
-  nodeId: string
-): ReliquarySidebarNode | null {
+function findNodeInTree(nodes: ReliquarySidebarNode[], nodeId: string): ReliquarySidebarNode | null {
   for (const node of nodes) {
     if (node.id === nodeId) return node
     if (node.children) {
@@ -142,10 +94,7 @@ function findNodeInTree(
   return null
 }
 
-function isDescendantInTree(
-  rootNode: ReliquarySidebarNode,
-  targetId: string
-): boolean {
+function isDescendantInTree(rootNode: ReliquarySidebarNode, targetId: string): boolean {
   if (!rootNode.children) return false
   for (const child of rootNode.children) {
     if (child.id === targetId || isDescendantInTree(child, targetId)) {
@@ -155,10 +104,7 @@ function isDescendantInTree(
   return false
 }
 
-function extractNodeFromTree(
-  nodes: ReliquarySidebarNode[],
-  nodeId: string
-): { removed: ReliquarySidebarNode | null; remaining: ReliquarySidebarNode[] } {
+function extractNodeFromTree(nodes: ReliquarySidebarNode[], nodeId: string): { removed: ReliquarySidebarNode | null; remaining: ReliquarySidebarNode[] } {
   const remaining: ReliquarySidebarNode[] = []
   let removed: ReliquarySidebarNode | null = null
 
@@ -171,11 +117,7 @@ function extractNodeFromTree(
       const res = extractNodeFromTree(node.children, nodeId)
       if (res.removed) {
         removed = res.removed
-        remaining.push(
-          res.remaining.length > 0
-            ? { ...node, children: res.remaining }
-            : { ...node, children: undefined }
-        )
+        remaining.push(res.remaining.length > 0 ? { ...node, children: res.remaining } : { ...node, children: undefined })
         continue
       }
     }
@@ -185,12 +127,7 @@ function extractNodeFromTree(
   return { removed, remaining }
 }
 
-function insertNodeRelativeInTree(
-  nodes: ReliquarySidebarNode[],
-  targetId: string,
-  position: DropPosition,
-  item: ReliquarySidebarNode
-): { nodes: ReliquarySidebarNode[]; inserted: boolean } {
+function insertNodeRelativeInTree(nodes: ReliquarySidebarNode[], targetId: string, position: DropPosition, item: ReliquarySidebarNode): { nodes: ReliquarySidebarNode[]; inserted: boolean } {
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i]!
     if (node.id === targetId) {
@@ -208,12 +145,7 @@ function insertNodeRelativeInTree(
       return { nodes: copy, inserted: true }
     }
     if (node.children && node.children.length > 0) {
-      const res = insertNodeRelativeInTree(
-        node.children,
-        targetId,
-        position,
-        item
-      )
+      const res = insertNodeRelativeInTree(node.children, targetId, position, item)
       if (res.inserted) {
         const copy = [...nodes]
         copy[i] = { ...node, children: res.nodes }
@@ -224,12 +156,7 @@ function insertNodeRelativeInTree(
   return { nodes, inserted: false }
 }
 
-function moveNodeByDragDrop(
-  nodes: ReliquarySidebarNode[],
-  sourceId: string,
-  targetId: string,
-  position: DropPosition
-): { nodes: ReliquarySidebarNode[]; errorReason?: string } {
+function moveNodeByDragDrop(nodes: ReliquarySidebarNode[], sourceId: string, targetId: string, position: DropPosition): { nodes: ReliquarySidebarNode[]; errorReason?: string } {
   if (sourceId === targetId) return { nodes }
   const sourceNode = findNodeInTree(nodes, sourceId)
   if (!sourceNode || isDescendantInTree(sourceNode, targetId)) {
@@ -240,18 +167,10 @@ function moveNodeByDragDrop(
   const { removed, remaining } = extractNodeFromTree(cloned, sourceId)
   if (!removed) return { nodes }
 
-  const { nodes: nextTree, inserted } = insertNodeRelativeInTree(
-    remaining,
-    targetId,
-    position,
-    removed
-  )
+  const { nodes: nextTree, inserted } = insertNodeRelativeInTree(remaining, targetId, position, removed)
   if (!inserted) return { nodes }
 
-  const depthCheck = validateSidebarTreeDepth(
-    nextTree,
-    RELIQUARY_MAX_SIDEBAR_DEPTH
-  )
+  const depthCheck = validateSidebarTreeDepth(nextTree, RELIQUARY_MAX_SIDEBAR_DEPTH)
   if (!depthCheck.valid) {
     return { nodes, errorReason: depthCheck.reason }
   }
@@ -265,12 +184,7 @@ export interface BookStructureDialogProps {
   onDocUpdated: (nextDoc: ReliquaryDocDetail) => void
 }
 
-export function BookStructureDialog({
-  open,
-  onOpenChange,
-  doc,
-  onDocUpdated,
-}: BookStructureDialogProps) {
+export function BookStructureDialog({ open, onOpenChange, doc, onDocUpdated }: BookStructureDialogProps) {
   const t = useTranslations("reliquary.structureDialog")
   const tErr = useTranslations("reliquary.errors")
   const pathname = usePathname() || ""
@@ -280,8 +194,7 @@ export function BookStructureDialog({
   const [newFolderName, setNewFolderName] = useState("")
   const [editingNodeId, setEditingNodeId] = useState<string | null>(null)
   const [editingLabel, setEditingLabel] = useState("")
-  const [confirmDeleteNode, setConfirmDeleteNode] =
-    useState<ReliquarySidebarNode | null>(null)
+  const [confirmDeleteNode, setConfirmDeleteNode] = useState<ReliquarySidebarNode | null>(null)
   const [saving, setSaving] = useState(false)
   const [draggedId, setDraggedId] = useState<string | null>(null)
   const [dropTarget, setDropTarget] = useState<{
@@ -342,10 +255,7 @@ export function BookStructureDialog({
 
     setSaving(true)
     try {
-      const res = await elysia.reliquary
-        .docs({ docId: doc.id })
-        .pages({ pageId: target.pageId })
-        .delete()
+      const res = await elysia.reliquary.docs({ docId: doc.id }).pages({ pageId: target.pageId }).delete()
 
       if (res.error) {
         toast.error(extractApiErrorMessage(res.error, tErr("saveFailed")))
@@ -380,9 +290,7 @@ export function BookStructureDialog({
 
     setSaving(true)
     try {
-      const res = await elysia.reliquary
-        .docs({ docId: doc.id })
-        .sidebar.put({ sidebarConfig: tree })
+      const res = await elysia.reliquary.docs({ docId: doc.id }).sidebar.put({ sidebarConfig: tree })
 
       if (res.error) {
         toast.error(extractApiErrorMessage(res.error, tErr("saveFailed")))
@@ -401,23 +309,13 @@ export function BookStructureDialog({
     }
   }
 
-  const handleDropOnNode = (
-    e: React.DragEvent<HTMLDivElement>,
-    targetId: string
-  ) => {
+  const handleDropOnNode = (e: React.DragEvent<HTMLDivElement>, targetId: string) => {
     e.preventDefault()
     e.stopPropagation()
     const sourceId = draggedId || e.dataTransfer.getData("text/plain")
     const rect = e.currentTarget.getBoundingClientRect()
     const ratio = (e.clientY - rect.top) / Math.max(rect.height, 1)
-    const position: DropPosition =
-      dropTarget?.nodeId === targetId
-        ? dropTarget.position
-        : ratio < 0.28
-          ? "before"
-          : ratio > 0.72
-            ? "after"
-            : "inside"
+    const position: DropPosition = dropTarget?.nodeId === targetId ? dropTarget.position : ratio < 0.28 ? "before" : ratio > 0.72 ? "after" : "inside"
 
     setDraggedId(null)
     setDropTarget(null)
@@ -431,15 +329,11 @@ export function BookStructureDialog({
     setTree(result.nodes)
   }
 
-  const renderNodes = (
-    nodes: ReliquarySidebarNode[],
-    depth = 1
-  ): React.ReactNode => {
+  const renderNodes = (nodes: ReliquarySidebarNode[], depth = 1): React.ReactNode => {
     return nodes.map((node, index) => {
       const isEditing = editingNodeId === node.id
       const isDragging = draggedId === node.id
-      const activeDrop =
-        dropTarget?.nodeId === node.id ? dropTarget.position : null
+      const activeDrop = dropTarget?.nodeId === node.id ? dropTarget.position : null
 
       return (
         <div key={node.id} className="space-y-1">
@@ -458,20 +352,13 @@ export function BookStructureDialog({
               e.dataTransfer.dropEffect = "move"
               const rect = e.currentTarget.getBoundingClientRect()
               const ratio = (e.clientY - rect.top) / Math.max(rect.height, 1)
-              const position: DropPosition =
-                ratio < 0.28 ? "before" : ratio > 0.72 ? "after" : "inside"
-              if (
-                dropTarget?.nodeId !== node.id ||
-                dropTarget.position !== position
-              ) {
+              const position: DropPosition = ratio < 0.28 ? "before" : ratio > 0.72 ? "after" : "inside"
+              if (dropTarget?.nodeId !== node.id || dropTarget.position !== position) {
                 setDropTarget({ nodeId: node.id, position })
               }
             }}
             onDragLeave={(e) => {
-              if (
-                dropTarget?.nodeId === node.id &&
-                !e.currentTarget.contains(e.relatedTarget as Node | null)
-              ) {
+              if (dropTarget?.nodeId === node.id && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
                 setDropTarget(null)
               }
             }}
@@ -486,30 +373,19 @@ export function BookStructureDialog({
               isDragging && "opacity-45",
               activeDrop === "before" && "border-t-2 border-t-primary",
               activeDrop === "after" && "border-b-2 border-b-primary",
-              activeDrop === "inside" &&
-                "border-primary bg-primary/10 ring-1 ring-primary"
+              activeDrop === "inside" && "border-primary bg-primary/10 ring-1 ring-primary"
             )}
           >
-            <IconGripVertical
-              className="size-3.5 shrink-0 text-muted-foreground/70"
-              aria-hidden="true"
-            />
+            <IconGripVertical className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
             <span className="shrink-0 text-muted-foreground">
-              <DynamicIcon
-                name={
-                  node.icon || (node.pageId ? "IconFileText" : "IconFolder")
-                }
-                size={15}
-              />
+              <DynamicIcon name={node.icon || (node.pageId ? "IconFileText" : "IconFolder")} size={15} />
             </span>
 
             {isEditing ? (
               <div className="flex min-w-0 flex-1 items-center gap-1.5">
                 <Input
                   value={editingLabel}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                    setEditingLabel(e.target.value)
-                  }
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditingLabel(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault()
@@ -518,20 +394,13 @@ export function BookStructureDialog({
                   }}
                   className="h-7 text-xs"
                 />
-                <Button
-                  type="button"
-                  size="icon-xs"
-                  variant="secondary"
-                  onPress={commitRename}
-                >
+                <Button type="button" size="icon-xs" variant="secondary" onPress={commitRename}>
                   <IconCheck className="size-3.5" />
                 </Button>
               </div>
             ) : (
               <div className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="truncate text-xs font-medium text-foreground">
-                  {node.label}
-                </span>
+                <span className="truncate text-xs font-medium text-foreground">{node.label}</span>
                 <Badge variant="outline" className="h-4 px-1.5 text-[10px]">
                   L{depth}
                 </Badge>
@@ -551,72 +420,25 @@ export function BookStructureDialog({
               >
                 <IconPencil className="size-3.5" />
               </Button>
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={t("moveUp")}
-                isDisabled={index === 0}
-                onPress={() =>
-                  setTree((prev) => moveSiblingInTree(prev, node.id, -1))
-                }
-              >
+              <Button type="button" size="icon-xs" variant="ghost" aria-label={t("moveUp")} isDisabled={index === 0} onPress={() => setTree((prev) => moveSiblingInTree(prev, node.id, -1))}>
                 <IconArrowUp className="size-3.5" />
               </Button>
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={t("moveDown")}
-                isDisabled={index === nodes.length - 1}
-                onPress={() =>
-                  setTree((prev) => moveSiblingInTree(prev, node.id, 1))
-                }
-              >
+              <Button type="button" size="icon-xs" variant="ghost" aria-label={t("moveDown")} isDisabled={index === nodes.length - 1} onPress={() => setTree((prev) => moveSiblingInTree(prev, node.id, 1))}>
                 <IconArrowDown className="size-3.5" />
               </Button>
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={t("outdent")}
-                isDisabled={depth <= 1}
-                onPress={() =>
-                  setTree((prev) => outdentNodeInTree(prev, node.id))
-                }
-              >
+              <Button type="button" size="icon-xs" variant="ghost" aria-label={t("outdent")} isDisabled={depth <= 1} onPress={() => setTree((prev) => outdentNodeInTree(prev, node.id))}>
                 <IconArrowLeft className="size-3.5" />
               </Button>
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={t("indent")}
-                isDisabled={index === 0 || depth >= RELIQUARY_MAX_SIDEBAR_DEPTH}
-                onPress={() =>
-                  setTree((prev) => indentNodeInTree(prev, node.id))
-                }
-              >
+              <Button type="button" size="icon-xs" variant="ghost" aria-label={t("indent")} isDisabled={index === 0 || depth >= RELIQUARY_MAX_SIDEBAR_DEPTH} onPress={() => setTree((prev) => indentNodeInTree(prev, node.id))}>
                 <IconArrowRight className="size-3.5" />
               </Button>
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={node.pageId ? t("deletePage") : t("deleteFolder")}
-                onPress={() => setConfirmDeleteNode(node)}
-                className="text-destructive hover:text-destructive"
-              >
+              <Button type="button" size="icon-xs" variant="ghost" aria-label={node.pageId ? t("deletePage") : t("deleteFolder")} onPress={() => setConfirmDeleteNode(node)} className="text-destructive hover:text-destructive">
                 <IconTrash className="size-3.5" />
               </Button>
             </div>
           </div>
 
-          {node.children && node.children.length > 0 && (
-            <div className="ms-5 space-y-1 border-s border-border/60 ps-3">
-              {renderNodes(node.children, depth + 1)}
-            </div>
-          )}
+          {node.children && node.children.length > 0 && <div className="ms-5 space-y-1 border-s border-border/60 ps-3">{renderNodes(node.children, depth + 1)}</div>}
         </div>
       )
     })
@@ -632,20 +454,8 @@ export function BookStructureDialog({
         <p className="text-xs text-muted-foreground">{t("description")}</p>
 
         <form onSubmit={handleAddFolder} className="flex items-center gap-2">
-          <Input
-            value={newFolderName}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setNewFolderName(e.target.value)
-            }
-            placeholder={t("folderPlaceholder")}
-            className="h-8 text-xs"
-          />
-          <Button
-            type="submit"
-            size="sm"
-            variant="outline"
-            className="shrink-0 gap-1.5"
-          >
+          <Input value={newFolderName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewFolderName(e.target.value)} placeholder={t("folderPlaceholder")} className="h-8 text-xs" />
+          <Button type="submit" size="sm" variant="outline" className="shrink-0 gap-1.5">
             <IconFolderPlus className="size-3.5" />
             <span>{t("addFolder")}</span>
           </Button>
@@ -653,42 +463,23 @@ export function BookStructureDialog({
 
         {confirmDeleteNode && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs">
-            <span className="font-medium text-foreground">
-              {t("confirmDelete", { label: confirmDeleteNode.label })}
-            </span>
+            <span className="font-medium text-foreground">{t("confirmDelete", { label: confirmDeleteNode.label })}</span>
             <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                onPress={() => setConfirmDeleteNode(null)}
-              >
+              <Button type="button" size="xs" variant="outline" onPress={() => setConfirmDeleteNode(null)}>
                 {t("cancel")}
               </Button>
-              <Button
-                type="button"
-                size="xs"
-                variant="destructive"
-                isDisabled={saving}
-                onPress={handleConfirmDelete}
-              >
+              <Button type="button" size="xs" variant="destructive" isDisabled={saving} onPress={handleConfirmDelete}>
                 {t("confirm")}
               </Button>
             </div>
           </div>
         )}
 
-        <div className="max-h-[45vh] space-y-1.5 overflow-y-auto pe-1">
-          {renderNodes(tree, 1)}
-        </div>
+        <div className="max-h-[45vh] space-y-1.5 overflow-y-auto pe-1">{renderNodes(tree, 1)}</div>
       </div>
 
       <DialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          onPress={() => onOpenChange(false)}
-        >
+        <Button type="button" variant="outline" onPress={() => onOpenChange(false)}>
           {t("cancel")}
         </Button>
         <Button type="button" isDisabled={saving} onPress={handleSave}>

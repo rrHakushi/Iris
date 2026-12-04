@@ -1,26 +1,13 @@
-import {
-  ApplicationCommandOptionType,
-  AutocompleteInteraction,
-  ChatInputCommandInteraction,
-  EmbedBuilder,
-  MessageFlags,
-  TextChannel,
-} from "discord.js"
+import { ApplicationCommandOptionType, AutocompleteInteraction, ChatInputCommandInteraction, EmbedBuilder, MessageFlags, TextChannel } from "discord.js"
 import { Command } from "../../structures/Command"
 import { client } from "../../index"
 import { and } from "@NamelessLiberty/db"
 import fs from "fs"
 import path from "path"
 
-const errorEmbed = new EmbedBuilder()
-  .setColor("Red")
-  .setTimestamp()
-  .setTitle("Error")
+const errorEmbed = new EmbedBuilder().setColor("Red").setTimestamp().setTitle("Error")
 
-const successEmbed = new EmbedBuilder()
-  .setColor("Green")
-  .setTimestamp()
-  .setTitle("Success")
+const successEmbed = new EmbedBuilder().setColor("Green").setTimestamp().setTitle("Success")
 
 export default class RestoreCommand extends Command {
   constructor() {
@@ -47,8 +34,7 @@ export default class RestoreCommand extends Command {
         },
         {
           name: "keep",
-          description:
-            "Keep the batch in database after restoring (default: false)",
+          description: "Keep the batch in database after restoring (default: false)",
           type: ApplicationCommandOptionType.Boolean,
           required: false,
         },
@@ -70,14 +56,7 @@ Restore archived messages via Webhook.
     const focusedValue = interaction.options.getFocused()
 
     // Fetch recent batches for this channel
-    const batches = await client.prisma.orm.public.LynxClearBatch.where((b) =>
-      focusedValue
-        ? and(
-            b.channelId.eq(interaction.channelId),
-            b.id.ilike(`%${focusedValue}%`)
-          )
-        : b.channelId.eq(interaction.channelId)
-    )
+    const batches = await client.prisma.orm.public.LynxClearBatch.where((b) => (focusedValue ? and(b.channelId.eq(interaction.channelId), b.id.ilike(`%${focusedValue}%`)) : b.channelId.eq(interaction.channelId)))
       .orderBy((b) => b.createdAt.desc())
       .limit(25)
       .include("messages", (m) => m.select("id"))
@@ -128,9 +107,7 @@ Restore archived messages via Webhook.
       }
 
       // Create or reuse webhook
-      let webhook = (await channel.fetchWebhooks()).find(
-        (w) => w.name === "Lynx Restore" && w.owner?.id === client.user?.id
-      )
+      let webhook = (await channel.fetchWebhooks()).find((w) => w.name === "Lynx Restore" && w.owner?.id === client.user?.id)
       if (!webhook) {
         webhook = await channel.createWebhook({
           name: "Lynx Restore",
@@ -183,20 +160,13 @@ Restore archived messages via Webhook.
         }).delete()
 
         // Clean up local files
-        const storageDir = path.join(
-          process.cwd(),
-          "storage",
-          "attachments",
-          batch.id
-        )
+        const storageDir = path.join(process.cwd(), "storage", "attachments", batch.id)
         if (fs.existsSync(storageDir)) {
           fs.rmSync(storageDir, { recursive: true, force: true })
         }
       }
 
-      successEmbed.setDescription(
-        `Successfully restored ${restoredCount} messages from batch \`${batch.id}\`${!keep ? " and deleted the batch" : ""}.`
-      )
+      successEmbed.setDescription(`Successfully restored ${restoredCount} messages from batch \`${batch.id}\`${!keep ? " and deleted the batch" : ""}.`)
       return interaction.editReply({ embeds: [successEmbed] })
     } catch (error) {
       console.error(error)

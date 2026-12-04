@@ -1,26 +1,9 @@
 "use client"
 
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react"
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from "react"
 import { useSession } from "@/context/session-context"
 import { elysia } from "@/lib/elysia"
-import {
-  getVaultRecord,
-  saveVaultRecord,
-  deleteVaultRecord,
-  decryptPrivateKeyClient,
-  calculateKeyFingerprint,
-  saveSessionSecretKey,
-  loadSessionSecretKey,
-  clearSessionSecretKey,
-} from "@/lib/encryption-vault"
+import { getVaultRecord, saveVaultRecord, deleteVaultRecord, decryptPrivateKeyClient, calculateKeyFingerprint, saveSessionSecretKey, loadSessionSecretKey, clearSessionSecretKey } from "@/lib/encryption-vault"
 
 export interface EncryptionContextValue {
   /** Whether the post-quantum encryption vault is active / unlocked in memory for this session. */
@@ -38,13 +21,9 @@ export interface EncryptionContextValue {
   /** Error message if an unlock or fetch operation failed */
   error: string | null
   /** Unlocks the post-quantum encryption vault using the account password */
-  unlockVault: (
-    password: string
-  ) => Promise<{ success: boolean; error?: string }>
+  unlockVault: (password: string) => Promise<{ success: boolean; error?: string }>
   /** Unlocks the vault directly with a decrypted raw secret key (e.g. from PIN unlock) */
-  unlockWithSecretKey: (
-    secretKey: Uint8Array
-  ) => Promise<{ success: boolean; error?: string }>
+  unlockWithSecretKey: (secretKey: Uint8Array) => Promise<{ success: boolean; error?: string }>
   /** Locks the vault, wiping the decrypted key from memory */
   lockVault: () => void
   /** Refreshes encryption keys from the server */
@@ -68,20 +47,14 @@ const EncryptionContext = createContext<EncryptionContextValue>({
 // In-memory active decrypted private key (wiped on window close, reload, or explicit lock)
 let inMemorySecretKey: Uint8Array | null = null
 
-export function EncryptionProvider({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export function EncryptionProvider({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession()
   const userId = session?.user?.id
 
   const [secretKey, setSecretKey] = useState<Uint8Array | null>(null)
   const [isActive, setIsActive] = useState<boolean>(false)
   const [publicKey, setPublicKey] = useState<string | null>(null)
-  const [encryptedPrivateKey, setEncryptedPrivateKey] = useState<string | null>(
-    null
-  )
+  const [encryptedPrivateKey, setEncryptedPrivateKey] = useState<string | null>(null)
   const [fingerprint, setFingerprint] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
@@ -101,12 +74,7 @@ export function EncryptionProvider({
       setError(null)
 
       try {
-        const [sessionSecret, cached] = await Promise.all([
-          loadSessionSecretKey(userId || undefined),
-          !forceServer && userId
-            ? getVaultRecord(userId)
-            : Promise.resolve(null),
-        ])
+        const [sessionSecret, cached] = await Promise.all([loadSessionSecretKey(userId || undefined), !forceServer && userId ? getVaultRecord(userId) : Promise.resolve(null)])
 
         if (sessionSecret) {
           inMemorySecretKey = sessionSecret
@@ -131,11 +99,7 @@ export function EncryptionProvider({
         }
 
         // On non-Akaromi routes without an explicit server refresh, avoid fetching /keys eagerly
-        if (
-          !forceServer &&
-          typeof window !== "undefined" &&
-          !window.location.pathname.startsWith("/akaromi")
-        ) {
+        if (!forceServer && typeof window !== "undefined" && !window.location.pathname.startsWith("/akaromi")) {
           return null
         }
 
@@ -175,10 +139,7 @@ export function EncryptionProvider({
         }
         return null
       } catch (err: unknown) {
-        console.warn(
-          "[EncryptionContext] Failed to fetch encryption vault:",
-          err
-        )
+        console.warn("[EncryptionContext] Failed to fetch encryption vault:", err)
         return null
       } finally {
         setIsLoading(false)
@@ -216,9 +177,7 @@ export function EncryptionProvider({
   /**
    * Unlocks the vault by decrypting the private key with the user's password.
    */
-  const unlockVault = async (
-    password: string
-  ): Promise<{ success: boolean; error?: string }> => {
+  const unlockVault = async (password: string): Promise<{ success: boolean; error?: string }> => {
     let payload = encryptedPrivateKey
     let pubKey = publicKey
     let targetUserId = userId
@@ -286,9 +245,7 @@ export function EncryptionProvider({
   /**
    * Unlocks the vault directly using an in-memory decrypted secret key (e.g. from local PIN unlock).
    */
-  const unlockWithSecretKey = async (
-    unlockedKey: Uint8Array
-  ): Promise<{ success: boolean; error?: string }> => {
+  const unlockWithSecretKey = async (unlockedKey: Uint8Array): Promise<{ success: boolean; error?: string }> => {
     try {
       inMemorySecretKey = unlockedKey
       setSecretKey(unlockedKey)
@@ -343,26 +300,10 @@ export function EncryptionProvider({
       lockVault,
       refreshVault,
     }),
-    [
-      isActive,
-      publicKey,
-      encryptedPrivateKey,
-      secretKey,
-      fingerprint,
-      isLoading,
-      error,
-      unlockVault,
-      unlockWithSecretKey,
-      lockVault,
-      refreshVault,
-    ]
+    [isActive, publicKey, encryptedPrivateKey, secretKey, fingerprint, isLoading, error, unlockVault, unlockWithSecretKey, lockVault, refreshVault]
   )
 
-  return (
-    <EncryptionContext.Provider value={contextValue}>
-      {children}
-    </EncryptionContext.Provider>
-  )
+  return <EncryptionContext.Provider value={contextValue}>{children}</EncryptionContext.Provider>
 }
 
 export function useEncryption() {

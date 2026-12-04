@@ -1,5 +1,4 @@
-export type ListStatus =
-  "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
+export type ListStatus = "IN_PROGRESS" | "ON_HOLD" | "DROPPED" | "COMPLETED" | "PLANNED" | "MAYBE"
 
 /**
  * Direct canonical English mapping for user list status.
@@ -65,13 +64,7 @@ export function getInProgressVerb(mediaType?: string | null): {
 } {
   const normType = (mediaType || "").toLowerCase().trim()
 
-  if (
-    normType === "manga" ||
-    normType === "book" ||
-    normType === "books" ||
-    normType === "novel" ||
-    normType === "light_novel"
-  ) {
+  if (normType === "manga" || normType === "book" || normType === "books" || normType === "novel" || normType === "light_novel") {
     return { text: "Reading", i18nKey: "READING" }
   }
 
@@ -79,13 +72,7 @@ export function getInProgressVerb(mediaType?: string | null): {
     return { text: "Playing", i18nKey: "PLAYING" }
   }
 
-  if (
-    normType === "music" ||
-    normType === "music_track" ||
-    normType === "music_album" ||
-    normType === "track" ||
-    normType === "album"
-  ) {
+  if (normType === "music" || normType === "music_track" || normType === "music_album" || normType === "track" || normType === "album") {
     return { text: "Listening", i18nKey: "LISTENING" }
   }
 
@@ -110,11 +97,7 @@ export function getInProgressVerb(mediaType?: string | null): {
  *
  * Supports translations under `borealis.components.media.list.status.<KEY>`
  */
-export function getMediaListStatusText(
-  status?: string | null,
-  mediaType?: string | null,
-  t?: (key: string) => string
-): string {
+export function getMediaListStatusText(status?: string | null, mediaType?: string | null, t?: (key: string) => string): string {
   const canonical = normalizeListStatus(status)
   if (!canonical) return ""
 

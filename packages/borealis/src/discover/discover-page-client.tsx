@@ -6,13 +6,7 @@ import { getMediaPreferences } from "@NamelessLiberty/shared"
 import { elysia } from "@/lib/elysia"
 import { DiscoverStatusCard } from "./discover-status-card"
 import { DiscoverMediaGrid } from "./discover-media-grid"
-import type {
-  DiscoverCategory,
-  DiscoverSortByOption,
-  DiscoverSortOrderOption,
-  DiscoverFilterFacets,
-  DiscoverItem,
-} from "./discover-types"
+import type { DiscoverCategory, DiscoverSortByOption, DiscoverSortOrderOption, DiscoverFilterFacets, DiscoverItem } from "./discover-types"
 
 const DEFAULT_FACETS: DiscoverFilterFacets = {
   statuses: [],
@@ -29,8 +23,7 @@ interface DiscoverPageClientProps {
 
 export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
   const { user } = useUser()
-  const mediaTitlePreference =
-    getMediaPreferences(user?.customization).title || "primary"
+  const mediaTitlePreference = getMediaPreferences(user?.customization).title || "primary"
 
   // ---------------------------------------------------------------------------
   // Filter & Search States
@@ -102,14 +95,7 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
         setSelectedArtists(artistsParam.split(",").filter(Boolean))
       }
       const sortParam = params.get("sortBy") as DiscoverSortByOption
-      if (
-        sortParam === "popularity" ||
-        sortParam === "score" ||
-        sortParam === "favorites" ||
-        sortParam === "title" ||
-        sortParam === "releaseDate" ||
-        sortParam === "updatedAt"
-      ) {
+      if (sortParam === "popularity" || sortParam === "score" || sortParam === "favorites" || sortParam === "title" || sortParam === "releaseDate" || sortParam === "updatedAt") {
         setSortBy(sortParam)
       }
       const orderParam = params.get("order") as DiscoverSortOrderOption
@@ -127,21 +113,11 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
       setDebouncedSearch((params.get("q") || "").trim())
       const st = params.get("statuses") || params.get("status")
       setSelectedStatuses(st ? st.split(",").filter(Boolean) : [])
-      setSelectedFormats(
-        params.get("formats") ? params.get("formats")!.split(",") : []
-      )
-      setSelectedGenres(
-        params.get("genres") ? params.get("genres")!.split(",") : []
-      )
-      setSelectedYears(
-        params.get("years") ? params.get("years")!.split(",") : []
-      )
-      setSelectedSeasons(
-        params.get("seasons") ? params.get("seasons")!.split(",") : []
-      )
-      setSelectedArtists(
-        params.get("artists") ? params.get("artists")!.split(",") : []
-      )
+      setSelectedFormats(params.get("formats") ? params.get("formats")!.split(",") : [])
+      setSelectedGenres(params.get("genres") ? params.get("genres")!.split(",") : [])
+      setSelectedYears(params.get("years") ? params.get("years")!.split(",") : [])
+      setSelectedSeasons(params.get("seasons") ? params.get("seasons")!.split(",") : [])
+      setSelectedArtists(params.get("artists") ? params.get("artists")!.split(",") : [])
       setSortBy((params.get("sortBy") as DiscoverSortByOption) || "popularity")
       setSortOrder((params.get("order") as DiscoverSortOrderOption) || "desc")
     }
@@ -170,61 +146,23 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
       }
 
       updateParam("q", debouncedSearch || undefined)
-      updateParam(
-        "statuses",
-        selectedStatuses.length > 0 ? selectedStatuses.join(",") : undefined
-      )
-      updateParam(
-        "formats",
-        selectedFormats.length > 0 ? selectedFormats.join(",") : undefined
-      )
-      updateParam(
-        "genres",
-        selectedGenres.length > 0 ? selectedGenres.join(",") : undefined
-      )
-      updateParam(
-        "years",
-        selectedYears.length > 0 ? selectedYears.join(",") : undefined
-      )
-      updateParam(
-        "seasons",
-        selectedSeasons.length > 0 ? selectedSeasons.join(",") : undefined
-      )
-      updateParam(
-        "artists",
-        selectedArtists.length > 0 ? selectedArtists.join(",") : undefined
-      )
+      updateParam("statuses", selectedStatuses.length > 0 ? selectedStatuses.join(",") : undefined)
+      updateParam("formats", selectedFormats.length > 0 ? selectedFormats.join(",") : undefined)
+      updateParam("genres", selectedGenres.length > 0 ? selectedGenres.join(",") : undefined)
+      updateParam("years", selectedYears.length > 0 ? selectedYears.join(",") : undefined)
+      updateParam("seasons", selectedSeasons.length > 0 ? selectedSeasons.join(",") : undefined)
+      updateParam("artists", selectedArtists.length > 0 ? selectedArtists.join(",") : undefined)
       updateParam("sortBy", sortBy !== "popularity" ? sortBy : undefined)
       updateParam("order", sortOrder !== "desc" ? sortOrder : undefined)
 
       window.history.replaceState({}, "", url.toString())
     }
-  }, [
-    debouncedSearch,
-    selectedStatuses,
-    selectedFormats,
-    selectedGenres,
-    selectedYears,
-    selectedSeasons,
-    selectedArtists,
-    sortBy,
-    sortOrder,
-  ])
+  }, [debouncedSearch, selectedStatuses, selectedFormats, selectedGenres, selectedYears, selectedSeasons, selectedArtists, sortBy, sortOrder])
 
   // ---------------------------------------------------------------------------
   // 1. Fetch Filter Facets & Counts
   // ---------------------------------------------------------------------------
-  const getMediaCategory = (
-    cat: string
-  ):
-    | "anime"
-    | "manga"
-    | "movies"
-    | "tv"
-    | "games"
-    | "books"
-    | "music"
-    | "other" => {
+  const getMediaCategory = (cat: string): "anime" | "manga" | "movies" | "tv" | "games" | "books" | "music" | "other" => {
     const c = cat.toLowerCase()
     if (c === "movie" || c === "movies") return "movies"
     if (c === "game" || c === "games") return "games"
@@ -236,9 +174,7 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
     return "anime"
   }
 
-  const getEntitySortBy = (
-    sort: DiscoverSortByOption
-  ): "popularity" | "favorites" | "name" => {
+  const getEntitySortBy = (sort: DiscoverSortByOption): "popularity" | "favorites" | "name" => {
     if (sort === "title") return "name"
     if (sort === "favorites") return "favorites"
     return "popularity"
@@ -246,12 +182,8 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
 
   const getStudioAnimationFilter = (formats: string[]): boolean | undefined => {
     if (!formats || formats.length === 0) return undefined
-    const hasAnimation = formats.some((f) =>
-      f.toLowerCase().includes("animation")
-    )
-    const hasOther = formats.some(
-      (f) => f.toLowerCase().includes("other") || f.toLowerCase() === "studio"
-    )
+    const hasAnimation = formats.some((f) => f.toLowerCase().includes("animation"))
+    const hasOther = formats.some((f) => f.toLowerCase().includes("other") || f.toLowerCase() === "studio")
     if (hasAnimation && !hasOther) return true
     if (hasOther && !hasAnimation) return false
     return undefined
@@ -298,13 +230,7 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
   const mapMediaItem = (x: any): DiscoverItem => ({
     ...x,
     raw: x,
-    genres: Array.isArray(x.genres)
-      ? x.genres
-          .map((g: any) =>
-            typeof g === "string" ? g : g?.name || g?.genre?.name || ""
-          )
-          .filter(Boolean)
-      : [],
+    genres: Array.isArray(x.genres) ? x.genres.map((g: any) => (typeof g === "string" ? g : g?.name || g?.genre?.name || "")).filter(Boolean) : [],
     releaseYear: x.year ?? x.releaseYear ?? x.seasonYear,
     seasonSeason: x.season ?? x.seasonSeason,
   })
@@ -314,11 +240,7 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
       if (!category) return
 
       const facetsKey = `discover:${category}:filters`
-      if (
-        !force &&
-        (lastFetchedFacetsKeyRef.current === facetsKey ||
-          isFetchingFacetsRef.current)
-      ) {
+      if (!force && (lastFetchedFacetsKeyRef.current === facetsKey || isFetchingFacetsRef.current)) {
         return
       }
 
@@ -376,9 +298,7 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
           }
         } else {
           const targetCat = getMediaCategory(category)
-          const { data, error } = await (elysia.borealis as any)[
-            targetCat
-          ].filters.get()
+          const { data, error } = await (elysia.borealis as any)[targetCat].filters.get()
 
           if (!error && data && data.success) {
             setFacets({
@@ -411,26 +331,17 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
     async (force = false) => {
       if (!category) return
 
-      const statusParam =
-        selectedStatuses.length > 0 ? selectedStatuses.join(",") : undefined
-      const formatsParam =
-        selectedFormats.length > 0 ? selectedFormats.join(",") : undefined
-      const genresParam =
-        selectedGenres.length > 0 ? selectedGenres.join(",") : undefined
-      const yearsParam =
-        selectedYears.length > 0 ? selectedYears.join(",") : undefined
-      const seasonsParam =
-        selectedSeasons.length > 0 ? selectedSeasons.join(",") : undefined
-      const artistsParam =
-        selectedArtists.length > 0 ? selectedArtists.join(",") : undefined
+      const statusParam = selectedStatuses.length > 0 ? selectedStatuses.join(",") : undefined
+      const formatsParam = selectedFormats.length > 0 ? selectedFormats.join(",") : undefined
+      const genresParam = selectedGenres.length > 0 ? selectedGenres.join(",") : undefined
+      const yearsParam = selectedYears.length > 0 ? selectedYears.join(",") : undefined
+      const seasonsParam = selectedSeasons.length > 0 ? selectedSeasons.join(",") : undefined
+      const artistsParam = selectedArtists.length > 0 ? selectedArtists.join(",") : undefined
 
       const cleanSearch = debouncedSearch.trim()
       const queryKey = `${category}:${statusParam}:${formatsParam}:${genresParam}:${yearsParam}:${seasonsParam}:${artistsParam}:${sortBy}:${sortOrder}:${cleanSearch}`
 
-      if (
-        !force &&
-        (lastFetchedItemsKeyRef.current === queryKey || isFetchingRef.current)
-      ) {
+      if (!force && (lastFetchedItemsKeyRef.current === queryKey || isFetchingRef.current)) {
         return
       }
 
@@ -517,26 +428,22 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
           }
         } else {
           const targetCat = getMediaCategory(category)
-          const { data, error } = await (elysia.borealis as any)[targetCat].get(
-            {
-              query: {
-                page: 1,
-                limit: 50,
-                statuses: statusParam,
-                formats: formatsParam,
-                genres: genresParam,
-                years: yearsParam,
-                sortBy: sortBy as any,
-                sortOrder: sortOrder as any,
-                search: cleanSearch || undefined,
-              },
-            }
-          )
+          const { data, error } = await (elysia.borealis as any)[targetCat].get({
+            query: {
+              page: 1,
+              limit: 50,
+              statuses: statusParam,
+              formats: formatsParam,
+              genres: genresParam,
+              years: yearsParam,
+              sortBy: sortBy as any,
+              sortOrder: sortOrder as any,
+              search: cleanSearch || undefined,
+            },
+          })
 
           if (!error && data && data.success) {
-            const pageHasMore = Boolean(
-              data.pagination?.hasMore ?? (data as any).hasMore
-            )
+            const pageHasMore = Boolean(data.pagination?.hasMore ?? (data as any).hasMore)
             setItems((data.items || []).map(mapMediaItem))
             setNextCursor(pageHasMore ? 2 : null)
             setHasMore(pageHasMore)
@@ -555,18 +462,7 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
         isFetchingRef.current = false
       }
     },
-    [
-      category,
-      selectedStatuses,
-      selectedFormats,
-      selectedGenres,
-      selectedYears,
-      selectedSeasons,
-      selectedArtists,
-      sortBy,
-      sortOrder,
-      debouncedSearch,
-    ]
+    [category, selectedStatuses, selectedFormats, selectedGenres, selectedYears, selectedSeasons, selectedArtists, sortBy, sortOrder, debouncedSearch]
   )
 
   useEffect(() => {
@@ -576,32 +472,23 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
   // ---------------------------------------------------------------------------
   // 3. Infinite Scrolling (Fetch Next Page)
   // ---------------------------------------------------------------------------
-  const appendUniqueItems = (
-    prev: DiscoverItem[],
-    incoming: DiscoverItem[]
-  ): DiscoverItem[] => {
+  const appendUniqueItems = (prev: DiscoverItem[], incoming: DiscoverItem[]): DiscoverItem[] => {
     const existingIds = new Set(prev.map((item) => item.id))
     return [...prev, ...incoming.filter((item) => !existingIds.has(item.id))]
   }
 
   const handleLoadMore = useCallback(async () => {
-    if (!hasMore || !nextCursor || isFetchingMoreRef.current || isLoading)
-      return
+    if (!hasMore || !nextCursor || isFetchingMoreRef.current || isLoading) return
 
     isFetchingMoreRef.current = true
     setIsLoadingMore(true)
 
     try {
-      const statusParam =
-        selectedStatuses.length > 0 ? selectedStatuses.join(",") : undefined
-      const formatsParam =
-        selectedFormats.length > 0 ? selectedFormats.join(",") : undefined
-      const genresParam =
-        selectedGenres.length > 0 ? selectedGenres.join(",") : undefined
-      const yearsParam =
-        selectedYears.length > 0 ? selectedYears.join(",") : undefined
-      const seasonsParam =
-        selectedSeasons.length > 0 ? selectedSeasons.join(",") : undefined
+      const statusParam = selectedStatuses.length > 0 ? selectedStatuses.join(",") : undefined
+      const formatsParam = selectedFormats.length > 0 ? selectedFormats.join(",") : undefined
+      const genresParam = selectedGenres.length > 0 ? selectedGenres.join(",") : undefined
+      const yearsParam = selectedYears.length > 0 ? selectedYears.join(",") : undefined
+      const seasonsParam = selectedSeasons.length > 0 ? selectedSeasons.join(",") : undefined
 
       const cleanSearch = debouncedSearch.trim()
       const pageToFetch = typeof nextCursor === "number" ? nextCursor : 2
@@ -688,9 +575,7 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
 
         if (!error && data && data.success) {
           const newItems = (data.items || []).map(mapMediaItem)
-          const pageHasMore = Boolean(
-            data.pagination?.hasMore ?? (data as any).hasMore
-          )
+          const pageHasMore = Boolean(data.pagination?.hasMore ?? (data as any).hasMore)
           setItems((prev) => appendUniqueItems(prev, newItems))
           setNextCursor(pageHasMore ? pageToFetch + 1 : null)
           setHasMore(pageHasMore)
@@ -705,20 +590,7 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
       setIsLoadingMore(false)
       isFetchingMoreRef.current = false
     }
-  }, [
-    category,
-    hasMore,
-    nextCursor,
-    isLoading,
-    selectedStatuses,
-    selectedFormats,
-    selectedGenres,
-    selectedYears,
-    selectedSeasons,
-    sortBy,
-    sortOrder,
-    debouncedSearch,
-  ])
+  }, [category, hasMore, nextCursor, isLoading, selectedStatuses, selectedFormats, selectedGenres, selectedYears, selectedSeasons, sortBy, sortOrder, debouncedSearch])
 
   // Clear all active filters
   const handleClearFilters = useCallback(() => {
@@ -734,12 +606,7 @@ export function DiscoverPageClient({ category }: DiscoverPageClientProps) {
     setSortOrder("desc")
   }, [])
 
-  const isSearching = Boolean(
-    searchQuery.trim() &&
-    (isLoading ||
-      isFetchingRef.current ||
-      searchQuery.trim() !== debouncedSearch)
-  )
+  const isSearching = Boolean(searchQuery.trim() && (isLoading || isFetchingRef.current || searchQuery.trim() !== debouncedSearch))
 
   return (
     <div className="flex w-full flex-1 flex-col gap-6 py-4">

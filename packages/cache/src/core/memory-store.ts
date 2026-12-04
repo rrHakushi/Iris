@@ -75,18 +75,9 @@ export class MemoryStore implements ICacheStore {
    * @param value - Value to cache
    * @param ttlSeconds - Optional custom TTL in seconds
    */
-  public async set<T = SerializableValue>(
-    key: string,
-    value: T,
-    ttlSeconds?: number
-  ): Promise<void> {
-    const ttlMs =
-      ttlSeconds !== undefined ? ttlSeconds * 1000 : this.defaultTtlMs
-    this.cache.set(
-      key,
-      { value: value as SerializableValue },
-      { ttl: ttlMs > 0 ? ttlMs : undefined }
-    )
+  public async set<T = SerializableValue>(key: string, value: T, ttlSeconds?: number): Promise<void> {
+    const ttlMs = ttlSeconds !== undefined ? ttlSeconds * 1000 : this.defaultTtlMs
+    this.cache.set(key, { value: value as SerializableValue }, { ttl: ttlMs > 0 ? ttlMs : undefined })
   }
 
   /**
@@ -122,9 +113,7 @@ export class MemoryStore implements ICacheStore {
    * @param keys - Array of cache keys
    * @returns Array of cached values or nulls
    */
-  public async mget<T = SerializableValue>(
-    keys: string[]
-  ): Promise<(T | null)[]> {
+  public async mget<T = SerializableValue>(keys: string[]): Promise<(T | null)[]> {
     return keys.map((key) => {
       const entry = this.cache.get(key)
       return entry ? (entry.value as T) : null
@@ -136,19 +125,10 @@ export class MemoryStore implements ICacheStore {
    * @template T - Value type
    * @param entries - Array of entries containing key, value, and optional TTL
    */
-  public async mset<T = SerializableValue>(
-    entries: Array<{ key: string; value: T; ttlSeconds?: number }>
-  ): Promise<void> {
+  public async mset<T = SerializableValue>(entries: Array<{ key: string; value: T; ttlSeconds?: number }>): Promise<void> {
     for (const entry of entries) {
-      const ttlMs =
-        entry.ttlSeconds !== undefined
-          ? entry.ttlSeconds * 1000
-          : this.defaultTtlMs
-      this.cache.set(
-        entry.key,
-        { value: entry.value as SerializableValue },
-        { ttl: ttlMs > 0 ? ttlMs : undefined }
-      )
+      const ttlMs = entry.ttlSeconds !== undefined ? entry.ttlSeconds * 1000 : this.defaultTtlMs
+      this.cache.set(entry.key, { value: entry.value as SerializableValue }, { ttl: ttlMs > 0 ? ttlMs : undefined })
     }
   }
 
@@ -164,10 +144,7 @@ export class MemoryStore implements ICacheStore {
     }
 
     // Convert simple redis pattern (e.g. `user:*`) to RegExp
-    const regexPattern =
-      "^" +
-      pattern.replace(/[-[\]{}()+?.,\\^$|#\s]/g, "\\$&").replace(/\*/g, ".*") +
-      "$"
+    const regexPattern = "^" + pattern.replace(/[-[\]{}()+?.,\\^$|#\s]/g, "\\$&").replace(/\*/g, ".*") + "$"
     const regex = new RegExp(regexPattern)
 
     const keysToDelete: string[] = []

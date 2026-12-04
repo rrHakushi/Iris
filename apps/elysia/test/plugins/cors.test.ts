@@ -25,9 +25,7 @@ describe("CORS Plugin Test Suite (@elysia/cors)", () => {
         headers: { Origin: "https://trusted1.com" },
       })
     )
-    expect(res1.headers.get("access-control-allow-origin")).toBe(
-      "https://trusted1.com"
-    )
+    expect(res1.headers.get("access-control-allow-origin")).toBe("https://trusted1.com")
 
     // RegExp match
     const res2 = await app.handle(
@@ -35,9 +33,7 @@ describe("CORS Plugin Test Suite (@elysia/cors)", () => {
         headers: { Origin: "https://sub.trusted2.com" },
       })
     )
-    expect(res2.headers.get("access-control-allow-origin")).toBe(
-      "https://sub.trusted2.com"
-    )
+    expect(res2.headers.get("access-control-allow-origin")).toBe("https://sub.trusted2.com")
 
     // Callback match
     const res3 = await app.handle(
@@ -45,9 +41,7 @@ describe("CORS Plugin Test Suite (@elysia/cors)", () => {
         headers: { Origin: "https://callback.com" },
       })
     )
-    expect(res3.headers.get("access-control-allow-origin")).toBe(
-      "https://callback.com"
-    )
+    expect(res3.headers.get("access-control-allow-origin")).toBe("https://callback.com")
 
     // Untrusted origin
     const res4 = await app.handle(
@@ -59,9 +53,7 @@ describe("CORS Plugin Test Suite (@elysia/cors)", () => {
   })
 
   it("handles OPTIONS preflight requests returning 204 with default CORS headers", async () => {
-    const app = new Elysia()
-      .use(cors())
-      .get("/api/resource", () => ({ ok: true }))
+    const app = new Elysia().use(cors()).get("/api/resource", () => ({ ok: true }))
 
     const preflightReq = new Request("http://localhost:4000/api/resource", {
       method: "OPTIONS",
@@ -74,14 +66,10 @@ describe("CORS Plugin Test Suite (@elysia/cors)", () => {
 
     const res = await app.handle(preflightReq)
     expect(res.status).toBe(204)
-    expect(res.headers.get("access-control-allow-origin")).toBe(
-      "https://iris.example.com"
-    )
+    expect(res.headers.get("access-control-allow-origin")).toBe("https://iris.example.com")
     expect(res.headers.get("access-control-allow-credentials")).toBe("true")
     expect(res.headers.get("access-control-allow-methods")).toBe("POST")
-    expect(res.headers.get("access-control-allow-headers")).toBe(
-      "Content-Type, Authorization"
-    )
+    expect(res.headers.get("access-control-allow-headers")).toBe("Content-Type, Authorization")
   })
 
   it("sets CORS response headers on standard GET requests", async () => {
@@ -102,15 +90,9 @@ describe("CORS Plugin Test Suite (@elysia/cors)", () => {
 
     const res = await app.handle(req)
     expect(res.status).toBe(200)
-    expect(res.headers.get("access-control-allow-origin")).toBe(
-      "https://iris.app"
-    )
+    expect(res.headers.get("access-control-allow-origin")).toBe("https://iris.app")
     expect(res.headers.get("access-control-allow-credentials")).toBe("true")
-    expect(res.headers.get("access-control-expose-headers")).toContain(
-      "X-Custom-Header"
-    )
-    expect(res.headers.get("access-control-expose-headers")).toContain(
-      "X-Total-Count"
-    )
+    expect(res.headers.get("access-control-expose-headers")).toContain("X-Custom-Header")
+    expect(res.headers.get("access-control-expose-headers")).toContain("X-Total-Count")
   })
 })

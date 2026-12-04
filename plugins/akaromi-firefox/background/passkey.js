@@ -31,9 +31,7 @@ function bufferToBase64Url(buf) {
 
 function base64UrlToBuffer(str) {
   if (!str) return new ArrayBuffer(0)
-  const base64 =
-    str.replace(/-/g, "+").replace(/_/g, "/") +
-    "==".slice(0, (4 - (str.length % 4)) % 4)
+  const base64 = str.replace(/-/g, "+").replace(/_/g, "/") + "==".slice(0, (4 - (str.length % 4)) % 4)
   const binary = atob(base64)
   const bytes = new Uint8Array(binary.length)
   for (let i = 0; i < binary.length; i++) {

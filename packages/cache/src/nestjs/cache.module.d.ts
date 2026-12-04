@@ -1,8 +1,4 @@
-import {
-  type DynamicModule,
-  type ModuleMetadata,
-  type Type,
-} from "@nestjs/common"
+import { type DynamicModule, type ModuleMetadata, type Type } from "@nestjs/common"
 import type { CacheOptions } from "../types.js"
 /**
  * Options for configuring CacheModule synchronously.
@@ -26,8 +22,7 @@ export interface CacheOptionsFactory {
 /**
  * Permissible types for factory arguments in async provider configurations.
  */
-export type CacheFactoryArg =
-  object | string | number | boolean | symbol | Function
+export type CacheFactoryArg = object | string | number | boolean | symbol | Function
 /**
  * Permissible injection tokens for NestJS DI.
  */
@@ -35,10 +30,7 @@ export type CacheInjectionToken = string | symbol | Type<object> | Function
 /**
  * Options for configuring CacheModule asynchronously (e.g. loading from ConfigService).
  */
-export interface CacheModuleAsyncOptions extends Pick<
-  ModuleMetadata,
-  "imports"
-> {
+export interface CacheModuleAsyncOptions extends Pick<ModuleMetadata, "imports"> {
   /**
    * If true, registers the module globally across all NestJS modules.
    * @default true
@@ -55,9 +47,7 @@ export interface CacheModuleAsyncOptions extends Pick<
   /**
    * Factory function that returns CacheOptions.
    */
-  useFactory?: (
-    ...args: CacheFactoryArg[]
-  ) => Promise<CacheOptions> | CacheOptions
+  useFactory?: (...args: CacheFactoryArg[]) => Promise<CacheOptions> | CacheOptions
   /**
    * Providers to inject into the useFactory function.
    */

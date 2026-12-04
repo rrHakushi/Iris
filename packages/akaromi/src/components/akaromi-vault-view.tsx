@@ -10,25 +10,7 @@ import { PassCipherModal } from "./pass-cipher-modal"
 import { PassGeneratorDialog } from "./pass-generator-dialog"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-import {
-  IconLock,
-  IconLockOpen,
-  IconKey,
-  IconEye,
-  IconEyeOff,
-  IconAlertCircle,
-  IconPlus,
-  IconRefresh,
-  IconTrash,
-  IconSearch,
-  IconX,
-  IconUser,
-  IconPencil,
-  IconCreditCard,
-  IconTerminal2,
-  IconId,
-  IconDots,
-} from "@tabler/icons-react"
+import { IconLock, IconLockOpen, IconKey, IconEye, IconEyeOff, IconAlertCircle, IconPlus, IconRefresh, IconTrash, IconSearch, IconX, IconUser, IconPencil, IconCreditCard, IconTerminal2, IconId, IconDots } from "@tabler/icons-react"
 import { toast } from "sonner"
 import type { AkaromiSubtype } from "@NamelessLiberty/akaromi/lib/pass-types"
 
@@ -37,23 +19,8 @@ interface AkaromiVaultViewProps {
 }
 
 export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
-  const {
-    isUnlocked,
-    activeFilter,
-    setActiveFilter,
-    ciphers,
-    lockVault,
-    unlockVault,
-    unlockWithPin,
-    isPinUnlockAvailable,
-    refreshData,
-    emptyTrash,
-    selectedCipherId,
-    setSelectedCipherId,
-    searchQuery,
-    setSearchQuery,
-    copySensitiveText,
-  } = usePass()
+  const { isUnlocked, activeFilter, setActiveFilter, ciphers, lockVault, unlockVault, unlockWithPin, isPinUnlockAvailable, refreshData, emptyTrash, selectedCipherId, setSelectedCipherId, searchQuery, setSearchQuery, copySensitiveText } =
+    usePass()
 
   // Sync route filter with activeFilter
   useEffect(() => {
@@ -69,8 +36,7 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
   // Modals / Drawer state
   const [modalOpen, setModalOpen] = useState(false)
   const [editCipherId, setEditCipherId] = useState<string | null>(null)
-  const [modalInitialSubtype, setModalInitialSubtype] =
-    useState<AkaromiSubtype>("login")
+  const [modalInitialSubtype, setModalInitialSubtype] = useState<AkaromiSubtype>("login")
   const [addMenuOpen, setAddMenuOpen] = useState(false)
   const [generatorOpen, setGeneratorOpen] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
@@ -127,9 +93,7 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
       setPassword("")
       toast.success("Vault unlocked")
     } else {
-      setUnlockError(
-        result.error || "Incorrect account password. Please try again."
-      )
+      setUnlockError(result.error || "Incorrect account password. Please try again.")
     }
   }
 
@@ -152,17 +116,9 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
       <div className="flex min-h-[calc(100vh-4rem)] flex-1 items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <div className="flex size-10 animate-pulse items-center justify-center rounded-2xl bg-muted">
-            <Image
-              src="/icons/akaromi.png"
-              alt="Akaromi"
-              width={24}
-              height={24}
-              className="object-contain"
-            />
+            <Image src="/icons/akaromi.png" alt="Akaromi" width={24} height={24} className="object-contain" />
           </div>
-          <span className="animate-pulse text-xs text-muted-foreground">
-            Loading vault...
-          </span>
+          <span className="animate-pulse text-xs text-muted-foreground">Loading vault...</span>
         </div>
       </div>
     )
@@ -177,14 +133,8 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
         <div className="w-full max-w-sm space-y-6 rounded-3xl border border-border/80 bg-card/90 p-8 shadow-2xl backdrop-blur-md">
           {/* Locked Header */}
           <div className="space-y-1.5 text-center">
-            <h1 className="font-heading text-xl font-bold tracking-tight text-foreground">
-              Akaromi is locked
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              {isPinUnlockAvailable && unlockMode === "pin"
-                ? "Enter your PIN to unlock your vault."
-                : "Enter your account password to unlock your vault."}
-            </p>
+            <h1 className="font-heading text-xl font-bold tracking-tight text-foreground">Akaromi is locked</h1>
+            <p className="text-xs text-muted-foreground">{isPinUnlockAvailable && unlockMode === "pin" ? "Enter your PIN to unlock your vault." : "Enter your account password to unlock your vault."}</p>
           </div>
 
           {/* Form */}
@@ -208,26 +158,13 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
                     maxLength={12}
                     className="h-11 rounded-2xl pe-10 text-center font-mono text-base tracking-widest"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPin(!showPin)}
-                    className="absolute inset-y-0 end-0 flex items-center pe-3 text-muted-foreground transition-colors hover:text-foreground"
-                    tabIndex={-1}
-                  >
-                    {showPin ? (
-                      <IconEyeOff className="size-4" />
-                    ) : (
-                      <IconEye className="size-4" />
-                    )}
+                  <button type="button" onClick={() => setShowPin(!showPin)} className="absolute inset-y-0 end-0 flex items-center pe-3 text-muted-foreground transition-colors hover:text-foreground" tabIndex={-1}>
+                    {showPin ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
                   </button>
                 </div>
               </div>
 
-              <Button
-                type="submit"
-                isDisabled={isUnlocking || !pin.trim()}
-                className="h-10 w-full cursor-pointer rounded-2xl text-xs font-semibold shadow-md"
-              >
+              <Button type="submit" isDisabled={isUnlocking || !pin.trim()} className="h-10 w-full cursor-pointer rounded-2xl text-xs font-semibold shadow-md">
                 <IconKey className="me-2 size-4" />
                 {isUnlocking ? "Unlocking..." : "Unlock with PIN"}
               </Button>
@@ -256,34 +193,14 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
 
               <div className="space-y-1.5">
                 <div className="relative">
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Account password..."
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoFocus
-                    className="h-11 rounded-2xl pe-10 text-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 end-0 flex items-center pe-3 text-muted-foreground transition-colors hover:text-foreground"
-                    tabIndex={-1}
-                  >
-                    {showPassword ? (
-                      <IconEyeOff className="size-4" />
-                    ) : (
-                      <IconEye className="size-4" />
-                    )}
+                  <Input type={showPassword ? "text" : "password"} placeholder="Account password..." value={password} onChange={(e) => setPassword(e.target.value)} autoFocus className="h-11 rounded-2xl pe-10 text-xs" />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 end-0 flex items-center pe-3 text-muted-foreground transition-colors hover:text-foreground" tabIndex={-1}>
+                    {showPassword ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
                   </button>
                 </div>
               </div>
 
-              <Button
-                type="submit"
-                isDisabled={isUnlocking || !password.trim()}
-                className="h-10 w-full cursor-pointer rounded-2xl text-xs font-semibold shadow-md"
-              >
+              <Button type="submit" isDisabled={isUnlocking || !password.trim()} className="h-10 w-full cursor-pointer rounded-2xl text-xs font-semibold shadow-md">
                 <IconLockOpen className="me-2 size-4" />
                 {isUnlocking ? "Decrypting..." : "Unlock Vault"}
               </Button>
@@ -326,12 +243,7 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
             className="h-9 w-full rounded-full border-border/60 bg-muted/40 ps-9.5 pe-8 text-xs transition-colors focus:border-border focus:bg-background"
           />
           {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label="Clear search"
-            >
+            <button type="button" onClick={() => setSearchQuery("")} className="absolute end-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label="Clear search">
               <IconX className="size-3.5" />
             </button>
           )}
@@ -344,17 +256,11 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
               variant="destructive"
               size="sm"
               onClick={async () => {
-                if (
-                  confirm(
-                    "Are you sure you want to permanently delete all items in the trash?"
-                  )
-                ) {
+                if (confirm("Are you sure you want to permanently delete all items in the trash?")) {
                   await emptyTrash()
                 }
               }}
-              isDisabled={
-                ciphers.filter((c) => c.deletedAt !== null).length === 0
-              }
+              isDisabled={ciphers.filter((c) => c.deletedAt !== null).length === 0}
               className="h-9 cursor-pointer gap-1.5 rounded-full px-3 text-xs shadow-xs"
             >
               <IconTrash className="size-3.5" />
@@ -370,9 +276,7 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
             className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border/60 bg-secondary/80 px-3.5 text-xs font-medium text-secondary-foreground shadow-2xs transition-colors hover:bg-secondary disabled:opacity-60"
             title="Sync Vault"
           >
-            <IconRefresh
-              className={`size-3.5 ${isSyncing ? "animate-spin" : ""}`}
-            />
+            <IconRefresh className={`size-3.5 ${isSyncing ? "animate-spin" : ""}`} />
             <span>Sync</span>
           </button>
 
@@ -391,14 +295,9 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
 
             {addMenuOpen && (
               <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setAddMenuOpen(false)}
-                />
+                <div className="fixed inset-0 z-40" onClick={() => setAddMenuOpen(false)} />
                 <div className="absolute end-0 top-11 z-50 w-48 animate-in rounded-2xl border border-border bg-popover p-1.5 shadow-2xl fade-in-0 zoom-in-95">
-                  <div className="px-3 py-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
-                    CREATE NEW
-                  </div>
+                  <div className="px-3 py-1.5 text-[10px] font-bold tracking-wider text-muted-foreground uppercase">CREATE NEW</div>
                   <button
                     type="button"
                     onClick={() => {
@@ -513,12 +412,7 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
       {/* Main Dual-Pane Content */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left Column: Items List */}
-        <div
-          className={cn(
-            "h-full w-full shrink-0 flex-col overflow-hidden border-e border-border sm:w-80 md:w-96 lg:w-[420px]",
-            selectedCipherId ? "hidden sm:flex" : "flex"
-          )}
-        >
+        <div className={cn("h-full w-full shrink-0 flex-col overflow-hidden border-e border-border sm:w-80 md:w-96 lg:w-[420px]", selectedCipherId ? "hidden sm:flex" : "flex")}>
           <PassCipherList
             onOpenNewCipher={(sub) => {
               setEditCipherId(null)
@@ -529,12 +423,7 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
         </div>
 
         {/* Right Column: Item Detail Pane */}
-        <div
-          className={cn(
-            "h-full flex-1 overflow-y-auto bg-card/10",
-            selectedCipherId ? "flex" : "hidden sm:flex"
-          )}
-        >
+        <div className={cn("h-full flex-1 overflow-y-auto bg-card/10", selectedCipherId ? "flex" : "hidden sm:flex")}>
           <PassCipherDetail
             onEditCipher={(id) => {
               setEditCipherId(id)
@@ -546,12 +435,7 @@ export function AkaromiVaultView({ filter = "all" }: AkaromiVaultViewProps) {
       </div>
 
       {/* Create / Edit Cipher Drawer */}
-      <PassCipherModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        editCipherId={editCipherId}
-        initialSubtype={modalInitialSubtype}
-      />
+      <PassCipherModal open={modalOpen} onOpenChange={setModalOpen} editCipherId={editCipherId} initialSubtype={modalInitialSubtype} />
 
       {/* Password Generator Dialog */}
       <PassGeneratorDialog

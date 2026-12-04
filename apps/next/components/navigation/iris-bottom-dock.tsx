@@ -8,19 +8,11 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Badge } from "@workspace/ui/components/badge"
 import { formatBadgeNumber } from "@/lib/numbers"
 import { isRouteActive } from "@/lib/navigation"
-import type {
-  SidebarConfig,
-  SidebarItem,
-  SidebarItemChild,
-  DockItemData,
-} from "@/types/sidebar-config"
+import type { SidebarConfig, SidebarItem, SidebarItemChild, DockItemData } from "@/types/sidebar-config"
 import { IconLayoutGrid, IconX } from "@tabler/icons-react"
 import { IrisMobileLauncher } from "./iris-mobile-launcher"
 import { useUser } from "@/context/user-context"
-import {
-  getDockCustomization,
-  type CustomDockGroup,
-} from "@NamelessLiberty/shared"
+import { getDockCustomization, type CustomDockGroup } from "@NamelessLiberty/shared"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { useAllAppSidebarConfigs } from "@/config/sidebars"
 import { renderDockGroupIcon } from "@/config/dock-group-icons"
@@ -29,10 +21,7 @@ import { useIrisApps, renderIrisAppIcon } from "@/config/irisApps"
 export interface IrisBottomDockProps {
   pathname: string
   appId?: string
-  searchParams?:
-    | URLSearchParams
-    | { get: (name: string) => string | null; toString: () => string }
-    | null
+  searchParams?: URLSearchParams | { get: (name: string) => string | null; toString: () => string } | null
   navConfig?: SidebarConfig
   setOpenMobile?: (open: boolean) => void
   onOpenSettings?: () => void
@@ -60,10 +49,7 @@ export interface IrisBottomDockProps {
  * Hook to hide the bottom dock when the page is scrolled past the top ~10%,
  * and restore visibility when back near the top of the page.
  */
-function useDockScrollVisibility(
-  pathname?: string,
-  isPreview = false
-): boolean {
+function useDockScrollVisibility(pathname?: string, isPreview = false): boolean {
   const [isVisible, setIsVisible] = useState(true)
   const isVisibleRef = useRef(true)
 
@@ -82,14 +68,8 @@ function useDockScrollVisibility(
 
       const target = e?.target
 
-      if (
-        target instanceof HTMLElement &&
-        target !== document.documentElement &&
-        target !== document.body
-      ) {
-        const isMain =
-          target.tagName === "MAIN" ||
-          target.getAttribute("data-slot") === "sidebar-inset"
+      if (target instanceof HTMLElement && target !== document.documentElement && target !== document.body) {
+        const isMain = target.tagName === "MAIN" || target.getAttribute("data-slot") === "sidebar-inset"
         if (isMain || target.scrollHeight > window.innerHeight) {
           scrollTop = target.scrollTop
           maxScroll = target.scrollHeight - target.clientHeight
@@ -97,22 +77,15 @@ function useDockScrollVisibility(
           return
         }
       } else {
-        const mainEl =
-          (document.querySelector(
-            'main[data-slot="sidebar-inset"]'
-          ) as HTMLElement | null) ||
-          (document.querySelector("main") as HTMLElement | null)
+        const mainEl = (document.querySelector('main[data-slot="sidebar-inset"]') as HTMLElement | null) || (document.querySelector("main") as HTMLElement | null)
 
         if (mainEl && mainEl.scrollHeight > mainEl.clientHeight + 5) {
           scrollTop = mainEl.scrollTop
           maxScroll = mainEl.scrollHeight - mainEl.clientHeight
         } else {
           const doc = document.documentElement
-          scrollTop =
-            window.scrollY || doc.scrollTop || document.body.scrollTop || 0
-          maxScroll =
-            Math.max(doc.scrollHeight, document.body.scrollHeight) -
-            (window.innerHeight || doc.clientHeight)
+          scrollTop = window.scrollY || doc.scrollTop || document.body.scrollTop || 0
+          maxScroll = Math.max(doc.scrollHeight, document.body.scrollHeight) - (window.innerHeight || doc.clientHeight)
         }
       }
 
@@ -192,17 +165,12 @@ export function IrisBottomDock({
       const found = irisApps.find((app) => app.id === appIdProp)
       if (found) return found
     }
-    const current = irisApps.find((app) =>
-      app.href !== "/" ? pathname.startsWith(app.href) : pathname === "/"
-    )
+    const current = irisApps.find((app) => (app.href !== "/" ? pathname.startsWith(app.href) : pathname === "/"))
     return current || irisApps[0]
   }, [pathname, irisApps, appIdProp])
   const activeAppId = appIdProp || activeApp?.id || "default"
 
-  const [localMap, setLocalMap] = useState<Record<
-    string,
-    string | null
-  > | null>(() => {
+  const [localMap, setLocalMap] = useState<Record<string, string | null> | null>(() => {
     if (typeof window !== "undefined") {
       try {
         const appKey = `iris-phone-dock-items-${activeAppId}`
@@ -223,10 +191,7 @@ export function IrisBottomDock({
   const [localGroups, setLocalGroups] = useState<CustomDockGroup[]>(() => {
     if (typeof window !== "undefined") {
       try {
-        const stored =
-          localStorage.getItem(
-            `iris-phone-dock-custom-groups-${activeAppId}`
-          ) || localStorage.getItem("iris-phone-dock-custom-groups")
+        const stored = localStorage.getItem(`iris-phone-dock-custom-groups-${activeAppId}`) || localStorage.getItem("iris-phone-dock-custom-groups")
         if (stored) return JSON.parse(stored)
       } catch {
         // ignore
@@ -255,18 +220,13 @@ export function IrisBottomDock({
     if (appPositions && Object.values(appPositions).some(Boolean)) {
       return appPositions
     }
-    if (
-      activeAppId === "borealis" &&
-      dockCust.positions &&
-      Object.values(dockCust.positions).some(Boolean)
-    ) {
+    if (activeAppId === "borealis" && dockCust.positions && Object.values(dockCust.positions).some(Boolean)) {
       return dockCust.positions
     }
     return null
   }, [user?.customization, activeAppId])
 
-  const hasUserPositions =
-    userPositions && Object.values(userPositions).some(Boolean)
+  const hasUserPositions = userPositions && Object.values(userPositions).some(Boolean)
   const customMap = hasUserPositions ? userPositions : localMap
 
   // Read initial local storage on mount and route changes (client-only)
@@ -283,9 +243,7 @@ export function IrisBottomDock({
       } else {
         setLocalMap(null)
       }
-      const storedGroups =
-        localStorage.getItem(`iris-phone-dock-custom-groups-${activeAppId}`) ||
-        localStorage.getItem("iris-phone-dock-custom-groups")
+      const storedGroups = localStorage.getItem(`iris-phone-dock-custom-groups-${activeAppId}`) || localStorage.getItem("iris-phone-dock-custom-groups")
       if (storedGroups) {
         setLocalGroups(JSON.parse(storedGroups))
       }
@@ -309,10 +267,7 @@ export function IrisBottomDock({
         } else {
           setLocalMap(null)
         }
-        const storedGroups =
-          localStorage.getItem(
-            `iris-phone-dock-custom-groups-${activeAppId}`
-          ) || localStorage.getItem("iris-phone-dock-custom-groups")
+        const storedGroups = localStorage.getItem(`iris-phone-dock-custom-groups-${activeAppId}`) || localStorage.getItem("iris-phone-dock-custom-groups")
         setLocalGroups(storedGroups ? JSON.parse(storedGroups) : [])
       } catch {
         // ignore
@@ -330,12 +285,7 @@ export function IrisBottomDock({
     if (user?.customization) {
       const dockCust = getDockCustomization(user.customization)
       const appPositions = (dockCust.apps as any)?.[activeAppId]?.positions
-      const serverPositions =
-        appPositions && Object.values(appPositions).some(Boolean)
-          ? appPositions
-          : activeAppId === "borealis"
-            ? dockCust.positions
-            : null
+      const serverPositions = appPositions && Object.values(appPositions).some(Boolean) ? appPositions : activeAppId === "borealis" ? dockCust.positions : null
 
       if (serverPositions && Object.values(serverPositions).some(Boolean)) {
         try {
@@ -348,10 +298,7 @@ export function IrisBottomDock({
       }
       if (Array.isArray(dockCust.customGroups)) {
         try {
-          localStorage.setItem(
-            `iris-phone-dock-custom-groups-${activeAppId}`,
-            JSON.stringify(dockCust.customGroups)
-          )
+          localStorage.setItem(`iris-phone-dock-custom-groups-${activeAppId}`, JSON.stringify(dockCust.customGroups))
           setLocalGroups(dockCust.customGroups)
         } catch {
           // ignore
@@ -366,13 +313,7 @@ export function IrisBottomDock({
   }
   // If custom items are provided, render custom scrolling dock
   if (customItems) {
-    return (
-      <IrisCustomBottomDock
-        customItems={customItems}
-        pathname={pathname}
-        className={className}
-      />
-    )
+    return <IrisCustomBottomDock customItems={customItems} pathname={pathname} className={className} />
   }
 
   // Preview mode (interactive slot selection inside settings modal)
@@ -384,10 +325,7 @@ export function IrisBottomDock({
       const isAssigned = !!item
 
       return (
-        <div
-          key={pos}
-          className="group/slot relative flex max-w-16 min-w-0 flex-1 flex-col items-center"
-        >
+        <div key={pos} className="group/slot relative flex max-w-16 min-w-0 flex-1 flex-col items-center">
           <button
             type="button"
             onClick={() => onFocusSlot?.(pos)}
@@ -402,19 +340,13 @@ export function IrisBottomDock({
           >
             {isAssigned ? (
               <>
-                <span className="relative z-10 [&>svg]:size-5">
-                  {item.icon}
-                </span>
-                <span className="relative z-10 max-w-full truncate px-0.5 text-center text-[10px] leading-tight font-medium whitespace-nowrap">
-                  {item.label}
-                </span>
+                <span className="relative z-10 [&>svg]:size-5">{item.icon}</span>
+                <span className="relative z-10 max-w-full truncate px-0.5 text-center text-[10px] leading-tight font-medium whitespace-nowrap">{item.label}</span>
               </>
             ) : (
               <>
                 <span className="text-xs font-bold opacity-60">+{pos}</span>
-                <span className="text-[9px] font-medium opacity-50">
-                  {resolvedEmptyLabel}
-                </span>
+                <span className="text-[9px] font-medium opacity-50">{resolvedEmptyLabel}</span>
               </>
             )}
           </button>
@@ -428,9 +360,7 @@ export function IrisBottomDock({
               }}
               className={cn(
                 "text-destructive-foreground absolute -top-1 -right-1 z-20 flex size-4 cursor-pointer items-center justify-center rounded-full bg-destructive shadow-xs transition-all duration-150 hover:bg-destructive/90",
-                isFocused
-                  ? "scale-100 opacity-100"
-                  : "scale-75 opacity-0 group-hover/slot:scale-100 group-hover/slot:opacity-100"
+                isFocused ? "scale-100 opacity-100" : "scale-75 opacity-0 group-hover/slot:scale-100 group-hover/slot:opacity-100"
               )}
               aria-label={t("clearPosition", { pos })}
             >
@@ -444,20 +374,14 @@ export function IrisBottomDock({
     return (
       <div
         onContextMenu={(e) => e.preventDefault()}
-        className={cn(
-          "pointer-events-auto relative flex w-full max-w-md items-center justify-between gap-1 rounded-full border border-border bg-background/90 px-3 py-2 shadow-lg backdrop-blur-md select-none sm:gap-2",
-          className
-        )}
+        className={cn("pointer-events-auto relative flex w-full max-w-md items-center justify-between gap-1 rounded-full border border-border bg-background/90 px-3 py-2 shadow-lg backdrop-blur-md select-none sm:gap-2", className)}
       >
         <div className="flex min-w-0 flex-1 items-center justify-around gap-1">
           {renderPreviewSlot("1")}
           {renderPreviewSlot("2")}
         </div>
 
-        <div
-          className="mx-1 flex size-10 shrink-0 items-center justify-center rounded-full"
-          aria-label={t("toggleDrawer")}
-        >
+        <div className="mx-1 flex size-10 shrink-0 items-center justify-center rounded-full" aria-label={t("toggleDrawer")}>
           {activeApp ? (
             renderIrisAppIcon(activeApp, "size-10")
           ) : (
@@ -482,33 +406,19 @@ export function IrisBottomDock({
   const phoneSection = navConfig.find((s) => {
     const sec = s.section?.toLowerCase() || ""
     const dk = s.dataKey?.toLowerCase() || ""
-    return (
-      sec.startsWith("#$") ||
-      sec === "phone" ||
-      sec === "#$phone" ||
-      dk.startsWith("#$") ||
-      dk === "phone" ||
-      dk === "mobile-dock"
-    )
+    return sec.startsWith("#$") || sec === "phone" || sec === "#$phone" || dk.startsWith("#$") || dk === "phone" || dk === "mobile-dock"
   })
 
   const rawItems = phoneSection?.items ?? []
 
   // Lookup helper across active config and all registered apps
-  const lookupItem = (
-    key: string | null | undefined
-  ): SidebarItem | undefined => {
+  const lookupItem = (key: string | null | undefined): SidebarItem | undefined => {
     if (!key) return undefined
 
     const matches = (it: SidebarItem | SidebarItemChild) => {
       const itDataKey = (it as any).dataKey
       const itComponentKey = it.component ? `label:${it.label}` : undefined
-      return (
-        it.href === key ||
-        itDataKey === key ||
-        itComponentKey === key ||
-        it.label === key
-      )
+      return it.href === key || itDataKey === key || itComponentKey === key || it.label === key
     }
 
     // 1. Check current app navConfig
@@ -549,13 +459,9 @@ export function IrisBottomDock({
         // Handle custom groups
         if (key.startsWith("group:")) {
           const groupId = key.slice("group:".length)
-          const group = resolvedGroups.find(
-            (g: CustomDockGroup) => g.id === groupId
-          )
+          const group = resolvedGroups.find((g: CustomDockGroup) => g.id === groupId)
           if (group) {
-            const children = group.itemKeys
-              .map((k: string) => lookupItem(k))
-              .filter(Boolean) as SidebarItem[]
+            const children = group.itemKeys.map((k: string) => lookupItem(k)).filter(Boolean) as SidebarItem[]
             return {
               label: group.label,
               icon: renderDockGroupIcon(group.icon, "size-5"),
@@ -584,17 +490,10 @@ export function IrisBottomDock({
 
   const checkActive = (item: SidebarItem) => {
     if (item.isActive !== undefined) return item.isActive
-    if (!item.href && (!item.children || item.children.length === 0))
-      return false
+    if (!item.href && (!item.children || item.children.length === 0)) return false
 
     const isDirectActive = isRouteActive(pathname, item.href, searchParams)
-    const isChildActive =
-      item.children &&
-      item.children.some((child) =>
-        child.isActive !== undefined
-          ? child.isActive
-          : isRouteActive(pathname, child.href, searchParams)
-      )
+    const isChildActive = item.children && item.children.some((child) => (child.isActive !== undefined ? child.isActive : isRouteActive(pathname, child.href, searchParams)))
 
     return isDirectActive || !!isChildActive
   }
@@ -634,9 +533,7 @@ export function IrisBottomDock({
       onContextMenu={(e) => e.preventDefault()}
       className={cn(
         "fixed bottom-4 left-1/2 z-50 flex w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 items-center justify-between gap-1 rounded-full border border-border bg-background/90 px-3 py-1.5 shadow-xl backdrop-blur-md transition-all duration-300 ease-in-out select-none sm:gap-2 md:hidden",
-        shouldShow
-          ? "pointer-events-auto translate-y-0 opacity-100"
-          : "pointer-events-none translate-y-28 opacity-0",
+        shouldShow ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-28 opacity-0",
         className
       )}
     >
@@ -669,28 +566,12 @@ export function IrisBottomDock({
       </div>
 
       {/* Dedicated Mobile Launcher Bottom Sheet */}
-      <IrisMobileLauncher
-        open={launcherOpen}
-        onOpenChange={setLauncherOpen}
-        navConfig={navConfig}
-        onOpenSettings={onOpenSettings}
-      />
+      <IrisMobileLauncher open={launcherOpen} onOpenChange={setLauncherOpen} navConfig={navConfig} onOpenSettings={onOpenSettings} />
     </div>
   )
 }
 
-function IrisDockItem({
-  item,
-  pathname,
-  searchParams,
-}: {
-  item: DockItemData
-  pathname?: string
-  searchParams?:
-    | URLSearchParams
-    | { get: (name: string) => string | null; toString: () => string }
-    | null
-}): React.JSX.Element {
+function IrisDockItem({ item, pathname, searchParams }: { item: DockItemData; pathname?: string; searchParams?: URLSearchParams | { get: (name: string) => string | null; toString: () => string } | null }): React.JSX.Element {
   const router = useRouter()
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -816,30 +697,14 @@ function IrisDockItem({
 
   const buttonClass = cn(
     "pointer-events-auto relative flex min-h-11 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1 transition-colors duration-150 select-none",
-    item.isActive
-      ? "font-semibold text-primary"
-      : "text-muted-foreground hover:text-foreground"
+    item.isActive ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground"
   )
 
   const content = (
     <>
-      {item.isActive && (
-        <span
-          className="pointer-events-none absolute inset-0 rounded-full border border-primary/20 bg-primary/10"
-          aria-hidden="true"
-        />
-      )}
-      <span
-        className={cn(
-          "relative z-10 transition-transform duration-150 [&>svg]:size-5",
-          item.isActive && "scale-105"
-        )}
-      >
-        {item.icon}
-      </span>
-      <span className="relative z-10 max-w-full truncate px-0.5 text-center text-[10px] leading-tight font-medium whitespace-nowrap">
-        {item.label}
-      </span>
+      {item.isActive && <span className="pointer-events-none absolute inset-0 rounded-full border border-primary/20 bg-primary/10" aria-hidden="true" />}
+      <span className={cn("relative z-10 transition-transform duration-150 [&>svg]:size-5", item.isActive && "scale-105")}>{item.icon}</span>
+      <span className="relative z-10 max-w-full truncate px-0.5 text-center text-[10px] leading-tight font-medium whitespace-nowrap">{item.label}</span>
     </>
   )
 
@@ -902,16 +767,9 @@ function IrisDockItem({
               onClick={(e) => e.stopPropagation()}
             >
               {item.children.map((child) => {
-                const isChildActive =
-                  child.isActive !== undefined
-                    ? child.isActive
-                    : isRouteActive(pathname || "", child.href, searchParams)
+                const isChildActive = child.isActive !== undefined ? child.isActive : isRouteActive(pathname || "", child.href, searchParams)
                 return child.component ? (
-                  <div
-                    key={child.label}
-                    className="shrink-0"
-                    onClick={() => setDropdownOpen(false)}
-                  >
+                  <div key={child.label} className="shrink-0" onClick={() => setDropdownOpen(false)}>
                     {child.component}
                   </div>
                 ) : (
@@ -921,26 +779,15 @@ function IrisDockItem({
                     onClick={() => setDropdownOpen(false)}
                     className={cn(
                       "flex h-9 w-full shrink-0 items-center justify-between rounded-xl px-3 text-xs font-medium transition-colors duration-150",
-                      isChildActive
-                        ? "bg-primary/15 font-semibold text-primary"
-                        : "text-foreground/90 hover:bg-muted/70 hover:text-foreground active:bg-muted"
+                      isChildActive ? "bg-primary/15 font-semibold text-primary" : "text-foreground/90 hover:bg-muted/70 hover:text-foreground active:bg-muted"
                     )}
                   >
                     <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                      {child.icon && (
-                        <span className="shrink-0 text-foreground [&>svg]:size-4.5">
-                          {child.icon}
-                        </span>
-                      )}
-                      <span className="truncate text-sm font-medium">
-                        {child.label}
-                      </span>
+                      {child.icon && <span className="shrink-0 text-foreground [&>svg]:size-4.5">{child.icon}</span>}
+                      <span className="truncate text-sm font-medium">{child.label}</span>
                     </span>
                     {child.badge && (
-                      <Badge
-                        variant="secondary"
-                        className="ml-auto h-4 shrink-0 px-1.5 text-[10px]"
-                      >
+                      <Badge variant="secondary" className="ml-auto h-4 shrink-0 px-1.5 text-[10px]">
                         {formatBadgeNumber(Number(child.badge) || 0, 2)}
                       </Badge>
                     )}
@@ -973,15 +820,7 @@ function IrisDockItem({
   )
 }
 
-function IrisCustomBottomDock({
-  customItems,
-  pathname,
-  className,
-}: {
-  customItems: DockItemData[]
-  pathname: string
-  className?: string
-}): React.JSX.Element {
+function IrisCustomBottomDock({ customItems, pathname, className }: { customItems: DockItemData[]; pathname: string; className?: string }): React.JSX.Element {
   const isScrollVisible = useDockScrollVisibility(pathname)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -998,22 +837,13 @@ function IrisCustomBottomDock({
       onContextMenu={(e) => e.preventDefault()}
       className={cn(
         "fixed bottom-4 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 overflow-hidden rounded-full border border-border bg-background/90 shadow-xl backdrop-blur-md transition-all duration-300 ease-in-out select-none md:hidden",
-        isScrollVisible
-          ? "pointer-events-auto translate-y-0 opacity-100"
-          : "pointer-events-none translate-y-28 opacity-0",
+        isScrollVisible ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-28 opacity-0",
         className
       )}
     >
-      <div
-        ref={scrollRef}
-        onWheel={handleWheel}
-        className="no-scrollbar flex w-full touch-pan-x snap-x snap-mandatory items-center overflow-x-auto px-2 py-1.5"
-      >
+      <div ref={scrollRef} onWheel={handleWheel} className="no-scrollbar flex w-full touch-pan-x snap-x snap-mandatory items-center overflow-x-auto px-2 py-1.5">
         {customItems.map((item) => (
-          <div
-            key={item.label}
-            className="flex flex-[0_0_20%] shrink-0 snap-center justify-center"
-          >
+          <div key={item.label} className="flex flex-[0_0_20%] shrink-0 snap-center justify-center">
             <IrisDockItem item={item} pathname={pathname} />
           </div>
         ))}

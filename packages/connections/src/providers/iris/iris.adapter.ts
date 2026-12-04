@@ -1,8 +1,4 @@
-import {
-  BaseConnectionAdapter,
-  ConnectionAuthError,
-  ConnectionError,
-} from "../base.adapter.js"
+import { BaseConnectionAdapter, ConnectionAuthError, ConnectionError } from "../base.adapter.js"
 import type {
   AuthUrlOptions,
   AuthUrlResult,
@@ -77,16 +73,11 @@ export class IrisAdapter extends BaseConnectionAdapter {
    */
   async getAuthUrl(options: IrisAuthUrlOptions): Promise<AuthUrlResult> {
     const host = this.normalizeHost(options.hostUrl)
-    const clientId =
-      options.clientId || Bun.env.IRIS_CLIENT_ID || "iris_federation_client"
+    const clientId = options.clientId || Bun.env.IRIS_CLIENT_ID || "iris_federation_client"
     const state = options.state || Math.random().toString(36).substring(2)
-    const { codeVerifier, codeChallenge } = this.generatePkcePair(
-      options.codeVerifier
-    )
+    const { codeVerifier, codeChallenge } = this.generatePkcePair(options.codeVerifier)
 
-    const scopes = options.scopes?.length
-      ? options.scopes.join(" ")
-      : "identify profile email lists:read lists:write offline_access"
+    const scopes = options.scopes?.length ? options.scopes.join(" ") : "identify profile email lists:read lists:write offline_access"
 
     const url = new URL(`${host}/oauth/authorize`)
     url.searchParams.set("client_id", clientId)
@@ -107,12 +98,7 @@ export class IrisAdapter extends BaseConnectionAdapter {
   /**
    * Exchanges authorization code for OAuth access and refresh tokens.
    */
-  async exchangeAuthCode(
-    code: string,
-    redirectUri: string,
-    codeVerifier?: string,
-    options?: { hostUrl?: string; [key: string]: unknown }
-  ): Promise<OAuthTokens> {
+  async exchangeAuthCode(code: string, redirectUri: string, codeVerifier?: string, options?: { hostUrl?: string; [key: string]: unknown }): Promise<OAuthTokens> {
     const host = this.normalizeHost(options?.hostUrl)
     const clientId = Bun.env.IRIS_CLIENT_ID || "iris_federation_client"
     const clientSecret = Bun.env.IRIS_CLIENT_SECRET
@@ -161,13 +147,9 @@ export class IrisAdapter extends BaseConnectionAdapter {
   /**
    * Refreshes an expired access token using the refresh token.
    */
-  async refreshTokens(
-    refreshToken: string,
-    credentials: IrisCredentials
-  ): Promise<OAuthTokens> {
+  async refreshTokens(refreshToken: string, credentials: IrisCredentials): Promise<OAuthTokens> {
     const host = this.normalizeHost(credentials.hostUrl)
-    const clientId =
-      credentials.clientId || Bun.env.IRIS_CLIENT_ID || "iris_federation_client"
+    const clientId = credentials.clientId || Bun.env.IRIS_CLIENT_ID || "iris_federation_client"
 
     const body: Record<string, string> = {
       grant_type: "refresh_token",
@@ -206,16 +188,11 @@ export class IrisAdapter extends BaseConnectionAdapter {
   /**
    * Fetches user profile from the remote IRIS instance.
    */
-  async getProfile(
-    credentials: ConnectionCredentials
-  ): Promise<ConnectionUserProfile> {
+  async getProfile(credentials: ConnectionCredentials): Promise<ConnectionUserProfile> {
     const creds = credentials as IrisCredentials
     const token = creds.accessToken || creds.tokens?.accessToken
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing access token for IRIS instance",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for IRIS instance", this.provider)
     }
     const host = this.normalizeHost(creds.hostUrl)
 
@@ -266,16 +243,10 @@ export class IrisAdapter extends BaseConnectionAdapter {
   /**
    * Synchronizes media lists from the remote IRIS instance.
    */
-  async fetchUserLibrary(
-    credentials: IrisCredentials,
-    mediaType?: MediaType
-  ): Promise<LibraryItem[]> {
+  async fetchUserLibrary(credentials: IrisCredentials, mediaType?: MediaType): Promise<LibraryItem[]> {
     const token = credentials.accessToken || credentials.tokens?.accessToken
     if (!token) {
-      throw new ConnectionAuthError(
-        "Missing access token for IRIS library sync",
-        this.provider
-      )
+      throw new ConnectionAuthError("Missing access token for IRIS library sync", this.provider)
     }
     const host = this.normalizeHost(credentials.hostUrl)
 
@@ -318,11 +289,7 @@ export class IrisAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async searchMedia(
-    query: string,
-    credentials: IrisCredentials,
-    options?: SearchOptions
-  ): Promise<MediaSearchResult[]> {
+  async searchMedia(query: string, credentials: IrisCredentials, options?: SearchOptions): Promise<MediaSearchResult[]> {
     const host = this.normalizeHost(credentials.hostUrl)
     const token = credentials.accessToken || credentials.tokens?.accessToken
     const type = options?.type?.toLowerCase() || "anime"
@@ -357,10 +324,7 @@ export class IrisAdapter extends BaseConnectionAdapter {
     }
   }
 
-  async scrobbleMedia(
-    payload: UpdateMediaPayload,
-    credentials: IrisCredentials
-  ): Promise<boolean> {
+  async scrobbleMedia(payload: UpdateMediaPayload, credentials: IrisCredentials): Promise<boolean> {
     const token = credentials.accessToken || credentials.tokens?.accessToken
     if (!token) return false
     const host = this.normalizeHost(credentials.hostUrl)

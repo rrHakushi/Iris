@@ -15,10 +15,7 @@ export default class MessageUpdateEvent extends Event {
     })
   }
 
-  public async eventExecute(
-    oldMessage: Message | PartialMessage,
-    newMessage: Message | PartialMessage
-  ) {
+  public async eventExecute(oldMessage: Message | PartialMessage, newMessage: Message | PartialMessage) {
     if (newMessage.author?.bot) return
     if (!newMessage.guildId || !newMessage.author) return
 

@@ -6,8 +6,7 @@ export default class SyncRewindStatsCron extends Cron {
   constructor(client: LynxClient) {
     super({
       name: "sync-rewind-stats",
-      description:
-        "Flushes activity tracking buffer to Postgres database every 60 seconds.",
+      description: "Flushes activity tracking buffer to Postgres database every 60 seconds.",
       enabled: true,
       repeatTime: 60000, // 60 seconds
       excludeRunOnStart: true,

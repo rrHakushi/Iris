@@ -4,29 +4,12 @@ import type { MediaType } from "@NamelessLiberty/db"
 import { getProfileCustomization } from "@NamelessLiberty/shared"
 import { IRISBitField, IRISFlags } from "@NamelessLiberty/permissions"
 import { BaseService } from "../../../core/base/base.serv"
-import {
-  NotFound,
-  BadRequest,
-  Forbidden,
-} from "../../../core/errors/http-errors"
+import { NotFound, BadRequest, Forbidden } from "../../../core/errors/http-errors"
 import { ActivityServ } from "../activity/activity.serv"
 
-export const VALID_RECOMMENDATION_MEDIA_TYPES = [
-  "ANIME",
-  "MANGA",
-  "MOVIE",
-  "TV",
-  "GAME",
-  "BOOK",
-  "MUSIC",
-  "MUSIC_ALBUM",
-  "MUSIC_TRACK",
-  "OTHER",
-  "UNKNOWN",
-] as const
+export const VALID_RECOMMENDATION_MEDIA_TYPES = ["ANIME", "MANGA", "MOVIE", "TV", "GAME", "BOOK", "MUSIC", "MUSIC_ALBUM", "MUSIC_TRACK", "OTHER", "UNKNOWN"] as const
 
-export type ValidRecommendationMediaType =
-  (typeof VALID_RECOMMENDATION_MEDIA_TYPES)[number]
+export type ValidRecommendationMediaType = (typeof VALID_RECOMMENDATION_MEDIA_TYPES)[number]
 
 export class EleuthiaRecommendationsServ extends BaseService {
   /**
@@ -34,14 +17,8 @@ export class EleuthiaRecommendationsServ extends BaseService {
    */
   public static parseMediaType(rawType: string): MediaType {
     const normalized = rawType.trim().toUpperCase()
-    if (
-      !VALID_RECOMMENDATION_MEDIA_TYPES.includes(
-        normalized as ValidRecommendationMediaType
-      )
-    ) {
-      throw new BadRequest(
-        `Invalid media type: '${rawType}'. Must be one of: ${VALID_RECOMMENDATION_MEDIA_TYPES.map((t) => t.toLowerCase()).join(", ")}`
-      )
+    if (!VALID_RECOMMENDATION_MEDIA_TYPES.includes(normalized as ValidRecommendationMediaType)) {
+      throw new BadRequest(`Invalid media type: '${rawType}'. Must be one of: ${VALID_RECOMMENDATION_MEDIA_TYPES.map((t) => t.toLowerCase()).join(", ")}`)
     }
     return normalized as MediaType
   }
@@ -49,14 +26,9 @@ export class EleuthiaRecommendationsServ extends BaseService {
   /**
    * Helper to format an author profile summary.
    */
-  public static formatAuthor(user: {
-    id: string
-    username: string
-    customization?: Parameters<typeof getProfileCustomization>[0]
-  }) {
+  public static formatAuthor(user: { id: string; username: string; customization?: Parameters<typeof getProfileCustomization>[0] }) {
     const profile = getProfileCustomization(user.customization)
-    const trimmedDisplayName =
-      typeof profile.displayName === "string" ? profile.displayName.trim() : ""
+    const trimmedDisplayName = typeof profile.displayName === "string" ? profile.displayName.trim() : ""
 
     return {
       id: user.id,
@@ -194,29 +166,13 @@ export class EleuthiaRecommendationsServ extends BaseService {
    * Get recommendations for media (10 per page default).
    * Finds recommendations where media is either source or target.
    */
-  public static async getMediaRecommendations(
-    type: string,
-    id: number,
-    query?: { page?: number; limit?: number },
-    requestingUserId?: string
-  ) {
+  public static async getMediaRecommendations(type: string, id: number, query?: { page?: number; limit?: number }, requestingUserId?: string) {
     const normType = this.parseMediaType(type)
     const page = Math.max(1, query?.page ?? 1)
-    const limit = Math.max(
-      1,
-      Math.min(
-        ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT,
-        query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT
-      )
-    )
+    const limit = Math.max(1, Math.min(ELEUTHIA_LIMITS.DEFAULT_LIST_LIMIT, query?.limit ?? ELEUTHIA_LIMITS.MIN_LIST_LIMIT))
     const skip = (page - 1) * limit
 
-    const recQuery = prisma.orm.public.MediaRecommendation.where((r) =>
-      or(
-        and(r.sourceType.eq(normType), r.sourceId.eq(id)),
-        and(r.targetType.eq(normType), r.targetId.eq(id))
-      )
-    )
+    const recQuery = prisma.orm.public.MediaRecommendation.where((r) => or(and(r.sourceType.eq(normType), r.sourceId.eq(id)), and(r.targetType.eq(normType), r.targetId.eq(id))))
 
     const [total, rawRecommendations] = await Promise.all([
       countOf(recQuery),
@@ -246,12 +202,7 @@ export class EleuthiaRecommendationsServ extends BaseService {
     const totalPages = Math.max(1, Math.ceil(total / limit))
     const hasMore = page < totalPages
 
-    const recommendations = rawRecommendations.map((r) =>
-      this.formatRecommendation(
-        r,
-        requestingUserId ? (voteMap.get(r.id) ?? null) : null
-      )
-    )
+    const recommendations = rawRecommendations.map((r) => this.formatRecommendation(r, requestingUserId ? (voteMap.get(r.id) ?? null) : null))
 
     return {
       success: true,
@@ -271,10 +222,7 @@ export class EleuthiaRecommendationsServ extends BaseService {
    * Delete recommendation strictly by recommendation ID.
    * Allowed for recommendation author or system administrator.
    */
-  public static async deleteRecommendation(
-    user: { id: string; permissions: number[] },
-    id: number
-  ) {
+  public static async deleteRecommendation(user: { id: string; permissions: number[] }, id: number) {
     const recommendation = await prisma.orm.public.MediaRecommendation.where({
       id,
     }).first()
@@ -284,14 +232,10 @@ export class EleuthiaRecommendationsServ extends BaseService {
     }
 
     const isAuthor = recommendation.userId === user.id
-    const isAdmin = new IRISBitField(user.permissions).has(
-      IRISFlags.ADMINISTRATOR
-    )
+    const isAdmin = new IRISBitField(user.permissions).has(IRISFlags.ADMINISTRATOR)
 
     if (!isAuthor && !isAdmin) {
-      throw new Forbidden(
-        "You do not have permission to delete this recommendation"
-      )
+      throw new Forbidden("You do not have permission to delete this recommendation")
     }
 
     await prisma.orm.public.MediaRecommendation.where({ id }).delete()
@@ -307,11 +251,7 @@ export class EleuthiaRecommendationsServ extends BaseService {
    * Vote on recommendation (UPVOTE, DOWNVOTE, or NONE).
    * Recalculates and updates upvotes, downvotes, and net score.
    */
-  public static async voteRecommendation(
-    userId: string,
-    id: number,
-    voteType: "UPVOTE" | "DOWNVOTE" | "NONE"
-  ) {
+  public static async voteRecommendation(userId: string, id: number, voteType: "UPVOTE" | "DOWNVOTE" | "NONE") {
     const recommendation = await prisma.orm.public.MediaRecommendation.where({
       id,
     }).first()
@@ -326,11 +266,10 @@ export class EleuthiaRecommendationsServ extends BaseService {
         userId,
       }).deleteAll()
     } else {
-      const existingVote =
-        await prisma.orm.public.MediaRecommendationVote.where({
-          recommendationId: id,
-          userId,
-        }).first()
+      const existingVote = await prisma.orm.public.MediaRecommendationVote.where({
+        recommendationId: id,
+        userId,
+      }).first()
 
       if (existingVote) {
         await prisma.orm.public.MediaRecommendationVote.where({
@@ -377,10 +316,7 @@ export class EleuthiaRecommendationsServ extends BaseService {
       downvotes,
       score,
       userVote: voteType === "NONE" ? null : voteType,
-      message:
-        voteType === "NONE"
-          ? "Vote removed successfully"
-          : `Recommendation ${voteType.toLowerCase()}d successfully`,
+      message: voteType === "NONE" ? "Vote removed successfully" : `Recommendation ${voteType.toLowerCase()}d successfully`,
     }
   }
 }

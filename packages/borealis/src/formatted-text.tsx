@@ -13,11 +13,7 @@ interface BorealisFormattedTextProps {
 
 function normalizeUrl(href: string): string {
   let clean = href.trim()
-  if (
-    !clean.startsWith("http://") &&
-    !clean.startsWith("https://") &&
-    !clean.startsWith("/")
-  ) {
+  if (!clean.startsWith("http://") && !clean.startsWith("https://") && !clean.startsWith("/")) {
     clean = `https://${clean}`
   }
   return clean
@@ -72,8 +68,7 @@ function parseTokens(content: string, prefix: string): React.ReactNode[] {
   // 3. Bold: **text** or __text__
   // 4. Italic: *text* or _text_
   // 5. Raw URLs: https?://...
-  const tokenRegex =
-    /(~![^]*?!~|\[[^\]]+\]\([^)]+\)|(?:\*\*|__)[^]+?(?:\*\*|__)|https?:\/\/[^\s<]+[^<.,:;"')\]\s])/g
+  const tokenRegex = /(~![^]*?!~|\[[^\]]+\]\([^)]+\)|(?:\*\*|__)[^]+?(?:\*\*|__)|https?:\/\/[^\s<]+[^<.,:;"')\]\s])/g
 
   const parts = content.split(tokenRegex)
   const elements: React.ReactNode[] = []
@@ -85,9 +80,7 @@ function parseTokens(content: string, prefix: string): React.ReactNode[] {
     // 1. Spoiler
     if (part.startsWith("~!") && part.endsWith("!~")) {
       const inner = part.slice(2, -2).trim()
-      elements.push(
-        <SpoilerBlock key={key}>{parseTokens(inner, `${key}-sp`)}</SpoilerBlock>
-      )
+      elements.push(<SpoilerBlock key={key}>{parseTokens(inner, `${key}-sp`)}</SpoilerBlock>)
       return
     }
 
@@ -108,20 +101,14 @@ function parseTokens(content: string, prefix: string): React.ReactNode[] {
           className="inline-flex cursor-pointer items-center gap-0.5 font-semibold text-cyan-400 underline underline-offset-2 transition-colors select-text hover:text-cyan-300"
         >
           <span>{label}</span>
-          <IconExternalLink
-            className="inline size-2.5 shrink-0 opacity-80"
-            aria-hidden="true"
-          />
+          <IconExternalLink className="inline size-2.5 shrink-0 opacity-80" aria-hidden="true" />
         </a>
       )
       return
     }
 
     // 3. Bold: **...** or __...__
-    if (
-      (part.startsWith("**") && part.endsWith("**") && part.length >= 4) ||
-      (part.startsWith("__") && part.endsWith("__") && part.length >= 4)
-    ) {
+    if ((part.startsWith("**") && part.endsWith("**") && part.length >= 4) || (part.startsWith("__") && part.endsWith("__") && part.length >= 4)) {
       const inner = part.slice(2, -2)
       elements.push(
         <strong key={key} className="font-bold text-zinc-100">
@@ -144,10 +131,7 @@ function parseTokens(content: string, prefix: string): React.ReactNode[] {
           className="inline-flex cursor-pointer items-center gap-0.5 font-medium break-all text-cyan-400 underline underline-offset-2 transition-colors select-text hover:text-cyan-300"
         >
           <span>{part}</span>
-          <IconExternalLink
-            className="inline size-2.5 shrink-0 opacity-80"
-            aria-hidden="true"
-          />
+          <IconExternalLink className="inline size-2.5 shrink-0 opacity-80" aria-hidden="true" />
         </a>
       )
       return
@@ -166,12 +150,7 @@ function parseTokens(content: string, prefix: string): React.ReactNode[] {
   return elements
 }
 
-export function BorealisFormattedText({
-  text,
-  className,
-  fallback = "No description available.",
-  maxLines,
-}: BorealisFormattedTextProps) {
+export function BorealisFormattedText({ text, className, fallback = "No description available.", maxLines }: BorealisFormattedTextProps) {
   const sanitized = useMemo(() => {
     if (!text) return null
     return text
@@ -179,10 +158,7 @@ export function BorealisFormattedText({
       .replace(/<strong\b[^>]*>(.*?)<\/strong>/gi, (_, s) => `**${s}**`)
       .replace(/<i\b[^>]*>(.*?)<\/i>/gi, (_, s) => `*${s}*`)
       .replace(/<em\b[^>]*>(.*?)<\/em>/gi, (_, s) => `*${s}*`)
-      .replace(
-        /<a\b[^>]*href=["']([^"']*)["'][^>]*>(.*?)<\/a>/gi,
-        (_, u, l) => `[${l}](${u})`
-      )
+      .replace(/<a\b[^>]*href=["']([^"']*)["'][^>]*>(.*?)<\/a>/gi, (_, u, l) => `[${l}](${u})`)
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/&amp;/g, "&")
       .replace(/&lt;/g, "<")
@@ -198,15 +174,5 @@ export function BorealisFormattedText({
     return <p className="text-xs text-zinc-400 italic">{fallback}</p>
   }
 
-  return (
-    <div
-      className={cn(
-        "cursor-auto text-xs leading-relaxed font-normal text-zinc-200 select-text",
-        maxLines && `line-clamp-${maxLines}`,
-        className
-      )}
-    >
-      {parseTokens(sanitized, "bft")}
-    </div>
-  )
+  return <div className={cn("cursor-auto text-xs leading-relaxed font-normal text-zinc-200 select-text", maxLines && `line-clamp-${maxLines}`, className)}>{parseTokens(sanitized, "bft")}</div>
 }

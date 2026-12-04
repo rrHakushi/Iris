@@ -7,13 +7,10 @@ export const AkaromiEncryptionModel = {
   encryptionKeysResponse: t.Object({
     success: t.Boolean(),
     userId: t.String({ description: "User ID (UUID)" }),
-    publicKey: t.Nullable(
-      t.String({ description: "ML-KEM-768 public key (Base64)" })
-    ),
+    publicKey: t.Nullable(t.String({ description: "ML-KEM-768 public key (Base64)" })),
     encryptedPrivateKey: t.Nullable(
       t.String({
-        description:
-          "Post-quantum private key payload (salt:iv:authTag:cipher)",
+        description: "Post-quantum private key payload (salt:iv:authTag:cipher)",
       })
     ),
     salt: t.Nullable(
@@ -91,8 +88,7 @@ export const AkaromiEncryptionModel = {
         description: "HTTP status code",
       }),
       detail: t.String({
-        description:
-          "Field validation error details from TypeBox schema validator",
+        description: "Field validation error details from TypeBox schema validator",
       }),
       code: t.String({ description: 'Machine-readable token ("validation")' }),
       instance: t.Optional(t.String({ description: "Specific request URI" })),
@@ -102,7 +98,5 @@ export const AkaromiEncryptionModel = {
 } as const
 
 export type AkaromiEncryptionModel = {
-  [k in keyof typeof AkaromiEncryptionModel]: UnwrapSchema<
-    (typeof AkaromiEncryptionModel)[k]
-  >
+  [k in keyof typeof AkaromiEncryptionModel]: UnwrapSchema<(typeof AkaromiEncryptionModel)[k]>
 }

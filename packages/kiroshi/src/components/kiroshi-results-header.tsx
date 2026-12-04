@@ -18,10 +18,7 @@ export interface KiroshiResultsHeaderProps {
   numberOfResults?: number
   onSubmitSearch: (newQuery: string) => void
   onSelectCategory: (categoryId: string) => void
-  onChangeFilter: (
-    key: "timeRange" | "language" | "safeSearch",
-    value: string
-  ) => void
+  onChangeFilter: (key: "timeRange" | "language" | "safeSearch", value: string) => void
 }
 
 export const KiroshiResultsHeader = memo(function KiroshiResultsHeader({
@@ -41,45 +38,20 @@ export const KiroshiResultsHeader = memo(function KiroshiResultsHeader({
       <div className="flex w-full flex-col gap-2 px-4 pt-2.5 pb-2 sm:px-6 sm:pt-3 lg:px-8">
         {/* Row 1: Logo + Compact Search Input */}
         <div className="flex items-center gap-3">
-          <Link
-            href="/kiroshi"
-            className="shrink-0 transition-transform duration-200 hover:scale-105"
-            title="Kiroshi Home"
-          >
-            <Image
-              src="/icons/kiroshi.png"
-              alt="Kiroshi"
-              width={36}
-              height={36}
-              className="size-8 rounded-full object-contain sm:size-9"
-            />
+          <Link href="/kiroshi" className="shrink-0 transition-transform duration-200 hover:scale-105" title="Kiroshi Home">
+            <Image src="/icons/kiroshi.png" alt="Kiroshi" width={36} height={36} className="size-8 rounded-full object-contain sm:size-9" />
           </Link>
 
           <div className="max-w-2xl min-w-0 flex-1">
-            <KiroshiSearchInput
-              initialValue={query}
-              variant="compact"
-              placeholder="Search the web..."
-              onSubmit={onSubmitSearch}
-            />
+            <KiroshiSearchInput initialValue={query} variant="compact" placeholder="Search the web..." onSubmit={onSubmitSearch} />
           </div>
         </div>
 
         {/* Row 2: Category Tabs */}
-        <KiroshiCategoryTabs
-          activeCategory={activeCategory}
-          onSelectCategory={onSelectCategory}
-        />
+        <KiroshiCategoryTabs activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
 
         {/* Row 3: Minimalist Filters & Response Stats */}
-        <KiroshiFilterToolbar
-          timeRange={timeRange}
-          language={language}
-          safeSearch={safeSearch}
-          responseTimeMs={responseTimeMs}
-          numberOfResults={numberOfResults}
-          onChangeFilter={onChangeFilter}
-        />
+        <KiroshiFilterToolbar timeRange={timeRange} language={language} safeSearch={safeSearch} responseTimeMs={responseTimeMs} numberOfResults={numberOfResults} onChangeFilter={onChangeFilter} />
       </div>
     </header>
   )
